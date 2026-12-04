@@ -1,10 +1,10 @@
 /**
- * Side-effect entry for the OpenSheets print add-in. Import after installing
- * the spreadsheet peer under the the reference `spread-sheets` package alias.
+ * Entry per l’inizializzazione dell’add-on di stampa. Importalo dopo aver
+ * installato il peer del core con l’alias del pacchetto di riferimento.
+ * Il core fornisce già impostazioni, geometria delle pagine e stampa nel browser.
+ * Questa entry verifica il peer condiviso senza registrare metodi né creare
+ * workbook; il caricamento ripetuto è sicuro. Le API di stampa sono nel core.
  *
- * The core already provides print settings, page geometry and browser printing.
- * This entry checks the shared host without registering any additional methods
- * or allocating a workbook; reloading it is safe. Import print APIs from the core.
  * @example
  * import '@opensheets/spread-sheets-print';
  */

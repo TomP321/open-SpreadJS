@@ -1,11 +1,12 @@
 /**
- * Optional side-effect entry for worksheet table slicers, pivot slicers and
- * date timelines. The core already owns the models and filtering logic;
- * importing this module checks the shared workbook host without registering
- * new features or modifying any worksheet. Repeated loading is safe.
+ * Entry opzionale per gli slicer di tabelle e pivot e per le timeline.
+ * I modelli e la logica di filtro appartengono già al core. L’import verifica
+ * il peer condiviso senza registrare nuove funzionalità o modificare fogli.
+ * Il caricamento ripetuto è sicuro.
+ * Sostituisci il segnaposto con l’alias installato per il core.
  *
  * @example
- * import * as GC from '@opensheets/spread-sheets';
+ * import * as GC from '<spread-sheets esistente>';
  * import '@opensheets/spread-sheets-slicers';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const sheet = workbook.getActiveSheet();

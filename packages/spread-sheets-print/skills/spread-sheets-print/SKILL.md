@@ -1,58 +1,63 @@
 ---
 name: spread-sheets-print
-description: Use when integrating OpenSheets browser printing, installing the print add-in with its core peer, configuring worksheet print settings, inspecting page geometry, inserting page breaks or troubleshooting print selection and workbook lifecycle.
+description: Use when integrating Sheetsmith browser printing, installing the print add-in with its core peer, configuring worksheet print settings, inspecting page geometry, inserting page breaks or troubleshooting print selection and workbook lifecycle.
 ---
 
-# Print OpenSheets workbooks
+# Stampa dei fogli
 
-## Setup
+Add-on per la stampa dei fogli nel browser. Il core gestisce già le impostazioni, la suddivisione in pagine e il rendering di stampa.
 
-Install the print add-in and its spreadsheet core peer under the aliases
-used by the add-in:
+## Installazione e peer
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-print package name>@npm:@opensheets/spread-sheets-print"
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-print@^0.1.0
 ```
 
-Use a namespace or named import for the core rather than a default import.
-Import the print add-in for its side effect only: it has no named or
-default exports. The core already implements print settings, pagination
-and rendering. The add-in verifies the Workbook constructor without
-replacing any APIs; loading it repeatedly is harmless.
+Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-print esistente>@npm:@opensheets/spread-sheets-print@^0.1.0"`
+al posto di `@opensheets/spread-sheets-print`, sostituendo il relativo segnaposto.
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Il progetto che installa il pacchetto porta la propria istanza del core, usando
+l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
+diverso: usa lo stesso alias in tutti gli import. Il pacchetto non richiede React.
 
-For script tags, load the core's `dist/<file-prefix>.sheets.all.min.js` before
-the add-in's `dist/<file-prefix>.sheets.print.min.js`, from their respective
-alias packages. Missing core globals produce a load-order error; an
-incompatible host namespace produces a warning.
+L’add-on non espone export nominati né di default: importalo per il suo effetto
+di inizializzazione. Verifica soltanto la presenza del costruttore `Workbook`,
+senza registrare un motore separato o modificare il workbook. Puoi caricarlo più volte.
 
-## Main API
+Usa import namespace o nominati dal core, non il vecchio import di default.
+Nei frammenti sostituisci il segnaposto dell’import del core con l’alias installato
+(e il nome del pacchetto se hai installato anche il suo alias).
 
-All the print APIs belong to the spreadsheet core:
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file corrispondono a quelli del componente di riferimento.
+Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
+alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
+di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
+Carica `dist/<file-prefix>.sheets.all.min.js` prima di
+`dist/<file-prefix>.sheets.print.min.js`.
 
-| API | Purpose |
-| --- | --- |
-| `new GC.Spread.Sheets.Print.PrintInfo()` | Create settings for paper, orientation, margins, headers/footers, zoom, fit and print area. Settings methods with no argument read a value; setters return the instance. |
-| `sheet.printInfo(settings)` / `sheet.printInfo()` | Apply a copy of the settings to a sheet, or retrieve its current print settings. |
-| `sheet.setRowPageBreak(row, enabled)` / `setColumnPageBreak(column, enabled)` | Insert or remove a manual break before a zero-based row or column. |
-| `workbook.pageInfo(sheetIndex?)` | Inspect pagination without opening a print dialog. For a single sheet, returns an object with page rectangles; omit the index for per-sheet results. |
-| `workbook.print(sheetIndex?)` | Start the browser print pipeline for one zero-based sheet index or all visible sheets if omitted. Returns void; an invalid sheet index throws synchronously. |
+## API principali
 
-Margins and custom paper sizes use hundredths of an inch. The print-area
-start and end cell indices are zero-based and inclusive. A setting such
-as `PrintInfo.pageRange('1,3-4')` selects one-based pages of the sheet for
-printing; it does not filter the rectangles returned by `pageInfo()`.
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-## Working TypeScript example
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `new GC.Spread.Sheets.Print.PrintInfo()` | Crea impostazioni di carta, orientamento, margini, griglia, intestazione/piè di pagina, zoom, adattamento e area di stampa | I metodi senza argomenti leggono; i setter restituiscono l’istanza |
+| `sheet.printInfo(settings)` / `sheet.printInfo()` | Applica una copia delle impostazioni o legge quelle correnti | Del foglio |
+| `sheet.setRowPageBreak(row, enabled)` / `setColumnPageBreak(column, enabled)` | Inserisce o rimuove un’interruzione manuale | Prima della riga o colonna, indice da zero |
+| `workbook.pageInfo(sheetIndex?)` | Ispeziona i rettangoli delle pagine | Ometti l’indice per i risultati di tutti i fogli; non filtra le pagine per la stampa |
+| `workbook.print(sheetIndex?)` | Avvia la stampa nel browser | Restituisce void; indice da zero, omesso = tutti i fogli visibili; indice invalido = errore sincrono |
 
-Inspect two pages separated by a manual row break, then remove the break.
-This example works without a DOM or native printer.
+## Esempio TypeScript
+
+Popola un foglio, mostra la griglia e inserisci un’interruzione prima della terza riga. Puoi ispezionare i rettangoli delle pagine senza aprire la finestra di stampa.
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-print';
 
 const workbook = new GC.Spread.Sheets.Workbook();
@@ -85,26 +90,16 @@ try {
 }
 ```
 
-Use the public `pageInfo()` entry for geometry rather than the internal
-paginator helpers. The runtime also exposes `Print.WorksheetPaginator`
-and `Print.WorkbookPaginator`, but those helpers are not declared in the
-current public TypeScript contract.
+In React importa il pacchetto all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+`SpreadSheetsProvider` (controlla che non sia nullo). Avvia la stampa da un evento utente,
+non durante il render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+Il pacchetto non esporta componenti React o provider propri.
 
-## Browser and React lifecycle
+## Failure Mode: importare le classi di stampa dall’add-on
 
-For actual printing, use the live workbook in a browser with canvas and
-native print support. The renderer paints pages into a hidden iframe
-and the print dialog opens asynchronously. Call `workbook.print(0)`
-from a user action, not from React render. Do not destroy the workbook
-immediately after calling print.
-
-With the OpenSheets React wrapper, import the add-in once at application
-startup. Use the workbook from the SpreadSheets initializer or the
-`useSpreadSheets` hook inside a `SpreadSheetsProvider`; guard against null
-before invoking print. Let the wrapper manage the workbook's lifetime.
-The print add-in itself has no React component or provider.
-
-## Failure Mode: importing print classes from the add-in
+Il costruttore appartiene al core, non all’add-on.
 
 **Wrong:**
 
@@ -115,37 +110,31 @@ import { PrintInfo } from '@opensheets/spread-sheets-print';
 **Correct:**
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-print';
 const settings = new GC.Spread.Sheets.Print.PrintInfo();
 ```
 
-The constructor is on the core namespace, not the side-effect module.
+## Failure Mode: confondere numero di riga e indice
 
-## Failure Mode: confusing displayed row numbers with row indices
-
-Assume the populated sheet from the example is still live, before cleanup.
+Supponendo che il foglio dell’esempio sia ancora attivo, usa indici da zero per le interruzioni, a differenza dei numeri di pagina.
 
 **Wrong:**
 
 ```ts
-sheet.setRowPageBreak(3, true); // splits before displayed row 4
+sheet.setRowPageBreak(3, true); // interruzione prima della riga 4 visualizzata
 ```
 
 **Correct:**
 
 ```ts
-sheet.setRowPageBreak(2, true); // splits before displayed row 3
+sheet.setRowPageBreak(2, true); // interruzione prima della riga 3 visualizzata
 console.log(workbook.pageInfo(0));
 ```
 
-Manual breaks use zero-based indices, unlike the one-based page numbers
-in a print page range.
+## Failure Mode: usare il numero di fogli come indice di stampa
 
-## Failure Mode: using the sheet count as a print index
-
-Assume a live workbook hosted in the browser, with the intent to print
-its last sheet rather than every visible sheet.
+Per stampare l’ultimo foglio di un workbook attivo nel browser, usa un indice valido da zero al numero di fogli meno uno.
 
 **Wrong:**
 
@@ -162,6 +151,13 @@ if (sheetCount > 0) {
 }
 ```
 
-The count is not a valid index; valid indices run from zero to count minus
-one. Do not substitute `pageInfo()` for a physical print operation or call
-`print()` just to inspect geometry in a headless test.
+Non usare print() solo per ispezionare la geometria in un test senza browser.
+
+## Altri contratti e limiti
+
+- Margini e dimensioni personalizzate della carta sono in centesimi di pollice. Gli estremi dell’area di stampa sono inclusi, con indici a partire da zero.
+- `PrintInfo.pageRange('1,3-4')` seleziona le pagine da stampare (numerazione da uno); non modifica i rettangoli restituiti da `pageInfo()`.
+- Per stampare dal browser chiama `workbook.print(0)` su un workbook attivo, ad esempio da un pulsante. Il renderer disegna le pagine su canvas in un iframe nascosto e apre la finestra di stampa nativa in modo asincrono: non distruggere subito il workbook.
+- Senza browser e supporto alla stampa usa `pageInfo()`. Il core espone a runtime anche `Print.WorksheetPaginator` e `Print.WorkbookPaginator`, ma non sono dichiarati nel contratto TypeScript pubblico.
+
+Per i formati distribuiti e la migrazione degli import, vedi il `README.md`.

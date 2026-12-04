@@ -1,63 +1,68 @@
 ---
 name: spread-sheets-reportsheet-addon
-description: Use when integrating OpenSheets report sheets, installing the report add-in with its core peer, binding template cells to fetched records, configuring paginated previews or generating static page worksheets without inserting them into the workbook.
+description: Use when integrating Sheetsmith report sheets, installing the report add-in with its core peer, binding template cells to fetched records, configuring paginated previews or generating static page worksheets without inserting them into the workbook.
 ---
 
-# Build OpenSheets report sheets
+# Fogli report
 
-## Setup
+Add-on opzionale per i fogli report. Il core implementa già i tab report, i template, il collegamento ai dati e le anteprime paginate.
 
-Install the add-in and its spreadsheet core peer under the aliases used by
-the add-in:
+## Installazione e peer
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets" "<existing spread-sheets-reportsheet-addon package name>@npm:@opensheets/spread-sheets-reportsheet-addon"
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-reportsheet-addon@^0.1.0
 ```
 
-Use a namespace or named import for the core, not a default import.
-The report add-in has no named or default exports; import it for its
-side effect. The core already implements ReportSheet, TemplateSheet,
-data binding and rendering. The add-in checks the Workbook constructor
-without registering another engine or modifying a workbook. Loading it
-repeatedly is harmless.
+Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-reportsheet-addon esistente>@npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0"`
+al posto di `@opensheets/spread-sheets-reportsheet-addon`, sostituendo il relativo segnaposto.
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+Il progetto che installa il pacchetto porta la propria istanza del core, usando
+l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
+diverso: usa lo stesso alias in tutti gli import. Il pacchetto non richiede React.
 
-For script tags, load the core's `dist/<file-prefix>.sheets.all.min.js` before
-the add-in's `dist/<file-prefix>.report.reportsheet.min.js`, from their respective
-alias packages. Missing core globals produce a load-order error; an
-incompatible host namespace produces a warning.
+L’add-on non espone export nominati né di default: importalo per il suo effetto
+di inizializzazione. Verifica soltanto la presenza del costruttore `Workbook`,
+senza registrare un motore separato o modificare il workbook. Puoi caricarlo più volte.
 
-## Main API
+Usa import namespace o nominati dal core, non il vecchio import di default.
+Nei frammenti sostituisci il segnaposto dell’import del core con l’alias installato
+(e il nome del pacchetto se hai installato anche il suo alias).
 
-Use the core namespace rather than importing report classes from the add-in.
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file corrispondono a quelli del componente di riferimento.
+Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
+alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
+di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
+Carica `dist/<file-prefix>.sheets.all.min.js` prima di
+`dist/<file-prefix>.report.reportsheet.min.js`.
 
-| API | Purpose |
-| --- | --- |
-| `workbook.dataManager().addTable(name, options).fetch()` | Load records before expanding a bound template. |
-| `workbook.addSheetTab(index, name, SheetType.reportSheet)` | Create a report tab in the workbook, using its data manager. |
-| `GC.Spread.Report.ReportSheet`, `TemplateSheet` | Report preview and source template classes. |
-| `report.getTemplate()` | Access the editable report template. |
-| `template.setTemplateCell(row, col, settings)` | Set the binding and expansion of a template cell. |
-| `report.refresh()` | Regenerate the preview from the template and source data. |
-| `report.renderMode(mode)` | Switch between `Design`, `Preview` and `PaginatedPreview`. |
-| `report.getRange()`, `report.getValue(row, col)` | Read the currently rendered area and values. |
-| `template.setPaginationSetting(settings)` | Set page divisions, identifying the expansion cell by A1 address. |
-| `report.getPagesCount()`, `report.currentPage(index?)` | Read page count and query/select the zero-based current page. |
-| `report.generatePageSheets(addToSpread, nameGenerator?)` | Generate static worksheets from a paginated preview. False returns independent worksheets; true appends them to the parent workbook. |
+## API principali
 
-Tab, cell and page indices are zero-based. An A1 address in
-`paginationDataCell` instead uses spreadsheet notation.
+Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-## Working TypeScript example
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `workbook.dataManager().addTable(name, options).fetch()` | Carica i record | Prima di espandere il template |
+| `workbook.addSheetTab(index, name, SheetType.reportSheet)` | Crea un tab report | Usa il data manager del workbook |
+| `GC.Spread.Report.ReportSheet`, `TemplateSheet` | Anteprima e template sorgente | Classi del core |
+| `report.getTemplate()` | Accede al template modificabile | |
+| `template.setTemplateCell(row, col, settings)` | Definisce binding ed espansione della cella | Coordinate da zero |
+| `template.setPaginationSetting(settings)` | Configura la paginazione | Cella da espandere in notazione A1 |
+| `report.refresh()`, `renderMode(mode)` | Rigenera il report o cambia modalità | `Design`, `Preview`, `PaginatedPreview` |
+| `report.getRange()`, `getValue(row, col)` | Legge area e valori visualizzati | |
+| `report.getPagesCount()`, `currentPage(index?)` | Legge il numero di pagine e legge/imposta quella corrente | Indice da zero |
+| `report.generatePageSheets(addToSpread, nameGenerator?)` | Genera fogli statici dall’anteprima paginata | Con false restano fuori dal workbook |
 
-Fetch three records, expand a list in column A, select the second page
-and generate static page worksheets. No DOM host is needed for this example.
+## Esempio TypeScript
+
+Carica tre record, espandi un elenco da un template in colonna A e suddividilo in pagine da due record. Genera fogli indipendenti per le pagine. Per visualizzare il report passa un host HTML al costruttore del workbook.
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-reportsheet-addon';
 
 const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
@@ -92,24 +97,15 @@ try {
 }
 ```
 
-The template is the source of the report; edit bound cells there and
-refresh rather than relying on edits to the generated preview.
-In paginated preview, read values relative to the selected page.
-With false, static page generation leaves both workbook sheet and tab
-counts unchanged and restores the selected preview page.
+In React importa il pacchetto all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+`SpreadSheetsProvider` (controlla che non sia nullo). Carica i dati in modo asincrono e crea il report durante l’inizializzazione o da un evento, non durante il render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+Il pacchetto non esporta componenti React o provider propri.
 
-## Browser and React lifecycle
+## Failure Mode: importare le classi report dall’add-on
 
-For a visible report, create the workbook with a sized HTML host.
-With the OpenSheets React wrapper, import the add-in once at application
-startup, then use the live workbook from the SpreadSheets initializer
-or the `useSpreadSheets` hook within a `SpreadSheetsProvider`. Guard
-against null, and perform asynchronous data loading and report creation
-outside React render. Use the wrapper's workbook rather than creating
-a second one or destroying the wrapper-owned instance. The add-in
-provides no React component, context or provider of its own.
-
-## Failure Mode: importing report classes from the add-in
+La classe ReportSheet appartiene al namespace del core.
 
 **Wrong:**
 
@@ -120,16 +116,14 @@ import { ReportSheet } from '@opensheets/spread-sheets-reportsheet-addon';
 **Correct:**
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-reportsheet-addon';
 const ReportSheet = GC.Spread.Report.ReportSheet;
 ```
 
-The class belongs to the core namespace.
+## Failure Mode: generare pagine dall’anteprima normale
 
-## Failure Mode: generating pages in normal preview
-
-Assume the bound report and configured pagination from the example are live.
+Supponendo che il report e la configurazione dell’esempio siano attivi, seleziona la modalità paginata.
 
 **Wrong:**
 
@@ -145,12 +139,11 @@ report.renderMode('PaginatedPreview');
 const staticPages = report.generatePageSheets(false);
 ```
 
-Setting pagination alone does not switch the render mode.
-Page generation returns an empty array outside paginated preview.
+Configurare la paginazione non cambia automaticamente la modalità.
 
-## Failure Mode: assuming a report tab is excluded from sheet counts
+## Failure Mode: assumere che i report non rientrino nel conteggio dei fogli
 
-Assume the workbook contains only the report from the example.
+Supponendo che il workbook contenga solo il report dell’esempio, confronta i conteggi prima e dopo, senza assumere zero fogli.
 
 **Wrong:**
 
@@ -169,7 +162,13 @@ console.log(workbook.getSheetCount() === sheetCount); // true
 console.log(workbook.getSheetTabCount() === tabCount); // true
 ```
 
-The report tab itself participates in the sheet count in OpenSheets.
-Check the counts relative to their pre-generation values rather than
-assuming zero sheets. Use false when the returned pages should stay
-outside the workbook.
+Usa false per mantenere i fogli generati fuori dal workbook.
+
+## Altri contratti e limiti
+
+- Carica i dati prima di espandere il template. Modifica le celle del template, non l’anteprima generata, e chiama `refresh()` per rigenerare il report.
+- Configura la paginazione e passa a `PaginatedPreview` prima di generare i fogli: negli altri modi `generatePageSheets` restituisce un array vuoto.
+- Gli indici di tab, cella e pagina partono da zero; `paginationDataCell` usa invece la notazione A1. Nell’anteprima paginata i valori si riferiscono alla pagina selezionata.
+- `generatePageSheets(false)` lascia invariato il numero di fogli e di tab e ripristina la pagina selezionata. Passa `true` per aggiungere i fogli al workbook. Il conteggio iniziale dei fogli comprende anche i report.
+
+Per i formati distribuiti e la migrazione degli import, vedi il `README.md`.

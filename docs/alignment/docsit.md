@@ -120,8 +120,44 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     112, `barcode/test/addon.test.ts` 111, `pdf/test/addon.test.ts` 106.
     Documentazione più estesa: Gantt README 187 righe, skill 185.
     Nessuna nuova eccezione STD-07/B11.5.
-- [ ] STD-11 / AGT-02 docsit add-on (gruppo 2/2): print, reportsheet-addon, resources-it, shapes, slicers, tablesheet.
+- [x] STD-11 / AGT-02 docsit add-on (gruppo 2/2): print, reportsheet-addon,
+  resources-it, shapes, slicers, tablesheet.
+  - Esito: sei README in italiano, con titoli per suffisso, caratteristiche,
+    installazione e peer, quick start, contratti e limiti, catalogo API,
+    migrazione prima/dopo, formati distribuiti, sviluppo e agenti AI.
+    Sei skill con frontmatter inglese, corpo italiano e tre Failure Mode
+    Wrong/Correct ciascuna. Chiariti l'uso dell'unico alias del core,
+    gli indici di pagina/riga, le sorgenti dati e la distinzione fra
+    registrazione delle risorse italiane, cultura UI e lingua delle formule.
+    JSDoc e commenti originali tradotti, anche nei finalize; il generatore
+    delle dichiarazioni di resources-it emette gli stessi tipi con JSDoc
+    italiani. AST senza commenti identico per tutti i 24 file TypeScript
+    modificati, incluse le dichiarazioni del template. Nessun cambiamento
+    a codice eseguibile, API, configurazioni o test.
+  - Verifiche seriali: `npm run build -w <ws>`, `npm run typecheck -w <ws>`,
+    `npm test -w <ws> -- --maxWorkers=4` per i sei workspace (exit 0);
+    `npm test -w @opensheets/compat -- --maxWorkers=4` e `npm run lint`
+    (exit 0). Conteggi prima/dopo identici: print 2 file / 6 test,
+    reportsheet-addon 2 / 5, resources-it 2 / 7, shapes 2 / 6, slicers 2 / 6,
+    tablesheet 2 / 5, compat 4 / 255 (totale 16 file / 290 test passati).
+  - Compilati 36 frammenti TypeScript corretti di README e skill (quick start,
+    migrazioni e Failure Mode) con le opzioni dei rispettivi workspace,
+    usando il peer locale al posto del segnaposto e il contesto dei
+    frammenti (exit 0, nessun file aggiunto).
+    `npm pack --dry-run --json -w <ws>`: stessi insiemi di percorsi prima/dopo
+    per ciascun pacchetto (resources-it 9/9, gli altri 10/10), README e skill
+    inclusi. `git diff --check` pulito. Nessun test toccato, nessun server
+    avviato.
+  - File più grandi (wc -l): codice `resources-it/lib/register.ts` 89,
+    `reportsheet-addon/lib/install.ts` 30, `print/lib/install.ts` 29.
+    Test invariati: `resources-it/test/resources-it.test.ts` 120,
+    `slicers/test/addon.test.ts` e `print/test/addon.test.ts` 116 ciascuno,
+    `shapes/test/addon.test.ts` 110. Documentazione più estesa: skill
+    TableSheet 181 righe, README TableSheet 172.
+    Nessuna nuova eccezione STD-07/B11.5.
 
 ## Richieste al supervisore
 
 Nessuna aperta.
+
+STATO: TRACCIA COMPLETATA

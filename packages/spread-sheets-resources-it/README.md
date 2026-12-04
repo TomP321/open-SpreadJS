@@ -1,31 +1,41 @@
-# @opensheets/spread-sheets-resources-it
+# spread-sheets-resources-it
 
-Italian (it-IT) localization for the OpenSheets spreadsheet core: number and
-date conventions, currency and cell formats, plus Italian UI strings for
-menus, filters, comments, panels, the status bar and sheet labels.
+Pacchetto di localizzazione italiana (it-IT) del core: formati di numeri, date e valute, testi di menu, filtri, commenti, pannelli, barra di stato ed etichette dei fogli.
 
-## Installation
+## Caratteristiche principali
 
-Install the resources package and its core peer under the names used by the
-application:
+- **Cultura italiana**: registra formati e testi della UI.
+- **Formule italiane**: attiva la lingua di calcolo quando il core la supporta.
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+## Installazione
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-resources-it package name>@npm:@opensheets/spread-sheets-resources-it@^0.1.0"
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
+
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-resources-it@^0.1.0
 ```
 
-Import the package after the core and before creating the workbook. The
-package registers Italian resources and selects the Italian calculation
-language, but does not change the selected UI culture.
+Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-resources-it esistente>@npm:@opensheets/spread-sheets-resources-it@^0.1.0"`
+al posto di `@opensheets/spread-sheets-resources-it`, sostituendo il relativo segnaposto.
 
-## Example (TypeScript)
+## Peer dependencies
 
-This example uses a workbook without a DOM host. Select the UI culture
-explicitly and reset the shared settings to English when finished.
+Il progetto che installa il pacchetto porta la propria istanza del core, usando
+l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
+diverso: usa lo stesso alias in tutti gli import. Il pacchetto non richiede React.
+
+Il pacchetto espone cinque export nominati e registra le risorse all’import.
+
+## Quick start
+
+Seleziona esplicitamente la cultura della UI e usa le formule italiane in un workbook senza host DOM. Al termine dell’esempio isolato ripristina le impostazioni condivise in inglese.
+Nei frammenti sostituisci il segnaposto dell’import del core con l’alias installato
+(e il nome del pacchetto se hai installato anche il suo alias).
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
+import { GC } from '<spread-sheets esistente>';
 import { cultureName } from '@opensheets/spread-sheets-resources-it';
 
 const cultures = GC.Spread.Common.CultureManager;
@@ -47,69 +57,99 @@ try {
 }
 ```
 
-## Public exports
+## Comportamento da conoscere
 
-| Export | Purpose |
+- Importa le risorse dopo il core e prima di creare il workbook. L’import registra i testi italiani e attiva le formule italiane se supportate, ma non seleziona la cultura della UI.
+- Tratta gli oggetti esportati come sola lettura: sono dati semplici di tipo `Record<string, unknown>`, non istanze di `CultureInfo`. Leggi la cultura registrata dal manager.
+- La registrazione ripetuta conserva l’eventuale istanza italiana e unisce i namespace delle risorse. Può lanciare se manca la cultura italiana e il core non fornisce un costruttore `CultureInfo`, o se la registrazione fallisce. Un manager assente o incompatibile produce un avviso e restituisce false. Un esito positivo non garantisce che un core esterno supporti le formule italiane.
+- Cultura UI e lingua delle formule sono impostazioni distinte e condivise da tutti i workbook della stessa istanza del core. Gestiscile centralmente: non ripristinarle allo smontaggio di ogni singolo workbook.
+- Con le formule italiane usa il punto e virgola tra gli argomenti e la virgola decimale. `getFormula()` restituisce il testo localizzato senza il segno uguale iniziale; memorizzazione, `toJSON()` e XLSX usano la rappresentazione inglese invariante.
+- `languagePackages('')` ripristina l’uso delle formule inglesi senza cambiare la cultura della UI. Seleziona la cultura prima di creare i controlli: cambiarla dopo non ricostruisce quelli che memorizzano i testi alla costruzione.
+
+In React importa il pacchetto all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+`SpreadSheetsProvider` (controlla che non sia nullo). Seleziona cultura e lingua delle formule all’avvio prima di montare SpreadSheets. Inserisci le formule nel workbook del wrapper.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+Il pacchetto non esporta componenti React o provider propri.
+
+## API principali
+
+Gli ultimi metodi della tabella appartengono al core.
+
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `cultureName` | Chiave di registrazione | `'it-it'` |
+| `cultureDisplayName` | Nome della cultura | `'it-IT'` |
+| `culture` | Dati di cultura, convenzioni e formati predefiniti | Sola lettura |
+| `resources` | Testi UI per namespace | Es. contextMenu, filter, comments; sola lettura |
+| `registerItalian(gc)` | Registra su un namespace esplicito | true se registrato, false con avviso se manca un manager compatibile; può lanciare |
+| `GC.Spread.Common.CultureManager.culture('it-it')` | Seleziona la cultura UI | Chiavi non sensibili a maiuscole/minuscole |
+| `CultureManager.getCultureInfo('it-it')` | Legge la cultura registrata | Formati e convenzioni |
+| `CultureManager.getResources('it-it')` | Legge i testi registrati | |
+| `GC.Spread.CalcEngine.LanguagePackages.languagePackages('it')` | Seleziona le formule italiane | Stringa vuota per ripristinare l’inglese |
+
+## Migrazione dagli import precedenti
+
+L’API e l’import del pacchetto non cambiano. Se usavi l’import di default del core, usa invece un import namespace o nominato.
+
+#### SBAGLIATO ❌
+
+```ts
+import GC from '<spread-sheets esistente>';
+import '@opensheets/spread-sheets-resources-it';
+```
+
+#### CORRETTO ✅
+
+```ts
+import { GC } from '<spread-sheets esistente>';
+import '@opensheets/spread-sheets-resources-it';
+```
+
+## Formati distribuiti
+
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file corrispondono a quelli del componente di riferimento.
+Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
+alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
+di ordine di caricamento. Seleziona poi la cultura della UI prima di creare i controlli.
+
+| Percorso | Formato |
 | --- | --- |
-| `cultureName` | Registration key, `'it-it'`. |
-| `cultureDisplayName` | Culture name, `'it-IT'`. |
-| `culture` | Italian number/date conventions and predefined formats as plain data. |
-| `resources` | UI text grouped by namespace, for example `contextMenu` and `filter`. |
-| `registerItalian(gc)` | Register on an explicit core namespace; returns `true` on success, or `false` with a warning if no compatible manager is found. |
-
-Treat the exported data objects as read-only; their public types are
-`Record<string, unknown>`, not instances of `CultureInfo`.
-Registration can be repeated: it preserves an existing Italian culture
-instance and merges the resource namespaces. It can throw if a host
-without the Italian culture provides no `CultureInfo` constructor.
-
-For the active core, use `CultureManager.culture('it-it')` to select the
-UI locale, `getCultureInfo('it-it')` for format information and
-`getResources('it-it')` for registered strings (culture keys are
-case-insensitive).
-
-## Formula and UI language are separate
-
-Both settings are shared by workbooks using the same core instance.
-With the Italian formula language active, enter function arguments with
-semicolons and decimal numbers with commas. `getFormula()` returns the
-localized display text without the leading equals sign; storage,
-`toJSON()` and XLSX use the invariant English representation.
-Calling `languagePackages('')` restores English formula input and
-display, without switching the UI culture.
-
-The core already provides Italian culture data; this package registers
-the resource table and activates Italian formulas on import. Controls
-that capture captions at construction should be created after the UI
-culture is selected. Changing the culture later does not rebuild existing
-controls.
-
-## Browser scripts
-
-Load the core script first, then the resources script. Use the files from
-your installed OpenSheets packages (or their npm aliases).
-
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+| `dist/index.js` | ESM |
+| `dist/index.cjs` | CommonJS |
+| `dist/index.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| `dist/<file-prefix>.sheets.resources.it.min.js` | Script tag (compatibile AMD/CommonJS) |
 
 ```html
-<script src="@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
-<script src="@opensheets/spread-sheets-resources-it/dist/<file-prefix>.sheets.resources.it.min.js"></script>
+<script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/@opensheets/spread-sheets-resources-it/dist/<file-prefix>.sheets.resources.it.min.js"></script>
 <script>GC.Spread.Common.CultureManager.culture('it-it');</script>
 ```
 
-## Migration from earlier imports
+## Sviluppo e manutenzione della libreria
 
-The five named exports and automatic registration are unchanged. Replace
-the former default import of the core with a named or namespace import.
+Dalla radice del repository:
 
-```ts
-// Before
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-resources-it';
-
-// After
-import { GC } from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-resources-it';
+```bash
+npm run build -w @opensheets/spread-sheets-resources-it
+npm run typecheck -w @opensheets/spread-sheets-resources-it
+npm test -w @opensheets/spread-sheets-resources-it -- --maxWorkers=4
+npm run lint
 ```
 
-Licence: MIT (see `LICENSE.md`).
+- `lib/main.ts` è il barrel; `lib/register.ts` contiene
+  la registrazione delle risorse, `lib/browser.ts` l’entry per gli script tag.
+- I test Vitest in `test/` verificano il comportamento del pacchetto.
+- Ogni modifica visibile al consumer va in `[Unreleased]` di
+  [CHANGELOG.md](../../CHANGELOG.md), con eventuale migrazione prima/dopo.
+
+### Per agenti AI
+
+- Contratto d’uso per chi **consuma** il pacchetto:
+  [skills/spread-sheets-resources-it/SKILL.md](skills/spread-sheets-resources-it/SKILL.md)
+  (pubblicato anche nel pacchetto npm).
+- Per chi **modifica** la libreria: `AGENTS.md` e le skill
+  `.claude/skills/riskapp-*` nella radice del repository.
+
+Licenza: MIT (vedi [LICENSE.md](LICENSE.md)).

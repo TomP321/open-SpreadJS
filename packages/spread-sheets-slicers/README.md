@@ -1,35 +1,43 @@
-# @opensheets/spread-sheets-slicers
+# spread-sheets-slicers
 
-Optional OpenSheets add-in for worksheet slicers: interactive table and pivot
-field filters, plus timelines for pivot date fields. The spreadsheet core
-already implements these objects and their data models. This package checks
-the host without activating a separate engine or changing workbook state.
-Loading it repeatedly is safe.
+Add-on opzionale per slicer di tabelle e pivot, con timeline per i campi data delle pivot. Il core implementa già gli oggetti e i modelli di filtro.
 
-## Installation
+## Caratteristiche principali
 
-Install the add-in and its peer for the reference `spread-sheets` package using npm aliases
-for OpenSheets:
+- **Slicer di tabella e pivot**: filtra i record per valori distinti.
+- **Timeline**: seleziona date di una pivot.
 
-Replace each `<existing … package name>` placeholder with the full package name your app already imports (same suffix as its OpenSheets counterpart); use the installed alias names consistently in your own imports.
+## Installazione
 
-```sh
-npm install "<existing spread-sheets package name>@npm:@opensheets/spread-sheets@^0.1.0" "<existing spread-sheets-slicers package name>@npm:@opensheets/spread-sheets-slicers@^0.1.0"
+Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
+riferimento avente lo stesso suffisso.
+
+```bash
+npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-slicers@^0.1.0
 ```
 
-The add-in has no named or default exports. Import it for its side effect;
-use the slicer APIs from the core.
+Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
+l’alias `"<spread-sheets-slicers esistente>@npm:@opensheets/spread-sheets-slicers@^0.1.0"`
+al posto di `@opensheets/spread-sheets-slicers`, sostituendo il relativo segnaposto.
 
-## Example (TypeScript)
+## Peer dependencies
 
-Create a table slicer bound to the Region column of an existing table.
-Rename its caption, apply a filter using the table's shared slicer data,
-then clear the filter and remove the slicer. The model works without a
-DOM host; supply an HTML host to the Workbook constructor for interactive
-slicer controls.
+Il progetto che installa il pacchetto porta la propria istanza del core, usando
+l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
+diverso: usa lo stesso alias in tutti gli import. Il pacchetto non richiede React.
+
+L’add-on non espone export nominati né di default: importalo per il suo effetto
+di inizializzazione. Verifica soltanto la presenza del costruttore `Workbook`,
+senza registrare un motore separato o modificare il workbook. Puoi caricarlo più volte.
+
+## Quick start
+
+Crea uno slicer per la colonna Region di una tabella. Imposta didascalia e larghezza, filtra tramite il modello condiviso, poi azzera il filtro e rimuovi lo slicer.
+Nei frammenti sostituisci il segnaposto dell’import del core con l’alias installato
+(e il nome del pacchetto se hai installato anche il suo alias).
 
 ```ts
-import * as GC from '@opensheets/spread-sheets';
+import * as GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-slicers';
 
 const workbook = new GC.Spread.Sheets.Workbook();
@@ -52,57 +60,97 @@ try {
 }
 ```
 
-## Main API
+## Comportamento da conoscere
 
-| API | Purpose |
-| --- | --- |
-| `sheet.slicers.add(name, targetName, itemName, style?, type?)` | Bind a new slicer to an existing table column or pivot field on the sheet. The default type is `GC.Spread.Sheets.Slicers.SlicerType.table`. |
-| `SlicerType.pivotTable`, `SlicerType.pivotTimeline` | Select pivot field items or a date timeline; supply the pivot table name as the target. |
-| `slicer.captionName(value?)`, `width(value?)`, `height(value?)` | Read or set the caption and pixel dimensions. |
-| `sheet.slicers.get(name)`, `all(targetName?, itemName?)` | Look up a slicer (undefined if absent) or list slicers by source and field. |
-| `sheet.slicers.remove(name)`, `clear()` | Remove a named slicer or empty the collection. |
-| `table.getSlicerData()` | Access the shared filtering model for that table. |
-| `data.getExclusiveData(columnName)` | Read distinct column values; use their zero-based indexes for selection, not worksheet row indexes. |
-| `data.doFilter(columnName, conditional)`, `doUnfilter(columnName)` | Apply or clear a column filter on the table. |
+- Crea la tabella o pivot prima di collegare lo slicer. Il nome della sorgente è quello della tabella o pivot, non del foglio; una sorgente sconosciuta lancia un errore.
+- La prima riga della tabella contiene le intestazioni. Gli slicer della stessa tabella condividono il modello di filtro, che mantiene visibili tutte le righe con i valori selezionati. Rimuovi esplicitamente il filtro quando hai finito.
+- Gli indici del filtro sono quelli dei valori distinti nella lista corrente, non le coordinate delle righe del foglio.
+- Una timeline richiede un campo data di una pivot; una tabella ordinaria può essere la sorgente dati della pivot, non della timeline.
+- Il modello funziona senza host DOM; per controlli interattivi passa un elemento HTML montato e dimensionato al costruttore del workbook e distruggilo allo smontaggio.
 
-Create the source table or pivot table before adding its slicer; an unknown
-target name throws an error. Slicers of the same table share filter data.
-A timeline needs a pivot date field, not a regular worksheet table.
+In React importa il pacchetto all’avvio dell’applicazione. Usa il workbook
+fornito dall’inizializzatore di `SpreadSheets` o da `useSpreadSheets` dentro
+`SpreadSheetsProvider` (controlla che non sia nullo). Inizializza tabelle e slicer sul workbook esistente durante l’inizializzazione o da un evento, non ad ogni render.
+Lascia che sia il wrapper a distruggere il workbook che gestisce.
+Il pacchetto non esporta componenti React o provider propri.
 
-## Migration from earlier imports
+## API principali
 
-The side-effect import and slicer APIs are unchanged. Replace the former
-core default import with a namespace or named import:
+Le API qui sotto appartengono al core, non sono export dell’add-on.
+
+| Export / API | Che cosa fa | Note |
+| --- | --- | --- |
+| `sheet.slicers.add(name, targetName, itemName, style?, type?)` | Crea uno slicer per una sorgente e un campo esistenti | Default: `GC.Spread.Sheets.Slicers.SlicerType.table` |
+| `Slicers.SlicerType.pivotTable`, `pivotTimeline` | Seleziona elementi pivot o timeline di date | Target = nome pivot |
+| `slicer.sourceName()`, `captionName(value?)` | Legge il campo associato e legge/imposta la didascalia | |
+| `slicer.width(value?)`, `height(value?)` | Legge o aggiorna le dimensioni | Pixel |
+| `sheet.slicers.get(name)`, `all(targetName?, itemName?)` | Ricerca per nome o elenca per sorgente/campo | get restituisce undefined se assente |
+| `sheet.slicers.remove(name)`, `clear()` | Rimuove uno slicer o svuota la collezione | |
+| `table.getSlicerData()` | Accede al modello condiviso | Della tabella |
+| `data.getExclusiveData(columnName)` | Legge i valori distinti | Indici da zero |
+| `data.doFilter(columnName, condition)`, `doUnfilter(columnName)` | Seleziona valori o azzera il filtro | Per colonna |
+
+## Migrazione dagli import precedenti
+
+L’API e l’import del pacchetto non cambiano. Se usavi l’import di default del core, usa invece un import namespace o nominato.
+
+#### SBAGLIATO ❌
 
 ```ts
-// Before
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-slicers';
-
-// After
-import * as GC from '@opensheets/spread-sheets';
+import GC from '<spread-sheets esistente>';
 import '@opensheets/spread-sheets-slicers';
 ```
 
-## Package layout
+#### CORRETTO ✅
 
-In file paths, replace `<file-prefix>` with the actual prefix of the matching file in the installed package’s `dist/` or `styles/` directory; filenames match the reference packages.
+```ts
+import * as GC from '<spread-sheets esistente>';
+import '@opensheets/spread-sheets-slicers';
+```
 
-| Path | Format |
+## Formati distribuiti
+
+Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
+installato: i nomi dei file corrispondono a quelli del componente di riferimento.
+Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
+alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
+di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
+
+| Percorso | Formato |
 | --- | --- |
-| `dist/<file-prefix>.sheets.slicers.esm.js` | ESM side-effect entry |
-| `dist/<file-prefix>.sheets.slicers.cjs` | CommonJS entry |
-| `dist/<file-prefix>.sheets.slicers.min.js` | Browser script tag (AMD/CommonJS aware) |
-| `dist/<file-prefix>.sheets.slicers.d.ts` / `.d.cts` | Side-effect type declarations |
-
-For script-tag use, load the OpenSheets core first:
+| `dist/<file-prefix>.sheets.slicers.esm.js` | ESM |
+| `dist/<file-prefix>.sheets.slicers.cjs` | CommonJS |
+| `dist/<file-prefix>.sheets.slicers.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| `dist/<file-prefix>.sheets.slicers.min.js` | Script tag (compatibile AMD/CommonJS) |
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
+<script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="./node_modules/@opensheets/spread-sheets-slicers/dist/<file-prefix>.sheets.slicers.min.js"></script>
 ```
 
-The browser entry throws if the core global is absent. A supplied namespace
-without a Workbook constructor produces a warning.
+## Sviluppo e manutenzione della libreria
 
-Licence: MIT (see `LICENSE.md`).
+Dalla radice del repository:
+
+```bash
+npm run build -w @opensheets/spread-sheets-slicers
+npm run typecheck -w @opensheets/spread-sheets-slicers
+npm test -w @opensheets/spread-sheets-slicers -- --maxWorkers=4
+npm run lint
+```
+
+- `lib/main.ts` è il barrel; `lib/install.ts` contiene
+  il controllo del core, `lib/browser.ts` l’entry per gli script tag.
+- I test Vitest in `test/` verificano il comportamento del pacchetto.
+- Ogni modifica visibile al consumer va in `[Unreleased]` di
+  [CHANGELOG.md](../../CHANGELOG.md), con eventuale migrazione prima/dopo.
+
+### Per agenti AI
+
+- Contratto d’uso per chi **consuma** il pacchetto:
+  [skills/spread-sheets-slicers/SKILL.md](skills/spread-sheets-slicers/SKILL.md)
+  (pubblicato anche nel pacchetto npm).
+- Per chi **modifica** la libreria: `AGENTS.md` e le skill
+  `.claude/skills/riskapp-*` nella radice del repository.
+
+Licenza: MIT (vedi [LICENSE.md](LICENSE.md)).

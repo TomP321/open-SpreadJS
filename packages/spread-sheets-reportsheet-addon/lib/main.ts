@@ -1,11 +1,12 @@
 /**
- * Optional report-sheet entry for OpenSheets. Import it for its side effect:
- * the host check confirms that the core Workbook constructor is available.
- * ReportSheet, TemplateSheet, data bindings and paginated previews already
- * belong to the core, so loading this module does not alter the workbook.
+ * Entry opzionale per i fogli report. L’import verifica che il costruttore
+ * Workbook del core sia disponibile. ReportSheet, TemplateSheet, binding ai
+ * dati e anteprime paginate appartengono già al core, quindi il caricamento
+ * del modulo non modifica il workbook.
+ * Sostituisci il segnaposto con l’alias installato per il core.
  *
  * @example
- * import * as GC from '@opensheets/spread-sheets';
+ * import * as GC from '<spread-sheets esistente>';
  * import '@opensheets/spread-sheets-reportsheet-addon';
  * const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
  * const report = workbook.addSheetTab(0, 'Orders', GC.Spread.Sheets.SheetType.reportSheet);

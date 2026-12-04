@@ -1,28 +1,28 @@
 import fs from 'node:fs';
 
-// Preserve the deliberately narrow public declaration contract instead of exposing
-// the inferred literal types of the culture and string tables.
+// Mantiene le dichiarazioni pubbliche essenziali senza esporre
+// i tipi letterali inferiti dalle tabelle di cultura e testi.
 const declarations = `/**
- * Italian (it-IT) resources for the OpenSheets spreadsheet core.
- * Importing the package (or loading \`dist/gc.spread.sheets.resources.it.min.js\`
- * after the core) registers the \`it-it\` culture and its UI string table.
- * Selects the Italian formula language when supported, but not the UI culture.
+ * Risorse italiane (it-IT) per il core.
+ * L’import (o il caricamento del relativo script delle risorse dopo il core)
+ * registra la cultura italiana e i testi UI. Seleziona la lingua italiana
+ * delle formule quando supportata ma non la cultura UI.
  */
-/** Lowercase registration key ("it-it") for culture and resource lookups. */
+/** Chiave di registrazione minuscola ("it-it") per cercare cultura e risorse. */
 export declare const cultureName: string;
-/** Culture name ("it-IT") used when constructing an Italian CultureInfo. */
+/** Nome della cultura ("it-IT") usato per creare un CultureInfo italiano. */
 export declare const cultureDisplayName: string;
-/** Italian culture data: number and date conventions and predefined cell formats. Treat as read-only. */
+/** Dati della cultura italiana: convenzioni per numeri e date e formati di cella predefiniti. Da trattare come sola lettura. */
 export declare const culture: Record<string, unknown>;
-/** Italian UI strings grouped by namespace, such as contextMenu, filter and comments. Treat as read-only. */
+/** Testi UI italiani raggruppati per namespace, es. contextMenu, filter e comments. Da trattare come sola lettura. */
 export declare const resources: Record<string, unknown>;
 /**
- * Registers Italian UI resources, preserving an existing Italian CultureInfo.
- * Also attempts to select the Italian calculation language; does not select
- * the UI culture. Repeated registration is supported.
- * @param gc - Host core namespace containing Spread.Common.CultureManager.
- * @returns True if registered; false with a warning if the manager is missing or incompatible.
- * @throws If the host needs a new CultureInfo but provides no constructor, or registration fails.
+ * Registra le risorse UI italiane, conservando un eventuale CultureInfo italiano.
+ * Tenta anche di selezionare la lingua italiana delle formule senza cambiare
+ * la cultura UI. Puoi ripetere la registrazione.
+ * @param {unknown} gc - namespace del core contenente Spread.Common.CultureManager.
+ * @returns {boolean} - true se registrato; false con avviso se il manager è assente o incompatibile.
+ * @throws se serve un nuovo CultureInfo ma manca il costruttore, o se la registrazione fallisce.
  */
 export declare function registerItalian(gc: unknown): boolean;
 `;

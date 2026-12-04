@@ -1,10 +1,9 @@
 /**
- * Italian localization entry for the spreadsheet core.
- *
- * Importing this package registers the Italian culture and UI resources on the
- * core peer and selects the Italian formula language when supported. Selecting
- * the UI culture is a separate step: call CultureManager.culture('it-it').
- * The registration can run before creating any workbook.
+ * Entry di localizzazione italiana per il core.
+ * L’import registra cultura e risorse UI sul peer e seleziona la lingua
+ * italiana delle formule quando supportata. Seleziona separatamente la
+ * cultura UI con CultureManager.culture('it-it').
+ * Puoi registrare le risorse prima di creare qualsiasi workbook.
  */
 import * as core from '@mescius/spread-sheets';
 import { culture, cultureDisplayName, cultureName, registerItalian, resources } from './register.ts';
