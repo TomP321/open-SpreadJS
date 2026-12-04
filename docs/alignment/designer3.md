@@ -577,7 +577,7 @@ Inventario aggiuntivo dei sorgenti >~100 (wc -l; test e tooling esclusi, ecceden
 | File | Righe | Stato |
 |---|---:|---|
 | Designer lib/icons.tsx | 3142 → 72 | diviso (61 moduli interni, max 95 righe) |
-| Designer lib/designer.ts | 1816 | da fare |
+| Designer lib/designer.ts | 1816 → 1443 | diviso; eccezione motivata per la classe pubblica residua |
 | Designer lib/config.ts | 1274 | da fare |
 | Designer lib/designer-data-dialogs.ts | 624 | da fare |
 | Designer lib/designer-sheet-dialogs.ts | 504 | da fare |
@@ -612,3 +612,14 @@ Prima della tranche successiva correggere il gate dopo `be2bc49`: resources-it, 
 - TASK 122 mirato: 112/112 passati. Gate completi, consecutivi: `npm run build -w @opensheets/<ws>`, `npm run typecheck -w @opensheets/<ws>`, `npm test -w @opensheets/<ws> -- --maxWorkers=4` tutti exit 0 per Designer (200 file / 1442 test, invariati; 219,30 s), resources-it (3 file / 125 test, prima 124 passati + 1 fallito; 8,02 s), resources-en (1 file / 2 test, invariati; 7,66 s). `npm run lint` 0; `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 8,53 s); `git diff --check` 0. Warning bundler e canvas jsdom non bloccanti; CSS pubblicabili invariati, nessun server avviato.
 - File maggiori (wc -l): Designer resources.ts 3640 (dati), resources-it resources.ts 3399 (stringhe), styles.css 2527 (condiviso), designer.ts 1816, names-generated.ts 1464 (dati), config.ts 1274, designer-data-dialogs.ts 624, designer-sheet-dialogs.ts 504. Inventario aggiornato; nessuna nuova eccedenza di codice.
 - STD-07 terza fase resta [~]; gate della tranche 1 corretto. Prossima sessione: `designer.ts`; STD-09 terza fase ancora da fare.
+
+### Tranche 2 — classe Designer, lifecycle e deleghe [x] (2026-12-04)
+
+Trattare `lib/designer.ts` (1816 righe da wc -l). Estrarre lifecycle (host, workbook e root), gestione degli eventi e invalidazione, registro dei comandi, composizione dei dialoghi e message box, operazioni di commento/calcolo e tema in moduli interni per responsabilità. Conservare dichiarazioni, inizializzatori, overload e deleghe della classe pubblica (inclusi i membri privati e il costruttore), l'ordine delle mutazioni, il binding di `this` e i punti di import. La classe resta unica, senza mixin o cambiamenti della forma delle istanze/prototipo; l'eccedenza residua sarà motivata. Baseline 200 file / 1442 test. Nessuna modifica a test, barrel pubblico o pacchetti altrui; nessun formatter. CSS pubblicabili da riportare alla baseline se rigenerati.
+
+
+**Esito:** `designer.ts` da 1816 a 1443 righe; estratti 15 moduli interni (11–82 righe) per inizializzazione, lifecycle del workbook, configurazione, eventi, invalidazione, comandi globali, apertura/chiusura dialoghi (anche stack), message box, Save File, tema, commenti, calcolo e inserimento formula. La classe conserva i campi e i metodi originari, con deleghe e accessori diretti; nessuna classe base/mixin, nessun nuovo membro o stato allocato sulle istanze. Il bridge tipizzato di stato privato è una vista identità della stessa istanza: preserva la forma nominale e la mutabilità reentrante dei dialoghi, incluso il supporto ai test che invocano il prototipo con `call`. Confronto AST prima/dopo: tutte le 304 dichiarazioni, firme/overload e inizializzatori della classe identici, compresi i membri privati; identici anche re-export e funzioni top-level. Nessun cambio API percepibile, changelog o test.
+
+- Gate consecutivi: `npm run build -w @opensheets/spread-sheets-designer` 0 (warning non bloccanti bundler); `npm run typecheck -w @opensheets/spread-sheets-designer` 0 (anche preliminare); `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 0 (200 file / 1442 test prima e dopo, 225,13 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `npm test -w @opensheets/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 7,86 s); `git diff --check` 0. CSS pubblicabili invariati. Nessun server avviato.
+- 16 file di codice (1 modificato, 15 nuovi); max nuovi moduli: `designer-class/dialog-close.ts` 82, `initialization.ts` 72, `dialog-open.ts` 51. Maggiori file assegnati rimasti (wc -l): Designer resources.ts 3640 (dati), resources-it resources.ts 3399 (stringhe), styles.css 2527 (condiviso), names-generated.ts 1464 (dati), designer.ts 1443 (classe API, eccezione), config.ts 1274, designer-data-dialogs.ts 624, designer-sheet-dialogs.ts 504.
+- STD-07 terza fase resta [~]: prossima tranche configurazione Designer (`config.ts`) e tipi collegati (`types.ts`); gli altri file da fare sono nell'inventario. STD-09 terza fase non avviato.
