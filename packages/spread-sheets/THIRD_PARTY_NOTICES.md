@@ -1,6 +1,6 @@
 # Third-party notices
 
-OpenSheets is original code. The items below record data or reference material that came from
+Sheetsmith is original code. The items below record data or reference material that came from
 third-party open-source projects, with their licences.
 
 ## ZXing ("Zebra Crossing") — Apache License 2.0
@@ -26,7 +26,7 @@ were consulted as references and a local ZXing-based reader was used to verify r
 
 ## Carlito — SIL Open Font License 1.1
 
-- **What:** "OpenSheets Calibri Fallback" (Regular and Bold) in `packages/spread-sheets/src/features/web-fonts-data.ts`.
+- **What:** "Sheetsmith Calibri Fallback" (Regular and Bold) in `packages/spread-sheets/src/features/web-fonts-data.ts`.
   It is a modified version of the Carlito font: a Latin subset, renamed as the OFL requires for a modified version
   (Reserved Font Name "Carlito"), and stored as base64 WOFF2.
 - **Use:** only where Calibri is missing (macOS without Office, Linux). The core then registers these faces under the family

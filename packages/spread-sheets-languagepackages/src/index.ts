@@ -1,5 +1,5 @@
 /**
- * TASK 76: the calc-engine language packages add-in package (`@opensheets/spread-sheets-languagepackages`).
+ * TASK 76: the calc-engine language packages add-in package (`@sheetsmith/spread-sheets-languagepackages`).
  *
  * The official trial ships the calc-engine language-package layer as the separate package
  * `@mescius/spread-sheets-languagepackages` (script file `dist/gc.spread.calcengine.languagepackages.min.js`); applications list
@@ -16,7 +16,7 @@
  * same core and does nothing again, exactly like the trial's. It is the piece that makes the
  * drop-in alias work:
  *
- *   "@mescius/spread-sheets-languagepackages": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0"
+ *   "@mescius/spread-sheets-languagepackages": "npm:@sheetsmith/spread-sheets-languagepackages@^0.1.0"
  *
  * TASK 89 note: the core now ships the Italian (`it`) calc language package — function names,
  * ';'/'\' separators and the ',' decimal comma, activated with

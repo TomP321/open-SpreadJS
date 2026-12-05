@@ -19,7 +19,7 @@
  * hashes), so we follow the browser, not the CLI. The PDF then draws with
  * the very outlines and advances the canvas raster shows.
  *
- * Run: pnpm --filter @opensheets/compare pdf:oracle
+ * Run: pnpm --filter @sheetsmith/compare pdf:oracle
  * Needs: python3 with PyMuPDF (pip install pymupdf) — local dev tool only.
  */
 import { spawn, spawnSync } from 'node:child_process';

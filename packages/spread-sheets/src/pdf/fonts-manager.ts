@@ -208,7 +208,7 @@ function callProvider(provider: FallbackProvider, familyList: string, bold: bool
     if (bytes) font = parseFontData(bytes, 'PDFFontsManager.fallbackFont');
     else if (typeof result === 'string' && result.trim()) font = registeredFont(result, bold, italic);
   } catch (error) {
-    console.warn(`OpenSheets savePDF: PDFFontsManager.fallbackFont threw: ${String(error)}`);
+    console.warn(`Sheetsmith savePDF: PDFFontsManager.fallbackFont threw: ${String(error)}`);
   }
   fallbackCache.set(cacheKey, font);
   // TASK 129: bounded LRU — keys are arbitrary font-family lists seen while printing.

@@ -7,7 +7,7 @@ Add-on per filtrare dati tramite slicer e timeline. Puoi utilizzarlo con il [cor
 Per usare i bundle con script tag puoi installare i pacchetti direttamente, senza installare automaticamente i peer:
 
 ```bash
-npm install --legacy-peer-deps @opensheets/spread-sheets @opensheets/spread-sheets-slicers
+npm install --legacy-peer-deps @sheetsmith/spread-sheets @sheetsmith/spread-sheets-slicers
 ```
 
 Per usare un bundler, configura invece gli alias nel tuo `package.json`. Sostituisci ogni segnaposto con il nome (scope incluso) del corrispondente pacchetto di riferimento. Se la tua app lo importa già, mantieni gli import originali. Poi esegui `npm install` (o `pnpm install`).
@@ -15,8 +15,8 @@ Per usare un bundler, configura invece gli alias nel tuo `package.json`. Sostitu
 ```json
 {
   "dependencies": {
-    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-slicers>": "npm:@opensheets/spread-sheets-slicers@^0.1.1"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-slicers>": "npm:@sheetsmith/spread-sheets-slicers@^0.1.1"
   }
 }
 ```
@@ -28,9 +28,9 @@ Il pacchetto usa l’istanza di `spread-sheets` portata dalla tua app, tramite i
 ## Quick start
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-slicers';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-slicers';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const host = document.createElement('div');
 host.style.cssText = 'width: 100%; height: 400px';
@@ -48,8 +48,8 @@ sheet.slicers.add('s1', 'p1', 'Region', undefined, GC.Spread.Sheets.Slicers.Slic
 Carica prima il core, poi l’add-on:
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-slicers/dist/gc.spread.sheets.slicers.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-slicers/dist/gc.spread.sheets.slicers.min.js"></script>
 ```
 
 ## Comportamento da conoscere
@@ -76,9 +76,9 @@ La funzionalità è già inclusa nel core: l’import di questo pacchetto è ide
 ## Sviluppo e manutenzione della libreria
 
 ```bash
-pnpm --filter @opensheets/spread-sheets-slicers build
-pnpm --filter @opensheets/spread-sheets-slicers typecheck
-pnpm --filter @opensheets/spread-sheets-slicers test
+pnpm --filter @sheetsmith/spread-sheets-slicers build
+pnpm --filter @sheetsmith/spread-sheets-slicers typecheck
+pnpm --filter @sheetsmith/spread-sheets-slicers test
 ```
 
 Il punto di ingresso è `src/index.ts`. Esegui i comandi dalla root del workspace.

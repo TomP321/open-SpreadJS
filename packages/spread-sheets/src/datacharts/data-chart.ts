@@ -379,15 +379,15 @@ export class DataChart extends FloatingObject {
     override _render(view: WorkbookRenderer, layer: HTMLElement, zIndex: number): void {
         if (!this._element) {
             const element = document.createElement('div');
-            element.className = 'opensheets-floating-object';
+            element.className = 'sheetsmith-floating-object';
             element.tabIndex = 0;
             const content = document.createElement('div');
-            content.className = 'opensheets-floating-content';
+            content.className = 'sheetsmith-floating-content';
             if (this._canvas) content.append(this._canvas);
             element.append(content);
             for (const dir of ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se']) {
                 const handle = document.createElement('div');
-                handle.className = `opensheets-floating-handle handle-${dir}`;
+                handle.className = `sheetsmith-floating-handle handle-${dir}`;
                 handle.dataset.direction = dir;
                 element.append(handle);
             }
@@ -489,7 +489,7 @@ export class DataChart extends FloatingObject {
     private _ensureTooltip(element: HTMLElement): HTMLElement {
         if (!this._tooltip) {
             const tip = document.createElement('div');
-            tip.className = 'opensheets-datachart-tooltip';
+            tip.className = 'sheetsmith-datachart-tooltip';
             tip.style.cssText = 'display:none;position:absolute;z-index:3;pointer-events:none;background:#ffffff;border:1px solid #E0E0E0;color:#555;font:12px Calibri,"Segoe UI",Arial,sans-serif;padding:4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.15);white-space:nowrap';
             element.append(tip);
             this._tooltip = tip;

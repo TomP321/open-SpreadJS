@@ -373,7 +373,7 @@ Continuation verification: `pnpm -r build`, `pnpm -r typecheck`, `pnpm -r test` 
 
 Implemented to the bounded extent tested:
 
-- `@opensheets/spread-sheets-io` supplies ESM, CJS, browser global/AMD/CommonJS wrapper builds and side-effect installation against its reference core peer. It works with the npm alias core. The plugin's browser build now excludes the core and selects browser dependencies (**117.22 KiB**, unminified), preventing a bundled second constructor and Node-only dependency initialization. CJS, global-constructor identity and real-browser global XLSX round trips are checked; comparison pages exercise ESM.
+- `@sheetsmith/spread-sheets-io` supplies ESM, CJS, browser global/AMD/CommonJS wrapper builds and side-effect installation against its reference core peer. It works with the npm alias core. The plugin's browser build now excludes the core and selects browser dependencies (**117.22 KiB**, unminified), preventing a bundled second constructor and Node-only dependency initialization. CJS, global-constructor identity and real-browser global XLSX round trips are checked; comparison pages exercise ESM.
 - Without the plugin, `Workbook.import`, `export`, `open` and `save` are absent, matching the official core probe. With it, XLSX/CSV/SSJSON import/export callbacks are installed. Invalid objects fail synchronously, Blob parse failures asynchronously, with `{errorCode:1,errorMessage:"Incorrect file format."}`. Tested XLSX import succeeds with `{}`, CSV/SSJSON with `"file loaded"`; CSV/SSJSON export invokes success synchronously and uses a UTF-8 text Blob. Unknown export types return without callbacks in the checked case. Unsupported operations return explicit `NotImplemented` errors; those are implementation gaps, not reference-compatible success.
 - XLSX is independently written/read as OOXML with MIT `fflate` ZIP compression. The reader scans worksheet rows individually, uses shared-string/style tables and sparse cell maps, and resolves package relationships. The writer emits content types, relationship parts, styles/theme/shared strings, worksheets, tables and legacy comment parts. Structural checks verify relationship targets and cross import into the official importer.
 - Bounded XLSX coverage includes number/string/boolean/error/date values, formula caches, translated shared formulas, CSE/dynamic array metadata, common fonts/fills/borders/number formats/alignment/wrap/indent/rotation/protection, merges, row/column sizes and visibility, leading frozen panes, names, multiple/hidden sheets, tab colour, hyperlink URL/tooltip, comment text, list validation, cell-value/two-colour CF, built-in table style and ranges, basic auto-filter/outlines, print XML and sheet protection. Other feature encodings have partial mappings in the source; this list is not a full parity claim.
@@ -396,7 +396,7 @@ Validation on 2026-11-07:
 | data features | 0.345054 / 0.314588 | 0.015567 / 0.130760 | 3.717627 / 3.472222 |
 
 Limits remain content/headers **<0.5%**, tabs **<1%**; these fixtures declare no separate glyph region. Structure DPR1 misses content by 0.014706 percentage points; every tab comparison fails. The structure content/header results before the merged/frozen fixes were 2.631462/0.970269% at DPR1 and 2.528409/1.054700% at DPR2.
-- `pnpm --filter @opensheets/compare oracle` passes **1373/1373** (official **21,200 ms**, ours **2,559 ms**); oracle files and harness are unchanged. Full results are in `test-results/oracle/summary.md` and `report.json`.
+- `pnpm --filter @sheetsmith/compare oracle` passes **1373/1373** (official **21,200 ms**, ours **2,559 ms**); oracle files and harness are unchanged. Full results are in `test-results/oracle/summary.md` and `report.json`.
 - Final isolated 100,000 × 10 benchmark (1,000,000 cells; built ESM on Node 20): populate **2653.6 ms**, export **6197.2 ms**, import **6615.1 ms**, XLSX **4,143,200 bytes**, observed heap after import **191.77 MiB**. This mixes numbers, repeated shared strings and booleans, checks the last row, and includes ZIP plus model serialization/loading. The earlier WIP run was export 5561.0 ms / import 6495.6 ms. These are single-machine wall-clock observations, not portable guarantees or a retained-memory measurement. The final run was isolated from the oracle, builds and browser tests. Metrics are in `test-results/io/benchmark.json`.
 
 Known gaps and exact evidence:
@@ -552,8 +552,8 @@ Verified on 2026-11-06, before M5 tightened glyph regions:
 - `pnpm -r build` — passed; Vite reports bundle-size warnings.
 - `pnpm -r typecheck && pnpm -r test` — passed, 606 unit tests (340 core, 4 compare, 7 React, 255 compat).
 - `pnpm lint && pnpm coverage:api` — passed; 61/207 constructors, 688/1,796 methods/functions, 252/252 enums and 1,369/1,369 declarations.
-- `pnpm --filter @opensheets/compare oracle --allow-fail` — passed **1,334/1,334** differential cases (459 supervisor seeds, 551 earlier added `dsh-*` cases, 324 new M4 `dsh-m4-*` cases). Full per-case official-vs-ours output is in `test-results/oracle/summary.md` and `report.json`.
-- `pnpm --filter @opensheets/spread-sheets bench` — parse 100k formulas mean 255.7 ms, 100k-chain recalculation mean 433 ms, 10k dependent SUMs mean 36.7 ms.
+- `pnpm --filter @sheetsmith/compare oracle --allow-fail` — passed **1,334/1,334** differential cases (459 supervisor seeds, 551 earlier added `dsh-*` cases, 324 new M4 `dsh-m4-*` cases). Full per-case official-vs-ours output is in `test-results/oracle/summary.md` and `report.json`.
+- `pnpm --filter @sheetsmith/spread-sheets bench` — parse 100k formulas mean 255.7 ms, 100k-chain recalculation mean 433 ms, 10k dependent SUMs mean 36.7 ms.
 - `cd apps/compare && npx playwright test` — **102** browser tests passed, including 100 side-by-side comparison captures (50 scenarios × DPR 1/2) plus interaction, HiDPI, runtime-metrics and M1 conformance tests.
 - Cold built-CJS benchmark: 200k writes in one column **51.2 ms**, across 20 columns **62.2 ms**; retained heap plus typed-array buffers **5.68 / 5.74 MB**. Both layouts meet the 80 ms / 25 MB targets. Heap alone is 0.51 / 0.46 MB. Each layout runs in a separate process with explicit GC.
 - Vitest benchmark: 200k writes mean 38.1 ms, 200k reads 3.0 ms, 10k row-height changes plus offset lookups 11.7 ms, and 100k-cell toJSON 341.9 ms. These measurements describe this machine, not portable guarantees.
@@ -1073,7 +1073,7 @@ with the embedded advances). Core unit tests: 703 -> 717. No existing test was c
 or weakened (the task-16 baseline probes live on `PdfCanvasContext`, whose default
 `textBaseline` is `alphabetic` — no base-14 behaviour moved).
 
-Oracle after task 17 (`pnpm --filter @opensheets/compare pdf:oracle`): before each
+Oracle after task 17 (`pnpm --filter @sheetsmith/compare pdf:oracle`): before each
 variant the script asks the *same Chromium* which font file it really draws each style
 of the scenario family with (CDP `CSS.getPlatformFontsForNode` -> `fc-list` PostScript
 name lookup) and registers exactly those programs through `PDFFontsManager.registerFont`
@@ -1125,7 +1125,7 @@ registered program per document to only what the export used:
   content exports byte-identical programs). When subsetting is impossible or
   would not save bytes, the whole program embeds as before.
 
-Oracle (`pnpm --filter @opensheets/compare pdf:oracle`, thresholds/targets
+Oracle (`pnpm --filter @sheetsmith/compare pdf:oracle`, thresholds/targets
 untouched; before = `HEAD` re-run in a throw-away worktree on this machine,
 after = this tree):
 
@@ -1204,7 +1204,7 @@ Table theme header background and foreground colors now follow non-default table
 fonts, and full theme parity remain incomplete. The comparison reports 4.85% for the dark theme,
 4.13% for the initial grid, and 35.60% for grouping; matching pixels alone do not establish API parity.
 
-The comparison script is available as `pnpm --filter @opensheets/compare tablesheet:compare`.
+The comparison script is available as `pnpm --filter @sheetsmith/compare tablesheet:compare`.
 Set `TABLESHEET_COMPARE_URL` to a running compare server; results and screenshots are written under `.probe/`.
 Named sort comparers resolve workbook custom functions, and default row height uses the worksheet's
 dimension validation. Table themes can be applied and retrieved, with body styling; header theme
@@ -1314,7 +1314,7 @@ regression test verifies that a bound value is present in the generated document
 cell templates, TableSheetPanel, TableSheet workbook JSON round trips, and the remaining Custom hierarchy
 edits are still incomplete. Printing parity beyond the exercised PDF case remains unverified.
 The printInfo comparison screenshot differs by 4.13%; its JSON differs because the trial fixture does
-not load the official print add-on and returns undefined for printInfo, while OpenSheets returns settings.
+not load the official print add-on and returns undefined for printInfo, while Sheetsmith returns settings.
 
 Task 27 continuation: TableSheetPanel has an initial field list and supports construction, attach, detach,
 destroy, host lookup, and toggling column visibility. Source display options are reflected in field labels.
@@ -1360,15 +1360,15 @@ record on both sides; the original-sheet screenshot differs by 4.13%. Full JSON 
 remote data and other TableSheet settings remain incomplete. Named-template ordinary rules and validators
 now extend to added rows. The added-row style comparison returns matching row JSON and differs by 4.62%.
 State rules and the other Task 27 gaps above remain open.
-For the tested Custom hierarchy without `unparse`, the trial leaves all eight edits unchanged; OpenSheets
+For the tested Custom hierarchy without `unparse`, the trial leaves all eight edits unchanged; Sheetsmith
 now does the same instead of throwing. A combined comparison returns the same visible rows and differs by
 4.61% of pixels. Other Custom hierarchy edge cases still need comparison.
 
 Task 27 continuation: when inserting a child under a filtered Parent hierarchy, row-order allocation now
 includes hidden siblings. The comparison assigns the inserted row order 3.5 on both sides; the visible row
-counts still differ (28 trial, 25 OpenSheets), and the screenshot differs by 4.95%. Applied named-template
-field bindings now survive OpenSheets workbook JSON round trips, including subsequent inserted rows. The
-stored binding representation is OpenSheets-specific and trial JSON compatibility remains unverified.
+counts still differ (28 trial, 25 Sheetsmith), and the screenshot differs by 4.95%. Applied named-template
+field bindings now survive Sheetsmith workbook JSON round trips, including subsequent inserted rows. The
+stored binding representation is Sheetsmith-specific and trial JSON compatibility remains unverified.
 The template round-trip comparison differs by 4.62% on the original-sheet screenshot; the trial's
 restored sheet did not expose a style through the sampled lookup, so this does not verify restoration parity.
 
@@ -1384,13 +1384,13 @@ interactions, summary items and visual parity remain incomplete; the panel scree
 Task 27 continuation: named-template cell states are installed on bound fields and extended to added
 rows. Worksheet cell states now round-trip using the trial's state/area JSON structure. The renderer
 handles hover, invalid, readonly, editing, active and selected states; dirty and invalid-formula states
-remain unsupported. The hover comparison differs by 5.01%; OpenSheets paints the template's hover
+remain unsupported. The hover comparison differs by 5.01%; Sheetsmith paints the template's hover
 color in this fixture while the trial does not, so parity is not established. A trial workbook containing
 a local TableSheet now imports its first bound record after ignoring non-dimension metadata in defaults.
 The comparison returns the same sampled record on both sides and differs by 4.13% on the original sheet;
 the full workbook JSON structure and other import cases remain incomplete. The filtered-child fixture
 still has 28 rows on both sides and differs by 4.81%; the trial returns an empty record for the inserted
-position while OpenSheets returns the inserted fields. The other Task 27 gaps above remain open.
+position while Sheetsmith returns the inserted fields. The other Task 27 gaps above remain open.
 The workspace build and typecheck passed, but the full test gate failed twice on the existing formula
 parser performance assertion (559 ms and 552 ms versus its 500 ms limit); 829 other tests passed.
 The workbook round-trip comparison differs by 4.13% on the original-sheet screenshot; trial JSON structure
@@ -1410,7 +1410,7 @@ uses regular expressions for individual ASCII characters; the targeted performan
 for 100,000 parses on this run. The remaining TableSheet parity gaps above are still open.
 The panel also has initial controls for adding and removing summary definitions and editing their formula
 and slice field. Slice calculation and trial interaction parity remain unverified. The panel summary
-comparison differs by 11.48% after rebuilding: it edits the OpenSheets summary, while the trial fixture
+comparison differs by 11.48% after rebuilding: it edits the Sheetsmith summary, while the trial fixture
 does not expose a matching control and leaves the group unchanged.
 Additional Parent hierarchy comparisons now cover all eight edits under both sorting and filtering.
 For the filtered fixture, demotion and both moves match sampled row and source JSON; promotion retains
@@ -1439,8 +1439,8 @@ The filtered Parent comparison now matches sampled rows and source data for all 
 differences range from 4.79% to 4.89% for those edits and 3.32% for the four-record insertion fixture.
 
 Task 27 continuation: workbook JSON now includes bound cell values, header values, view column metadata,
-and view index maps. In a one-record cross-import fixture, the trial and OpenSheets both load an
-OpenSheets-produced workbook and return the bound record; the original sheet screenshot differs by
+and view index maps. In a one-record cross-import fixture, the trial and Sheetsmith both load an
+Sheetsmith-produced workbook and return the bound record; the original sheet screenshot differs by
 4.13%. A two-record sorted cross-import now preserves both the displayed order and sort descriptor in
 the trial after adding the observed row-filter metadata; its original-sheet screenshot differs by
 4.13%. The reverse sorted cross-import also preserves rows and sort settings, with the same screenshot
@@ -1545,7 +1545,7 @@ ReportSheet direct-cell data entry now submits updated records to the named loca
 configured primary fields, and clears the pending report changes. This is the trial-observed update
 case; insertions, deletions, remote submission and complex write-back mappings remain incomplete.
 Gates: `pnpm -r build`, `pnpm -r typecheck`, `pnpm -r test` (1288 tests) and `pnpm lint` pass.
-`pnpm --filter @opensheets/compare pdf:oracle` worst page 0.974 % (Arial 0.968/0.179, Calibri
+`pnpm --filter @sheetsmith/compare pdf:oracle` worst page 0.974 % (Arial 0.968/0.179, Calibri
 0.892/0.161, images 0.974/0.255; grid/border line positions agree 100 %) — same as before this
 change. `pnpm coverage:api` currently
 crashes inside `tablesheet` (`TableSheetPanel` weak-map key) both with and without this task's
@@ -1846,7 +1846,7 @@ parsed but dropped from the read-back (`'1fs+1d , 2SS+ 1 day ,3ff-2hrs'` reads b
 `'5'`, an unknown predecessor number, a self-link, a cycle through either `predecessors` or
 `addDependency`, an ancestor/descendant pair) throws `invalidDependency` and leaves the stored link
 list unchanged. Only one link per task pair is accepted: a second link between the same pair throws
-whatever its type, which replaces the earlier OpenSheets behaviour of silently replacing a link of a
+whatever its type, which replaces the earlier Sheetsmith behaviour of silently replacing a link of a
 different type (test corrected with trial evidence). `removeDependency` ignores an absent link and
 throws `invalidDependency` when the pair does not belong to the project. Indenting a task drops
 links that cross the new outline boundary.
@@ -1875,7 +1875,7 @@ lag suffix in a predecessor string — including after `resumeSchedule` and afte
 re-schedules the pair. `parseDuration('-1d')` returns `null`, so a negative lag can only be spelled
 as an object, and it is still ignored. Our scheduler therefore ignores lag; `lag` remains a passive
 optional field on `TaskDependency` that stores and reads back what was assigned. The six tests of the
-previous round's `describe('dependency lag (OpenSheets scheduler extension)')` — 'delays an FS start
+previous round's `describe('dependency lag (Sheetsmith scheduler extension)')` — 'delays an FS start
 by the lag in working time', 'handles every unit on FS', 'shifts an SS start from the predecessor
 start', 'anchors FF and SF finishes then back-computes the start', 'applies negative lags backwards
 in working time' and 'lets the latest constraint win across mixed lagged links' — were replaced by
@@ -1895,7 +1895,7 @@ trial); a fresh `Project` schedules itself on construction, so `root.start`/`roo
 Style rules and the rule collection (6 `rule` + 13 `coll` cases): the fifteen built-in rules are
 present in trial order with the trial's `taskbarStyle` objects read from the public `toJSON()`, and
 their `match` predicates reproduce the trial matrix (`rule:matchFixture`, `rule:matchRoot`). The
-`progress` rule matches every automatic task bar regardless of completion — the earlier OpenSheets
+`progress` rule matches every automatic task bar regardless of completion — the earlier Sheetsmith
 predicate required `complete > 0` and was corrected from the trial. The collection reproduces the
 trial's quirks: `remove` of an item that is not in the collection drops the *last* rule, `all()`
 hands out the live internal array, `setItemAt` past the end grows the array with empty slots
@@ -2212,7 +2212,7 @@ opened. The trial measurements below supersede the WIP text wherever they disagr
 ### Gate status after this round
 
 - Host zone (the machine's current `/etc/localtime`, Europe/Rome): `pnpm -r build`,
-  `pnpm -r typecheck` and `pnpm lint` pass; `pnpm -r test` fails only in `@opensheets/spread-sheets`
+  `pnpm -r typecheck` and `pnpm lint` pass; `pnpm -r test` fails only in `@sheetsmith/spread-sheets`
   core with **1441/1442 passed** — the single documented timezone contradiction (item 3 below).
   All other packages pass: compat 255/255, designer 172/172, IO 24/24, React 7/7, compare 4/4,
   designer-resources-en 2/2.
@@ -2317,7 +2317,7 @@ opened. The trial measurements below supersede the WIP text wherever they disagr
 
 ### Coverage
 
-`pnpm --filter @opensheets/compat coverage:api` was rerun against the fixed build: **143/207
+`pnpm --filter @sheetsmith/compat coverage:api` was rerun against the fixed build: **143/207
 classes, 1423/1796 methods, 252/252 enums, 1369/1369 declarations**, and `docs/API_COVERAGE.md`
 matches this tree: no "constructor unavailable" gap for `Themes` / `ThemeColors` / `ThemeFonts`
 (constructible) or for `Formatter.FormatterBase`, `CustomDocPropsManager`, `SheetTabStyleManager`,
@@ -3243,7 +3243,7 @@ load** (chain ~2.9-3.7 s vs the 5 s Vitest timeout, parse 300-650 ms vs the
 500 ms gate, the PBKDF2 100k-spin protection test ~4.4 s isolated). The TASK 40
 baseline commit `7c05518` fails the same tests in the same full-suite runs
 (chain 3541/3913 ms, 2 failures per run), so this is pre-existing machine load
-(there is a second OpenSheets session running concurrently), not a TASK 44
+(there is a second Sheetsmith session running concurrently), not a TASK 44
 regression - TASK 44 made the numbers better. No gate was weakened; isolated
 gate runs pass with margin.
 
@@ -3523,7 +3523,7 @@ Tests in `test/wb46.test.ts` (injectAI section).
 
 ### Gates and coverage (this round)
 
-- API coverage after this task (regenerated with `pnpm --filter @opensheets/compat coverage:api`):
+- API coverage after this task (regenerated with `pnpm --filter @sheetsmith/compat coverage:api`):
   **constructors 204/207 (98.6%), methods 1762/1796 (98.1%), enums 252/252 (100%),
   declarations 1369/1369 (100%)** — up from 191/207 and 1740/1796 at TASK 46 start.
   Barcode 11/11, Scenarios 2/2 + 14/14, ThreadedComments 3/3 + 19/19, Pivot methods 186/186,
@@ -3554,7 +3554,7 @@ Tests in `test/wb46.test.ts` (injectAI section).
   core suite 2200/2200 green in an isolated rerun, protection+calc-performance files 12/12,
   panel/scenario/threaded 62/62, core46 6/6), and every non-core package is green within
   `pnpm -r test` (react 7/7, io 24/24, compat 255/255, compare 4/4). Same machine-contention
-  pattern as recorded in TASK 44 item 6 (second OpenSheets session running concurrently); no
+  pattern as recorded in TASK 44 item 6 (second Sheetsmith session running concurrently); no
   gate was weakened, changed or deleted.
 
 ## TASK 48 — ReportSheet residuals (RP-1) (2026-11-17)
@@ -3649,7 +3649,7 @@ DataManager). Gates after the final state: `pnpm -r build`, `pnpm -r typecheck`,
 pass; `pnpm -r test` passes run sequentially (`--no-parallel`, all 2262 core tests green) and
 the core suite passes standalone - the parallel run flaked only on the two pre-existing
 PBKDF2-timing cases of `test/protection.test.ts` (5.3-6.5 s against the unchanged 5 s vitest
-timeout) while the concurrent second OpenSheets session held the machine at load average 14-20;
+timeout) while the concurrent second Sheetsmith session held the machine at load average 14-20;
 each passed when re-run in isolation (9/9 twice) and the full core suite passed standalone
 (2262/2262); no gate or timeout was changed. The core `report.test.ts` file has 65 tests, all
 asserted against trial outputs recorded in `.probe/`.
@@ -3818,7 +3818,7 @@ Residual differences (kept, with evidence; none blocks trial->ours or ours->tria
    the shared worksheet serializer (`src/sheet-serialization.ts`, out of this task's scope).
    Loading tolerates our omissions both ways; `users[0].id` GUIDs differ by nature.
 
-Gate notes: after items 1-2 `pnpm --filter @opensheets/spread-sheets typecheck` is clean and
+Gate notes: after items 1-2 `pnpm --filter @sheetsmith/spread-sheets typecheck` is clean and
 the core suite passes (101 tablesheet/panel + 11 interchange tests green). The parallel
 `vitest run` showed one `test/protection.test.ts` PBKDF2 timing flake (pre-existing, see the
 TASK 48 gate note above); isolated re-run passes 9/9.
@@ -4026,7 +4026,7 @@ Pivot residuals from TASK 47.
 Gates at close: `pnpm -r build/typecheck/test` + `pnpm lint` green; designer unit tests 178
 green; full paired suite final matrix in `.probe/t50/run-final.txt` (numbers in the final
 report below).
-## TASK 52 — Drop-in packaging: the @opensheets packages install under the reference names (2026-11-17)
+## TASK 52 — Drop-in packaging: the @sheetsmith packages install under the reference names (2026-11-17)
 
 Contract read only through the official `package.json` files and directory listings (`ls`) of the
 installed trial packages; no official `*.min.js` or `styles/*.css` file was opened. Black-box
@@ -4043,25 +4043,25 @@ per-package `LICENSE.md`, `sideEffects` (`true` for core/designer/designer-react
 
 | Package | Entry points published | Official file names matched |
 | --- | --- | --- |
-| `@opensheets/spread-sheets` | `main` `dist/gc.spread.sheets.cjs` (`module.exports = GC`), `module` `…​.esm.js`, `types` `…​.d.ts` (`export { GC as default }` + `Spread`/`Data`/`Pivot`), `…​.d.cts` (`export = GC`), IIFE `dist/gc.spread.sheets.all.min.js` (sets `window.GC`) | core script-tag bundle, public declarations, base stylesheet + the 6 `excel2013*`/`excel2016*` themes |
-| `@opensheets/spread-sheets-io` | ESM + CJS + IIFE `dist/gc.spread.sheets.io.umd.js` and, new, the same content also published as `dist/gc.spread.sheets.io.min.js` | script-tag entry point |
-| `@opensheets/spread-sheets-designer` | ESM + CJS + IIFE `…​.designer.all.min.js`, `.d.ts`/`.d.cts` | Designer script-tag bundle and base/light/dark stylesheets |
-| `@opensheets/spread-sheets-designer-resources-en` | ESM + CJS + new IIFE `dist/gc.spread.sheets.designer.resource.en.min.js` (`src/browser.ts`) | English resource script-tag bundle |
-| `@opensheets/spread-sheets-react`, `…​-designer-react` | ESM + CJS + `.d.ts`/`.d.cts` + script-tag IIFE builds `dist/gc.spread.sheets.react.min.js`, `dist/gc.spread.sheets.designer.react{,.min}.js` (TASK 59, closes GAP-52-3) | both React script-tag bundles |
+| `@sheetsmith/spread-sheets` | `main` `dist/gc.spread.sheets.cjs` (`module.exports = GC`), `module` `…​.esm.js`, `types` `…​.d.ts` (`export { GC as default }` + `Spread`/`Data`/`Pivot`), `…​.d.cts` (`export = GC`), IIFE `dist/gc.spread.sheets.all.min.js` (sets `window.GC`) | core script-tag bundle, public declarations, base stylesheet + the 6 `excel2013*`/`excel2016*` themes |
+| `@sheetsmith/spread-sheets-io` | ESM + CJS + IIFE `dist/gc.spread.sheets.io.umd.js` and, new, the same content also published as `dist/gc.spread.sheets.io.min.js` | script-tag entry point |
+| `@sheetsmith/spread-sheets-designer` | ESM + CJS + IIFE `…​.designer.all.min.js`, `.d.ts`/`.d.cts` | Designer script-tag bundle and base/light/dark stylesheets |
+| `@sheetsmith/spread-sheets-designer-resources-en` | ESM + CJS + new IIFE `dist/gc.spread.sheets.designer.resource.en.min.js` (`src/browser.ts`) | English resource script-tag bundle |
+| `@sheetsmith/spread-sheets-react`, `…​-designer-react` | ESM + CJS + `.d.ts`/`.d.cts` + script-tag IIFE builds `dist/gc.spread.sheets.react.min.js`, `dist/gc.spread.sheets.designer.react{,.min}.js` (TASK 59, closes GAP-52-3) | both React script-tag bundles |
 
 Peer/install wiring (measured, not assumed):
 
 - Cross-package **runtime specifiers** now use the name a drop-in application installs:
   `packages/spread-sheets-io` already imported the reference core package; `spread-sheets-react`,
   `spread-sheets-designer-react` and `spread-sheets-designer-resources-en` were switched from
-  `@opensheets/...` to the reference package names (source, tsup `external`, tests, generated `dist/**` and the
+  `@sheetsmith/...` to the reference package names (source, tsup `external`, tests, generated `dist/**` and the
   emitted `.d.ts`/`.d.cts`). Reason, measured in `.probe/t52/experiments/inst2`: npm does **not**
   dedupe an aliased node against a plain-name dependency edge - a package that imports
-  `@opensheets/spread-sheets` while the app aliases the reference core package ends up with two core
+  `@sheetsmith/spread-sheets` while the app aliases the reference core package ends up with two core
   copies (`Workbook identity false`, separate module instances).
 - Those packages declare the core/designer as `peerDependencies` on the reference package names (the
   app's alias satisfies them) plus an in-workspace `devDependencies` alias
-  `"<reference package name>": "workspace:@opensheets/x@*"`, the pattern `packages/spread-sheets-io` already
+  `"<reference package name>": "workspace:@sheetsmith/x@*"`, the pattern `packages/spread-sheets-io` already
   used. `packages/spread-sheets-react` now also sizes its host div by default
   (`width:100%; height:100%; overflow:visible`) because the official wrapper measures as
   `<div class="container gc-no-user-select" style="width:100%; height:100%; overflow: visible">`;
@@ -4077,12 +4077,12 @@ Peer/install wiring (measured, not assumed):
   from each public package manifest): `npm pack` copies `package.json` verbatim, so pnpm's
   `workspace:` specs would leak into a tarball that no npm consumer can resolve. The hook rewrites
   them the way pnpm's publish does (`workspace:* → ^0.1.0`,
-  `<reference package name>: workspace:@opensheets/x@* → npm:@opensheets/x@^0.1.0`) and `postpack` restores the
+  `<reference package name>: workspace:@sheetsmith/x@* → npm:@sheetsmith/x@^0.1.0`) and `postpack` restores the
   workspace form; verified with `npm pack` (the packed manifest is shown in
   `.probe/t52/pack-report.json`, the workspace manifests are unchanged afterwards).
 - npm refuses aliases for local tarballs (`aliases only work for registry deps`, measured), so a
   local gate installs `"<reference package name>": "file:<tarball>"` instead of
-  `"npm:@opensheets/x@^0.1.0"`; the alias keys, package contents and app import paths are the same.
+  `"npm:@sheetsmith/x@^0.1.0"`; the alias keys, package contents and app import paths are the same.
 - Dependency declarations changed in five packages ⇒ `pnpm-lock.yaml` must be regenerated by the
   supervisor (this task does not touch it, and did not run any install).
 
@@ -4115,16 +4115,16 @@ Gated runs (all green):
 
 | Sample | What it proves | Measured |
 | --- | --- | --- |
-| `a-vite-core` | `import * as GC from '@opensheets/spread-sheets'` + `import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css'` in a plain Vite+TS app | sheet `Sales`, `=SUM(B2:B3)` → 2100, 1 chart, 4 canvases, 157 768 painted px, `findControl(host) === workbook`, exactly one core copy in the tree |
+| `a-vite-core` | `import * as GC from '@sheetsmith/spread-sheets'` + `import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css'` in a plain Vite+TS app | sheet `Sales`, `=SUM(B2:B3)` → 2100, 1 chart, 4 canvases, 157 768 painted px, `findControl(host) === workbook`, exactly one core copy in the tree |
 | `b-vite-react` | `<SpreadSheets workbookInitialized><Worksheet name><Column width/></Worksheet></SpreadSheets>` | sheet `Reactive`, column width 150, `=B2+B3` → 1130, 1 chart, host 980x520, canvas 958x492, 157 403 painted px |
 | `c-vite-designer-bridged` | `new GC.Spread.Sheets.Designer.Designer(host)` with the alias bridge (see GAP-52-1) | Designer installed on the app's GC, `designer.getWorkbook() instanceof GC.Spread.Sheets.Workbook` true, 559 commands, formula 2100, 1 chart, ribbon labels `Bold` via `Designer.getResources()`, 4 canvases, 167 931 painted px, 1 `.gc-designer-container`, 9 ribbon tabs |
-| `d-cjs-node` | `require('@opensheets/spread-sheets')` in Node **and** the same CommonJS entry bundled for the browser | Node: hostless workbook, formula 2100, `toJSON`/`fromJSON` round-trip 2100; browser: sheet `CJS`, 1 chart, 155 433 painted px, `findControl` true |
-| `e-umd-script` | `<script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js">` + `…​-io/dist/gc.spread.sheets.io.min.js` + `window.GC` | `typeof GC === 'object'`, IO installs `import/export/open/save` as functions, formula 2100, `getText(3,1) === '2,100'`, 1 chart, 155 022 painted px, `findControl(host) === workbook` |
+| `d-cjs-node` | `require('@sheetsmith/spread-sheets')` in Node **and** the same CommonJS entry bundled for the browser | Node: hostless workbook, formula 2100, `toJSON`/`fromJSON` round-trip 2100; browser: sheet `CJS`, 1 chart, 155 433 painted px, `findControl` true |
+| `e-umd-script` | `<script src="./node_modules/@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js">` + `…​-io/dist/gc.spread.sheets.io.min.js` + `window.GC` | `typeof GC === 'object'`, IO installs `import/export/open/save` as functions, formula 2100, `getText(3,1) === '2,100'`, 1 chart, 155 022 painted px, `findControl(host) === workbook` |
 | `c-umd-ours` | our designer browser bundle through script tags | installed on `window.GC`, 559 commands, formula 2100, 1 chart, `Bold` label, 4 canvases, 167 931 painted px, 9 ribbon tabs |
 
 Black-box reference runs (official trial through the same app code; watermarked, not gated):
 `e-umd-official` (identical script-tag page: same 2100 formula, same `2,100` text, same IO methods,
-`findControl` true; host classes differ: ours `opensheets-host`, trial `gc-no-user-select`),
+`findControl` true; host classes differ: ours `sheetsmith-host`, trial `gc-no-user-select`),
 `b-vite-react-official` (wrapper layout matches after the host-size fix: main canvas 958x492,
 11 canvases, 33 470 painted px), `c-vite-designer-official` (Designer booted, formula 2100, 1 chart,
 `Bold` label, 972 commands vs our 559, 11 canvases, 174 936 painted px, 66 controls vs our 55).
@@ -4132,11 +4132,11 @@ Black-box reference runs (official trial through the same app code; watermarked,
 Recorded gaps and observations (each with the evidence file):
 
 - **GAP-52-1** (`c-vite-designer`, `dropin-report.json → gap`): `packages/spread-sheets-designer`
-  loads the core as `@opensheets/spread-sheets`, so a pure reference-name alias install lays out a
-  second core copy (`node_modules/@opensheets/spread-sheets` measured next to
+  loads the core as `@sheetsmith/spread-sheets`, so a pure reference-name alias install lays out a
+  second core copy (`node_modules/@sheetsmith/spread-sheets` measured next to
   `node_modules/<reference scope>/spread-sheets`) and `installDesigner()` patches that copy: the app's own
   `GC.Spread.Sheets.Designer` stays undefined. Consumer-side mitigation proven to work: map
-  `@opensheets/spread-sheets` (and the `dist/gc.spread.sheets.internals.js` subpath) onto the
+  `@sheetsmith/spread-sheets` (and the `dist/gc.spread.sheets.internals.js` subpath) onto the
   installed reference-name core (`vite.config.bridged.mjs`, generated by the check). Proper
   fix: reference the core through the reference core package name in the designer package, the
   way `packages/spread-sheets-io`, `spread-sheets-react`, `spread-sheets-designer-react` and
@@ -4219,32 +4219,32 @@ Probe harness: one file, `.probe/api-sweep-probe.mjs`, extended item by item (ne
 
 Only the import wiring of `packages/spread-sheets-designer` changed (no designer UI):
 
-- `src/**` and `test/**`: 33 runtime specifiers renamed `@opensheets/spread-sheets` →
+- `src/**` and `test/**`: 33 runtime specifiers renamed `@sheetsmith/spread-sheets` →
   the reference core package name (including the `…/dist/gc.spread.sheets.internals.js` subpath) — the same
   wiring `spread-sheets-io`, `spread-sheets-react`, `spread-sheets-designer-react` and
   `spread-sheets-designer-resources-en` already use (renaming script `.probe/t53/rename-core-imports.mjs`).
 - manifest: the core left `dependencies`; the package declares
   `peerDependencies: {"<reference core package name>": "*"}` plus the in-workspace devDependency alias
-  `"<reference core package name>": "workspace:@opensheets/spread-sheets@*"` (the io/react pattern).
+  `"<reference core package name>": "workspace:@sheetsmith/spread-sheets@*"` (the io/react pattern).
 - `tsup.config.ts`: the ESM/CJS entries carry `external: ['<reference core package name>']`, so the published
   `dist/*.esm.js`, `dist/*.cjs` and the emitted `.d.ts`/`.d.cts` import the core through the alias an
   application installs; the browser bundle keeps bundling the core it imports (`noExternal`) for
   standalone `<script>` use.
 - `apps/dropin-check/templates/c-vite-designer/package.json`: the install-time `overrides` (the npm
-  override that mapped `@opensheets/*` onto the aliased packages) is **removed** — the sample is now
+  override that mapped `@sheetsmith/*` onto the aliased packages) is **removed** — the sample is now
   installed exactly the way the registry recipe lays it out.
 - `apps/dropin-check/scripts/dropin-check.mjs`: the workaround block that generated
   `vite.config.bridged.mjs` + `.bridged/core-bridge.js` and re-ran the app as `c-vite-designer-bridged`
   is replaced by a **closure check**: sample (c) is a normal gated run (`mustResolveTo: '<reference scope>
   only'` → exactly one core copy; the `designerGap` page-error exemption is gone; a core copy under
-  `node_modules/@opensheets/...` fails the gate). `c-umd-ours` and `c-vite-designer-official` compare
+  `node_modules/@sheetsmith/...` fails the gate). `c-umd-ours` and `c-vite-designer-official` compare
   against `c-vite-designer` now. Strictly stricter than TASK 52; nothing was weakened.
 - `packages/spread-sheets-designer/README.md`: the example shows the reference-name alias install and states the
   peer/one-core rule.
 
 Evidence — `pnpm dropin:check -- --pack` (final run `.probe/t53/dropin-run3.log`,
 `.probe/t52/dropin-report.json`): **6 gated runs green, 0 recorded gaps, 4 reference runs**.
-`c-vite-designer.steps.gapClosure`: `coreCopies ["@opensheets/spread-sheets at
+`c-vite-designer.steps.gapClosure`: `coreCopies ["@sheetsmith/spread-sheets at
 node_modules/<reference scope>/spread-sheets"]`, `unaliasedCoreCopies []`, status
 `closed - no bridge`. Measured in that run: `designerInstalledOnAppGC` true,
 `hostedWorkbookIsCoreWorkbook` true (the Designer hosts a Workbook of the core the **app** imported),
@@ -4292,11 +4292,11 @@ constructor and `destroy()`. Trial measurements (`.probe/t53/probe-host53.json`,
 - after `workbook.destroy()` the trial host no longer has `gc-no-user-select` (also when the
   application had put it there itself), while the inline `overflow: visible` it added stays.
 
-Our own hook class `opensheets-host` is kept (our stylesheet hangs on it; `dom.sheetHosts` probes and
-`.gc-designer-sheet-host .opensheets-host` depend on it). The markers are ref-counted per attachment,
+Our own hook class `sheetsmith-host` is kept (our stylesheet hangs on it; `dom.sheetHosts` probes and
+`.gc-designer-sheet-host .sheetsmith-host` depend on it). The markers are ref-counted per attachment,
 so destroying one of two workbooks on the same host does not strip them from the other.
 `e-umd-script` vs `e-umd-official` in the final drop-in run: ours
-`["opensheets-host","gc-no-user-select"]`, trial `["gc-no-user-select"]`; the host `style` attribute is
+`["sheetsmith-host","gc-no-user-select"]`, trial `["gc-no-user-select"]`; the host `style` attribute is
 the same apart from that extra class. New assertions in `packages/spread-sheets/test/host.test.ts`
 (class added/removed, inline-overflow semantics including the overwrite case, ref counting, destroy
 state — all trial values).
@@ -4920,8 +4920,8 @@ existing test or threshold was touched.
 ### Item 2 — GAP-52-3 closed: script-tag builds of the React wrappers
 
 Official file names matched (verified by `ls` of the installed reference React packages’ distribution directories only; no official
-`.min.js` was ever opened): `@opensheets/spread-sheets-react` now publishes
-`dist/gc.spread.sheets.react.min.js`, `@opensheets/spread-sheets-designer-react` now
+`.min.js` was ever opened): `@sheetsmith/spread-sheets-react` now publishes
+`dist/gc.spread.sheets.react.min.js`, `@sheetsmith/spread-sheets-designer-react` now
 publishes `dist/gc.spread.sheets.designer.react.js` + `.min.js` (the official designer
 wrapper ships both). They are IIFE script-tag bundles (the official global branch is
 broken, see below, so a strict UMD would be unverifiable anyway): `react`, `react-dom`,
@@ -5436,7 +5436,7 @@ region, threshold or mask was touched.
   to a neutral light grey (~`#d0d1d1`: faint edge marks 199–244 RGB on the white row
   background, near-invisible on the body) while the halo cuts the same notches. We paint the
   halo in both states, the core red or grey. Round 2 had instead let the CSS
-  `.opensheets-filter-command:disabled canvas { opacity: .35 }` wash out the whole icon
+  `.sheetsmith-filter-command:disabled canvas { opacity: .35 }` wash out the whole icon
   (body measured 231–237 vs the trial's 195); that rule is now `opacity: 1` with the dim look
   painted into the art. Funnel box diffs at 2x: **no-X commit 243 (table) / 196 (sheet) ->
   halo-only 143/178 -> halo + grey core 69 (table)**, i.e. the table-filter specs drop to
@@ -5867,7 +5867,7 @@ pre-existing; zero regressions since TASK 58**. The temporary worktree was remov
 | 6 | m5c-formula:31 function lists, DPR 2 (cmp-4) | fails | Same as #5 (DPR-2 variant), identical at F58. |
 | 7 | m5e-point:73 formula bar points at a range (cmp-4) | fails | **Pre-existing ours-side product gap:** after dragging a range into the FormulaTextBox and pressing Enter, ours stays `isEditing() = true` (trial commits, `false`); text/value/active-cell all match. Identical at F58. |
 | 8 | m7-io:7 m7-hand-cell-types four-way XLSX cross import (cmp-4) | fails | **Timezone artifact, product-identical sides.** This machine runs CET (UTC+1): re-importing our hand-built XLSX exposes the date cell as `2024-01-02T11:00Z` while the trial reports `12:00Z` (ours interprets the stored date-time string locally, the trial as UTC). The very same run **passes with `TZ=UTC`** (re-verified on HEAD, 2.8 s green) — this matches the unit-suite convention (`TZ=UTC vitest`). Same failure at F58. |
-| 9 | m7-io:71 IO methods remain absent without the plugin (cmp-4) | fails | **Compare-harness bug — FIXED this task.** `apps/compare/src/probe.ts` unconditionally `import '@opensheets/spread-sheets-io'`, so the plugin patched our core on the very page whose spec asserts `wb.import/export/open/save` are `undefined` without the plugin. The product is compliant: a core-only page reports all four `undefined` (in-page verified) and `core` + `io` package tests cover the patch semantics. Removing the unused import (IO tests use `/io-probe.html` and `/m7-io.html`, which import the plugin themselves) turned the test green: full `m7-io.spec.ts` re-run on HEAD: **23 passed, 1 failed** (only #8, the TZ artifact). Spec untouched. |
+| 9 | m7-io:71 IO methods remain absent without the plugin (cmp-4) | fails | **Compare-harness bug — FIXED this task.** `apps/compare/src/probe.ts` unconditionally `import '@sheetsmith/spread-sheets-io'`, so the plugin patched our core on the very page whose spec asserts `wb.import/export/open/save` are `undefined` without the plugin. The product is compliant: a core-only page reports all four `undefined` (in-page verified) and `core` + `io` package tests cover the patch semantics. Removing the unused import (IO tests use `/io-probe.html` and `/m7-io.html`, which import the plugin themselves) turned the test green: full `m7-io.spec.ts` re-run on HEAD: **23 passed, 1 failed** (only #8, the TZ artifact). Spec untouched. |
 
 Suite totals (HEAD, `.probe/t70/logs/cmp-*.log`, pre-fix): cmp-1 compare.spec 138/138; cmp-2 3/4;
 cmp-3 39/42; cmp-4 42/47; cmp-5 14/14. Post-fix the cmp-4 m7-io group is 23/24 → **8 of 9 remain,
@@ -6147,7 +6147,7 @@ arrives with the separate `spread-sheets-barcode` add-in) and let the Designer r
 it. Missing half: we did not ship that add-in, so an app aliasing `spread-sheets-barcode`
 to us would have lost `BC_*`. This task closes that hole the way the supervisor decided.
 
-### 1. New package `packages/spread-sheets-barcode` = `@opensheets/spread-sheets-barcode` 0.1.0 (MIT)
+### 1. New package `packages/spread-sheets-barcode` = `@sheetsmith/spread-sheets-barcode` 0.1.0 (MIT)
 
 - Mirrors `packages/spread-sheets-io`'s layout exactly (ESM + CJS + script-tag build through
   `exports`, `tsup` two-entry config, `scripts/finalize.ts` typings shim, `prepack`/`postpack`
@@ -6162,7 +6162,7 @@ to us would have lost `BC_*`. This task closes that hole the way the supervisor 
   and the script-tag build (`src/browser.ts`: `module`/`require` first, then AMD, then
   `window.GC` — the IO add-on's established shape). A foreign/missing core only warns; the page
   keeps working.
-- Install recipe unchanged: `"<existing spread-sheets-barcode package name>": "npm:@opensheets/spread-sheets-barcode@^0.1.0"`.
+- Install recipe unchanged: `"<existing spread-sheets-barcode package name>": "npm:@sheetsmith/spread-sheets-barcode@^0.1.0"`.
   Peer: the reference core package name (rewritten to the `npm:` alias by prepack, like the other packages).
 
 ### 2. The core's registration entry is now private (public surface = d.ts)
@@ -6570,7 +6570,7 @@ The official trial ships its features as separate npm add-ins (`spread-sheets-ch
 `-reportsheet-addon`, `-slicers`, `-tablesheet`, plus `-io` and `-barcode` which we already
 shipped). Our core contains all those features, but without packages of the same names an app
 could not alias them — not drop-in. This task adds the ten missing packages, each =
-`@opensheets/spread-sheets-<suffix>@0.1.0` (MIT, README, LICENSE), mirroring
+`@sheetsmith/spread-sheets-<suffix>@0.1.0` (MIT, README, LICENSE), mirroring
 `packages/spread-sheets-barcode` (TASK 73).
 
 ### 1. Ten new packages, one per official add-in
@@ -7081,7 +7081,7 @@ offline workspace recipe. Verified in this session (offline, packages built):
 `examples/*` was added to `pnpm-workspace.yaml`, so all four run inside
 `pnpm -r build`/`typecheck`; because pnpm does not topologically order `link:`
 specs, each example also lists the same packages as `workspace:*`
-**devDependencies** under their real `@opensheets/…` names (never imported —
+**devDependencies** under their real `@sheetsmith/…` names (never imported —
 ordering only; the first concurrent run raced the core `clean.ts` and this
 fixes it deterministically). `pnpm -r test` skips them (no test scripts) and
 `pnpm lint` lints their TS sources clean.
@@ -7089,7 +7089,7 @@ fixes it deterministically). `pnpm -r test` skips them (no test scripts) and
 ### 3. Root README
 
 Links to docs/MIGRATION.md + examples/; new **Packages** table (all 17
-`@opensheets/*` ↔ aliased official names, all version 0.1.0, one-line contents);
+`@sheetsmith/*` ↔ aliased official names, all version 0.1.0, one-line contents);
 new **Performance** table distilled from docs/PERFORMANCE.md (1M-row open 0.3 ms
 vs 1,164 ms; `setArray` 200k×20 33x; `setValue` 100k 309 vs 6,633 ms; formula
 chain 7x; 100k distinct styles ~24x; heap 131 vs 246 MiB; core 559 KiB gz vs
@@ -7524,7 +7524,7 @@ Our mechanism therefore localizes at menu build time in our own code — the doc
 `CultureManager` model is the storage, the re-labeling is ours. Recorded so nobody later reads
 "resources drive the trial's menus" as a fact.
 
-### 3. `@opensheets/spread-sheets-resources-it` (item 3)
+### 3. `@sheetsmith/spread-sheets-resources-it` (item 3)
 
 New package `packages/spread-sheets-resources-it` (0.1.0, MIT, `sideEffects: true`): ESM
 `dist/index.js` + CJS `dist/index.cjs` + `.d.ts`/`.d.cts`, and the script-tag
@@ -7538,7 +7538,7 @@ add-in) and imports the two JSON tables from the core workspace path, so esbuild
 into **both** bundles and the published package needs no core internals at runtime — one copy
 of the Italian data in the repository.
 
-Proof (`pnpm --filter @opensheets/spread-sheets-resources-it test`, 5 tests, plus
+Proof (`pnpm --filter @sheetsmith/spread-sheets-resources-it test`, 5 tests, plus
 `.probe/t88/scripttag.mjs`): importing registers culture + strings and switching
 `culture('it-it')` works; the built `.min.js` loaded after `dist/gc.spread.sheets.all.min.js`
 produces an Italian context menu (`Copia`, `Taglia`, `Opzioni di incollaggio:`, `Filtra`,
@@ -7554,7 +7554,7 @@ core resources package)".
 ### 4. apps/compare `?lang=it` (item 5)
 
 `src/main.ts`: with `?lang=it` the harness dynamically imports the built package, calls
-`registerItalian(OpenSheets)` and `CultureManager.culture('it-it')` — **our side only**
+`registerItalian(Sheetsmith)` and `CultureManager.culture('it-it')` — **our side only**
 (the official pane keeps `en-us`; verified in the run log). `vite.config.ts` resolves the
 package's reference core peer to our core dist, the same bridge the io dist import
 already needed, so the drop-in name cannot bind the add-on to the official copy in this
@@ -7637,14 +7637,14 @@ four-way XLSX cross-import, metrics/geometry, text insets, undo reference), no f
   and the designer resources packages were not touched, `pnpm-lock.yaml` is unchanged
   (`git status` clean for it) and no `pnpm install` was run; nothing is committed.
 
-## TASK 87 — Designer UI in Italian (`@opensheets/spread-sheets-designer-resources-it`) (2026-11-21)
+## TASK 87 — Designer UI in Italian (`@sheetsmith/spread-sheets-designer-resources-it`) (2026-11-21)
 
 User request: "interfaccia in italiano e inglese". English stays the default; the Italian UI is a
 new resource package merged through the public `setResources` exactly like the official
 per-language packages (there is no official Italian one, so no alias and no drop-in twin).
 
 ### New package `packages/spread-sheets-designer-resources-it`
-- `@opensheets/spread-sheets-designer-resources-it@0.1.0` (MIT), mirroring the `-resources-en`
+- `@sheetsmith/spread-sheets-designer-resources-it@0.1.0` (MIT), mirroring the `-resources-en`
   package: ESM/CJS (`dist/index.js`/`index.cjs`, side-effect registration) plus the script-tag
   bundle `dist/gc.spread.sheets.designer.resource.it.min.js` (self-contained: publishes onto
   `GC.Spread.Sheets.DesignerResources` AND merges through `Designer.setResources`).
@@ -7657,7 +7657,7 @@ per-language packages (there is no official Italian one, so no alias and no drop
 - Unit tests (`test/resources.test.ts`, 7): recursive key-set equality (no missing/no extra),
   every English leaf is a non-empty string in Italian, `${...}`/`{...}` placeholders preserved,
   NO value left equal to its English string except an explicit allow-list of proper/product/
-  function names (OpenSheets Designer, OK, File, Home, Max, Min, Radar, Sparkline, Zoom, Area,
+  function names (Sheetsmith Designer, OK, File, Home, Max, Min, Radar, Sparkline, Zoom, Area,
   undoList/redoList), the expected Excel-IT terminology (Grassetto, Incolla, Formattazione
   condizionale, Copia formato, Layout di pagina, Formato celle, Trova e sostituisci, Pronto), and
   the registration into the designer resource store.
@@ -7697,11 +7697,11 @@ localises them:
   min-width:max-content`) scrolls instead of overlapping when 10 Italian captions exceed 650px.
 
 ### Harness (apps/designer-compare, harness code only)
-- `?lang=it`: `src/ours.ts` loads `@opensheets/spread-sheets-designer-resources-it` instead of
+- `?lang=it`: `src/ours.ts` loads `@sheetsmith/spread-sheets-designer-resources-it` instead of
   `-en` before creating the Designer; `src/main.ts` forwards the flag to the `ours` iframe of the
   split view. The official side is never affected.
 - Workspace link for the new package was created by symlink (no `pnpm install`):
-  `apps/designer-compare/node_modules/@opensheets/spread-sheets-designer-resources-it`.
+  `apps/designer-compare/node_modules/@sheetsmith/spread-sheets-designer-resources-it`.
 
 ### Full-tree localisation (round 2 — the supervisor requirement: NO English except proper/function names)
 The resource tree was extended (English values byte-identical to the previous literals; language
@@ -7763,7 +7763,7 @@ packages translate the whole subtree) and every remaining UI surface wired to it
   asserts no `${res.` leaks and no Italian words in the English UI.
 
 ### Known gaps (documented, NOT stubbed)
-- Values the Italian Excel itself keeps: proper/product names (OpenSheets Designer, File, Home,
+- Values the Italian Excel itself keeps: proper/product names (Sheetsmith Designer, File, Home,
   Calibri/…), function names (Max, Min, Sum formula tokens shown in lists), paper sizes A3/A4/A5,
   R1C1, `undoList/redoList` and `PrintLineVisible` (internal command ids; the View-tab checkbox
   caption is now 'Riga di stampa'), workbook DATA (sheet names, field names like Region/North,
@@ -7947,7 +7947,7 @@ User request: "anche le formule le voglio in italiano". `=SUM(A1,A2)` worked und
   fallback. `syncCalcLanguageDescriptions` merges that subtree into the active package (through
   the core's `_addDescriptions`, keyed on (package, subtree-identity) so later `setResources`
   calls re-sync) — called at Designer construction and lazily on every package access.
-- `@opensheets/spread-sheets-designer-resources-it`: **241 Italian function descriptions**
+- `@sheetsmith/spread-sheets-designer-resources-it`: **241 Italian function descriptions**
   (the required 100+ most-used, covering every gallery-listed name; remaining catalog functions
   fall back to the English catalog description — marked here as the gap), mirrored 1:1 as 241
   English descriptions in the Designer's `resources.ts` (the en/it key-tree equality test keeps
@@ -7961,11 +7961,11 @@ User request: "anche le formule le voglio in italiano". `=SUM(A1,A2)` worked und
 
 ### Activation & packages
 
-- `@opensheets/spread-sheets-resources-it` now ALSO activates the calc language package on load
+- `@sheetsmith/spread-sheets-resources-it` now ALSO activates the calc language package on load
   (idempotent, guarded), so one import gives Italian UI + Italian formulas; documented in its
   README and in `docs/MIGRATION.md` § "Lingua italiana" (which previously told users formulas
   stay English — updated; the TASK 88 "listSeparator vs `,`" gap is closed).
-- `@opensheets/spread-sheets-languagepackages` stays the install-time counterpart (documented
+- `@sheetsmith/spread-sheets-languagepackages` stays the install-time counterpart (documented
   no-op) with an updated note: the core now ships `it`; the other official language data sets
   (fr/de/es/… in the trial's non-enumerable bundles) remain a tracked content gap.
 
@@ -9246,7 +9246,7 @@ Re-ran the black-box harness scenario live on this machine:
 (.probe/tablesheet-comparison.json): the trial leaves all the Custom-hierarchy edits
 unchanged (`addHierarchyItemAbove/Below/Before/After`, `promote/demoteHierarchyLevel`,
 `moveUp/moveDown` with a parse-only Custom schema and no `unparse` callback) — 50 visible
-rows identical, source data identical — and OpenSheets returns exactly the same rows and
+rows identical, source data identical — and Sheetsmith returns exactly the same rows and
 data; only the standard 2.65% watermark/strip pixel noise remains. The matching behaviour
 is implemented (src/data/index.ts edit paths return early when `unparse` is absent) and
 the unit test `packages/spread-sheets/test/tablesheet.test.ts` "leaves a custom hierarchy
@@ -10041,7 +10041,7 @@ the trial — see the AutoSum line).
 - Export PDF (sheet chooser, 'All' -> undefined, `savePDF`): same.
 - Print preview (backstage Print page: live page images, scope/page-range, settings edits):
   `fixed` — the core lacked the preview primitives; exposed on `GC.Spread.Sheets.Print` through the
-  hidden `Symbol.for('@opensheets/print-preview-api')` hook (public key list stays contract-only).
+  hidden `Symbol.for('@sheetsmith/print-preview-api')` hook (public key list stays contract-only).
 - Round-trip (formulas, styles, merged cells, table, chart, comment) xlsx -> backstage JSON -> xlsx:
   `fixed` shared formulas — a workbook whose JSON carries `formula:{si:n}`/`sharedFormulas` failed the
   XLSX export with `Incorrect file format.`; it now exports (shared f/t="shared" parts like the trial's
@@ -10223,7 +10223,7 @@ Meta+1 platform rule re-probed; macOS variant second).
 
 Notes: dev drivers `t111-view.ts` / `t111-settings.ts` added (compare-app only). No official
 raster/CSS/JS read; geometry measured black-box. Rebuild required for the live pages
-(`pnpm --filter @opensheets/spread-sheets-designer build`) since the compare app loads dist.
+(`pnpm --filter @sheetsmith/spread-sheets-designer build`) since the compare app loads dist.
 
 ## TASK 110 — Use the Designer like a real user on a MacBook, part 5 (2026-11-24)
 
@@ -10689,7 +10689,7 @@ not claimed here.
 
 ### Snippet verification (`.probe/t118`)
 Scratch Vite app runs the README.md/README.it.md/MIGRATION snippets verbatim (core,
-React wrapper, Designer, `@opensheets`-named it-it activation, `GC.Spread.Sheets.
+React wrapper, Designer, `@sheetsmith`-named it-it activation, `GC.Spread.Sheets.
 Designer.Designer` namespace form). `vite build` passes and the Playwright smoke check
 passes 12 assertions in BOTH the dev server (4188) and the built dist (4190): core
 setValue/`=1+2` text parity, React canvas mount, Designer mount + layout, it-it
@@ -11816,7 +11816,7 @@ Cursors (hover, button up):
 - Scrollbars (track, thumb, corner): **same** — arrow both sides, DOM geometry identical (container 15×571/709×15, arrows 15×15, thumb 15×65 measured both sides); no hover colour change either side.
 - Tab strip: tabs `default`≈arrow **same**; ◀ ▶ arrows and the ⊕ new-sheet: **same** — arrow (trial's ⊕ sits on its tab-strip canvas, class CANVAS, cursor default).
 - Tab-strip/scrollbar splitter (⋮ grip right of the tabs): **fixed** (zone) — trial shows `col-resize` over a 29 px zone (x 680..708 at y 750..776, centred on the dots; clicking does nothing → it is the grip); ours had an 8 px zone shifted right. `.gc-hscrollbar-splitter` widened to 32 px + `left: stripLength−32`.
-- Floating object (picture, selected): body **fixed** — trial `move`, ours arrow (DOM `opensheets-floating-content` uncovered); corner handles `nw/ne/sw/se-resize` **same names**, edge handles **fixed** `n-/s-/w-/e-resize` → `ns-/ew-resize`; handle hit box 7 px → 13 px (trial ±6); rotate handle **fixed** — trial `crosshair` at (centre−2, top−20) [measured on 120×80/200×60/80×200/400×60 shapes], ours `grab` at (centre, top−18). Unselected body: arrow both.
+- Floating object (picture, selected): body **fixed** — trial `move`, ours arrow (DOM `sheetsmith-floating-content` uncovered); corner handles `nw/ne/sw/se-resize` **same names**, edge handles **fixed** `n-/s-/w-/e-resize` → `ns-/ew-resize`; handle hit box 7 px → 13 px (trial ±6); rotate handle **fixed** — trial `crosshair` at (centre−2, top−20) [measured on 120×80/200×60/80×200/400×60 shapes], ours `grab` at (centre, top−18). Unselected body: arrow both.
 - Table resize handle (blue corner triangle): **same** — the trial shows no cursor change at its corner (default), ours matches at the probed offsets; handle only drawn with a selection inside the table on both sides.
 - Slicers: **left** — the trial harness cannot render one (`spread-sheets-slicers` is not installed in apps/designer-compare, and the trial watermark reports the pivot stack disabled); our slicer handles reuse the floating-object cursor CSS fixed above.
 - Designer chrome (DOM sweep of every rendered element, class-matched diff — 60 cursor diffs): ribbon File button, tab labels (Home…Settings), all ribbon buttons/icons/text/split parts/dropdown triangles/checkboxes/color-pickers, group-indicator dialogs launcher, ribbon-collapse button, font-size arrow, `sd-text-content`: **fixed** — trial `pointer`, ours `default` → one appended CSS block. Undo/redo (auto), Font-Family combo arrow (auto), combos (auto + inner input `text`), name box (`text` input), formula input (`text`), ×✓fx buttons (default), zoom slider + status bar (default): **same**, and pinned to stay (disabled ribbon buttons + `gc-accessbar-*` keep the arrow).
@@ -11874,7 +11874,7 @@ Per-tab result (same/left, and the delta vs the round-1 baseline report `report-
 
 Designer fixes (each pinned by a unit test in `task135-command-shape.test.ts`, battery key in parens).
 Round 2 wrote the registry/state layer; round 3 rebuilt `dist` (the battery loads the built
-`@opensheets/spread-sheets-designer`, so round 2's src edits had never been measured), found several
+`@sheetsmith/spread-sheets-designer`, so round 2's src edits had never been measured), found several
 genuine command bugs and fixed them:
 - Undo/Redo dropdowns opened the Function Arguments dialog on execute — a fall-through of the
   dropdown-parent `case`s into the formula-category branch. Now a true no-op. (`undoList.postOverlays`,
@@ -12958,7 +12958,7 @@ Harness artifacts: `.probe/t145/` (`jsonbench.mjs`, `node-round.cjs`, `fixture-p
 Method: the TASK 135 battery (`apps/designer-compare/src/t135-batt.ts`, `apps/designer-compare`
 `?side=official` / `?side=ours`, `?platform=win`) was re-run on BOTH sides over all 482 ribbon
 commands, several times, each on a freshly rebuilt `dist` (the battery loads the BUILT
-`@opensheets/spread-sheets-designer`, so an unbuilt edit measures nothing). The authoritative
+`@sheetsmith/spread-sheets-designer`, so an unbuilt edit measures nothing). The authoritative
 measurement is run **r10** (`.probe/t135/report-r10.json`, `run-{official,ours}-r10.json`): the
 earlier r7 data was HMR-polluted (Vite reloaded `ours` mid-capture) and is superseded; r8 (stable
 dist, before the last `decreaseDecimal` fix) read home 254/1, insert 103/1. After each cause group

@@ -28,7 +28,7 @@ function paint(workbook: GC.Spread.Sheets.Workbook): void {
   sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 360, 8, 420, 260, 'A1:B3');
   sheet.resumePaint();
 
-  const hostElement = document.querySelector('.opensheets-host') as HTMLElement | null;
+  const hostElement = document.querySelector('.sheetsmith-host') as HTMLElement | null;
   const hostRect = hostElement?.getBoundingClientRect();
   window.__RESULT__ = {
     layout: {

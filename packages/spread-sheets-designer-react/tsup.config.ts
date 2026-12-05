@@ -17,7 +17,7 @@ const scriptTag = (entryName: string, minify: boolean) => ({
   // longer name a global; see docs/STATUS.md GAP-52-3).
   entry: { [entryName]: 'src/index.tsx' },
   format: ['iife'],
-  globalName: '__openSheetsDesignerReactUMD',
+  globalName: '__sheetsmithDesignerReactUMD',
   target: 'es2022',
   platform: 'browser',
   minify,
@@ -34,7 +34,7 @@ const scriptTag = (entryName: string, minify: boolean) => ({
     };
   },
   footer: {
-    js: "if (window.GC && window.GC.Spread && window.GC.Spread.Sheets && window.GC.Spread.Sheets.Designer) { window.GC.Spread.Sheets.Designer.React = __openSheetsDesignerReactUMD; } else { console.warn('OpenSheets Designer React UMD: GC.Spread.Sheets.Designer is missing; load the Designer bundle before this script.'); }",
+    js: "if (window.GC && window.GC.Spread && window.GC.Spread.Sheets && window.GC.Spread.Sheets.Designer) { window.GC.Spread.Sheets.Designer.React = __sheetsmithDesignerReactUMD; } else { console.warn('Sheetsmith Designer React UMD: GC.Spread.Sheets.Designer is missing; load the Designer bundle before this script.'); }",
   },
 });
 

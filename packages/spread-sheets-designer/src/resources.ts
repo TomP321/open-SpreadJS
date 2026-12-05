@@ -4,7 +4,7 @@
  * are merged recursively and `${res.path}` placeholders are resolved lazily.
  */
 export const englishResources = {
-  title: "OpenSheets Designer",
+  title: "Sheetsmith Designer",
   defaultFont: "11pt Calibri",
   ok: "OK",
   /* TASK 128: labels of the backstage "Save File" dialog (File ▸ Export), measured on the
@@ -1865,7 +1865,7 @@ export const englishResources = {
      * preview) and Info (document properties). Labels transcribed from the
      * running official backstage (black-box). */
     printButton: "Print",
-    infoText: "OpenSheets Designer",
+    infoText: "Sheetsmith Designer",
     sjsFile: "SpreadJS File (.sjs)",
     openSjsButton: "Open SJS File",
     saveButton: "Save",
@@ -3380,7 +3380,7 @@ export const englishResources = {
   /**
    * TASK 89: English function descriptions shown by the Insert Function and Function
    * Arguments dialogs. Keys are canonical English function names; the Italian twin in
-   * `@opensheets/spread-sheets-designer-resources-it` carries the same keys (the resources
+   * `@sheetsmith/spread-sheets-designer-resources-it` carries the same keys (the resources
    * test enforces the shared key tree).
    */
   functionDescriptions: {

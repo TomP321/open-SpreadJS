@@ -502,7 +502,7 @@ Fresh measurements and remaining failures are recorded below after validation.
 Earlier review validation on 2026-11-07 (before this continuation): `pnpm -r build`, `pnpm -r typecheck`,
 `pnpm -r test` (**641 tests**, including 33 Designer tests), and `pnpm lint` pass.
 The final compare app rebuild also passes; Vite retains its bundle-size warnings.
-`pnpm --filter @opensheets/designer-compare test:visual`: **38 passed, 14 failed**
+`pnpm --filter @sheetsmith/designer-compare test:visual`: **38 passed, 14 failed**
 over 52 tests. All 19 original browser tests pass, including the newly asserted
 number-menu pixel gate. The new resize sweep and paired duplicate/add-on regressions pass.
 
@@ -556,7 +556,7 @@ The milestone adds a framework-agnostic Designer that is consumed through npm al
 the public `GC.Spread.Sheets.Designer` namespace:
 
 - `packages/spread-sheets-designer` — React 18 implementation, bundled internally, published as
-  `@opensheets/spread-sheets-designer`. The vanilla `new GC.Spread.Sheets.Designer.Designer(host)`
+  `@sheetsmith/spread-sheets-designer`. The vanilla `new GC.Spread.Sheets.Designer.Designer(host)`
   API works without the host application importing React.
 - `packages/spread-sheets-designer-react` — `<Designer config styleInfo spreadOptions
   designerInitialized className />` wrapper.
@@ -655,7 +655,7 @@ Unit tests:
 - `packages/spread-sheets-designer-resources-en/test`: exported labels and registration.
 
 Black-box Playwright gates in `apps/designer-compare/test` (run with
-`pnpm --filter @opensheets/designer-compare test:visual`). Both sides use the same Vite page,
+`pnpm --filter @sheetsmith/designer-compare test:visual`). Both sides use the same Vite page,
 1440x800 viewport and the same workbook script (values, formulas, widths, selection).
 
 - Ribbon DOM: every main tab (excluding the trial-only license tab), tab boxes and font weights,
@@ -717,7 +717,7 @@ Facts below were read from the trial's runtime DOM / public API (`?side=official
   `type/rotate/isTextBox/adjustments/style/canPrint/showHandle/getFormula/setFormula/toImageSrc(Async)`;
   `CameraShape`, `PictureShape`, `FormControlShape`, `ConnectorShape`, `GroupShape` and
   `ShapeStyle` are real classes (no `NotImplemented` fallbacks left in this namespace).
-  Gallery/format painting lives in `@opensheets/spread-sheets/dist/gc.spread.sheets.internals.js`
+  Gallery/format painting lives in `@sheetsmith/spread-sheets/dist/gc.spread.sheets.internals.js`
   so the designer bundles do not inline the GC runtime.
 
 Still open for this tab: the contextual Shape Format ribbon tab and the real barcode encoders

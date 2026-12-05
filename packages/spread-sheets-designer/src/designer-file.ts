@@ -6,7 +6,7 @@
  * TASK 108: the backstage pages reproduce the official structure (format list +
  * option flags + action button). Import/Export/Save route through the IO
  * add-in's workbook methods (`open`/`import`/`export`/`save` on the Workbook
- * prototype, installed by `@opensheets/spread-sheets-io`) when the add-in is
+ * prototype, installed by `@sheetsmith/spread-sheets-io`) when the add-in is
  * loaded — the same feature detection the trial relies on; PDF export uses
  * `Workbook.savePDF` from the core. Without those methods the pages answer a
  * message box instead of failing silently. */

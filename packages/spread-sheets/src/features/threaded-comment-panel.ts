@@ -85,7 +85,7 @@ function icon(name: 'new' | 'filter' | 'more' | 'dots' | 'reopen' | 'close' | 'c
 }
 
 /** Reply-editor chip for a mention (carries the user id for serialisation). */
-const CHIP_CLASS = 'opensheets-tc-mention-chip';
+const CHIP_CLASS = 'sheetsmith-tc-mention-chip';
 
 /** Format like the trial's reply timestamp ("1/2/2026 11:00:00", local fields). */
 function trialTimestamp(date: Date): string {
@@ -134,11 +134,11 @@ export class ThreadedCommentPanel {
   private documentClosed = (event: Event): void => {
     // Trial behaviour: an open card menu closes on any click outside it.
     const target = event.target as Node | null;
-    for (const menu of Array.from(this.root?.querySelectorAll<HTMLElement>('.opensheets-tc-menu') ?? [])) {
+    for (const menu of Array.from(this.root?.querySelectorAll<HTMLElement>('.sheetsmith-tc-menu') ?? [])) {
       if (menu.classList.contains('open') && target && !menu.contains(target)) {
-        const card = menu.closest<HTMLElement>('.opensheets-tc-comment');
+        const card = menu.closest<HTMLElement>('.sheetsmith-tc-comment');
         menu.classList.remove('open');
-        card?.querySelectorAll<HTMLElement>('.opensheets-tc-settings').forEach((s) => s.setAttribute('aria-expanded', 'false'));
+        card?.querySelectorAll<HTMLElement>('.sheetsmith-tc-settings').forEach((s) => s.setAttribute('aria-expanded', 'false'));
       }
     }
   };
@@ -147,50 +147,50 @@ export class ThreadedCommentPanel {
     this.host = hostElement(host);
     registerControl(this.host, this);
     const root = document.createElement('div');
-    root.className = 'opensheets-threaded-comment-panel';
+    root.className = 'sheetsmith-threaded-comment-panel';
     root.setAttribute('role', 'region');
     root.setAttribute('aria-label', ctext('title', 'Threaded Comments'));
 
     const header = document.createElement('div');
-    header.className = 'opensheets-tc-header';
+    header.className = 'sheetsmith-tc-header';
     header.setAttribute('role', 'banner');
     const title = document.createElement('div');
-    title.className = 'opensheets-tc-title';
+    title.className = 'sheetsmith-tc-title';
     title.textContent = ctext('title', 'Threaded Comments');
     const buttons = document.createElement('div');
-    buttons.className = 'opensheets-tc-buttons';
+    buttons.className = 'sheetsmith-tc-buttons';
     const addButton = document.createElement('button');
     addButton.type = 'button';
-    addButton.className = 'opensheets-tc-new';
+    addButton.className = 'sheetsmith-tc-new';
     addButton.setAttribute('role', 'button');
     addButton.setAttribute('aria-label', ctext('new', 'New'));
     addButton.append(icon('new'), Object.assign(document.createElement('span'), { textContent: ctext('new', 'New') }));
     addButton.addEventListener('click', () => this.openDraftCard());
     const count = document.createElement('span');
-    count.className = 'opensheets-tc-count';
+    count.className = 'sheetsmith-tc-count';
     this.countElement = count;
     const filterWrap = document.createElement('div');
-    filterWrap.className = 'opensheets-tc-filter-wrap';
+    filterWrap.className = 'sheetsmith-tc-filter-wrap';
     const filterButton = document.createElement('button');
     filterButton.type = 'button';
-    filterButton.className = 'opensheets-tc-filter';
+    filterButton.className = 'sheetsmith-tc-filter';
     filterButton.setAttribute('aria-label', ctext('filterAria', 'Filter threaded comments'));
     filterButton.setAttribute('aria-haspopup', 'true');
     filterButton.setAttribute('aria-expanded', 'false');
     this.filterButton = filterButton;
     const badge = document.createElement('span');
-    badge.className = 'opensheets-tc-filter-badge';
+    badge.className = 'sheetsmith-tc-filter-badge';
     badge.setAttribute('aria-label', ctext('activeFilters', 'Active filters'));
     this.badgeElement = badge;
     filterButton.append(icon('filter'), badge);
     const dropdown = document.createElement('div');
-    dropdown.className = 'opensheets-tc-filter-dropdown';
+    dropdown.className = 'sheetsmith-tc-filter-dropdown';
     dropdown.setAttribute('role', 'menu');
     dropdown.setAttribute('aria-label', ctext('filterOptions', 'Filter options'));
     dropdown.style.display = 'none';
     this.dropdown = dropdown;
     const reset = document.createElement('div');
-    reset.className = 'opensheets-tc-filter-option';
+    reset.className = 'sheetsmith-tc-filter-option';
     reset.setAttribute('role', 'menuitem');
     reset.setAttribute('aria-label', ctext('resetAll', 'Reset All'));
     reset.textContent = ctext('resetAll', 'Reset All');
@@ -200,16 +200,16 @@ export class ThreadedCommentPanel {
       this.render();
     });
     const separator = document.createElement('div');
-    separator.className = 'opensheets-tc-filter-separator';
+    separator.className = 'sheetsmith-tc-filter-separator';
     separator.setAttribute('role', 'presentation');
     separator.textContent = ctext('filterBy', 'Filter By');
     const option = (label: string, kind: ThreadedCommentFilterType): HTMLElement => {
       const row = document.createElement('div');
-      row.className = 'opensheets-tc-filter-option';
+      row.className = 'sheetsmith-tc-filter-option';
       row.setAttribute('role', 'menuitemcheckbox');
       row.setAttribute('aria-label', label);
       const box = document.createElement('span');
-      box.className = 'opensheets-tc-filter-checkbox';
+      box.className = 'sheetsmith-tc-filter-checkbox';
       row.append(box, Object.assign(document.createElement('span'), { textContent: label }));
       row.addEventListener('click', () => {
         this.filter ^= kind;
@@ -234,20 +234,20 @@ export class ThreadedCommentPanel {
     header.append(title, buttons);
 
     const scrollable = document.createElement('div');
-    scrollable.className = 'opensheets-tc-scrollable';
+    scrollable.className = 'sheetsmith-tc-scrollable';
     scrollable.setAttribute('role', 'main');
     const list = document.createElement('div');
-    list.className = 'opensheets-tc-list';
+    list.className = 'sheetsmith-tc-list';
     list.setAttribute('role', 'list');
     list.setAttribute('aria-label', ctext('list', 'Threaded comments list'));
     this.listElement = list;
     const navigate = document.createElement('div');
-    navigate.className = 'opensheets-tc-navigate';
+    navigate.className = 'sheetsmith-tc-navigate';
     navigate.setAttribute('role', 'button');
     navigate.setAttribute('aria-label', ctext('seeMore', 'See more comments'));
     navigate.append(
       Object.assign(document.createElement('span'), { textContent: ctext('seeMore', 'See more comments') }),
-      Object.assign(document.createElement('div'), { className: 'opensheets-tc-navigate-icon' }),
+      Object.assign(document.createElement('div'), { className: 'sheetsmith-tc-navigate-icon' }),
     );
     navigate.addEventListener('click', () => { scrollable.scrollTop = scrollable.scrollHeight; });
     scrollable.append(list, navigate);
@@ -348,7 +348,7 @@ export class ThreadedCommentPanel {
   private updateFilterUi(): void {
     const kinds: [ThreadedCommentFilterType, HTMLElement | undefined][] = [];
     if (this.dropdown) {
-      const rows = [...this.dropdown.querySelectorAll<HTMLElement>('.opensheets-tc-filter-option')].slice(1);
+      const rows = [...this.dropdown.querySelectorAll<HTMLElement>('.sheetsmith-tc-filter-option')].slice(1);
       kinds.push([ThreadedCommentFilterType.MentionsMe, rows[0]], [ThreadedCommentFilterType.ActiveOnly, rows[1]], [ThreadedCommentFilterType.ResolvedOnly, rows[2]]);
     }
     let active = 0;
@@ -356,7 +356,7 @@ export class ThreadedCommentPanel {
       const on = (this.filter & kind) !== 0;
       if (row) {
         row.setAttribute('aria-checked', String(on));
-        const box = row.querySelector('.opensheets-tc-filter-checkbox');
+        const box = row.querySelector('.sheetsmith-tc-filter-checkbox');
         if (box) box.classList.toggle('checked', on);
       }
       if (on) active++;
@@ -378,12 +378,12 @@ export class ThreadedCommentPanel {
     const row = sheet.getActiveRowIndex();
     const col = sheet.getActiveColumnIndex();
     const existing = this.listElement?.querySelector<HTMLElement>(`[data-row="${row}"][data-col="${col}"]`);
-    if (existing) { existing.querySelector<HTMLElement>('.opensheets-tc-editor')?.focus(); return; }
+    if (existing) { existing.querySelector<HTMLElement>('.sheetsmith-tc-editor')?.focus(); return; }
     if (this.draft) this.draft.element.remove();
     const element = this.buildCard({ row, col, thread: undefined, draft: true });
     this.draft = { row, col, element };
     this.listElement?.appendChild(element);
-    element.querySelector<HTMLElement>('.opensheets-tc-editor')?.focus();
+    element.querySelector<HTMLElement>('.sheetsmith-tc-editor')?.focus();
     this.updateNavigate();
   }
 
@@ -406,7 +406,7 @@ export class ThreadedCommentPanel {
     const { row, col, thread, draft } = spec;
     const resolved = !!thread?.resolved();
     const item = document.createElement('div');
-    item.className = 'opensheets-tc-item';
+    item.className = 'sheetsmith-tc-item';
     item.setAttribute('role', 'listitem');
     item.setAttribute('aria-label', ctext('itemAria', 'Threaded comment at row {0}, column {1}', row + 1, col + 1));
     item.dataset.row = String(row);
@@ -414,36 +414,36 @@ export class ThreadedCommentPanel {
     // Trial card (probe panels46g): data-comment-key "<row>_<col>" — drafts have none.
     if (!draft) item.dataset.commentKey = `${row}_${col}`;
     const container = document.createElement('div');
-    container.className = 'opensheets-tc-comment';
+    container.className = 'sheetsmith-tc-comment';
     container.setAttribute('role', 'article');
     container.setAttribute('aria-label', ctext('item', 'Threaded comment'));
 
     if (resolved) {
       const banner = document.createElement('div');
-      banner.className = 'opensheets-tc-resolved';
+      banner.className = 'sheetsmith-tc-resolved';
       banner.setAttribute('role', 'banner');
       banner.setAttribute('aria-label', ctext('resolvedItem', 'Resolved threaded comment'));
       const left = document.createElement('div');
-      left.className = 'opensheets-tc-resolved-left';
+      left.className = 'sheetsmith-tc-resolved-left';
       const check = document.createElement('div');
-      check.className = 'opensheets-tc-resolved-check';
+      check.className = 'sheetsmith-tc-resolved-check';
       check.title = ctext('resolved', 'Resolved');
       check.append(icon('check', 18));
       const label = document.createElement('div');
-      label.className = 'opensheets-tc-resolved-label';
+      label.className = 'sheetsmith-tc-resolved-label';
       label.textContent = ctext('resolved', 'Resolved');
       left.append(check, label);
       const right = document.createElement('div');
-      right.className = 'opensheets-tc-resolved-right';
+      right.className = 'sheetsmith-tc-resolved-right';
       const reopen = document.createElement('div');
-      reopen.className = 'opensheets-tc-resolved-action';
+      reopen.className = 'sheetsmith-tc-resolved-action';
       reopen.setAttribute('role', 'button');
       reopen.setAttribute('aria-label', ctext('reopenThread', 'Reopen Thread'));
       reopen.title = ctext('reopenThread', 'Reopen Thread');
       reopen.append(icon('reopen', 18));
       reopen.addEventListener('click', () => { thread?.resolved(false); this.render(); });
       const remove = document.createElement('div');
-      remove.className = 'opensheets-tc-resolved-action';
+      remove.className = 'sheetsmith-tc-resolved-action';
       remove.setAttribute('role', 'button');
       remove.setAttribute('aria-label', ctext('deleteThread', 'Delete Thread'));
       remove.title = ctext('deleteThread', 'Delete Thread');
@@ -456,12 +456,12 @@ export class ThreadedCommentPanel {
 
     // Card head: cell reference text + the "More options" settings button.
     const head = document.createElement('div');
-    head.className = 'opensheets-tc-head';
+    head.className = 'sheetsmith-tc-head';
     const ref = document.createElement('span');
-    ref.className = 'opensheets-tc-ref';
+    ref.className = 'sheetsmith-tc-ref';
     ref.textContent = `${columnLabel(col)}${row + 1}`;
     const settings = document.createElement('div');
-    settings.className = 'opensheets-tc-settings';
+    settings.className = 'sheetsmith-tc-settings';
     settings.setAttribute('role', 'button');
     settings.setAttribute('aria-label', ctext('moreOptions', 'More options'));
     settings.title = ctext('moreOptions', 'More options');
@@ -472,24 +472,24 @@ export class ThreadedCommentPanel {
     container.appendChild(head);
 
     const repliesBox = document.createElement('div');
-    repliesBox.className = 'opensheets-tc-replies';
+    repliesBox.className = 'sheetsmith-tc-replies';
     for (const reply of thread?.all() ?? []) {
       const author = reply.authorId ?? '';
       const name = displayName(author);
       const rowEl = document.createElement('div');
-      rowEl.className = 'opensheets-tc-reply';
+      rowEl.className = 'sheetsmith-tc-reply';
       rowEl.setAttribute('role', 'article');
       rowEl.setAttribute('aria-label', ctext('replyItem', 'Threaded comment reply'));
       const avatar = document.createElement('span');
-      avatar.className = 'opensheets-tc-avatar';
+      avatar.className = 'sheetsmith-tc-avatar';
       avatar.textContent = (name[0] ?? 'G').toUpperCase();
       avatar.style.background = userColor(author);
       const message = document.createElement('div');
-      message.className = 'opensheets-tc-message';
+      message.className = 'sheetsmith-tc-message';
       const top = document.createElement('div');
-      top.className = 'opensheets-tc-message-head';
+      top.className = 'sheetsmith-tc-message-head';
       const authorEl = document.createElement('span');
-      authorEl.className = 'opensheets-tc-author';
+      authorEl.className = 'sheetsmith-tc-author';
       authorEl.textContent = name;
       authorEl.title = name;
       top.append(authorEl);
@@ -497,7 +497,7 @@ export class ThreadedCommentPanel {
         // Active threads give every reply its own "More options" button; it
         // opens the card options menu (trial probe2: one shared card menu).
         const replySettings = document.createElement('div');
-        replySettings.className = 'opensheets-tc-settings opensheets-tc-reply-settings';
+        replySettings.className = 'sheetsmith-tc-settings sheetsmith-tc-reply-settings';
         replySettings.setAttribute('role', 'button');
         replySettings.setAttribute('aria-label', ctext('moreOptions', 'More options'));
         replySettings.title = ctext('moreOptions', 'More options');
@@ -512,7 +512,7 @@ export class ThreadedCommentPanel {
       }
       message.appendChild(top);
       const text = document.createElement('div');
-      text.className = 'opensheets-tc-text';
+      text.className = 'sheetsmith-tc-text';
       for (const block of reply.message ?? []) {
         if (block.type === ContentType.mention) {
           const chip = document.createElement('span');
@@ -522,7 +522,7 @@ export class ThreadedCommentPanel {
           text.appendChild(chip);
         } else if (block.type === ContentType.link) {
           const link = document.createElement('span');
-          link.className = 'opensheets-tc-link';
+          link.className = 'sheetsmith-tc-link';
           link.textContent = block.text || block.href || '';
           text.appendChild(link);
         } else {
@@ -533,7 +533,7 @@ export class ThreadedCommentPanel {
       }
       message.appendChild(text);
       const stamp = document.createElement('span');
-      stamp.className = 'opensheets-tc-time';
+      stamp.className = 'sheetsmith-tc-time';
       stamp.textContent = trialTimestamp(reply.createdAt);
       message.appendChild(stamp);
       rowEl.append(avatar, message);
@@ -544,28 +544,28 @@ export class ThreadedCommentPanel {
     // Reply editor (the trial shows it on resolved cards too; probe3 posted a
     // reply into a resolved thread and the thread stayed resolved).
     const editorWrap = document.createElement('div');
-    editorWrap.className = 'opensheets-tc-editor-wrap';
+    editorWrap.className = 'sheetsmith-tc-editor-wrap';
     const editor = document.createElement('div');
-    editor.className = 'opensheets-tc-editor';
+    editor.className = 'sheetsmith-tc-editor';
     editor.setAttribute('contenteditable', 'true');
     editor.setAttribute('data-placeholder', ctext('mentionReply', '@mention or reply'));
     const buttons = document.createElement('div');
-    buttons.className = 'opensheets-tc-editor-buttons';
+    buttons.className = 'sheetsmith-tc-editor-buttons';
     const postButton = document.createElement('button');
     postButton.type = 'button';
-    postButton.className = 'opensheets-tc-editor-post';
+    postButton.className = 'sheetsmith-tc-editor-post';
     postButton.title = ctext('postComment', 'Post Comment');
     postButton.setAttribute('aria-label', ctext('postComment', 'Post Comment'));
     postButton.append(icon('post', 16));
     const cancelButton = document.createElement('button');
     cancelButton.type = 'button';
-    cancelButton.className = 'opensheets-tc-editor-cancel';
+    cancelButton.className = 'sheetsmith-tc-editor-cancel';
     cancelButton.title = ctext('cancel', 'Cancel');
     cancelButton.setAttribute('aria-label', ctext('cancel', 'Cancel'));
     cancelButton.append(icon('close', 16));
     buttons.append(postButton, cancelButton);
     const mentionList = document.createElement('div');
-    mentionList.className = 'opensheets-tc-mention-list';
+    mentionList.className = 'sheetsmith-tc-mention-list';
     mentionList.setAttribute('role', 'listbox');
     mentionList.style.display = 'none';
     editorWrap.append(editor, buttons, mentionList);
@@ -602,12 +602,12 @@ export class ThreadedCommentPanel {
     // Card options menu (trial order: Delete Thread, Resolve Thread; the same
     // menu serves active and resolved cards — probe3 resolvedMenuItems).
     const menu = document.createElement('div');
-    menu.className = 'opensheets-tc-menu-items opensheets-tc-menu';
+    menu.className = 'sheetsmith-tc-menu-items sheetsmith-tc-menu';
     menu.setAttribute('role', 'menu');
     menu.setAttribute('aria-label', ctext('optionsMenu', 'Threaded comment options menu'));
     const menuItem = (labelKey: string, fallback: string, glyph: 'close' | 'check', action: () => void): HTMLElement => {
       const rowItem = document.createElement('div');
-      rowItem.className = 'opensheets-tc-menu-item';
+      rowItem.className = 'sheetsmith-tc-menu-item';
       rowItem.setAttribute('role', 'menuitem');
       rowItem.setAttribute('aria-label', ctext(labelKey, fallback));
       rowItem.append(icon(glyph, 16), Object.assign(document.createElement('span'), { textContent: ctext(labelKey, fallback) }));
@@ -627,7 +627,7 @@ export class ThreadedCommentPanel {
       const open = !target.classList.contains('open');
       target.classList.toggle('open', open);
       trigger.setAttribute('aria-expanded', String(open));
-      for (const other of Array.from(container.querySelectorAll<HTMLElement>('.opensheets-tc-settings'))) if (other !== trigger) other.setAttribute('aria-expanded', 'false');
+      for (const other of Array.from(container.querySelectorAll<HTMLElement>('.sheetsmith-tc-settings'))) if (other !== trigger) other.setAttribute('aria-expanded', 'false');
     };
     settings.addEventListener('click', (event) => {
       event.stopPropagation();
@@ -650,13 +650,13 @@ export class ThreadedCommentPanel {
       list.replaceChildren();
       if (!current.length) {
         const empty = document.createElement('div');
-        empty.className = 'opensheets-tc-mention-empty';
+        empty.className = 'sheetsmith-tc-mention-empty';
         empty.textContent = ctext('noMatches', "Couldn't find any matches");
         list.appendChild(empty);
       } else {
         for (const user of current.slice(0, 8)) {
           const row = document.createElement('div');
-          row.className = 'opensheets-tc-mention-option';
+          row.className = 'sheetsmith-tc-mention-option';
           row.setAttribute('role', 'option');
           row.setAttribute('aria-label', user.name);
           row.textContent = `@${user.name}`;
@@ -702,7 +702,7 @@ export class ThreadedCommentPanel {
   }
 
   private hideButtons(editor: HTMLElement): void {
-    const buttons = editor.parentElement?.querySelector<HTMLElement>('.opensheets-tc-editor-buttons');
+    const buttons = editor.parentElement?.querySelector<HTMLElement>('.sheetsmith-tc-editor-buttons');
     buttons?.classList.remove('visible');
   }
 

@@ -7,7 +7,7 @@ Il core di Sheetsmith è una libreria TypeScript per fogli di calcolo web, indip
 Per installare il pacchetto:
 
 ```bash
-npm install @opensheets/spread-sheets
+npm install @sheetsmith/spread-sheets
 ```
 
 Se stai sostituendo il componente di riferimento, usa gli alias nel tuo `package.json`. Sostituisci ogni segnaposto con il nome (scope incluso) già importato dalla tua app e mantieni gli import originali.
@@ -15,7 +15,7 @@ Se stai sostituendo il componente di riferimento, usa gli alias nel tuo `package
 ```json
 {
   "dependencies": {
-    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1"
   }
 }
 ```
@@ -27,9 +27,9 @@ Il core non ha dipendenze peer. Puoi usarlo anche in Node senza DOM per gestire 
 ## Quick start
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const host = document.createElement('div');
 host.style.cssText = 'width: 100%; height: 400px';
@@ -71,9 +71,9 @@ sheet.setFormula(0, 1, '=1+2');
 ## Sviluppo e manutenzione della libreria
 
 ```bash
-pnpm --filter @opensheets/spread-sheets build
-pnpm --filter @opensheets/spread-sheets typecheck
-pnpm --filter @opensheets/spread-sheets test
+pnpm --filter @sheetsmith/spread-sheets build
+pnpm --filter @sheetsmith/spread-sheets typecheck
+pnpm --filter @sheetsmith/spread-sheets test
 ```
 
 Il punto di ingresso è `src/index.ts`. Esegui i comandi dalla root del workspace.

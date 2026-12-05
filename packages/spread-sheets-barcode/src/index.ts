@@ -1,5 +1,5 @@
 /**
- * TASK 73: the `BC_*` barcode add-in (`@opensheets/spread-sheets-barcode`).
+ * TASK 73: the `BC_*` barcode add-in (`@sheetsmith/spread-sheets-barcode`).
  *
  * The trial keeps the `BC_*` formula layer out of the core: it registers it only when the
  * separate barcode package loads (black-box: core-only evaluates `BC_QRCODE("x")` as `#NAME?`,
@@ -8,7 +8,7 @@
  * `GC.Spread.Sheets._registerBarcodeFunctions` hook, so this package is the piece an
  * application installs to get `BC_*` — mirroring the official install recipe:
  *
- *   "@mescius/spread-sheets-barcode": "npm:@opensheets/spread-sheets-barcode@^0.1.0"
+ *   "@mescius/spread-sheets-barcode": "npm:@sheetsmith/spread-sheets-barcode@^0.1.0"
  *
  * The add-in registers the layer exactly once on the core it finds (the ESM import of
  * `@mescius/spread-sheets`, the CJS require, or `window.GC` for the script-tag build), the

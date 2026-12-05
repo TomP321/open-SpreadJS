@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the OpenSheets packages. The format follows
+All notable changes to the Sheetsmith packages. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -424,7 +424,7 @@ Fixes
 
 ### Added
 
-- `@opensheets/spread-sheets` — framework-agnostic core: Workbook/Worksheet model with
+- `@sheetsmith/spread-sheets` — framework-agnostic core: Workbook/Worksheet model with
   chunked sparse cell storage and Fenwick row/column prefix sums (1,000,000 x 16,384
   virtual sheets), canvas viewport renderer with rAF-coalesced dirty-region repaint,
   full interaction suite (selection, editing, autofill, drag, tabs, resize),
@@ -440,21 +440,21 @@ Fixes
   TableView (partial), print/PDF (`Workbook.savePDF` with embedded TrueType subsets,
   partial), and ESM/CJS/UMD builds plus `styles/gc.spread.sheets.css` and the seven
   official theme file names (our own CSS).
-- `@opensheets/spread-sheets-react` — `<SpreadSheets>`, `<Worksheet>`, `<Column>` with
+- `@sheetsmith/spread-sheets-react` — `<SpreadSheets>`, `<Worksheet>`, `<Column>` with
   the official wrapper props; React hosts the canvas only.
-- `@opensheets/spread-sheets-io` — optional IO plugin: XLSX/CSV/SSJSON client-side
+- `@sheetsmith/spread-sheets-io` — optional IO plugin: XLSX/CSV/SSJSON client-side
   import/export (independent OOXML reader/writer, cross-verified against the trial),
   password-protected XLSX basics. SJS `open`/`save` and encrypted OOXML report an
   explicit unsupported callback.
-- `@opensheets/spread-sheets-designer` — the Designer component: ribbon (Home/Insert/
+- `@sheetsmith/spread-sheets-designer` — the Designer component: ribbon (Home/Insert/
   Page Layout/Formulas/Data/Review/View/File + contextual tabs), formula bar, status
   bar, property/outline/format panels, galleries, dialogs (Format Cells, Data
   Validation, Sort, Find & Replace, comments…), context menus, clipboard paste modes,
   config/command/template customization (`DefaultConfig`, `CommandNames`,
   `TemplateNames`, `findControl`), three theme CSS files.
-- `@opensheets/spread-sheets-designer-react` — `<Designer>` React wrapper with the
+- `@sheetsmith/spread-sheets-designer-react` — `<Designer>` React wrapper with the
   official props.
-- `@opensheets/spread-sheets-designer-resources-en` — English UI resources.
+- `@sheetsmith/spread-sheets-designer-resources-en` — English UI resources.
 - Tooling: `pnpm coverage:api` (API-surface report against the official declarations:
   207/207 classes, 1796/1796 methods, 252/252 enums, 1369/1369 declarations),
   `pnpm dropin:check` (installs packed tarballs under the reference-name aliases and runs

@@ -1,6 +1,6 @@
 /**
  * Single typed entry point into the parts of the core that its public type
- * contract (`@opensheets/spread-sheets` d.ts) does not declare: the underscore
+ * contract (`@sheetsmith/spread-sheets` d.ts) does not declare: the underscore
  * internal members the designer commands call, and a few members our own core
  * implements that the contract has not listed yet (documented per member below).
  *
@@ -20,11 +20,11 @@ import type { CommentUiFacade } from './designer-api.js';
 // Designer bundles that add-in feature, so loading the Designer registers the formula layer on
 // the paired core — the same point the add-in occupies in the official install. TASK 73 moved
 // the registration behind the core's non-enumerable `_registerBarcodeFunctions` hook, which is
-// exactly what the published `@opensheets/spread-sheets-barcode` add-in calls.
+// exactly what the published `@sheetsmith/spread-sheets-barcode` add-in calls.
 {
   const register = sheetsNamespace(core)._registerBarcodeFunctions;
   if (typeof register === 'function') register();
-  else console.warn('[OpenSheets Designer] the paired core exposes no _registerBarcodeFunctions hook; BC_* formulas stay #NAME?');
+  else console.warn('[Sheetsmith Designer] the paired core exposes no _registerBarcodeFunctions hook; BC_* formulas stay #NAME?');
 }
 
 /* -------------------------------------------------------- contract types --- */
@@ -689,7 +689,7 @@ export function cellTypesNamespace(gc: GCRoot): CellTypesRecord {
  * through the non-enumerable symbol hook the core installs on
  * `GC.Spread.Sheets.Print`. Undefined on a core without the hook.
  */
-const PRINT_PREVIEW_HOOK = Symbol.for('@opensheets/print-preview-api');
+const PRINT_PREVIEW_HOOK = Symbol.for('@sheetsmith/print-preview-api');
 export interface PrintPreviewPageModel { paperSize: { width: number; height: number }; [key: string]: unknown }
 export interface PrintPreviewRun { sheetIndex: number; sheet: Worksheet; pages: PrintPreviewPageModel[] }
 export interface PrintPreviewApiView {

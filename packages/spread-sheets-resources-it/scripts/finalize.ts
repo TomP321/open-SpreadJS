@@ -4,7 +4,7 @@ import fs from 'node:fs';
 // this package (its own d.ts would drag the whole core namespace in). The
 // published surface is small and stable, so the declarations are written here.
 const declarations = `/**
- * Italian (it-IT) resources for the OpenSheets spreadsheet core.
+ * Italian (it-IT) resources for the Sheetsmith spreadsheet core.
  * Importing the package (or loading \`dist/gc.spread.sheets.resources.it.min.js\`
  * after the core) registers the \`it-it\` culture and its UI string table.
  */

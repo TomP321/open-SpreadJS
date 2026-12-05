@@ -4,7 +4,7 @@ import path from 'node:path';
 import { expect, it } from 'vitest';
 import { extract } from '../scripts/inventory.js';
 it('extracts merged namespaces, signatures, member kinds and evaluated enum facts without comments', () => {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'opensheets-inventory-'));
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'sheetsmith-inventory-'));
   try {
     const file = path.join(directory, 'api.d.ts');
     fs.writeFileSync(file, `

@@ -113,7 +113,7 @@ const TABS: Record<string, Array<[string, string]>> = {
 function App(): React.ReactElement {
   return (
     <div style={{ fontFamily: 'Segoe UI, sans-serif', fontSize: 13, margin: 16, color: '#222' }}>
-      <h2>OpenSheets Designer — ribbon icons (TASK 150 contact sheet)</h2>
+      <h2>Sheetsmith Designer — ribbon icons (TASK 150 contact sheet)</h2>
       {Object.entries(TABS).map(([tab, items]) => (
         <details key={tab} open>
           <summary style={{ fontWeight: 600, margin: '12px 0 6px' }}>{tab} ({items.length})</summary>

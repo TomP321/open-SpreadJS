@@ -1,5 +1,5 @@
 {
-  "name": "opensheets-example-vite-core",
+  "name": "sheetsmith-example-vite-core",
   "private": true,
   "version": "0.1.1",
   "type": "module",
@@ -13,7 +13,7 @@
     "@mescius/spread-sheets": "link:../../packages/spread-sheets"
   },
   "devDependencies": {
-    "@opensheets/spread-sheets": "workspace:*",
+    "@sheetsmith/spread-sheets": "workspace:*",
     "typescript": "~5.9.3",
     "vite": "^6.4.1"
   }

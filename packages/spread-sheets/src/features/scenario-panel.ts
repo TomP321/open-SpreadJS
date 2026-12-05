@@ -29,7 +29,7 @@ function hostElement(host: HTMLElement | string): HTMLElement {
 /** Our own 14 px icon glyphs (drawn paths, no bitmaps). */
 function icon(name: 'add' | 'restore' | 'delete' | 'deactivate' | 'up' | 'down' | 'trash'): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'opensheets-scenario-icon');
+  svg.setAttribute('class', 'sheetsmith-scenario-icon');
   svg.setAttribute('width', '14');
   svg.setAttribute('height', '14');
   svg.setAttribute('viewBox', '0 0 16 16');
@@ -71,7 +71,7 @@ export class ScenarioPanel {
     wrapper.setAttribute('role', 'region');
     wrapper.setAttribute('aria-label', stext('title', 'Scenarios'));
     const panel = document.createElement('div');
-    panel.className = 'opensheets-scenario-panel panel-side-panel';
+    panel.className = 'sheetsmith-scenario-panel panel-side-panel';
 
     const header = document.createElement('div');
     header.className = 'fixed-header';
@@ -87,7 +87,7 @@ export class ScenarioPanel {
     primary.className = 'primary-actions';
     const addButton = document.createElement('button');
     addButton.type = 'button';
-    addButton.className = 'opensheets-scenario-action';
+    addButton.className = 'sheetsmith-scenario-action';
     addButton.title = stext('add', 'Add');
     addButton.setAttribute('aria-label', stext('add', 'Add'));
     addButton.disabled = true; // enabled once the panel is attached to a workbook
@@ -95,14 +95,14 @@ export class ScenarioPanel {
     addButton.addEventListener('click', () => this.addScenarioFromSelection());
     const restoreButton = document.createElement('button');
     restoreButton.type = 'button';
-    restoreButton.className = 'opensheets-scenario-action';
+    restoreButton.className = 'sheetsmith-scenario-action';
     restoreButton.title = stext('restoreAll', 'Restore All');
     restoreButton.setAttribute('aria-label', stext('restoreAll', 'Restore All'));
     restoreButton.appendChild(icon('restore'));
     restoreButton.addEventListener('click', () => { this.manager()?.restore(); this.refresh(); });
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
-    deleteButton.className = 'opensheets-scenario-action';
+    deleteButton.className = 'sheetsmith-scenario-action';
     deleteButton.title = stext('deleteAll', 'Delete All');
     deleteButton.setAttribute('aria-label', stext('deleteAll', 'Delete All'));
     deleteButton.appendChild(icon('delete'));
@@ -119,7 +119,7 @@ export class ScenarioPanel {
     headerActions.className = 'header-actions';
     const deactivate = document.createElement('button');
     deactivate.type = 'button';
-    deactivate.className = 'opensheets-scenario-action';
+    deactivate.className = 'sheetsmith-scenario-action';
     deactivate.title = stext('deactivate', 'Deactivate');
     deactivate.setAttribute('aria-label', stext('deactivate', 'Deactivate'));
     deactivate.appendChild(icon('deactivate'));
@@ -242,7 +242,7 @@ export class ScenarioPanel {
     this.emptyElement.classList.toggle('visible', scenarios.length === 0);
     for (const scenario of scenarios) {
       const card = document.createElement('div');
-      card.className = 'opensheets-scenario-card scenario-card';
+      card.className = 'sheetsmith-scenario-card scenario-card';
       card.setAttribute('role', 'listitem');
       const item = document.createElement('div');
       item.className = 'item';

@@ -15,7 +15,7 @@ interface CoreView {
 }
 
 /**
- * Verifies that `gc` is an OpenSheets core (or any SpreadJS-shaped core: every feature this
+ * Verifies that `gc` is an Sheetsmith core (or any SpreadJS-shaped core: every feature this
  * package represents is already there, so no foreign-core special case exists). Returns
  * `true` when a core was found, `false` when the host loaded nothing — never throws: an
  * add-on must not break the host page, so a missing core produces a warning that names the
@@ -24,7 +24,7 @@ interface CoreView {
 export function install(gc: unknown): boolean {
   const sheets = (gc as CoreView | null | undefined)?.Spread?.Sheets;
   if (typeof sheets?.Workbook !== 'function') {
-    console.warn('[opensheets/spread-sheets-reportsheet-addon] no OpenSheets core found (GC.Spread.Sheets.Workbook is missing); install the @opensheets core under the @mescius/spread-sheets name, load the reportsheet-addon add-in after it, and the report/template sheet type will be there.');
+    console.warn('[sheetsmith/spread-sheets-reportsheet-addon] no Sheetsmith core found (GC.Spread.Sheets.Workbook is missing); install the @sheetsmith core under the @mescius/spread-sheets name, load the reportsheet-addon add-in after it, and the report/template sheet type will be there.');
     return false;
   }
   return true;

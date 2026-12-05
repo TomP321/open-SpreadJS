@@ -180,18 +180,18 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     sheet.threadedComments.add(1, 1, [reply('first thread')]);
     const host = makeHost(320);
     const panel = new ThreadedCommentPanel(host, wb);
-    expect(ownText(host.querySelector('.opensheets-tc-title')!)).toBe('Threaded Comments');
-    expect(ownText(host.querySelector('.opensheets-tc-count')!)).toBe('1 item');
+    expect(ownText(host.querySelector('.sheetsmith-tc-title')!)).toBe('Threaded Comments');
+    expect(ownText(host.querySelector('.sheetsmith-tc-count')!)).toBe('1 item');
     const newButton = host.querySelector('button[aria-label="New"]')!;
     expect(newButton.tagName).toBe('BUTTON');
-    expect(ownText(host.querySelector('.opensheets-tc-filter-separator')!)).toBe('Filter By');
+    expect(ownText(host.querySelector('.sheetsmith-tc-filter-separator')!)).toBe('Filter By');
     const options = [...host.querySelectorAll('[role="menuitemcheckbox"]')];
     expect(options.map((o) => o.getAttribute('aria-label'))).toEqual(['@mentions Me', 'Active Only', 'Resolved Only']);
     const reset = host.querySelector('[role="menuitem"]')!;
     expect(reset.getAttribute('aria-label')).toBe('Reset All');
     expect(ownText(reset)).toBe('Reset All');
     expect(host.getAttribute('id')).not.toBeNull();
-    expect(host.querySelector('.opensheets-tc-filter-dropdown')!.getAttribute('role')).toBe('menu');
+    expect(host.querySelector('.sheetsmith-tc-filter-dropdown')!.getAttribute('role')).toBe('menu');
     panel.destroy();
     wb.destroy();
   });
@@ -205,7 +205,7 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     sheet.threadedComments.add(2, 3, [reply('second thread'), reply('reply one')]);
     const host = makeHost(320);
     const panel = new ThreadedCommentPanel(host, wb);
-    const list = host.querySelector('.opensheets-tc-list')!;
+    const list = host.querySelector('.sheetsmith-tc-list')!;
     expect(list.getAttribute('role')).toBe('list');
     expect(list.getAttribute('aria-label')).toBe('Threaded comments list');
     const items = [...list.querySelectorAll('[role="listitem"]')];
@@ -214,8 +214,8 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
       'Threaded comment at row 3, column 4',
     ]);
     expect(items.map((i) => i.getAttribute('data-comment-key'))).toEqual(['1_1', '2_3']);
-    expect(ownText(host.querySelector('.opensheets-tc-count')!)).toBe('2 items');
-    expect(host.querySelectorAll('.opensheets-tc-reply').length).toBe(3); // 1 + (2 replies)
+    expect(ownText(host.querySelector('.sheetsmith-tc-count')!)).toBe('2 items');
+    expect(host.querySelectorAll('.sheetsmith-tc-reply').length).toBe(3); // 1 + (2 replies)
     panel.destroy();
     wb.destroy();
   });
@@ -243,9 +243,9 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     const host = makeHost(320);
     const panel = new ThreadedCommentPanel(host, wb);
     sheet.threadedComments.add(3, 0, [reply('third auto?')]);
-    const items = host.querySelectorAll('.opensheets-tc-list [role="listitem"]');
+    const items = host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]');
     expect(items.length).toBe(2);
-    expect(ownText(host.querySelector('.opensheets-tc-count')!)).toBe('2 items');
+    expect(ownText(host.querySelector('.sheetsmith-tc-count')!)).toBe('2 items');
     panel.destroy();
     wb.destroy();
   });
@@ -259,9 +259,9 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     }
     const host = makeHost(320);
     const panel = new ThreadedCommentPanel(host, wb);
-    expect(host.querySelectorAll('.opensheets-tc-list [role="listitem"]').length).toBe(16);
-    expect(ownText(host.querySelector('.opensheets-tc-count')!)).toBe('16 items');
-    const navigate = host.querySelector('.opensheets-tc-navigate')!;
+    expect(host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]').length).toBe(16);
+    expect(ownText(host.querySelector('.sheetsmith-tc-count')!)).toBe('16 items');
+    const navigate = host.querySelector('.sheetsmith-tc-navigate')!;
     expect(navigate.getAttribute('aria-label')).toBe('See more comments');
     expect(navigate.textContent).toBe('See more comments');
     expect(host.getAttribute('id')).not.toBeNull();
@@ -277,16 +277,16 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     const panel = new ThreadedCommentPanel(host, wb);
     tc.resolved(true);
     panel.refresh();
-    const banner = host.querySelector('.opensheets-tc-resolved')!;
+    const banner = host.querySelector('.sheetsmith-tc-resolved')!;
     expect(banner.getAttribute('role')).toBe('banner');
-    expect(ownText(host.querySelector('.opensheets-tc-resolved-label')!)).toBe('Resolved');
+    expect(ownText(host.querySelector('.sheetsmith-tc-resolved-label')!)).toBe('Resolved');
     const reopen = host.querySelector('[aria-label="Reopen Thread"]') as HTMLElement;
     const remove = host.querySelector('[aria-label="Delete Thread"]') as HTMLElement;
     expect(reopen.getAttribute('role')).toBe('button');
     expect(remove.getAttribute('role')).toBe('button');
     reopen.click();
     expect(tc.resolved()).toBe(false);
-    expect(host.querySelector('.opensheets-tc-resolved')).toBeNull();
+    expect(host.querySelector('.sheetsmith-tc-resolved')).toBeNull();
     // Active card: the options menu offers Delete Thread / Resolve Thread in
     // the trial order (TASK 95 probes t95/panel2 + t95/resolved: one shared
     // card menu triggered by "More options" on the head or on a reply).
@@ -294,15 +294,15 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     expect(menuButton.getAttribute('aria-haspopup')).toBe('true');
     menuButton.click();
     expect(menuButton.getAttribute('aria-expanded')).toBe('true');
-    const menuItems = [...host.querySelectorAll<HTMLElement>('.opensheets-tc-menu-items [role="menuitem"]')];
+    const menuItems = [...host.querySelectorAll<HTMLElement>('.sheetsmith-tc-menu-items [role="menuitem"]')];
     expect(menuItems.map((i) => i.textContent)).toEqual(['Delete Thread', 'Resolve Thread']);
     menuItems[1].click(); // Resolve Thread
     expect(tc.resolved()).toBe(true);
-    const menuItems2 = [...host.querySelectorAll<HTMLElement>('.opensheets-tc-menu-items [role="menuitem"]')];
+    const menuItems2 = [...host.querySelectorAll<HTMLElement>('.sheetsmith-tc-menu-items [role="menuitem"]')];
     expect(menuItems2.map((i) => i.textContent)).toEqual(['Delete Thread', 'Resolve Thread']); // resolved cards keep the trial menu (probe3)
-    [...host.querySelectorAll<HTMLElement>('.opensheets-tc-menu-items [role="menuitem"]')][0].click(); // Delete Thread
+    [...host.querySelectorAll<HTMLElement>('.sheetsmith-tc-menu-items [role="menuitem"]')][0].click(); // Delete Thread
     expect(sheet.threadedComments.size()).toBe(0);
-    expect(host.querySelector('.opensheets-tc-resolved')).toBeNull();
+    expect(host.querySelector('.sheetsmith-tc-resolved')).toBeNull();
     panel.destroy();
     wb.destroy();
   });
@@ -316,17 +316,17 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     const panel = new ThreadedCommentPanel(host, wb);
     const options = [...host.querySelectorAll<HTMLElement>('[role="menuitemcheckbox"]')];
     options[1].click(); // Active Only
-    expect(host.querySelectorAll('.opensheets-tc-list [role="listitem"]').length).toBe(1);
-    const badge1 = host.querySelector<HTMLElement>('.opensheets-tc-filter-badge')!;
+    expect(host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]').length).toBe(1);
+    const badge1 = host.querySelector<HTMLElement>('.sheetsmith-tc-filter-badge')!;
     expect(badge1.textContent).toBe('1');
     options[1].click(); // toggle off
-    expect(host.querySelectorAll('.opensheets-tc-list [role="listitem"]').length).toBe(2);
+    expect(host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]').length).toBe(2);
     options[2].click(); // Resolved Only
-    expect(host.querySelectorAll('.opensheets-tc-list [role="listitem"]').length).toBe(1);
+    expect(host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]').length).toBe(1);
     expect(active.resolved()).toBe(false);
     host.querySelector<HTMLElement>('[role="menuitem"]')!.click(); // Reset All
-    expect(host.querySelectorAll('.opensheets-tc-list [role="listitem"]').length).toBe(2);
-    expect(host.querySelector<HTMLElement>('.opensheets-tc-filter-badge')!.style.display).toBe('none');
+    expect(host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]').length).toBe(2);
+    expect(host.querySelector<HTMLElement>('.sheetsmith-tc-filter-badge')!.style.display).toBe('none');
     // Mentions filter with the current user.
     const me = UserManager.current();
     sheet.threadedComments.add(2, 0, [{ message: [{ type: ContentType.mention, userId: me! }, { type: ContentType.text, value: ' hi' }] as IContentBlock[], createdAt: new Date(), authorId: me! }]);
@@ -335,7 +335,7 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     expect(mentions.map((o) => o.getAttribute('aria-label'))).toEqual(['@mentions Me', 'Active Only', 'Resolved Only']);
     mentions[0].click();
     expect(ThreadedCommentFilterType.MentionsMe).toBeGreaterThan(0);
-    const shown = [...host.querySelectorAll('.opensheets-tc-list [role="listitem"]')];
+    const shown = [...host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]')];
     expect(shown.map((i) => i.getAttribute('data-comment-key'))).toContain('2_0');
     panel.destroy();
     wb.destroy();
@@ -351,10 +351,10 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     // Trial probe (t95/panel2 afterNew): a card "Threaded comment at row 6,
     // column 6" WITHOUT data-comment-key; threadedComments.size() unchanged.
     expect(sheet.threadedComments.size()).toBe(0);
-    const draft = host.querySelector('.opensheets-tc-list [role="listitem"]') as HTMLElement;
+    const draft = host.querySelector('.sheetsmith-tc-list [role="listitem"]') as HTMLElement;
     expect(draft.getAttribute('aria-label')).toBe('Threaded comment at row 3, column 5');
     expect(draft.hasAttribute('data-comment-key')).toBe(false);
-    const editor = host.querySelector('.opensheets-tc-editor') as HTMLElement;
+    const editor = host.querySelector('.sheetsmith-tc-editor') as HTMLElement;
     expect(editor).not.toBeNull();
     expect(editor.getAttribute('contenteditable')).toBe('true');
     expect(editor.getAttribute('data-placeholder')).toBe('@mention or reply');
@@ -363,7 +363,7 @@ describe('ThreadedCommentPanel (trial structure, probe panels46/46e/46g/46i)', (
     expect(sheet.threadedComments.size()).toBe(1);
     expect(sheet.threadedComments.get(2, 4)).not.toBeNull();
     const item = host.querySelector('[data-comment-key="2_4"]')!;
-    expect(item.querySelector('.opensheets-tc-text')!.textContent).toBe('typed via panel');
+    expect(item.querySelector('.sheetsmith-tc-text')!.textContent).toBe('typed via panel');
     panel.destroy();
     wb.destroy();
   });

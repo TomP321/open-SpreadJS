@@ -33,7 +33,7 @@ sheet.setFormatter(3, 1, '#,##0');
 sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 360, 8, 420, 260, 'A1:B3');
 sheet.resumePaint();
 
-const hostView = document.querySelector('.opensheets-host, .gc-spread-sheets-host') as HTMLElement;
+const hostView = document.querySelector('.sheetsmith-host, .gc-spread-sheets-host') as HTMLElement;
 window.__RESULT__ = {
   sheetName: sheet.name(),
   formulaValue: sheet.getValue(3, 1),

@@ -5,8 +5,8 @@
 import * as OfficialNs from '@mescius/spread-sheets';
 import Official from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import OpenSheets from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import Sheetsmith from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
 window.GC = Official?.Spread ? Official : OfficialNs;
 // The core package alone does not ship the GC.Spread.Slicers data runtime; the official
 // designer bundle registers it (same way the designer app gets it). NOTE: the local trial
@@ -35,7 +35,7 @@ const MATRIX = [
   [{ value: 'Carl', text: 'Carl' }, { value: 'London', text: 'London' }, { value: 100, text: '100' }],
 ];
 async function runLib(kind) {
-  const GC = kind === 'official' ? await loadOfficialSlicers() : OpenSheets;
+  const GC = kind === 'official' ? await loadOfficialSlicers() : Sheetsmith;
   const CF = GC.Spread.Sheets.ConditionalFormatting;
   const out = { kind, steps: {} };
   const record = (label, fn) => {
@@ -200,7 +200,7 @@ window.slicerScenario = {
   // Clean visual state for our slicer screenshots (the trial has no UI runtime to shoot).
   async reset(kind) {
     const { sheet, slicer } = sessions[kind];
-    const GC = OpenSheets;
+    const GC = Sheetsmith;
     slicer.showHeader(true);
     slicer.columnCount(1);
     slicer.itemHeight(21);
@@ -212,14 +212,14 @@ window.slicerScenario = {
     slicer.slicerData.doUnfilter('City');
     slicer.position(new GC.Spread.Sheets.Point(60, 60));
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const panel = sessions[kind].host.querySelector('.opensheets-slicer');
+    const panel = sessions[kind].host.querySelector('.sheetsmith-slicer');
     const rect = panel.getBoundingClientRect();
     return { clip: { x: rect.left, y: rect.top, width: rect.width, height: rect.height } };
   },
   async clickPoints(kind) {
     const { slicer } = sessions[kind];
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    const panel = sessions[kind].host.querySelector('.opensheets-slicer');
+    const panel = sessions[kind].host.querySelector('.sheetsmith-slicer');
     const rect = panel.getBoundingClientRect();
     const itemHeight = Number(slicer.itemHeight());
     const centre = index => ({

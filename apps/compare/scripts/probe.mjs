@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Usage: pnpm --filter @opensheets/compare probe -- "<expression using GC, wb, sheet>"
-// Runs the expression against the official trial and OpenSheets, printing both results.
+// Usage: pnpm --filter @sheetsmith/compare probe -- "<expression using GC, wb, sheet>"
+// Runs the expression against the official trial and Sheetsmith, printing both results.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';

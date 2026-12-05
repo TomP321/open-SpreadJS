@@ -1,5 +1,5 @@
 /**
- * TASK 76: the pivot tables add-in package (`@opensheets/spread-sheets-pivot-addon`).
+ * TASK 76: the pivot tables add-in package (`@sheetsmith/spread-sheets-pivot-addon`).
  *
  * The official trial ships the pivot-table engine as the separate package
  * `@mescius/spread-sheets-pivot-addon` (script file `dist/gc.spread.pivot.pivottables.min.js`); applications list
@@ -14,7 +14,7 @@
  * same core and does nothing again, exactly like the trial's. It is the piece that makes the
  * drop-in alias work:
  *
- *   "@mescius/spread-sheets-pivot-addon": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0"
+ *   "@mescius/spread-sheets-pivot-addon": "npm:@sheetsmith/spread-sheets-pivot-addon@^0.1.0"
  */
 import core from '@mescius/spread-sheets';
 import { install } from './install.js';

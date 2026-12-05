@@ -1,5 +1,5 @@
 /**
- * TASK 76: the Gantt sheet add-in package (`@opensheets/spread-sheets-ganttsheet`).
+ * TASK 76: the Gantt sheet add-in package (`@sheetsmith/spread-sheets-ganttsheet`).
  *
  * The official trial ships the Gantt sheet type as the separate package
  * `@mescius/spread-sheets-ganttsheet` (script file `dist/gc.spread.sheets.ganttsheet.min.js`); applications list
@@ -14,7 +14,7 @@
  * same core and does nothing again, exactly like the trial's. It is the piece that makes the
  * drop-in alias work:
  *
- *   "@mescius/spread-sheets-ganttsheet": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0"
+ *   "@mescius/spread-sheets-ganttsheet": "npm:@sheetsmith/spread-sheets-ganttsheet@^0.1.0"
  */
 import core from '@mescius/spread-sheets';
 import { install } from './install.js';

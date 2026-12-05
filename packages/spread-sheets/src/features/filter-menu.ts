@@ -74,7 +74,7 @@ function comparison(operator: number, value: string, kind: string): Condition {
   return new Condition(CF.ConditionType.cellValueCondition, { compareType: numeric[operator], expected: kind === 'Number' && value !== '' ? Number(value) : kind === 'Date' ? new Date(value) : value });
 }
 export function filterMenu(sheet: Worksheet, filter: RowFilterBase, column: number, title: string, close: () => void, mount: (element: HTMLElement) => void): HTMLElement {
-  const root = document.createElement('div'); root.className = 'opensheets-filter-menu gc-filter-dialog-style'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', ftext('title', 'Filter {0}', title)); root.tabIndex = -1;
+  const root = document.createElement('div'); root.className = 'sheetsmith-filter-menu gc-filter-dialog-style'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', ftext('title', 'Filter {0}', title)); root.tabIndex = -1;
   const range = filter.range!;
   const values = new Map<string, unknown>();
   for (let row = range.row; row < range.row + range.rowCount; row++) { const value = sheet.getValue(row, range.col + column); values.set(value instanceof Date ? value.toISOString() : String(value ?? ''), value); }
@@ -99,30 +99,30 @@ export function filterMenu(sheet: Worksheet, filter: RowFilterBase, column: numb
   })).map(([key]) => key));
   const apply = (conditions: Condition[]) => { filter.removeFilterItems(column); filter.addFilterItem(column, conditions); filter.filter(column); close(); };
   const row = (label: string, icon?: string, action?: () => void, disabled = false) => {
-    const button = document.createElement('button'); button.type = 'button'; button.className = 'opensheets-filter-command'; const caption = document.createElement('span'); caption.textContent = label; button.append(caption); button.disabled = disabled; button.setAttribute('role', 'menuitem');
-    if (icon) { const canvas = menuIcon(icon, /clear|filter|listCheck/i.test(icon) ? 18 : 16, disabled); if (canvas.width / (window.devicePixelRatio || 1) === 18) canvas.classList.add('opensheets-filter-icon-18'); button.prepend(canvas); }
+    const button = document.createElement('button'); button.type = 'button'; button.className = 'sheetsmith-filter-command'; const caption = document.createElement('span'); caption.textContent = label; button.append(caption); button.disabled = disabled; button.setAttribute('role', 'menuitem');
+    if (icon) { const canvas = menuIcon(icon, /clear|filter|listCheck/i.test(icon) ? 18 : 16, disabled); if (canvas.width / (window.devicePixelRatio || 1) === 18) canvas.classList.add('sheetsmith-filter-icon-18'); button.prepend(canvas); }
     if (action) button.addEventListener('click', action); root.append(button); return button;
   };
   const submenu = (button: HTMLButtonElement, items: { label: string; action: () => void; color?: string; heading?: string }[]) => {
-    button.classList.add('opensheets-filter-has-submenu');
-    const menu = document.createElement('div'); menu.className = 'opensheets-filter-submenu'; menu.setAttribute('role', 'menu'); menu.style.top = `${button.offsetTop}px`;
+    button.classList.add('sheetsmith-filter-has-submenu');
+    const menu = document.createElement('div'); menu.className = 'sheetsmith-filter-submenu'; menu.setAttribute('role', 'menu'); menu.style.top = `${button.offsetTop}px`;
     let heading = '';
     for (const item of items) {
       if (item.heading && item.heading !== heading) {
-        heading = item.heading; menu.classList.add('opensheets-filter-color-menu');
-        const caption = document.createElement('div'); caption.className = 'opensheets-filter-color-caption'; caption.textContent = heading; menu.append(caption);
+        heading = item.heading; menu.classList.add('sheetsmith-filter-color-menu');
+        const caption = document.createElement('div'); caption.className = 'sheetsmith-filter-color-caption'; caption.textContent = heading; menu.append(caption);
       }
-      const b = document.createElement('div'); b.className = 'opensheets-filter-command'; b.tabIndex = 0; b.setAttribute('role', 'menuitem');
+      const b = document.createElement('div'); b.className = 'sheetsmith-filter-command'; b.tabIndex = 0; b.setAttribute('role', 'menuitem');
       const caption = document.createElement('span'); caption.textContent = item.label; b.append(caption); b.addEventListener('click', item.action);
-      if (item.heading) b.classList.add('opensheets-filter-color-row');
-      if (item.color) { const swatch = document.createElement('span'); swatch.className = 'opensheets-filter-swatch'; swatch.style.background = resolveColor(item.color); b.prepend(swatch); }
+      if (item.heading) b.classList.add('sheetsmith-filter-color-row');
+      if (item.color) { const swatch = document.createElement('span'); swatch.className = 'sheetsmith-filter-swatch'; swatch.style.background = resolveColor(item.color); b.prepend(swatch); }
       menu.append(b);
     }
     // The trial renders its filter submenus in the viewport layer. Besides the
     // exact geometry this keeps Chromium's LCD text rendering on the same layer
     // as the reference (fixed layers are not composited with grayscale text).
     const place = () => { const r = button.getBoundingClientRect(), left = root.getBoundingClientRect().left + root.clientWidth; menu.style.left = `${left}px`; menu.style.top = `${r.top}px`; menu.style.display = 'block'; const height = menu.offsetHeight; if (r.top + height > window.innerHeight - 5) menu.style.top = `${Math.max(5, window.innerHeight - height - 5)}px`; };
-    button.addEventListener('pointerenter', () => { root.querySelectorAll<HTMLElement>('.opensheets-filter-submenu').forEach(e => e.style.display = 'none'); if (!button.disabled) { place(); menu.style.display = 'block'; } });
+    button.addEventListener('pointerenter', () => { root.querySelectorAll<HTMLElement>('.sheetsmith-filter-submenu').forEach(e => e.style.display = 'none'); if (!button.disabled) { place(); menu.style.display = 'block'; } });
     button.addEventListener('click', () => { if (!button.disabled) { place(); menu.style.display = 'block'; } });
     button.addEventListener('keydown', e => { if (e.key === 'ArrowRight' && !button.disabled) { e.preventDefault(); place(); menu.style.display = 'block'; menu.querySelector<HTMLElement>('[role=menuitem]')?.focus(); } });
     root.append(menu);
@@ -164,16 +164,16 @@ export function filterMenu(sheet: Worksheet, filter: RowFilterBase, column: numb
       mount(dialog);
     } })));
     if (kind === 'Date') {
-      filterButton.parentElement?.querySelectorAll('.opensheets-filter-submenu').forEach(menu => menu.classList.add('opensheets-filter-date-menu'));
-      const nested = [...root.querySelectorAll<HTMLElement>('.opensheets-filter-date-menu .opensheets-filter-command')].find(item => item.textContent === ftext('choice.allDatesInPeriod', 'All Dates in Period'));
-      nested?.classList.add('opensheets-filter-has-nested');
+      filterButton.parentElement?.querySelectorAll('.sheetsmith-filter-submenu').forEach(menu => menu.classList.add('sheetsmith-filter-date-menu'));
+      const nested = [...root.querySelectorAll<HTMLElement>('.sheetsmith-filter-date-menu .sheetsmith-filter-command')].find(item => item.textContent === ftext('choice.allDatesInPeriod', 'All Dates in Period'));
+      nested?.classList.add('sheetsmith-filter-has-nested');
       if (nested?.parentElement) attachPeriodFlyout(nested.parentElement, nested, (condition) => apply([condition]));
     }
   }
   if (visible.listFilterArea !== false) {
-    const search = document.createElement('input'); search.type = 'text'; search.placeholder = ftext('search', 'Search'); search.setAttribute('aria-label', ftext('search', 'Search')); search.className = 'opensheets-filter-search'; root.append(search);
-    const actions = document.createElement('div'); actions.className = 'opensheets-filter-check-actions'; root.append(actions);
-    const canvas = document.createElement('canvas'); canvas.className = 'opensheets-filter-values'; canvas.setAttribute('role', 'group'); canvas.setAttribute('aria-label', ftext('filterValues', 'Filter values')); canvas.tabIndex = 0; root.append(canvas);
+    const search = document.createElement('input'); search.type = 'text'; search.placeholder = ftext('search', 'Search'); search.setAttribute('aria-label', ftext('search', 'Search')); search.className = 'sheetsmith-filter-search'; root.append(search);
+    const actions = document.createElement('div'); actions.className = 'sheetsmith-filter-check-actions'; root.append(actions);
+    const canvas = document.createElement('canvas'); canvas.className = 'sheetsmith-filter-values'; canvas.setAttribute('role', 'group'); canvas.setAttribute('aria-label', ftext('filterValues', 'Filter values')); canvas.tabIndex = 0; root.append(canvas);
     let offset = 0, focus = 0;
     const matches = () => sorted.filter(([key]) => key.toLowerCase().includes(search.value.toLowerCase()));
     const draw = () => {
@@ -223,13 +223,13 @@ export function filterMenu(sheet: Worksheet, filter: RowFilterBase, column: numb
     canvas.addEventListener('click', e => { const index = offset + Math.floor((e.clientY - canvas.getBoundingClientRect().top) / 20); const entry = matches()[index]; if (entry) { focus = index; toggle(entry[0]); } });
     canvas.addEventListener('wheel', e => { e.preventDefault(); offset += Math.sign(e.deltaY); draw(); }, { passive: false });
     canvas.addEventListener('keydown', e => { if (e.key === ' ' && matches()[focus]) { e.preventDefault(); toggle(matches()[focus][0]); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); focus = Math.max(0, Math.min(matches().length - 1, focus + (e.key === 'ArrowDown' ? 1 : -1))); if (focus < offset || focus >= offset + canvas.clientHeight / 20) offset = focus; draw(); } });
-    const footer = document.createElement('div'); footer.className = 'opensheets-filter-footer'; root.append(footer);
+    const footer = document.createElement('div'); footer.className = 'sheetsmith-filter-footer'; root.append(footer);
     const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = ftext('ok', 'OK'); ok.addEventListener('click', () => { if (selected.size === sorted.length) { filter.unfilter(column); close(); } else apply([new Condition(CF.ConditionType.areaCondition, { expected: sorted.filter(([k]) => selected.has(k)).map(([, v]) => v) })]); });
     const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = ftext('cancel', 'Cancel'); cancel.addEventListener('click', close); footer.append(ok, cancel);
     requestAnimationFrame(draw);
     if (typeof ResizeObserver !== 'undefined') { const observer = new ResizeObserver(() => { if (root.isConnected) draw(); else observer.disconnect(); }); observer.observe(root); }
   }
-  const grip = document.createElement('div'); grip.className = 'opensheets-filter-resize'; grip.setAttribute('aria-label', ftext('resize', 'Resize filter')); root.append(grip);
+  const grip = document.createElement('div'); grip.className = 'sheetsmith-filter-resize'; grip.setAttribute('aria-label', ftext('resize', 'Resize filter')); root.append(grip);
   grip.addEventListener('pointerdown', event => {
     event.preventDefault(); event.stopPropagation(); const x = event.clientX, y = event.clientY, width = root.offsetWidth, height = root.offsetHeight;
     grip.setPointerCapture(event.pointerId);
@@ -244,36 +244,36 @@ export function filterMenu(sheet: Worksheet, filter: RowFilterBase, column: numb
   return root;
 }
 function customFilterDialog(title: string, kind: string, values: string[], initial: number, between: boolean, apply: (conditions: Condition[]) => void, close: () => void): HTMLElement {
-  const dialog = document.createElement('div'); dialog.className = 'opensheets-custom-filter'; dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-label', ftext('custom.title', 'Custom AutoFilter'));
-  const titleBar = document.createElement('div'); titleBar.className = 'opensheets-custom-title';
-  const titleText = document.createElement('span'); titleText.className = 'opensheets-custom-title-text'; titleText.textContent = ftext('custom.title', 'Custom AutoFilter'); titleBar.append(titleText);
-  const cross = document.createElement('span'); cross.className = 'opensheets-custom-close'; cross.textContent = '×'; cross.setAttribute('aria-label', ftext('close', 'Close')); cross.addEventListener('click', close); titleBar.append(cross); dialog.append(titleBar);
-  const show = document.createElement('div'); show.className = 'opensheets-custom-show'; show.textContent = ftext('custom.showRows', 'Show rows where:'); dialog.append(show);
-  const item = document.createElement('div'); item.className = 'opensheets-custom-item'; item.textContent = title; dialog.append(item);
+  const dialog = document.createElement('div'); dialog.className = 'sheetsmith-custom-filter'; dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-label', ftext('custom.title', 'Custom AutoFilter'));
+  const titleBar = document.createElement('div'); titleBar.className = 'sheetsmith-custom-title';
+  const titleText = document.createElement('span'); titleText.className = 'sheetsmith-custom-title-text'; titleText.textContent = ftext('custom.title', 'Custom AutoFilter'); titleBar.append(titleText);
+  const cross = document.createElement('span'); cross.className = 'sheetsmith-custom-close'; cross.textContent = '×'; cross.setAttribute('aria-label', ftext('close', 'Close')); cross.addEventListener('click', close); titleBar.append(cross); dialog.append(titleBar);
+  const show = document.createElement('div'); show.className = 'sheetsmith-custom-show'; show.textContent = ftext('custom.showRows', 'Show rows where:'); dialog.append(show);
+  const item = document.createElement('div'); item.className = 'sheetsmith-custom-item'; item.textContent = title; dialog.append(item);
   const selects: HTMLSelectElement[] = [], inputs: HTMLInputElement[] = [];
   for (let i = 0; i < 2; i++) {
-    const row = document.createElement('div'); row.className = 'opensheets-custom-condition'; row.style.top = `${83 + i * 67}px`;
+    const row = document.createElement('div'); row.className = 'sheetsmith-custom-condition'; row.style.top = `${83 + i * 67}px`;
     const select = document.createElement('select'); select.setAttribute('aria-label', ftext('custom.condition', 'Condition {0}', i + 1)); select.add(new Option('', '')); operatorEntries.forEach(([key, name], index) => select.add(new Option(ftext(`custom.operator.${key}`, name), String(index)))); select.value = i === 0 ? String(between ? 3 : initial) : between ? '5' : '';
-    const wrap = document.createElement('div'); wrap.className = 'opensheets-custom-value';
+    const wrap = document.createElement('div'); wrap.className = 'sheetsmith-custom-value';
     const list = document.createElement('select'); list.setAttribute('aria-label', ftext('custom.valueList', 'Value list {0}', i + 1)); list.add(new Option('', '')); for (const value of values) list.add(new Option(value, value));
     const input = document.createElement('input'); input.setAttribute('aria-label', ftext('custom.value', 'Value {0}', i + 1)); input.value = '';
     list.addEventListener('change', () => { input.value = list.value; });
     input.addEventListener('input', () => { list.value = [...list.options].some(option => option.value === input.value) ? input.value : ''; });
     wrap.append(list, input); row.append(select, wrap); dialog.append(row); selects.push(select); inputs.push(input);
     if (i === 0) {
-      const conjunction = document.createElement('div'); conjunction.className = 'opensheets-custom-conjunction';
-      const and = document.createElement('input'); and.type = 'radio'; and.name = `opensheets-filter-${Math.random().toString(36).slice(2)}`; and.checked = true; and.value = 'and';
+      const conjunction = document.createElement('div'); conjunction.className = 'sheetsmith-custom-conjunction';
+      const and = document.createElement('input'); and.type = 'radio'; and.name = `sheetsmith-filter-${Math.random().toString(36).slice(2)}`; and.checked = true; and.value = 'and';
       const or = document.createElement('input'); or.type = 'radio'; or.name = and.name; or.value = 'or';
       const andLabel = document.createElement('label'); andLabel.append(and, ftext('custom.and', 'And')); const orLabel = document.createElement('label'); orLabel.append(or, ftext('custom.or', 'Or')); conjunction.append(andLabel, orLabel);
       dialog.append(conjunction); (conjunction as HTMLElement & { and?: HTMLInputElement }).and = and; (conjunction as HTMLElement & { or?: HTMLInputElement }).or = or;
     }
   }
-  const hint = document.createElement('div'); hint.className = 'opensheets-custom-hint';
+  const hint = document.createElement('div'); hint.className = 'sheetsmith-custom-hint';
   const hintOne = ltext('filter.custom.hintOne', 'Use ? to represent any single character').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
   const hintStar = ltext('filter.custom.hintStar', 'Use * to represent any series of characters').replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c] as string));
   hint.innerHTML = `<p>${hintOne}</p><p>${hintStar}</p>`; dialog.append(hint);
-  const conjunction = dialog.querySelector<HTMLElement>('.opensheets-custom-conjunction') as HTMLElement & { and?: HTMLInputElement };
-  const footer = document.createElement('div'); footer.className = 'opensheets-custom-footer';
+  const conjunction = dialog.querySelector<HTMLElement>('.sheetsmith-custom-conjunction') as HTMLElement & { and?: HTMLInputElement };
+  const footer = document.createElement('div'); footer.className = 'sheetsmith-custom-footer';
   const ok = document.createElement('input'); ok.type = 'button'; ok.value = ftext('ok', 'OK');
   ok.addEventListener('click', () => { const conditions = selects.flatMap((s, i) => s.value === '' ? [] : [comparison(Number(s.value), inputs[i].value, kind)]); if (conditions.length === 2 && conjunction.and?.checked) apply([new Condition(CF.ConditionType.relationCondition, { item1: conditions[0], item2: conditions[1] })]); else apply(conditions); });
   const cancel = document.createElement('input'); cancel.type = 'button'; cancel.value = ftext('cancel', 'Cancel'); cancel.addEventListener('click', close); footer.append(ok, cancel); dialog.append(footer);
@@ -282,29 +282,29 @@ function customFilterDialog(title: string, kind: string, values: string[], initi
 /** Top 10 dialog (trial "Top 10 Auto Filter"): Show top/bottom N Items/Percent. */
 function top10Dialog(rect: Range, apply: (conditions: Condition[]) => void, close: () => void): HTMLElement {
   const dialog = document.createElement('div');
-  dialog.className = 'opensheets-custom-filter opensheets-top10-dialog';
+  dialog.className = 'sheetsmith-custom-filter sheetsmith-top10-dialog';
   dialog.setAttribute('role', 'dialog');
   dialog.setAttribute('aria-label', ftext('top10.title', 'Top 10 Auto Filter'));
   dialog.tabIndex = -1;
   const titleBar = document.createElement('div');
-  titleBar.className = 'opensheets-custom-title';
+  titleBar.className = 'sheetsmith-custom-title';
   const titleText = document.createElement('span');
-  titleText.className = 'opensheets-custom-title-text';
+  titleText.className = 'sheetsmith-custom-title-text';
   titleText.textContent = ftext('top10.title', 'Top 10 Auto Filter');
   titleBar.append(titleText);
   const cross = document.createElement('span');
-  cross.className = 'opensheets-custom-close';
+  cross.className = 'sheetsmith-custom-close';
   cross.textContent = '\u00d7';
   cross.setAttribute('aria-label', ftext('close', 'Close'));
   cross.addEventListener('click', close);
   titleBar.append(cross);
   dialog.append(titleBar);
   const showRows = document.createElement('div');
-  showRows.className = 'opensheets-custom-show';
+  showRows.className = 'sheetsmith-custom-show';
   showRows.textContent = ftext('top10.show', 'Show');
   dialog.append(showRows);
   const row = document.createElement('div');
-  row.className = 'opensheets-top10-row';
+  row.className = 'sheetsmith-top10-row';
   const order = document.createElement('select');
   order.setAttribute('aria-label', ftext('top10.order', 'Order'));
   order.add(new Option(ftext('top10.top', 'top'), '0'));
@@ -312,7 +312,7 @@ function top10Dialog(rect: Range, apply: (conditions: Condition[]) => void, clos
   const count = document.createElement('input');
   count.type = 'text';
   count.value = '10';
-  count.className = 'opensheets-top10-count';
+  count.className = 'sheetsmith-top10-count';
   count.setAttribute('aria-label', ftext('top10.count', 'Count'));
   const unit = document.createElement('select');
   unit.setAttribute('aria-label', ftext('top10.unit', 'Unit'));
@@ -321,7 +321,7 @@ function top10Dialog(rect: Range, apply: (conditions: Condition[]) => void, clos
   row.append(order, count, unit);
   dialog.append(row);
   const footer = document.createElement('div');
-  footer.className = 'opensheets-custom-footer';
+  footer.className = 'sheetsmith-custom-footer';
   const ok = document.createElement('input');
   ok.type = 'button';
   ok.value = ftext('ok', 'OK');
@@ -353,7 +353,7 @@ const monthNames = () => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => new Dat
  */
 function attachPeriodFlyout(menu: HTMLElement, row: HTMLElement, applyOne: (condition: Condition) => void): void {
   const flyout = document.createElement('div');
-  flyout.className = 'opensheets-filter-period-menu';
+  flyout.className = 'sheetsmith-filter-period-menu';
   flyout.setAttribute('role', 'menu');
   const quarters = ['Quarter 1', 'Quarter 2', 'Quarter 3', 'Quarter 4'];
   const items: { label: string; make: () => Condition }[] = [
@@ -362,7 +362,7 @@ function attachPeriodFlyout(menu: HTMLElement, row: HTMLElement, applyOne: (cond
   ];
   for (const item of items) {
     const button = document.createElement('div');
-    button.className = 'opensheets-filter-period-item';
+    button.className = 'sheetsmith-filter-period-item';
     button.tabIndex = 0;
     button.setAttribute('role', 'menuitem');
     button.textContent = item.label;

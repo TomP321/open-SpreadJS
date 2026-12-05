@@ -19,7 +19,7 @@ const state=new WeakMap<object,IoState>();
 // Core's GC.Spread.Sheets.IO.getPartialValues delegates binary XLSX decoding to
 // this package through the hidden hook the core exposes (TASK 44 item 3; trial
 // behaviour probed in `.probe/api-sweep-probe.mjs` segment `io2`).
-const IO_PARSER_HOOK=Symbol.for('@opensheets/io-file-parser');
+const IO_PARSER_HOOK=Symbol.for('@sheetsmith/io-file-parser');
 interface PartialRef{items?:{source?:unknown}[]}
 async function partialValuesParser(file:Blob|File,refs:PartialRef[]):Promise<Record<string,Record<string,Record<string,unknown>>>>{
   const bytes=new Uint8Array(await file.arrayBuffer());
@@ -66,7 +66,7 @@ function validateOptions(o:IoOptions):void {
   for(const key of ['frozenColumnsAsRowHeaders','frozenRowsAsColumnHeaders','saveR1C1Formula','incrementalLoad','convertSheetTableToDataTable'])if(o[key])throw new Error(`NotImplemented: IO ${key}`);
 }
 function jsonOptions(o:IoOptions):RecordValue {return {ignoreStyle:o.includeStyles===false,ignoreFormula:o.includeFormulas===false,includeBindingSource:o.includeBindingSource,_ioOwnedData:true,_ioArrayInfo:true};}
-function errorResult(error:unknown):RecordValue {if(error instanceof Error&&error.message.startsWith('NotImplemented:')){console.warn(error.message);return {errorCode:0,errorMessage:error.message};}console.warn('[opensheets/spread-sheets-io] unexpected error',error);return formatError();}
+function errorResult(error:unknown):RecordValue {if(error instanceof Error&&error.message.startsWith('NotImplemented:')){console.warn(error.message);return {errorCode:0,errorMessage:error.message};}console.warn('[sheetsmith/spread-sheets-io] unexpected error',error);return formatError();}
 async function bytesOf(file:Blob):Promise<Uint8Array> {
   if(typeof file.arrayBuffer==='function')return new Uint8Array(await file.arrayBuffer());
   return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(new Uint8Array(reader.result as ArrayBuffer));reader.onerror=()=>reject(reader.error);reader.readAsArrayBuffer(file);});

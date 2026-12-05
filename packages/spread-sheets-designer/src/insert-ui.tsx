@@ -438,7 +438,7 @@ export function DrawOverlay(): React.ReactElement | null {
     event.preventDefault();
     const origin = { x: event.clientX, y: event.clientY };
     const preview = document.createElement('div');
-    preview.className = 'opensheets-draw-preview';
+    preview.className = 'sheetsmith-draw-preview';
     preview.style.position = 'fixed';
     document.body.append(preview);
     const move = (moveEvent: PointerEvent): void => {

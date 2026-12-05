@@ -9,9 +9,9 @@ Per riprodurre l’esempio in un’app che usa il componente di riferimento, sos
 ```json
 {
   "dependencies": {
-    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-designer>": "npm:@opensheets/spread-sheets-designer@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-designer-resources-en>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.1"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer>": "npm:@sheetsmith/spread-sheets-designer@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer-resources-en>": "npm:@sheetsmith/spread-sheets-designer-resources-en@^0.1.1"
   }
 }
 ```
@@ -26,11 +26,11 @@ npm run build
 In un tuo progetto Vite, in un modulo TypeScript:
 
 ```ts
-import { Designer } from '@opensheets/spread-sheets-designer';
-import '@opensheets/spread-sheets-designer-resources-en';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+import { Designer } from '@sheetsmith/spread-sheets-designer';
+import '@sheetsmith/spread-sheets-designer-resources-en';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import '@sheetsmith/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
 
 const host = document.createElement('div');
 host.style.cssText = 'width: 100%; height: 600px';
@@ -48,10 +48,10 @@ Gli import qui usano i nomi dei pacchetti pubblicati. Se hai applicato gli alias
 ```bash
 pnpm install
 pnpm -r build
-pnpm --filter opensheets-example-vite-designer build
+pnpm --filter sheetsmith-example-vite-designer build
 ```
 
-Da root puoi avviare l’esempio con `pnpm --filter opensheets-example-vite-designer dev`.
+Da root puoi avviare l’esempio con `pnpm --filter sheetsmith-example-vite-designer dev`.
 
 ## Comportamento da conoscere
 

@@ -1,5 +1,5 @@
 /**
- * TASK 76 (unit): loading `@opensheets/spread-sheets-slicers` is harmless and idempotent
+ * TASK 76 (unit): loading `@sheetsmith/spread-sheets-slicers` is harmless and idempotent
  * through every published distribution (CJS require, ESM import, script-tag UMD onto
  * `window.GC`): the core keeps working (formula evaluation + the slicer/timeline layer under test), a
  * second load changes nothing, and no console warnings appear against a real core.

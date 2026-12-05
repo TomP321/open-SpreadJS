@@ -4,12 +4,12 @@
  *
  * Inside this pnpm workspace, cross-package dependencies are written with the pnpm
  * `workspace:` protocol. `npm pack` copies package.json verbatim, so a tarball packed
- * with npm would carry specs (`workspace:*`, `workspace:@opensheets/x@*`) that no npm
+ * with npm would carry specs (`workspace:*`, `workspace:@sheetsmith/x@*`) that no npm
  * consumer can resolve. pnpm rewrites them on publish; this hook does the same for
  * `npm pack`, and restores the workspace form afterwards:
  *
  *   "x": "workspace:*"                 -> "x": "^<version-of-x>"
- *   "@mescius/x": "workspace:@opensheets/x@*" -> "@mescius/x": "npm:@opensheets/x@^<version-of-x>"
+ *   "@mescius/x": "workspace:@sheetsmith/x@*" -> "@mescius/x": "npm:@sheetsmith/x@^<version-of-x>"
  *
  * Run from the package directory (npm does that for lifecycle scripts):
  *   node ../compat/scripts/publish-workspace-specs.mjs prepack

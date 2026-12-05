@@ -52,7 +52,7 @@ export class MenuView {
     const text = document.createElement('span'); text.className = 'gc-ui-contextmenu-text'; text.textContent = menuText(item);
     content.append(icon, text); element.append(content);
     if (item.title) content.title = item.title;
-    if (item.subMenu) { content.setAttribute('aria-haspopup', 'true'); content.setAttribute('aria-expanded', 'false'); const arrow = document.createElement('span'); arrow.className = 'opensheets-menu-arrow'; content.append(arrow); }
+    if (item.subMenu) { content.setAttribute('aria-haspopup', 'true'); content.setAttribute('aria-expanded', 'false'); const arrow = document.createElement('span'); arrow.className = 'sheetsmith-menu-arrow'; content.append(arrow); }
     if (item.type === 'groupHeader') { content.classList.add('gc-ui-contextmenu-group-header'); content.removeAttribute('role'); content.tabIndex = -1; }
     return element;
   }
@@ -81,7 +81,7 @@ export function renderMenu(menu: ContextMenu, items: MenuItemData[], execute: (i
     if (item.type === 'separator' || item.type === 'groupHeader') continue;
     const content = element.querySelector<HTMLElement>('[role=menuitem]') ?? element;
     if (item.subMenu) {
-      const sub = renderMenu(menu, item.subMenu, execute); sub.classList.add('opensheets-submenu'); sub.style.display = 'none'; element.append(sub);
+      const sub = renderMenu(menu, item.subMenu, execute); sub.classList.add('sheetsmith-submenu'); sub.style.display = 'none'; element.append(sub);
       const open = () => { if (item.disable) return; sub.style.display = ''; content.setAttribute('aria-expanded', 'true'); };
       element.addEventListener('pointerenter', open);
       element.addEventListener('pointerleave', () => { sub.style.display = 'none'; content.setAttribute('aria-expanded', 'false'); });

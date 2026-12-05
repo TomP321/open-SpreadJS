@@ -256,13 +256,13 @@ export function paint(renderer: WorkbookRenderer, ): void {
     if (renderer._barcodeCells.length) { renderer.paintBarcodes(ctx); renderer._barcodeCells.length = 0; }
     const objects = [...s.floatingObjects.all(), ...s.pictures.all(), ...s.shapes.all(), ...s.charts.all(), ...(s.dataCharts?.all() ?? [])];
     if (objects.length || renderer.floatingLayer) {
-      if (!renderer.floatingLayer) renderer.floatingLayer = element('div', 'opensheets-floating-layer', renderer.root);
+      if (!renderer.floatingLayer) renderer.floatingLayer = element('div', 'sheetsmith-floating-layer', renderer.root);
       renderer.floatingLayer.style.width = `${renderer.viewWidth}px`; renderer.floatingLayer.style.height = `${renderer.viewHeight}px`;
       renderer.floatingLayer.style.left = `${renderer.viewportX}px`; renderer.floatingLayer.style.top = `${renderer.viewportY}px`;
       // TASK 94 bug 1: the layer is a pure clip container (overflow:hidden) — any scroll offset it
       // ever got (e.g. a focus auto-scroll) would shift every floating object; keep it pinned at 0.
       if (renderer.floatingLayer.scrollTop || renderer.floatingLayer.scrollLeft) { renderer.floatingLayer.scrollTop = 0; renderer.floatingLayer.scrollLeft = 0; }
-      renderer.floatingLayer.querySelectorAll<HTMLElement>('.opensheets-floating-object').forEach(el => el.style.display = 'none');
+      renderer.floatingLayer.querySelectorAll<HTMLElement>('.sheetsmith-floating-object').forEach(el => el.style.display = 'none');
       objects.forEach((item, index) => item._render(renderer, renderer.floatingLayer!, index));
     }
     renderer.interaction.positionEditor();
@@ -459,7 +459,7 @@ export function clipCell(renderer: WorkbookRenderer, ctx: CanvasRenderingContext
       const message = error instanceof Error ? error.message : String(error);
       if (!renderer.paintWarnings.has(message)) {
         renderer.paintWarnings.add(message);
-        console.warn(`OpenSheets: could not paint cell ${row.index},${col.index}: ${message}`);
+        console.warn(`Sheetsmith: could not paint cell ${row.index},${col.index}: ${message}`);
       }
     } finally { while (renderer.contextDepth > previousDepth) ctx.restore(); }
 }

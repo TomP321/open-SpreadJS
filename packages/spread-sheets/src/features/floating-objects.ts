@@ -64,7 +64,7 @@ export class FloatingObject {
   content(value?: HTMLElement | SVGElement): HTMLElement | SVGElement | undefined | this { if (value === undefined) return this.contentElement; this.contentElement = value; this.refreshContent(); return this; }
   cloneContent(): HTMLElement { return this.contentElement?.cloneNode(true) as HTMLElement ?? document.createElement('div'); }
   getHost(): HTMLElement[] { return this.element ? [this.element] : []; }
-  refreshContent(): void { if (this.element) { this.element.querySelector('.opensheets-floating-content')?.replaceChildren(...(this.contentElement ? [this.contentElement] : [])); } this._sheet?._view()?.schedule(); }
+  refreshContent(): void { if (this.element) { this.element.querySelector('.sheetsmith-floating-content')?.replaceChildren(...(this.contentElement ? [this.contentElement] : [])); } this._sheet?._view()?.schedule(); }
   /** Captures the row/column anchors against the current layout (called when the object is added to a sheet so later row/column resizes move/resize it like the trial). */
   _captureAnchors(): void { if (this._sheet) this.anchors(); }
   /** Internal anchor snapshot (used by the slicer serialisation). */
@@ -102,10 +102,10 @@ export class FloatingObject {
   endColumnOffset(value?: number): unknown { return this.anchorProperty('endDx', value); }
   _render(view: WorkbookRenderer, layer: HTMLElement, zIndex: number): void {
     if (!this.element) {
-      this.element = document.createElement('div'); this.element.className = 'opensheets-floating-object'; this.element.tabIndex = 0;
-      const content = document.createElement('div'); content.className = 'opensheets-floating-content'; this.element.append(content);
+      this.element = document.createElement('div'); this.element.className = 'sheetsmith-floating-object'; this.element.tabIndex = 0;
+      const content = document.createElement('div'); content.className = 'sheetsmith-floating-content'; this.element.append(content);
       if (this.contentElement) content.append(this.contentElement);
-      for (const dir of ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se']) { const handle = document.createElement('div'); handle.className = `opensheets-floating-handle handle-${dir}`; handle.dataset.direction = dir; this.element.append(handle); }
+      for (const dir of ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se']) { const handle = document.createElement('div'); handle.className = `sheetsmith-floating-handle handle-${dir}`; handle.dataset.direction = dir; this.element.append(handle); }
       this.element.addEventListener('pointerdown', event => {
         if (event.button === 2) {
           // Right-click selects the object like the trial so the context menu applies to it.
@@ -164,7 +164,7 @@ export class FloatingObject {
     this.props.x = left; this.props.y = top; this.props.width = width; this.props.height = height;
     Object.assign(this.element.style, { display: this.isVisible() ? '' : 'none', left: `${view.headerWidth + (left - (this.fixedPosition() ? 0 : view.scrollX)) * view.zoom}px`, top: `${view.headerHeight + (top - (this.fixedPosition() ? 0 : view.scrollY)) * view.zoom}px`, width: `${Math.max(1, width) * view.zoom}px`, height: `${Math.max(1, height) * view.zoom}px`, zIndex: String(zIndex) });
     this.element.classList.toggle('selected', !!this.isSelected()); this.element.classList.toggle('resizable', !!this.allowResize()); this.element.setAttribute('aria-label', String(this.alt() ?? this.name()));
-    if (this instanceof Picture) this._paintImage(this.element.querySelector<HTMLElement>('.opensheets-floating-content')!);
+    if (this instanceof Picture) this._paintImage(this.element.querySelector<HTMLElement>('.sheetsmith-floating-content')!);
   }
   _dispose(): void { this.element?.remove(); this.element = undefined; }
   toJSON(): JsonRecord {

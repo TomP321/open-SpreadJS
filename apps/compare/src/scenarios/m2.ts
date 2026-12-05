@@ -1,4 +1,4 @@
-import GC from '@opensheets/spread-sheets';
+import GC from '@sheetsmith/spread-sheets';
 import type { Scenario } from './index.js';
 const { LineBorder } = GC.Spread.Sheets;
 function scenario(name: string, title: string, run: (sheet: GC.Spread.Sheets.Worksheet) => void, sheetCount = 1): Scenario {

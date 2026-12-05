@@ -1,4 +1,4 @@
-# OpenSheets — clean-room, drop-in compatible reimplementation of SpreadJS
+# Sheetsmith — clean-room, drop-in compatible reimplementation of SpreadJS
 
 Goal: a spreadsheet component that is a **drop-in replacement** for
 `@mescius/spread-sheets` (+ `@mescius/spread-sheets-react`) v19.x:
@@ -7,8 +7,8 @@ and same look & feel — but our own code, written in TypeScript, very fast.
 
 Apps switch to us without code changes via npm aliases:
 ```json
-"@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-"@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0"
+"@mescius/spread-sheets": "npm:@sheetsmith/spread-sheets@^0.1.0",
+"@mescius/spread-sheets-react": "npm:@sheetsmith/spread-sheets-react@^0.1.0"
 ```
 
 ## Clean-room rules (MANDATORY)

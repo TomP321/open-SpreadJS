@@ -80,8 +80,8 @@ export class DataChartConfigPanel {
     refresh(): void {
         if (!this.root) return;
         const chart = this.chart();
-        const typeSelect = this.root.querySelector<HTMLSelectElement>('select.opensheets-dc-type');
-        const titleInput = this.root.querySelector<HTMLInputElement>('input.opensheets-dc-title');
+        const typeSelect = this.root.querySelector<HTMLSelectElement>('select.sheetsmith-dc-type');
+        const titleInput = this.root.querySelector<HTMLInputElement>('input.sheetsmith-dc-title');
         const config = chart?.getChartConfig();
         if (typeSelect && config?.plots?.[0]) typeSelect.value = String(config.plots[0].type);
         if (titleInput) titleInput.value = String(config?.config?.header?.title ?? '');
@@ -110,7 +110,7 @@ export class DataChartConfigPanel {
         const typeLabel = doc.createElement('span');
         typeLabel.textContent = dtext('chartType', 'Chart Type');
         const typeSelect = doc.createElement('select');
-        typeSelect.className = 'opensheets-dc-type';
+        typeSelect.className = 'sheetsmith-dc-type';
         typeSelect.setAttribute('style', 'border:1px solid #d9d9d9;padding:2px 4px;background:#fff;color:#333');
         const enumObject = (doc.defaultView as { GC?: { Spread?: { Sheets?: { DataCharts?: { DataChartType?: Record<string, string> } } } } } | undefined)?.GC?.Spread?.Sheets?.DataCharts?.DataChartType
             ?? (globalThis as { GC?: { Spread?: { Sheets?: { DataCharts?: { DataChartType?: Record<string, string> } } } } }).GC?.Spread?.Sheets?.DataCharts?.DataChartType
@@ -133,12 +133,12 @@ export class DataChartConfigPanel {
         search.setAttribute('placeholder', dtext('searchProperties', 'Search property name here...'));
         search.setAttribute('style', 'width:calc(100% - 24px);margin:8px 12px;padding:4px 6px;border:1px solid #ddd;border-radius:2px');
         const list = doc.createElement('div');
-        list.className = 'opensheets-dc-panel-list';
+        list.className = 'sheetsmith-dc-panel-list';
         for (const name of SECTIONS) {
             const section = this.section(doc, name);
             if (name === 'Title') {
                 const titleInput = doc.createElement('input');
-                titleInput.className = 'opensheets-dc-title';
+                titleInput.className = 'sheetsmith-dc-title';
                 titleInput.setAttribute('style', 'width:100%;box-sizing:border-box;padding:3px;border:1px solid #ddd');
                 titleInput.addEventListener('input', () => {
                     const chart = this.chart();

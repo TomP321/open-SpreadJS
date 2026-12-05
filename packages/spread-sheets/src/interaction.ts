@@ -1125,7 +1125,7 @@ export class Interaction {
     }
     const sheet = edit.sheet, wb = this.view.workbook;
     const { segments, references } = colorFormula(text);
-    const layer = document.createElement('div'); layer.className = 'opensheets-formula-color';
+    const layer = document.createElement('div'); layer.className = 'sheetsmith-formula-color';
     Object.assign(layer.style, { position: 'absolute', zIndex: '4', boxSizing: 'border-box', overflow: 'hidden', whiteSpace: 'pre-wrap', pointerEvents: 'none', left: editor.style.left, top: editor.style.top, width: editor.style.width, height: editor.style.height, font: editor.style.font, textAlign: editor.style.textAlign, background: 'transparent', color: foreColor });
     for (const segment of segments) { const span = document.createElement('span'); span.textContent = segment.text; if (segment.color) span.style.color = segment.color; layer.append(span); }
     this.view.root.append(layer); this.formulaLayer = layer;
@@ -2861,10 +2861,10 @@ export class Interaction {
   private sheetList(hidden = false): void {
     this.closeMenu();
     const wb = this.view.workbook;
-    const items: MenuItemData[] = wb.sheets.flatMap((sheet, index) => (hidden ? !!sheet.visible() : !sheet.visible()) ? [] : [{ name: String(index), text: sheet.name(), itemClass: index === wb.getActiveSheetIndex() ? 'opensheets-active-sheet' : undefined }]);
+    const items: MenuItemData[] = wb.sheets.flatMap((sheet, index) => (hidden ? !!sheet.visible() : !sheet.visible()) ? [] : [{ name: String(index), text: sheet.name(), itemClass: index === wb.getActiveSheetIndex() ? 'sheetsmith-active-sheet' : undefined }]);
     const menu = renderMenu(wb.contextMenu, items, item => { const index = Number(item.name); if (hidden) wb.getSheet(index).visible(true); wb.setActiveSheetIndex(index); wb.startSheetIndex(index); this.closeMenu(); });
-    menu.classList.add('opensheets-sheet-list');
-    const wrapper = document.createElement('div'); wrapper.className = 'opensheets-sheet-search';
+    menu.classList.add('sheetsmith-sheet-list');
+    const wrapper = document.createElement('div'); wrapper.className = 'sheetsmith-sheet-search';
     Object.assign(wrapper.style, { position: 'absolute', zIndex: '10', left: '80px', bottom: '17px' });
     const label = document.createElement('label'); label.textContent = hidden ? ltext('sheets.unhideSheet', 'Unhide Sheet:') : ltext('sheets.activeSheet', 'Active Sheet:');
     const search = document.createElement('input'); search.setAttribute('aria-label', label.textContent);
@@ -3597,7 +3597,7 @@ export class Interaction {
       const options = menu.menuView.getCommandOptions(item, host, e);
       this.closeMenu(); this.menuCommand(item, options, event);
     });
-    if (tab) root.classList.add('opensheets-tab-menu');
+    if (tab) root.classList.add('sheetsmith-tab-menu');
     this.view.root.append(root); this.menu = root;
     // The trial right-aligns the menu to the cursor when it would overflow the host, and lets tab menus reach 13px past the strip edge.
     const menuWidth = root.offsetWidth;

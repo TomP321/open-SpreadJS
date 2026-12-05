@@ -1,5 +1,5 @@
 /**
- * TASK 76: the PDF export add-in package (`@opensheets/spread-sheets-pdf`).
+ * TASK 76: the PDF export add-in package (`@sheetsmith/spread-sheets-pdf`).
  *
  * The official trial ships the vector PDF export as the separate package
  * `@mescius/spread-sheets-pdf` (script file `dist/gc.spread.sheets.pdf.min.js`); applications list
@@ -14,7 +14,7 @@
  * same core and does nothing again, exactly like the trial's. It is the piece that makes the
  * drop-in alias work:
  *
- *   "@mescius/spread-sheets-pdf": "npm:@opensheets/spread-sheets-pdf@^0.1.0"
+ *   "@mescius/spread-sheets-pdf": "npm:@sheetsmith/spread-sheets-pdf@^0.1.0"
  */
 import core from '@mescius/spread-sheets';
 import { install } from './install.js';

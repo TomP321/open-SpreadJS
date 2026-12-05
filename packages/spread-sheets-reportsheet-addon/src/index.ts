@@ -1,5 +1,5 @@
 /**
- * TASK 76: the report sheet add-in package (`@opensheets/spread-sheets-reportsheet-addon`).
+ * TASK 76: the report sheet add-in package (`@sheetsmith/spread-sheets-reportsheet-addon`).
  *
  * The official trial ships the report/template sheet type as the separate package
  * `@mescius/spread-sheets-reportsheet-addon` (script file `dist/gc.spread.report.reportsheet.min.js`); applications list
@@ -14,7 +14,7 @@
  * same core and does nothing again, exactly like the trial's. It is the piece that makes the
  * drop-in alias work:
  *
- *   "@mescius/spread-sheets-reportsheet-addon": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0"
+ *   "@mescius/spread-sheets-reportsheet-addon": "npm:@sheetsmith/spread-sheets-reportsheet-addon@^0.1.0"
  */
 import core from '@mescius/spread-sheets';
 import { install } from './install.js';

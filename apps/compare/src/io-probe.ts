@@ -1,8 +1,8 @@
 // Black-box probe for the official io plugin. Public API only.
 import * as Official from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-io';
-import OpenSheets from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-io';
+import Sheetsmith from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-io';
 
 function normalise(value: unknown, depth = 0): unknown {
   if (value === undefined) return '[undefined]';
@@ -21,7 +21,7 @@ function normalise(value: unknown, depth = 0): unknown {
   return out;
 }
 
-async function execute(GC: typeof OpenSheets, source: string): Promise<unknown> {
+async function execute(GC: typeof Sheetsmith, source: string): Promise<unknown> {
   const host = document.getElementById('hosts')!;
   const el = document.createElement('div');
   el.style.cssText = 'width:400px;height:300px';
@@ -77,6 +77,6 @@ declare global {
 window.__ioProbe = {
   ready: true,
   async run(source: string) {
-    return { official: await execute(Official as unknown as typeof OpenSheets, source), ours: await execute(OpenSheets, source) };
+    return { official: await execute(Official as unknown as typeof Sheetsmith, source), ours: await execute(Sheetsmith, source) };
   },
 };

@@ -157,7 +157,7 @@ export function numberOptionsForFormat(input: string): NumberOptions {
  * culture's own punctuation ("#.##0,00", "0,00%", "#.###0,00") is rewritten to the canonical
  * code shape ("#,##0.00", "0.00%") before it is stored, so what lands on the sheet/field is the
  * same culture-invariant code the Designer's own generators produce. The core applies the same
- * reading at render time (`cultureLocalFormat` in `@opensheets/spread-sheets` formatter.ts), so
+ * reading at render time (`cultureLocalFormat` in `@sheetsmith/spread-sheets` formatter.ts), so
  * codes that arrive through the API or a saved file keep working without a rewrite.
  */
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the GC namespace object passed by the dialog

@@ -1,7 +1,7 @@
 // Differential calc oracle. The official trial is used strictly as a black box:
 // we only call its public API (setValue/setFormula/getValue) and observe results.
 import * as Official from '@mescius/spread-sheets';
-import OpenSheets from '@opensheets/spread-sheets';
+import Sheetsmith from '@sheetsmith/spread-sheets';
 
 type CellInput = string | number | boolean | null | { date: string } | { error: string };
 type SheetCells = Record<string, CellInput>;
@@ -149,7 +149,7 @@ window.__oracle = {
     const host = document.getElementById('hosts')!;
     return cases.map(c => {
       const t0 = performance.now(); const official = runOne(Official, host, c); const t1 = performance.now();
-      const ours = runOne(OpenSheets, host, c); const t2 = performance.now();
+      const ours = runOne(Sheetsmith, host, c); const t2 = performance.now();
       let pass = false;
       // both threw: equal when the error message (first line, without the "Error: " prefix) matches
       const msg = (x: unknown) => String((x as { exception: string }).exception).split('\n')[0]!.replace(/^\w*Error: /, '').trim();

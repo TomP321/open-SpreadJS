@@ -3,7 +3,7 @@
 
    Runs the same data-chart scenarios against the official trial runtime
    (@mescius/spread-sheets 19.2.5 + @mescius/spread-sheets-datacharts-addon)
-   and @opensheets/spread-sheets in ONE page. Every step compares, field by
+   and @sheetsmith/spread-sheets in ONE page. Every step compares, field by
    field:
      - dataChart.getChartConfig(),
      - the sheet-JSON `shapes` section (trial stores data charts there,
@@ -168,7 +168,7 @@ const PLOTS_COLOR = [{ type: COL, encodings: ENC_COLOR }];
 
 /* ---------- driver ---------- */
 const server = await createServer({ root, logLevel: 'error', server: { port: Number(process.env.CMP_PORT ?? 5187), strictPort: true },
-  optimizeDeps: { exclude: ['@opensheets/spread-sheets'] } });
+  optimizeDeps: { exclude: ['@sheetsmith/spread-sheets'] } });
 let browser;
 let totalDiffs = 0;
 const report = [];

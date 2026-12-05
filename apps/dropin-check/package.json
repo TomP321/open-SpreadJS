@@ -1,8 +1,8 @@
 {
-  "name": "@opensheets/dropin-check",
+  "name": "@sheetsmith/dropin-check",
   "private": true,
   "version": "0.1.1",
-  "description": "Drop-in packaging gate: installs the packed @opensheets tarballs under the original reference package names with npm aliases and builds/runs five sample apps headlessly.",
+  "description": "Drop-in packaging gate: installs the packed @sheetsmith tarballs under the original reference package names with npm aliases and builds/runs five sample apps headlessly.",
   "type": "module",
   "scripts": {
     "check": "node scripts/dropin-check.mjs"

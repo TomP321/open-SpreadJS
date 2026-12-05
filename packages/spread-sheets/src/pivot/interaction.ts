@@ -130,7 +130,7 @@ const VALUE_OPERATORS: [string, string, number][] = [
 /** The "Select field" filter/sort dropdown of a pivot header button. */
 export function openPivotFilterDropdown(table: PivotTable, fieldName: string, host: HTMLElement, x: number, y: number): void {
   const panel = document.createElement('div');
-  panel.className = 'gc-pivot-filter-panel opensheets-pivot-filter';
+  panel.className = 'gc-pivot-filter-panel sheetsmith-pivot-filter';
   styleDropdown(panel);
   panel.style.left = `${Math.min(x, (host.clientWidth ?? host.offsetWidth) - 260)}px`;
   panel.style.top = `${y}px`;
@@ -182,7 +182,7 @@ export function openPivotFilterDropdown(table: PivotTable, fieldName: string, ho
   const submenuFor = (kind: 'label' | 'value'): (() => void) => () => {
     openSub?.remove();
     const submenu = document.createElement('div');
-    submenu.className = 'gc-pivot-filter-submenu opensheets-pivot-filter';
+    submenu.className = 'gc-pivot-filter-submenu sheetsmith-pivot-filter';
     styleDropdown(submenu);
     submenu.style.left = `${panel.offsetWidth - 6}px`;
     submenu.style.top = `${(kind === 'label' ? labelRow : valueRow).offsetTop}px`;
@@ -300,7 +300,7 @@ export function openPivotFilterDropdown(table: PivotTable, fieldName: string, ho
 function openMoreSortDialog(table: PivotTable, fieldName: string, panel: HTMLElement, host: HTMLElement): void {
   panel.querySelector('.gc-pivot-sort-dialog')?.remove();
   const dialog = document.createElement('div');
-  dialog.className = 'gc-pivot-sort-dialog opensheets-pivot-filter';
+  dialog.className = 'gc-pivot-sort-dialog sheetsmith-pivot-filter';
   styleDropdown(dialog);
   dialog.style.left = '40px';
   dialog.style.top = '60px';

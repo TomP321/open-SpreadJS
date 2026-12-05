@@ -45,7 +45,7 @@ function openMenu(column = 0, existing?: ReturnType<typeof salesSheet>) {
   const mounted: HTMLElement[] = [];
   const root = filterMenu(state.sheet, state.filter, column, 'Name', () => closed++, (el) => { mounted.push(el); document.body.append(el); });
   document.body.append(root);
-  const commands = () => [...root.querySelectorAll<HTMLButtonElement>('button.opensheets-filter-command')];
+  const commands = () => [...root.querySelectorAll<HTMLButtonElement>('button.sheetsmith-filter-command')];
   const command = (label: string) => commands().find((b) => b.textContent === label);
   return { sheet: state.sheet, filter: state.filter, root, mounted, closed: () => closed, commands, command };
 }
@@ -60,8 +60,8 @@ describe('filter menu structure', () => {
     const clear = command('Clear Filter From "Name"')!;
     expect(clear.disabled).toBe(true); // nothing filtered yet
     expect(command('Text Filters')).toBeTruthy();
-    expect(root.querySelector('input.opensheets-filter-search')).toBeTruthy();
-    expect(root.querySelector('canvas.opensheets-filter-values[role=group]')).toBeTruthy();
+    expect(root.querySelector('input.sheetsmith-filter-search')).toBeTruthy();
+    expect(root.querySelector('canvas.sheetsmith-filter-values[role=group]')).toBeTruthy();
     expect([...root.querySelectorAll('button')].map((b) => b.textContent)).toEqual(expect.arrayContaining(['Check all', 'Uncheck all', 'OK', 'Cancel']));
   });
 });
@@ -81,7 +81,7 @@ describe('filter menu actions', () => {
     expect(closed()).toBe(1);
     expect(filter.isFiltered(0)).toBe(false);
     // Click the first row of the painted value list (collated first: 'alpha') to uncheck it.
-    const canvas = root.querySelector<HTMLCanvasElement>('canvas.opensheets-filter-values')!;
+    const canvas = root.querySelector<HTMLCanvasElement>('canvas.sheetsmith-filter-values')!;
     canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientY: 10 }));
     ok.click();
     expect(filter.isFiltered(0)).toBe(true);
@@ -95,9 +95,9 @@ describe('filter menu actions', () => {
   });
   it('search narrows the checklist before applying', () => {
     const { root, filter } = openMenu();
-    const search = root.querySelector<HTMLInputElement>('input.opensheets-filter-search')!;
+    const search = root.querySelector<HTMLInputElement>('input.sheetsmith-filter-search')!;
     search.value = 'bet'; // only 'Beta' matches -> it is the first row of the list now
-    const canvas = root.querySelector<HTMLCanvasElement>('canvas.opensheets-filter-values')!;
+    const canvas = root.querySelector<HTMLCanvasElement>('canvas.sheetsmith-filter-values')!;
     canvas.dispatchEvent(new MouseEvent('click', { bubbles: true, clientY: 10 }));
     const ok = [...root.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'OK')!;
     ok.click();
@@ -108,10 +108,10 @@ describe('filter menu actions', () => {
     const { mounted, command } = openMenu();
     const valueRow = command('Text Filters')!;
     valueRow.dispatchEvent(new MouseEvent('click', { bubbles: true }));
-    valueRow.parentElement!.querySelector<HTMLDivElement>('.opensheets-filter-submenu [role=menuitem]')!.click(); // Equals...
+    valueRow.parentElement!.querySelector<HTMLDivElement>('.sheetsmith-filter-submenu [role=menuitem]')!.click(); // Equals...
     expect(mounted.length).toBe(1);
     const dialog = mounted[0]!;
     expect(dialog.textContent?.toLowerCase()).toContain('equals');
-    expect(dialog.querySelector('.opensheets-custom-close')).toBeTruthy();
+    expect(dialog.querySelector('.sheetsmith-custom-close')).toBeTruthy();
   });
 });

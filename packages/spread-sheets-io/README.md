@@ -7,7 +7,7 @@ Plugin per importare ed esportare file XLSX, CSV, SSJSON e SJS utilizzando l’A
 Per usare i bundle con script tag puoi installare i pacchetti direttamente, senza installare automaticamente i peer:
 
 ```bash
-npm install --legacy-peer-deps @opensheets/spread-sheets @opensheets/spread-sheets-io
+npm install --legacy-peer-deps @sheetsmith/spread-sheets @sheetsmith/spread-sheets-io
 ```
 
 Per usare un bundler, configura invece gli alias nel tuo `package.json`. Sostituisci ogni segnaposto con il nome (scope incluso) del corrispondente pacchetto di riferimento. Se la tua app lo importa già, mantieni gli import originali. Poi esegui `npm install` (o `pnpm install`).
@@ -15,8 +15,8 @@ Per usare un bundler, configura invece gli alias nel tuo `package.json`. Sostitu
 ```json
 {
   "dependencies": {
-    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-io>": "npm:@opensheets/spread-sheets-io@^0.1.1"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-io>": "npm:@sheetsmith/spread-sheets-io@^0.1.1"
   }
 }
 ```
@@ -28,8 +28,8 @@ Il pacchetto usa l’istanza di `spread-sheets` portata dalla tua app, tramite i
 ## Quick start
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-io';
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-io';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 const input = document.createElement('input');
@@ -74,8 +74,8 @@ input.onchange = () => {
 Carica prima il core, poi il plugin IO.
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-io/dist/gc.spread.sheets.io.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-io/dist/gc.spread.sheets.io.min.js"></script>
 ```
 
 ## Formati distribuiti
@@ -92,9 +92,9 @@ Per la compressione ZIP dei file XLSX il pacchetto usa `fflate` (MIT).
 ## Sviluppo e manutenzione della libreria
 
 ```bash
-pnpm --filter @opensheets/spread-sheets-io build
-pnpm --filter @opensheets/spread-sheets-io typecheck
-pnpm --filter @opensheets/spread-sheets-io test
+pnpm --filter @sheetsmith/spread-sheets-io build
+pnpm --filter @sheetsmith/spread-sheets-io typecheck
+pnpm --filter @sheetsmith/spread-sheets-io test
 ```
 
 Il punto di ingresso è `src/index.ts`. Esegui i comandi dalla root del workspace.

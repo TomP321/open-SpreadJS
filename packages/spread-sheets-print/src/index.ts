@@ -1,5 +1,5 @@
 /**
- * TASK 76: the Print add-in package (`@opensheets/spread-sheets-print`).
+ * TASK 76: the Print add-in package (`@sheetsmith/spread-sheets-print`).
  *
  * The official trial ships the print pipeline as the separate package
  * `@mescius/spread-sheets-print` (script file `dist/gc.spread.sheets.print.min.js`); applications list
@@ -15,7 +15,7 @@
  * same core and does nothing again, exactly like the trial's. It is the piece that makes the
  * drop-in alias work:
  *
- *   "@mescius/spread-sheets-print": "npm:@opensheets/spread-sheets-print@^0.1.0"
+ *   "@mescius/spread-sheets-print": "npm:@sheetsmith/spread-sheets-print@^0.1.0"
  */
 import core from '@mescius/spread-sheets';
 import { install } from './install.js';

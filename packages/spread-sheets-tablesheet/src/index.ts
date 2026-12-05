@@ -1,5 +1,5 @@
 /**
- * TASK 76: the table sheet add-in package (`@opensheets/spread-sheets-tablesheet`).
+ * TASK 76: the table sheet add-in package (`@sheetsmith/spread-sheets-tablesheet`).
  *
  * The official trial ships the table sheet type as the separate package
  * `@mescius/spread-sheets-tablesheet` (script file `dist/gc.spread.sheets.tablesheet.min.js`); applications list
@@ -14,7 +14,7 @@
  * same core and does nothing again, exactly like the trial's. It is the piece that makes the
  * drop-in alias work:
  *
- *   "@mescius/spread-sheets-tablesheet": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0"
+ *   "@mescius/spread-sheets-tablesheet": "npm:@sheetsmith/spread-sheets-tablesheet@^0.1.0"
  */
 import core from '@mescius/spread-sheets';
 import { install } from './install.js';

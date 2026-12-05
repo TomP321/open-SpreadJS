@@ -3,7 +3,7 @@
 
    Runs the same in-sheet scenarios against the official trial runtime
    (@mescius/spread-sheets 19.2.5 + @mescius/spread-sheets-slicers plugin) and
-   @opensheets/spread-sheets in ONE page. Every step compares, field by field:
+   @sheetsmith/spread-sheets in ONE page. Every step compares, field by field:
      - the SlicerChanged event stream,
      - slicer.toJSON() and the sheet-JSON `slicers` section,
      - the table rowFilter JSON + workbook tableSlicerCaches,

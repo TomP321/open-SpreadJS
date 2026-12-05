@@ -29,7 +29,7 @@ export function SheetArea(): React.ReactElement {
     if ((event as unknown as { button: number }).button !== 2 && (event.nativeEvent as MouseEvent).buttons === 0) return;
     // Right-click directly on a shape/picture opens the object menu (like the trial).
     const target = event.target as HTMLElement;
-    const objectElement = target.closest('.opensheets-floating-object');
+    const objectElement = target.closest('.sheetsmith-floating-object');
     if (objectElement) {
       const sheet = d.getWorkbook().getActiveSheet();
       const all: HostableObject[] = [...sheet.floatingObjects.all(), ...sheet.pictures.all(), ...shapesOf(sheet).all(), ...sheet.charts.all()];
@@ -97,7 +97,7 @@ export function SheetArea(): React.ReactElement {
   };
   const onDoubleClick = (event: React.MouseEvent): void => {
     // Double-click on a shape opens the inline text editor, as in the trial.
-    const objectElement = (event.target as HTMLElement).closest('.opensheets-floating-object');
+    const objectElement = (event.target as HTMLElement).closest('.sheetsmith-floating-object');
     if (!objectElement) return;
     const sheet = d.getWorkbook().getActiveSheet();
     const all: HostableObject[] = [...sheet.floatingObjects.all(), ...sheet.pictures.all(), ...shapesOf(sheet).all()];

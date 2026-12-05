@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-print",
+  "name": "@sheetsmith/spread-sheets-print",
   "version": "0.1.1",
-  "description": "OpenSheets Print add-in for the spreadsheet workbook, drop-in for the reference component's print add-in.",
+  "description": "Sheetsmith Print add-in for the spreadsheet workbook, drop-in for the reference component's print add-in.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.print.cjs",
   "module": "./dist/gc.spread.sheets.print.esm.js",
@@ -10,17 +10,17 @@
   "sideEffects": true,
   "keywords": [
     "spread-sheets-print",
-    "opensheets-print",
+    "sheetsmith-print",
     "print",
     "paging",
     "spread",
     "sheet",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {
@@ -52,6 +52,6 @@
     "@mescius/spread-sheets": "*"
   },
   "devDependencies": {
-    "@mescius/spread-sheets": "workspace:@opensheets/spread-sheets@*"
+    "@mescius/spread-sheets": "workspace:@sheetsmith/spread-sheets@*"
   }
 }

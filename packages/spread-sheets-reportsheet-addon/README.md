@@ -7,7 +7,7 @@ Add-on per creare fogli report e template. Puoi utilizzarlo con il [core](../spr
 Per usare i bundle con script tag puoi installare i pacchetti direttamente, senza installare automaticamente i peer:
 
 ```bash
-npm install --legacy-peer-deps @opensheets/spread-sheets @opensheets/spread-sheets-reportsheet-addon
+npm install --legacy-peer-deps @sheetsmith/spread-sheets @sheetsmith/spread-sheets-reportsheet-addon
 ```
 
 Per usare un bundler, configura invece gli alias nel tuo `package.json`. Sostituisci ogni segnaposto con il nome (scope incluso) del corrispondente pacchetto di riferimento. Se la tua app lo importa già, mantieni gli import originali. Poi esegui `npm install` (o `pnpm install`).
@@ -15,8 +15,8 @@ Per usare un bundler, configura invece gli alias nel tuo `package.json`. Sostitu
 ```json
 {
   "dependencies": {
-    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-reportsheet-addon>": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.1"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-reportsheet-addon>": "npm:@sheetsmith/spread-sheets-reportsheet-addon@^0.1.1"
   }
 }
 ```
@@ -28,9 +28,9 @@ Il pacchetto usa l’istanza di `spread-sheets` portata dalla tua app, tramite i
 ## Quick start
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-reportsheet-addon';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-reportsheet-addon';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const host = document.createElement('div');
 host.style.cssText = 'width: 100%; height: 400px';
@@ -45,8 +45,8 @@ workbook.setActiveSheetIndex(1);
 Carica prima il core, poi l’add-on:
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-reportsheet-addon/dist/gc.spread.report.reportsheet.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-reportsheet-addon/dist/gc.spread.report.reportsheet.min.js"></script>
 ```
 
 ## Comportamento da conoscere
@@ -73,9 +73,9 @@ La funzionalità è già inclusa nel core: l’import di questo pacchetto è ide
 ## Sviluppo e manutenzione della libreria
 
 ```bash
-pnpm --filter @opensheets/spread-sheets-reportsheet-addon build
-pnpm --filter @opensheets/spread-sheets-reportsheet-addon typecheck
-pnpm --filter @opensheets/spread-sheets-reportsheet-addon test
+pnpm --filter @sheetsmith/spread-sheets-reportsheet-addon build
+pnpm --filter @sheetsmith/spread-sheets-reportsheet-addon typecheck
+pnpm --filter @sheetsmith/spread-sheets-reportsheet-addon test
 ```
 
 Il punto di ingresso è `src/index.ts`. Esegui i comandi dalla root del workspace.

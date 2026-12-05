@@ -7,7 +7,7 @@ File SSJSON prodotti dall'API pubblica `Workbook.toJSON()` del componente di rif
 Dalla root, dopo aver compilato il core:
 
 ```bash
-UPDATE_REFERENCE=1 pnpm --filter @opensheets/compare test:visual m1-fixtures
+UPDATE_REFERENCE=1 pnpm --filter @sheetsmith/compare test:visual m1-fixtures
 ```
 
 Lo scenario è in `apps/compare/src/scenarios/m1.ts`. I tre file vanno rigenerati insieme: gli ID degli utenti Guest cambiano a ogni esecuzione.

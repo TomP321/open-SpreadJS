@@ -1,5 +1,5 @@
 {
-  "name": "@opensheets/compare",
+  "name": "@sheetsmith/compare",
   "private": true,
   "version": "0.1.1",
   "type": "module",
@@ -18,8 +18,8 @@
   "dependencies": {
     "@mescius/spread-sheets": "19.2.5",
     "@mescius/spread-sheets-io": "19.2.5",
-    "@opensheets/spread-sheets": "workspace:*",
-    "@opensheets/spread-sheets-io": "workspace:*"
+    "@sheetsmith/spread-sheets": "workspace:*",
+    "@sheetsmith/spread-sheets-io": "workspace:*"
   },
   "devDependencies": {
     "@mescius/spread-sheets-charts": "19.2.5",

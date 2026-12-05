@@ -9,7 +9,7 @@ Per riprodurre l’esempio in un’app che usa il componente di riferimento, sos
 ```json
 {
   "dependencies": {
-    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1"
   }
 }
 ```
@@ -24,9 +24,9 @@ npm run build
 In un tuo progetto Vite, in un modulo TypeScript:
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const host = document.createElement('div');
 host.style.cssText = 'width: 100%; height: 400px';
@@ -46,10 +46,10 @@ Gli import qui usano i nomi dei pacchetti pubblicati. Se hai applicato gli alias
 ```bash
 pnpm install
 pnpm -r build
-pnpm --filter opensheets-example-vite-core build
+pnpm --filter sheetsmith-example-vite-core build
 ```
 
-Da root puoi avviare l’esempio con `pnpm --filter opensheets-example-vite-core dev`.
+Da root puoi avviare l’esempio con `pnpm --filter sheetsmith-example-vite-core dev`.
 
 ## Comportamento da conoscere
 

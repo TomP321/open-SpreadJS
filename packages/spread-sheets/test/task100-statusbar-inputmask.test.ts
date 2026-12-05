@@ -24,7 +24,7 @@ describe('StatusBar.StatusBar', () => {
     const bar = new StatusBarNs.StatusBar(host);
     expect(bar.all().map(item => item.name)).toContain('count');
     expect(bar.all().map(item => item.name)).toContain('cellMode');
-    expect(host.querySelector('.opensheets-status-bar')).not.toBeNull();
+    expect(host.querySelector('.sheetsmith-status-bar')).not.toBeNull();
     bar.dispose();
   });
   it('add inserts an item at the position and rejects a duplicate name', () => {
@@ -91,7 +91,7 @@ describe('StatusBar.StatusBar', () => {
     const host = statusHost();
     const bar = new StatusBarNs.StatusBar(host);
     bar.dispose();
-    expect(host.querySelector('.opensheets-status-bar')).toBeNull();
+    expect(host.querySelector('.sheetsmith-status-bar')).toBeNull();
     expect(StatusBarNs.findControl(host)).toBeUndefined();
   });
 });

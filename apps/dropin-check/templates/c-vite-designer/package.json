@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": { "build": "vite build" },
   "dependencies": {
-    "@mescius/spread-sheets": "file:{{TARBALLS}}/opensheets-spread-sheets-{{VERSION}}.tgz",
-    "@mescius/spread-sheets-designer": "file:{{TARBALLS}}/opensheets-spread-sheets-designer-{{VERSION}}.tgz",
-    "@mescius/spread-sheets-designer-resources-en": "file:{{TARBALLS}}/opensheets-spread-sheets-designer-resources-en-{{VERSION}}.tgz"
+    "@mescius/spread-sheets": "file:{{TARBALLS}}/sheetsmith-spread-sheets-{{VERSION}}.tgz",
+    "@mescius/spread-sheets-designer": "file:{{TARBALLS}}/sheetsmith-spread-sheets-designer-{{VERSION}}.tgz",
+    "@mescius/spread-sheets-designer-resources-en": "file:{{TARBALLS}}/sheetsmith-spread-sheets-designer-resources-en-{{VERSION}}.tgz"
   },
   "devDependencies": {
     "vite": "^6.4.1",

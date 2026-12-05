@@ -8,7 +8,7 @@ import { expect, it } from 'vitest';
 
 const packageRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 it('supports npm alias names through real Node ESM and CommonJS resolution', () => {
-  const consumer = fs.mkdtempSync(path.join(os.tmpdir(), 'opensheets-imports-'));
+  const consumer = fs.mkdtempSync(path.join(os.tmpdir(), 'sheetsmith-imports-'));
   try {
     const scope = path.join(consumer, 'node_modules/@mescius');
     fs.mkdirSync(scope, { recursive: true });

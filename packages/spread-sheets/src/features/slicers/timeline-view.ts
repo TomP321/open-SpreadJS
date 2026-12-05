@@ -494,7 +494,7 @@ export function renderTimelineView(
   let ui = views.get(slicer) ?? existing;
   if (!ui) {
     const root = document.createElement('div');
-    root.className = 'opensheets-floating-object opensheets-slicer';
+    root.className = 'sheetsmith-floating-object sheetsmith-slicer';
     root.tabIndex = 0;
     const canvas = document.createElement('canvas');
     root.append(canvas);
@@ -502,7 +502,7 @@ export function renderTimelineView(
     if (!ctx) throw new Error('Timeline canvas is unavailable');
     for (const direction of ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']) {
       const handle = document.createElement('div');
-      handle.className = `opensheets-floating-handle handle-${direction}`;
+      handle.className = `sheetsmith-floating-handle handle-${direction}`;
       handle.dataset.direction = direction;
       root.append(handle);
     }
@@ -546,7 +546,7 @@ function timelineLayer(view: WorkbookRenderer): HTMLElement {
   let layer = holder.__timelineLayer;
   if (layer && layer.isConnected) return layer;
   layer = document.createElement('div');
-  layer.className = 'opensheets-slicer-layer';
+  layer.className = 'sheetsmith-slicer-layer';
   view.root.append(layer);
   holder.__timelineLayer = layer;
   return layer;

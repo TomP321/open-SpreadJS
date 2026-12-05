@@ -1,5 +1,5 @@
 {
-  "name": "opensheets",
+  "name": "sheetsmith",
   "private": true,
   "version": "0.1.1",
   "packageManager": "pnpm@10.34.7",
@@ -9,13 +9,13 @@
     "test": "pnpm -r test",
     "lint": "eslint .",
     "dropin:check": "node apps/dropin-check/scripts/dropin-check.mjs",
-    "coverage:api": "pnpm --filter @opensheets/compat coverage:api",
-    "inventory": "pnpm --filter @opensheets/compat inventory",
-    "generate": "pnpm --filter @opensheets/compat generate",
-    "compare": "pnpm --filter @opensheets/compare dev",
-    "test:compare": "pnpm --filter @opensheets/compare test:visual",
+    "coverage:api": "pnpm --filter @sheetsmith/compat coverage:api",
+    "inventory": "pnpm --filter @sheetsmith/compat inventory",
+    "generate": "pnpm --filter @sheetsmith/compat generate",
+    "compare": "pnpm --filter @sheetsmith/compare dev",
+    "test:compare": "pnpm --filter @sheetsmith/compare test:visual",
     "setup:compare": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers playwright install chromium",
-    "generate:enums": "pnpm --filter @opensheets/compat generate"
+    "generate:enums": "pnpm --filter @sheetsmith/compat generate"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",

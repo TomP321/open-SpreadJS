@@ -1,6 +1,6 @@
 // TASK 56 (pixel phase 3): one scenario per core-rendering feature.
 // Each scenario only carries the content needed to exercise that feature.
-import type GC from '@opensheets/spread-sheets';
+import type GC from '@sheetsmith/spread-sheets';
 import type { Scenario } from './index.js';
 import { libraryFor } from './m4.js';
 

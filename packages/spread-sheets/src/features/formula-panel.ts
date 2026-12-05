@@ -73,9 +73,9 @@ export class FormulaEditor {
     this.options = { ...options };
     registerControl(this.host, this);
     const panel = document.createElement('div');
-    panel.className = 'opensheets-formula-panel';
+    panel.className = 'sheetsmith-formula-panel';
     const input = document.createElement('textarea');
-    input.className = 'opensheets-formula-panel-input';
+    input.className = 'sheetsmith-formula-panel-input';
     input.spellcheck = false;
     input.setAttribute('role', 'textbox');
     input.setAttribute('aria-label', ltext('controls.formulaPanel', 'Formula panel'));
@@ -194,7 +194,7 @@ export class FormulaEditor {
   private openHints(): void {
     if (this.hints || !this.wb) return;
     const list = document.createElement('ul');
-    list.className = 'opensheets-formula-panel-hints';
+    list.className = 'sheetsmith-formula-panel-hints';
     const names = [...builtinHintNames(), ...this.wb._formulaFunctionNames(this.wb.getActiveSheet())];
     for (const name of names.slice(0, 40)) {
       const item = document.createElement('li');

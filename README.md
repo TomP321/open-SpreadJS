@@ -17,7 +17,7 @@ Sheetsmith è una libreria TypeScript per integrare fogli di calcolo nelle appli
 Per installare il pacchetto:
 
 ```bash
-npm install @opensheets/spread-sheets
+npm install @sheetsmith/spread-sheets
 ```
 
 Se usi React, il Designer o altri add-on con un bundler, installa invece i pacchetti tramite gli alias descritti qui sotto, anche per una nuova applicazione. Scegli solo quelli che ti servono dalla tabella [I pacchetti](#i-pacchetti).
@@ -30,12 +30,12 @@ Se stai sostituendo il componente di riferimento, usa gli alias nel tuo `package
 ```json
 {
   "dependencies": {
-    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-react>": "npm:@opensheets/spread-sheets-react@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-io>": "npm:@opensheets/spread-sheets-io@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-designer>": "npm:@opensheets/spread-sheets-designer@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-designer-react>": "npm:@opensheets/spread-sheets-designer-react@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-designer-resources-en>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.1"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-react>": "npm:@sheetsmith/spread-sheets-react@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-io>": "npm:@sheetsmith/spread-sheets-io@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer>": "npm:@sheetsmith/spread-sheets-designer@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer-react>": "npm:@sheetsmith/spread-sheets-designer-react@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-designer-resources-en>": "npm:@sheetsmith/spread-sheets-designer-resources-en@^0.1.1"
   }
 }
 ```
@@ -57,9 +57,9 @@ Non mescolare import diretti e alias dello stesso core: perderesti l'identità d
 ### Core (TypeScript)
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const host = document.createElement('div');
 host.style.cssText = 'width: 100%; height: 400px';
@@ -73,12 +73,12 @@ sheet.setFormula(0, 1, '=1+2');
 
 ### React
 
-Installa anche `@opensheets/spread-sheets-react`, `react` e `react-dom`, rispettando gli alias descritti sopra.
+Installa anche `@sheetsmith/spread-sheets-react`, `react` e `react-dom`, rispettando gli alias descritti sopra.
 
 ```tsx
-import { SpreadSheets, Worksheet, Column } from '@opensheets/spread-sheets-react';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import { SpreadSheets, Worksheet, Column } from '@sheetsmith/spread-sheets-react';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 export default function App() {
   return (
@@ -94,14 +94,14 @@ export default function App() {
 
 ### Designer
 
-Installa anche `@opensheets/spread-sheets-designer` e `@opensheets/spread-sheets-designer-resources-en`.
+Installa anche `@sheetsmith/spread-sheets-designer` e `@sheetsmith/spread-sheets-designer-resources-en`.
 
 ```ts
-import { Designer } from '@opensheets/spread-sheets-designer';
-import '@opensheets/spread-sheets-designer-resources-en';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+import { Designer } from '@sheetsmith/spread-sheets-designer';
+import '@sheetsmith/spread-sheets-designer-resources-en';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import '@sheetsmith/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
 
 const host = document.createElement('div');
 host.style.cssText = 'width: 100%; height: 600px';
@@ -112,15 +112,15 @@ designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ciao');
 ```
 
 Se usi React, trovi il componente equivalente nel [wrapper del Designer](packages/spread-sheets-designer-react).
-Per le risorse italiane, carica `@opensheets/spread-sheets-designer-resources-it` al posto di quelle inglesi.
+Per le risorse italiane, carica `@sheetsmith/spread-sheets-designer-resources-it` al posto di quelle inglesi.
 
 ### Cultura e formule in italiano
 
-Se vuoi localizzare anche il foglio, installa `@opensheets/spread-sheets-resources-it` e aggiungi queste righe prima di creare il workbook:
+Se vuoi localizzare anche il foglio, installa `@sheetsmith/spread-sheets-resources-it` e aggiungi queste righe prima di creare il workbook:
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-resources-it';
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-resources-it';
 
 GC.Spread.Common.CultureManager.culture('it-it');
 ```
@@ -151,25 +151,25 @@ La versione del workspace è `0.1.1`.
 
 | Pacchetto | A cosa serve |
 | --- | --- |
-| [`@opensheets/spread-sheets`](packages/spread-sheets) | Fogli, celle, formule, stili, rendering su canvas ed eventi |
-| [`@opensheets/spread-sheets-react`](packages/spread-sheets-react) | Componenti React SpreadSheets, Worksheet e Column |
-| [`@opensheets/spread-sheets-io`](packages/spread-sheets-io) | Importazione ed esportazione XLSX, CSV, SSJSON e SJS |
-| [`@opensheets/spread-sheets-barcode`](packages/spread-sheets-barcode) | Formule e tipi di cella per barcode e QR code |
-| [`@opensheets/spread-sheets-charts`](packages/spread-sheets-charts) | Grafici |
-| [`@opensheets/spread-sheets-shapes`](packages/spread-sheets-shapes) | Forme |
-| [`@opensheets/spread-sheets-print`](packages/spread-sheets-print) | Paginazione e stampa |
-| [`@opensheets/spread-sheets-pdf`](packages/spread-sheets-pdf) | Esportazione PDF vettoriale con font TrueType |
-| [`@opensheets/spread-sheets-languagepackages`](packages/spread-sheets-languagepackages) | Lingue del motore di calcolo |
-| [`@opensheets/spread-sheets-ganttsheet`](packages/spread-sheets-ganttsheet) | Fogli Gantt |
-| [`@opensheets/spread-sheets-pivot-addon`](packages/spread-sheets-pivot-addon) | Tabelle pivot e pannello campi |
-| [`@opensheets/spread-sheets-reportsheet-addon`](packages/spread-sheets-reportsheet-addon) | Fogli report |
-| [`@opensheets/spread-sheets-slicers`](packages/spread-sheets-slicers) | Slicer e timeline |
-| [`@opensheets/spread-sheets-tablesheet`](packages/spread-sheets-tablesheet) | TableSheet e GC.Data |
-| [`@opensheets/spread-sheets-designer`](packages/spread-sheets-designer) | Editor con ribbon, pannelli, menu e dialoghi |
-| [`@opensheets/spread-sheets-designer-react`](packages/spread-sheets-designer-react) | Componente React Designer |
-| [`@opensheets/spread-sheets-designer-resources-en`](packages/spread-sheets-designer-resources-en) | Risorse inglesi del Designer |
-| [`@opensheets/spread-sheets-designer-resources-it`](packages/spread-sheets-designer-resources-it) | Risorse italiane del Designer |
-| [`@opensheets/spread-sheets-resources-it`](packages/spread-sheets-resources-it) | Cultura italiana, stringhe del core e formule localizzate |
+| [`@sheetsmith/spread-sheets`](packages/spread-sheets) | Fogli, celle, formule, stili, rendering su canvas ed eventi |
+| [`@sheetsmith/spread-sheets-react`](packages/spread-sheets-react) | Componenti React SpreadSheets, Worksheet e Column |
+| [`@sheetsmith/spread-sheets-io`](packages/spread-sheets-io) | Importazione ed esportazione XLSX, CSV, SSJSON e SJS |
+| [`@sheetsmith/spread-sheets-barcode`](packages/spread-sheets-barcode) | Formule e tipi di cella per barcode e QR code |
+| [`@sheetsmith/spread-sheets-charts`](packages/spread-sheets-charts) | Grafici |
+| [`@sheetsmith/spread-sheets-shapes`](packages/spread-sheets-shapes) | Forme |
+| [`@sheetsmith/spread-sheets-print`](packages/spread-sheets-print) | Paginazione e stampa |
+| [`@sheetsmith/spread-sheets-pdf`](packages/spread-sheets-pdf) | Esportazione PDF vettoriale con font TrueType |
+| [`@sheetsmith/spread-sheets-languagepackages`](packages/spread-sheets-languagepackages) | Lingue del motore di calcolo |
+| [`@sheetsmith/spread-sheets-ganttsheet`](packages/spread-sheets-ganttsheet) | Fogli Gantt |
+| [`@sheetsmith/spread-sheets-pivot-addon`](packages/spread-sheets-pivot-addon) | Tabelle pivot e pannello campi |
+| [`@sheetsmith/spread-sheets-reportsheet-addon`](packages/spread-sheets-reportsheet-addon) | Fogli report |
+| [`@sheetsmith/spread-sheets-slicers`](packages/spread-sheets-slicers) | Slicer e timeline |
+| [`@sheetsmith/spread-sheets-tablesheet`](packages/spread-sheets-tablesheet) | TableSheet e GC.Data |
+| [`@sheetsmith/spread-sheets-designer`](packages/spread-sheets-designer) | Editor con ribbon, pannelli, menu e dialoghi |
+| [`@sheetsmith/spread-sheets-designer-react`](packages/spread-sheets-designer-react) | Componente React Designer |
+| [`@sheetsmith/spread-sheets-designer-resources-en`](packages/spread-sheets-designer-resources-en) | Risorse inglesi del Designer |
+| [`@sheetsmith/spread-sheets-designer-resources-it`](packages/spread-sheets-designer-resources-it) | Risorse italiane del Designer |
+| [`@sheetsmith/spread-sheets-resources-it`](packages/spread-sheets-resources-it) | Cultura italiana, stringhe del core e formule localizzate |
 
 ## Compilare dai sorgenti
 
@@ -213,7 +213,7 @@ Il dettaglio dei benchmark è in [PERFORMANCE.md](docs/PERFORMANCE.md), inclusa 
 pnpm coverage:api             # report della superficie API
 pnpm setup:compare            # installa Chromium per Playwright
 pnpm dropin:check -- --pack     # verifica installazione da tarball
-pnpm --filter opensheets-example-vite-designer dev
+pnpm --filter sheetsmith-example-vite-designer dev
 pnpm compare
 ```
 

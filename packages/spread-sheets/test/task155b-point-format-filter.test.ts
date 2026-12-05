@@ -261,7 +261,7 @@ describe('TASK 155 item 6: filter buttons of a row filter that starts below row 
     const slot = view.rows.find((row) => row.index === 2)!;
     const col = view.cols.find((c) => c.index === 0)!;
     press(view.overlay, col.position + col.size - 9, slot.position + slot.size - 9);
-    const menu = document.querySelector('.opensheets-filter-menu');
+    const menu = document.querySelector('.sheetsmith-filter-menu');
     expect(menu, 'the click on the row-2 button opened the menu').toBeTruthy();
     expect(menu!.getAttribute('aria-label')).toBe('Filter Two');
     const clear = [...menu!.querySelectorAll('button')].find((b) => /Clear Filter/.test(b.textContent || ''));

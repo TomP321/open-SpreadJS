@@ -1,5 +1,5 @@
 /**
- * TASK 73 (unit): loading `@opensheets/spread-sheets-barcode` registers the `BC_*` formula
+ * TASK 73 (unit): loading `@sheetsmith/spread-sheets-barcode` registers the `BC_*` formula
  * layer on the core it finds — through every published distribution (CJS require, ESM import,
  * script-tag UMD onto `window.GC`) — and doing it again stays a no-op (exactly once,
  * idempotent), matching the trial add-in's load behaviour.
@@ -93,7 +93,7 @@ it('the script-tag build registers BC_* on window.GC, even when the page loads i
   });
 }, 30_000); // evaluates the full core browser bundle in the VM: allow cold-start time under parallel runs
 
-it('warns instead of breaking when the host core is not an OpenSheets core', () => {
+it('warns instead of breaking when the host core is not an Sheetsmith core', () => {
   const warnings: unknown[] = [];
   const original = console.warn;
   console.warn = (...args: unknown[]) => void warnings.push(args[0]);

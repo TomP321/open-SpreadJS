@@ -254,7 +254,7 @@ describe('Workbook methods: commandManager/dataManager/default*Themes/destroy/ex
   it('export exists only with the IO add-on, exactly like the trial core', () => {
     const wb = new Workbook();
     // Trial core (probe t105 `io`): the add-on methods are absent until
-    // `@opensheets/spread-sheets-io` is loaded; see packages/spread-sheets-io/test/plugin.test.ts.
+    // `@sheetsmith/spread-sheets-io` is loaded; see packages/spread-sheets-io/test/plugin.test.ts.
     expect(wb.export).toBeUndefined();
   });
   it('focus puts keyboard focus on the hosted canvas', () => {

@@ -140,7 +140,7 @@ export class SpreadSheets extends React.Component<SpreadSheetsProp> {
     // TASK 127: the official wrapper's host div is `class="container gc-no-user-select"` (black-box
     // on the trial app); `container` is the wrapper's own marker, kept here so apps that style or
     // query the wrapper host see the same DOM. The core adds `gc-no-user-select` itself.
-    const className = ['container', 'opensheets-host', this.props.hostClass, this.props.className].filter(Boolean).join(' ') || undefined;
+    const className = ['container', 'sheetsmith-host', this.props.hostClass, this.props.className].filter(Boolean).join(' ') || undefined;
     // The official wrapper hosts the spreadsheet in a block that fills its parent (measured on the
     // trial: `<div class="container gc-no-user-select" style="width:100%; height:100%; …">`), so a
     // plain <SpreadSheets/> inside a sized container paints; `hostStyle` overrides any of these.

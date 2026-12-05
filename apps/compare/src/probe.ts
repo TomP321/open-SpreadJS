@@ -7,12 +7,12 @@ import slicersUrl from '../../../node_modules/.pnpm/@mescius+spread-sheets-slice
 import pivotUrl from '@mescius/spread-sheets-pivot-addon/dist/gc.spread.pivot.pivottables.min.js?url';
 import printUrl from '@mescius/spread-sheets-print/dist/gc.spread.sheets.print.min.js?url';
 import barcodeUrl from '../../../node_modules/.pnpm/@mescius+spread-sheets-barcode@19.2.5/node_modules/@mescius/spread-sheets-barcode/dist/gc.spread.sheets.barcode.min.js?url';
-import OpenSheets from '@opensheets/spread-sheets';
+import Sheetsmith from '@sheetsmith/spread-sheets';
 // No IO plugin here: /probe.html must show the core WITHOUT the plugin (the m7-core
 // drop-in spec probes for absent wb.import/export/open/save); IO scenarios live in
 // /io-probe.html and /m7-io.html, which import the plugin themselves.
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
 import './style.css';
 
 // URLs only (?url imports never execute); probe segments load them on the official side only.
@@ -40,7 +40,7 @@ function normalise(value: unknown, depth = 0): unknown {
   return out;
 }
 
-async function execute(GC: typeof OpenSheets, source: string): Promise<unknown> {
+async function execute(GC: typeof Sheetsmith, source: string): Promise<unknown> {
   const host = document.getElementById('hosts')!;
   const el = document.createElement('div');
   el.style.cssText = 'width:400px;height:300px';
@@ -65,6 +65,6 @@ declare global {
 window.__probe = {
   ready: true,
   async run(source: string) {
-    return { official: await execute(Official as unknown as typeof OpenSheets, source), ours: await execute(OpenSheets, source) };
+    return { official: await execute(Official as unknown as typeof Sheetsmith, source), ours: await execute(Sheetsmith, source) };
   },
 };

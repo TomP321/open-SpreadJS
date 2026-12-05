@@ -7,5 +7,5 @@
  * wrapper source sees. Never imported by the TS sources, never typechecked.
  */
 var g = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : {};
-if (!g.React) throw new Error('OpenSheets React UMD: the page must load the React UMD build (window.React) before this script.');
+if (!g.React) throw new Error('Sheetsmith React UMD: the page must load the React UMD build (window.React) before this script.');
 module.exports = g.React;

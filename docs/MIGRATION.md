@@ -1,7 +1,7 @@
-# Migrating a reference 19.x application to OpenSheets
+# Migrating a reference 19.x application to Sheetsmith
 
 This guide switches an existing application written against
-the reference spreadsheet component (core, add-ons and Designer), **19.2.5** to OpenSheets with
+the reference spreadsheet component (core, add-ons and Designer), **19.2.5** to Sheetsmith with
 **no application-code changes** — only the install lines change. The contract we
 target is the reference public type declarations (core, React and Designer) and its public API reference and usage documentation.
 
@@ -14,52 +14,52 @@ verified end-to-end from packed tarballs by `pnpm dropin:check -- --pack`
 
 ## 1. The npm alias block
 
-Replace every reference package with the OpenSheets package of the same suffix
+Replace every reference package with the Sheetsmith package of the same suffix
 through npm's `npm:` alias. The 17 corresponding packages map one-to-one:
 
 ```json
 {
   "dependencies": {
-    "<existing spread-sheets package name>": "npm:@opensheets/spread-sheets@^0.1.0",
-    "<existing spread-sheets-react package name>": "npm:@opensheets/spread-sheets-react@^0.1.0",
-    "<existing spread-sheets-io package name>": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "<existing spread-sheets-barcode package name>": "npm:@opensheets/spread-sheets-barcode@^0.1.0",
-    "<existing spread-sheets-charts package name>": "npm:@opensheets/spread-sheets-charts@^0.1.0",
-    "<existing spread-sheets-shapes package name>": "npm:@opensheets/spread-sheets-shapes@^0.1.0",
-    "<existing spread-sheets-print package name>": "npm:@opensheets/spread-sheets-print@^0.1.0",
-    "<existing spread-sheets-pdf package name>": "npm:@opensheets/spread-sheets-pdf@^0.1.0",
-    "<existing spread-sheets-languagepackages package name>": "npm:@opensheets/spread-sheets-languagepackages@^0.1.0",
-    "<existing spread-sheets-ganttsheet package name>": "npm:@opensheets/spread-sheets-ganttsheet@^0.1.0",
-    "<existing spread-sheets-pivot-addon package name>": "npm:@opensheets/spread-sheets-pivot-addon@^0.1.0",
-    "<existing spread-sheets-reportsheet-addon package name>": "npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0",
-    "<existing spread-sheets-slicers package name>": "npm:@opensheets/spread-sheets-slicers@^0.1.0",
-    "<existing spread-sheets-tablesheet package name>": "npm:@opensheets/spread-sheets-tablesheet@^0.1.0",
-    "<existing spread-sheets-designer package name>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
-    "<existing spread-sheets-designer-react package name>": "npm:@opensheets/spread-sheets-designer-react@^0.1.0",
-    "<existing spread-sheets-designer-resources-en package name>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
+    "<existing spread-sheets package name>": "npm:@sheetsmith/spread-sheets@^0.1.0",
+    "<existing spread-sheets-react package name>": "npm:@sheetsmith/spread-sheets-react@^0.1.0",
+    "<existing spread-sheets-io package name>": "npm:@sheetsmith/spread-sheets-io@^0.1.0",
+    "<existing spread-sheets-barcode package name>": "npm:@sheetsmith/spread-sheets-barcode@^0.1.0",
+    "<existing spread-sheets-charts package name>": "npm:@sheetsmith/spread-sheets-charts@^0.1.0",
+    "<existing spread-sheets-shapes package name>": "npm:@sheetsmith/spread-sheets-shapes@^0.1.0",
+    "<existing spread-sheets-print package name>": "npm:@sheetsmith/spread-sheets-print@^0.1.0",
+    "<existing spread-sheets-pdf package name>": "npm:@sheetsmith/spread-sheets-pdf@^0.1.0",
+    "<existing spread-sheets-languagepackages package name>": "npm:@sheetsmith/spread-sheets-languagepackages@^0.1.0",
+    "<existing spread-sheets-ganttsheet package name>": "npm:@sheetsmith/spread-sheets-ganttsheet@^0.1.0",
+    "<existing spread-sheets-pivot-addon package name>": "npm:@sheetsmith/spread-sheets-pivot-addon@^0.1.0",
+    "<existing spread-sheets-reportsheet-addon package name>": "npm:@sheetsmith/spread-sheets-reportsheet-addon@^0.1.0",
+    "<existing spread-sheets-slicers package name>": "npm:@sheetsmith/spread-sheets-slicers@^0.1.0",
+    "<existing spread-sheets-tablesheet package name>": "npm:@sheetsmith/spread-sheets-tablesheet@^0.1.0",
+    "<existing spread-sheets-designer package name>": "npm:@sheetsmith/spread-sheets-designer@^0.1.0",
+    "<existing spread-sheets-designer-react package name>": "npm:@sheetsmith/spread-sheets-designer-react@^0.1.0",
+    "<existing spread-sheets-designer-resources-en package name>": "npm:@sheetsmith/spread-sheets-designer-resources-en@^0.1.0"
   }
 }
 ```
 
-| Reference package suffix | OpenSheets package |
+| Reference package suffix | Sheetsmith package |
 | --- | --- |
-| `spread-sheets` | `@opensheets/spread-sheets` |
-| `spread-sheets-react` | `@opensheets/spread-sheets-react` |
-| `spread-sheets-io` | `@opensheets/spread-sheets-io` |
-| `spread-sheets-barcode` | `@opensheets/spread-sheets-barcode` |
-| `spread-sheets-charts` | `@opensheets/spread-sheets-charts` |
-| `spread-sheets-shapes` | `@opensheets/spread-sheets-shapes` |
-| `spread-sheets-print` | `@opensheets/spread-sheets-print` |
-| `spread-sheets-pdf` | `@opensheets/spread-sheets-pdf` |
-| `spread-sheets-languagepackages` | `@opensheets/spread-sheets-languagepackages` |
-| `spread-sheets-ganttsheet` | `@opensheets/spread-sheets-ganttsheet` |
-| `spread-sheets-pivot-addon` | `@opensheets/spread-sheets-pivot-addon` |
-| `spread-sheets-reportsheet-addon` | `@opensheets/spread-sheets-reportsheet-addon` |
-| `spread-sheets-slicers` | `@opensheets/spread-sheets-slicers` |
-| `spread-sheets-tablesheet` | `@opensheets/spread-sheets-tablesheet` |
-| `spread-sheets-designer` | `@opensheets/spread-sheets-designer` |
-| `spread-sheets-designer-react` | `@opensheets/spread-sheets-designer-react` |
-| `spread-sheets-designer-resources-en` | `@opensheets/spread-sheets-designer-resources-en` |
+| `spread-sheets` | `@sheetsmith/spread-sheets` |
+| `spread-sheets-react` | `@sheetsmith/spread-sheets-react` |
+| `spread-sheets-io` | `@sheetsmith/spread-sheets-io` |
+| `spread-sheets-barcode` | `@sheetsmith/spread-sheets-barcode` |
+| `spread-sheets-charts` | `@sheetsmith/spread-sheets-charts` |
+| `spread-sheets-shapes` | `@sheetsmith/spread-sheets-shapes` |
+| `spread-sheets-print` | `@sheetsmith/spread-sheets-print` |
+| `spread-sheets-pdf` | `@sheetsmith/spread-sheets-pdf` |
+| `spread-sheets-languagepackages` | `@sheetsmith/spread-sheets-languagepackages` |
+| `spread-sheets-ganttsheet` | `@sheetsmith/spread-sheets-ganttsheet` |
+| `spread-sheets-pivot-addon` | `@sheetsmith/spread-sheets-pivot-addon` |
+| `spread-sheets-reportsheet-addon` | `@sheetsmith/spread-sheets-reportsheet-addon` |
+| `spread-sheets-slicers` | `@sheetsmith/spread-sheets-slicers` |
+| `spread-sheets-tablesheet` | `@sheetsmith/spread-sheets-tablesheet` |
+| `spread-sheets-designer` | `@sheetsmith/spread-sheets-designer` |
+| `spread-sheets-designer-react` | `@sheetsmith/spread-sheets-designer-react` |
+| `spread-sheets-designer-resources-en` | `@sheetsmith/spread-sheets-designer-resources-en` |
 
 You only need the entries for the packages your application actually imports —
 copy the lines you use, replace each placeholder with the exact existing package name (including its scope), and reinstall
@@ -75,7 +75,7 @@ copy the lines you use, replace each placeholder with the exact existing package
   (the reference core package name), so with the aliases above the add-ons attach to the
   very `GC` your code holds — `GC.Spread.Sheets.findControl`, `instanceof
   GC.Spread.Sheets.Workbook` and `Designer` all see the same classes. Never mix
-  an aliased core with a plain `@opensheets/...` (or an original reference)
+  an aliased core with a plain `@sheetsmith/...` (or an original reference)
   dependency in one app: two core copies break `instanceof` identity. The
   `pnpm dropin:check` gate fails the build if a second core copy appears.
 
@@ -90,12 +90,12 @@ specs replace the `npm:` right-hand side only).
 **Vite (and esbuild/Rollup/webpack 5 with ESM):** nothing to do. The packages
 ship `"type": "module"` with an `exports` map (`import` →
 `dist/gc.spread.sheets.esm.js`, `require` → `dist/gc.spread.sheets.cjs`, types
-next to each). Import CSS by file name like before (examples use OpenSheets package names; for aliases retain the original names):
+next to each). Import CSS by file name like before (examples use Sheetsmith package names; for aliases retain the original names):
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 ```
 
 **webpack:** same `exports` map; webpack 5 resolves the browser/ESM conditions
@@ -104,7 +104,7 @@ has no global side effects (see script tags below for the one bundle that
 deliberately does).
 
 **CommonJS / Node (headless data work, import/export jobs):**
-`require('@opensheets/spread-sheets')` returns the `GC` namespace; the workbook
+`require('@sheetsmith/spread-sheets')` returns the `GC` namespace; the workbook
 runs headless (no DOM needed for model/formula/JSON work — attach a host element
 only to paint). Verified by the `d-cjs-node` drop-in run. `GC.Spread.Sheets`
 workbooks are usable in SSR as long as you do not construct the interactive
@@ -114,9 +114,9 @@ layer without a DOM.
 UMD/IIFE bundles:
 
 ```html
-<link rel="stylesheet" href="./node_modules/@opensheets/spread-sheets/styles/gc.spread.sheets.css" />
-<script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-io/dist/gc.spread.sheets.io.min.js"></script>
+<link rel="stylesheet" href="./node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.css" />
+<script src="./node_modules/@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-io/dist/gc.spread.sheets.io.min.js"></script>
 <script>
   const wb = new GC.Spread.Sheets.Workbook(document.getElementById('ss'));
 </script>
@@ -138,7 +138,7 @@ UMD/IIFE bundles:
 
 ## 3. License-key calls
 
-OpenSheets is MIT-licensed and has **no license enforcement**. What your app
+Sheetsmith is MIT-licensed and has **no license enforcement**. What your app
 usually calls:
 
 - `GC.Spread.Sheets.LicenseKey = '<key>';` — the member is declared in the v19
@@ -152,7 +152,7 @@ usually calls:
 
   ```ts
   const sheets = GC.Spread.Sheets as unknown as { SetLicenseKey?: (key: string) => void };
-  sheets.SetLicenseKey?.('…'); // no-op on OpenSheets; keeps running during cleanup
+  sheets.SetLicenseKey?.('…'); // no-op on Sheetsmith; keeps running during cleanup
   ```
 
   Once the calls are removed the types line up exactly with the d.ts contract.
@@ -195,12 +195,12 @@ the running pages before shipping.
 
 The official product ships per-language Designer resource packages
 (`spread-sheets-designer-resources-en`, `-ja`, `-zh`, `-de`, `-es`,
-`-fr`, `-ko`, `-pt-br`) but no Italian one. OpenSheets provides its own
-translation as `@opensheets/spread-sheets-designer-resources-it`; since there is
+`-fr`, `-ko`, `-pt-br`) but no Italian one. Sheetsmith provides its own
+translation as `@sheetsmith/spread-sheets-designer-resources-it`; since there is
 no official twin, use it directly — no npm alias is needed:
 
 ```bash
-npm install @opensheets/spread-sheets-designer-resources-it
+npm install @sheetsmith/spread-sheets-designer-resources-it
 ```
 
 Import the package **after** the Designer and **before** creating the
@@ -209,9 +209,9 @@ resources once at construction, and labels measured at startup (ribbon widths,
 adaptive layout) then use the Italian strings.
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-designer'; // installs GC.Spread.Sheets.Designer
-import '@opensheets/spread-sheets-designer-resources-it'; // after the designer, before construction
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-designer'; // installs GC.Spread.Sheets.Designer
+import '@sheetsmith/spread-sheets-designer-resources-it'; // after the designer, before construction
 
 const designer = new GC.Spread.Sheets.Designer.Designer(host); // UI in Italian
 ```
@@ -219,13 +219,13 @@ const designer = new GC.Spread.Sheets.Designer.Designer(host); // UI in Italian
 CommonJS / script tag work the same way:
 
 ```js
-require('@opensheets/spread-sheets-designer');
-require('@opensheets/spread-sheets-designer-resources-it');
+require('@sheetsmith/spread-sheets-designer');
+require('@sheetsmith/spread-sheets-designer-resources-it');
 ```
 
 ```html
-<script src="node_modules/@opensheets/spread-sheets-designer/dist/gc.spread.sheets.designer.all.min.js"></script>
-<script src="node_modules/@opensheets/spread-sheets-designer-resources-it/dist/gc.spread.sheets.designer.resource.it.min.js"></script>
+<script src="node_modules/@sheetsmith/spread-sheets-designer/dist/gc.spread.sheets.designer.all.min.js"></script>
+<script src="node_modules/@sheetsmith/spread-sheets-designer-resources-it/dist/gc.spread.sheets.designer.resource.it.min.js"></script>
 ```
 
 The package exports `italianResources` with exactly the key tree of
@@ -342,29 +342,29 @@ Performance after switching is normally a large win in one direction only — se
 
 The reference component localises its spreadsheet UI through per-language resource packages
 (`spread-sheets-resources-ja|ko|zh` suffixes). There is **no official Italian one**, so an
-Italian application has nothing to alias there — this is the OpenSheets side of the feature
-(core part; the Designer strings live in `@opensheets/spread-sheets-designer-resources-it`).
+Italian application has nothing to alias there — this is the Sheetsmith side of the feature
+(core part; the Designer strings live in `@sheetsmith/spread-sheets-designer-resources-it`).
 
 Add the alias only if you want the official-style package name (it is optional: the culture and
-the strings are already built into `@opensheets/spread-sheets`):
+the strings are already built into `@sheetsmith/spread-sheets`):
 
 ```json
-"<chosen Italian resources package name>": "npm:@opensheets/spread-sheets-resources-it@^0.1.0"
+"<chosen Italian resources package name>": "npm:@sheetsmith/spread-sheets-resources-it@^0.1.0"
 ```
 
 Then load it after the core and switch the culture before creating workbooks/controls:
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-resources-it';         // side effect: registers it-it
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-resources-it';         // side effect: registers it-it
 
 GC.Spread.Common.CultureManager.culture('it-it');
 const wb = new GC.Spread.Sheets.Workbook(host);
 ```
 
 ```html
-<script src="@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="@opensheets/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
+<script src="@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="@sheetsmith/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
 <script>GC.Spread.Common.CultureManager.culture('it-it');</script>
 ```
 
@@ -461,7 +461,7 @@ Excel-in-Italy in the cell, the editor, the Designer formula bar and `getFormula
 
 ```ts
 GC.Spread.Common.CultureManager.culture('it-it');
-// with '@opensheets/spread-sheets-resources-it' imported, typing into a cell:
+// with '@sheetsmith/spread-sheets-resources-it' imported, typing into a cell:
 //   A1=1 A2=2, then =SOMMA(A1;A2)   (';' or ',' both accepted)
 //   =SE(A1>0;"sì";"no")             (case-insensitive names too)
 sheet.getFormula(0, 2); // 'SOMMA(A1;A2)' — shown in Italian

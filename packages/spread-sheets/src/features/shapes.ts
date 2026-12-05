@@ -543,10 +543,10 @@ function attachRotationHandle(
   selected: boolean,
   allowed: boolean,
 ): void {
-  if (!selected || !allowed) { host.querySelector('.opensheets-shape-rotate')?.remove(); return; }
-  if (host.querySelector('.opensheets-shape-rotate')) return;
+  if (!selected || !allowed) { host.querySelector('.sheetsmith-shape-rotate')?.remove(); return; }
+  if (host.querySelector('.sheetsmith-shape-rotate')) return;
   const knob = document.createElement('div');
-  knob.className = 'opensheets-shape-rotate';
+  knob.className = 'sheetsmith-shape-rotate';
   host.append(knob);
   knob.addEventListener('pointerdown', (event) => {
     event.stopPropagation();
@@ -708,9 +708,9 @@ export class ModelShape extends ShapeBase {
     if (!host) return;
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
-      this.canvas.className = 'opensheets-shape-canvas';
+      this.canvas.className = 'sheetsmith-shape-canvas';
       this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-      host.querySelector('.opensheets-floating-content')?.append(this.canvas);
+      host.querySelector('.sheetsmith-floating-content')?.append(this.canvas);
     }
     this._paint(view);
     this._addRotationHandle(view, host);
@@ -1354,9 +1354,9 @@ export class GroupShape extends ShapeBase {
     if (!host) return;
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
-      this.canvas.className = 'opensheets-shape-canvas';
+      this.canvas.className = 'sheetsmith-shape-canvas';
       this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-      host.querySelector('.opensheets-floating-content')?.append(this.canvas);
+      host.querySelector('.sheetsmith-floating-content')?.append(this.canvas);
     }
     const dpr = window.devicePixelRatio ?? 1;
     const box = this._box;

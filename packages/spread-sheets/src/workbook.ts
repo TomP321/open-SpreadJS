@@ -131,7 +131,7 @@ export class Workbook {
   declare customTimelineThemes: import('./features/slicers/themes-manager.js').CustomTimelineThemeManager;
   /**
    * IO add-on members: the trial core exposes `undefined` for these until
-   * `@mescius/spread-sheets-io` (ours: `@opensheets/spread-sheets-io`) patches them;
+   * `@mescius/spread-sheets-io` (ours: `@sheetsmith/spread-sheets-io`) patches them;
    * `index.ts` installs the `undefined` placeholders, the IO package replaces them.
    */
   declare import: ((file: unknown, successCallback?: (data?: unknown) => void, errorCallback?: (error?: unknown) => void, importOptions?: unknown) => void) | undefined;
@@ -195,8 +195,8 @@ export class Workbook {
       this.host = element;
     } else this.host = host;
     if (this.host) {
-      this.addedHostClass = !this.host.classList.contains('opensheets-host');
-      this.host.classList.add('opensheets-host');
+      this.addedHostClass = !this.host.classList.contains('sheetsmith-host');
+      this.host.classList.add('sheetsmith-host');
       // Trial parity (TASK 53 item 2): the trial marks the host with `gc-no-user-select` and an
       // inline `overflow: visible`; see src/features/host-markers.ts for the measurements.
       attachHostMarkers(this.host);
@@ -1598,7 +1598,7 @@ export class Workbook {
     this.touchToolStrip?._detach();
     this.touchToolStrip = undefined;
     this.renderer?.destroy(); this.renderer = undefined;
-    if (this.addedHostClass) this.host?.classList.remove('opensheets-host');
+    if (this.addedHostClass) this.host?.classList.remove('sheetsmith-host');
     if (this.host) detachHostMarkers(this.host);
     for (const sheet of this.sheets) {
       sheet.unbindAll();

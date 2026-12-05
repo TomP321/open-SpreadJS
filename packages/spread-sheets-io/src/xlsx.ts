@@ -267,7 +267,7 @@ export function writeXlsx(json:RecordValue,options:IoOptions={},state?:IoState):
         }
         let f='';
         if(formula){formula=prefixFutureFunctions(normalFormula(formula));const ai=obj(cell.arrayInfo??cell.arrayFormula);if(ai.isDynamicArray){a.cm=1;hasDynamic=true;}if(ai.rowCount&&ai.colCount)f=tag('f',{t:'array',ref:rangeAddress({row:r,col:c,rowCount:Number(ai.rowCount),colCount:Number(ai.colCount)}),aca:ai.isDynamicArray?1:undefined},escapeXml(formula));
-          else if(options.exportSharedFormula!==false){const translated=c+':'+shiftFormula(formula,-r,-c,true),master=sharedMasters.get(translated);if(master&&master.lastRow===r-1){master.lastRow=r;f=tag('f',{t:'shared',si:master.id});}else {const id=sharedRanges.length,next={id,row:r,col:c,lastRow:r};sharedMasters.set(translated,next);sharedRanges.push(next);f=tag('f',{t:'shared',si:id,ref:`__opensheets_shared_${id}__`},escapeXml(formula));}}
+          else if(options.exportSharedFormula!==false){const translated=c+':'+shiftFormula(formula,-r,-c,true),master=sharedMasters.get(translated);if(master&&master.lastRow===r-1){master.lastRow=r;f=tag('f',{t:'shared',si:master.id});}else {const id=sharedRanges.length,next={id,row:r,col:c,lastRow:r};sharedMasters.set(translated,next);sharedRanges.push(next);f=tag('f',{t:'shared',si:id,ref:`__sheetsmith_shared_${id}__`},escapeXml(formula));}}
           else f=tag('f',{},escapeXml(formula));
         }
         let v='';if(typeof value==='number'){if(Number.isFinite(value))v=tag('v',{},String(value));else{a.t='e';v=tag('v',{},'#NUM!');}}
@@ -318,7 +318,7 @@ export function writeXlsx(json:RecordValue,options:IoOptions={},state?:IoState):
     const preserved=topLevelRaw(oldXml).filter(n=>!knownSheetSections.has(n.name)).map(n=>n.raw).join('');
     const rootAttrs=oldRoot?.attrs??{xmlns:MAIN,'xmlns:r':REL};
     const sharedById=new Map(sharedRanges.map(m=>[m.id,m]));
-    const rowXml=xmlRows.join('').replace(/ref="__opensheets_shared_(\d+)__"/g,(_,id:string)=>{const m=sharedById.get(+id)!;return `ref="${rangeAddress({row:m.row,col:m.col,rowCount:m.lastRow-m.row+1,colCount:1})}"`;});
+    const rowXml=xmlRows.join('').replace(/ref="__sheetsmith_shared_(\d+)__"/g,(_,id:string)=>{const m=sharedById.get(+id)!;return `ref="${rangeAddress({row:m.row,col:m.col,rowCount:m.lastRow-m.row+1,colCount:1})}"`;});
     files[path]=declaration+tag('worksheet',rootAttrs,pr+tag('dimension',{ref:`A1:${address(countRows-1,countCols-1)}`})+view+tag('sheetFormatPr',{defaultRowHeight:Number(defaults.rowHeight??20)*0.75,defaultColWidth:Math.floor(Number(defaults.colWidth??62)/7*256)/256})+(colXml?tag('cols',{},colXml):'')+tag('sheetData',{},rowXml)+protection+af+merge+(options.includeStyles===false?'':writeConditional(s.conditionalFormats,styles,warnings))+writeValidations(s.validations)+hyperlinks+printXml+drawingTag+commentDrawing+(tables.length?tag('tableParts',{count:tables.length},tables.join('')):'')+preserved);
     if(rels.length)files[relsPath(path)]=relationshipXml(rels);else delete files[relsPath(path)];
   });

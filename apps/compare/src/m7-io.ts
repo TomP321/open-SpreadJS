@@ -1,9 +1,9 @@
 import * as Official from '@mescius/spread-sheets';
 import '@mescius/spread-sheets-io';
-import Ours from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-io';
+import Ours from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-io';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
 import './style.css';
 import { handFixture as handBytes } from './m7-hand-fixtures.js';
 import { buildFixture } from './m7-fixtures.js';
@@ -13,7 +13,7 @@ import { defaultTheme, readTheme, tintColor } from '../../../packages/spread-she
 type Book=InstanceType<typeof Ours.Spread.Sheets.Workbook>;
 const Gs=[Official as unknown as typeof Ours,Ours];
 const root=document.getElementById('root')!;
-root.innerHTML='<header><h1>M7 · IO cross-import comparison</h1></header><main><section><h2>Official</h2><div id="official-pane" class="pane"></div></section><section><h2>OpenSheets</h2><div id="ours-pane" class="pane"></div></section></main>';
+root.innerHTML='<header><h1>M7 · IO cross-import comparison</h1></header><main><section><h2>Official</h2><div id="official-pane" class="pane"></div></section><section><h2>Sheetsmith</h2><div id="ours-pane" class="pane"></div></section></main>';
 const books=Gs.map((g,i)=>new g.Spread.Sheets.Workbook(document.getElementById(i?'ours-pane':'official-pane')!));
 function exportBook(w:Book,o:RecordValue={fileType:0}):Promise<Blob>{return new Promise((resolve,reject)=>w.export(resolve,reject,o as never));}
 function importBook(w:Book,b:Blob,o:RecordValue={fileType:0}):Promise<unknown>{return new Promise((resolve,reject)=>w.import(b as File,resolve,reject,o as never));}

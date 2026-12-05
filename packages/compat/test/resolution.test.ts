@@ -6,7 +6,7 @@ import ts from 'typescript';
 import { expect, it } from 'vitest';
 
 it('typechecks aliased ESM and export= CommonJS consumers with NodeNext resolution', () => {
-  const consumer = fs.mkdtempSync(path.join(os.tmpdir(), 'opensheets-types-'));
+  const consumer = fs.mkdtempSync(path.join(os.tmpdir(), 'sheetsmith-types-'));
   const packages = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
   try {
     const scope = path.join(consumer, 'node_modules/@mescius');

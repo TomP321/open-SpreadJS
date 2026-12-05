@@ -1,5 +1,5 @@
 /**
- * TASK 76: the slicers add-in package (`@opensheets/spread-sheets-slicers`).
+ * TASK 76: the slicers add-in package (`@sheetsmith/spread-sheets-slicers`).
  *
  * The official trial ships the slicer/timeline layer as the separate package
  * `@mescius/spread-sheets-slicers` (script file `dist/gc.spread.sheets.slicers.min.js`); applications list
@@ -14,7 +14,7 @@
  * same core and does nothing again, exactly like the trial's. It is the piece that makes the
  * drop-in alias work:
  *
- *   "@mescius/spread-sheets-slicers": "npm:@opensheets/spread-sheets-slicers@^0.1.0"
+ *   "@mescius/spread-sheets-slicers": "npm:@sheetsmith/spread-sheets-slicers@^0.1.0"
  */
 import core from '@mescius/spread-sheets';
 import { install } from './install.js';

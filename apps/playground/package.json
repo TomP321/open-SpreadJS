@@ -1,5 +1,5 @@
 {
-  "name": "@opensheets/playground",
+  "name": "@sheetsmith/playground",
   "private": true,
   "version": "0.1.1",
   "type": "module",
@@ -10,8 +10,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@opensheets/spread-sheets": "workspace:*",
-    "@opensheets/spread-sheets-react": "workspace:*",
+    "@sheetsmith/spread-sheets": "workspace:*",
+    "@sheetsmith/spread-sheets-react": "workspace:*",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },

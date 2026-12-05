@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-resources-it",
+  "name": "@sheetsmith/spread-sheets-resources-it",
   "version": "0.1.1",
-  "description": "Italian (it-IT) culture and UI resource strings for the OpenSheets spreadsheet core, drop-in for the reference component's resources package.",
+  "description": "Italian (it-IT) culture and UI resource strings for the Sheetsmith spreadsheet core, drop-in for the reference component's resources package.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -18,10 +18,10 @@
     "spread-sheets-resources-it",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {
@@ -53,6 +53,6 @@
     "@mescius/spread-sheets": "*"
   },
   "devDependencies": {
-    "@mescius/spread-sheets": "workspace:@opensheets/spread-sheets@*"
+    "@mescius/spread-sheets": "workspace:@sheetsmith/spread-sheets@*"
   }
 }

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: pnpm --filter @opensheets/compare io-probe -- "<async expression using helpers>"
+// Usage: pnpm --filter @sheetsmith/compare io-probe -- "<async expression using helpers>"
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';

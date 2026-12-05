@@ -4,8 +4,8 @@
 <script type="module">
 import Official from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import OpenSheets from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import Sheetsmith from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
 import shapesUrl from '../../node_modules/.pnpm/@mescius+spread-sheets-shapes@19.2.5/node_modules/@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js?url';
 import chartsUrl from '../../node_modules/.pnpm/@mescius+spread-sheets-charts@19.2.5/node_modules/@mescius/spread-sheets-charts/dist/gc.spread.sheets.charts.min.js?url';
 window.GC = Official;
@@ -21,7 +21,7 @@ const loadScript = src => new Promise((resolve, reject) => {
 await loadScript(fixFs(shapesUrl));
 await loadScript(fixFs(chartsUrl));
 
-const LIBS = { official: Official, ours: OpenSheets };
+const LIBS = { official: Official, ours: Sheetsmith };
 window.__LIBS__ = LIBS;
 const sessions = {};
 

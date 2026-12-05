@@ -9,8 +9,8 @@ Per riprodurre l’esempio in un’app che usa il componente di riferimento, sos
 ```json
 {
   "dependencies": {
-    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-react>": "npm:@opensheets/spread-sheets-react@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-react>": "npm:@sheetsmith/spread-sheets-react@^0.1.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   }
@@ -27,9 +27,9 @@ npm run build
 In un tuo progetto Vite, in un modulo TSX:
 
 ```tsx
-import { SpreadSheets, Worksheet, Column } from '@opensheets/spread-sheets-react';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import { SpreadSheets, Worksheet, Column } from '@sheetsmith/spread-sheets-react';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 export default function App() {
   return (
@@ -51,10 +51,10 @@ Gli import qui usano i nomi dei pacchetti pubblicati. Se hai applicato gli alias
 ```bash
 pnpm install
 pnpm -r build
-pnpm --filter opensheets-example-vite-react build
+pnpm --filter sheetsmith-example-vite-react build
 ```
 
-Da root puoi avviare l’esempio con `pnpm --filter opensheets-example-vite-react dev`.
+Da root puoi avviare l’esempio con `pnpm --filter sheetsmith-example-vite-react dev`.
 
 ## Comportamento da conoscere
 

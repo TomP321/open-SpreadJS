@@ -27,7 +27,7 @@ function leafAt(tree: Tree, path: string): unknown {
 
 /**
  * Leaf paths whose value may legitimately equal the English one: proper and
- * product names (File, Home, OpenSheets Designer, Calibri) and formula function
+ * product names (File, Home, Sheetsmith Designer, Calibri) and formula function
  * names kept by the Italian Excel (Max, Min, Radar, Sparkline, Zoom, OK).
  */
 const allowedSameAsEnglish = new Set([

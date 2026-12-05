@@ -439,7 +439,7 @@ export function install(opts: { mode?: 'designer' | 'plain' } = {}): any {
     try { editorText = editing && ae ? String((ae as any).value ?? ae.textContent ?? '') : null; } catch { /* ignore */ }
     st.edit = { editing, tag: ae ? ae.tagName + '.' + String(ae.className || '').split(' ')[0] : null, text: editorText === null ? null : editorText.slice(0, 60) };
     const dlg = Array.from(document.querySelectorAll('.gc-designer-dialog, .gc-designer-message-box, .gcv-dialog, .ui-dialog')).filter(painted);
-    const menus = Array.from(document.querySelectorAll('.gc-designer-ribbon-dropdown, .gcv-menu, [gC-ui-menu], [ui-role=menu], .gc-menu, .gc-ui-contextmenu-container, .gc-designer-context-menu, .opensheets-context-menu')).filter(painted);
+    const menus = Array.from(document.querySelectorAll('.gc-designer-ribbon-dropdown, .gcv-menu, [gC-ui-menu], [ui-role=menu], .gc-menu, .gc-ui-contextmenu-container, .gc-designer-context-menu, .sheetsmith-context-menu')).filter(painted);
     st.dlg = dlg.map((e: any) => ((e.querySelector('.gc-dialog-title, .gc-designer-dialog-title, .gcv-title-bar') || {}).textContent || '').trim().slice(0, 40));
     st.menu = menus.map((e: any) => {
       const items: string[] = [];
@@ -459,7 +459,7 @@ export function install(opts: { mode?: 'designer' | 'plain' } = {}): any {
 
   T.dismiss = async () => {
     for (let i = 0; i < 4; i++) {
-      const any = Array.from(document.querySelectorAll('.gc-designer-dialog, .gc-designer-message-box, .gcv-dialog, .gc-designer-ribbon-dropdown, .gcv-menu, [gC-ui-menu], [ui-role=menu], .gc-menu, .gc-ui-contextmenu-container, .gc-designer-context-menu, .opensheets-context-menu')).filter(painted);
+      const any = Array.from(document.querySelectorAll('.gc-designer-dialog, .gc-designer-message-box, .gcv-dialog, .gc-designer-ribbon-dropdown, .gcv-menu, [gC-ui-menu], [ui-role=menu], .gc-menu, .gc-ui-contextmenu-container, .gc-designer-context-menu, .sheetsmith-context-menu')).filter(painted);
       if (!any.length) return;
       const init = { key: 'Escape', keyCode: 27, which: 27, bubbles: true, cancelable: true, view: window };
       document.dispatchEvent(new KeyboardEvent('keydown', init));

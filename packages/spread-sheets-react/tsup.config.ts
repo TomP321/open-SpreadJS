@@ -27,7 +27,7 @@ export default [
     // use (the v19 docs no longer name a global; see docs/STATUS.md GAP-52-3).
     entry: { 'gc.spread.sheets.react.min': 'src/index.tsx' },
     format: ['iife'],
-    globalName: '__openSheetsReactUMD',
+    globalName: '__sheetsmithReactUMD',
     target: 'es2022',
     platform: 'browser',
     minify: true,
@@ -47,7 +47,7 @@ export default [
       };
     },
     footer: {
-      js: "if (window.GC && window.GC.Spread && window.GC.Spread.Sheets) { window.GC.Spread.Sheets.React = __openSheetsReactUMD; } else { console.warn('OpenSheets React UMD: window.GC is missing; load the SpreadJS core before this script.'); }",
+      js: "if (window.GC && window.GC.Spread && window.GC.Spread.Sheets) { window.GC.Spread.Sheets.React = __sheetsmithReactUMD; } else { console.warn('Sheetsmith React UMD: window.GC is missing; load the SpreadJS core before this script.'); }",
     },
   },
 ];

@@ -1,6 +1,6 @@
 # Third-party notices
 
-OpenSheets is original code. The items below record data or reference material that came from
+Sheetsmith is original code. The items below record data or reference material that came from
 third-party open-source projects, with their licences.
 
 ## ZXing ("Zebra Crossing") — Apache License 2.0

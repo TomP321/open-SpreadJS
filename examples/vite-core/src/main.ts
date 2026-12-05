@@ -3,7 +3,7 @@ import GC from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.css';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
-// A license key call is accepted and ignored by OpenSheets (docs/MIGRATION.md § 3).
+// A license key call is accepted and ignored by Sheetsmith (docs/MIGRATION.md § 3).
 GC.Spread.Sheets.LicenseKey = 'your-key-here';
 
 const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet') as HTMLDivElement);

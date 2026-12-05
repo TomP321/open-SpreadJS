@@ -268,7 +268,7 @@ function editorCommand(name: string): SweepCommand {
       const col = num(options.col) ?? sheet.getActiveColumnIndex();
       if (!warnedEditors.has(name)) {
         warnedEditors.add(name);
-        console.warn(`OpenSheets: GC.Spread.Sheets.Commands.${name} runs but the editor popup is not implemented yet.`);
+        console.warn(`Sheetsmith: GC.Spread.Sheets.Commands.${name} runs but the editor popup is not implemented yet.`);
       }
       void row; void col;
       return true;

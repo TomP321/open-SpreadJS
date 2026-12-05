@@ -55,7 +55,7 @@ function harness() {
   Object.defineProperty(view.root, 'clientHeight', { value: 600, configurable: true });
   view.paint();
   if (!view.floatingLayer) throw new Error(`no floating layer: charts=${sheet.charts.all().length} children=${[...view.root.children].map(c => String(c.className)).join('|')}`);
-  const el = view.floatingLayer!.querySelector('.opensheets-floating-object') as HTMLElement;
+  const el = view.floatingLayer!.querySelector('.sheetsmith-floating-object') as HTMLElement;
   return { wb, sheet, view, chart, el };
 }
 
@@ -67,7 +67,7 @@ describe('chart selection (trial: frame + 8 handles + move/resize/delete)', () =
   it('renders the floating frame with the 8 resize handles for a chart', () => {
     const { wb, el } = harness();
     expect(el).toBeTruthy();
-    expect([...el.querySelectorAll<HTMLElement>('.opensheets-floating-handle')].map(h => h.dataset.direction).sort()
+    expect([...el.querySelectorAll<HTMLElement>('.sheetsmith-floating-handle')].map(h => h.dataset.direction).sort()
       .join(',')).toBe('e,n,ne,nw,s,se,sw,w');
     wb.destroy();
   });
@@ -105,7 +105,7 @@ describe('chart selection (trial: frame + 8 handles + move/resize/delete)', () =
     const { wb, sheet, chart, el } = harness();
     const changed: unknown[] = [];
     sheet.bind(Events.FloatingObjectChanged, (_e: unknown, info: unknown) => changed.push(info));
-    const se = el.querySelector<HTMLElement>('.opensheets-floating-handle.handle-se')!;
+    const se = el.querySelector<HTMLElement>('.sheetsmith-floating-handle.handle-se')!;
     pointer(se, 'pointerdown', 340, 230);
     pointer(el, 'pointermove', 370, 250);
     pointer(el, 'pointerup', 370, 250);
@@ -119,7 +119,7 @@ describe('chart selection (trial: frame + 8 handles + move/resize/delete)', () =
 
   it('dragging the NW handle moves the origin while keeping the opposite corner', () => {
     const { wb, chart, el } = harness();
-    const nw = el.querySelector<HTMLElement>('.opensheets-floating-handle.handle-nw')!;
+    const nw = el.querySelector<HTMLElement>('.sheetsmith-floating-handle.handle-nw')!;
     pointer(nw, 'pointerdown', 40, 30);
     pointer(el, 'pointermove', 60, 50);
     pointer(el, 'pointerup', 60, 50);
@@ -147,7 +147,7 @@ describe('chart selection (trial: frame + 8 handles + move/resize/delete)', () =
     const { wb, sheet, view, chart } = harness();
     const second = sheet.charts.add('C2', ChartType.line, 400, 300, 300, 200, 'A1:B4');
     view.paint();
-    const els = [...view.floatingLayer!.querySelectorAll<HTMLElement>('.opensheets-floating-object')];
+    const els = [...view.floatingLayer!.querySelectorAll<HTMLElement>('.sheetsmith-floating-object')];
     const [firstEl, secondEl] = els;
     pointer(firstEl, 'pointerdown', 200, 100);
     expect(chart.isSelected()).toBe(true);

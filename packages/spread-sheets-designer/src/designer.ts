@@ -1755,7 +1755,7 @@ export class Designer implements DesignerApi {
           delete rest.value;
           return rest;
         };
-        (getState as { _opensheetsDefault?: boolean })._opensheetsDefault =
+        (getState as { _sheetsmithDefault?: boolean })._sheetsmithDefault =
           true;
         command.getState = getState;
       }

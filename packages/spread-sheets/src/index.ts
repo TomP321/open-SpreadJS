@@ -327,7 +327,7 @@ export const Spread = {
       const value = globalThis_[typeString];
       return typeof value === 'function' ? value : undefined;
     },
-    productInfo: { name: 'OpenSheets', version: '0.1.1' },
+    productInfo: { name: 'Sheetsmith', version: '0.1.1' },
   },
 };
 export const Pivot = PivotNamespace;
@@ -348,7 +348,7 @@ export { userColor, blocksToText } from './threaded-comments.js';
 // answer `#NAME?`, TASK 72). It is NOT part of the declared public surface, so the add-in reaches
 // this hidden, non-enumerable hook on whatever core namespace it finds — the ESM import, the CJS
 // require or `window.GC` for the UMD page. Idempotent; consumers that bundle the barcode feature
-// (our Designer, the `@opensheets/spread-sheets-barcode` add-in) call it once at load.
+// (our Designer, the `@sheetsmith/spread-sheets-barcode` add-in) call it once at load.
 Object.defineProperty(Spread.Sheets, '_registerBarcodeFunctions', {
   value: registerBarcodeFunctions,
   enumerable: false,

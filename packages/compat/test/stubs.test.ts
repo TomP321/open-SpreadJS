@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import inventory from '../api-inventory.json';
 const require = createRequire(import.meta.url);
 const GC: object = require('../../spread-sheets/dist/gc.spread.sheets.cjs');
-const STUB = Symbol.for('@opensheets/NotImplemented');
+const STUB = Symbol.for('@sheetsmith/NotImplemented');
 function resolve(apiPath: string): PropertyDescriptor {
   let value: object = { GC };
   const parts = apiPath.split('.');

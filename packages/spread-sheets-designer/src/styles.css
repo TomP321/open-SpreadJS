@@ -508,7 +508,7 @@
 /* Sheet + status --------------------------------------------------------- */
 .gc-designer-sheet-area { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; background: #fff; }
 .gc-designer-sheet-host { width: 100%; height: 100%; overflow: hidden; }
-.gc-designer-sheet-host .opensheets-host { width: 100%; height: 100%; }
+.gc-designer-sheet-host .sheetsmith-host { width: 100%; height: 100%; }
 .gc-designer-status-panel { flex: 0 0 22px; }
 .gc-designer-status-panel .gc-designer-panel { height: 22px; }
 .gc-designer-statusbar { height: 22px; }
@@ -1915,7 +1915,7 @@ label.gc-fs-check input { margin: 0; width: 13px; height: 13px; }
 .gc-sparkline-thumb { border: 1px solid var(--sjs-color-stroke); background: #fff; box-sizing: border-box; }
 .gc-designer-thumb { image-rendering: auto; display: block; }
 .gc-designer-draw-overlay { position: fixed; inset: 0; z-index: 9500; cursor: crosshair; }
-.opensheets-draw-preview { border: 1px dashed #4472c4; background: rgba(68, 114, 196, 0.08); pointer-events: none; z-index: 9600; }
+.sheetsmith-draw-preview { border: 1px dashed #4472c4; background: rgba(68, 114, 196, 0.08); pointer-events: none; z-index: 9600; }
 .gc-format-shape-panel {
   position: absolute; right: 0; top: 179px; bottom: 22px; width: 315px; z-index: 400; display: flex; flex-direction: column;
   background: #fff; border-left: 1px solid #d4d4d4; box-shadow: -4px 0 12px rgba(0, 0, 0, 0.08); font: 12px 'Segoe UI', Arial; color: #242424;

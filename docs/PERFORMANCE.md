@@ -15,7 +15,7 @@ rounds per side; the table shows the better round.
 JS heap via CDP `Performance.getMetrics` with `--enable-precise-memory-info`. Full JSON:
 `.probe/t59/perf-results.json` (the TASK 58 baseline is kept in `.probe/t58/`).
 
-| Metric | @opensheets | official trial 19.2.5 |
+| Metric | @sheetsmith | official trial 19.2.5 |
 | --- | ---: | ---: |
 | Open 1,000,000 x 16,384 virtual sheet (ms) | **0.3** | 1,164.4 |
 | Scroll 1000 rows, total (ms) | **1,660** | 2,905 |
@@ -128,7 +128,7 @@ round still beats the trial's best). Ratio = trial / ours (> 1 means we are
 faster). Correctness flags identical on both sides for every round: data verify,
 recalc, incremental flip, sort order check, hidden-row fraction 0.5, 201 finds.
 
-| Metric | @opensheets (ms) | official trial 19.2.5 (ms) | ours vs trial |
+| Metric | @sheetsmith (ms) | official trial 19.2.5 (ms) | ours vs trial |
 | --- | ---: | ---: | ---: |
 | Page ready (designer + demo workbook) | **2,438** | 4,083 | 1.67x |
 | `setArray` 200,000 x 20 values (calc suspended) | **6,872.6** | 229,996.1 | 33.5x |
@@ -155,7 +155,7 @@ Designer create+destroy x20, `gc()` + heap reading every 10 / 5 cycles, WeakRef
 survivors after the phase, detached DOM from a CDP heap snapshot. Both rounds of
 each side reproduce to 0.1 MiB.
 
-| Metric | @opensheets | official trial 19.2.5 |
+| Metric | @sheetsmith | official trial 19.2.5 |
 | --- | ---: | ---: |
 | Heap after GC, every 10 Workbook cycles (MiB) | 62.4, 62.4, 62.4, 62.4, **62.5** (flat) | 82.0, 82.1, 74.6, 74.7, **74.8** (flat/drops) |
 | Live WeakRefs after 50 Workbook cycles (wb / host) | **0 / 0** | 0 / 0 |
@@ -176,7 +176,7 @@ registry, not per-instance); ours collects every destroyed Designer completely.
 `showRow` + two rAFs, averaged over 5 steps; LoAF = long-animation-frame observer
 threshold 8 ms during a 12-step styled+CF scroll.
 
-| Metric | @opensheets (ms) | official trial 19.2.5 (ms) | ours vs trial |
+| Metric | @sheetsmith (ms) | official trial 19.2.5 (ms) | ours vs trial |
 | --- | ---: | ---: | ---: |
 | 100k distinct `Style` + `setStyle` + `setValue` | **823.3** | 14,660 | 17.8x |
 | Paint one viewport, distinct styles (2-rAF settle) | **33.3** | 119.1 | 3.6x |
@@ -303,7 +303,7 @@ opened — only their byte sizes. The official trial bundles additionally carry
 licence/watermark code; the official CSS files embed raster sprite images, which our
 vector-drawn UI does not need.
 
-| File | @opensheets (bytes / gzip) | reference trial (bytes / gzip) |
+| File | @sheetsmith (bytes / gzip) | reference trial (bytes / gzip) |
 | --- | ---: | ---: |
 | Core all-in browser bundle (`*.all.min.js`) | 2,281,282 / 558,512 | 6,184,504 / 1,856,832 |
 | Core ESM build (`*.esm.js`, unminified) | 3,915,608 / 740,862 | n/a (per-module files) |
@@ -404,7 +404,7 @@ rebuilt (same session, same page, base heap 62.7 vs 62.6 MiB), so before/after
 compare in-session; the restored fixed build was re-confirmed micro-identical
 afterwards (`micro-after-confirm.log` == `micro-final2.log`).
 
-| Benchmark slice (heap deltas over the loaded base) | @opensheets before -> after (MiB) | trial (MiB) |
+| Benchmark slice (heap deltas over the loaded base) | @sheetsmith before -> after (MiB) | trial (MiB) |
 | --- | ---: | ---: |
 | styles-only 100k, heap delta over values-only baseline (gc) — ladder | 56.6 -> **17.7** | 15.9 |
 | styles + values + CF + paints, styled-heap delta (gc) — T78 phase | 58.2 -> **20.1** | 19.3 |

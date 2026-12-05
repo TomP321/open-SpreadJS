@@ -4,7 +4,7 @@
  * no separate runtime module, so `jsx`/`jsxs` delegate to `React.createElement`).
  */
 var g = typeof globalThis !== 'undefined' ? globalThis : typeof window !== 'undefined' ? window : {};
-if (!g.React) throw new Error('OpenSheets Designer React UMD: the page must load the React UMD build (window.React) before this script.');
+if (!g.React) throw new Error('Sheetsmith Designer React UMD: the page must load the React UMD build (window.React) before this script.');
 function runtimeJsx(type, props, key) {
   var children = props.children;
   var rest = {};

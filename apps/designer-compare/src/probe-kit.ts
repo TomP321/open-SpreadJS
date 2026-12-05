@@ -245,7 +245,7 @@ export function install(): any {
     await wait(40);
     return { ...res, editorText: H.editorText() };
   };
-  H.formulaBar = () => document.querySelector('.gc-formula-bar-input, .opensheets-formula-input, .gc-designer-formula-bar textarea, .gc-designer-formula-bar input, [class*=formula] textarea, [class*=formula] input');
+  H.formulaBar = () => document.querySelector('.gc-formula-bar-input, .sheetsmith-formula-input, .gc-designer-formula-bar textarea, .gc-designer-formula-bar input, [class*=formula] textarea, [class*=formula] input');
   (window as any).__H = H;
   return H;
 }

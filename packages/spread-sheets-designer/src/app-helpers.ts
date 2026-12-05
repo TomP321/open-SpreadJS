@@ -190,7 +190,7 @@ export interface HostableObject extends SelectableObject {
 /**
  * Host elements of a floating item, tolerant of the v17+ charts plugin whose `getHost()`
  * throws by contract ("use the legacy-charts plugin"). Those charts still own a mounted
- * `.opensheets-floating-object` wrapper (core `FloatingBase.element`).
+ * `.sheetsmith-floating-object` wrapper (core `FloatingBase.element`).
  */
 export function hostElementsOf(item: HostableObject): HTMLElement[] {
   try {

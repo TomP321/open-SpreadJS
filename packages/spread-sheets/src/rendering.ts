@@ -132,7 +132,7 @@ export class WorkbookRenderer {
   readonly metrics = { frames: 0, lastFrameMs: 0, paintedCells: 0 };
 
   constructor(readonly workbook: Workbook, host: HTMLElement) {
-    this.root = element('div', 'gc-spread-sheets opensheets-viewport', host);
+    this.root = element('div', 'gc-spread-sheets sheetsmith-viewport', host);
     // TASK 130 (official black-box AX comparison): the official focusable host is a plain,
     // *unnamed* generic element (div[gcuielement=gcSheetFocusElementForTab], tabindex 0) — no
     // role=grid, no aria-label. Match it so NVDA/Narrator announce the same thing on both sides.
@@ -212,7 +212,7 @@ export class WorkbookRenderer {
       return;
     }
     if (!this.live) {
-      this.live = element('div', 'opensheets-a11y-live', this.root);
+      this.live = element('div', 'sheetsmith-a11y-live', this.root);
       this.live.setAttribute('aria-live', 'polite'); this.live.setAttribute('aria-atomic', 'true');
       this.live.style.cssText = 'position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap';
     }

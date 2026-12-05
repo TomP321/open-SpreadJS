@@ -18,7 +18,7 @@ const { default: GC } = (await import(
 // IO is a separately installed add-on, just as in the reference. Reflect it
 // after loading its side effects; core-only absence has distribution tests.
 await import(pathToFileURL(path.join(repoRoot, 'packages/spread-sheets-io/dist/gc.spread.sheets.io.esm.js')).href);
-const STUB = Symbol.for('@opensheets/NotImplemented');
+const STUB = Symbol.for('@sheetsmith/NotImplemented');
 type Runtime = Record<string | symbol, unknown>;
 function descriptorAt(apiPath: string): PropertyDescriptor | undefined {
   let object: unknown = { GC };
@@ -202,7 +202,7 @@ const lines = [
   '',
   'M5 includes partial UI/module behavior despite implemented constructors/methods. Filter-menu value choices (Top 10, Above/Below Average, dynamic date filters) and the context-menu paste options are implemented (TASK 99); remaining context-menu items and date-mask editing throw NotImplemented. See [STATUS.md](STATUS.md#m5--partial-acceptance-gates-remain-red) for the bounded behavior, remaining modules and failed visual gates.',
   '',
-  'The runtime inventory loads our optional `@opensheets/spread-sheets-io` side effects. `Workbook.import` and `export` cover the bounded XLSX/CSV/SSJSON implementation; `open` delegates named Excel files and reports SJS as unsupported, and `save` is an explicit unsupported callback. Core-only builds intentionally omit all four methods, matching the reference. IO gaps and failed differential/visual gates are recorded in [STATUS.md](STATUS.md#m7a--io-plugin-partial).',
+  'The runtime inventory loads our optional `@sheetsmith/spread-sheets-io` side effects. `Workbook.import` and `export` cover the bounded XLSX/CSV/SSJSON implementation; `open` delegates named Excel files and reports SJS as unsupported, and `save` is an explicit unsupported callback. Core-only builds intentionally omit all four methods, matching the reference. IO gaps and failed differential/visual gates are recorded in [STATUS.md](STATUS.md#m7a--io-plugin-partial).',
   '',
   'Culture: the trial core ships en-US, ja-JP, ko-kr and zh-cn built-in cultures; our core ships en-US and ja-JP (ko-kr/zh-cn transcription remains recorded in STATUS). `CultureInfo.equalCharacters` and `fontScriptCode` stay on the unsupported list because runtime reflection counts a stored `undefined` as absent - the trial core stores `undefined` on every fresh CultureInfo instance as well (only its ja-JP culture populates the pairs); the members exist and behave like the trial (probes in docs/STATUS.md, TASK 44 item 6).',
   '',

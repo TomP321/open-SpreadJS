@@ -32,7 +32,7 @@ node apps/dropin-check/scripts/dropin-check.mjs --pack --only a-vite-core,e-umd-
 - Gli alias per il registry hanno questa forma:
 
 ```json
-{ "dependencies": { "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1" } }
+{ "dependencies": { "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1" } }
 ```
 
   npm non permette alias `npm:` verso tarball locali. Per il test il valore diventa una specifica `file:` verso il tarball: chiavi, import e contenuto restano invariati.

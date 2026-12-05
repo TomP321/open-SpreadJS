@@ -381,7 +381,7 @@ export function chartPreviewEnabled(sheet: Worksheet): boolean {
  * `apps/designer-compare/test/data-regressions.spec.ts`): with the charts add-in not
  * loaded the trial greys out all eight Insert-tab chart launchers, because
  * `GC.Spread.Sheets.Charts` is missing and the commands would have nothing to call.
- * OpenSheets ships its charts engine inside the core bundle, so this guard is inert in
+ * Sheetsmith ships its charts engine inside the core bundle, so this guard is inert in
  * this product — it exists so a host that loads the designer against a core build
  * without charts gets the trial's greyed-out ribbon instead of a throwing click.
  */
@@ -448,7 +448,7 @@ export function insertChartPreview(d: Designer, name: string): boolean {
     /* Trial (TASK 75 r5 stock probe `.probe/t75r5/p4.json`): a gallery item whose data does not
      * fit the type inserts NOTHING and says NOTHING — no dialog, no toast, no exception.
      * (The core still throws the trial's stock-layout message on the public API path.) */
-    console.warn('[OpenSheets Designer] chart gallery item skipped:', (error as Error).message);
+    console.warn('[Sheetsmith Designer] chart gallery item skipped:', (error as Error).message);
     return false;
   }
   charts.all().forEach((item) => item.isSelected(item === chart));
@@ -496,7 +496,7 @@ export function showInsertChartDialog(d: Designer): void {
     }));
     charts.remove(name);
   } catch (error) {
-    console.warn('[OpenSheets Designer] insert chart dialog skipped:', (error as Error).message);
+    console.warn('[Sheetsmith Designer] insert chart dialog skipped:', (error as Error).message);
     return;
   }
   d.showDialog('insertChartDialogTemplate', { category: 'Column', tile: 0, series }, (data: Record<string, unknown>) => {
@@ -528,7 +528,7 @@ export function showInsertChartDialog(d: Designer): void {
       charts.all().forEach((item) => item.isSelected(item === chart));
     } catch (error) {
       /* Gallery rule (TASK 75 r5): a type the data cannot feed inserts nothing, silently. */
-      console.warn('[OpenSheets Designer] insert chart dialog skipped:', (error as Error).message);
+      console.warn('[Sheetsmith Designer] insert chart dialog skipped:', (error as Error).message);
       try { charts.remove(name); } catch { /* not added */ }
       d.invalidate();
       return;

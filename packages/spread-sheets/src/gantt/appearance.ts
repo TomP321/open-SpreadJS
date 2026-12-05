@@ -71,7 +71,7 @@ export class TimescaleTier {
 // prototype accessor and instances store whatever value they are given.
 instanceProperties(TimescaleTier, 'formatter', 'unit', 'count', 'labelAlign', 'showTickLines');
 
-const DEV_NOT_IMPLEMENTED = '[OpenSheets] Not implemented';
+const DEV_NOT_IMPLEMENTED = '[Sheetsmith] Not implemented';
 
 /**
  * Timescale of a Gantt chart. The data members reproduce the trial-observed defaults. The

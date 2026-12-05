@@ -1,5 +1,5 @@
 {
-  "name": "opensheets-example-script-tag-umd",
+  "name": "sheetsmith-example-script-tag-umd",
   "private": true,
   "version": "0.1.1",
   "type": "module",
@@ -12,7 +12,7 @@
     "@mescius/spread-sheets-io": "link:../../packages/spread-sheets-io"
   },
   "devDependencies": {
-    "@opensheets/spread-sheets": "workspace:*",
-    "@opensheets/spread-sheets-io": "workspace:*"
+    "@sheetsmith/spread-sheets": "workspace:*",
+    "@sheetsmith/spread-sheets-io": "workspace:*"
   }
 }

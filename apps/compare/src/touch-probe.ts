@@ -2,12 +2,12 @@
 // same size, so the driver can dispatch identical CDP touch gestures (offset by the host origin)
 // and read back the public-API state from both sides.
 import Official from '@mescius/spread-sheets';
-import OpenSheets from '@opensheets/spread-sheets';
+import Sheetsmith from '@sheetsmith/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
 import './style.css';
 
-type GCType = typeof OpenSheets;
+type GCType = typeof Sheetsmith;
 
 function build(GC: GCType, host: HTMLElement) {
   const opts = location.search.includes('touch=1') ? { useTouchLayout: true } : undefined;
@@ -37,7 +37,7 @@ declare global {
 }
 
 const official = build(Official as unknown as GCType, document.getElementById('off')!);
-const ours = build(OpenSheets, document.getElementById('ours')!);
+const ours = build(Sheetsmith, document.getElementById('ours')!);
 const sides: Record<string, ReturnType<typeof build>> = { off: official, ours };
 
 // Record the gestures both products observed so the driver can compare event streams.
@@ -47,7 +47,7 @@ for (const t of ['touchstart', 'touchmove', 'touchend', 'pointerdown', 'pointerm
   document.addEventListener(t, e => eventsSeen.push({ t: e.type, dp: e.defaultPrevented, pt: (e as PointerEvent).pointerType ?? null, n: (e as TouchEvent).changedTouches?.length ?? null }));
 }
 for (const [name, { wb, sheet }] of Object.entries(sides)) {
-  const GC = (name === 'off' ? Official : OpenSheets) as unknown as { Spread: { Sheets: { Events: Record<string, string | undefined> } } };
+  const GC = (name === 'off' ? Official : Sheetsmith) as unknown as { Spread: { Sheets: { Events: Record<string, string | undefined> } } };
   for (const ev of ['SelectionChanged', 'CellClick', 'CellDoubleClick', 'ViewZooming', 'ViewZoomed', 'EditStarting']) {
     const key = GC.Spread.Sheets.Events[ev];
     if (!key) { logs[name].push({ ev, missing: true }); continue; }

@@ -15,8 +15,8 @@ pnpm -r build
 ## Quick start
 
 ```bash
-pnpm --filter @opensheets/compat typecheck
-pnpm --filter @opensheets/compat test
+pnpm --filter @sheetsmith/compat typecheck
+pnpm --filter @sheetsmith/compat test
 pnpm coverage:api
 ```
 

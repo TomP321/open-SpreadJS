@@ -87,7 +87,7 @@ export function computeCommandState(
   if (contextualState) Object.assign(state, contextualState);
   if (
     command?.getState &&
-    !(command.getState as { _opensheetsDefault?: boolean })._opensheetsDefault
+    !(command.getState as { _sheetsmithDefault?: boolean })._sheetsmithDefault
   ) {
     // TASK 135: the default `getState` the Designer attaches mirrors `getCommandState`
     // (official registry shape); it must not recurse into itself. User-provided

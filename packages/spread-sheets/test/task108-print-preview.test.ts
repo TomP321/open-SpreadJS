@@ -2,7 +2,7 @@
 /*
  * TASK 108 item 1 (print preview): the core exposes the backstage print-preview
  * primitives on the `GC.Spread.Sheets.Print` namespace through the hidden
- * symbol hook `Symbol.for('@opensheets/print-preview-api')` — the same
+ * symbol hook `Symbol.for('@sheetsmith/print-preview-api')` — the same
  * non-enumerable-hook pattern the IO file parser uses, so the public namespace
  * (and its key list) stays contract-only. The Designer's backstage Print page
  * renders its live preview through this hook.
@@ -10,7 +10,7 @@
 import { describe, expect, it } from 'vitest';
 import GC from '../src/index.js';
 
-const HOOK = Symbol.for('@opensheets/print-preview-api');
+const HOOK = Symbol.for('@sheetsmith/print-preview-api');
 
 interface PreviewApi {
   collectPrintPages(workbook: unknown, sheetIndexes: number[]): { sheetIndex: number; sheet: unknown; pages: { paperSize: { width: number; height: number } }[] }[];

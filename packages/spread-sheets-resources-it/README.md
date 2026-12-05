@@ -7,13 +7,13 @@ Risorse italiane per il core: separatori decimali e delle migliaia, date, euro, 
 Per usare i bundle con script tag puoi installare i pacchetti direttamente, senza installare automaticamente i peer:
 
 ```bash
-npm install --legacy-peer-deps @opensheets/spread-sheets @opensheets/spread-sheets-resources-it
+npm install --legacy-peer-deps @sheetsmith/spread-sheets @sheetsmith/spread-sheets-resources-it
 ```
 
 Non esiste un pacchetto italiano equivalente nel componente di riferimento. Con un bundler usa l’alias del core descritto nel [README del core](../spread-sheets/README.md) e installa direttamente questo pacchetto. Se preferisci, puoi dargli un nome di risorse italiane a tua scelta:
 
 ```json
-{ "<nome scelto per le risorse italiane>": "npm:@opensheets/spread-sheets-resources-it@^0.1.1" }
+{ "<nome scelto per le risorse italiane>": "npm:@sheetsmith/spread-sheets-resources-it@^0.1.1" }
 ```
 
 ## Peer dependencies
@@ -23,12 +23,12 @@ Il pacchetto usa l’istanza di `spread-sheets` portata dalla tua app, tramite i
 ## Quick start
 
 ```ts
-import GC from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-resources-it';
+import GC from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-resources-it';
 
 GC.Spread.Common.CultureManager.culture('it-it');
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const host = document.createElement('div');
 host.style.cssText = 'width: 100%; height: 400px';
@@ -60,17 +60,17 @@ sheet.setFormula(0, 1, '=SOMMA(1;2)');
 ### Con script tag
 
 ```html
-<script src="./node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-resources-it/dist/gc.spread.sheets.resources.it.min.js"></script>
 <script>GC.Spread.Common.CultureManager.culture("it-it");</script>
 ```
 
 ## Sviluppo e manutenzione della libreria
 
 ```bash
-pnpm --filter @opensheets/spread-sheets-resources-it build
-pnpm --filter @opensheets/spread-sheets-resources-it typecheck
-pnpm --filter @opensheets/spread-sheets-resources-it test
+pnpm --filter @sheetsmith/spread-sheets-resources-it build
+pnpm --filter @sheetsmith/spread-sheets-resources-it typecheck
+pnpm --filter @sheetsmith/spread-sheets-resources-it test
 ```
 
 Il punto di ingresso è `src/index.ts`. Esegui i comandi dalla root del workspace.

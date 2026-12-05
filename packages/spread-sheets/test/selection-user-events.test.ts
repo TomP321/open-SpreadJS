@@ -5,7 +5,7 @@
  * LeaveCell/EnterCell — and after `clearSelection` the active cell reads (0,0). Only
  * interaction-driven selections (mouse click, Shift+arrow, the name box) fire `LeaveCell`,
  * `EnterCell`, `SelectionChanging` and `SelectionChanged`.
- * (Old note kept for history: OpenSheets used to keep firing the events on the API path
+ * (Old note kept for history: Sheetsmith used to keep firing the events on the API path
  * too, marked with `byUser` so the Designer could cache the trial's "user selection only"
  * state — see `packages/spread-sheets-designer/src/commands/insert.ts` chartCommandsEnabled.)
  */

@@ -7,7 +7,7 @@ Componenti React per integrare un workbook nella tua applicazione con le props d
 Per usare i bundle con script tag puoi installare i pacchetti direttamente, senza installare automaticamente i peer:
 
 ```bash
-npm install --legacy-peer-deps @opensheets/spread-sheets @opensheets/spread-sheets-react react@18 react-dom@18
+npm install --legacy-peer-deps @sheetsmith/spread-sheets @sheetsmith/spread-sheets-react react@18 react-dom@18
 ```
 
 Per usare un bundler, configura invece gli alias nel tuo `package.json`. Sostituisci ogni segnaposto con il nome (scope incluso) del corrispondente pacchetto di riferimento. Se la tua app lo importa già, mantieni gli import originali. Poi esegui `npm install` (o `pnpm install`).
@@ -15,8 +15,8 @@ Per usare un bundler, configura invece gli alias nel tuo `package.json`. Sostitu
 ```json
 {
   "dependencies": {
-    "<nome esistente del pacchetto spread-sheets>": "npm:@opensheets/spread-sheets@^0.1.1",
-    "<nome esistente del pacchetto spread-sheets-react>": "npm:@opensheets/spread-sheets-react@^0.1.1"
+    "<nome esistente del pacchetto spread-sheets>": "npm:@sheetsmith/spread-sheets@^0.1.1",
+    "<nome esistente del pacchetto spread-sheets-react>": "npm:@sheetsmith/spread-sheets-react@^0.1.1"
   }
 }
 ```
@@ -32,9 +32,9 @@ Il pacchetto usa l’istanza di `spread-sheets` portata dalla tua app, tramite i
 ## Quick start
 
 ```tsx
-import { SpreadSheets, Worksheet, Column } from '@opensheets/spread-sheets-react';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import { SpreadSheets, Worksheet, Column } from '@sheetsmith/spread-sheets-react';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 export default function App() {
   return (
@@ -79,12 +79,12 @@ Le modifiche alle celle non provocano re-render di React. Imposta l'altezza tram
 Se usi React 18, carica React, ReactDOM e il core prima del wrapper:
 
 ```html
-<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
+<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
 <div id="sheet" style="width: 900px; height: 460px"></div>
 <script src="/node_modules/react/umd/react.production.min.js"></script>
 <script src="/node_modules/react-dom/umd/react-dom.production.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-react/dist/gc.spread.sheets.react.min.js"></script>
+<script src="/node_modules/@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="/node_modules/@sheetsmith/spread-sheets-react/dist/gc.spread.sheets.react.min.js"></script>
 <script>
   var R = GC.Spread.Sheets.React;
   ReactDOM.createRoot(document.getElementById('sheet')).render(
@@ -98,9 +98,9 @@ Il wrapper espone `GC.Spread.Sheets.React`. Il componente di riferimento 19.2.5 
 ## Sviluppo e manutenzione della libreria
 
 ```bash
-pnpm --filter @opensheets/spread-sheets-react build
-pnpm --filter @opensheets/spread-sheets-react typecheck
-pnpm --filter @opensheets/spread-sheets-react test
+pnpm --filter @sheetsmith/spread-sheets-react build
+pnpm --filter @sheetsmith/spread-sheets-react typecheck
+pnpm --filter @sheetsmith/spread-sheets-react test
 ```
 
 Il punto di ingresso è `src/index.tsx`. Esegui i comandi dalla root del workspace.

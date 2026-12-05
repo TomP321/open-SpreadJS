@@ -44,10 +44,10 @@ importers:
       '@mescius/spread-sheets-io':
         specifier: 19.2.5
         version: 19.2.5
-      '@opensheets/spread-sheets':
+      '@sheetsmith/spread-sheets':
         specifier: workspace:*
         version: link:../../packages/spread-sheets
-      '@opensheets/spread-sheets-io':
+      '@sheetsmith/spread-sheets-io':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-io
     devDependencies:
@@ -123,19 +123,19 @@ importers:
       '@mescius/spread-sheets-shapes':
         specifier: 19.2.5
         version: 19.2.5
-      '@opensheets/spread-sheets':
+      '@sheetsmith/spread-sheets':
         specifier: workspace:*
         version: link:../../packages/spread-sheets
-      '@opensheets/spread-sheets-designer':
+      '@sheetsmith/spread-sheets-designer':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-designer
-      '@opensheets/spread-sheets-designer-react':
+      '@sheetsmith/spread-sheets-designer-react':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-designer-react
-      '@opensheets/spread-sheets-designer-resources-en':
+      '@sheetsmith/spread-sheets-designer-resources-en':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-designer-resources-en
-      '@opensheets/spread-sheets-designer-resources-it':
+      '@sheetsmith/spread-sheets-designer-resources-it':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-designer-resources-it
       react:
@@ -180,10 +180,10 @@ importers:
 
   apps/playground:
     dependencies:
-      '@opensheets/spread-sheets':
+      '@sheetsmith/spread-sheets':
         specifier: workspace:*
         version: link:../../packages/spread-sheets
-      '@opensheets/spread-sheets-react':
+      '@sheetsmith/spread-sheets-react':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-react
       react:
@@ -212,10 +212,10 @@ importers:
         specifier: link:../../packages/spread-sheets-io
         version: link:../../packages/spread-sheets-io
     devDependencies:
-      '@opensheets/spread-sheets':
+      '@sheetsmith/spread-sheets':
         specifier: workspace:*
         version: link:../../packages/spread-sheets
-      '@opensheets/spread-sheets-io':
+      '@sheetsmith/spread-sheets-io':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-io
 
@@ -225,7 +225,7 @@ importers:
         specifier: link:../../packages/spread-sheets
         version: link:../../packages/spread-sheets
     devDependencies:
-      '@opensheets/spread-sheets':
+      '@sheetsmith/spread-sheets':
         specifier: workspace:*
         version: link:../../packages/spread-sheets
       typescript:
@@ -247,13 +247,13 @@ importers:
         specifier: link:../../packages/spread-sheets-designer-resources-en
         version: link:../../packages/spread-sheets-designer-resources-en
     devDependencies:
-      '@opensheets/spread-sheets':
+      '@sheetsmith/spread-sheets':
         specifier: workspace:*
         version: link:../../packages/spread-sheets
-      '@opensheets/spread-sheets-designer':
+      '@sheetsmith/spread-sheets-designer':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-designer
-      '@opensheets/spread-sheets-designer-resources-en':
+      '@sheetsmith/spread-sheets-designer-resources-en':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-designer-resources-en
       typescript:
@@ -278,10 +278,10 @@ importers:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
     devDependencies:
-      '@opensheets/spread-sheets':
+      '@sheetsmith/spread-sheets':
         specifier: workspace:*
         version: link:../../packages/spread-sheets
-      '@opensheets/spread-sheets-react':
+      '@sheetsmith/spread-sheets-react':
         specifier: workspace:*
         version: link:../../packages/spread-sheets-react
       '@types/react':
@@ -308,10 +308,10 @@ importers:
       '@mescius/spread-sheets-react':
         specifier: 19.2.5
         version: 19.2.5
-      '@opensheets/spread-sheets':
+      '@sheetsmith/spread-sheets':
         specifier: workspace:*
         version: link:../spread-sheets
-      '@opensheets/spread-sheets-react':
+      '@sheetsmith/spread-sheets-react':
         specifier: workspace:*
         version: link:../spread-sheets-react
       '@types/react':
@@ -333,13 +333,13 @@ importers:
   packages/spread-sheets-barcode:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-charts:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-designer:
@@ -352,7 +352,7 @@ importers:
         version: 18.3.1(react@18.3.1)
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
       '@types/react':
         specifier: ^18.3.12
@@ -371,7 +371,7 @@ importers:
         version: 18.3.1(react@18.3.1)
     devDependencies:
       '@mescius/spread-sheets-designer':
-        specifier: workspace:@opensheets/spread-sheets-designer@*
+        specifier: workspace:@sheetsmith/spread-sheets-designer@*
         version: link:../spread-sheets-designer
       '@types/react':
         specifier: ^18.3.12
@@ -383,19 +383,19 @@ importers:
   packages/spread-sheets-designer-resources-en:
     devDependencies:
       '@mescius/spread-sheets-designer':
-        specifier: workspace:@opensheets/spread-sheets-designer@*
+        specifier: workspace:@sheetsmith/spread-sheets-designer@*
         version: link:../spread-sheets-designer
 
   packages/spread-sheets-designer-resources-it:
     devDependencies:
       '@mescius/spread-sheets-designer':
-        specifier: workspace:@opensheets/spread-sheets-designer@*
+        specifier: workspace:@sheetsmith/spread-sheets-designer@*
         version: link:../spread-sheets-designer
 
   packages/spread-sheets-ganttsheet:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-io:
@@ -411,37 +411,37 @@ importers:
         version: 0.8.2
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-languagepackages:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-pdf:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-pivot-addon:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-print:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-react:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
       '@types/react':
         specifier: ^18.3.0
@@ -459,31 +459,31 @@ importers:
   packages/spread-sheets-reportsheet-addon:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-resources-it:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-shapes:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-slicers:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
   packages/spread-sheets-tablesheet:
     devDependencies:
       '@mescius/spread-sheets':
-        specifier: workspace:@opensheets/spread-sheets@*
+        specifier: workspace:@sheetsmith/spread-sheets@*
         version: link:../spread-sheets
 
 packages:

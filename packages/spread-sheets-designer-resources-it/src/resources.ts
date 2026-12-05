@@ -1,5 +1,5 @@
 /**
- * Italian UI resources for the OpenSheets Designer.
+ * Italian UI resources for the Sheetsmith Designer.
  *
  * Our own translation of the `englishResources` tree (same keys, same nesting),
  * using the terminology of the Italian Microsoft Excel UI (Home, Inserisci,
@@ -12,7 +12,7 @@
  * (TASK 87); regenerate with .probe/t87/assemble-it.mjs when EN keys change.
  */
 export const italianResources = {
-  title: 'OpenSheets Designer',
+  title: 'Sheetsmith Designer',
   defaultFont: '11 pt Calibri',
   ok: 'OK',
   /* TASK 128: dialogo "Salva file" del backstage (Esporta). */
@@ -1819,7 +1819,7 @@ export const italianResources = {
   },
   backstage: {
     printButton: 'Stampa',
-    infoText: 'OpenSheets Designer',
+    infoText: 'Sheetsmith Designer',
     sjsFile: 'File SpreadJS (.sjs)',
     openSjsButton: 'Apri file SJS',
     saveButton: 'Salva',

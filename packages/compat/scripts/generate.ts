@@ -31,4 +31,4 @@ console.log(`Generated ${enums.length} enums, declaration contract, and explicit
 const reactFile = path.join(repoRoot, 'packages/compat/node_modules/@mescius/spread-sheets-react/dist/gc.spread.sheets.react.d.ts');
 const reactSource = ts.createSourceFile(reactFile, fs.readFileSync(reactFile, 'utf8'), ts.ScriptTarget.Latest, true);
 const reactInterfaces = reactSource.statements.filter(ts.isInterfaceDeclaration).map(node => printer.printNode(ts.EmitHint.Unspecified, node, reactSource)).join('\n');
-fs.writeFileSync(path.join(repoRoot, 'packages/spread-sheets-react/src/props.ts'), '// Generated public prop signatures, without vendor comments.\nimport type * as React from "react";\nimport type GC from "@opensheets/spread-sheets";\n' + reactInterfaces + '\n');
+fs.writeFileSync(path.join(repoRoot, 'packages/spread-sheets-react/src/props.ts'), '// Generated public prop signatures, without vendor comments.\nimport type * as React from "react";\nimport type GC from "@sheetsmith/spread-sheets";\n' + reactInterfaces + '\n');
