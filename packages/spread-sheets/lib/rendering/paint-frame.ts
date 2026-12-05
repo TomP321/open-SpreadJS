@@ -27,7 +27,7 @@ export function paint(renderer: WorkbookRenderer, ): void {
       }
       ctx.clip();
     }
-    ctx.fillStyle = '_isTableSheet' in s ? 'white' : resolveColor(String(renderer.workbook.options.grayAreaBackColor ?? '#ababab')); ctx.fillRect(0, 0, renderer.viewWidth, renderer.viewHeight);
+    ctx.fillStyle = '_isTableSheet' in s ? 'white' : resolveColor(String(renderer.workbook.options.grayAreaBackColor ?? 'white')); ctx.fillRect(0, 0, renderer.viewWidth, renderer.viewHeight);
     const bottom = Math.min(renderer.viewHeight, renderer.headerHeight + s._rowLayout().prefixSum(s.getRowCount()) * renderer.zoom);
     const right = Math.min(renderer.viewWidth, renderer.headerWidth + s._columnLayout().prefixSum(s.getColumnCount()) * renderer.zoom);
     ctx.fillStyle = 'white'; ctx.fillRect(0, 0, right, bottom);
