@@ -2,6 +2,10 @@
 
 Sheetsmith è una libreria TypeScript per integrare fogli di calcolo nelle applicazioni web, scritta da zero e con rendering su canvas. Espone l'API `GC.Spread.Sheets` ed è pensata per sostituire il componente di riferimento (versione 19.2.5) cambiando solo gli alias di installazione, per le funzionalità già implementate.
 
+<div style="display: flex; justify-content: center;">
+   <img src="sheetsmith.webp" width="500px" alt="logo sheetsmith">
+</div>
+
 ## Caratteristiche principali
 
 - 📊 **Fogli di calcolo interattivi**: celle, formule, stili, selezioni, modifica, undo, eventi e tabelle.
