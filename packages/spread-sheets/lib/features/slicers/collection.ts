@@ -10,8 +10,8 @@ import { slicerCollectionToPivotCachesJSON } from './collection-cache-json.ts';
 import { slicerCollectionOnCellChanged, slicerCollectionRefreshForTables } from './collection-table-updates.ts';
 
 /**
- * Owns the floating slicer controls of one worksheet, including table filters,
- * pivot field filters and pivot timelines.
+ * Gestisce i controlli slicer flottanti di un foglio, inclusi i filtri delle tabelle,
+ * i filtri dei campi pivot e le timeline pivot.
  * @example
  * sheet.slicers.add('regionFilter', 'Sales', 'Region');
  */
@@ -24,7 +24,7 @@ export class SlicerCollection {
     installSlicers();
   }
 
-  /** Adds or replaces a named slicer; target must be an existing table or pivot selected by type (table by default). */
+  /** Aggiunge o sostituisce uno slicer per nome; la destinazione deve essere una tabella o pivot esistente, scelta per tipo (tabella per default). */
   add(slicerName: string, targetName: string, itemName: string,
     style?: unknown, type?: unknown): Slicer {
     return slicerCollectionAdd(this, slicerName, targetName, itemName, style, type);
@@ -35,7 +35,7 @@ export class SlicerCollection {
     return slicerCollectionAddPivot(this, slicerName, ptName, field, style, timeline);
   }
 
-  /** Returns a new array, optionally filtered by the bound target and field names. */
+  /** Restituisce un nuovo array, filtrabile per nome della destinazione e del campo associati. */
   all(targetName?: string, itemName?: string): Slicer[] {
     if (targetName === undefined && itemName === undefined) return [...this.items];
     return this.items.filter(slicer =>
@@ -47,7 +47,7 @@ export class SlicerCollection {
     return this.items.find(item => item.name() === name);
   }
 
-  /** Disposes the named floating control and schedules repaint; missing names are ignored. */
+  /** Distrugge il controllo flottante indicato e pianifica il ridisegno; i nomi inesistenti vengono ignorati. */
   remove(name: string): void {
     const item = this.get(name);
     if (!item) return;

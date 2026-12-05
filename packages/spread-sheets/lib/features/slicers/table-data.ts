@@ -15,9 +15,9 @@ import { tableSlicerDataRefresh, tableSlicerDataOnCellChanged } from './table-da
 import { tableVisibleRows } from './table-data-visible-rows.ts';
 
 /**
- * Distinct-value filtering model backed by a worksheet table. Committed
- * selections update the table row filter using case-insensitive text equality.
- * @remarks Preview filters stay in the data model; selecting none or all removes the table column filter.
+ * Modello di filtro per valori distinti basato su una tabella del foglio. Le
+ * selezioni confermate aggiornano il filtro delle righe della tabella confrontando i testi senza distinzione tra maiuscole e minuscole.
+ * @remarks I filtri in anteprima restano nel modello dati; selezionare nessuno o tutti rimuove il filtro della colonna della tabella.
  */
 export class TableSlicerData extends GeneralSlicerData {
   private tableRef: Table;
@@ -42,7 +42,7 @@ export class TableSlicerData extends GeneralSlicerData {
     tableSlicerDataRefresh(this);
   }
 
-  /** Applies a preview locally or synchronizes a committed filter to the owning table. */
+  /** Applica localmente un'anteprima o sincronizza un filtro confermato con la tabella di appartenenza. */
   override doFilter(columnName: string, conditional: ISlicerConditional, isPreview = false): void {
     super.doFilter(columnName, conditional, isPreview);
     if (!isPreview) this.syncToTable(columnName);

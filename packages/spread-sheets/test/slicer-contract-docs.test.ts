@@ -22,9 +22,9 @@ it('publishes original slicer class and enum documentation in both qualified nam
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(18);
   expect(documented.match(/\/\*\*/g)).toHaveLength(18);
-  expect(documented).toContain('Partial implementation: it stores settings but does not bind a filtering');
-  expect(documented).toContain('distinct values are grouped by display text');
-  expect(documented).toContain('Case-sensitive workbook registry');
+  expect(documented).toContain('Parziale: memorizza le impostazioni ma non associa un modello dati');
+  expect(documented).toContain('i valori distinti vengono raggruppati per testo visualizzato');
+  expect(documented).toContain('Registro del workbook degli stili slicer personalizzati, con distinzione tra maiuscole e minuscole');
   expect(documented).toContain('declare namespace Unrelated { class Slicer {} }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

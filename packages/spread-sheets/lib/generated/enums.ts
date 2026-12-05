@@ -1,7 +1,7 @@
 // Generated from public API enum facts; no vendor implementation or comments.
 export namespace GC {
 export namespace Data {
-/** Bit flags for row and column state metadata. TableSheet hasRowState currently recognizes active, selected, dirty, inserted and updated only. */
+/** Flag bit per i metadati di stato di righe e colonne. hasRowState di TableSheet riconosce attualmente solo active, selected, dirty, inserted e updated. */
 export enum RowColumnStates {
 "hover" = 1,
 "readonly" = 4,
@@ -16,7 +16,7 @@ export enum RowColumnStates {
 }
 }
 export namespace Data {
-/** Direction of a view state rule. @remarks Partial: custom rules store the direction but the renderer does not apply it. */
+/** Direzione di una regola di stato della vista. @remarks Parziale: le regole personalizzate memorizzano la direzione ma il renderer non la applica. */
 export enum StateRuleDirection {
 "none" = 0,
 "row" = 1,
@@ -25,7 +25,7 @@ export enum StateRuleDirection {
 }
 }
 export namespace Data {
-/** Area codes for view style rules: column header or data viewport. @remarks Partial: custom rules store the area but the renderer does not apply it. */
+/** Codici area per le regole di stile della vista: intestazione di colonna o viewport dati. @remarks Parziale: le regole personalizzate memorizzano l'area ma il renderer non la applica. */
 export enum ViewArea {
 "colHeader" = 1,
 "viewport" = 3,
@@ -2433,7 +2433,7 @@ export enum TimescaleUnit {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Codes describing the scope of group sorting. @remarks No group-sort mode is interpreted by the current TableSheet implementation. */
+/** Codici che descrivono l'ambito di ordinamento dei gruppi. @remarks Non implementato: l'attuale TableSheet non interpreta alcuna modalità di ordinamento dei gruppi. */
 export enum GroupSort {
 "none" = 0,
 "group" = 1,
@@ -2977,7 +2977,7 @@ export enum ResizeZeroIndicator {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Sheet row-state bit flags. @remarks TableSheet.hasRowState recognizes active, selected, dirty and inserted from this enum; hover, invalid, edit and invalidFormula are not checked. */
+/** Flag bit degli stati di riga del foglio. @remarks Parziale: TableSheet.hasRowState riconosce active, selected, dirty e inserted di questo enum; hover, invalid, edit e invalidFormula non vengono verificati. */
 export enum RowColumnStates {
 "hover" = 1,
 "invalid" = 2,
@@ -3650,7 +3650,7 @@ export enum ShowScrollTip {
 export namespace Spread {
 export namespace Sheets {
 export namespace Slicers {
-/** Selects the target kind when adding a slicer: worksheet table, pivot field or pivot timeline. */
+/** Seleziona il tipo di destinazione quando aggiungi uno slicer: tabella del foglio, campo pivot o timeline pivot. */
 export enum SlicerType {
 "table" = "table",
 "pivotTable" = "pivot",
@@ -3662,7 +3662,7 @@ export enum SlicerType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Slicers {
-/** Controls the period granularity displayed by a pivot timeline, from years to days. */
+/** Controlla la granularità temporale visualizzata dalla timeline pivot, dagli anni ai giorni. */
 export enum TimelineLevel {
 "years" = 1,
 "quarters" = 2,
@@ -3761,7 +3761,7 @@ export enum TableRemoveOptions {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
-/** Codes identifying row operations. @remarks The core does not dispatch row actions through this enum; rowActionOptions uses command names. */
+/** Codici che identificano operazioni sulle righe. @remarks Non implementato: il core non esegue le azioni di riga tramite questo enum; rowActionOptions usa i nomi dei comandi. */
 export enum ActionType {
 "remove" = 0,
 "save" = 1,
@@ -3774,7 +3774,7 @@ export enum ActionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
-/** Codes for tabular, outline and condensed group layouts. @remarks Only the default tabular layout is implemented; the serialized options contain mode 0. */
+/** Codici per i layout dei gruppi tabular, outline e condensed. @remarks Parziale: è implementato solo il layout tabular predefinito; le opzioni serializzate contengono mode 0. */
 export enum GroupLayoutMode {
 "tabular" = 0,
 "outline" = 1,
@@ -3786,7 +3786,7 @@ export enum GroupLayoutMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
-/** Controls whether TableSheet grouping expanders appear in group cells, row headers, both, or neither; header modes adjust row-header width. */
+/** Controlla se i pulsanti di espansione dei gruppi di TableSheet compaiono nelle celle dei gruppi, nelle intestazioni di riga, in entrambe o in nessuna; le modalità con intestazione ne regolano la larghezza. */
 export enum GroupOutlinePosition {
 "none" = 0,
 "groupCell" = 1,
@@ -3799,7 +3799,7 @@ export enum GroupOutlinePosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
-/** Controls source labels in the field panel. @remarks Field and all append the source name; calculated columns show their formula in every mode. */
+/** Controlla le etichette della sorgente nel pannello dei campi. @remarks Field e all aggiungono il nome della sorgente; le colonne calcolate mostrano la formula in ogni modalità. */
 export enum ShowSourceOptions {
 "none" = 0,
 "field" = 1,
@@ -3950,7 +3950,7 @@ export enum VisualState {
 }
 export namespace Spread {
 export namespace Slicers {
-/** Selects whether excluded distinct values are attributed to this column, other columns or both. */
+/** Seleziona se attribuire i valori distinti esclusi a questa colonna, alle altre colonne o a entrambe. */
 export enum FilteredOutDataType {
 "all" = 0,
 "byCurrentColumn" = 1,
@@ -3960,7 +3960,7 @@ export enum FilteredOutDataType {
 }
 export namespace Spread {
 export namespace Slicers {
-/** Selects the numeric reduction over source column values, including count, sum and sample/population statistics. */
+/** Seleziona l'aggregazione numerica dei valori della colonna sorgente, inclusi conteggio, somma e statistiche campionarie e della popolazione. */
 export enum SlicerAggregateType {
 "average" = 1,
 "count" = 2,

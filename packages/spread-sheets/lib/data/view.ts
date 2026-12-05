@@ -16,9 +16,9 @@ import { insertCustomHierarchyItem } from './custom-hierarchy-insert.ts';
 import { removeViewItem } from './remove-view-item.ts';
 
 /**
- * Projection of a table with its own columns, sorting, filters and grouping.
- * Fetch before reading rows; edits are forwarded to the shared table.
- * @remarks Custom style rules are stored as metadata, not applied by the renderer.
+ * Proiezione di una tabella con colonne, ordinamento, filtri e raggruppamenti propri.
+ * Chiama fetch prima di leggere le righe; le modifiche vengono inoltrate alla tabella condivisa.
+ * @remarks Parziale: le regole di stile personalizzate vengono memorizzate come metadati, non applicate dal renderer.
  * @example
  * const view = table.addView('summary', ['amount']);
  * await view.fetch();
@@ -26,9 +26,9 @@ import { removeViewItem } from './remove-view-item.ts';
  */
 export class View {
   _tableName(): string | undefined { return this.table?.name; }
-  /** @remarks Partial: stores the option; does not itself apply or enable filtering. */
+  /** @remarks Parziale: memorizza l'opzione; non applica né abilita direttamente i filtri. */
   autoFilter = false;
-  /** @remarks Partial: stores the option; sorting is applied by sort(), independently of this flag. */
+  /** @remarks Parziale: memorizza l'opzione; sort() applica l'ordinamento indipendentemente da questo flag. */
   autoSort = true;
   private columnInfos: Column[];
   private pinnedColumns = new Set<Column>();
@@ -76,8 +76,8 @@ export class View {
     });
   }
   /**
-   * Load the underlying table and referenced related tables, returning one row array per loaded table and notifying change listeners.
-   * @throws NotImplemented when constructed without a table.
+   * Carica la tabella sottostante e le tabelle correlate referenziate, restituendo un array di righe per tabella caricata e notificando i listener delle modifiche.
+   * @throws NotImplemented se la vista è stata costruita senza una tabella.
    */
   async fetch(reload?: boolean): Promise<Row[][]> {
     if (!this.table) return notImplemented('GC.Data.View.fetch without table');
@@ -106,14 +106,14 @@ export class View {
     for (const listener of this.listeners) listener();
     return results;
   }
-  /** Return columns in display order, or one column at the given zero-based position (undefined when out of bounds). */
+  /** Restituisce le colonne nell'ordine di visualizzazione o una colonna alla posizione in base zero indicata (undefined se fuori limite). */
   getColumn(index?: number): Column | Column[] {
     const columns = this.pinnedColumns.size
       ? [...this.columnInfos.filter(column => this.pinnedColumns.has(column)),
         ...this.columnInfos.filter(column => !this.pinnedColumns.has(column))] : this.columnInfos;
     return index === undefined ? columns : columns[index]!;
   }
-  /** Toggle distinct valid display-column indexes; return the total number pinned. */
+  /** Inverte il fissaggio degli indici distinti e validi delle colonne visualizzate; restituisce il totale delle colonne fissate. */
   togglePinnedColumns(indexes: number[]): number {
     // getColumn without an index returns the column array; keep its public union signature intact.
     const columns = this.getColumn() as Column[];
@@ -138,15 +138,15 @@ export class View {
     this.columnInfos.splice(this.columnInfos.indexOf(target), 0, source);
     for (const listener of this.listeners) listener();
   }
-  /** @remarks Partial: store rule and style metadata by name without applying custom state rules to the renderer. */
+  /** @remarks Parziale: memorizza per nome i metadati di regole e stili senza applicare al renderer le regole di stato personalizzate. */
   addStyleRule(name: string, style?: object, rule?: object): void { this.styleRules[name] = { style, rule }; }
-  /** Return one named rule or the live registry when name is omitted. */
+  /** Restituisce la regola per nome o il registro effettivo se name è omesso. */
   getStyleRule(name?: string): object | undefined { return name === undefined ? this.styleRules : this.styleRules[name]; }
   removeStyleRule(name: string): void { delete this.styleRules[name]; }
   clearStyleRules(): void { this.styleRules = {}; }
-  /** Number of loaded table rows, including those filtered out of this view. */
+  /** Numero di righe della tabella caricate, incluse quelle escluse dai filtri della vista. */
   length(): number { return this.table?.rowCount() ?? 0; }
-  /** Number of records in the filtered projection, not the number of on-screen rendered rows. */
+  /** Numero di record nella proiezione filtrata, non il numero di righe disegnate sullo schermo. */
   visibleLength(): number { return this.orderedRows().length; }
   private hierarchyParents(rows: Row[]): Map<Row, Row> {
     return hierarchyParents.call(viewState(this), rows);
@@ -173,13 +173,13 @@ export class View {
   private insertCustomHierarchyItem(operation: string, index: number, item?: Row): void {
     return insertCustomHierarchyItem.call(viewState(this), operation, index, item);
   }
-  /** Group matching records in first-seen order; collapse metadata does not hide the detail records here. */
+  /** Raggruppa i record corrispondenti in ordine di prima occorrenza; i metadati di chiusura dei gruppi qui non nascondono i record di dettaglio. */
   groupBy(groups: GroupDescription[]): void {
     this.cachedRows = undefined;
     this.groups = groups.map(group => ({ ...group }));
   }
   removeGroupBy(): void { this.groups = []; this.cachedRows = undefined; }
-  /** Toggle zero-based view row positions and return the visible pinned count; hierarchy views do not support this operation. */
+  /** Inverte il fissaggio delle righe della vista in base zero e restituisce il numero di righe fissate visibili; le viste gerarchiche non supportano l'operazione. */
   togglePinnedRows(indexes: number[]): number | undefined {
     // TASK 97 TS-1: on hierarchy views the trial's pinned-rows feature is inert —
     // togglePinnedRows changes nothing and returns undefined, while flat views
@@ -194,7 +194,7 @@ export class View {
     this.cachedRows = undefined;
     return this.orderedRows().filter(row => this.pinnedRows.has(row)).length;
   }
-  /** Append predicates combined with AND, or clear them using no argument or an empty array; return the visible row count. */
+  /** Aggiunge predicati combinati con AND, o li elimina senza argomenti o con un array vuoto; restituisce il numero di righe visibili. */
   filter(filters?: Filter | Filter[]): number {
     this.cachedRows = undefined;
     let next: Filter[];
@@ -204,7 +204,7 @@ export class View {
     else this.filters.push(...next.map(filter => ({ ...filter })));
     return this.visibleLength();
   }
-  /** Resolve projected fields and calculated summaries for a zero-based view position; return an empty record if absent. */
+  /** Risolve i campi proiettati e i riepiloghi calcolati per una posizione della vista in base zero; restituisce un record vuoto se assente. */
   getRowData(index: number): Row {
     const row = this.orderedRows()[index];
     if (!row || !this.table || this.filteredHierarchyInsertions.has(row)) return {};
@@ -246,25 +246,25 @@ export class View {
     }
     return result;
   }
-  /** Replace the sort descriptions when supplied, or return the current descriptions without arguments. */
+  /** Sostituisce i descrittori di ordinamento se forniti, o restituisce quelli correnti senza argomenti. */
   sort(sorts?: { field: string; ascending?: boolean; compare?: (a: unknown, b: unknown, ascending: boolean) => number }[]):
     { field: string; ascending?: boolean; compare?: (a: unknown, b: unknown, ascending: boolean) => number }[] | undefined {
     if (sorts !== undefined) { this.sorts = sorts.map(sort => ({ ...sort })); this.cachedRows = undefined; }
     return this.sorts;
   }
-  /** Insert at a table index, unlike updateItem and removeItem which use view indexes. */
+  /** Inserisce a un indice di tabella, a differenza di updateItem e removeItem che usano indici della vista. */
   insertItem(index: number, item: Row): void { this.table?.insertItem(index, item); }
   private tableIndex(index: number): number {
     const row = this.orderedRows()[index];
     return row ? this.table?.indexOf(row) ?? -1 : -1;
   }
-  /** Merge values into the underlying record at a zero-based view position. */
+  /** Integra i valori nel record sottostante alla posizione della vista in base zero. */
   updateItem(index: number, item: Row): void { this.table?.updateItem(this.tableIndex(index), item); }
-  /** Remove the record at a zero-based view position and its hierarchy descendants from the underlying table. */
+  /** Rimuove dalla tabella sottostante il record alla posizione della vista in base zero e i suoi discendenti gerarchici. */
   removeItem(index: number): void {
     return removeViewItem.call(viewState(this), index);
   }
-  /** Return pending table edits with non-deletion indexes mapped to this view (-1 if filtered out). */
+  /** Restituisce le modifiche in sospeso della tabella con gli indici delle modifiche diverse dalle cancellazioni riferiti alla vista (-1 se esclusi dai filtri). */
   getChanges(): ReturnType<Table['getChanges']> {
     const rows = this.orderedRows();
     return (this.table?.getChanges() ?? [])
@@ -273,9 +273,9 @@ export class View {
   }
   isInserted(index: number): boolean { return this.table?.isInserted(this.tableIndex(index)) ?? false; }
   isUpdated(index: number): boolean { return this.table?.isUpdated(this.tableIndex(index)) ?? false; }
-  /** Reset an updated record using its zero-based view position. */
+  /** Ripristina un record aggiornato usando la sua posizione nella vista in base zero. */
   resetItem(index: number): void { this.table?.resetItem(this.tableIndex(index)); }
-  /** Save an individual record using its zero-based view position; remote auto-sync completes asynchronously. */
+  /** Salva un singolo record usando la sua posizione nella vista in base zero; l'auto-sync remoto termina in modo asincrono. */
   saveItem(index: number): void { this.table?.saveItem(this.tableIndex(index)); }
   async cancelChanges(): Promise<void> { await this.table?.cancelChanges(); }
   async submitChanges(): ReturnType<Table['submitChanges']> { return this.table?.submitChanges(); }

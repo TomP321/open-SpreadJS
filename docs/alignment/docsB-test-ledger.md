@@ -18,3 +18,22 @@ File (in `packages/spread-sheets/test/`) e test:
   - `/share this registry without type filtering/g` → `/condividono questo registro senza filtro per tipo/g` (solo testo atteso; regex globale e conteggio di 3 occorrenze invariati).
 
 Motivo comune: mantenere le medesime verifiche sul contenuto dei JSDoc pubblicati dopo la traduzione. Invariati namespace, quantità di documenti, confronto AST, selettori e ogni altra riga.
+
+## Ripasso aree 15–17
+
+File (in `packages/spread-sheets/test/`) e test:
+
+- `slicer-contract-docs.test.ts` — `publishes original slicer class and enum documentation in both qualified namespaces without changing signatures`
+  - `Partial implementation: it stores settings but does not bind a filtering` → `Parziale: memorizza le impostazioni ma non associa un modello dati`
+  - `distinct values are grouped by display text` → `i valori distinti vengono raggruppati per testo visualizzato`
+  - `Case-sensitive workbook registry` → `Registro del workbook degli stili slicer personalizzati, con distinzione tra maiuscole e minuscole`
+- `data-contract-docs.test.ts` — `publishes the six GC.Data declaration docs without altering types or the Sheets enum of the same name`
+  - `Registry of named data tables` → `Registro delle tabelle dati per nome`
+  - `Projection of a table` → `Proiezione di una tabella`
+  - `TableSheet hasRowState currently recognizes` → `hasRowState di TableSheet riconosce attualmente`
+- `tablesheet-contract-docs.test.ts` — `publishes nine qualified TableSheet-area docs without changing the contract`
+  - `Data-backed worksheet tab` → `Scheda del foglio basata sui dati`
+  - `DOM field panel` → `Pannello DOM dei campi`
+  - `Shared row-action descriptors` → `Descrittori condivisi delle azioni di riga`
+
+Motivo comune: traduzione delle attese documentali autorizzata dal supervisore; namespace, conteggi, confronto AST, selettori e tutte le altre verifiche invariati.

@@ -17,7 +17,18 @@ Branch: `align/docsB`. Perimetro vincolante (risposta supervisore 2026-12-05 01:
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori di codice rimasti (eccezioni STD-07, cataloghi di dati esclusi; verificati con wc -l): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518.
 
-- [ ] Ripasso aree 15–17 — slicer, GC.Data, TableSheet.
+- [x] Ripasso aree 15–17 — slicer, GC.Data, TableSheet. Perimetro delimitato dai diff delle tranche originali `55c2c1b6`, `b5fd87f1`, `42776d2e`; nei file condivisi tradotti solo i JSDoc introdotti da queste tranche.
+  - Esito: tradotti i JSDoc di tutti i 33 simboli pubblici (18 + 6 + 9) e dei relativi membri documentati, comprese le tre mappe del contratto. Conservati esempi, limiti, coordinate, lifecycle e vincoli. Nei 23 sorgenti (20 di libreria e 3 mappe) AST senza commenti identico e diff delle righe non di commento vuoto; in 3 test documentali tradotte esclusivamente 9 attese letterali (vedi `docsB-test-ledger.md`). Nessuna nuova eccezione dimensionale, conteggio righe sorgente invariato.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test prima e dopo.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test prima e dopo.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori di codice rimasti (eccezioni STD-07, cataloghi di dati esclusi; verificati con wc -l): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518.
 - [ ] Ripasso area 18 — classi Pivot.
 
 ## Richieste al supervisore

@@ -3,8 +3,8 @@ import { SlicerStyleInfo } from './style-info.ts';
 import { type SlicerStyleInfoValue, SlicerStyle } from './style-model.ts';
 
 /**
- * Slicer appearance specialized for timeline labels, level selector and selected/unselected period blocks.
- * @remarks Partial rendering: the band painter does not read the selectedTimeBlockSpaceStyle slot.
+ * Stile slicer specifico per etichette della timeline, selettore di livello e blocchi di periodo selezionati e non selezionati.
+ * @remarks Parziale: il renderer della fascia non legge lo slot selectedTimeBlockSpaceStyle.
  */
 export class TimelineStyle extends SlicerStyle {
   protected static override keys = [

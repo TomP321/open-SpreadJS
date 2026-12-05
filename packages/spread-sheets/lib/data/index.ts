@@ -4,8 +4,8 @@ import { View } from './view.ts';
 import type { Options, Relationship } from './types.ts';
 
 /**
- * Registry of named data tables and the field relationships used by their views.
- * Use the workbook's data manager when sharing data with a TableSheet.
+ * Registro delle tabelle dati per nome e delle relazioni tra campi usate dalle loro viste.
+ * Usa il data manager del workbook per condividere i dati con un TableSheet.
  * @example
  * const table = workbook.dataManager().addTable('sales', { data: [{ amount: 10 }] });
  * const view = table.addView('detail');
@@ -14,15 +14,15 @@ import type { Options, Relationship } from './types.ts';
 export class DataManager {
   tables: Record<string, Table> = {};
   relationships: Relationship[] = [];
-  /** Register a table without loading its records; an existing name is replaced. */
+  /** Registra una tabella senza caricarne i record; sostituisce un nome già presente. */
   addTable(name: string, options: Options): Table {
     const table = new Table(name, options, this);
     this.tables[name] = table;
     return table;
   }
-  /** Remove the named registry entry without removing its relationships. */
+  /** Rimuove la voce dal registro per nome senza rimuoverne le relazioni. */
   removeTable(name: string): void { delete this.tables[name]; }
-  /** Associate two tables by field equality, with separate aliases for forward and reverse lookup. */
+  /** Associa due tabelle per uguaglianza dei campi, con alias distinti per la ricerca diretta e inversa. */
   addRelationship(
     sourceTable: Table, sourceFieldName: string, sourceRelationshipName: string,
     targetTable: Table, targetFieldName: string, targetRelationshipName: string,
@@ -31,7 +31,7 @@ export class DataManager {
     this.relationships.push(relationship);
     return relationship;
   }
-  /** Remove the first relationship whose source-side alias matches name. */
+  /** Rimuove la prima relazione il cui alias dal lato sorgente corrisponde a name. */
   removeRelationship(name: string): void {
     const index = this.relationships.findIndex(relationship => relationship.sourceRelationshipName === name);
     if (index !== -1) this.relationships.splice(index, 1);

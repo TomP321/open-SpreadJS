@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect the TableSheet, panel, row-action and grouping declaration docs. */
+/** Raccoglie la documentazione delle dichiarazioni di TableSheet, pannello, azioni di riga e raggruppamento. */
 export function tableSheetContractDocs(): Map<string, string> {
   const prefix = 'GC.Spread.Sheets';
   const docs = new Map<string, string>();

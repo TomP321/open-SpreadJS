@@ -13,7 +13,7 @@ import type { JsonRecord } from '../../serialization.ts';
  * own, so all members are overridden.
  */
 /**
- * Case-sensitive workbook registry of custom slicer appearances.
+ * Registro del workbook degli stili slicer personalizzati, con distinzione tra maiuscole e minuscole.
  * @example
  * workbook.customSlicerThemes.add('SalesFilter');
  */
@@ -25,7 +25,7 @@ export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle
   }
   /** The style flavour this manager creates for a plain name (timeline subclass overrides). */
   protected create(): SlicerStyle { return new SlicerStyle(); }
-  /** Registers a style or creates one by name; empty and duplicate names return undefined. */
+  /** Registra uno stile o lo crea per nome; i nomi vuoti o duplicati restituiscono undefined. */
   add(theme: string | SlicerStyle | TimelineStyle): SlicerStyle | TimelineStyle | undefined {
     const name = typeof theme === 'string' ? theme : String(theme.name?.() ?? '');
     if (!name || this.styles.has(name)) return undefined;
@@ -37,7 +37,7 @@ export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle
   override all(): (SlicerStyle | TimelineStyle)[] { return [...this.styles.values()]; }
   override get(name: string): SlicerStyle | undefined { return this.styles.get(name); }
   override remove(name: string): void { this.styles.delete(name); }
-  /** Removes the old named style before registering the replacement; a duplicate replacement name is not overwritten. */
+  /** Rimuove il vecchio stile per nome prima di registrare il sostituto; un nome sostitutivo già presente non viene sovrascritto. */
   override update(oldThemeName: string, newTheme: SlicerStyle | TimelineStyle): void {
     if (!this.styles.has(oldThemeName)) return;
     this.styles.delete(oldThemeName);
@@ -47,7 +47,7 @@ export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle
 }
 
 /**
- * Workbook registry of custom timeline appearances; adding a name creates a TimelineStyle.
+ * Registro del workbook degli stili timeline personalizzati; aggiungere un nome crea un TimelineStyle.
  * @example
  * workbook.customTimelineThemes.add('FiscalPeriods');
  */
