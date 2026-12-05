@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect documentation from the core's factory-created barcode constructors. */
+/** Raccoglie la documentazione dei costruttori barcode del core creati da factory. */
 export function barcodeContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const name of ['Codabar', 'Code128', 'Code39', 'Code49', 'Code93', 'DataMatrix',

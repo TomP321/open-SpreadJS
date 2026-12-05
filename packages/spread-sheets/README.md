@@ -6,13 +6,15 @@ Il motore è indipendente dal framework e disegna la griglia su canvas. Espone l
 
 ## Caratteristiche principali
 
-- **Fogli di calcolo**: celle, formule, formattazione, selezioni e dimensioni.
-- **Gestione centralizzata del workbook**: più fogli, eventi, comandi e storico undo/redo.
-- **Binding dei dati**: tabelle, viste e funzionalità pivot.
-- **Ottimizzazione delle performance**: memorizzazione sparsa delle celle, rendering del solo viewport e aggiornamenti in batch.
-- **Persistenza**: salvataggio e ripristino dello stato in JSON.
+- 📊 **Fogli di calcolo**: celle, formule, formattazione, selezioni e dimensioni.
+- 🎛️ **Gestione centralizzata del workbook**: più fogli, eventi, comandi e storico undo/redo.
+- 🔗 **Binding dei dati**: tabelle, viste e funzionalità pivot.
+- 🚀 **Ottimizzazione delle performance**: memorizzazione sparsa delle celle, rendering del solo viewport e aggiornamenti in batch.
+- 💾 **Persistenza**: salvataggio e ripristino dello stato in JSON.
 
 ## Installazione
+
+Per installare il pacchetto nel tuo progetto:
 
 ```bash
 npm install @opensheets/spread-sheets
@@ -37,7 +39,8 @@ a import per nome (vedi sotto).
 ## Peer dependencies
 
 Il core non richiede peer dependencies: puoi utilizzarlo senza React o Ant Design.
-Se vuoi visualizzare il foglio, importa uno dei temi CSS inclusi nel pacchetto e
+Se usi anche i pacchetti aggiuntivi, assicurati che condividano la stessa istanza del core.
+Per visualizzare il foglio, importa uno dei temi CSS inclusi nel pacchetto e
 assegna al contenitore DOM larghezza e altezza diverse da zero.
 
 ## Quick start
@@ -55,7 +58,7 @@ import { GC } from '@opensheets/spread-sheets';
 import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const host = document.getElementById('sheet');
-if (!host) throw new Error('Missing sheet host');
+if (!host) throw new Error('Contenitore del foglio non trovato');
 
 const workbook = new GC.Spread.Sheets.Workbook(host);
 const sheet = workbook.getActiveSheet();
@@ -82,8 +85,11 @@ senza passare il contenitore.
 - `getStyle()` legge lo stile memorizzato e può restituire `null`;
   `getActualStyle()` risolve anche gli stili ereditati.
 - Il JSON del workbook rappresenta lo stato del foglio di calcolo, non un file Excel.
-  Per i metodi `import`, `export`, `open` e `save` installa anche
-  `@opensheets/spread-sheets-io`. Non tutti i formati di file e le opzioni avanzate sono implementati.
+  Per usare i metodi `import`, `export`, `open` e `save` installa anche
+  `@opensheets/spread-sheets-io` e caricalo con `import '@opensheets/spread-sheets-io';`
+  (senza importare simboli). Il pacchetto aggiunge questi metodi al workbook del core
+  condiviso; prima di caricarlo, i metodi non sono disponibili. Non tutti i formati di
+  file e le opzioni avanzate sono implementati.
 
 ### Inserire una formula
 

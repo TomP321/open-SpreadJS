@@ -34,31 +34,31 @@ export interface BarcodeNamespace {
   QRCode: BarcodeClass;
 }
 
-/** Barcode sparkline constructors are available in the core. Load @opensheets/spread-sheets-barcode to register their BC_* worksheet formulas. */
+/** I costruttori delle sparkline barcode sono disponibili nel core. Carica @opensheets/spread-sheets-barcode per registrare le relative formule BC_* del foglio. */
 export const Barcode: BarcodeNamespace = {
-  /** Shared base for barcode sparkline extensions; on its own it has no symbology descriptor or calculation function. */
+  /** Base condivisa per le estensioni sparkline barcode; da sola non ha un descrittore di simbologia né una funzione di calcolo. */
   BarcodeBase: asClass(BarcodeExBase),
-  /** Numeric and punctuation barcode extension with an optional label and a wide-to-narrow ratio of 2 or 3. The check-digit option is stored but does not change the encoder. */
+  /** Estensione barcode per cifre e punteggiatura, con etichetta opzionale e rapporto tra elementi larghi e stretti pari a 2 o 3. L’opzione della cifra di controllo viene memorizzata ma non modifica il codificatore. */
   Codabar: barcodeClass('Codabar'),
-  /** Linear ASCII barcode extension. The codeSet option is validated and stored, but the encoder chooses its own subset. */
+  /** Estensione barcode lineare ASCII. L’opzione codeSet viene validata e memorizzata, ma il codificatore sceglie autonomamente il sottoinsieme. */
   Code128: barcodeClass('Code128'),
-  /** Linear barcode extension for uppercase letters, digits and selected punctuation. Supports a check digit and ratios of 2 or 3; fullASCII is partial (the renderer uppercases the text rather than encoding the full extension alphabet). */
+  /** Estensione barcode lineare per lettere maiuscole, cifre e alcuni caratteri di punteggiatura. Supporta la cifra di controllo e rapporti di 2 o 3; fullASCII è parziale (il renderer converte il testo in maiuscolo invece di codificare l’intero alfabeto esteso). */
   Code39: barcodeClass('Code39'),
-  /** Stacked barcode extension exposing the BC_CODE49 descriptor and value calculation. @remarks Not implemented: the renderer draws a placeholder matrix, not a scannable Code 49 symbol. */
+  /** Estensione barcode a righe sovrapposte che espone il descrittore BC_CODE49 e il calcolo del valore. @remarks Non implementato: il renderer disegna una matrice segnaposto, non un simbolo Code 49 leggibile da uno scanner. */
   Code49: barcodeClass('Code49'),
-  /** Linear barcode extension for uppercase alphanumeric text and punctuation. Full ASCII support is partial: the painter uppercases text instead of encoding the full extension alphabet. */
+  /** Estensione barcode lineare per testo alfanumerico maiuscolo e punteggiatura. Il supporto ASCII completo è parziale: il renderer converte il testo in maiuscolo anziché codificare l’intero alfabeto esteso. */
   Code93: barcodeClass('Code93'),
-  /** Matrix barcode extension with automatic ECC200 encoding. Other ECC modes, explicit symbol sizes, encoding modes and structured append arguments are rejected; an unencodable payload can produce placeholder modules. */
+  /** Estensione barcode a matrice con codifica ECC200 automatica. Rifiuta altre modalità ECC, dimensioni esplicite del simbolo, modalità di codifica e argomenti structured append; un contenuto non codificabile può produrre moduli segnaposto. */
   DataMatrix: barcodeClass('DataMatrix'),
-  /** Retail barcode extension accepting 12 digits (check digit supplied by the encoder) or 13 digits with a valid check digit. The addOn argument is not supported; single nonzero digit values can be accepted by the argument layer without a valid symbol. */
+  /** Estensione barcode per il commercio al dettaglio che accetta 12 cifre (cifra di controllo generata dal codificatore) o 13 cifre con cifra di controllo valida. L’argomento addOn non è supportato; la validazione degli argomenti può accettare una singola cifra diversa da zero senza produrre un simbolo valido. */
   EAN13: barcodeClass('EAN13'),
-  /** Retail barcode extension accepting 7 digits (check digit supplied by the encoder) or 8 digits with a valid check digit. Single digits can pass formula validation without producing a valid symbol. */
+  /** Estensione barcode per il commercio al dettaglio che accetta 7 cifre (cifra di controllo generata dal codificatore) o 8 cifre con cifra di controllo valida. Singole cifre possono superare la validazione della formula senza produrre un simbolo valido. */
   EAN8: barcodeClass('EAN8'),
-  /** GS1-128 barcode extension for text or parenthesized application-identifier groups. The encoder inserts group separators but does not verify GS1 business rules for individual identifiers. */
+  /** Estensione barcode GS1-128 per testo o gruppi di identificatori applicativi tra parentesi. Il codificatore inserisce separatori di gruppo ma non verifica le regole di business GS1 dei singoli identificatori. */
   GS1_128: barcodeClass('GS1_128'),
-  /** Stacked barcode extension with error correction and optional row/column counts. Explicit dimensions must have sufficient codeword capacity; the compact option is stored but not honored by the renderer. */
+  /** Estensione barcode a righe sovrapposte con correzione degli errori e numero opzionale di righe e colonne. Le dimensioni esplicite devono offrire capacità sufficiente per le codeword; l’opzione compact viene memorizzata ma non applicata dal renderer. */
   PDF417: barcodeClass('PDF417'),
-  /** QR barcode extension with UTF-8 byte encoding, error correction and automatic or explicit mask. Validation accepts versions 1–14, but the encoder supports only versions through 10 (larger requested versions are clamped); model and connection options do not affect encoding. Oversized payloads can produce placeholder modules. */
+  /** Estensione barcode QR con codifica in byte UTF-8, correzione degli errori e maschera automatica o esplicita. La validazione accetta le versioni 1–14, ma il codificatore supporta solo le versioni fino alla 10 (quelle superiori richieste vengono limitate); le opzioni model e connection non influiscono sulla codifica. Contenuti troppo grandi possono produrre moduli segnaposto. */
   QRCode: barcodeClass('QRCode'),
 };
 export { infoForSymbology } from './barcode-args.ts';

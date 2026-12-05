@@ -35,11 +35,11 @@ export const IO_FILE_PARSER_HOOK = Symbol.for('@opensheets/io-file-parser');
 const maxDigitWidths = new Map<string, number | undefined>();
 
 /**
- * Stores a font digit-width hint keyed by family and size.
- * @param fontFamily Font family name.
- * @param fontSize Font size used as part of the cache key.
- * @param maxDigitWidth Stored maximum digit width.
- * @remarks Partial: the cache is not consulted by auto-fit or rendering.
+ * Memorizza un’indicazione della larghezza delle cifre del font, indicizzata per famiglia e dimensione.
+ * @param {string} fontFamily - Nome della famiglia del font.
+ * @param {number | undefined} [fontSize] - Dimensione del font usata come parte della chiave della cache.
+ * @param {number | undefined} [maxDigitWidth] - Larghezza massima delle cifre da memorizzare.
+ * @remarks Parziale: la cache non viene consultata durante l’adattamento automatico o il rendering.
  */
 export function registerMaxDigitWidth(fontFamily: string, fontSize?: number, maxDigitWidth?: number): void {
   maxDigitWidths.set(`${fontFamily}|${fontSize ?? ''}`, maxDigitWidth);

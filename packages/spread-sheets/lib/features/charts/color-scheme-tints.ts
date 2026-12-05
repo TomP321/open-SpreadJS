@@ -35,11 +35,11 @@ function applyTint(base: string, tint: number): string {
 }
 
 /**
- * Chooses a palette color or tinted variant without requiring a workbook.
- * @param colorScheme A [ColorRule, colorTokens] tuple; an empty list uses the default palette.
- * @param index Zero-based position within the palette sequence.
- * @param count Number of colors in the sequence, used for the tint ramp (defaults to 1).
- * @returns A theme color token or color string, not necessarily a resolved CSS color.
+ * Sceglie un colore della palette o una variante di tonalità senza richiedere un workbook.
+ * @param {unknown} colorScheme - Tupla [ColorRule, colorTokens]; una lista vuota usa la palette predefinita.
+ * @param {number} index - Posizione nella sequenza della palette a partire da zero.
+ * @param {number | undefined} [count] - Numero di colori nella sequenza, usato per la gradazione delle tonalità (default 1).
+ * @returns {string} - Token di un colore del tema o stringa di colore, non necessariamente un colore CSS risolto.
  */
 export function getColor(colorScheme: unknown, index: number, count?: number): string {
   // The public scheme is a raw tuple; the array check is the existing validation boundary.

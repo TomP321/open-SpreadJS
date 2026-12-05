@@ -6,7 +6,7 @@ import { vtRecord } from './custom-doc-props-value.ts';
 import { restoreCustomDocProps } from './custom-doc-props-json.ts';
 
 /**
- * Stores named custom document metadata and its JSON property records.
+ * Memorizza i metadati personalizzati del documento per nome e i relativi record delle proprietà JSON.
  * @example
  * workbook.docProps.customDocPropsManager.add('Reviewed', true);
  */
@@ -21,7 +21,7 @@ export class CustomDocPropsManager {
   private _record(name: string): JsonRecord | undefined {
     return this.records.get(name);
   }
-  /** Insert or replace a property; empty names and undefined values are ignored. Dates round-trip through JSON as ISO strings. @remarks Link-target properties are not implemented. */
+  /** Inserisce o sostituisce una proprietà; i nomi vuoti e i valori undefined vengono ignorati. Le date sono conservate nel passaggio da e verso JSON come stringhe ISO. @remarks Non implementato: proprietà di destinazione del collegamento. */
   add(propName: string, value: string | number | boolean | Date | undefined, isLinkTarget?: boolean): void {
     const name = String(propName ?? '');
     if (!name || value === undefined) return;
@@ -43,11 +43,11 @@ export class CustomDocPropsManager {
     } else existing.propertyItemChildElement = vtRecord(stored);
     this.props.set(name, property);
   }
-  /** Return the stored property object (not a copy), or undefined for an unknown name. */
+  /** Restituisce l’oggetto della proprietà memorizzato (non una copia), oppure undefined se il nome è sconosciuto. */
   get(propName: string): CustomDocumentProperty | undefined {
     return this.props.get(String(propName));
   }
-  /** Read the stored property objects (undefined if empty), or replace the entire list and renumber its JSON records. */
+  /** Legge gli oggetti delle proprietà memorizzate (undefined se vuoto), oppure sostituisce l’intero elenco e rinumera i relativi record JSON. */
   all(props?: CustomDocumentProperty[]): CustomDocumentProperty[] | undefined {
     if (props === undefined) return this.props.size ? [...this.props.values()] : undefined;
     const next = new Map<string, CustomDocumentProperty>();
@@ -78,7 +78,7 @@ export class CustomDocPropsManager {
     this.props.delete(name);
     this.records.delete(name);
   }
-  /** Remove all properties and reset the identifier counter for future records. */
+  /** Rimuove tutte le proprietà e azzera il contatore degli identificativi per i record futuri. */
   clear(): void {
     this.props.clear();
     this.records.clear();

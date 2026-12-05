@@ -5,8 +5,8 @@ import type { CollaborationPermission, CollaborationPresence, CollaborationUser,
 import { SET_VALUE_OP, installCollaborationMethods } from './collaboration-methods.ts';
 
 /**
- * Workbook-local collaboration state, batch recording and snapshot replay.
- * @remarks Partial: no network synchronization, conflict resolution, permission enforcement or remote presence rendering.
+ * Gestisce lo stato locale della collaborazione nel workbook, la registrazione in batch e il ripristino degli snapshot.
+ * @remarks Parziale: nessuna sincronizzazione in rete, risoluzione dei conflitti, applicazione dei permessi o rappresentazione delle presenze remote.
  * @example
  * workbook.collaboration.startBatchOp();
  * workbook.getActiveSheet().setValue(0, 0, 'Draft');
@@ -22,7 +22,7 @@ export class Collaboration {
 
   constructor(private readonly workbook: Workbook) {}
 
-  /** Replays value operations by sheet name and zero-based cell indices. Other operation codes and missing sheets are ignored; formula strings are replayed as values. */
+  /** Riapplica le operazioni sui valori per nome del foglio e indici di cella a partire da zero. Ignora gli altri codici operazione e i fogli mancanti; riapplica le formule testuali come valori. */
   applyChangeSet(changeSet: ChangeSet): void {
     for (const op of changeSet?.ops ?? []) {
       if (op.type !== SET_VALUE_OP) continue; // other op kinds: recorded partial (server-side semantics)
@@ -32,7 +32,7 @@ export class Collaboration {
     }
   }
 
-  /** Closes the current batch and synchronously delivers its changes to registered handlers, including an empty batch. */
+  /** Chiude il batch corrente e consegna sincronicamente le modifiche agli handler registrati, anche se il batch è vuoto. */
   endBatchOp(): void {
     if (!this.batch) return;
     const changeSet: ChangeSet = { ops: this.batch };
@@ -41,23 +41,23 @@ export class Collaboration {
     for (const handler of [...this.handlers]) handler(changeSet);
   }
 
-  /** Starts loading a cloned JSON snapshot; the method returns before the asynchronous workbook load completes. */
+  /** Avvia il caricamento di una copia dello snapshot JSON; il metodo ritorna prima del completamento del caricamento asincrono del workbook. */
   fromSnapshot(snapshot: object): void {
     if (snapshot === undefined || snapshot === null) return;
     void this.workbook.fromJSON(structuredClone(snapshot));
   }
 
-  /** Returns a detached copy of the stored permission metadata. */
+  /** Restituisce una copia indipendente dei metadati dei permessi memorizzati. */
   getPermission(): CollaborationPermission {
     return structuredClone(this.permission);
   }
 
-  /** Returns a detached copy of the stored remote presence records. */
+  /** Restituisce una copia indipendente dei record di presenza remota memorizzati. */
   getPresences(): CollaborationPresence[] {
     return structuredClone(this.presences);
   }
 
-  /** Returns the stored user or a guest identity from UserManager with the current permission. */
+  /** Restituisce l’utente memorizzato oppure un’identità ospite da UserManager con i permessi correnti. */
   getUser(): CollaborationUser {
     if (this.user) return structuredClone(this.user);
     // Deprecated alias: the current user resolved through GC.Spread.Common.
@@ -66,27 +66,27 @@ export class Collaboration {
     return { id, name: 'Guest', permission: structuredClone(this.permission) };
   }
 
-  /** Appends a batch-completion handler; there is no corresponding unsubscribe API here. */
+  /** Aggiunge un handler di completamento del batch; non esiste una corrispondente API di disiscrizione. */
   onChangeSet(onOpHandler: (changeSet: ChangeSet) => void): void {
     if (typeof onOpHandler === 'function') this.handlers.push(onOpHandler);
   }
 
-  /** @remarks Partial: stores the supplied transform descriptor but never invokes its conflict-resolution functions. */
+  /** @remarks Parziale: memorizza il descrittore di trasformazione fornito, ma non invoca mai le sue funzioni di risoluzione dei conflitti. */
   registerCollaborationType(type: CollaborationType): void {
     this.types.push(type);
   }
 
-  /** Stores permission metadata; does not restrict edits or interactive commands. */
+  /** Memorizza i metadati dei permessi; non limita modifiche o comandi interattivi. */
   setPermission(permission: CollaborationPermission): void {
     this.permission = { ...permission };
   }
 
-  /** Replaces the local presence records with a clone; does not draw remote selections. */
+  /** Sostituisce i record di presenza locali con una copia; non disegna le selezioni remote. */
   setPresences(presences: CollaborationPresence[]): void {
     this.presences = structuredClone(presences ?? []);
   }
 
-  /** Stores a cloned identity and replaces permission metadata if the user supplies it. */
+  /** Memorizza una copia dell’identità e sostituisce i metadati dei permessi se l’utente li fornisce. */
   setUser(user: CollaborationUser): void {
     this.user = structuredClone(user);
     if (user?.permission) this.permission = { ...user.permission };

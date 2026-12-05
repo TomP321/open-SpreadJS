@@ -5,7 +5,7 @@ import { drawBarcode } from './barcode.ts';
 import { BARCODE_INFOS, barcodePaintSpec, type BarcodeInfo } from './barcode-args.ts';
 import { SparklineExBase, type SparklineExObject } from './sparkline-ex.ts';
 import { BarcodeFunction } from './barcode-function.ts';
-/** Returns the argument descriptor for this symbology, or null for the base; the property list is copied on each call. */
+/** Restituisce il descrittore degli argomenti della simbologia, oppure null per la base; la lista delle proprietà viene copiata a ogni chiamata. */
 function barcodeInfo(this: SparklineExObject): BarcodeInfo | null {
   const key = typeNameOf(this);
   const info = key ? BARCODE_INFOS[key] : undefined;
@@ -13,13 +13,13 @@ function barcodeInfo(this: SparklineExObject): BarcodeInfo | null {
   return info ? { ...info, properties: [...info.properties] } : null;
 }
 
-/** Creates a standalone calculation function without registering a worksheet formula; returns null on the base. */
+/** Crea una funzione di calcolo autonoma senza registrare una formula nel foglio; restituisce null per la base. */
 function createFunction(this: SparklineExObject): CalcFunctionObject | null {
   const info = barcodeInfo.call(this);
   return info ? new BarcodeFunction(info) : null;
 }
 
-/** Draws a stored barcode value or a record marked isBarcode in canvas pixel coordinates. Invalid records are ignored; unencodable symbols can use a visual placeholder. */
+/** Disegna un valore barcode memorizzato o un record con isBarcode nelle coordinate in pixel del canvas. Ignora i record non validi; i simboli non codificabili possono usare un segnaposto visivo. */
 function paint(this: SparklineExObject, context: CanvasRenderingContext2D, value: unknown, x: number, y: number, width: number, height: number): void {
   let record: Record<string, unknown> | null = null;
   if (value instanceof BarcodeExValue) record = value.value;
@@ -37,7 +37,7 @@ const typeNameOf = (instance: SparklineExObject): string | undefined => {
   return own ?? classType.get(Object.getPrototypeOf(instance));
 };
 
-/** Common runtime base of barcode sparkline extensions. It has no calculation function or descriptor until specialized for a symbology. */
+/** Base runtime comune delle estensioni sparkline barcode. Non dispone di funzione di calcolo né descrittore finché non viene specializzata per una simbologia. */
 export function BarcodeExBase(this: SparklineExObject): void {
   SparklineExBase.call(this);
 }

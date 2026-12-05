@@ -10,9 +10,9 @@ it('publishes original documentation for all barcode constructors without changi
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(11);
   expect(documented.match(/\/\*\*/g)).toHaveLength(11);
-  expect(docs.get('GC.Spread.Sheets.Barcode.Code49')).toContain('not a scannable Code 49 symbol');
-  expect(docs.get('GC.Spread.Sheets.Barcode.QRCode')).toContain('versions through 10');
-  expect(docs.get('GC.Spread.Sheets.Barcode.DataMatrix')).toContain('automatic ECC200');
+  expect(docs.get('GC.Spread.Sheets.Barcode.Code49')).toContain('non un simbolo Code 49 leggibile da uno scanner');
+  expect(docs.get('GC.Spread.Sheets.Barcode.QRCode')).toContain('versioni fino alla 10');
+  expect(docs.get('GC.Spread.Sheets.Barcode.DataMatrix')).toContain('ECC200 automatica');
   const printer = ts.createPrinter({ removeComments: true });
   const withoutComments = (source: string) =>
     printer.printFile(ts.createSourceFile('contract.d.ts', source, ts.ScriptTarget.Latest, true));
