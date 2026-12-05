@@ -41,9 +41,9 @@ function FormatterBaseImpl(this: FormatterBase, format?: string, cultureName?: s
 
 // TypeScript cannot express this callable constructor and its separately installed prototype.
 /**
- * Extensible formatter constructor for storing a pattern and optional culture.
- * Override format and parse to supply application-specific conversions; the base
- * implementations return null and do not perform number or date formatting.
+ * Costruttore estendibile per memorizzare un formato e una cultura opzionale.
+ * Ridefinisci format e parse per le conversioni specifiche della tua applicazione;
+ * le implementazioni base restituiscono null e non formattano numeri o date.
  */
 export const FormatterBase = FormatterBaseImpl as unknown as FormatterBaseConstructor;
 

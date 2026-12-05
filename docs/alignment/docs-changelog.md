@@ -41,3 +41,5 @@
 - Core: localize formatting, culture and theme JSDoc in Italian, including parameter types, return values and documented limits. Before/after: `new GC.Spread.Formatter.GeneralFormatter('0.00', 'en-US')` → the same API with Italian usage guidance. No signature, behavior or migration change.
 
 - Core: localize command, undo/redo, transaction, event-member and user identity JSDoc in Italian, including their documented limits. Before/after: `workbook.commandManager().execute({ cmd: 'editCell', row: 0, col: 0, newValue: 42 })` → the same API with Italian usage guidance. No signature, behavior or migration change.
+
+- Core: completata la traduzione in italiano dei JSDoc di dichiarazione di Workbook, Worksheet, FormatterBase, ThemeColors, Key, startTransaction, CommonEvents ed Events, anche nei tipi pubblicati. Prima/dopo: `new GC.Spread.Sheets.Workbook()` → stessa API con la descrizione di classe in italiano. Nessuna modifica di firma, comportamento o migrazione.

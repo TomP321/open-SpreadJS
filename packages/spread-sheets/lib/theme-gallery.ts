@@ -7,8 +7,8 @@ import { THEME_SCHEMES, COLOR_SCHEME_ORDER, FONT_SCHEME_ORDER } from './theme-ga
 import { staticThemeTable, Themes } from './theme-table.ts';
 
 /**
- * Shared built-in colour palettes, keyed by gallery name (e.g. Office).
- * Create a separate colour scheme for custom settings.
+ * Palette di colori predefinite e condivise, indicizzate per nome nella galleria (es. Office).
+ * Crea uno schema di colori separato per le tue personalizzazioni.
  */
 export const ThemeColors: Record<string, ColorScheme> = staticThemeTable();
 for (const name of COLOR_SCHEME_ORDER)

@@ -69,9 +69,9 @@ import { isTabSheet } from './workbook/tab-kind.ts';
 export type SheetTab = TableSheet | ReportSheet;
 
 /**
- * Owns the sheets, calculation service, command history and optional canvas host.
- * Create one per spreadsheet document; omit the host for model-only use and
- * destroy the instance when it is no longer needed.
+ * Gestisce i fogli, il servizio di calcolo, lo storico dei comandi e il contenitore canvas opzionale.
+ * Crea un'istanza per documento; ometti il contenitore se ti serve solo il modello
+ * e distruggi l'istanza quando non ti serve più.
  * @example
  * const workbook = new GC.Spread.Sheets.Workbook();
  * workbook.getActiveSheet().setValue(0, 0, 42);

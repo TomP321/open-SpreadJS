@@ -17,8 +17,8 @@ it('documents formatting classes, including callable constructors and gallery ta
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(11);
   for (const comment of docs.values()) expect(documented).toContain(comment.split('\n')[0] === '/**' ? comment.split('\n')[1].trim() : comment);
-  expect(documented).toContain('Extensible formatter constructor');
-  expect(documented).toContain('Shared built-in colour palettes');
+  expect(documented).toContain('Costruttore estendibile');
+  expect(documented).toContain('Palette di colori predefinite e condivise');
   expect(documented).toContain('declare namespace Other { class Themes {} }');
 
   const printer = ts.createPrinter({ removeComments: true });

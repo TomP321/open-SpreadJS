@@ -88,9 +88,9 @@ const VIEW = SheetArea.viewport;
 export type { WorkbookHost } from './worksheet/workbook-host.ts';
 
 /**
- * Sparse worksheet model containing cell contents, dimensions, styles and sheet-scoped managers.
- * Cell indices are zero-based and address the viewport unless a sheet area is supplied.
- * Attach the sheet to a Workbook for calculation and the hosted grid.
+ * Modello sparso del foglio di lavoro, con contenuti delle celle, dimensioni, stili e manager del foglio.
+ * Gli indici delle celle partono da zero e si riferiscono al viewport, salvo area del foglio esplicita.
+ * Collega il foglio a un Workbook per il calcolo e la visualizzazione della griglia nel contenitore.
  * @example
  * const sheet = new GC.Spread.Sheets.Worksheet('Sales');
  * sheet.setValue(0, 0, 125);

@@ -32,11 +32,11 @@ function transactionSheets(workbook: Workbook, options: CommandOptions): Workshe
 }
 
 /**
- * Begins recording cell changes for a custom command by capturing sparse
- * viewport cell records for the existing sheets named in options.sheetName.
- * @remarks Partial: does not capture structural changes or sheet renames.
- * @param context Workbook whose sheets are captured.
- * @param options Command options; sheetName may name one sheet or an array of sheets.
+ * Avvia la registrazione delle modifiche alle celle per un comando personalizzato,
+ * acquisendo i dati sparsi delle celle del viewport nei fogli esistenti indicati in options.sheetName.
+ * @remarks Parziale: non registra modifiche strutturali o cambi di nome dei fogli.
+ * @param {Workbook} context - Workbook di cui acquisire i fogli.
+ * @param {CommandOptions} options - Opzioni del comando; sheetName può indicare un foglio o un array di fogli.
  */
 export function startTransaction(context: Workbook, options: CommandOptions): void {
   const stack = frames(context);

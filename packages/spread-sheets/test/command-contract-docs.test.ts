@@ -20,10 +20,10 @@ it('publishes original command, enum, transaction and event documentation withou
   const docs = commandContractDocs();
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(9);
-  expect(documented).toContain('Numeric keyboard codes');
-  expect(documented).toContain('Begins recording cell changes');
-  expect(documented).toContain('Catalog of common event names');
-  expect(documented).toContain('Names used when binding handlers');
+  expect(documented).toContain('Codici numerici dei tasti');
+  expect(documented).toContain('Avvia la registrazione delle modifiche alle celle');
+  expect(documented).toContain('Catalogo dei nomi degli eventi comuni');
+  expect(documented).toContain('Nomi usati per registrare gli handler');
   expect(documented.match(/\/\*\*/g)).toHaveLength(9);
   expect(documented).toContain('declare namespace Other { enum Key { enter = 13 } function startTransaction(): void; }');
   const printer = ts.createPrinter({ removeComments: true });

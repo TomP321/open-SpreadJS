@@ -185,3 +185,15 @@ Nessun test preesistente modificato, rimosso o indebolito.
 ## AGT-02 / skill consumer core
 
 Nessun file di test esistente modificato, aggiunto, rimosso o indebolito. Verifica dedicata: estrazione dei sette esempi TS/TSX della skill in fixture temporanee nel workspace e compilazione con TypeScript strict, risoluzione Bundler, JSX React, tipi Vite per gli import CSS e `skipLibCheck: false`, contro le dichiarazioni dei pacchetti pubblicabili. Fixture rimosse a fine verifica.
+
+## STD-11 / ripasso italiano — residui 1–3
+
+Decisione del supervisore 2026-12-05 00:50: autorizzata esclusivamente la traduzione delle attese letterali nei test documentali. Stessi selettori, numero di test, verifiche di presenza/contenuto e confronto AST. Verificato riga per riga che le sole otto differenze nei test siano le seguenti (tutti i file sotto `packages/spread-sheets/test/`).
+
+| File | Stringhe | Prima → dopo |
+| --- | ---: | --- |
+| `contract-docs.test.ts` | 2 | «Owns the sheets, calculation service» → «Gestisce i fogli, il servizio di calcolo»; «Sparse worksheet model» → «Modello sparso del foglio di lavoro» |
+| `formatting-contract-docs.test.ts` | 2 | «Extensible formatter constructor» → «Costruttore estendibile»; «Shared built-in colour palettes» → «Palette di colori predefinite e condivise» |
+| `command-contract-docs.test.ts` | 4 | «Numeric keyboard codes» → «Codici numerici dei tasti»; «Begins recording cell changes» → «Avvia la registrazione delle modifiche alle celle»; «Catalog of common event names» → «Catalogo dei nomi degli eventi comuni»; «Names used when binding handlers» → «Nomi usati per registrare gli handler» |
+
+Nessun test aggiunto, rimosso, saltato o indebolito; core 6.877 test passati, 1 skip preesistente invariato.

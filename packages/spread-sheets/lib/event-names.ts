@@ -1,7 +1,7 @@
 /**
- * Names used when binding handlers to workbooks and worksheets.
- * The catalog includes names for optional features; presence of a name alone
- * does not guarantee that every associated operation emits an event.
+ * Nomi usati per registrare gli handler di workbook e fogli di lavoro.
+ * Il catalogo include nomi per funzionalità opzionali; la sola presenza di un nome
+ * non garantisce che ogni operazione associata emetta un evento.
  */
 export class Events {
   static ActiveSheetChanged = 'ActiveSheetChanged';

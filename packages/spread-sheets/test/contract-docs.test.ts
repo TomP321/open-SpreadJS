@@ -13,8 +13,8 @@ it('adds original class documentation only to the matching qualified declaration
   const docs = modelContractDocs();
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(9);
-  expect(documented).toContain('Owns the sheets, calculation service');
-  expect(documented).toContain('Sparse worksheet model');
+  expect(documented).toContain('Gestisce i fogli, il servizio di calcolo');
+  expect(documented).toContain('Modello sparso del foglio di lavoro');
   expect(documented).toContain('declare namespace Other { class Workbook {} }');
 
   const printer = ts.createPrinter({ removeComments: true });
