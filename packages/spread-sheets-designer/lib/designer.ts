@@ -1481,7 +1481,7 @@ export class Designer implements DesignerApi {
   /**
    * Applica il tema Ant Design del consumer alla root React indipendente del Designer.
    * Si usa quando il wrapper React non fornisce un tema effettivo dal ConfigProvider.
-   * Omettilo per ripristinare il preset compatto del Designer imperativo.
+   * Omettilo per ripristinare i default di Ant Design nel Designer imperativo.
    * Non modifica il workbook né il tema storico restituito da getTheme.
    * @param {DesignerConfigProviderTheme | undefined} [theme] - Tema, incluse personalizzazioni di token e componenti.
    * @returns {void}
@@ -1496,7 +1496,7 @@ export class Designer implements DesignerApi {
   /**
    * Sincronizza il tema effettivo del consumer React con la root indipendente.
    * Se definito, prevale su setConfigProviderTheme.
-   * Con undefined ripristina il tema imperativo o il preset compatto del Designer.
+   * Con undefined ripristina il tema imperativo o i default di Ant Design.
    * @param {DesignerConfigProviderTheme | undefined} [theme] - Configurazione effettiva del ConfigProvider.
    * @returns {void}
    */

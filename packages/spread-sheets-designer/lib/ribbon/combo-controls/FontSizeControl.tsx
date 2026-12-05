@@ -19,7 +19,7 @@ export const FontSizeControl: FC<FontSizeControlProps> = ({ name, state, title }
   return (
     <Tooltip title={title} placement="bottom" zIndex={10001}>
       <Space.Compact size="small" data-command={`ribbon.${name}`}
-        style={{ width: Math.max(token.controlHeight * 1.75, token.fontSize * 4), flexShrink: 0 }}>
+        style={{ width: token.controlHeight * 1.75, flexShrink: 0 }}>
         <Input size="small" value={draft ?? String(value)} aria-label={title} disabled={disabled}
           onFocus={() => setDraft(String(value))}
           onChange={(event) => setDraft(event.target.value)}

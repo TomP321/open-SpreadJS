@@ -19,8 +19,8 @@ export const Ribbon: FC = () => {
   const active = panels.find(panel => panel.id === designer.activeTab) ?? panels[0];
   const toolbar = ribbonHeight < 115;
   // The fixed group layout is part of the ribbon container, not the theme of its controls.
-  const expandedHeight = toolbar ? Math.max(60, ribbonHeight + 52) : 150;
-  const height = designer.collapsed ? 46 : expandedHeight;
+  const expandedHeight = toolbar ? Math.max(60, ribbonHeight + 44) : 142;
+  const height = designer.collapsed ? 42 : expandedHeight;
   const handleActivate = (id: string): void => {
     designer.activeTab = id;
     designer.collapsed = false;
@@ -43,7 +43,7 @@ export const Ribbon: FC = () => {
         tabBarExtraContent={{ left: <RibbonFileButton /> }}
         onTabClick={handleActivate}
         onChange={(id) => { if (designer.activeTab !== id) handleActivate(id); }}
-        styles={{ header: { margin: designer.collapsed ? 0 : `0 0 ${token.marginXXS}px` } }} />
+        styles={{ header: { margin: 0 } }} />
     </div>
   );
 };

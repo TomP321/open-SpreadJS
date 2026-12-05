@@ -26,22 +26,6 @@ describe('Designer imperative ConfigProvider theme', () => {
     host.remove();
   });
 
-  it('uses the compact workspace preset only in the absence of an explicit theme', async () => {
-    const shell = host.querySelector<HTMLElement>('[role="main"]')!;
-    expect(shell.style.backgroundColor).toBe('rgb(238, 242, 247)');
-    expect(shell.style.getPropertyValue('--sjs-dialog-control-height')).toBe('28px');
-    expect(shell.style.getPropertyValue('--sjs-color-brand-background')).toBe('#285b9a');
-
-    await act(async () => designer.setConfigProviderTheme({ token: { controlHeight: 36 } }));
-    expect(shell.style.getPropertyValue('--sjs-dialog-control-height')).toBe('36px');
-    await act(async () => designer.setConsumerConfigProviderTheme({ token: { controlHeight: 40 } }));
-    expect(shell.style.getPropertyValue('--sjs-dialog-control-height')).toBe('40px');
-    await act(async () => designer.setConsumerConfigProviderTheme());
-    expect(shell.style.getPropertyValue('--sjs-dialog-control-height')).toBe('36px');
-    await act(async () => designer.setConfigProviderTheme());
-    expect(shell.style.getPropertyValue('--sjs-dialog-control-height')).toBe('28px');
-  });
-
   it('applies consumer light, dark and default themes without recreating the workbook or shell', async () => {
     const workbook = designer.getWorkbook();
     const legacyTheme = designer.getTheme();
@@ -100,7 +84,7 @@ describe('Designer imperative ConfigProvider theme', () => {
     expect(await result).toEqual({ fileName: 'Budget', excelFileType: 'csv' });
   });
 
-  it('prefers the effective consumer theme, then the imperative theme, then the compact Designer preset', async () => {
+  it('prefers the effective consumer theme, then the imperative theme, then Ant Design defaults', async () => {
     const shell = host.querySelector<HTMLElement>('[role="main"]')!;
     await act(async () => designer.setConfigProviderTheme({ token: { colorText: '#112233', fontSize: 17 } }));
     expect(shell.style.fontSize).toBe('17px');
