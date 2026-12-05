@@ -32,7 +32,7 @@ export const RibbonPanelContent: FC<RibbonPanelContentProps> = ({ panel, toolbar
             designer.collapsed = true;
             designer.openMenu = null;
             designer.invalidate();
-          }}>⌃</Button>
+          }}><span className="gc-designer-collapse-chevron" aria-hidden="true" /></Button>
       </Tooltip>
     </Flex>
   );

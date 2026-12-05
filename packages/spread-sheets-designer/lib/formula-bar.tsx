@@ -23,10 +23,10 @@ export const FormulaBar: React.FC = () => {
     <div className="gc-designer-panel-container-vertical gc-designer-formula-panel" ref={mountBar} style={panelStyle}>
       <div className="gc-designer-panel" style={{ height: '100%' }}>
         <div className="gc-designer-resize-container">
-          <div className="gc-designer-formula-bar" ref={syncBar} style={{ height: visibleHeight, marginTop: token.marginXXS, paddingInline: token.paddingXS, gap: token.marginXXS }}>
+          <div className="gc-designer-formula-bar" ref={syncBar} style={{ height: visibleHeight, marginTop: token.marginXXS, paddingInline: token.paddingXS }}>
             <FormulaNameBox value={nameValue} onChange={setNameValue} onCommit={handleNameCommit} />
             <span className="gc-designer-formula-bar-splitter" aria-hidden="true" style={{ color: token.colorTextTertiary, height: controlHeight }}><i /><i /><i /></span>
-            <FormulaBarActions
+            <FormulaBarActions editing={editing}
               onCancel={() => { if (sheet.isEditing?.()) sheet.endEdit(true); setFormulaValue(formula); setEditing(false); }}
               onCommit={() => { if (sheet.isEditing?.()) sheet.endEdit(false); else designer.commitFormula(formulaValue); setEditing(false); }}
             />

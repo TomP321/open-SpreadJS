@@ -9,7 +9,7 @@ async function selectTab(page: Page, label: string): Promise<void> {
   // Narrow ribbons scroll the tab rail; activation through the observed DOM
   // avoids scrolling the whole page and changing the comparison origin.
   await page.evaluate((label) => {
-    const tab = [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text')].find((e) => e.getAttribute('aria-label') === label);
+    const tab = [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab-btn')].find((e) => (e.getAttribute('aria-label') ?? e.firstChild?.textContent) === label);
     tab?.click();
   }, label);
   await page.waitForTimeout(150);

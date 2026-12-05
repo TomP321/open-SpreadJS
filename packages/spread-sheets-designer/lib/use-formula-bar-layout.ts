@@ -15,10 +15,10 @@ export function useFormulaBarLayout(d: ReturnType<typeof useDesigner>) {
   // Preserve the persisted drag height while allowing larger consumer controls and fonts.
   const controlHeight = Math.max(22, token.controlHeightSM, Math.ceil(token.fontSize * token.lineHeight) + 2 * token.lineWidth);
   const visibleHeight = barHeight + controlHeight - 22;
-  const panelHeight = visibleHeight + token.marginXXS + 10;
+  const panelHeight = visibleHeight + token.marginXXS + 12;
   const panelStyle: React.CSSProperties & { '--designer-font': string } = {
     '--designer-font': token.fontFamily,
-    height: panelHeight, flexBasis: panelHeight, background: token.colorBgContainer,
+    height: panelHeight, flexBasis: panelHeight, background: token.colorBgLayout,
     color: token.colorText, fontFamily: token.fontFamily, fontSize: token.fontSize, lineHeight: token.lineHeight,
   };
   const editorStyle: React.CSSProperties = {

@@ -3,7 +3,11 @@ import { theme } from 'antd';
 import { act } from 'react';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Designer, ThemeTokens } from '../lib/main.ts';
+import { resolveDefaultUiTheme } from '../lib/designer-class/default-ui-theme.ts';
 import { stubCanvas2d } from './canvas-stub.js';
+
+// With no consumer theme the Designer shows its own default theme, not the bare Ant Design one.
+const defaultFontSize = resolveDefaultUiTheme().token?.fontSize;
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -51,8 +55,7 @@ describe('Designer imperative ConfigProvider theme', () => {
     expect(shell.style.backgroundColor).toBe('rgb(32, 32, 32)');
 
     await act(async () => designer.setConfigProviderTheme());
-    const defaults = theme.getDesignToken();
-    expect(shell.style.fontSize).toBe(`${defaults.fontSize}px`);
+    expect(shell.style.fontSize).toBe(`${defaultFontSize}px`);
     expect(shell.style.backgroundColor).not.toBe('rgb(32, 32, 32)');
     expect(host.querySelector('[role="main"]')).toBe(shell);
     expect(host.contains(sheetHost)).toBe(true);
@@ -84,7 +87,7 @@ describe('Designer imperative ConfigProvider theme', () => {
     expect(await result).toEqual({ fileName: 'Budget', excelFileType: 'csv' });
   });
 
-  it('prefers the effective consumer theme, then the imperative theme, then Ant Design defaults', async () => {
+  it('prefers the effective consumer theme, then the imperative theme, then the Designer default theme', async () => {
     const shell = host.querySelector<HTMLElement>('[role="main"]')!;
     await act(async () => designer.setConfigProviderTheme({ token: { colorText: '#112233', fontSize: 17 } }));
     expect(shell.style.fontSize).toBe('17px');
@@ -94,12 +97,12 @@ describe('Designer imperative ConfigProvider theme', () => {
     await act(async () => designer.setConfigProviderTheme({ token: { colorText: '#778899', fontSize: 19 } }));
     expect(shell.style.fontSize).toBe('21px');
     await act(async () => designer.setConsumerConfigProviderTheme({ token: { colorText: '#445566' } }));
-    expect(shell.style.fontSize).toBe(`${theme.getDesignToken().fontSize}px`);
+    expect(shell.style.fontSize).toBe(`${defaultFontSize}px`);
     await act(async () => designer.setConsumerConfigProviderTheme());
     expect(shell.style.fontSize).toBe('19px');
     expect(shell.style.color).toBe('rgb(119, 136, 153)');
     await act(async () => designer.setConfigProviderTheme());
-    expect(shell.style.fontSize).toBe(`${theme.getDesignToken().fontSize}px`);
+    expect(shell.style.fontSize).toBe(`${defaultFontSize}px`);
   });
 
   it('retains historical keys, partial merge and reset without overriding UI tokens', async () => {

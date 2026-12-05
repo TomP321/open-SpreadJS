@@ -1,8 +1,9 @@
-import { Button, Flex, Tooltip, Typography, theme } from 'antd';
+import { Button, Tooltip } from 'antd';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import type { ICommand } from '../../types.ts';
 import { DesignerIcon } from '../../icons.tsx';
+import { RIBBON_ICON, RIBBON_ICON_LARGE } from '../shell/icon-sizes.ts';
 
 export interface RibbonCommandButtonProps {
   name: string;
@@ -19,8 +20,7 @@ export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
   name, command, title, text, disabled, big, checked,
 }) => {
   const designer = useDesigner();
-  const { token } = theme.useToken();
-  const icon = <DesignerIcon className={command.iconClass} size={big ? token.controlHeightSM : token.fontSizeLG} />;
+  const icon = <DesignerIcon className={command.iconClass} size={big ? RIBBON_ICON_LARGE : RIBBON_ICON} />;
   const toggle = checked !== undefined;
   const handleClick = (): void => {
     if (disabled) return;
@@ -29,6 +29,8 @@ export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
     designer.invalidate();
   };
   const className = [
+    'gc-designer-ribbon-button',
+    big && 'gc-designer-ribbon-big-command',
     toggle && 'gc-designer-ribbon-check-box',
     name === 'commandPaletteButton' && 'gc-command-palette-trigger-button',
   ].filter(Boolean).join(' ');
@@ -48,28 +50,17 @@ export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
         size="small"
         icon={big ? undefined : icon}
         style={{
-          fontSize: token.fontSizeSM,
-          fontFamily: token.fontFamily,
-          height: big ? token.controlHeight * 2.5 : undefined,
-          maxWidth: big ? command.maxWidth ?? token.controlHeight * 2.5 : undefined,
+          maxWidth: big ? command.maxWidth : undefined,
           minWidth: !big ? command.maxWidth : undefined,
-          paddingInline: token.paddingXXS,
-          flexShrink: 0,
         }}
         onClick={handleClick}
       >
         {big ? (
-          <Flex vertical align="center" gap={token.paddingXXS}>
+          <>
             {icon}
-            <Typography.Text style={{
-              fontSize: token.fontSizeSM, whiteSpace: 'normal', overflowWrap: 'anywhere',
-              textAlign: 'center', lineHeight: token.lineHeightSM, overflow: 'hidden',
-              display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: 2,
-            }}>
-              {text}
-            </Typography.Text>
-          </Flex>
-        ) : text || undefined}
+            <span className="gc-designer-ribbon-text">{text}</span>
+          </>
+        ) : text ? <span className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">{text}</span> : undefined}
       </Button>
     </Tooltip>
   );

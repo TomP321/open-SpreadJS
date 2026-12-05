@@ -4,6 +4,7 @@ import type { FC } from 'react';
 import { useDesigner, useDesignerVersion } from '../store.ts';
 import { currentRibbon, resource } from '../app-helpers.ts';
 import { ribbonTabLabelResources } from './label-resources.ts';
+import { RibbonTabLabel } from './shell/RibbonTabLabel.tsx';
 import { RibbonFileButton } from './shell/RibbonFileButton.tsx';
 import { RibbonPanelContent } from './shell/RibbonPanelContent.tsx';
 import { useRibbonThemeStyle } from './shell/useRibbonThemeStyle.ts';
@@ -29,8 +30,8 @@ export const Ribbon: FC = () => {
   };
   const items: TabsProps['items'] = panels.map(panel => ({
     key: panel.id,
-    label: (ribbonTabLabelResources[panel.id] && resource(designer,
-      `\${res.${ribbonTabLabelResources[panel.id]}}`)) || panel.text,
+    label: <RibbonTabLabel text={(ribbonTabLabelResources[panel.id] && resource(designer,
+      `\${res.${ribbonTabLabelResources[panel.id]}}`)) || panel.text} />,
     children: !designer.collapsed && active?.id === panel.id
       ? <RibbonPanelContent panel={panel} toolbar={toolbar} /> : null,
   }));
@@ -39,7 +40,7 @@ export const Ribbon: FC = () => {
       data-ribbon-mode={toolbar ? 'Toolbar' : 'Classic'} data-active-tab={designer.activeTab}
       role="toolbar" style={{ ...surface, height, padding: `${token.paddingXXS}px ${token.paddingXS}px` }}>
       <Tabs className="gc-designer-ribbon-tabs" size="small" activeKey={active?.id}
-        items={items} destroyOnHidden tabBarGutter={token.marginXS}
+        items={items} destroyOnHidden
         tabBarExtraContent={{ left: <RibbonFileButton /> }}
         onTabClick={handleActivate}
         onChange={(id) => { if (designer.activeTab !== id) handleActivate(id); }}

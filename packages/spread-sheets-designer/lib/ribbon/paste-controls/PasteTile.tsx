@@ -1,14 +1,14 @@
-import { Button, Tooltip, theme } from 'antd';
+import { Button, Tooltip } from 'antd';
 import type { FC } from 'react';
 import { commandOf, commandTitle } from '../../app-helpers.ts';
 import { useDesigner } from '../../store.ts';
 import { DesignerIcon } from '../../icons.tsx';
+import { RIBBON_ICON_LARGE } from '../shell/icon-sizes.ts';
 
 interface PasteTileProps { name: string }
 
 export const PasteTile: FC<PasteTileProps> = ({ name }) => {
   const designer = useDesigner();
-  const { token } = theme.useToken();
   const command = commandOf(designer, name);
   if (!command) return null;
   const state = designer.getCommandState(name);
@@ -19,7 +19,7 @@ export const PasteTile: FC<PasteTileProps> = ({ name }) => {
     <Tooltip title={title} trigger={['hover', 'focus']} zIndex={10001}>
       <Button type="text" role="menuitem" aria-label={title} title={title}
         data-command={`menu.${name}`} disabled={disabled}
-        icon={command.iconClass ? <DesignerIcon className={command.iconClass} size={token.controlHeightSM} /> : undefined}
+        icon={command.iconClass ? <DesignerIcon className={command.iconClass} size={RIBBON_ICON_LARGE} /> : undefined}
         onClick={(event) => {
           event.stopPropagation();
           if (disabled) return;

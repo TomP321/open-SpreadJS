@@ -1,10 +1,11 @@
-import { Button, Flex, Tooltip, Typography, theme } from 'antd';
+import { Button, Flex, Tooltip, theme } from 'antd';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { openRibbonMenu, resource } from '../../app-helpers.ts';
 import { DesignerIcon } from '../../icons.tsx';
 import type { CommandState, ICommand } from '../../types.ts';
 import { ColorSwatch } from './ColorSwatch.tsx';
+import { RIBBON_ICON } from '../shell/icon-sizes.ts';
 
 export interface ColorPickerControlProps {
   name: string;
@@ -27,18 +28,18 @@ export const ColorPickerControl: FC<ColorPickerControlProps> = ({ name, command,
         style={{ flexShrink: 0, width: command.maxWidth }}>
         <Button size="small" block type="text" aria-label={title}
           aria-haspopup="menu" aria-expanded={expanded} disabled={disabled} tabIndex={-1}
-          style={{ paddingInline: token.paddingXXS, minWidth: 0 }}
+          className="gc-designer-color-picker-button"
           onClick={(event) => {
             // Anchor the popup to the actual control, including inside group flyouts.
             openRibbonMenu(designer, name, event.currentTarget.getBoundingClientRect(), event.currentTarget);
           }}>
           <Flex align="center" gap={token.paddingXXS} style={{ minWidth: 0 }}>
-            <Flex vertical align="center">
-              <DesignerIcon className={command.iconClass} size={token.fontSizeLG} />
+            <span className="gc-designer-color-picker-glyph">
+              <DesignerIcon className={command.iconClass} size={RIBBON_ICON} />
               {!label && <ColorSwatch color={color} compact />}
-            </Flex>
+            </span>
             {label && <>
-              <Typography.Text ellipsis style={{ fontSize: token.fontSizeSM }}>{label}</Typography.Text>
+              <span className="gc-designer-ribbon-text">{label}</span>
               <ColorSwatch color={color} />
             </>}
           </Flex>

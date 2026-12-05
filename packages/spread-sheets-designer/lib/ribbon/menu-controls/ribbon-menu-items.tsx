@@ -2,6 +2,7 @@ import { type MenuProps, type GlobalToken } from 'antd';
 import type { MouseEvent, KeyboardEvent } from 'react';
 import { DesignerIcon } from '../../icons.tsx';
 import { hasFlyout, type RibbonMenuCommand, type RibbonMenuEntry } from './ribbon-menu-model.ts';
+import { RIBBON_ICON, RIBBON_ICON_LARGE } from '../shell/icon-sizes.ts';
 
 type MenuEvent = MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>;
 
@@ -17,7 +18,7 @@ export function ribbonMenuItems(
   return entries.map((entry) => {
     if (entry.kind === 'divider') return { type: 'divider', key: entry.key };
     if (entry.kind === 'heading') return { type: 'group', key: entry.key, label: entry.title, children: [] };
-    const iconSize = entry.large ? token.controlHeightSM : token.fontSizeLG;
+    const iconSize = entry.large ? RIBBON_ICON_LARGE : RIBBON_ICON;
     const hasSubmenu = hasFlyout(entry);
     return {
       key: entry.key, label: entry.text, title: entry.title, disabled: entry.disabled,

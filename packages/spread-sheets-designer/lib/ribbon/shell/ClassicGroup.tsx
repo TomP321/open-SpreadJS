@@ -1,7 +1,7 @@
 import type { FC } from "react";
 import { useDesigner } from "../../store.ts";
 import type { IButtonGroup } from "../../types.ts";
-import { Button, Typography, theme } from "antd";
+import { Button, Typography } from "antd";
 import { groupLabel, groupItems, nodeKey } from "./group-model.ts";
 import { ConfigNode } from "./ConfigNode.tsx";
 
@@ -13,7 +13,6 @@ export const ClassicGroup: FC<ClassicGroupProps> = ({
   group,
 }) => {
   const designer = useDesigner();
-  const { token } = theme.useToken();
   const layout = groupItems(group);
   const vertical = layout.direction === "vertical";
   const rootClass = `gc-designer-component-container gc-designer-flex-default${vertical ? " gc-designer-component-container-vertical" : ""}${layout.className ? ` ${layout.className}` : ""}`;
@@ -30,13 +29,12 @@ export const ClassicGroup: FC<ClassicGroupProps> = ({
           ))}
         </div>
       </div>
-      <Typography.Text className="gc-designer-ribbon-group-title" style={{ paddingInline: token.paddingXXS }} ellipsis={{ tooltip: label }}>{label}</Typography.Text>
+      <Typography.Text className="gc-designer-ribbon-group-title" ellipsis={{ tooltip: label }}>{label}</Typography.Text>
       {/* TASK 94: the trial's indicator buttons keep the raw machine name as aria-label
        * ("indicatorFonts" in every language), matching what dialog-launcher automation sees. */}
       {group.indicator && (
         <Button type="text" size="small"
           className="gc-designer-ribbon-group-indicator" tabIndex={-1}
-          style={{ position: "absolute", width: token.fontSizeLG, height: token.fontSizeLG, padding: 0 }}
           aria-label={group.indicator}
           onClick={() => {
             const tabs: Record<string, string> = {
@@ -54,7 +52,7 @@ export const ClassicGroup: FC<ClassicGroupProps> = ({
             else designer.executeCommand(group.indicator!);
           }}
         >
-          <span aria-hidden="true">↘</span>
+          <span className="gc-designer-ribbon-group-indicator-icon" aria-hidden="true" />
         </Button>
       )}
     </div>

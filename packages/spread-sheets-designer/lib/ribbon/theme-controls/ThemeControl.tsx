@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { resource } from '../../app-helpers.ts';
 import { DesignerIcon } from '../../icons.tsx';
+import { RIBBON_ICON, RIBBON_ICON_LARGE } from '../shell/icon-sizes.ts';
 
 export interface ThemeControlProps {
   name: string;
@@ -35,7 +36,7 @@ export const ThemeControl: FC<ThemeControlProps> = ({ name, title }) => {
             else designer.executeCommand(name);
           }}>
           <Flex vertical={large} align="center" gap={token.paddingXXS}>
-            <DesignerIcon className={icon} size={large ? token.controlHeightSM : token.fontSizeLG} />
+            <DesignerIcon className={icon} size={large ? RIBBON_ICON_LARGE : RIBBON_ICON} />
             <Typography.Text style={{ fontSize: token.fontSizeSM }}>{label}</Typography.Text>
             <span aria-hidden="true">▾</span>
           </Flex>
