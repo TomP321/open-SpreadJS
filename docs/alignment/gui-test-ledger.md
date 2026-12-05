@@ -47,3 +47,16 @@ Nessuna tolleranza, soglia o valore atteso modificato.
 
 - `cell-styles-tiles.spec.ts`: il pulsante «OK» del dialogo «Style» sul nostro lato si cerca nel `.gc-designer-dialog` (la cornice del riferimento) invece di `.gc-dialog` (classe del vecchio DOM, sparita con la migrazione).
 - Nessun'altra prova modificata: `dialogs`, `context-dialogs`, `dark-theme`, `precision`, `pivot-designer` trovano ora gli elementi del dialogo nella cornice `.gc-designer-dialog` (che è tornata a contenere titolo, chiusura e pulsanti) e, per `pivot-designer`, nella classe di compatibilità `gc-insert-pivot-dialog` aggiunta alla superficie del dialogo «Create PivotTable».
+
+## Tranche 4b — interno dei dialoghi
+
+- Nessuna prova unitaria rimossa o indebolita. Una prova esistente ha richiesto di mantenere la struttura (non il CSS): `test/task146-dialog-structure.test.ts`, «the property grid is visibility-hidden without a button…» chiede due `.gc-format-buttons-column` nascosti e l'editor «Image Src» con la classe `gc-format-button-imagesrc-empty`; la scheda Cell Button riallineata li mantiene (colonne `display: contents`, classe applicata quando non c'è un pulsante).
+- `test/insert-layout-theme.test.ts`, «resizes the margin preview…»: l'anteprima dei margini conserva gli attributi `width`/`height` legati a `controlHeight` del consumer (96 → 144); la dimensione disegnata è `calc(var(--ant-control-height) * 3.875)` × `* 5.333` (93×128 con il tema di default) e scala con lo stesso fattore.
+
+## Playwright (apps/designer-compare/test, tranche 4b): solo locator
+
+Nessuna tolleranza, soglia o valore atteso modificato.
+
+- `helpers.ts`, `pickCombo`: sa guidare anche le combo Ant Design dei dialoghi (`[role=combobox]` del campo, poi la riga `[data-dialog-combo-options] [role=option]` con il testo cercato); il ramo per le combo `.gc-custom-select` resta com'è.
+- `format-cells-tabs.spec.ts`: il pulsante del colore dei caratteri si cerca come `button[role="combobox"]` dentro `.gc-font-color-dd`, la tavolozza come `.gc-num-palette`; il campo «Pattern Style» come `.gc-fill-patstyle button[role="combobox"]` e le sue voci come `[role="option"]`; le caselle di Protection come `.ant-checkbox`.
+- Prove ancora fallite per valori attesi in conflitto con comportamenti misurati sul riferimento e coperti da prove unitarie (non toccate): «Cell Button dialog fields…» (il test aspetta `command: 'none'`/`enabled: true` senza `hoverBackColor`, la prova unitaria TASK 149 misura il record modificato con `hoverBackColor: '#d3d3d3'`), «Cell Button command click…» (la lista dei comandi del riferimento non contiene `fontWeight`) e «family + style + size write like the trial» (il riferimento scrive `fontStyle: 'normal'`/`fontWeight: 'bold'`, la prova TASK 149 misura `fontStyle: 'Bold'`).

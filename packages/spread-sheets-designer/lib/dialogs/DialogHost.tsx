@@ -2,6 +2,7 @@ import { type FC } from 'react';
 import type { DesignerApi as Designer, DialogState } from '../designer-api.ts';
 import { resolveText } from '../resolve.ts';
 import { FORMAT_CELLS_TEMPLATE } from './templates.ts';
+import { CF_QUICK_RULE_TEMPLATE } from './conditional-rule-templates.ts';
 import { FormatDialogContent } from './FormatDialog.tsx';
 import { DialogFooter } from './DialogFooter.tsx';
 import { SheetDialogFrame } from './SheetDialogFrame.tsx';
@@ -36,6 +37,8 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   // `display: none` while their tab is inactive (the trial's Find tab footer contains 0x0
   // "Replace All"/"Replace" buttons before "Find All") — removing them changed the DOM.
   const activeTab = data.activeTab == null ? undefined : String(data.activeTab);
+  // The quick conditional rule dialogs size their frame by rule kind (the reference sizes each differently).
+  const frameKey = dialog.name === CF_QUICK_RULE_TEMPLATE ? String(data.kind ?? '') : activeTab;
   const buttons = allButtons;
   /* TASK 146: the footer action, shared by the designer buttons and the sheet-dialog span buttons. */
   const footerClick = (button: typeof buttons[number]): void => {
@@ -81,7 +84,7 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   }
   const footer = !template.hideFooter && <DialogFooter buttons={buttons} data={data} resources={designer.resources} activeTab={activeTab} onClick={footerClick} />;
   if (template.modal !== false) {
-    return <StandardDialogFrame title={title} name={dialog.name} activeTab={activeTab}
+    return <StandardDialogFrame title={title} name={dialog.name} activeTab={frameKey}
       closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
       dialogRef={dialogRef} onDialogRoot={bindDialog} onKeyDown={onDialogKeyDown}
       onCancel={() => designer.closeDialog(dialog.name, false)}
