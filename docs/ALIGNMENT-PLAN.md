@@ -1049,7 +1049,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-05: JSDoc e README in italiano dei 19 pacchetti pubblicabili, tracce docs3/docs/docsB/docsC/docsD integrate; gate completi verdi)
 - Evidenza: README e CHANGELOG esistono, inventario API ampio; mancano barrel Sensei e documentazione sistematica per tutti export.
 - Azione: JSDoc originale per ogni export, README TSX/peer, esempi prima/dopo; test logica pura e hook e verifica playground.
 - Criterio di accettazione: Ogni export documentato e testato, coverage API e STATUS aggiornati.
@@ -1089,7 +1089,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: AGT
 - Priorità: P1
 - Sforzo: L
-- Stato: [ ] da fare
+- Stato: [x] fatto e verificato (2026-12-05: `skills/` in 19 pacchetti, `files: skills` nei manifesti, controllo drop-in con `--pack` verde)
 - Evidenza: Nessuna skills/ nei manifesti files o tarball; guide Sensei lib-docs prescrivono skills/<dominio>/SKILL.md.
 - Azione: Scrivere setup, API, React/provider, add-on, I/O, failure mode Wrong/Correct; in ogni package skills/ con frontmatter name/description, includere files: skills (pubblicazione diretta, non copia dist necessaria).
 - Criterio di accettazione: npm pack --dry-run --json per tutti i pacchetti: skills presenti, esempi testati e coerenti con API finali.
