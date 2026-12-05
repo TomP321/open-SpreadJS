@@ -299,3 +299,76 @@ Misure sulla pagina `apps/designer-compare` (riferimento `?side=official`, il no
 - **Dimensioni**: i dialoghi del riferimento hanno dimensioni esplicite (es. Insert 228×256.7, Row Height 231.4×121.7, Name Manager 610×374.7); `dialog-frame-sizes.ts` porta la dimensione esterna di ogni cornice misurata (50 modelli; Find e Replace per scheda) e il corpo la riempie (`.gc-dialog-sized`). Restano a contenuto libero i modelli con più dimensioni per variante (regole rapide di formattazione condizionale, impostazioni dei grafici sparkline).
 - **Format Cells**: il layout «a flusso» introdotto dalla migrazione (`.gc-format-flow`) è stato tolto e sostituito dalla geometria assoluta misurata prima della migrazione (le classi `gc-num-*`, `gc-align-*`, `gc-font-*`, `gc-bd-*`, `gc-fill-*`, `gc-prot-*` sono ancora nel markup); i contenitori Flex intermedi usano `display: contents`. Le schede sono bottoni Ant Design con aspetto di schede di testo (altezza 30, sottolineatura verde 2 px a 10 px dai bordi). Corretti: lista dei caratteri (voci 30 px, font dell'interfaccia e non il proprio), pallino «T e x t» orizzontale, legenda del gruppo Orientation, caselle e radio.
 - **Controlli condivisi dei dialoghi** (`styles.css`, blocco tranche 4): casella 16×16 con bordo `#767676` e segno sottile, radio rotondo scuro, combo con scatola freccia 20 px e triangolo disegnato, spinner con due pulsanti 19×12 e triangoli, gruppi `fieldset` (padding 10/5, legenda 14 px), campi senza anello di focus colorato (`Input.activeBorderColor`), selezione `#ebebeb` (`controlItemBgActive`).
+
+### Prima / dopo (px, riferimento = `?side=official`)
+
+Cornice e piede, uguali su ogni dialogo:
+
+| Elemento | Riferimento | Prima | Dopo |
+|---|---|---|---|
+| Cornice Format Cells | 381,111.7 678×576.7 | 344,146 752×508 (il nodo `.gc-designer-dialog` era il corpo, 704×382) | 381,111.7 678×576.7 |
+| Titolo | 14.5 px peso 500, x 681.4, y 121.7 | 12 px peso 600, a sinistra | stesso corpo e peso, x 681.4 (≤ 0.1 px) |
+| Chiusura | 35×34 a (1023,112.7), croce 16×16 | 32×32 a (1053,157) | 35×34 a (1023,112.7) |
+| Piede / OK / Annulla | 45.7 px; 80×29.7 e 82.2×29.7 a (872.8,649.7) | 32 px di altezza; OK 35.3 px, Annulla 55.4 px, blu `#367fc9` | identici, OK `#217346` (hover `#1e683f`) |
+| Velo | `#f0f0f0` a opacità 0.3 | `rgba(0,0,0,.45)` | `#f0f0f0` a 0.3 |
+| Bordo / raggio / ombra | 1 px `#d1d1d1` / 8 px / `0 0 2px, 0 4px 8px` | nessun bordo, 4 px, ombra Ant Design | uguali (variabili `--ant-*`, segue il tema scuro) |
+
+Format Cells (schede, testi misurati con `Range`, tolleranza 1 px):
+
+| Scheda | Prima | Dopo |
+|---|---|---|
+| Barra delle schede | bottoni Ant Design 52.7×24 su due righe, `Number` selezionato in blu pieno | 30 px, larghezze 60 / 69.8 / 60 / 60 / 60 / 74.7 / 61.1 / 74.1 / 70.4 / 60, sottolineatura verde 2 px, 10 px dai bordi |
+| Number | testi da −42 a +115 px, lista 704 px di larghezza, voci da 35 px | 29 testi su 29 entro 0.1 px (voci 28 px, selezione `#ebebeb`, riquadro categorie 152×382) |
+| Alignment | etichette sopra i campi, combo 118 px + caret, caselle 12 px | 28 testi su 30 entro 1 px; scarti residui: casella «Orientation» 1.5 px e `Text ———` 0.8 px |
+| Font | voci nel proprio carattere (`Arial Black` in serif), 3 voci visibili | voci in carattere dell'interfaccia come il riferimento, righe 30 px; scarto residuo di 2 px in y sulle voci |
+| Protection | caselle a 8–18 px dalla posizione | etichette entro 1 px (resta il testo della nota: «… 'Protect Sheet' button» senza «in Format drop-down list») |
+| Fill | — | tre pulsanti a 11 px come il riferimento; resta uno scarto di 3 px in y sui pulsanti e la tavolozza ha passo 21 contro 18 |
+| Border, Cell Button, Padding, Decoration, Mask | non misurate in questa sessione | **non riallineate** (geometria assoluta ripristinata ma i contenitori intermedi del markup migrato sovrappongono i gruppi: vedi Differenze residue) |
+
+Dialoghi di una sola colonna (frame, testi entro 1–2 px):
+
+| Dialogo | Riferimento | Prima | Dopo |
+|---|---|---|---|
+| Insert / Delete | 228×256.7, gruppo 196×160, radio a passo 24 | 200.2×235.7, gruppo a contenuto | 228×256.66 identico, radio a 0–1 px |
+| Row Height / Column Width | 231.4×121.7 / 244×121.7, campo 120×24 a 20 px dall'etichetta | 322×120.7 (larghezza `10 × controlHeight 32`), campo 100 | 231.38×121.66 / 244×121.66, testi 0 px di scarto |
+| Find / Replace | 508×204.7 / 527×240.7 | 562×267 / 562×299 | 508×204.66 / 527×240.66; schede, campo 380×24, pulsanti del piede a 0 px; etichette +2 px in y |
+| New Name | 388×290.7 | 450×210 | 388×290.69; etichette −3 px in y (riga a 28 px come il riferimento) |
+| Move or Copy | 328×253.7, lista 300×60 | 386×238.7, lista 52 px con bordo | 328×253.66, 8 testi su 8 entro 1.5 px |
+| More Colors | 338×361.7, spettro 200×160, barra 10×160 | 386×336.7, spettro 320×120, barra con 120 px | 338×361.66, spettro 200×160, barra 160, caselle RGB 102×22; la prova «spectrum and lightness» passa (la barra della luminosità sceglie ora passi di 0.5 %) |
+| Cornici a dimensione fissa | 50 modelli (`dialog-frame-sizes.ts`) | larghezza `N × controlHeight` o contenuto | dimensione esterna del riferimento (Name Manager 610×374.7, Insert Function 548×532.7, Data Validation 598×526.7, Sort 788×416.7, Go To 332×333.7, …) |
+
+### Verifiche eseguite (Chromium, `DESIGNER_URL=http://127.0.0.1:6111`)
+
+| Spec | Prima (inizio tranche) | Dopo |
+|---|---|---|
+| `dialogs.spec` | 2/5 | 5/5 |
+| `format-cells-tabs.spec` | 2/53 (baseline misurata con la build del commit di partenza) | 33/53 (restano falliti: scritture di modello diverse dal riferimento già prima, vecchi selettori `.gc-custom-select.open`, geometria Border/Fill/Protection, immagini Font/Border/Fill) |
+| `context-dialogs.spec` | 0/4 | 2/4 (Paste Special 520×336 contro 401×328; «apply result» non trova la voce «Link...» nel menu contestuale) |
+| `dark-theme.spec` | 4/7 (Format Cells, Find e backstage falliti) | 6/7: Format Cells (geometria e colori uguali, pixel 1.05 % su soglia 5 %) e Find and Replace (4.7 % su 5 %) passano; il backstage File appartiene alla tranche 5 |
+| `context-tab-color.spec` | 4/7 | 6/7 (resta «Tab Color submenu pixels» 0.94 %, icone nostre; e il test di trascinamento della barra luminosità) |
+| `context-tab-move-copy.spec` | 4/5 | 5/5 |
+| `cell-styles-tiles.spec` | 2/3 | 3/3 (solo locator: «OK» del nostro lato nel `.gc-designer-dialog`) |
+| `precision.spec` | 3/10 | 3/10: «dialog launchers…» chiede `aria-selected` sulla scheda di Format Cells, ma la prova unitaria `task121-keyboard` (misura sul riferimento: nessun `aria-selected`, la classe `selected` marca la scheda) lo vieta; non cambiato. Restano «Format Cells DOM and 0.5 % pixel gate» a **0.562 %** (soglia 0.5 %: ogni glifo della barra delle schede è rasterizzato con uno scarto di circa mezzo pixel, geometria uguale al decimo), il menu Conditional Formatting (due `.gc-designer-ribbon-dropdown[role=menu]`, tranche dei menu), undo/redo, Name Manager (`.gc-name-list`, `tr[role=option]`) e Data Validation (`.gc-custom-select`): markup del riferimento che la nostra tabella/lista non espone |
+| `pivot-designer.spec` | 1 prova su 4 fallite già prima | le prove aspettavano `.gc-insert-pivot-dialog` (classe di compatibilità ora presente sulla superficie); da rieseguire |
+| `adaptive.spec` DPR 1 | 24/24 | 24/24 (DPR 2 invariato, 3/24) |
+| `shell`, `home`, `formula-bar-t91`, `task150-iconsize`, `context-menu-placement`, `context-reopen`, `context-single`, `context-tag`, `context-tab-position`, `menus-dismiss`, `group-flyout`, `galleries` (tranche 1–2) | verdi | 47/47 verdi dopo il cambio di `controlHeight` |
+
+### Scelte e deroghe (tranche 4)
+
+- `controlHeight` 24 (misurato: campi, combo e spinner del riferimento) e `fontSizeLG` invariato a 16 (nessun dialogo lo usa più: titolo da `Modal.titleFontSize` 14.5, icone da costanti). Le larghezze compatte restano espresse in unità di `controlHeight` del consumer; nei dialoghi con cornice a dimensione fissa il CSS le sovrascrive con `width: 100% !important` (la cornice è già del riferimento).
+- Il colore del pulsante primario dei dialoghi viaggia in `--designer-brand` (verde `#217346`, più chiaro `#60bd81` su superficie scura, hover al 90 %), scelto da `useDialogBrandStyle` dalla luminosità di `colorBgBase`: un consumer lo ridefinisce con la variabile, non con `colorPrimary` (che resta il blu delle icone).
+- `.gc-dialog-surface` è il vecchio corpo (`.gc-designer-dialog` prima della tranche); le regole `.gc-dialog-template-body[data-template=…]` continuano a puntare al corpo.
+- Padding e margine dei `fieldset` dei gruppi usano `!important` perché `TemplateGroupBox` li scrive inline dai token (`paddingSM`); la geometria del riferimento (10/5 px) non è esprimibile con un solo token.
+- La barra della luminosità di «More Colors» passa a passi di 0.5 % (prima 0.01 %): il riferimento ha una barra di 160 livelli e la prova «spectrum and lightness» richiede che un clic a metà dia esattamente 50 %.
+- La colorazione e le dimensioni delle regole portate dal CSS precedente alla migrazione usano ora le variabili di Ant Design (`--ant-color-bg-container`, `--ant-color-text`, `--ant-color-border`) invece di esadecimali chiari: senza questo la lista delle categorie restava bianca nel tema scuro (pixel 14.5 % → 1.05 %).
+- Se Vite mostra un CSS vecchio dopo aver ricostruito il Designer (succede dopo un `git stash`), riavviare il server di sviluppo: i risultati di questa tranche sono stati misurati con un server riavviato.
+
+### Differenze residue (tranche 4)
+
+- **Format Cells, schede Border, Cell Button, Padding, Decoration, Mask**: la geometria assoluta del riferimento è stata ripristinata (classi `gc-bd-*`, `gc-format-label-*`, …) ma il markup migrato annida i gruppi in contenitori Flex con il proprio gap e fieldset con legenda in flusso: i gruppi si sovrappongono (per esempio i pulsanti piccoli di Border finiscono sotto l'anteprima). Non riallineate; la prova `format-cells-tabs` di geometria per Border e Fill resta fallita.
+- **Format Cells, pixel**: la scheda Number a 1440×800 dà 0.77 % (soglia della prova `precision` 0.5 %): il testo ha geometria uguale al decimo di pixel ma ogni glifo della barra delle schede è rasterizzato con uno scarto di circa mezzo pixel (provati line-height 29/30/31 px: 30 è il migliore); il dialogo ha l'ombra su un pseudo-elemento come il riferimento per mantenere il testo sul percorso LCD.
+- **Paste Special** (cornice «sheet», 520×336 contro 401×328) e le altre finestre `chrome: 'sheet'`: la cornice del Modal «sheet» non ha ancora titolo centrato né piede del riferimento (la finestra del riferimento è un `ui-dialog` diverso, non misurato).
+- **Cornici a contenuto libero**: regole rapide di formattazione condizionale (419–681 px per tipo di regola), Nuova regola (5 varianti), impostazioni degli sparkline (298–578 px): hanno più dimensioni per modello, quindi non sono nella tabella; restano 514×155 / 458×636 contro il riferimento.
+- **Dialoghi misurati solo come cornice**: Go To, Go To Special, Hyperlink, Protect Sheet, Zoom, Remove Duplicates, Goal Seek, Name Manager, Data Validation, Sort, Insert Function, Page Setup, Text to Columns, Cell Styles/Table Style, Chart: la dimensione esterna coincide, il contenuto interno no (esempi: Hyperlink etichette +4…+13 px, Protect Sheet voci +25…+195 px, Zoom voci a passo 30 invece di 24, Go To senza il riquadro vuoto della lista fino a questa tranche). Le regole di riga generiche dei dialoghi a cornice fissa (etichette da 80 px, righe a passo 28) sono pronte ma non sono state misurate dialogo per dialogo.
+- **Anello di focus**: nessun anello di colore (come il riferimento); la navigazione da tastiera resta visibile solo dal bordo del campo.
+- `context-dialogs.spec` «apply result»: non trova la voce «Link...» nel menu contestuale (menu, non dialogo); «Tab Color submenu pixels» 0.94 % (icone nostre, tranche 2); «More Colors updates while dragging» ottiene 255,15,15 invece di 255,0,0 (la barra a trascinamento da una posizione fuori dalla maniglia).

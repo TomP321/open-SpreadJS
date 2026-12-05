@@ -2018,10 +2018,12 @@
  * ------------------------------------------------------------------------- */
 .gc-designer-dialog.ant-modal { padding: 0; margin: 0 auto; top: 0; max-width: calc(100vw - 20px); }
 .gc-designer-dialog.ant-modal {
-  box-sizing: border-box; overflow: hidden;
+  box-sizing: border-box; position: relative;
   border: 1px solid var(--ant-color-border); border-radius: calc(var(--ant-border-radius-lg) * 2);
-  background: var(--ant-color-bg-elevated); box-shadow: var(--ant-box-shadow-secondary);
+  background: var(--ant-color-bg-elevated);
 }
+/* The reference keeps dialog text on the subpixel (LCD) path: a shadow on the frame would promote it to a composited layer. */
+.gc-designer-dialog.ant-modal::before { content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; box-shadow: var(--ant-box-shadow-secondary); pointer-events: none; }
 .gc-designer-dialog .ant-modal-container {
   display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 0; overflow: hidden;
   border: 0; border-radius: 0; background: transparent; box-shadow: none;
@@ -2647,10 +2649,11 @@
 
 /* Modeless dialog frame (Find and Replace): same bordered card, title bar and close button as the modal frame. */
 .gc-designer-modeless.gc-designer-dialog.ant-card {
-  display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; padding: 0;
+  display: flex; flex-direction: column; box-sizing: border-box; padding: 0; position: relative;
   border: 1px solid var(--ant-color-border); border-radius: calc(var(--ant-border-radius-lg) * 2);
-  background: var(--ant-color-bg-elevated); box-shadow: var(--ant-box-shadow-secondary);
+  background: var(--ant-color-bg-elevated);
 }
+.gc-designer-modeless.gc-designer-dialog.ant-card::before { content: ''; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; box-shadow: var(--ant-box-shadow-secondary); pointer-events: none; }
 .gc-designer-modeless .ant-card-head.gc-designer-dialog-header { flex: 0 0 34px; box-sizing: border-box; height: 34px; min-height: 34px; margin: 0; padding: 2px; border: 0; position: relative; }
 .gc-designer-modeless .ant-card-head-wrapper { width: 100%; display: flex; }
 .gc-designer-modeless .gc-designer-dialog-title.ant-card-head-title { flex: 1 1 auto; padding: 0; font-size: 14.5px; font-weight: 500; line-height: 30px; text-align: center; }
@@ -2716,3 +2719,29 @@
 .gc-dialog-sized .gc-dialog-surface .gc-template-row > .gc-dialog-label { display: flex; align-items: center; height: 24px; line-height: 14px; padding: 0; }
 .gc-dialog-sized .gc-zoom-radio-group-inner, .gc-dialog-sized .gc-zoom-custom-row { gap: 0; }
 .gc-dialog-template-body[data-template="protectSheetDialogTemplate"] .gc-dialog-groupbox .ant-checkbox-wrapper { margin-left: 10px; }
+
+/* More Colors (tab colour editor): 200x160 spectrum, 10x160 lightness bar, RGB rows and the New/Current preview. */
+.gc-dialog-template-body[data-template="tabColorDialog"] .gc-tab-color-editor { gap: 0 !important; }
+.gc-tab-color-editor > .ant-flex:first-child { gap: 0 !important; height: 160px; }
+.gc-tab-color-editor .gc-tab-color-spectrum { flex: 0 0 200px !important; width: 200px; height: 160px !important; margin-left: 20px; }
+.gc-tab-color-editor .gc-tab-color-lightness { height: 160px; margin: 0 0 0 30px !important; }
+.gc-tab-color-editor > .ant-flex:last-child { gap: 0 !important; flex-wrap: nowrap !important; justify-content: flex-start !important; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex { flex: 0 0 auto !important; gap: 0 !important; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:first-child { width: 210px; padding: 10px; box-sizing: border-box; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:first-child > label { justify-content: flex-start !important; flex-wrap: nowrap; height: 26px; padding-left: 5px; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:first-child > label > span { width: 61px; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:first-child > label input { width: 102px; height: 22px; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:last-child { width: 100px; padding-top: 5px; box-sizing: border-box; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:last-child > div { height: 25px !important; margin: 0 5px; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:last-child > span { height: 20px; line-height: 20px; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:first-child > label > span { line-height: 14px; margin-top: 1px; align-self: flex-start; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:first-child > label input { width: 102px !important; flex: 0 0 102px !important; }
+.gc-tab-color-editor > .ant-flex:last-child > .ant-flex:last-child > span { text-align: center; }
+
+/* Move or Copy: borderless 104px list box (rows 28px at a 30px pitch) above the copy check box. */
+.gc-dialog-template-body[data-template="moveOrCopySheetDialog"] .gc-dialog-content > .ant-flex[role="listbox"], .gc-dialog-template-body[data-template="moveOrCopySheetDialog"] .gc-dialog-content > .ant-flex:has(> .ant-listy) { height: 60px; margin: 5px 0 44px; }
+.gc-dialog-template-body[data-template="moveOrCopySheetDialog"] .ant-listy { border: 0 !important; height: 100% !important; }
+.gc-dialog-template-body[data-template="moveOrCopySheetDialog"] .ant-listy-item { margin-bottom: 2px; }
+.gc-dialog-template-body[data-template="moveOrCopySheetDialog"] .ant-listy-item > .ant-flex { height: 28px !important; padding-inline: 12px !important; }
+.gc-dialog-template-body[data-template="moveOrCopySheetDialog"] .gc-dialog-text { line-height: 14px !important; padding: 0; }
+.gc-tab-color-editor .gc-tab-color-spectrum { border: 0 !important; }

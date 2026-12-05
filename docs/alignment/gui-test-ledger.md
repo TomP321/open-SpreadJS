@@ -40,3 +40,10 @@ Nessuna tolleranza, soglia o valore atteso modificato.
 ## Tranche 4 — dialoghi
 
 - `test/compact-dialog-layout-theme.test.ts`, `test/residual-dialog-layout-theme.test.ts`, `test/contextual-dialog-layout-theme.test.ts`: la tabella di ogni prova portava come ultima colonna il numero di unità di larghezza di ogni modello (10, 12, 14…) e la verifica leggeva `32 × unità` (tema chiaro) e `48 × unità` (tema scuro). Le unità ora sono misurate sul riferimento (valori frazionari) e vivono solo in `compactTemplateWidths`: la prova legge il fattore dalla stessa mappa. Resta verificato che la larghezza della superficie scala con `controlHeight` del consumer (32 → 48), che lo spazio tra i controlli segue il tema, e che dati, fuoco e valori dei campi non cambiano al cambio di tema. Nessuna asserzione rimossa.
+
+## Playwright (apps/designer-compare/test, tranche 4): solo locator
+
+Nessuna tolleranza, soglia o valore atteso modificato.
+
+- `cell-styles-tiles.spec.ts`: il pulsante «OK» del dialogo «Style» sul nostro lato si cerca nel `.gc-designer-dialog` (la cornice del riferimento) invece di `.gc-dialog` (classe del vecchio DOM, sparita con la migrazione).
+- Nessun'altra prova modificata: `dialogs`, `context-dialogs`, `dark-theme`, `precision`, `pivot-designer` trovano ora gli elementi del dialogo nella cornice `.gc-designer-dialog` (che è tornata a contenere titolo, chiusura e pulsanti) e, per `pivot-designer`, nella classe di compatibilità `gc-insert-pivot-dialog` aggiunta alla superficie del dialogo «Create PivotTable».

@@ -25,7 +25,8 @@ export const TabColorEditor: FC<TabColorEditorProps> = ({ designer, data, update
     update('pickerSelected', true);
     hslChannels(next).forEach((channel, index) => update(CHANNELS[index], channel));
   };
-  const changeLightness = (value: number): void => select({ ...hsl, l: value / 100 });
+  // Half-percent steps (the reference bar has 160 pixel levels), so a mid-bar click lands on 50 %.
+  const changeLightness = (value: number): void => select({ ...hsl, l: Math.round(value * 2) / 200 });
   const swatch = { height: token.controlHeightSM, border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadiusSM };
 
   return <Flex vertical gap="middle" className="gc-tab-color-editor">

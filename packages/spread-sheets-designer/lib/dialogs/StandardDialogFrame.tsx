@@ -29,6 +29,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   const surfaceStyle = useDialogSurfaceStyle();
   const { token } = theme.useToken();
   const compactWidth = compactTemplateWidths.get(name);
+  const compatClass = name === 'insertPivotTableDialogTemplate' ? ' gc-insert-pivot-dialog' : '';
   const frameSize = dialogFrameSize(name, activeTab);
   const brandStyle = useDialogBrandStyle();
   const bindDialog = useCallback((element: HTMLDivElement | null) => {
@@ -81,7 +82,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       zIndex={2000}
       footer={footer || null}
     >
-      <div className={`gc-dialog-surface gc-dialog-template-body gc-dialog-token-surface${compactWidth ? ' gc-dialog-compact-flow' : ''}`}
+      <div className={`gc-dialog-surface gc-dialog-template-body gc-dialog-token-surface${compactWidth ? ' gc-dialog-compact-flow' : ''}${compatClass}`}
         style={compactWidth ? { ...surfaceStyle, width: token.controlHeight * compactWidth, height: 'auto', maxHeight: '60vh' } : surfaceStyle}
         data-template={name} data-active-tab={activeTab}>
         {children}
