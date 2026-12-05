@@ -6,7 +6,7 @@ import { defaultTheme } from "../theme-default.ts";
 import { themeToCss } from "../resolve.ts";
 import { DesignerApp } from "../app.tsx";
 import { designerPrivateState } from "./private-state.ts";
-import { resolveDefaultUiTheme } from "./default-ui-theme.ts";
+import { resolveDesignerUiTheme } from "./default-ui-theme.ts";
 
 export function designerRenderApp(designer: Designer, theme?: DesignerConfigProviderTheme): void {
   const state = designerPrivateState(designer);
@@ -17,7 +17,7 @@ export function designerRenderApp(designer: Designer, theme?: DesignerConfigProv
   // The Designer default theme sits underneath; the consumer provider nests inside
   // and inherits it, so every consumer token or component token wins.
   state.root.render(
-    React.createElement(ConfigProvider, { theme: resolveDefaultUiTheme(theme) },
+    React.createElement(ConfigProvider, { theme: resolveDesignerUiTheme(theme) },
       React.createElement(ConfigProvider, { theme: (theme ?? {}) as ThemeConfig },
         React.createElement(DesignerApp, { designer: designer }),
       ),

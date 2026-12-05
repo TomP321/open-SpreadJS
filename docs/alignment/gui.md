@@ -175,3 +175,114 @@ Test unitari: `npm test -w @opensheets/spread-sheets-designer` 1478/1478 (209 fi
 - Etichetta «Clear Rules from Selected Cells»: nel riferimento diventa «… Selected Cell» con una cella sola selezionata.
 - Griglia (core): l'area a destra dell'ultima colonna è bianca nel riferimento e `#ababab` da noi. Verificato: `grayAreaBackColor` vale `null` in entrambi e impostandolo cambia il colore su entrambi i lati, quindi nel riferimento `null` disegna bianco; il nostro core usa `?? '#ababab'` (`rendering/paint-frame.ts`, riga 30, nel build 0.1.1 `rendering-draw.ts` riga 68): **non è una regressione**, il 0.1.1 pubblico era già così, e non è una causa di una riga (cambierebbe il valore di default misurato per la modalità non-Designer, non verificata). Non modificato; va deciso nella traccia core.
 
+
+## Tranche 3 — altre schede del ribbon, schede contestuali, riga schede, tema scuro
+
+Misure sulla pagina `apps/designer-compare` (riferimento `?side=official`, il nostro `?side=ours`, 1440×800 e, per `adaptive`, 1280/1024/640 a DPR 1 e 2), stesso gesto sui due iframe; script in `.probe/gui/t3/` (`tabcmp.mjs`: rettangoli dei controlli `[data-command]`, gruppi e titoli per scheda; `txtcmp.mjs`: posizione di ogni nodo di testo al centesimo di pixel; `maskdiff.mjs`: differenza di pixel con le stesse maschere di `adaptive.spec.ts`; `ctx.mjs`: schede contestuali; immagini affiancate `sbs-*.png`, `md-*.png`, `db-sbs2.png`). Nessun file del riferimento è stato aperto e nessun raster copiato; i colori sono misurati sul DOM/pixel in esecuzione.
+
+### Cause trovate
+
+- **Pulsanti grandi diretti (Insert, Review, View, Page Layout…)**: la classe `gc-designer-ribbon-big-command` non aveva alcuna regola (il vecchio CSS era sparito con la migrazione): i pulsanti erano 24×24 con la didascalia che sbordava sui vicini. Ora colonna da 80 px, glifo 24 px, didascalia 12 px con riempimento 2/4 px, larghezza minima 50 px; la didascalia non è tagliata e resta centrata anche se più larga del pulsante.
+- **Caselle Sheet Options (View/Print, Repeat, PrintLineVisible, schede View e Table Design)**: la casella Ant Design blu piena ora disegna il nostro glifo (`ribbon-checkbox-checked/-unchecked`, bordo scuro e segno blu sottile) in una riga da 24 px; l'input che porta `data-command` copre l'intera riga (stesso rettangolo del riferimento) e porta `aria-checked`. Disabilitata = mezza opacità, come il riferimento.
+- **Combo e spinner di scala di stampa**: la combo «Automatic» era un pulsante da 17 px senza testo; ora cornice 1 px, raggio 4, testo con riempimento 4 px e freccia in una colonna da 16 px. Lo spinner da 80×24 ha cornice unica, campo senza bordo e due pulsanti da 18×11 con triangoli.
+- **Gruppo Themes**: tre controlli ridisegnati (miniatura 30×30, riga «Colors»/«Fonts» da 80×24 con glifo 18 px, didascalia e freccia), con le classi `gc-theme-setting-icon-border` e `gc-theme-sub-icon` che le maschere delle prove già conoscono.
+- **Pulsanti con icona e didascalia** (Resize Table, Convert to Range, Convert to Data Table, Calculate Now…): `width: 24px` di tranche 1 li strozzava; ora larghezza automatica, glifo a 7 px, spazio 5 px.
+- **Pulsanti dei menu a discesa grandi**: restano allineati in alto (+1 px) anche in contenitori verticali; altezza 78 px per i pulsanti di Page Setup (prima 76), senza il riempimento di 1.75 px ereditato dal vecchio CSS; didascalia centrata anche quando sborda (come nel riferimento, es. «Background» nel gruppo compresso).
+- **Hover delle schede**: il riferimento non colora lo sfondo; una scheda inattiva mostra una barra grigia da 2 px (`#bdbdbd`, stesso rientro di 12 px), la scheda attiva allarga la barra verde (rientro 4.5 px). Prima: sfondo `rgba(0,0,0,.04)`.
+- **Schede contestuali**: la didascalia è verde (`#217346`, variabile `--designer-contextual-tab-color`) come nel riferimento.
+- **Controlli disabilitati**: tutto il controllo a metà opacità con la didascalia nel colore normale (prima colore Ant Design `#bdbdbd` pieno), compreso il triangolo.
+- **Area oltre l'ultima colonna del foglio** (traccia core): con `grayAreaBackColor` nullo il riferimento disegna bianco anche in un foglio semplice senza Designer (verificato con un `Workbook` creato a mano sui due lati: pixel `255,255,255` contro `171,171,171` nostro). Il default del core passa da `#ababab` a bianco (`rendering/paint-frame.ts`); con `grayAreaBackColor` impostato non cambia nulla.
+- **Data Bars (Conditional Format ▾ > Data Bars)**: stesso ordine e stesse regole applicate dei due lati (verificato comando per comando: colore `blue/green/red/orange/lightblue/purple`, gradiente sì/no). Erano diversi solo i tile: il gradiente «Light Blue» era nero (l'id del gradiente conteneva uno spazio: `url(#sd-db-Light Blue)` non si risolve) e i colori non erano quelli del riferimento: Blue `#476ccf`, Green `#24c05a`, Red `#ff5152`, Orange `#ffa802`, Light Blue `#0194ff`, il tile «Purple» è rosa `#ff00a2` nel riferimento (la regola applicata resta `purple`); cornice blu-grigia `#8392a1` e righe `#c0cbdc`.
+- **Riga schede troppo stretta**: vedi la sezione seguente.
+
+### Riga schede troppo stretta: le frecce scorrono la riga
+
+Il riferimento mostra una freccia destra 16×36 (dopo il primo scorrimento anche la sinistra, a x 55) e ogni clic sposta la riga di **63 px** (limitata a inizio e fine; non c'è ripetizione col tasto premuto né scorrimento con la rotella). Ora `RibbonTabArrows` pubblica `data-scroll-left/right` sul `.ant-tabs-nav` e il CSS mostra le due frecce; il clic sposta la riga di 63 px (limitata all'intervallo) scrivendo `--designer-tab-row-offset`, che il CSS trasforma in `translateX` della lista delle schede; un osservatore di dimensioni riallinea offset e frecce. Lo scorrimento e l'elenco delle schede nascoste di Ant Design sono disattivati (`.ant-tabs-nav-operations` nascosto): non si usa `scrollLeft` perché la libreria lo riporta a 0 ogni volta che una scheda prende il focus (la prova `precision.spec.ts` «narrow tab arrows…» clicca una scheda e poi la freccia sinistra). La barra attiva scorre con la riga. Ombra a sinistra (destra per la freccia sinistra) e triangolo come il riferimento (differenza di pixel della freccia 0.036 % a 640 px; prima la freccia con l'ombra sul lato sbagliato dava 0.45 %). Il comportamento si applica a ogni larghezza e a ogni scheda. Differenza: nel riferimento la riga contiene la scheda «SpreadJS Designer License» (solo trial, 208 px) che noi non mostriamo, quindi la nostra riga scorre meno (a 640 px 4 px contro 212 px).
+
+### Prima / dopo (px, riferimento = `?side=official`)
+
+Scheda Insert (1440×800):
+
+| Elemento | Riferimento | Prima | Dopo |
+|---|---|---|---|
+| Charts / Barcode / Hyperlink / CheckBox / Text Box | 50×80, 56.7×80, 62×80, 66.7×80, 58×80 a y 43.3 | 24×24 a y 69.5 (didascalie sovrapposte) | identici |
+| Anteprime grafico (6 tile) | 38×24, glifo 16 | 46×24, glifo 24 | 38×24, glifo 16 |
+| Titolo accessibile di PivotTable | «PivotTable» | «Insert PivotTable» | «PivotTable» |
+| Differenza di pixel ribbon (1280, maschere di `adaptive`) | — | 1.44 % | 0.002 % |
+
+Scheda Page Layout:
+
+| Elemento | Riferimento | Prima | Dopo |
+|---|---|---|---|
+| Gruppo Themes | 143 px, miniatura 30×30 con bordo | 131 px, icona 24 px | 143 px, miniatura 30×30 (22,56), «Colors»/«Fonts» 80×24 |
+| Margins … Breaks / Print Titles | 52.7…×78 a y 44.3 / 68×80, su una riga | ×76 a y 43.4 / «Print Titles» su due righe | identici (y 44.25) |
+| Caselle Sheet Options | 57.8×24, glifo 16 a +4, testo +24 | casella blu piena, `data-command` sull'input 16×16 | 57.8×24 (input su tutta la riga), testo +24, gruppo a x 875.5 |
+| Etichette Width/Height/Scale | 74×28, glifo +6, testo +26 | 74×28, testo a +22 | identiche |
+| Combo «Automatic» | 80×26, testo a +4 | 17 px, senza testo | 80×26 |
+| Spinner 100% | 80×24, campo 56, addon 19 | 80×24 senza cornice propria | 80×24, cornice 1 px, due pulsanti 18×11 |
+| Barre verticali Sheet Options | 2×17 a y 67.75 | 2×76.5 | 2×17 a y 67.75 |
+| Differenza di pixel (1280 / 1024 / 640) | — | 4.400 % / 4.033 % / 1.714 % | 0.164 % / 0.206 % / 0.047 % |
+
+Altre schede (differenza di pixel con le maschere di `adaptive.spec.ts`, DPR 1):
+
+| Scheda | 1280 prima → dopo | 1024 prima → dopo | 640 prima → dopo |
+|---|---|---|---|
+| Home | 0.241 → 0.241 | 0.314 → 0.314 | 0.357 → 0.041 |
+| Insert | 0.391 → 0.002 | 0.506 → 0.003 | 0.338 → 0.039 |
+| Page Layout | 4.400 → 0.164 | 4.033 → 0.206 | 1.714 → 0.047 |
+| Formulas | 1.158 → 0.002 | 0.003 → 0.003 | 0.334 → 0.039 |
+| Data | 0.962 → 0.049 | 5.246 → 0.064 | 0.338 → 0.039 |
+| Review | 0.428 → 0.002 | 0.545 → 0.003 | 1.163 → 0.337 |
+| View | 0.637 → 0.142 | 0.816 → 0.182 | 0.339 → 0.044 |
+| Settings | 1.180 → 0.002 | 2.817 → 0.003 | 4.661 → 0.036 |
+
+(«Prima» = prima esecuzione completa di `adaptive.spec.ts`, fatta dopo le prime correzioni dei pulsanti grandi e delle caselle: quella esecuzione falliva 21 prove su 24 (tutte tranne le tre di Home); a inizio tranche Insert a 1280 era 1.44 % e le schede avevano pulsanti sovrapposti e gruppi di larghezza sbagliata. Review a 640 resta 0.337 % invece di 0.04 % perché, con le frecce della riga visibili, il riferimento rasterizza il testo dei controlli disabilitati in scala di grigi; l'effetto è riprodotto con `will-change: opacity` sui controlli disabilitati finché la riga mostra le frecce, ed è comunque sotto la soglia 0.5 %.)
+
+Schede contestuali (ora confrontate per i controlli `[data-command]` visibili):
+
+| Scheda | Stato |
+|---|---|
+| Table Design | gruppi, caselle, pulsanti e posizioni a ≤ 1 px (campo nome 110×23 senza freccia, «Binding Source» in riga con il campo da 110 px, `Convert to Data Table` a x 724.9); differenza residua: i due contenitori `label` del riferimento (110×41) sono per noi due elementi separati (etichetta e campo) |
+| Chart Design | gruppi e pulsanti a ≤ 1 px (solo `changeChartType` 83 contro 80 px) |
+| Shape Format | pulsanti Rotate, Group, Align, Bring Forward, Send Backward, Selection Pane e Format Pane come nel riferimento (grandi, 52/72/74/70 px); Shape Styles: sette tile 60×66 affiancate e colonna da 20 px (prima 24×50 sovrapposte); **non** riprodotte le due gallery in riga del riferimento (forme dentro un riquadro scorrevole con tre frecce, 249 px; stili con frecce, 455 px): da noi «Shapes» è un pulsante a discesa e il gruppo Insert Shapes è largo 133 px contro 249 |
+| PivotTable Analyze / Design | campi nome come caselle di testo (110×23), nidificati con la loro etichetta; posizioni a ≤ 2 px (il gruppo Active Field ha 2 px in meno) |
+| Sparkline | pulsanti a ≤ 2 px; il riferimento mostra «Sparkline Color» e «Marker Color» senza il riquadro di colore a destra |
+| Slicer | non confrontabile: il harness non carica il componente slicer dalla parte del riferimento (`sheet.slicers` non esiste) |
+
+Tema scuro: la causa dei fallimenti era **precedente alla tranche 1**: il commit `978d9a9e` (STD-05, dismissione CSS e tema legacy) ha tolto il blocco `[data-theme="dark"]` dal foglio di stile e `dark.min.css` è identico a `light.min.css`; il harness continuava a non applicare alcun tema JS. Ora il harness (`apps/designer-compare/src/ours.ts`) applica `designer.setConfigProviderTheme({ algorithm: theme.darkAlgorithm })` come farebbe un'app, e il tema del Designer sotto quello del consumer (`resolveDesignerUiTheme`) porta le superfici scure del riferimento con l'algoritmo scuro: host `#141414`, pannello e campi `#292929`, testo bianco, bordi `#666666`, accento `#4a98e8`, barra attiva `#60bd81`, ombra del pannello più marcata. I menu contestuali restano chiari (superficie bianca, testo `#444`) come nel riferimento. Casella nome e cornice della dimensione carattere ora hanno lo sfondo del contenitore.
+
+| Prova (`dark-theme.spec.ts`) | Prima | Dopo |
+|---|---|---|
+| ribbon (colori calcolati, schede, pixel) | host `rgb(245,245,245)` invece di `rgb(20,20,20)` | colori e schede uguali; pixel 4.77 % (cornice del pannello) → 0.286 % |
+| ogni scheda a 1440 px | Home 4.5 % | Home 0.272 %, Insert 0.002 %, Page Layout 0.196 %, Formulas 0.002 %, Data 0.043 %, Review 0.002 %, View 0.131 %, Settings 0.002 % |
+| banda inferiore (schede foglio + barra di stato) | passava | passa (0.165 %) |
+| menu contestuale della cella | scuro | chiaro, 0.440 % |
+| Format Cells, Find and Replace, backstage File | falliti | **ancora falliti**: dialoghi e backstage sono superfici Ant Design (`ant-modal`) la cui cornice e il titolo non stanno dentro `.gc-designer-dialog`; tranche dei dialoghi |
+
+### Verifiche eseguite (Chromium, `DESIGNER_URL=http://127.0.0.1:6111`)
+
+Build finale; un file alla volta, ripetuto da solo dove il carico ha causato un timeout casuale.
+
+| Spec | Esito | Note |
+|---|---|---|
+| `adaptive.spec.ts`, DPR 1, tutte le schede a 1280 / 1024 / 640 + resize | 25/25 | soglia 0.5 % invariata; massimo 0.337 % (Review a 640) |
+| `adaptive.spec.ts`, DPR 2 | 3/24 (Review 1280 e 1024, Settings 1280) | 0.27–1.92 %; vedi sotto |
+| `shell`, `home`, `formula-bar-t91`, `task150-iconsize` (tranche 1) | 2/2, 4/4, 2/2, 1/1 | invariati |
+| `context-menu-placement`, `context-reopen`, `context-single`, `context-tag`, `context-tab-position`, `menus-dismiss`, `group-flyout`, `galleries` (tranche 2) | tutti verdi | invariati |
+| `contextual.spec.ts` | 4/4 | solo locator (schede `.ant-tabs-tab`, finestra messaggio `.ant-modal-*`) |
+| `page-layout-model.spec.ts` | 5/5 | solo locator; le prove hanno trovato due difetti veri: i pulsanti «Colors» e «Fonts» non aprivano la galleria (eseguivano un comando che mostrava «protected sheet») e la riga «Custom Margins…» / le opzioni di formato carta non esponevano la classe di riga delle prove |
+| `general-fit-t91.spec.ts`, `task112-dpr.spec.ts`, `task123-win-laptop.spec.ts` | 2/2, 3/3, 10/10 | |
+| `precision.spec.ts` | 3/10 | la prova delle frecce della riga schede (clic freccia destra, clic su Settings, freccia sinistra, clic su Home) passa; le altre 7 sono dialoghi (Format Cells, Name Manager, Data Validation, Font/Alignment/Number), undo/redo e il menu Conditional Formatting (due `.gc-designer-ribbon-dropdown[role="menu"]`): fuori perimetro, non toccate |
+| `icon-menus.spec.ts` | 12/23 prima dei locator, poi non rieseguito per intero | erano 7/23 a fine tranche 2; restano falliti i menu (Number Format, Conditional Formatting, Named Cell Templates, Paste, menu contestuali) che usano estrattori del vecchio DOM: tranche dei menu |
+| `dark-theme.spec.ts` | 4/7 | ribbon 0.286 %, ogni scheda ≤ 0.209 %, menu contestuale 0.440 %, banda inferiore 0.165 %; **falliti**: Format Cells, Find and Replace e backstage File (superficie `ant-modal` / backstage: cornice, titolo e colori non stanno nei nodi che la prova legge) |
+
+Test unitari: `npm test -w @opensheets/spread-sheets-designer` 1486 prove (211 file); `designer-react` 11/11; `designer-resources-it` 126/126; core 6769 (+1 saltata); `npm run typecheck -w @opensheets/spread-sheets-designer` e `npm run lint` puliti.
+
+**DPR 2**: il riferimento e noi calcoliamo gli stessi rettangoli di testo (identici al 4° decimale, stessa famiglia effettiva «Liberation Sans» per il testo dei controlli e dei titoli) e ogni gruppo di titoli di 10 px è identico al pixel, ma il testo da 12 px dentro pulsanti, caselle e campi è rasterizzato con uno scarto verticale di circa un decimo di pixel fisico (riga di inchiostro in più in cima ai glifi). Provati senza effetto (differenza di pixel invariata): `button` sostituiti da `div` e `span` da `div`, posizioni statiche, `display: block`, `transition: none`, `text-rendering`, `-webkit-font-smoothing`, `overflow` e `contain` degli antenati, `transform: translateZ(0)` (peggiora); spostamenti verticali del testo da −0.3 a +0.4 px non cambiano nulla (la linea di base si aggancia al pixel) e +0.5 px peggiora. Resta aperto: nessuna modifica proposta senza una causa misurata.
+
+### Scelte e deroghe
+
+- `designerRenderApp` monta il tema `resolveDesignerUiTheme` (tema di default + superfici scure con `darkAlgorithm`); `resolveDefaultUiTheme` resta com'era (test di tranche 1).
+- Gli id classe `rb-*` legacy (`rb-sheet-options`, `rb-page-setup`, …) restano la leva per le misure dei gruppi; le regole a posizione relativa con spostamenti in pixel (`[data-command="ribbon.printTitles"] { top: -1.75px }`, `printLineVisible { left/top }`, trasformazioni delle etichette di Sheet Options) sono state tolte perché con il nuovo DOM spostavano elementi sbagliati; le altre restano.
+- Il gruppo Properties/PivotTable usa un contenitore annidato `rb-nested` (etichetta + campo) con margini misurati (3.833 px = (76.5 − 65) / 3) invece di tre contenitori distribuiti, per ripetere la struttura a blocco del riferimento.
+- Dati misurati e non copiati: i colori dei tile Data Bars, il verde delle schede contestuali, le ombre scure.

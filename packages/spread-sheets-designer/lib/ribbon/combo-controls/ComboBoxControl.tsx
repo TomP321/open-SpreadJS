@@ -1,4 +1,4 @@
-import { Button, Input, Space, Tooltip, Typography } from 'antd';
+import { Button, Input, Space, Tooltip } from 'antd';
 import { useRef, useState, type FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import type { ICommand, CommandState } from '../../types.ts';
@@ -24,6 +24,8 @@ export const ComboBoxControl: FC<ComboBoxControlProps> = ({ name, command, state
   const staticChoice = printSize || name === 'sparklineWeight';
   const disabled = state.enabled === false || state.uiDisabled === true;
   const expanded = designer.openMenu?.command === name;
+  // Name fields of the contextual tabs are plain text boxes in the reference (no list arrow).
+  const plainText = ['tableName', 'tableBindingSource', 'pivotTableName', 'pivotTableActiveField'].includes(name);
   const tabStop = name === 'fontFamily' || name === 'ribbonNumberFormat';
   let display = String(value);
   if (printSize) display = localizedText(designer.resources, display, 'ribbon.commandTexts');
@@ -44,7 +46,7 @@ export const ComboBoxControl: FC<ComboBoxControlProps> = ({ name, command, state
       <div ref={owner} role="combobox" aria-label={title} aria-expanded={expanded}
         aria-disabled={disabled || undefined} tabIndex={tabStop && !disabled ? 0 : undefined}
         data-command={`ribbon.${name}`}
-        className="gc-designer-ribbon-comboBox" style={{ width: command.comboWidth ?? 100 }}
+        className={`gc-designer-ribbon-comboBox${plainText ? ' gc-designer-ribbon-textbox' : ''}`} style={{ width: command.comboWidth ?? 100 }}
         onKeyDown={(event) => {
           if (event.key === 'ArrowDown' && (event.target === event.currentTarget || event.altKey)) {
             event.preventDefault();
@@ -55,8 +57,9 @@ export const ComboBoxControl: FC<ComboBoxControlProps> = ({ name, command, state
           {staticChoice ? (
             <Button block disabled={disabled} aria-label={title} aria-haspopup="listbox"
               aria-expanded={expanded} onClick={handleOpen} style={{ minWidth: 0 }}
-              icon={<DropdownTriangle />} iconPlacement="end">
-              <Typography.Text ellipsis>{display}</Typography.Text>
+              className="gc-designer-ribbon-static-combo">
+              <span className="gc-designer-ribbon-text">{display}</span>
+              <span className="gc-designer-ribbon-list-btn"><DropdownTriangle /></span>
             </Button>
           ) : (
             <Input size="small" aria-label={title} disabled={disabled} value={draft ?? display}
@@ -67,7 +70,7 @@ export const ComboBoxControl: FC<ComboBoxControlProps> = ({ name, command, state
               onKeyDown={(event) => { if (event.key === 'Escape') setDraft(null); }}
               onBlur={() => setDraft(null)} />
           )}
-          {!staticChoice && name !== 'fontSize' && (
+          {!staticChoice && !plainText && name !== 'fontSize' && (
             <Button size="small" className="gc-designer-ribbon-list-btn gc-designer-ribbon-toolbar-group-list-item-arrow"
               aria-label={title} aria-haspopup="listbox" aria-expanded={expanded}
               disabled={disabled} onClick={handleOpen}><DropdownTriangle /></Button>

@@ -78,14 +78,16 @@ describe('Ant Design ribbon theme controls', () => {
     for (const sheet of workbook.sheets) expect(sheet.currentTheme().name()).toBe('Civic');
   });
 
-  it('retains the separate Colors and Fonts dispatch to the existing command path', () => {
+  it('opens the separate Colors and Fonts galleries (no command dispatch: the command only reported a protected-sheet error)', () => {
     render(React.createElement(React.Fragment, null,
       React.createElement(ThemeControl, { name: 'ThemeColors', title: 'Theme Colors' }),
       React.createElement(ThemeControl, { name: 'ThemeFonts', title: 'Theme Fonts' })));
     act(() => named('combobox', 'Theme Colors').querySelector('button')!.click());
-    expect(executeCommand).toHaveBeenLastCalledWith('ThemeColors');
+    expect(designer.openMenu?.command).toBe('ThemeColors');
+    act(() => { designer.openMenu = null; designer.invalidate(); });
     act(() => named('combobox', 'Theme Fonts').querySelector('button')!.click());
-    expect(executeCommand).toHaveBeenLastCalledWith('ThemeFonts');
+    expect(designer.openMenu?.command).toBe('ThemeFonts');
+    expect(executeCommand).not.toHaveBeenCalled();
   });
 
   it('changes only the selected scheme or font on all sheets', () => {

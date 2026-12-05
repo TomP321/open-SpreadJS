@@ -2,7 +2,7 @@
 
 export async function bootOurs(host: HTMLElement): Promise<any> {
   // TASK 86: ?theme=dark loads our dark designer stylesheet and activates the dark block
-  // (harness switch only). No JS theme is applied so the stylesheet drives the colors.
+  // (harness switch only). The dark chrome itself comes from the Ant Design dark algorithm, see below.
   const dark = new URLSearchParams(location.search).get('theme') === 'dark';
   await import('@opensheets/spread-sheets/styles/gc.spread.sheets.css');
   await import('@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css');
@@ -32,6 +32,13 @@ export async function bootOurs(host: HTMLElement): Promise<any> {
   designerModule.installDesigner(GC);
   const D = GC.Spread.Sheets.Designer;
   const designer = new D.Designer(host);
-  if (dark) host.dataset.theme = 'dark';
+  if (dark) {
+    // Since the Ant Design migration the dark chrome comes from the consumer's ConfigProvider theme
+    // (the dark stylesheet carries no palette any more), so the harness applies the dark algorithm
+    // the way a consumer app would.
+    const antd: any = await import('antd');
+    designer.setConfigProviderTheme({ algorithm: antd.theme.darkAlgorithm });
+    host.dataset.theme = 'dark';
+  }
   return { GC, designer, side: 'ours' };
 }

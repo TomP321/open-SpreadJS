@@ -406,7 +406,7 @@
 .rb-showhide > .gc-designer-ribbon-group-content > .gc-designer-component-container > .gc-designer-component-container-vertical:nth-child(3) { margin-right: 3px; }
 
 /* page setup big dropdowns are 4px taller */
-.rb-page-setup .gc-designer-ribbon-list-large { height: 76px; }
+.rb-page-setup .gc-designer-ribbon-list-large { height: 78px; align-self: flex-start; }
 
 /* M6b second pass */
 [data-command="ribbon.scaleToFitWidthText"], [data-command="ribbon.scaleToFitHeightText"], [data-command="ribbon.scaleToFitScaleText"] { flex: 0 0 auto; height: 28px; }
@@ -415,7 +415,7 @@
 [data-command="ribbon.calculateSheet"] { position: relative; top: 5px; }
 [data-command="ribbon.group"], [data-command="ribbon.ungroup"] { box-sizing: border-box; flex: 0 0 auto; }
 [data-command="ribbon.subtotal"] { box-sizing: border-box; }
-.rb-page-setup .gc-designer-ribbon-group-content > .gc-designer-component-container { padding-top: 1.75px; }
+.rb-page-setup .gc-designer-ribbon-group-content > .gc-designer-component-container { padding-top: 0; }
 .rb-spread-settings > .gc-designer-ribbon-group-content, .rb-sheet-settings > .gc-designer-ribbon-group-content { padding-left: 2px; }
 .rb-spread-settings .gc-designer-component-container[data-direction="horizontal"], .rb-sheet-settings .gc-designer-component-container[data-direction="horizontal"] { gap: 2px; }
 
@@ -438,19 +438,15 @@
 .gc-designer-component-separator-vertical.rb-sep-1, .gc-designer-component-separator-vertical.rb-sep-2 { box-sizing: border-box; width: 2px; align-self: center; height: 17px; border-left: 1px solid var(--sjs-color-stroke); }
 .rb-sep-1 { margin: 0 3.1px 0 2px !important; }
 .rb-sep-2 { margin: 0 3px 0 1.9px !important; }
-[data-command="ribbon.printLineVisible"] { position: relative; top: -2.25px; }
 
 /* M6b sixth pass */
 .gc-designer-ribbon-group.rb-sheet-options { width: 265.09px; flex: 0 0 265.09px; }
-[data-command="ribbon.printLineVisible"] { left: -1.95px; }
 
 /* M6b seventh pass */
 
-[data-command="ribbon.printTitles"] { position: relative; top: -1.75px; }
 
 /* M6b eighth pass */
 .rb-sheet-options > .gc-designer-ribbon-group-content { padding-left: 3px; }
-[data-command="ribbon.printTitles"] { top: -1.75px !important; }
 
 /* M6b collapsed group sizing (official keeps the label width, capped at 72px) */
 .gcd-ribbon-group { width: auto; flex: 0 0 auto; }
@@ -568,8 +564,6 @@
 
 /* Text content measured separately from the command hit targets. */
 
-.rb-sheet-options [data-command="ribbon.pageLayoutGridlinesText"] { transform: translateX(2.03125px); }
-.rb-sheet-options [data-command="ribbon.pageLayoutHeadingsText"] { transform: translateX(.4375px); }
 
 /* Stable Format Cells legend/footer text positions from the reference DOM. */
 .gc-format-sample-group legend { padding: 0 4px; }
@@ -591,11 +585,10 @@
 [data-command="ribbon.fitPageScale"] { left: 0; }
 /* Sheet Options uses a 24px checkbox hit target, with the label beside it. */
 .gc-designer-ribbon-group.rb-sheet-options { width: 265.09375px; flex-basis: 265.09375px; }
-.rb-sheet-options > .gc-designer-ribbon-group-content { padding-left: 2px; }
+.rb-sheet-options > .gc-designer-ribbon-group-content { padding-left: 0; }
 .rb-sheet-options .rb-sep-1 { margin: 0 5px 0 4px !important; }
 .rb-sheet-options .rb-sep-2 { margin: 0 3px 0 4px !important; }
-[data-command="ribbon.printLineVisible"] { margin: 0; left: 0; }
-.rb-sheet-options .gc-designer-component-container-vertical { padding: 0 !important; }
+.rb-sheet-options .gc-designer-component-container-vertical { padding: 0 2px !important; }
 .gc-designer-ribbon[data-active-tab="pageLayout"] .gc-designer-ribbon-group-container-inner { transform: none; }
 .gc-designer-ribbon[data-active-tab="pageLayout"] .gc-designer-ribbon-group { transform: translateZ(0); }
 
@@ -1652,7 +1645,11 @@
 }
 .gc-designer-ribbon-tabs .ant-tabs-nav-list { align-items: flex-start; }
 .gc-designer-ribbon-tabs .ant-tabs-tab { height: 34px; line-height: 22px; border-radius: 4px 4px 0 0; align-items: flex-start; margin: 0; }
-.gc-designer-ribbon-tabs .ant-tabs-tab:hover { background: var(--sjs-color-background-hover, #f5f5f5); }
+/* Hover (reference): no fill; an inactive tab shows a grey 2px bar, the active bar widens to 4.5px insets. */
+.gc-designer-ribbon-tabs .ant-tabs-tab:not(.ant-tabs-tab-active):hover::after {
+  content: ''; position: absolute; left: 12px; right: 12px; top: 26px; height: 2px; background: var(--designer-tab-hover-bar, #bdbdbd);
+}
+.gc-designer-ribbon-tabs .ant-tabs-nav-list:has(.ant-tabs-tab-active:hover) .ant-tabs-ink-bar { clip-path: inset(0 4.5px); }
 .gc-designer-ribbon-tabs .ant-tabs-tab-btn { font-size: 14px; line-height: 16px; height: 22px; text-shadow: none; }
 .gc-designer-ribbon-tabs .ant-tabs-tab-btn { display: inline-flex; flex-direction: column; align-items: flex-start; }
 .gc-designer-ribbon-tab-placeholder { display: block; height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
@@ -1705,7 +1702,7 @@
 .gc-designer-ribbon-list-large > .dropdown-btn { height: auto; flex-direction: column; justify-content: flex-start; align-items: center; min-height: 28px; }
 .gc-designer-ribbon-list-large .gc-designer-ribbon-text {
   font-size: 12px; line-height: normal; text-align: center; white-space: normal; padding: 2px 4px; max-width: 100%;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  display: flex; justify-content: center; overflow: visible;
 }
 .gc-designer-ribbon-paste-dropdown > .dropdown-btn { height: 42px; }
 .gc-designer-ribbon-paste-dropdown > .ribbon-split-btn { height: 30px; }
@@ -1731,7 +1728,6 @@
 .gc-designer-color-picker-glyph > svg { display: block; }
 .gc-designer-color-preview { position: absolute; left: 0; bottom: 0; width: 17px !important; height: 5px !important; border-radius: 0 !important; box-sizing: border-box; }
 .gc-designer-ribbon .gc-designer-ribbon-check-box.ant-btn-variant-filled { box-shadow: inset 0 0 0 1px var(--ant-color-border); }
-.gc-designer-ribbon .ant-btn:disabled .gc-designer-ribbon-list-triangle { opacity: .5; }
 
 /* GUI parity, tranche 1: name box and formula bar -------------------------------
  * Reference: 3px above a 22px row; a bordered 102x25 name box (80px centred text +
@@ -1746,7 +1742,7 @@
 }
 .gc-designer-formula-bar-nameBox > .ant-input.gc-name-box-selector {
   position: relative; width: 80px; height: 23px; margin: 1px 0 0 1px; padding: 2px 2px 1px; flex: 0 0 80px;
-  font-size: 13.3333px; text-align: center; border-radius: 4px 0 0 4px; background: transparent;
+  font-size: 13.3333px; text-align: center; border-radius: 4px 0 0 4px; background: var(--ant-color-bg-container);
 }
 .gc-designer-formula-bar-nameBox > .gc-name-box-dropdown.ant-btn {
   position: relative; width: 20px; height: 23px; margin-top: 1px; padding: 0; border-radius: 0 4px 4px 0; display: flex; align-items: center; justify-content: center;
@@ -1828,20 +1824,29 @@
   content: ''; position: absolute; left: 3px; top: 3.5px; width: 0; height: 0;
   border-left: 3px solid transparent; border-right: 3px solid transparent; border-top: 4.5px solid color-mix(in srgb, currentColor 70%, transparent);
 }
-/* Overflowing tab row: a 16x36 white arrow box at the right end (reference: scroll arrow).
- * Ant Design's "more" button keeps its behaviour (list of the hidden tabs); only the look is redrawn. */
-.gc-designer-ribbon-tabs .ant-tabs-nav-operations { flex: 0 0 16px; width: 16px; height: 36px; margin: 0; position: relative; z-index: 3; }
-.gc-designer-ribbon-tabs .ant-tabs-nav-operations.ant-tabs-nav-operations-hidden { width: 0; flex-basis: 0; }
-.gc-designer-ribbon-tabs .ant-tabs-nav-more.ant-tabs-nav-more {
-  position: relative; width: 16px; height: 36px; min-width: 0; padding: 0; margin: 0; box-sizing: border-box;
+/* Overflowing tab row (reference): the row scrolls 63px per click under two 16x36 white arrow boxes
+ * (left one only once scrolled, right one until the end). Ant Design's own scrolling and its
+ * hidden-tab list are switched off; the tab list is translated by --designer-tab-row-offset, which RibbonTabArrows drives
+ * (a native scrollLeft would be reset to 0 by the tabs library whenever a tab takes focus). */
+.gc-designer-ribbon-tabs .ant-tabs-nav .ant-tabs-nav-operations { display: none !important; }
+.gc-designer-ribbon-tabs .ant-tabs-nav-list { transform: translateX(calc(-1 * var(--designer-tab-row-offset, 0px))) !important; }
+.gc-designer-ribbon-tabs .ant-tabs-nav-wrap::before, .gc-designer-ribbon-tabs .ant-tabs-nav-wrap::after { display: none; }
+.gc-designer-ribbon-tabs .ant-tabs-nav-wrap { flex: 1 1 auto; min-width: 0; }
+.gc-designer-ribbon-scrollbar-arrows { position: static; width: 0; height: 0; }
+.gc-designer-ribbon-scrollbar-arrow {
+  display: none; position: absolute; top: 0; width: 16px; height: 36px; box-sizing: border-box; cursor: default; z-index: 100;
   background: var(--ant-color-bg-container); border: 1px solid var(--ant-color-border); border-radius: 0;
-  box-shadow: 0 0 2px rgba(0, 0, 0, .12), 0 2px 4px rgba(0, 0, 0, .14); clip-path: inset(-8px 0 -8px -8px);
+  box-shadow: 0 0 2px rgba(0, 0, 0, .12), 0 2px 4px rgba(0, 0, 0, .14);
 }
-.gc-designer-ribbon-tabs .ant-tabs-nav-more .anticon { display: none; }
-.gc-designer-ribbon-tabs .ant-tabs-nav-more::before {
-  content: ""; position: absolute; left: 6px; top: 12px; width: 0; height: 0;
-  border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5.5px solid #242424;
+.gc-designer-ribbon-scrollbar-arrow-r { right: 0; clip-path: inset(-8px 0 -8px -8px); }
+.gc-designer-ribbon-scrollbar-arrow-l { left: 46.6px; clip-path: inset(-8px -8px -8px 0); }
+.gc-designer-ribbon-tabs .ant-tabs-nav[data-scroll-right="true"] .gc-designer-ribbon-scrollbar-arrow-r,
+.gc-designer-ribbon-tabs .ant-tabs-nav[data-scroll-left="true"] .gc-designer-ribbon-scrollbar-arrow-l { display: block; }
+.gc-designer-ribbon-scrollbar-arrow::before {
+  content: ""; position: absolute; top: 12px; width: 0; height: 0; border-top: 4px solid transparent; border-bottom: 4px solid transparent;
 }
+.gc-designer-ribbon-scrollbar-arrow-r::before { left: 5px; border-left: 5.5px solid #242424; }
+.gc-designer-ribbon-scrollbar-arrow-l::before { left: 4.5px; border-right: 5.5px solid #242424; }
 
 /* GUI parity, tranche 2: context menus -------------------------------------------
  * Reference (measured): a square 1px #c6c6c6 box with a soft shadow, 190px minimum, rows 26px,
@@ -2034,3 +2039,102 @@
 .os-context-palette .ant-menu-sub > .ant-menu-item .ant-menu-title-content { margin-top: 0.5px !important; }
 .os-context-palette .ant-menu-sub > .ant-menu-item:last-child .os-context-icon { margin-right: 9px; }
 .os-context-palette .ant-menu-sub > .ant-menu-item .os-context-icon > svg[data-icon="context-no-color"] { transform: translateY(-1px); }
+
+/* GUI parity, tranche 3: other ribbon tabs ------------------------------------
+ * Direct "big" commands (Insert, Review, View ...): 80px tall column, 24px glyph on
+ * top, 12px caption with 2px/4px padding, 50px minimum width. */
+.gc-designer-ribbon .gc-designer-ribbon-big-command.ant-btn {
+  flex-direction: column; justify-content: flex-start; align-items: center; height: 80px; min-width: 50px; width: auto;
+  padding: 5px 2px 0; gap: 3px; flex: 0 0 auto; align-self: flex-start; border: 0;
+}
+.gc-designer-ribbon .gc-designer-ribbon-big-command .ant-btn-icon { margin: 0; font-size: 24px; }
+.gc-designer-ribbon .gc-designer-ribbon-big-command .gc-designer-ribbon-text {
+  font-size: 12px; line-height: 14px; text-align: center; padding: 2px 4px; max-width: 100%; white-space: normal;
+  display: flex; justify-content: center; overflow: visible;
+}
+/* Sheet Options style check boxes: a 24px row, 16px drawn box, 4px gap, caption with 2px/4px padding.
+ * The native input (it carries data-command) stretches over the whole row as the hit area. */
+.gc-designer-ribbon .ant-checkbox-wrapper.gc-designer-ribbon-check-box {
+  position: relative; height: 24px; margin: 0 2px; padding: 0 0 0 4px; align-items: center; font-size: 12px; line-height: normal; gap: 0;
+}
+.gc-designer-ribbon .ant-checkbox-wrapper.gc-designer-ribbon-check-box > .ant-checkbox { position: absolute; inset: 0; width: 100%; height: 100%; align-self: stretch; border: 0; background: none; }
+.gc-designer-ribbon .ant-checkbox-wrapper.gc-designer-ribbon-check-box .ant-checkbox-inner { display: none; }
+.gc-designer-ribbon .ant-checkbox-wrapper.gc-designer-ribbon-check-box .ant-checkbox-input { inset: 0; width: 100%; height: 100%; margin: 0; }
+.gc-designer-ribbon .ant-checkbox-wrapper.gc-designer-ribbon-check-box > .ant-checkbox-label { display: flex; align-items: center; gap: 4px; padding: 0; font-size: 12px; }
+.gc-designer-ribbon .ant-checkbox-wrapper.gc-designer-ribbon-check-box > .ant-checkbox { pointer-events: none; }
+.gc-designer-ribbon .ant-checkbox-wrapper-disabled.gc-designer-ribbon-check-box { opacity: .5; }
+.gc-designer-ribbon .ant-checkbox-wrapper.gc-designer-ribbon-check-box > .ant-checkbox-label { color: var(--ant-color-text); }
+.gc-designer-ribbon-check-box-icon { display: flex; flex: 0 0 16px; width: 16px; height: 16px; }
+/* Themes group: a 50x75 vertical drop-down (30px thumbnail, caption, caret) and two 80x24 rows (18px glyph, caption, caret). */
+.gc-designer-ribbon-theme { flex: 0 0 auto; box-sizing: border-box; }
+.gc-designer-ribbon-theme-large { margin: 2px 2px 0; padding: 4px 1.3px 3px; width: 50px; height: 75px; }
+.gc-designer-ribbon-theme-large > .ant-btn { height: 68px; width: 47.4px; padding: 5.5px 2px 2px; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5px; }
+.gc-designer-ribbon-theme-large .gc-designer-ribbon-text { font-size: 12px; line-height: 14px; height: 14px; white-space: nowrap; }
+.gc-designer-ribbon-theme-large .gc-designer-ribbon-list-triangle { margin-top: -5px; }
+.gc-designer-ribbon-theme-small { margin: 0; width: 80px; height: 24px; }
+.gc-designer-ribbon-theme-small > .ant-btn { width: 80px; height: 24px; padding: 0 2px 0 5px; justify-content: flex-start; gap: 6px; }
+.gc-designer-ribbon-theme-small .gc-designer-ribbon-text { font-size: 12px; line-height: 14px; white-space: nowrap; }
+.gc-designer-ribbon-theme-small .gc-designer-ribbon-list-triangle { margin-left: -4px; }
+/* Print-scale combos and spinner: a 1px #d1d1d1 frame with 4px corners, 24px rows (combo 26px). */
+.gc-designer-ribbon .ant-btn.gc-designer-ribbon-static-combo {
+  width: 100%; flex: 1 1 auto; height: 26px; padding: 0; border: 1px solid var(--ant-color-border); border-radius: 4px;
+  justify-content: space-between; background: transparent; gap: 0;
+}
+.gc-designer-ribbon-static-combo .gc-designer-ribbon-text { padding: 2px 4px; line-height: 14px; font-size: 12px; white-space: nowrap; }
+.gc-designer-ribbon-static-combo .gc-designer-ribbon-list-btn { display: flex; align-items: center; justify-content: center; width: 16px; height: 24px; flex: 0 0 16px; }
+.gc-designer-ribbon-spinner {
+  display: flex; align-items: stretch; box-sizing: border-box; width: 80px; height: 24px; flex: 0 0 auto; margin: 0;
+  border: 1px solid var(--ant-color-border); border-radius: 4px; background: var(--ant-color-bg-container); overflow: hidden;
+}
+.gc-designer-ribbon-spinner > .ant-input { flex: 1 1 auto; min-width: 0; height: 22px; padding: 0 0 0 3px; font-size: 12px; border-radius: 0; }
+.gc-designer-ribbon-spinner-buttons { display: flex; flex-direction: column; flex: 0 0 19px; width: 19px; height: 22px; border-left: 1px solid var(--ant-color-border); box-sizing: border-box; }
+.gc-designer-ribbon-spinner-buttons > .ant-btn { height: 11px; width: 18px; min-width: 0; padding: 0; border-radius: 0; display: flex; align-items: center; justify-content: center; }
+.gc-designer-ribbon-spinner-up .gc-designer-ribbon-list-triangle { transform: rotate(180deg); }
+.gc-designer-ribbon-spinner-buttons .gc-designer-ribbon-list-triangle { transform-origin: 5px 5.5px; }
+.gc-designer-ribbon-spinner-buttons .gc-designer-ribbon-list-triangle { flex-basis: 10px; }
+.gc-designer-ribbon-label.gc-designer-ribbon-label-icon { height: 28px; padding: 0 0 0 6px; gap: 4px; box-sizing: border-box; }
+.gc-designer-ribbon-label.gc-designer-ribbon-label-icon > .gc-designer-ribbon-text { padding: 5px 4px; line-height: 18px; }
+.gc-designer-ribbon-label:not(.gc-designer-ribbon-label-icon) { height: 18px; padding: 0; }
+.gc-designer-ribbon-label:not(.gc-designer-ribbon-label-icon) > .gc-designer-ribbon-text { padding: 0 4px; line-height: 18px; }
+/* Sheet Options: centred caption labels, 17px separators and the PrintLineVisible box 24px lower. */
+.rb-sheet-options .gc-designer-ribbon-label:not(.gc-designer-ribbon-label-icon) { align-self: center; }
+.rb-sheet-options .gc-designer-ribbon-separator { height: 17px; margin: 24.5px 3px 24.5px 2px; align-self: flex-start; }
+.rb-sheet-options .gc-designer-print-line-visible { margin-top: 24px; align-self: flex-start; }
+.rb-sheet-options .gc-designer-print-line-visible .ant-checkbox-wrapper.gc-designer-ribbon-check-box { margin: 0; }
+/* View > Selection Pane: a checkbox-style big button, 74x76, glyph 4px from the top. */
+.gc-designer-ribbon .gc-designer-ribbon-big-command.ant-btn[data-command="ribbon.selectionPaneButton"] { height: 76px; padding-top: 4px; gap: 4px; width: 74px; }
+.gc-theme-setting-icon-border, .gc-theme-sub-icon { display: flex; flex: 0 0 auto; }
+.gc-theme-setting-icon-border { width: 30px; height: 30px; }
+.gc-theme-sub-icon { width: 18px; height: 18px; }
+/* Icon + caption command buttons (Resize Table, Convert to Range ...): 24px high, glyph 7px from the left, 5px gap. */
+.gc-designer-ribbon .ant-btn.gc-designer-ribbon-button-text { width: auto; border: 0; padding: 0 2px 0 7px; gap: 5px; justify-content: flex-start; flex: 0 0 auto; }
+/* Name fields of the contextual tabs: a plain 23px text box. */
+.gc-designer-ribbon-comboBox.gc-designer-ribbon-textbox { height: 23px; }
+.gc-designer-ribbon-textbox .ant-space-compact { width: 100%; }
+.gc-designer-ribbon-textbox .ant-input { height: 23px; border-radius: 4px; border-right-width: 1px; padding: 0 4px; font-size: 13.3333px; width: 100%; }
+[data-command="ribbon.fitPageTall"] .ant-space-compact { margin-top: 2px; }
+.rb-sheet-options .gc-designer-component-container:has(> .gc-designer-ribbon-separator) { align-self: flex-start; }
+.gc-designer-ribbon-label-glyph { display: flex; flex: 0 0 16px; width: 16px; height: 16px; }
+.gc-designer-ribbon-group .gc-designer-ribbon-list-large { align-self: flex-start; }
+/* Disabled commands (reference): the whole control at half opacity, caption in the normal text colour. */
+.gc-designer-ribbon .ant-btn:disabled, .gc-designer-ribbon .ant-btn.ant-btn-disabled { opacity: .5; color: var(--ant-color-text); background: transparent; }
+.gc-designer-ribbon .ant-btn[data-command="ribbon.subtotal"].gc-designer-ribbon-button-text { width: 79.05px; padding-left: 5px; }
+.gc-designer-ribbon-group .gc-designer-component-container-vertical > .gc-designer-ribbon-list-large:only-child { margin-bottom: auto; }
+.gc-designer-ribbon .ant-btn[data-command="ribbon.subtotal"].gc-designer-ribbon-button-text { gap: 4px; }
+/* While the tab row shows scroll arrows the reference paints half-opaque (disabled) controls into their own
+ * compositing layer, which renders their captions with grey-scale smoothing; the same hint reproduces it. */
+.gc-designer-ribbon:has(.ant-tabs-nav[data-scroll-right="true"], .ant-tabs-nav[data-scroll-left="true"]) :is(.ant-btn:disabled, .ant-checkbox-wrapper-disabled) { will-change: opacity; }
+/* Contextual tabs (Table Design, Chart Design ...) carry the brand green caption, selected or not. */
+.gc-designer-ribbon-tabs .ant-tabs-tab .ant-tabs-tab-btn:has(> .gc-designer-ribbon-tab-placeholder[data-contextual="true"]) { color: var(--designer-contextual-tab-color, #217346); }
+.gc-designer-component-container.gc-designer-component-container-vertical.rb-nested { padding: 0; justify-content: flex-start; }
+.rb-nested > .gc-designer-component-container { padding: 0; }
+.rb-table-binding .gc-designer-component-container:empty { display: none; }
+.gc-designer-component-container-vertical.no-padding-top:has(> .rb-nested) { justify-content: flex-start; }
+.gc-designer-component-container-vertical > .rb-nested { flex: 0 0 auto; height: auto; margin-top: 3.833px; }
+.gc-designer-component-container-vertical > .rb-nested + .gc-designer-component-container { flex: 0 0 auto; margin-top: 3.833px; }
+/* Shape Styles gallery: seven 60x66 tiles side by side and a 20px scroll column (reference: 430px window + buttons). */
+.gc-designer-ribbon .ant-btn[data-command^="ribbon.shapeStyle"]:not([data-command="ribbon.shapeStylesMore"]) { width: 60px; height: 66px; padding: 0; flex: 0 0 60px; align-self: flex-start; justify-content: center; border-radius: 0; }
+.gc-designer-ribbon .ant-btn[data-command="ribbon.shapeStylesMore"] { width: 20px; height: 66px; align-self: flex-start; padding: 0; }
+[data-command="ribbon.fontSize"].gc-designer-ribbon-comboBox { background: var(--ant-color-bg-container); border-radius: 4px; }
+[data-command="ribbon.fontSize"] .ant-input { background: transparent; }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-item { border-color: transparent; }

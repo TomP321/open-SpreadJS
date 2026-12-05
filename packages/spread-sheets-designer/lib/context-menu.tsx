@@ -7,7 +7,7 @@ import { resolveText } from './resolve.ts';
 import { contextMenuEntries } from './context-menu-model.ts';
 import { contextAntItems } from './context-menu-render.tsx';
 import { useContextMenuNavigation } from './context-menu-navigation.ts';
-import { contextMenuTheme } from './context-menu-theme.ts';
+import { contextMenuTheme, contextSurfaceColours } from './context-menu-theme.ts';
 import { popupFontFamily } from './designer-class/default-ui-theme.ts';
 
 const ContextMenuSurface: FC<{ menu: ContextMenuState }> = ({ menu }) => {
@@ -34,9 +34,8 @@ const ContextMenuSurface: FC<{ menu: ContextMenuState }> = ({ menu }) => {
     fontFamily: popupFontFamily(token.fontFamily),
     fontSize: token.fontSize,
     lineHeight: token.lineHeight,
-    color: token.colorText,
+    ...contextSurfaceColours(token),
     borderRadius: token.borderRadiusLG,
-    background: token.colorBgElevated,
   };
   return (
     <div ref={mountMenu} className="os-context-surface gc-designer-context-menu"

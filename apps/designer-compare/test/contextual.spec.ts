@@ -21,9 +21,9 @@ test.setTimeout(240_000);
 /** Rail captions, selected tab marked with `*` (license tab filtered out). */
 async function rail(page: Page): Promise<string[]> {
   const entries: { text: string; sel: boolean }[] = await page.evaluate(() =>
-    [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text')]
+    [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab')]
       .filter((e) => e.getBoundingClientRect().width > 0)
-      .map((e) => ({ text: ((e.querySelector('.sd-text-content') ?? e).textContent ?? '').trim(), sel: e.className.includes('selected') || e.getAttribute('aria-selected') === 'true' })));
+      .map((e) => ({ text: ((e.querySelector('.sd-text-content') ?? e).textContent ?? '').trim(), sel: e.className.includes('selected') || e.className.includes('ant-tabs-tab-active') || e.getAttribute('aria-selected') === 'true' })));
   return entries.filter((e) => e.text && !/License/i.test(e.text)).map((e) => `${e.text}${e.sel ? '*' : ''}`);
 }
 
@@ -85,10 +85,10 @@ async function messageBox(page: Page): Promise<{ title: string; text: string; bu
   const box = await page.evaluate(() => {
     const root = [...document.querySelectorAll('[role="dialog"]')].find((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
     if (!root) return null;
-    const message = root.querySelector('.alert-message, .gc-messagebox-text');
-    const footer = root.querySelector('.gc-designer-dialog-footer, .gc-dialog-footer');
+    const message = root.querySelector('.alert-message, .gc-messagebox-text, .ant-alert-section');
+    const footer = root.querySelector('.gc-designer-dialog-footer, .gc-dialog-footer, .ant-modal-footer');
     return {
-      title: (root.querySelector('.gc-designer-dialog-title, .gc-messagebox-title')?.textContent ?? '').trim(),
+      title: (root.querySelector('.gc-designer-dialog-title, .gc-messagebox-title, .ant-modal-title')?.textContent ?? '').trim(),
       text: (message?.textContent ?? '').trim(),
       buttons: [...(footer?.querySelectorAll('button') ?? [])].map((b) => (b.textContent ?? '').trim()).filter(Boolean),
     };
@@ -101,7 +101,7 @@ async function messageBox(page: Page): Promise<{ title: string; text: string; bu
 async function dismissBox(page: Page): Promise<void> {
   const at = await page.evaluate(() => {
     const root = [...document.querySelectorAll('[role="dialog"]')].find((e) => e.getBoundingClientRect().width > 0);
-    const button = root?.querySelector('.gc-designer-dialog-footer button, .gc-dialog-footer button') ?? null;
+    const button = root?.querySelector('.gc-designer-dialog-footer button, .gc-dialog-footer button, .ant-modal-footer button') ?? null;
     if (!button) return null;
     const r = button.getBoundingClientRect();
     return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
@@ -470,7 +470,7 @@ async function clickCommandTab(page: Page, tabText: string): Promise<void> {
   /* Both products duplicate the label (`.sd-text-content` + `.sd-text-placeholer`),
    * so the tab is found by the visible caption, exactly like `rail()` reads it. */
   const at = await page.evaluate((label) => {
-    const hit = [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text')]
+    const hit = [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab')]
       .filter((e) => e.getBoundingClientRect().width > 0)
       .map((e) => ({ e, text: (((e.querySelector('.sd-text-content') ?? e).textContent ?? '') as string).replace(/\s+/g, ' ').trim() }))
       .find((x) => x.text === label);

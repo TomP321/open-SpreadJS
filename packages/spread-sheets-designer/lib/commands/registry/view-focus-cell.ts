@@ -4,7 +4,7 @@ import { rc, rcT } from "./resources.ts";
 export const createViewFocusCellSpecs = (): Record<string, Spec> => ({
   focusCell: {
     text: rc("focusCellText"),
-    title: rcT("focusCellTip"),
+    tip: rcT("focusCellTip"),
     type: "RibbonList",
     iconClass: "ribbon-button-focuscell",
     bigButton: true,

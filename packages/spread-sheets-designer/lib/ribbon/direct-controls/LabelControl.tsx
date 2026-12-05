@@ -18,10 +18,10 @@ export const LabelControl: FC<LabelControlProps> = ({ name, text, title, icon, w
         align="center"
         data-command={`ribbon.${name}`}
         aria-label={title}
-        className="gc-designer-ribbon-label"
+        className={`gc-designer-ribbon-label${icon ? " gc-designer-ribbon-label-icon" : ""}`}
         style={{ minWidth: width, flexShrink: 0 }}
       >
-        {icon && <DesignerIcon className={icon} size={RIBBON_ICON} />}
+        {icon && <span className="gc-designer-ribbon-icon gc-designer-ribbon-label-glyph"><DesignerIcon className={icon} size={RIBBON_ICON} /></span>}
         <span className="gc-designer-ribbon-text">{text}</span>
       </Flex>
     </Tooltip>

@@ -7,8 +7,7 @@ export const analyzeFieldGroups: IButtonGroup[] = [
       dir(
         "vertical",
         [
-          { commands: ["pivotTableNameLabel"] },
-          { commands: ["pivotTableName"] },
+          dir("vertical", [{ commands: ["pivotTableNameLabel"] }, { commands: ["pivotTableName"] }], "rb-nested"),
           dir("horizontal", [
             { commands: ["pivotTableOptions"] },
             dropdown("pivotTableOptionsList", [
@@ -26,8 +25,7 @@ export const analyzeFieldGroups: IButtonGroup[] = [
       dir(
         "vertical",
         [
-          { commands: ["pivotTableActiveFieldLabel"] },
-          { commands: ["pivotTableActiveField"] },
+          dir("vertical", [{ commands: ["pivotTableActiveFieldLabel"] }, { commands: ["pivotTableActiveField"] }], "rb-nested"),
           { commands: ["pivotTableFieldSetting"] },
         ],
         "no-padding-top",

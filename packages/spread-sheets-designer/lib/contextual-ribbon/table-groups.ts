@@ -9,8 +9,7 @@ import { c, dir, dropdown, g, sep } from './builders.ts';
 export const tableDesignGroups: IButtonGroup[] = [
   g('Properties', 'ribbon-thumbnail-properties', {
     children: [dir('vertical', [
-      { commands: ['tableNameLabel'] },
-      { commands: ['tableName'] },
+      dir('vertical', [{ commands: ['tableNameLabel'] }, { commands: ['tableName'] }], 'rb-nested'),
       { commands: ['resizeTable'] },
     ], 'no-padding-top')],
   }, { class: 'rb-table-properties' }),
@@ -29,8 +28,7 @@ export const tableDesignGroups: IButtonGroup[] = [
   }, { class: 'rb-table-styles' }),
   g('Table Binding', 'ribbon-thumbnail-table-binding', {
     children: [dir('vertical', [
-      { commands: ['tableBindingSourceLabel'] },
-      { commands: ['tableBindingSource'] },
+      dir('horizontal', [{ commands: ['tableBindingSourceLabel'] }, { commands: ['tableBindingSource'] }], 'rb-nested'),
       { commands: ['ConvertToDataTable'] },
       { commands: ['ConvertFromDataTable'] },
     ], 'no-padding-top')],

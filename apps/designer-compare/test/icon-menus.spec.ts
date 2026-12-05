@@ -55,7 +55,7 @@ async function openRibbonMenu(page: Page, command: string): Promise<void> {
 
 async function selectTab(page: Page, label: string): Promise<void> {
   await page.evaluate((label) => {
-    [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text')].find((e) => e.getAttribute('aria-label') === label)?.click();
+    [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab-btn')].find((e) => (e.getAttribute('aria-label') ?? e.firstChild?.textContent) === label)?.click();
   }, label);
   await page.waitForTimeout(200);
 }
@@ -869,7 +869,7 @@ test.describe('TASK 55 icon and menu audit', () => {
     try {
       await boot(ours, 'ours');
       await ours.evaluate(() => {
-        [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text')].find((e) => (e.getAttribute('aria-label') ?? e.textContent ?? '').trim() === 'View')?.click();
+        [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab-btn')].find((e) => (e.getAttribute('aria-label') ?? e.firstChild?.textContent ?? '').trim() === 'View')?.click();
       });
       await ours.waitForTimeout(250);
       await openRibbonMenu(ours, 'focusCell');

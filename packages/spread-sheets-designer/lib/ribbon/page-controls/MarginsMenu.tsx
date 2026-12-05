@@ -69,7 +69,7 @@ export const MarginsMenu: FC = () => {
         </table>
       </div>
       <Divider style={{ marginBlock: token.marginXXS }} />
-      <Button type="text" role="menuitem" aria-label={customTitle} data-command="menu.customMargins"
+      <Button type="text" role="menuitem" aria-label={customTitle} data-command="menu.customMargins" className="gc-designer-ribbon-list-item-container"
         style={{ textAlign: 'start', justifyContent: 'flex-start' }}
         onClick={event => {
           event.stopPropagation();

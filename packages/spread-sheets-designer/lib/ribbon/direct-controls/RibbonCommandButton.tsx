@@ -32,7 +32,9 @@ export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
     'gc-designer-ribbon-button',
     big && 'gc-designer-ribbon-big-command',
     toggle && 'gc-designer-ribbon-check-box',
+    !big && !toggle && text && 'gc-designer-ribbon-button-text',
     name === 'commandPaletteButton' && 'gc-command-palette-trigger-button',
+    /^shapeStyle[1-7]$/.test(name) && 'gc-shape-style-tile',
   ].filter(Boolean).join(' ');
   return (
     <Tooltip title={title} placement="bottom" trigger={['hover', 'focus']} zIndex={10001}>
@@ -48,19 +50,15 @@ export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
         color="default"
         variant={checked ? 'filled' : 'text'}
         size="small"
-        icon={big ? undefined : icon}
+        icon={icon}
         style={{
           maxWidth: big ? command.maxWidth : undefined,
           minWidth: !big ? command.maxWidth : undefined,
         }}
         onClick={handleClick}
       >
-        {big ? (
-          <>
-            {icon}
-            <span className="gc-designer-ribbon-text">{text}</span>
-          </>
-        ) : text ? <span className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">{text}</span> : undefined}
+        {big ? <span className="gc-designer-ribbon-text">{text}</span>
+          : text ? <span className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">{text}</span> : undefined}
       </Button>
     </Tooltip>
   );

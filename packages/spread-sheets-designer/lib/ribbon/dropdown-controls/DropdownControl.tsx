@@ -27,6 +27,8 @@ export const DropdownControl: FC<DropdownControlProps> = ({ name, node }) => {
   const big = isBig(designer, command) && currentRibbon(designer).ribbonHeight >= 115;
   const text = command?.text ? resource(designer, command.text) : '';
   const title = commandTitle(designer, command, name) || name;
+  // A command that carries a description (`tip`) instead of a title shows it as the tooltip; its accessible name stays the caption.
+  const tooltip = !command?.title && command?.tip ? resource(designer, command.tip) : title;
   // The undo/redo history carets dim with their main button, although their API state stays enabled.
   const historyOwner = historyOwners[name];
   const disabled = state.enabled === false || (historyOwner !== undefined && designer.getCommandState(historyOwner).enabled === false);
@@ -58,17 +60,17 @@ export const DropdownControl: FC<DropdownControlProps> = ({ name, node }) => {
     name === 'sparklineGallery' && 'sparklineGallery-dropdown-container',
     !big && isChartPreviewGallery(name) && 'gc-designer-large-icon',
   ].filter(Boolean).join(' ');
-  const icon = <DesignerIcon className={command?.iconClass} size={big || isChartPreviewGallery(name) ? RIBBON_ICON_LARGE : RIBBON_ICON} />;
+  const icon = <DesignerIcon className={command?.iconClass} size={big ? RIBBON_ICON_LARGE : RIBBON_ICON} />;
   return (
-    <Tooltip title={title} placement="bottom" zIndex={10001} open={expanded ? false : undefined}>
+    <Tooltip title={tooltip} placement="bottom" zIndex={10001} open={expanded ? false : undefined}>
       <Flex className={classes} data-buttontype="dropdown" data-command={`ribbon.${name}`}
         role="group" aria-label={title} onClick={handleOpen}>
-        {!overflow && <Button className="ribbon-split-btn" size="small" type="text" aria-label={title}
+        {!overflow && <Button className="ribbon-split-btn gc-designer-ribbon-list-hover-item" size="small" type="text" aria-label={title}
           disabled={disabled} tabIndex={-1} onClick={handleMain}>
           {icon}
           {!big && showText && <span className="gc-designer-ribbon-text">{text}</span>}
         </Button>}
-        <Button className="dropdown-btn" size="small" color="default" variant={expanded ? 'filled' : 'text'}
+        <Button className="dropdown-btn gc-designer-ribbon-list-hover-item" size="small" color="default" variant={expanded ? 'filled' : 'text'}
           role="button" aria-haspopup="true" aria-expanded={expanded} aria-label={title} disabled={disabled} tabIndex={-1}
           onClick={handleOpen}>
           <DropdownCaption text={big ? text : undefined} vertical={big} />

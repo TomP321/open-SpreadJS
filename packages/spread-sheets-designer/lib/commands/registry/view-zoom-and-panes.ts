@@ -57,6 +57,7 @@ export const createViewZoomAndPanesSpecs = (): Record<string, Spec> => ({
     type: "checkbox",
     iconClass: "gc-designer-selection-pane-ribbon",
     bigButton: true,
+    maxWidth: 74,
   },
   commandPaletteButton: {
     text: rc("commandPaletteButtonText"),

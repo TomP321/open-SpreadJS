@@ -23,3 +23,16 @@ Nessuna tolleranza, soglia o valore atteso modificato.
 - `context-tab-color.spec.ts`: i campioni colore del nostro menu sono `menuitem` (non `radio`): `[role="menuitem"][aria-label="#C00000"]` e `getByRole('menuitem', { name: 'Accent 1 80' })` sul nostro lato.
 - `context-entries.spec.ts`: l'estrattore del nostro menu legge le righe dalla lista `ul[role="menu"]` (separatore `ant-menu-item-divider`, blocco incolla `.os-context-paste` con i suoi sei pulsanti, sottomenu = `li.ant-menu-submenu`) e prende il popup di sottomenu visibile (le libreria lascia nascosti quelli aperti prima).
 
+
+## Tranche 3 — altre schede del ribbon, schede contestuali, overflow, tema scuro
+
+- `test/task153-menu-icons.test.ts`, «Data Bars bars are a staircase of DIFFERENT lengths»: prima la cornice del disegno doveva essere `stroke="#595959"` (grigio scuro, 1.4 px); dopo `stroke="#8392a1"`. Motivo: misura sul riferimento (tile 1x del menu Conditional Format > Data Bars, pixel della cornice `rgb(131,146,161)`, righe della griglia `rgb(192,203,220)`); il disegno è nostro, cambia solo il colore. Invariate le verifiche su 48 barre, 4 lunghezze diverse e dissolvenza a bianco.
+- Nessun altro test unitario preesistente è stato modificato o rimosso. Nuovi test: `test/ribbon-tab-row-scroll.test.ts` (freccia che scorre la riga di 63 px, limiti, frecce mostrate/nascoste, collegamento del componente), `test/default-ui-theme-dark.test.ts` (superfici scure di riferimento con `darkAlgorithm`, anche in un elenco di algoritmi), `test/data-bar-preview.test.tsx` (id del gradiente senza spazi: «Light Blue» non torna più nero; ordine dei preset e tile rosa di «Purple»), una prova in `test/ribbon-direct-controls-antd.test.ts` (casella Sheet Options con glifo disegnato e `aria-checked` sull'input che porta `data-command`), una in `packages/spread-sheets/test/t80-rendering-draw.test.ts` (area fuori dalla griglia bianca di default, `grayAreaBackColor` rispettato).
+
+## Playwright (apps/designer-compare/test): solo locator
+
+Nessuna tolleranza, soglia o valore atteso modificato.
+
+- `dark-theme.spec.ts`: le schede si cercano anche come `.gc-designer-ribbon-tabs .ant-tabs-tab` / `.ant-tabs-tab-btn` (selezionata = `ant-tabs-tab-active`); `fileBtn`, `fontSizeFrame`, `fontSizeInput` anche con `[data-command="fileMenuButton"]`, `[data-command="ribbon.fontSize"]` e il suo `.ant-input`; la voce del menu contestuale anche come `li.ant-menu-item`, l'intestazione «Paste Options» anche come `.os-context-paste .ant-menu-item-group-title`; il titolo dei dialoghi anche come `.ant-modal-title`.
+
+- `test/ribbon-theme-controls-antd.test.ts`, «retains the separate Colors and Fonts dispatch to the existing command path»: prima il clic su «Colors» / «Fonts» doveva chiamare `executeCommand('ThemeColors' | 'ThemeFonts')` (nell'app reale il comando mostrava solo «You cannot use this command on a protected sheet» e la galleria non si apriva mai); dopo il clic apre la galleria (`openMenu.command` = `ThemeColors` / `ThemeFonts`) e non esegue alcun comando. Motivo: il riferimento apre la galleria (prova `page-layout-model.spec.ts` «Colors and Fonts galleries patch the current theme like the trial», rotta da quando il controllo era migrato). Invariata la prova della galleria Themes, dell'ancora e dell'applicazione ai fogli.

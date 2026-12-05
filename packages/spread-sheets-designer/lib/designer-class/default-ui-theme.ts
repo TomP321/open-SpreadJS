@@ -1,4 +1,5 @@
 import type { ThemeConfig } from "antd";
+import { darkColourTheme, usesDarkAlgorithm } from "./dark-ui-theme.ts";
 import type { DesignerConfigProviderTheme } from "../config-provider-theme.ts";
 
 /**
@@ -116,8 +117,16 @@ function mergeThemes(base: ThemeConfig, extra: ThemeConfig): ThemeConfig {
 
 /**
  * Default theme given the consumer's theme. The colour part is skipped when the
- * consumer selects an algorithm (e.g. dark), so the algorithm can derive colours.
+ * consumer selects an algorithm, so the algorithm can derive colours.
  */
 export function resolveDefaultUiTheme(consumer?: DesignerConfigProviderTheme): ThemeConfig {
   return consumer?.algorithm ? geometryTheme : mergeThemes(geometryTheme, lightColourTheme);
+}
+
+/**
+ * Theme the Designer mounts underneath the consumer's: the default theme, plus the
+ * reference dark surfaces when the consumer selects the dark algorithm.
+ */
+export function resolveDesignerUiTheme(consumer?: DesignerConfigProviderTheme): ThemeConfig {
+  return usesDarkAlgorithm(consumer) ? mergeThemes(geometryTheme, darkColourTheme) : resolveDefaultUiTheme(consumer);
 }

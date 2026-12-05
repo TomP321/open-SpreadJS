@@ -3,7 +3,7 @@ import { r } from './builders.ts';
 
 export const tableCommandSpecs: Record<string, Spec> = {
   /* Table Design ---------------------------------------------------------- */
-  tableNameLabel: { text: r('ribbon.tableDesign.tableName'), title: r('ribbon.tableDesign.tableName'), type: 'label', maxWidth: 99 },
+  tableNameLabel: { text: r('ribbon.tableDesign.tableName'), title: r('ribbon.tableDesign.tableName'), type: 'label' },
   tableName: { title: r('ribbon.tableDesign.tableName'), type: 'comboBox', comboWidth: 110 },
   resizeTable: { text: r('ribbon.tableDesign.resizeTable'), title: r('ribbon.tableDesign.resizeTable'), iconClass: 'ribbon-button-resize-table' },
   convertToRange: { text: r('ribbon.tableDesign.toRange'), title: r('ribbon.tableDesign.toRange'), iconClass: 'ribbon-button-converttorange' },
@@ -17,10 +17,10 @@ export const tableCommandSpecs: Record<string, Spec> = {
   tableStyleResizeHandler: { text: r('ribbon.tableDesign.reszieHandler'), title: r('ribbon.tableDesign.reszieHandler'), type: 'checkbox' },
   tableStyleFilterButton: { text: r('ribbon.tableDesign.filterButton'), title: r('ribbon.tableDesign.filterButton'), type: 'checkbox' },
   tableStyleTotalRowList: { text: r('ribbon.tableDesign.totalRowList'), title: r('ribbon.tableDesign.totalRowList'), type: 'checkbox' },
-  tableBindingSourceLabel: { text: r('ribbon.tableDesign.tableBindingSource'), title: r('ribbon.tableDesign.tableBindingSource'), type: 'label', maxWidth: 99 },
+  tableBindingSourceLabel: { text: r('ribbon.tableDesign.tableBindingSource'), title: r('ribbon.tableDesign.tableBindingSource'), type: 'label' },
   /* Trial Table Binding group is 208px wide and its binding input fills 199px
    * (measure2-official.json). */
-  tableBindingSource: { title: r('ribbon.tableDesign.tableBindingSource'), type: 'comboBox', comboWidth: 199 },
+  tableBindingSource: { title: r('ribbon.tableDesign.tableBindingSource'), type: 'comboBox', comboWidth: 110 },
   ConvertToDataTable: { text: r('ribbon.tableDesign.convertToDataTable'), title: r('ribbon.tableDesign.convertToDataTable'), iconClass: 'ribbon-button-convert-to-data-table' },
   ConvertFromDataTable: { text: r('ribbon.tableDesign.convertFromDataTable'), title: r('ribbon.tableDesign.convertFromDataTable'), iconClass: 'ribbon-button-convert-from-data-table' },
 
