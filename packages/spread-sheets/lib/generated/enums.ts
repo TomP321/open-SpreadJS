@@ -1,6 +1,7 @@
 // Generated from public API enum facts; no vendor implementation or comments.
 export namespace GC {
 export namespace Data {
+/** Bit flags for row and column state metadata. TableSheet hasRowState currently recognizes active, selected, dirty, inserted and updated only. */
 export enum RowColumnStates {
 "hover" = 1,
 "readonly" = 4,
@@ -15,6 +16,7 @@ export enum RowColumnStates {
 }
 }
 export namespace Data {
+/** Direction of a view state rule. @remarks Partial: custom rules store the direction but the renderer does not apply it. */
 export enum StateRuleDirection {
 "none" = 0,
 "row" = 1,
@@ -23,12 +25,14 @@ export enum StateRuleDirection {
 }
 }
 export namespace Data {
+/** Area codes for view style rules: column header or data viewport. @remarks Partial: custom rules store the area but the renderer does not apply it. */
 export enum ViewArea {
 "colHeader" = 1,
 "viewport" = 3,
 }
 }
 export namespace Pivot {
+/** Axis for placing the value-field grouping; use with dataPosition and a zero-based insertion index. */
 export enum DataPosition {
 "row" = 0,
 "col" = 1,
@@ -36,6 +40,7 @@ export enum DataPosition {
 }
 }
 export namespace Pivot {
+/** Calendar bucket for a grouped source field. @remarks Partial: days, months, quarters and years are implemented; time-of-day units fall back to day buckets. */
 export enum DateGroupType {
 "seconds" = 0,
 "minutes" = 1,
@@ -47,6 +52,7 @@ export enum DateGroupType {
 }
 }
 export namespace Pivot {
+/** Calendar component for advanced date filter descriptors. @remarks Not implemented: the pivot filter evaluator does not interpret these components. */
 export enum PivotAdvancedDateFilterBy {
 "month" = 1,
 "quarter" = 2,
@@ -54,6 +60,7 @@ export enum PivotAdvancedDateFilterBy {
 }
 }
 export namespace Pivot {
+/** Comparison of pivot item labels. Numeric-looking labels compare numerically; prefix/suffix checks are case-sensitive. @remarks Partial: inclusive greater/less comparisons are reversed in the current evaluator. */
 export enum PivotCaptionFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -72,6 +79,7 @@ export enum PivotCaptionFilterOperator {
 }
 }
 export namespace Pivot {
+/** Identifies a caption, date, aggregate-value or ranked-item filter payload. @remarks Partial: date-specific evaluation is not implemented. */
 export enum PivotConditionType {
 "caption" = 0,
 "date" = 1,
@@ -80,6 +88,7 @@ export enum PivotConditionType {
 }
 }
 export namespace Pivot {
+/** Type inferred from nonempty source values for cache storage, sorting and field placement; mixed values are classified as strings. */
 export enum PivotDataType {
 "number" = 0,
 "string" = 1,
@@ -87,6 +96,7 @@ export enum PivotDataType {
 }
 }
 export namespace Pivot {
+/** Date comparison and calendar-window codes for pivot filters. @remarks Not implemented: date conditions do not have a dedicated evaluator. */
 export enum PivotDateFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -132,6 +142,7 @@ export enum PivotDateFilterOperator {
 }
 }
 export namespace Pivot {
+/** Transformation of displayed aggregate values. @remarks Partial: normal and percentages of total, row or column are implemented; other modes retain the raw aggregate. Ratios do not set a percentage format. */
 export enum PivotShowDataAs {
 "normal" = 0,
 "percentOfTotal" = 1,
@@ -151,6 +162,7 @@ export enum PivotShowDataAs {
 }
 }
 export namespace Pivot {
+/** Base item selection for a relative value transformation. @remarks Not implemented: the setting is stored but relative transformations are not evaluated. */
 export enum PivotShowDataAsBaseItemType {
 "item" = 0,
 "next" = 1,
@@ -158,18 +170,21 @@ export enum PivotShowDataAsBaseItemType {
 }
 }
 export namespace Pivot {
+/** Marks calculated and grouped source fields in getSourceFields; ordinary source columns have no fieldType. */
 export enum PivotSourceFieldType {
 "isCalcField" = 0,
 "isGroupField" = 1,
 }
 }
 export namespace Pivot {
+/** Selects the highest or lowest ranked items by aggregate value. @remarks Partial: bottom ranking can select an excluded item when layout re-evaluates scores against already filtered rows. */
 export enum PivotTop10FilterOperator {
 "top" = 1,
 "bottom" = -1,
 }
 }
 export namespace Pivot {
+/** Determines the number of items retained: rounded count, percentage of item count (rounded up), or percentage of aggregate sum. @remarks Partial: the sum cutoff is computed from descending scores even for bottom filters. */
 export enum PivotTop10FilterType {
 "count" = 0,
 "percent" = 1,
@@ -177,6 +192,7 @@ export enum PivotTop10FilterType {
 }
 }
 export namespace Pivot {
+/** Numeric aggregate comparison for value filters; between includes both bounds and null aggregates are excluded. */
 export enum PivotValueFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -189,6 +205,7 @@ export enum PivotValueFilterOperator {
 }
 }
 export namespace Pivot {
+/** Ordering of pivot items. Supply customSortList or customSortCallback for a custom order; the custom code alone falls back to ascending. */
 export enum SortType {
 "asc" = 0,
 "desc" = 1,
@@ -196,6 +213,7 @@ export enum SortType {
 }
 }
 export namespace Pivot {
+/** Aggregate applied to a value field or dimension subtotal, including counts, numerical summaries and sample/population statistics. */
 export enum SubtotalType {
 "average" = 0,
 "count" = 1,
@@ -244,6 +262,7 @@ export enum AsyncFunctionEvaluateMode {
 }
 export namespace Spread {
 export namespace Commands {
+/** Codici numerici dei tasti per registrare le scorciatoie dei comandi, non stringhe DOM KeyboardEvent.key. */
 export enum Key {
 "left" = 37,
 "right" = 39,
@@ -273,6 +292,7 @@ export enum Key {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Controls whether calculated items contribute to aggregates; exclude also leaves calculated-item cells without a value. */
 export enum CalcItemAggregation {
 "include" = 0,
 "exclude" = 1,
@@ -281,6 +301,7 @@ export enum CalcItemAggregation {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Order of report filter placement. @remarks Partial: the option is retained in JSON as pageOverThenDown, but does not change the layout. */
 export enum DisplayFields {
 "downThenOver" = 0,
 "overThenDown" = 1,
@@ -289,6 +310,7 @@ export enum DisplayFields {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Selects which row and column grand totals are emitted, or disables both. */
 export enum GrandTotalPosition {
 "none" = 0,
 "row" = 1,
@@ -299,6 +321,7 @@ export enum GrandTotalPosition {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Row or column axis code for pivot area descriptors. @remarks Not implemented: the core does not use this enum for area matching. */
 export enum PivotAreaAxisType {
 "row" = 0,
 "col" = 1,
@@ -307,6 +330,7 @@ export enum PivotAreaAxisType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Reference representation codes for pivot areas. @remarks Not implemented: no core operation switches between these modes. */
 export enum PivotAreaReference {
 "cellReference" = 0,
 "getPivotData" = 1,
@@ -315,6 +339,7 @@ export enum PivotAreaReference {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Region selector for pivot cell styles and area matching. @remarks Partial: button has no theme slot or dedicated matching rule; all, corner and topRight use the available report cell kinds. */
 export enum PivotAreaType {
 "all" = 0,
 "button" = 1,
@@ -325,6 +350,7 @@ export enum PivotAreaType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Stacked or flowing arrangement of the field panel; setting it switches the CSS layout class without rebuilding the panel. */
 export enum PivotPanelLayoutType {
 "stack" = 0,
 "flow" = 1,
@@ -333,6 +359,7 @@ export enum PivotPanelLayoutType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Bitmask of field list, field placement areas and saved-view list; combine flags with bitwise OR for sectionVisibility. */
 export enum PivotPanelSection {
 "fields" = 1,
 "area" = 2,
@@ -342,6 +369,7 @@ export enum PivotPanelSection {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Role of a source field in a report: page filter, row grouping, column grouping or aggregated value. */
 export enum PivotTableFieldType {
 "filterField" = 0,
 "rowField" = 1,
@@ -352,6 +380,7 @@ export enum PivotTableFieldType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Structure of row labels in the report: shared compact column, outlined columns or tabular columns. */
 export enum PivotTableLayoutType {
 "compact" = 0,
 "outline" = 1,
@@ -361,6 +390,7 @@ export enum PivotTableLayoutType {
 }
 export namespace Spread {
 export namespace Pivot {
+/** Placement of dimension subtotal rows before or after their detail rows, or no subtotal rows. */
 export enum SubtotalsPosition {
 "none" = 0,
 "top" = 1,
@@ -370,6 +400,7 @@ export enum SubtotalsPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Workbook option selecting which header axes allow a drag-to-move gesture. @remarks Not implemented by the grid interaction layer; the numeric option is retained. */
 export enum AllowDragHeaderToMove {
 "none" = 0,
 "column" = 1,
@@ -380,6 +411,7 @@ export enum AllowDragHeaderToMove {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controls the sheet-list button in the tab strip: never, always, or only when tabs overflow. The horizontal strip also requires tabNavigationVisible. */
 export enum AllSheetsListVisibility {
 "hide" = 0,
 "show" = 1,
@@ -389,6 +421,7 @@ export enum AllSheetsListVisibility {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Chooses whether automatic fitting should include header cells. @remarks Not implemented: the current fitting routines measure worksheet cells regardless of this workbook option. */
 export enum AutoFitType {
 "cell" = 0,
 "cellWithHeader" = 1,
@@ -398,6 +431,7 @@ export enum AutoFitType {
 export namespace Spread {
 export namespace Sheets {
 export namespace AutoMerge {
+/** Direction recorded for an auto-merge request; none removes intersecting registrations. Other directions do not create spans or change painting in the current core. */
 export enum AutoMergeDirection {
 "none" = 0,
 "column" = 1,
@@ -411,6 +445,7 @@ export enum AutoMergeDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace AutoMerge {
+/** Stores whether an auto-merge request is free or restricted. @remarks The core persists this setting but does not apply either merge algorithm. */
 export enum AutoMergeMode {
 "free" = 0,
 "restricted" = 1,
@@ -421,6 +456,7 @@ export enum AutoMergeMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace AutoMerge {
+/** Selection policy stored with an auto-merge request. @remarks Selecting a merged region is not implemented by this feature. */
 export enum SelectionMode {
 "source" = 0,
 "merged" = 1,
@@ -430,6 +466,7 @@ export enum SelectionMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Seleziona il simbolo del pulsante di cella o l'immagine personalizzata; l'icona da sola non esegue un comando. */
 export enum ButtonImageType {
 "none" = 0,
 "custom" = 1,
@@ -455,6 +492,7 @@ export enum ButtonImageType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Posiziona un pulsante nella fascia sinistra o destra del contenuto della cella, tenendo conto del padding. */
 export enum ButtonPosition {
 "left" = 0,
 "right" = 1,
@@ -463,6 +501,7 @@ export enum ButtonPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controlla quando disegnare un pulsante di cella: sempre, sulla cella attiva o in modifica, oppure solo durante la modifica. */
 export enum ButtonVisibility {
 "always" = 0,
 "onSelected" = 1,
@@ -488,6 +527,11 @@ export enum RangeReferenceRelative {
 }
 export namespace Spread {
 export namespace Sheets {
+/**
+ * Workbook recalculation policy: manual defers dependent updates until calculate.
+ * New formulas still evaluate themselves; leaving manual does not trigger a flush.
+ * @remarks partial currently behaves like auto.
+ */
 export enum CalculationMode {
 "auto" = 0,
 "manual" = 1,
@@ -497,6 +541,11 @@ export enum CalculationMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/**
+ * Scope of Workbook.calculate: all recalculates stored formulas, rebuild also
+ * reparses them and refreshes custom function bindings; minimal processes dirty work.
+ * @remarks regular does not drain the dirty queue accumulated in manual mode.
+ */
 export enum CalculationType {
 "all" = 0,
 "rebuild" = 1,
@@ -507,6 +556,7 @@ export enum CalculationType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Seleziona la granularità richiesta del selettore di calendario. @remarks Solo configurazione: il core non apre questi selettori. */
 export enum CalendarPage {
 "year" = 1,
 "month" = 2,
@@ -516,6 +566,7 @@ export enum CalendarPage {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Primo giorno della settimana richiesto per un selettore di calendario, da lunedì (1) a domenica (7). @remarks Solo configurazione: manca l'interfaccia del selettore. */
 export enum CalendarStartDay {
 "monday" = 1,
 "tuesday" = 2,
@@ -529,6 +580,7 @@ export enum CalendarStartDay {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Posiziona l'etichetta del pulsante prima (sinistra) o dopo (destra) la sua immagine. */
 export enum CaptionAlignment {
 "left" = 0,
 "right" = 1,
@@ -537,6 +589,7 @@ export enum CaptionAlignment {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Flag combinabili per gli stili sovrapposti in base allo stato della cella. Dirty e invalidFormula non vengono valutati dal renderer. */
 export enum CellStatesType {
 "hover" = 1,
 "invalid" = 2,
@@ -552,6 +605,7 @@ export enum CellStatesType {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Codici di posizionamento dell'etichetta delle checkbox; il disegno modern omette l'etichetta. */
 export enum CheckBoxTextAlign {
 "top" = 0,
 "bottom" = 1,
@@ -565,6 +619,7 @@ export enum CheckBoxTextAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Codici di direzione del layout delle liste; i renderer dei tipi di cella li memorizzano ma non li applicano. */
 export enum Direction {
 "horizontal" = 0,
 "vertical" = 1,
@@ -575,6 +630,7 @@ export enum Direction {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Codici di orientamento del separatore diagonale; il tipo Diagonal non disegna ancora il separatore. */
 export enum DivergeDirection {
 "topLeftToBottomRight" = 0,
 "bottomLeftToTopRight" = 1,
@@ -585,6 +641,7 @@ export enum DivergeDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Tipo di editor di testo richiesto; attualmente l'editor base crea un div modificabile (contenteditable) in entrambi i casi. */
 export enum EditorType {
 "textarea" = 0,
 "editableDiv" = 1,
@@ -595,6 +652,7 @@ export enum EditorType {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Modalità di ricerca dell'etichetta della ComboBox: testo letterale, indice a partire da 0 o corrispondenza per valore dell'elemento. */
 export enum EditorValueType {
 "text" = 0,
 "index" = 1,
@@ -606,6 +664,7 @@ export enum EditorValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Codici del contesto di navigazione dei link; la navigazione usa il link registrato nel foglio. */
 export enum HyperLinkTargetType {
 "blank" = 0,
 "self" = 1,
@@ -618,6 +677,7 @@ export enum HyperLinkTargetType {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Codici della modalità di selezione della lista di pulsanti; attualmente il gestore dei clic del core scrive un solo valore. */
 export enum SelectionMode {
 "single" = 0,
 "multiple" = 1,
@@ -628,6 +688,7 @@ export enum SelectionMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace CellTypes {
+/** Codici di allineamento delle etichette dei tipi di cella a lista; i renderer attuali usano un allineamento fisso. */
 export enum TextAlign {
 "left" = 2,
 "right" = 3,
@@ -639,6 +700,7 @@ export enum TextAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Axis crossing preference for axes(); the value-axis getter reports minimum as automatic, and the painter uses fixed edge positions. */
 export enum AxisCrossPoint {
 "automatic" = "auto",
 "maximum" = "max",
@@ -650,6 +712,7 @@ export enum AxisCrossPoint {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Select the primary or secondary scale when adding a series; secondary groups create their own axes. */
 export enum AxisGroup {
 "primary" = 0,
 "secondary" = 1,
@@ -660,6 +723,7 @@ export enum AxisGroup {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Direction of an axis scale in its configuration. Reversing the direction is stored but not reflected in canvas coordinates. */
 export enum AxisOrientation {
 "minMax" = 0,
 "maxMin" = 1,
@@ -670,6 +734,7 @@ export enum AxisOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Chart family and stacking/marker variant. combo is a reported state, not an accepted constructor or setter value. Box-whisker, pareto and map use simplified column fallbacks. */
 export enum ChartType {
 "combo" = 0,
 "xyScatter" = 1,
@@ -717,6 +782,7 @@ export enum ChartType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** How getColor selects from a palette: cycling or a tint ramp within/across base colors, optionally reversed. */
 export enum ColorRule {
 "cycle" = 0,
 "withinLinear" = 1,
@@ -730,6 +796,7 @@ export enum ColorRule {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Requested location relative to a plotted value. Positions are normalized by chart family; area charts omit the position. */
 export enum DataLabelPosition {
 "bestFit" = 0,
 "below" = 1,
@@ -747,6 +814,7 @@ export enum DataLabelPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Controls missing numeric data. zero substitutes 0; gaps and connected both produce null samples, which line painting skips. */
 export enum DisplayBlanksAs {
 "connected" = 0,
 "gaps" = 1,
@@ -758,6 +826,7 @@ export enum DisplayBlanksAs {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Scale label display-unit identifiers. @remarks Not implemented by the current axis setter or painter. */
 export enum DisplayUnit {
 "hundreds" = "hundreds",
 "thousands" = "thousands",
@@ -775,6 +844,7 @@ export enum DisplayUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Which side of each data point receives an error bar (positive, negative or both). */
 export enum ErrorBarType {
 "both" = 0,
 "minus" = 1,
@@ -786,6 +856,7 @@ export enum ErrorBarType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Method of computing error magnitudes: custom references, fixed amount, percentage (0–100), sample deviation or standard error. */
 export enum ErrorBarValueType {
 "custom" = 0,
 "fixedValue" = 1,
@@ -799,6 +870,7 @@ export enum ErrorBarValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Legend placement in the chart layout; the available band depends on the chart family. */
 export enum LegendPosition {
 "top" = 1,
 "right" = 2,
@@ -812,6 +884,7 @@ export enum LegendPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Stroke dash codes, translated into canvas dash arrays for supported decorations such as trendlines. */
 export enum LineType {
 "solid" = 0,
 "dot" = 1,
@@ -831,6 +904,7 @@ export enum LineType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Pattern fill identifiers. @remarks Patterned chart fills are not implemented by the current style setters and painter. */
 export enum PatternType {
 "none" = 0,
 "dottedPercent5" = 1,
@@ -888,6 +962,7 @@ export enum PatternType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Choose whether source rows or source columns form chart series; omit the orientation to infer it from the range. */
 export enum RowCol {
 "rows" = 0,
 "columns" = 1,
@@ -898,6 +973,7 @@ export enum RowCol {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Series marker shape. none disables the marker; picture is not implemented as an image and falls back to a circle. */
 export enum SymbolShape {
 "circle" = 0,
 "dash" = 1,
@@ -917,6 +993,7 @@ export enum SymbolShape {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Text layout direction identifiers. @remarks The current chart text setters and painters do not implement these direction options. */
 export enum TextDirection {
 "horz" = 0,
 "vert" = 1,
@@ -930,6 +1007,7 @@ export enum TextDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Underline codes for chart text. @remarks Not implemented by the current text setters or painter. */
 export enum TextUnderlineType {
 "none" = 0,
 "single" = 1,
@@ -940,6 +1018,7 @@ export enum TextUnderlineType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Axis label placement preference; none hides value labels, while the other placements use the normal canvas layout. */
 export enum TickLabelPosition {
 "high" = 0,
 "low" = 1,
@@ -952,6 +1031,7 @@ export enum TickLabelPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Axis tick placement configuration. @remarks Stored in axis metadata; the painter does not draw these tick mark variants. */
 export enum TickMark {
 "cross" = 0,
 "inside" = 1,
@@ -964,6 +1044,7 @@ export enum TickMark {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Date axis interval unit identifiers. @remarks Calendar-based tick stepping is not implemented. */
 export enum TimeUnit {
 "days" = 0,
 "months" = 1,
@@ -975,6 +1056,7 @@ export enum TimeUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
+/** Regression or smoothing method for an individual series: exponential, linear, log, moving average, polynomial or power. */
 export enum TrendlineType {
 "exponential" = 0,
 "linear" = 1,
@@ -988,6 +1070,7 @@ export enum TrendlineType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask for Worksheet.clearPendingChanges: discard dirty-cell, inserted-row or deleted-row tracking independently (or combine with bitwise OR). This acknowledges changes; it does not revert cell values. A call without arguments clears all three lists. */
 export enum ClearPendingChangeType {
 "dirty" = 1,
 "insert" = 2,
@@ -997,6 +1080,7 @@ export enum ClearPendingChangeType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Action codes in ClipboardChanging and ClipboardPasting events: copy or cut, with reset announcing a discarded internal clipboard. ClipboardChanged itself reports the copied data rather than an action. */
 export enum ClipboardActionType {
 "copy" = 1,
 "cut" = 2,
@@ -1006,6 +1090,7 @@ export enum ClipboardActionType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects which parts of clipboard data to paste. @remarks Partial: the core clipboard handler announces all, transfers the entire internal cell payload and does not dispatch specialized paste modes from pasteOption (some context-menu commands have a separate subset-transfer path). */
 export enum ClipboardPasteOptions {
 "all" = 0,
 "values" = 1,
@@ -1028,6 +1113,7 @@ export enum ClipboardPasteOptions {
 export namespace Spread {
 export namespace Sheets {
 export namespace Collaboration {
+/** Stores the workbook browsing preference for collaboration. The local model does not enforce view-only access. */
 export enum BrowsingMode {
 "edit" = 0,
 "view" = 1,
@@ -1038,6 +1124,7 @@ export enum BrowsingMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Collaboration {
+/** Identifies collaboration changes. Only setValueForRemoteOp is recorded and replayed by the core; all other codes have no replay implementation. */
 export enum OpType {
 "addSheet" = 1,
 "removeSheet" = 2,
@@ -1257,6 +1344,7 @@ export enum OpType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Collaboration {
+/** Combinable flags describing allowed operations in view mode; stored as metadata, not enforced by the core. */
 export enum PermissionTypes {
 "allowNonDataModifyingOperations" = 1,
 "allowHideRowsOrColumns" = 2,
@@ -1270,6 +1358,7 @@ export enum PermissionTypes {
 export namespace Spread {
 export namespace Sheets {
 export namespace Comments {
+/** Stati di interazione di una nota classica: active apre un editor vuoto, edit il testo esistente, normal è lo stato inattivo. */
 export enum CommentState {
 "active" = 1,
 "edit" = 2,
@@ -1281,6 +1370,7 @@ export enum CommentState {
 export namespace Spread {
 export namespace Sheets {
 export namespace Comments {
+/** Determina se una nota classica inattiva resta visibile o appare al passaggio del puntatore sulla cella. */
 export enum DisplayMode {
 "alwaysShown" = 1,
 "hoverShown" = 2,
@@ -1291,6 +1381,7 @@ export enum DisplayMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Confronta una cella numerica con la media dell’intervallo o con un multiplo della deviazione standard della popolazione. */
 export enum AverageConditionType {
 "above" = 0,
 "below" = 1,
@@ -1309,6 +1400,7 @@ export enum AverageConditionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Direzione di crescita orizzontale della barra dati nella cella. */
 export enum BarDirection {
 "leftToRight" = 0,
 "rightToLeft" = 1,
@@ -1319,6 +1411,7 @@ export enum BarDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Seleziona il colore di sfondo o di primo piano dello stile nella valutazione di una condizione sul colore. */
 export enum ColorCompareType {
 "backgroundColor" = 0,
 "foregroundColor" = 1,
@@ -1329,6 +1422,7 @@ export enum ColorCompareType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Operatori per i vincoli su valori e lunghezze; i confronti per intervallo sono rappresentati da due predicati figli. */
 export enum ComparisonOperators {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1345,6 +1439,10 @@ export enum ComparisonOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Determina come una Condition valuta il valore da verificare.
+ * @remarks Non implementato: uniqueCondition nel valutatore del predicato isolato.
+ */
 export enum ConditionType {
 "relationCondition" = 0,
 "numberCondition" = 1,
@@ -1366,6 +1464,10 @@ export enum ConditionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Metadati che descrivono gli operandi delle condizioni personalizzate.
+ * @remarks Parziale: questo percorso valuta solo i predicati basati su formule; le altre categorie non hanno implementazioni distinte dei predicati.
+ */
 export enum CustomValueType {
 "empty" = 0,
 "nonEmpty" = 1,
@@ -1379,6 +1481,10 @@ export enum CustomValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Codice di posizionamento dell’asse delle barre dati.
+ * @remarks Parziale: none viene memorizzato, ma le barre degli intervalli con valori negativi mostrano comunque un asse.
+ */
 export enum DataBarAxisPosition {
 "automatic" = 0,
 "cellMidPoint" = 1,
@@ -1390,6 +1496,7 @@ export enum DataBarAxisPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Codici di confronto per condizioni su date e orari; i predicati sulle date confrontano i giorni UTC salvo abilitazione della precisione. */
 export enum DateCompareType {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1404,6 +1511,11 @@ export enum DateCompareType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Periodi di calendario relativi per le condizioni sulle date.
+ * @remarks Le condizioni dinamiche sulle date implementano i periodi settimanali e trimestrali,
+ * ma la valutazione delle date nella raccolta di formattazione condizionale non li supporta.
+ */
 export enum DateOccurringType {
 "today" = 0,
 "yesterday" = 1,
@@ -1428,6 +1540,7 @@ export enum DateOccurringType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Codici di uguaglianza e ordinamento a operando singolo usati dai predicati sui valori. */
 export enum GeneralComparisonOperators {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1442,6 +1555,7 @@ export enum GeneralComparisonOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Identifica la famiglia di icone e il numero di fasce; noIcons non ha descrittori. */
 export enum IconSetType {
 "threeArrowsColored" = 0,
 "threeArrowsGray" = 1,
@@ -1471,6 +1585,10 @@ export enum IconSetType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Seleziona l’interpretazione di una soglia numerica delle icone.
+ * @remarks Parziale: per le soglie espresse come formula il calcolo della visualizzazione esegue solo la conversione numerica.
+ */
 export enum IconValueType {
 "number" = 1,
 "percent" = 4,
@@ -1483,6 +1601,10 @@ export enum IconValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Combina le condizioni figlie.
+ * @remarks Parziale: la valutazione delle relazioni usa attualmente sempre AND.
+ */
 export enum LogicalOperators {
 "or" = 0,
 "and" = 1,
@@ -1493,6 +1615,7 @@ export enum LogicalOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Trimestri di calendario con indice da zero: quarter1 copre il periodo da gennaio a marzo. */
 export enum QuarterType {
 "quarter1" = 0,
 "quarter2" = 1,
@@ -1505,6 +1628,10 @@ export enum QuarterType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Distingue i tipi di regola di formattazione condizionale per stile, visualizzazione e JSON.
+ * @remarks I tipi di stato e sparkline contengono metadati ma non hanno un calcolo dedicato della visualizzazione.
+ */
 export enum RuleType {
 "conditionRuleBase" = 0,
 "cellValueRule" = 1,
@@ -1529,6 +1656,11 @@ export enum RuleType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/**
+ * Seleziona limiti fissi, calcolati o basati sulla distribuzione dei valori per scale di colori e barre.
+ * La percentuale usa valori da 0 a 100 sull’ampiezza dell’intervallo; il percentile interpola i dati ordinati.
+ * I limiti automatici includono lo zero quando è al di fuori dell’intervallo numerico osservato.
+ */
 export enum ScaleValueType {
 "number" = 0,
 "lowestValue" = 1,
@@ -1545,6 +1677,7 @@ export enum ScaleValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Operatori dei predicati testuali: uguaglianza, prefisso, suffisso e ricerca di sottostringhe. */
 export enum TextCompareType {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1561,6 +1694,7 @@ export enum TextCompareType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Associa l’operatore della regola testuale a una condizione su sottostringa, prefisso o suffisso. */
 export enum TextComparisonOperators {
 "contains" = 0,
 "doesNotContain" = 1,
@@ -1573,6 +1707,7 @@ export enum TextComparisonOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
+/** Seleziona i valori più alti o più bassi per una regola di classifica per numero o percentuale. */
 export enum Top10ConditionType {
 "top" = 0,
 "bottom" = 1,
@@ -1582,6 +1717,7 @@ export enum Top10ConditionType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask for row and column headers in clipboard output and CellRange.toHtml. Interactive copy honors the flags for whole-row or whole-column selections; toHtml supports headers on whole-axis ranges and defaults to noHeaders. */
 export enum CopyPasteHeaderOptions {
 "noHeaders" = 0,
 "rowHeaders" = 1,
@@ -1592,6 +1728,7 @@ export enum CopyPasteHeaderOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask for Worksheet.copyTo and moveTo; combine the desired cell payloads with bitwise OR. The value flag copies calculated values, formula transfers references, style includes validation, and conditionalFormat is independent. @remarks Partial: outline, sparkline and scenario bits are not transferred by these methods. */
 export enum CopyToOptions {
 "value" = 1,
 "formula" = 2,
@@ -1613,6 +1750,7 @@ export enum CopyToOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Flag combinabili per la decorazione ad angolo ripiegato; combinali per disegnare più angoli della cella. */
 export enum CornerPosition {
 "leftTop" = 1,
 "rightTop" = 2,
@@ -1624,6 +1762,7 @@ export enum CornerPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Reduces each category group to a numeric mark; count counts rows, countDistinct counts stringified field values, and omitted aggregation defaults to sum. */
 export enum Aggregate {
 "firstValue" = 0,
 "sum" = 1,
@@ -1640,6 +1779,8 @@ export enum Aggregate {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Animation timing curve identifier.
+ * @remarks Not implemented in painting; retained in chart configuration. */
 export enum AnimationEasing {
 "linear" = 0,
 "swing" = 1,
@@ -1680,6 +1821,8 @@ export enum AnimationEasing {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested side or hiding of an axis.
+ * @remarks Not implemented in layout; the painter positions axes by chart family. */
 export enum AxisPosition {
 "none" = 0,
 "near" = 1,
@@ -1691,6 +1834,7 @@ export enum AxisPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Identifies the x or y axis; the cartesian painter uses it to select the value-axis format. */
 export enum AxisType {
 "x" = 0,
 "y" = 1,
@@ -1701,6 +1845,7 @@ export enum AxisType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Record filter comparison before aggregation. Membership and equality accept several values; ordered comparisons use the first value. */
 export enum ComparisonOperator {
 "in" = "In",
 "equalsTo" = "EqualsTo",
@@ -1716,6 +1861,7 @@ export enum ComparisonOperator {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Selects plot family, binding strategy and canvas painter. Plot type also determines bar orientation; unknown inputs normalize to column. */
 export enum DataChartType {
 "column" = "Column",
 "rangeColumn" = "RangeColumn",
@@ -1753,6 +1899,7 @@ export enum DataChartType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Buckets Date-valued categories into calendar units (week starts Monday); non-Date fields are formatted without bucketing. Milliseconds use ISO timestamps. */
 export enum DateMode {
 "milliSecond" = 0,
 "second" = 1,
@@ -1770,6 +1917,7 @@ export enum DateMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Special field token that derives color series from value field names; when sorting by this token, the first value field supplies the score. */
 export enum EncodingField {
 "valueNames" = "VALUE_NAMES",
 }
@@ -1779,6 +1927,7 @@ export enum EncodingField {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Text font slant; italic adds the CSS italic prefix when constructing the canvas font. */
 export enum FontStyle {
 "normal" = "Normal",
 "italic" = "Italic",
@@ -1789,6 +1938,7 @@ export enum FontStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Divisor for scaled data labels; the format value is appended as a suffix. Cartesian tick labels instead use the axis custom format string. */
 export enum FormatType {
 "hundreds" = "Hundreds",
 "thousands" = "Thousands",
@@ -1806,6 +1956,8 @@ export enum FormatType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested funnel silhouette.
+ * @remarks Not implemented; the painter uses one descending continuous silhouette. */
 export enum FunnelType {
 "default" = "Default",
 "bar" = "Bar",
@@ -1817,6 +1969,8 @@ export enum FunnelType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested horizontal text or legend alignment.
+ * @remarks Not implemented as a configurable layout; the chart header is centered. */
 export enum HAlign {
 "center" = "Center",
 "left" = "Left",
@@ -1828,6 +1982,8 @@ export enum HAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested legend placement.
+ * @remarks Not implemented; legends are derived from binding and drawn by plot family, generally on the right. */
 export enum LegendPosition {
 "none" = "None",
 "bottom" = "Bottom",
@@ -1841,6 +1997,8 @@ export enum LegendPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested legend encoding.
+ * @remarks Not implemented as a selectable legend type; the painter uses color swatches. */
 export enum LegendType {
 "color" = "Color",
 "size" = "Size",
@@ -1851,6 +2009,8 @@ export enum LegendType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested line interpolation.
+ * @remarks Not implemented; line and area marks join points with straight segments. */
 export enum LineAspect {
 "default" = "Default",
 "spline" = "Spline",
@@ -1865,6 +2025,7 @@ export enum LineAspect {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Combines nested record filters by intersection (and) or union (or), retaining input row order. */
 export enum LogicalOperation {
 "and" = "AND",
 "or" = "OR",
@@ -1875,6 +2036,7 @@ export enum LogicalOperation {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Category order by an aggregated sort field; none keeps first-seen order. */
 export enum OrderType {
 "ascending" = "Ascending",
 "descending" = "Descending",
@@ -1886,6 +2048,8 @@ export enum OrderType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested funnel or waterfall orientation.
+ * @remarks Not implemented; painters use fixed vertical geometry. */
 export enum Orientation {
 "horizontal" = "Horizontal",
 "vertical" = "Vertical",
@@ -1896,6 +2060,8 @@ export enum Orientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested label collision policy.
+ * @remarks Not implemented; the painter does not resolve label collisions. */
 export enum OverlappingLabels {
 "show" = "Show",
 "hide" = "Hide",
@@ -1906,6 +2072,7 @@ export enum OverlappingLabels {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Record filter text operations; prefix, suffix and substring use formatted cell text and can ignore case. */
 export enum StringOperator {
 "in" = "In",
 "equalsTo" = "EqualsTo",
@@ -1920,6 +2087,8 @@ export enum StringOperator {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested data mark shape.
+ * @remarks Not implemented; scatter and bubble painters use circles and line symbols are round. */
 export enum SymbolShape {
 "dot" = "Dot",
 "box" = "Box",
@@ -1934,6 +2103,8 @@ export enum SymbolShape {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested text clipping, ellipsis or wrapping.
+ * @remarks Not implemented as a text overflow policy in painting. */
 export enum TextOverflow {
 "clip" = "Clip",
 "ellipsis" = "Ellipsis",
@@ -1945,6 +2116,8 @@ export enum TextOverflow {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested data label placement.
+ * @remarks Not implemented; cartesian data labels are positioned relative to each mark. */
 export enum TextPosition {
 "center" = "Center",
 "inside" = "Inside",
@@ -1956,6 +2129,8 @@ export enum TextPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested tick stroke placement.
+ * @remarks Not implemented; grid and tick label geometry is automatic. */
 export enum TickMark {
 "cross" = "Cross",
 "inside" = "Inside",
@@ -1968,6 +2143,8 @@ export enum TickMark {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested vertical legend alignment.
+ * @remarks Not implemented; legend blocks are centered automatically. */
 export enum VAlign {
 "top" = "Top",
 "bottom" = "Bottom",
@@ -1979,6 +2156,8 @@ export enum VAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Distinguishes numeric and date values for axis bounds and layout sizes.
+ * @remarks Not implemented as a layout override. */
 export enum ValueOptionType {
 "number" = 0,
 "date" = 1,
@@ -1989,6 +2168,8 @@ export enum ValueOptionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
+/** Requested axis scale kind.
+ * @remarks Not implemented as a scale override; painters derive scales from bound data. */
 export enum ValueScaleType {
 "date" = "Date",
 "linear" = "Linear",
@@ -2000,6 +2181,7 @@ export enum ValueScaleType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/** Categoria del vincolo memorizzato da un validatore dati, dall’input senza restrizioni alla formula personalizzata. */
 export enum CriteriaType {
 "anyValue" = 0,
 "wholeNumber" = 1,
@@ -2016,6 +2198,10 @@ export enum CriteriaType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/**
+ * Codici per gestire un avviso di validazione.
+ * @remarks Parziale: il comando di modifica del core non usa questi codici di esito per scegliere se riprovare o forzare l’applicazione.
+ */
 export enum DataValidationResult {
 "forceApply" = 0,
 "discard" = 1,
@@ -2027,6 +2213,7 @@ export enum DataValidationResult {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/** Gravità delle modifiche con valori non validi: stop e warning rifiutano la modifica, information la consente generando un evento di validazione. */
 export enum ErrorStyle {
 "stop" = 0,
 "warning" = 1,
@@ -2038,6 +2225,7 @@ export enum ErrorStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/** Posizionamento delle icone dei valori non validi; outsideLeft e outsideRight collocano attualmente l’icona appena all’interno del bordo corrispondente della cella. */
 export enum HighlightPosition {
 "topLeft" = 0,
 "topRight" = 1,
@@ -2052,6 +2240,7 @@ export enum HighlightPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
+/** Forme usate dal canvas per segnalare le celle non valide quando highlightInvalidData è abilitato sul workbook. */
 export enum HighlightType {
 "circle" = 0,
 "dogEar" = 1,
@@ -2062,6 +2251,7 @@ export enum HighlightType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Richiede valori stringa o array per una lista a discesa. @remarks Solo configurazione: il core non implementa questo editor di lista. */
 export enum DropdownListValue {
 "string" = 0,
 "array" = 1,
@@ -2070,6 +2260,7 @@ export enum DropdownListValue {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Seleziona il tipo di editor descritto da una voce di Style.dropDowns. @remarks Solo configurazione: memorizzata e serializzata; il selettore non si apre automaticamente. */
 export enum DropDownType {
 "colorPicker" = 0,
 "dateTimePicker" = 1,
@@ -2085,6 +2276,7 @@ export enum DropDownType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Indica lo stato di modifica del foglio: ready indica inattività, enter ed edit indicano entrambi una modifica in corso. */
 export enum EditorStatus {
 "ready" = 0,
 "enter" = 1,
@@ -2094,6 +2286,7 @@ export enum EditorStatus {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Identifies Excel, workbook JSON and CSV formats for import/export provided by the optional I/O package, not the standalone core. */
 export enum FileType {
 "excel" = 0,
 "ssjson" = 1,
@@ -2104,6 +2297,7 @@ export enum FileType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Controls what the undoable fill command writes: content, a detected numeric series, resolved formatting, or cleared values. The auto code changes selection/history without filling cells. */
 export enum AutoFillType {
 "copyCells" = 0,
 "fillSeries" = 1,
@@ -2118,6 +2312,7 @@ export enum AutoFillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Calendar step identifiers for date series. @remarks Not implemented as a step option by core Worksheet.fillAuto; its date mode copies the seed, while auto mode can extend Date values by their time delta. */
 export enum FillDateUnit {
 "day" = 0,
 "weekday" = 1,
@@ -2130,6 +2325,7 @@ export enum FillDateUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Selects the horizontal or vertical fill axis. For Worksheet.fillAuto series the destination geometry chooses the side of the seed, not the sign of this direction. */
 export enum FillDirection {
 "left" = 0,
 "right" = 1,
@@ -2142,6 +2338,7 @@ export enum FillDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Selects independent column or row series for Worksheet.fillAuto; missing or invalid series values select columns. */
 export enum FillSeries {
 "column" = 0,
 "row" = 1,
@@ -2152,6 +2349,7 @@ export enum FillSeries {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
+/** Algorithm for Worksheet.fillAuto: linear and growth extend numeric seeds, auto detects a pattern, and direction/date copy the first seed cell (including over other seed cells). */
 export enum FillType {
 "direction" = 0,
 "linear" = 1,
@@ -2165,6 +2363,7 @@ export enum FillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Filter {
+/** Indica se un evento di filtro di intervallo o tabella applica o disattiva le condizioni. */
 export enum FilterActionType {
 "filter" = 0,
 "unfilter" = 1,
@@ -2175,6 +2374,7 @@ export enum FilterActionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
+/** Zero-based local weekday index for work-week arrays and calendar settings, starting with Sunday. */
 export enum DayOfWeek {
 "Sunday" = 0,
 "Monday" = 1,
@@ -2190,6 +2390,7 @@ export enum DayOfWeek {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
+/** Chart-line pattern codes. @remarks Row/current-date lines use a dash pattern for dotted; other nonempty patterns draw solid. */
 export enum GanttGridlineType {
 "empty" = 0,
 "thin" = 1,
@@ -2203,6 +2404,7 @@ export enum GanttGridlineType {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
+/** Selects the visible timescale bands. @remarks The canvas always draws two bands; topMiddleBottom uses top and bottom. */
 export enum TimescaleTierMode {
 "middle" = 1,
 "middleBottom" = 2,
@@ -2214,6 +2416,7 @@ export enum TimescaleTierMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
+/** Calendar tick spacing for a tier; hours and minutes currently share day-column boundaries. */
 export enum TimescaleUnit {
 "years" = 1,
 "halfYears" = 2,
@@ -2230,6 +2433,7 @@ export enum TimescaleUnit {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Codes describing the scope of group sorting. @remarks No group-sort mode is interpreted by the current TableSheet implementation. */
 export enum GroupSort {
 "none" = 0,
 "group" = 1,
@@ -2240,6 +2444,7 @@ export enum GroupSort {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects blank, numeric or alphabetic automatic header labels. @remarks Not implemented by the worksheet header painter, which falls back to column letters and one-based row numbers. */
 export enum HeaderAutoText {
 "blank" = 0,
 "numbers" = 1,
@@ -2249,6 +2454,7 @@ export enum HeaderAutoText {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Header inclusion bit flags for CellRange.toHtml; only whole-axis selections include extra headers. A range inside a header area exports that area directly. */
 export enum HeaderOptions {
 "noHeaders" = 0,
 "rowHeaders" = 1,
@@ -2259,6 +2465,7 @@ export enum HeaderOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Horizontal placement of cell text in Style.hAlign. General chooses alignment by value type; distributed spreads text across the cell. @remarks Partial: centerContinuous centers within the cell and justify currently uses left alignment. */
 export enum HorizontalAlign {
 "left" = 0,
 "center" = 1,
@@ -2272,6 +2479,7 @@ export enum HorizontalAlign {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Requested horizontal placement of a cell when scrolling via showCell or showColumn. Nearest scrolls only as needed; frozen columns and scroll bounds constrain the result. */
 export enum HorizontalPosition {
 "left" = 0,
 "center" = 1,
@@ -2283,6 +2491,7 @@ export enum HorizontalPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Hyperlink {
+/** Browser browsing context for a cell hyperlink. Blank opens a new context; self, parent and top select the corresponding window target. */
 export enum HyperlinkTargetType {
 "blank" = 0,
 "self" = 1,
@@ -2294,6 +2503,7 @@ export enum HyperlinkTargetType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Browser window target for Worksheet.setHyperlink. Blank (the default) maps to _blank; the other codes map to _self, _parent and _top. */
 export enum HyperlinkTargetType {
 "blank" = 0,
 "self" = 1,
@@ -2304,6 +2514,7 @@ export enum HyperlinkTargetType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Posiziona un'immagine decorativa sul bordo della cella. @remarks Parziale: le posizioni relative al testo usano il bordo della cella; outsideRight usa attualmente il bordo destro interno. */
 export enum IconPosition {
 "left" = 0,
 "right" = 1,
@@ -2316,6 +2527,7 @@ export enum IconPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Image layout stored in cell styles and used as a picture stretch code. @remarks Partial: floating pictures use contain for center, none for none, and fill for stretch and zoom; cell background layout is stored but not painted. */
 export enum ImageLayout {
 "stretch" = 0,
 "center" = 1,
@@ -2326,6 +2538,7 @@ export enum ImageLayout {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Memorizza la modalità IME richiesta nello stile della cella. @remarks Parziale: l'hook IME del tipo di cella non modifica lo stato IME del browser. */
 export enum ImeMode {
 "auto" = 1,
 "active" = 2,
@@ -2336,6 +2549,7 @@ export enum ImeMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Direction code for shifting cells during an insertion (right or down). @remarks Not implemented: the core clipboard paste handler does not execute a shiftCells insertion. */
 export enum InsertShiftCell {
 "right" = 0,
 "down" = 1,
@@ -2344,6 +2558,7 @@ export enum InsertShiftCell {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Classifies the intended reason for an InvalidOperation notification. @remarks Partial: the core emits an error message when an axis shift would split an array formula; it does not dispatch the full set of reason codes. */
 export enum InvalidOperationType {
 "setFormula" = 0,
 "copyPaste" = 1,
@@ -2368,6 +2583,7 @@ export enum InvalidOperationType {
 export namespace Spread {
 export namespace Sheets {
 export namespace IO {
+/** File-operation error categories. The core partial-values reader reports fileFormatError for missing parsers or parser failures; other codes are for the optional I/O layer. */
 export enum ErrorCode {
 "fileIOError" = 0,
 "fileFormatError" = 1,
@@ -2379,6 +2595,7 @@ export enum ErrorCode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Posiziona il testo in filigrana in una delle sei posizioni interne alla cella, tenendo conto dei margini dell'etichetta. */
 export enum LabelAlignment {
 "topLeft" = 0,
 "topCenter" = 1,
@@ -2391,6 +2608,7 @@ export enum LabelAlignment {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controlla il rendering della filigrana: sempre visibile, sempre nascosta o visibile solo quando la cella non ha un valore. */
 export enum LabelVisibility {
 "visible" = 0,
 "hidden" = 1,
@@ -2400,6 +2618,7 @@ export enum LabelVisibility {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Specifica il layout orizzontale o verticale per le opzioni di lista e slider a discesa. @remarks Solo configurazione: questi widget non sono implementati nel core. */
 export enum LayoutDirection {
 "horizontal" = 0,
 "vertical" = 1,
@@ -2408,6 +2627,7 @@ export enum LayoutDirection {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Descrive la presentazione inline, popup o ad albero di una lista a discesa. @remarks Solo configurazione: il core non disegna queste liste. */
 export enum LayoutDisplayAs {
 "inline" = 0,
 "popup" = 1,
@@ -2417,6 +2637,7 @@ export enum LayoutDisplayAs {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Stroke pattern and weight for LineBorder; empty suppresses that edge. The grid painter resolves competing borders by weight and draws solid, dashed and double lines on the device pixel grid. */
 export enum LineStyle {
 "empty" = 0,
 "thin" = 1,
@@ -2437,6 +2658,7 @@ export enum LineStyle {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Numbering and bullet codes for list formatting. @remarks Not implemented: the core has no list-formatting renderer for these codes. */
 export enum ListType {
 "disc" = 0,
 "circle" = 1,
@@ -2452,6 +2674,7 @@ export enum ListType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Identifica il contesto di una menzione in una conversazione. @remarks Parziale: gli eventi di menzione attualmente non includono questo valore di contesto. */
 export enum MentionContextType {
 "threadedComment" = "threadedComment",
 }
@@ -2459,6 +2682,7 @@ export enum MentionContextType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects masking or overflow as a number-fitting preference. @remarks Not implemented: the cell painter does not consult this enum; General fitting and clipping use the existing width and style rules. */
 export enum NumbersFitMode {
 "mask" = 0,
 "overflow" = 1,
@@ -2467,6 +2691,7 @@ export enum NumbersFitMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Open strategy codes for file loading. The standalone core has no file-open method; lazy and incremental loading are not implemented here. */
 export enum OpenMode {
 "normal" = 0,
 "lazy" = 1,
@@ -2477,6 +2702,7 @@ export enum OpenMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Outlines {
+/** Seleziona il lato del riepilogo di un gruppo: backward sopra/a sinistra, forward sotto/a destra (predefinito). */
 export enum OutlineDirection {
 "backward" = 0,
 "forward" = 1,
@@ -2487,6 +2713,7 @@ export enum OutlineDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Outlines {
+/** Stato di compressione del gruppo, distinto dalla visibilità effettiva di ciascun elemento. */
 export enum OutlineState {
 "expanded" = 0,
 "collapsed" = 1,
@@ -2496,6 +2723,7 @@ export enum OutlineState {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Codes for arithmetic and transform operations applied while pasting. @remarks Not implemented: the core clipboard handler transfers or parses cells without applying these operations. */
 export enum PasteOperationOptions {
 "none" = 0,
 "add" = 1,
@@ -2508,6 +2736,7 @@ export enum PasteOperationOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects the pattern for an object-valued cell background (type, patternColor and backgroundColor). The canvas painter fills solid color or repeats the selected pattern from the cell origin. */
 export enum PatternType {
 "solid" = 1,
 "darkGray" = 2,
@@ -2533,6 +2762,7 @@ export enum PatternType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Paper-size table keys for PaperSize; custom dimensions must be supplied separately. */
 export enum PaperKind {
 "a2" = 66,
 "a3" = 8,
@@ -2658,6 +2888,7 @@ export enum PaperKind {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Alignment of page content within the margin-delimited printable rectangle. */
 export enum PrintCentering {
 "none" = 0,
 "horizontal" = 1,
@@ -2670,6 +2901,7 @@ export enum PrintCentering {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Traversal of row/column page bands; auto is equivalent to downThenOver in this implementation. */
 export enum PrintPageOrder {
 "auto" = 0,
 "downThenOver" = 1,
@@ -2681,6 +2913,7 @@ export enum PrintPageOrder {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Controls whether the stored paper width and height are swapped during pagination. */
 export enum PrintPageOrientation {
 "portrait" = 1,
 "landscape" = 2,
@@ -2691,6 +2924,7 @@ export enum PrintPageOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
+/** Header visibility on printed pages; showOnce draws only on the first page of the sheet but reserves space on later pages. */
 export enum PrintVisibilityType {
 "inherit" = 0,
 "hide" = 1,
@@ -2702,6 +2936,7 @@ export enum PrintVisibilityType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Reason code in RangeChanged notifications, including clearing, sorting, clipboard paste and formula evaluation. @remarks Partial: not all mutation paths emit a RangeChanged notification for their corresponding named action. */
 export enum RangeChangedAction {
 "dragDrop" = 0,
 "dragFill" = 1,
@@ -2715,6 +2950,7 @@ export enum RangeChangedAction {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controls parsing and display of cell references via Workbook.options.referenceStyle: A1 uses letters and row numbers; R1C1 uses row and column numbers. The option invalidates the calculation engine reference-style cache. */
 export enum ReferenceStyle {
 "a1" = 0,
 "r1c1" = 1,
@@ -2723,6 +2959,7 @@ export enum ReferenceStyle {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects normal or split resizing for an axis. @remarks Not implemented: interactive resize does not distinguish these workbook option values. */
 export enum ResizeMode {
 "normal" = 0,
 "split" = 1,
@@ -2731,6 +2968,7 @@ export enum ResizeMode {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Controls the intended marker for a zero-sized row or column. @remarks Not implemented as a distinct marker style by the core renderer. */
 export enum ResizeZeroIndicator {
 "default" = 0,
 "enhanced" = 1,
@@ -2739,6 +2977,7 @@ export enum ResizeZeroIndicator {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Sheet row-state bit flags. @remarks TableSheet.hasRowState recognizes active, selected, dirty and inserted from this enum; hover, invalid, edit and invalidFormula are not checked. */
 export enum RowColumnStates {
 "hover" = 1,
 "invalid" = 2,
@@ -2753,6 +2992,7 @@ export enum RowColumnStates {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Scrollbar appearance preference. @remarks Not implemented as separate skins by the core scrollbar renderer. */
 export enum ScrollbarAppearance {
 "skin" = 0,
 "mobile" = 1,
@@ -2762,6 +3002,7 @@ export enum ScrollbarAppearance {
 export namespace Spread {
 export namespace Sheets {
 export namespace Search {
+/** Bit flags for case-insensitive, exact, or whole-string wildcard matching; none uses case-sensitive substring matching. @remarks blockRange is not implemented as a range restriction. */
 export enum SearchFlags {
 "none" = 0,
 "ignoreCase" = 1,
@@ -2775,6 +3016,7 @@ export enum SearchFlags {
 export namespace Spread {
 export namespace Sheets {
 export namespace Search {
+/** Bit mask of matching content types at one cell. Also accepted by SearchCondition.searchTarget; formula search includes the leading equals sign and falls back to displayed text for non-formula cells. */
 export enum SearchFoundFlags {
 "none" = 0,
 "cellText" = 1,
@@ -2789,6 +3031,7 @@ export enum SearchFoundFlags {
 export namespace Spread {
 export namespace Sheets {
 export namespace Search {
+/** Traversal within a sheet: zOrder visits ascending row and column coordinates and nOrder reverses that order. Workbook search still visits sheets in ascending index order. */
 export enum SearchOrder {
 "zOrder" = 0,
 "nOrder" = 1,
@@ -2798,6 +3041,7 @@ export enum SearchOrder {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selection interaction policy: single cell, one range or multiple ranges. Drag extension is blocked for single; modifier-assisted independent ranges require multiRange. Programmatic selection is not restricted by this option. */
 export enum SelectionPolicy {
 "single" = 0,
 "range" = 1,
@@ -2807,6 +3051,7 @@ export enum SelectionPolicy {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Unit of interactive selection: a cell range, whole rows or whole columns. The latter two expand ranges to the sheet axes; programmatic setSelection does not apply this expansion. */
 export enum SelectionUnit {
 "cell" = 0,
 "row" = 1,
@@ -2817,6 +3062,7 @@ export enum SelectionUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Arrowhead length selector. @remarks Not implemented in the shape painter: arrow size is computed from the connector box. */
 export enum ArrowheadLength {
 "short" = 0,
 "medium" = 1,
@@ -2828,6 +3074,7 @@ export enum ArrowheadLength {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Arrowhead appearance selector. @remarks Partial: the core draws a filled triangle when an arrow end is enabled, not the individual styles. */
 export enum ArrowheadStyle {
 "none" = 0,
 "triangle" = 1,
@@ -2842,6 +3089,7 @@ export enum ArrowheadStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Arrowhead width selector. @remarks Not implemented in the shape painter: the triangle has a fixed proportion. */
 export enum ArrowheadWidth {
 "narrow" = 0,
 "medium" = 1,
@@ -2853,6 +3101,7 @@ export enum ArrowheadWidth {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Numeric preset passed to sheet.shapes.add or shape.type. The core draws its own preset paths and falls back to a rectangle for unknown geometry. */
 export enum AutoShapeType {
 "rectangle" = 1,
 "parallelogram" = 2,
@@ -3044,6 +3293,7 @@ export enum AutoShapeType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Single or multiple stroke configuration. @remarks Not implemented by the core shape painter, which draws a single stroke. */
 export enum CompoundType {
 "simple" = 0,
 "double" = 1,
@@ -3057,6 +3307,7 @@ export enum CompoundType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Geometry passed to sheet.shapes.addConnector: straight, elbow or curved. Setting it changes the preset, not the attached endpoint routing. */
 export enum ConnectorType {
 "straight" = 0,
 "elbow" = 1,
@@ -3068,6 +3319,7 @@ export enum ConnectorType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** String selector for sheet.shapes.addFormControl; mapped to the internal painted control type. @remarks Partial: these are drawings, not native interactive inputs. */
 export enum FormControlType {
 "button" = "button",
 "spinButton" = "spinButton",
@@ -3085,6 +3337,7 @@ export enum FormControlType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Linear or radial gradient configuration. @remarks Not implemented by the shape painter, which uses a single fill color. */
 export enum GradientFillType {
 "linear" = 0,
 "radial" = 1,
@@ -3095,6 +3348,7 @@ export enum GradientFillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Identifiers for the two connector endpoint hits. @remarks Not implemented as hit results in the core: collection hit testing returns a shape by bounding box. */
 export enum HitTestLineEnd {
 "head" = "head",
 "tail" = "tail",
@@ -3105,6 +3359,7 @@ export enum HitTestLineEnd {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Identifiers for potential shape hit regions. @remarks Not implemented as distinct hit results by the core bounding-box hit test. */
 export enum HitTestType {
 "body" = "body",
 "border" = "border",
@@ -3120,6 +3375,7 @@ export enum HitTestType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Horizontal text alignment codes for shape text configuration. @remarks Partial: the core painter uses its model string alignment, not these text-frame codes. */
 export enum HorizontalAlign {
 "left" = 0,
 "center" = 1,
@@ -3131,6 +3387,7 @@ export enum HorizontalAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Linear gradient direction in degrees. @remarks Not implemented by the core shape painter. */
 export enum LinearGradientFillDirection {
 "linearRight" = 0,
 "topLeftToBottomRight" = 45,
@@ -3147,6 +3404,7 @@ export enum LinearGradientFillDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Stroke endpoint cap codes. @remarks Not implemented as configurable caps by the core shape painter. */
 export enum LineCapStyle {
 "flat" = 2,
 "square" = 1,
@@ -3158,6 +3416,7 @@ export enum LineCapStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Stroke corner join codes. @remarks Not implemented as configurable joins by the core shape painter. */
 export enum LineJoinStyle {
 "round" = 0,
 "miter" = 1,
@@ -3169,6 +3428,7 @@ export enum LineJoinStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** List-box selection mode identifiers. @remarks Not implemented by the core list-box drawing, which highlights the first displayed item. */
 export enum ListBoxSelectionType {
 "single" = "single",
 "multi" = "multi",
@@ -3180,6 +3440,7 @@ export enum ListBoxSelectionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Line dash preset codes. @remarks Partial: shape painting uses one dash pattern for any nonzero code; chart strokes map the codes to individual patterns. */
 export enum PresetLineDashStyle {
 "solid" = 0,
 "squareDot" = 1,
@@ -3199,6 +3460,7 @@ export enum PresetLineDashStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Radial gradient origin selector. @remarks Not implemented by the core shape painter. */
 export enum RadialGradientFillDirection {
 "fromCenter" = 0,
 "fromTopLeft" = 1,
@@ -3212,6 +3474,7 @@ export enum RadialGradientFillDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Names of the eight potential resize handle positions. @remarks Not implemented as distinct public hit results by the core. */
 export enum ResizeHandleType {
 "topLeft" = "topLeft",
 "topCenter" = "topCenter",
@@ -3228,6 +3491,7 @@ export enum ResizeHandleType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Requested aspect, horizontal or vertical resize constraint. @remarks Not implemented as a selectable constraint by core shape dragging. */
 export enum ResizeMode {
 "aspect" = 0,
 "horizontal" = 1,
@@ -3239,6 +3503,7 @@ export enum ResizeMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** No-fill or solid-fill configuration code. @remarks Partial: the shape painter reads the fill visibility flag and color, not this code. */
 export enum ShapeFillType {
 "none" = 0,
 "solid" = 1,
@@ -3249,6 +3514,7 @@ export enum ShapeFillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Collection setting read and written with sheet.shapes.snapMode. @remarks Partial: recorded as a number, not applied during core dragging. */
 export enum SnapMode {
 "none" = 0,
 "grid" = 1,
@@ -3260,6 +3526,7 @@ export enum SnapMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Shape text orientation codes. @remarks Not implemented in the core text painter, which draws horizontal lines. */
 export enum TextDirection {
 "horz" = 0,
 "vert" = 1,
@@ -3275,6 +3542,7 @@ export enum TextDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Texture positioning within a shape. @remarks Not implemented by the core shape painter. */
 export enum TextureFillAlignment {
 "topLeft" = 0,
 "top" = 1,
@@ -3292,6 +3560,7 @@ export enum TextureFillAlignment {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Texture reflection on either axis. @remarks Not implemented by the core shape painter. */
 export enum TextureFillMirrorType {
 "none" = 0,
 "horizontal" = 1,
@@ -3304,6 +3573,7 @@ export enum TextureFillMirrorType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
+/** Vertical text alignment codes for the shape text frame. @remarks Not implemented by the core text painter, which centers the text block vertically. */
 export enum VerticalAlign {
 "top" = 0,
 "middle" = 1,
@@ -3314,6 +3584,7 @@ export enum VerticalAlign {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Identifies the grid body and its row, column and corner header areas. Cell coordinates within an area are zero-based; the corner has no addressable cells. */
 export enum SheetArea {
 "corner" = 0,
 "colHeader" = 1,
@@ -3324,6 +3595,7 @@ export enum SheetArea {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Numeric keys for per-sheet tab style records, distinguishing hover, selected, active, protected and normal. @remarks The current tab painter does not apply these stored custom styles. */
 export enum SheetTabState {
 "hover" = 1,
 "selected" = 2,
@@ -3335,6 +3607,7 @@ export enum SheetTabState {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Visibility values accepted by Worksheet.visible. @remarks Only hidden (zero) is excluded by tab drawing and activation; veryHidden is stored but is treated as visible. */
 export enum SheetTabVisible {
 "hidden" = 0,
 "visible" = 1,
@@ -3344,6 +3617,7 @@ export enum SheetTabVisible {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects the specialized sheet created by Workbook.addSheetTab: data-backed TableSheet, GanttSheet or ReportSheet. Ordinary worksheets are managed by the separate sheet APIs. */
 export enum SheetType {
 "tableSheet" = 0,
 "ganttSheet" = 1,
@@ -3353,6 +3627,7 @@ export enum SheetType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Chooses which resize gestures should display a size tip. @remarks Currently any nonzero value enables both axes; axis-specific filtering is not implemented. */
 export enum ShowResizeTip {
 "none" = 0,
 "column" = 1,
@@ -3363,6 +3638,7 @@ export enum ShowResizeTip {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Chooses which scrollbar drags should display a position tip. @remarks Currently any nonzero value enables both axes; axis-specific filtering is not implemented. */
 export enum ShowScrollTip {
 "none" = 0,
 "horizontal" = 1,
@@ -3374,6 +3650,7 @@ export enum ShowScrollTip {
 export namespace Spread {
 export namespace Sheets {
 export namespace Slicers {
+/** Selects the target kind when adding a slicer: worksheet table, pivot field or pivot timeline. */
 export enum SlicerType {
 "table" = "table",
 "pivotTable" = "pivot",
@@ -3385,6 +3662,7 @@ export enum SlicerType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Slicers {
+/** Controls the period granularity displayed by a pivot timeline, from years to days. */
 export enum TimelineLevel {
 "years" = 1,
 "quarters" = 2,
@@ -3396,6 +3674,7 @@ export enum TimelineLevel {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Ordine registrato da un filtro di riga o scelto per gli elementi dello slicer; none indica nessun ordinamento esplicito. */
 export enum SortState {
 "none" = 0,
 "ascending" = 1,
@@ -3406,6 +3685,7 @@ export enum SortState {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
+/** Select a vertical series from the first column or a horizontal series from the first row of the range. */
 export enum DataOrientation {
 "vertical" = 0,
 "horizontal" = 1,
@@ -3416,6 +3696,7 @@ export enum DataOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
+/** Treat empty/non-numeric points as gaps, zeros, or connected line segments; connect only affects line charts. */
 export enum EmptyValueStyle {
 "gaps" = 0,
 "zero" = 1,
@@ -3427,6 +3708,7 @@ export enum EmptyValueStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
+/** Choose independent numeric bounds, bounds shared by a classic group, or explicit manualMin/manualMax. Formula charts have no shared group bounds. */
 export enum SparklineAxisMinMax {
 "individual" = 0,
 "group" = 1,
@@ -3438,6 +3720,7 @@ export enum SparklineAxisMinMax {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
+/** Classic mini-chart shape: line, proportional columns, or equal-height positive/negative bars (zero values are omitted). */
 export enum SparklineType {
 "line" = 0,
 "column" = 1,
@@ -3448,6 +3731,7 @@ export enum SparklineType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask selecting data to remove through Worksheet.clear or CellRange.clear. The data bit removes values and formulas, style includes validation, comment includes threads, and axis resets whole-axis layout metadata. @remarks Partial: sparkline and threadedComment bits alone do not clear those objects. */
 export enum StorageType {
 "data" = 1,
 "style" = 2,
@@ -3465,6 +3749,7 @@ export enum StorageType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Tables {
+/** Flag bitwise per TableManager.remove: keepData conserva i valori delle celle, keepStyle gli stili diretti, none cancella entrambi. Combina i flag con OR bitwise. */
 export enum TableRemoveOptions {
 "none" = 0,
 "keepData" = 1,
@@ -3476,6 +3761,7 @@ export enum TableRemoveOptions {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
+/** Codes identifying row operations. @remarks The core does not dispatch row actions through this enum; rowActionOptions uses command names. */
 export enum ActionType {
 "remove" = 0,
 "save" = 1,
@@ -3488,6 +3774,7 @@ export enum ActionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
+/** Codes for tabular, outline and condensed group layouts. @remarks Only the default tabular layout is implemented; the serialized options contain mode 0. */
 export enum GroupLayoutMode {
 "tabular" = 0,
 "outline" = 1,
@@ -3499,6 +3786,7 @@ export enum GroupLayoutMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
+/** Controls whether TableSheet grouping expanders appear in group cells, row headers, both, or neither; header modes adjust row-header width. */
 export enum GroupOutlinePosition {
 "none" = 0,
 "groupCell" = 1,
@@ -3511,6 +3799,7 @@ export enum GroupOutlinePosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace TableSheet {
+/** Controls source labels in the field panel. @remarks Field and all append the source name; calculated columns show their formula in every mode. */
 export enum ShowSourceOptions {
 "none" = 0,
 "field" = 1,
@@ -3522,6 +3811,7 @@ export enum ShowSourceOptions {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Docking edge for sheet tabs. Top, left and right reserve their own band; the adjustable tabStripRatio splitter is available only at the bottom. */
 export enum TabStripPosition {
 "bottom" = 0,
 "top" = 1,
@@ -3532,6 +3822,7 @@ export enum TabStripPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit flags for Style.textDecoration; combine decorations with bitwise OR. @remarks Partial: the grid painter draws underline, double underline, strike-through and overline; accounting underline flags do not draw a line. */
 export enum TextDecorationType {
 "underline" = 1,
 "lineThrough" = 2,
@@ -3545,6 +3836,7 @@ export enum TextDecorationType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Direction preference stored in Style.textDirection. @remarks Partial: preserved by style copy and JSON, but does not change the grid text painter direction. */
 export enum TextDirectionType {
 "context" = 0,
 "leftToRight" = 1,
@@ -3565,6 +3857,7 @@ export enum ContentType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Codes describing how an intended paste transform is grouped (cell, row, column or range). @remarks Not implemented: the core clipboard path does not execute transform operations. */
 export enum TransformScope {
 "byCell" = 0,
 "byRow" = 1,
@@ -3575,6 +3868,7 @@ export enum TransformScope {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Bit mask for Worksheet.getUsedRange, which returns a bounding range or null; formulas count as data and whole-axis metadata can yield a -1 extent. @remarks Partial: the core scans stored cell data, formula, style, tag, validation, spans, row/column styles, outlines and classic comments, not the other object categories. */
 export enum UsedRangeType {
 "all" = 4294967295,
 "axis" = 1,
@@ -3603,6 +3897,7 @@ export enum UsedRangeType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Selects the representation returned by Worksheet.getValue. normal returns a stored or computed value; richText returns null because a separate rich-text value representation is not implemented. */
 export enum ValueType {
 "normal" = 0,
 "richText" = 1,
@@ -3611,6 +3906,7 @@ export enum ValueType {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Baseline adjustment codes for normal, superscript and subscript text. @remarks Not implemented: the core text painter does not apply these baseline adjustments. */
 export enum VertAlign {
 "normal" = 0,
 "superscript" = 1,
@@ -3620,6 +3916,7 @@ export enum VertAlign {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Vertical placement of the text block in Style.vAlign. @remarks Partial: top, center and bottom are painted; justify uses the top position. */
 export enum VerticalAlign {
 "top" = 0,
 "center" = 1,
@@ -3630,6 +3927,7 @@ export enum VerticalAlign {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Requested vertical placement when scrolling via showCell or showRow. Nearest scrolls only as needed; frozen rows and scroll bounds constrain the result. */
 export enum VerticalPosition {
 "top" = 0,
 "center" = 1,
@@ -3640,6 +3938,7 @@ export enum VerticalPosition {
 }
 export namespace Spread {
 export namespace Sheets {
+/** Interaction-state identifiers for visual styling. @remarks Not implemented: these codes do not select a visual style in the core grid painter. */
 export enum VisualState {
 "normal" = 0,
 "highlight" = 1,
@@ -3651,6 +3950,7 @@ export enum VisualState {
 }
 export namespace Spread {
 export namespace Slicers {
+/** Selects whether excluded distinct values are attributed to this column, other columns or both. */
 export enum FilteredOutDataType {
 "all" = 0,
 "byCurrentColumn" = 1,
@@ -3660,6 +3960,7 @@ export enum FilteredOutDataType {
 }
 export namespace Spread {
 export namespace Slicers {
+/** Selects the numeric reduction over source column values, including count, sum and sample/population statistics. */
 export enum SlicerAggregateType {
 "average" = 1,
 "count" = 2,

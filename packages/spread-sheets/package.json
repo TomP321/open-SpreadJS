@@ -58,6 +58,7 @@
   "files": [
     "dist",
     "styles",
+    "skills",
     "LICENSE.md",
     "README.md",
     "THIRD_PARTY_NOTICES.md",

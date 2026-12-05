@@ -5,6 +5,12 @@ import { bindPivotItems, pushPivotItems, applyPivotItemIndexes } from './pivot-i
 import type { JsonRecord } from '../../serialization.ts';
 import { pivotItemCacheJson } from './pivot-item-cache.ts';
 
+/**
+ * Interactive item filter connected to one or more pivot reports. Create it
+ * through the worksheet's slicer collection to establish the field binding.
+ * @remarks Pivot-specific region style and stripe accessors store metadata;
+ * the visible control uses the ordinary slicer style instead.
+ */
 export class PivotTableItemSlicer extends PivotBoundSlicer {
   private pivotData: PivotSlicerData | null = null;
 
@@ -34,6 +40,7 @@ export class PivotTableItemSlicer extends PivotBoundSlicer {
 
   protected _refreshData(): void { this.pivotData?.refresh(); }
 
+  /** Refreshes item data, reapplies the selection to connected reports and schedules repaint. */
   override refresh(): void {
     this.pivotData?.refresh();
     this.pushSelection();

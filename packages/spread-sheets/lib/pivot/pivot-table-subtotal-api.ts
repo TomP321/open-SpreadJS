@@ -50,7 +50,9 @@ export const pivotSubtotalApiMethods = {
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotSubtotalApiApi {
+  /** Reads or changes the aggregation; on a non-value field a write moves it to the value area. */
   subtotalType(fieldName: string, type?: SubtotalType): SubtotalType | void;
+  /** Sets the subtotal position; none disables visibility, which can be restored with subtotalVisible. */
   subtotalPosition(fieldName: string, position: SubtotalsPosition): SubtotalsPosition | void;
   subtotalVisible(fieldName: string, isVisible: boolean): boolean;
   dimensionSubtotals(sourceName: string, info?: IDimensionSubtotalsInfo): IDimensionSubtotalsInfo | void;

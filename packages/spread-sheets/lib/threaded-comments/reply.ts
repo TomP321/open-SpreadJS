@@ -4,11 +4,7 @@ import { cloneContentBlock } from './blocks.ts';
 import { newAuthorId } from './users.ts';
 import { deserializeReply, serializeReply } from './reply-codec.ts';
 
-/**
- * A threaded-comment reply object (trial exposes a `Reply` class with
- * assignId/clone/fromJSON/toJSON; probe `tc:reply-shape` shows the reply
- * instances carry `authorId`, `createdAt` and `message`).
- */
+/** Record mutabile della risposta con ID autore, timestamp e blocchi di contenuto ordinati. */
 export class Reply {
   message: IContentBlock[] = [];
   createdAt: Date = new Date();

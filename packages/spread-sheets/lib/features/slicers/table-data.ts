@@ -14,6 +14,11 @@ import { tableSlicerDataGetSelectedIndexes, tableSlicerDataSyncToTable, tableSli
 import { tableSlicerDataRefresh, tableSlicerDataOnCellChanged } from './table-data-refresh.ts';
 import { tableVisibleRows } from './table-data-visible-rows.ts';
 
+/**
+ * Distinct-value filtering model backed by a worksheet table. Committed
+ * selections update the table row filter using case-insensitive text equality.
+ * @remarks Preview filters stay in the data model; selecting none or all removes the table column filter.
+ */
 export class TableSlicerData extends GeneralSlicerData {
   private tableRef: Table;
 
@@ -37,6 +42,7 @@ export class TableSlicerData extends GeneralSlicerData {
     tableSlicerDataRefresh(this);
   }
 
+  /** Applies a preview locally or synchronizes a committed filter to the owning table. */
   override doFilter(columnName: string, conditional: ISlicerConditional, isPreview = false): void {
     super.doFilter(columnName, conditional, isPreview);
     if (!isPreview) this.syncToTable(columnName);

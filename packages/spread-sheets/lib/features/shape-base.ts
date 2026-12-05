@@ -13,19 +13,12 @@ import { shapeBaseBaseJSON, shapeBaseApplyBaseJSON } from './shape-base-json.ts'
 import { shapeBaseToImageSrc } from './shape-base-snapshot.ts';
 
 /**
- * `GC.Spread.Sheets.Shapes.ShapeBase` — the public base class of every shape handle
- * (`Shape`, `CameraShape`, `ConnectorShape`, `PictureShape`, `FormControlShape` and
- * `GroupShape`). It owns the anchor model (start/end cell plus the pixel offsets),
- * the behaviour flags, the formula-backed geometry and the image snapshot, with the
- * get/set semantics the reference runtime answers:
- *
- * - moving a start anchor keeps the size and shifts the end anchor;
- * - moving an end anchor keeps the start and re-reads the size from the span;
- * - an anchor offset larger than its own cell is capped where the pixels are used
- *   but read back unchanged, and a row/column index outside the sheet clamps to the
- *   sheet extent;
- * - `getFormula` answers `undefined` for a known path without a formula and `''` for
- *   a path the trial does not bind, `setFormula`/`hyperlink` return nothing.
+ * Classe base per il posizionamento e il comportamento degli oggetti grafici, inclusi i gruppi.
+ * La geometria usa pixel del foglio senza zoom; gli ancoraggi usano indici di riga/colonna a partire da 0 e offset in pixel.
+ * Spostare un ancoraggio iniziale conserva le dimensioni; spostare un ancoraggio finale le modifica. Gli offset vengono memorizzati come ricevuti
+ * ma limitati alla dimensione della cella nel calcolo dei pixel; le posizioni esterne vengono limitate ai confini del foglio.
+ * I setter diretti conservano le dimensioni negative.
+ * Le formule sono supportate solo per x, y, width e height.
  */
 export class ShapeBase extends FloatingObject {
   // TASK 101: the trial declares these FloatingObject flags on `ShapeBase` too;
@@ -164,13 +157,13 @@ export class ShapeBase extends FloatingObject {
     return shapeBaseEvaluate(this, key, formula);
   }
 
-  /** Formula-backed geometry: `getFormula('x')` reads back the stored, sheet-qualified text. */
+  /** Legge la formula memorizzata con il nome del foglio, undefined per una proprietà nota senza formula o una stringa vuota per proprietà non supportate. */
   getFormula(path: string): string | undefined {
     const key = String(path);
     if (!SHAPE_FORMULA_PATHS.has(key)) return '';
     return this.formulas.get(key);
   }
-  /** Stores a geometry formula; the trial answers nothing (`void`) and ignores unknown paths. */
+  /** Associa una proprietà della geometria a una formula o a un testo numerico; il testo vuoto rimuove il binding, le proprietà sconosciute vengono ignorate. Restituisce void. */
   setFormula(path: string, formula: string): void {
     shapeBaseSetFormula(this, path, formula);
   }
@@ -205,7 +198,7 @@ export class ShapeBase extends FloatingObject {
     this._sheet?._view()?.schedule();
     return this;
   }
-  /** Print flag (default `true`). */
+  /** Flag di stampa (default true). @remarks Parziale: viene memorizzato e serializzato, senza essere applicato dal rendering del core. */
   canPrint(value?: boolean): boolean | this {
     if (value === undefined) return this.flags.canPrint !== false;
     this.flags.canPrint = !!value;
@@ -217,13 +210,13 @@ export class ShapeBase extends FloatingObject {
     this.flags.allowRotate = !!value;
     return this;
   }
-  /** Editing handle flag (default `true`). */
+  /** Flag delle maniglie di modifica (default true). @remarks Parziale: il core non lo usa per nascondere le maniglie di ridimensionamento. */
   showHandle(value?: boolean): boolean | this {
     if (value === undefined) return this.flags.showHandle !== false;
     this.flags.showHandle = !!value;
     return this;
   }
-  /** Hyperlink of the shape; the setter answers nothing, the getter `null` when unset. */
+  /** Memorizza i metadati del link; il setter restituisce void, il getter restituisce null se non impostato. @remarks Il core non apre il link al clic. */
   hyperlink(value?: ShapeHyperlink | null): unknown {
     if (value === undefined) return this.flags.hyperlink ?? null;
     this.flags.hyperlink = value === undefined ? null : value;
@@ -239,16 +232,17 @@ export class ShapeBase extends FloatingObject {
 
   // ------------------------------------------------------------- snapshot ----
   /**
-   * PNG of the shape as it is painted (own canvas code, independent of the live
-   * viewport). TASK 95 measured the trial snapshot size semantics black-box
-   * (probe .probe/t95 images): the PNG covers the shape box plus the painting
-   * margin — 200x100 -> 206x106, 120x60 -> 126x65 — i.e. the shape is painted
-   * inside a (width+6) x (height+6) canvas with a 3 px inset on every side;
-   * hidden shapes are painted too (the trial returns the same image).
+   * Immagine PNG della forma disegnata su un canvas indipendente dal viewport.
+   * Il PNG comprende il rettangolo della forma e il margine di disegno:
+   * 200x100 -> 206x106, 120x60 -> 126x65. La forma viene disegnata
+   * in un canvas (width+6) x (height+6) con un margine interno di 3 pixel per lato.
+   * Vengono disegnate anche le forme nascoste. Restituisce una stringa vuota per dimensioni non valide, contesto canvas
+   * non disponibile o errore di codifica dell'immagine. Richiede un documento del browser.
    */
   toImageSrc(): string {
     return shapeBaseToImageSrc(this);
   }
+  /** Risolve la stessa immagine di toImageSrc; non attende il completamento del caricamento delle bitmap. */
   toImageSrcAsync(): Promise<string> { return Promise.resolve(this.toImageSrc()); }
   /** Paints the handle into a caller-owned context; shapes override it, groups compose members. */
   protected paintTo(_context: CanvasRenderingContext2D, _width: number, _height: number): void {}

@@ -9,6 +9,10 @@ type ScaleRuleField =
   | 'midTypeValue' | 'midValueValue' | 'midColorValue'
   | 'maxTypeValue' | 'maxValueValue' | 'maxColorValue';
 
+/**
+ * Scala di colori a due o tre punti di riferimento. Ogni punto ha un tipo di limite, un valore e
+ * un colore; il calcolo della visualizzazione del foglio determina i colori dalle statistiche dell’intervallo.
+ */
 export class ScaleRule extends ConditionRuleBase {
   minTypeValue = ScaleType.lowestValue;
   minValueValue: number | string = 0;
@@ -66,12 +70,14 @@ export class ScaleRule extends ConditionRuleBase {
   minValue(value?: number): unknown { return this.prop('minValueValue', value); }
   minColor(value?: string): unknown { return this.prop('minColorValue', value); }
   midType(value?: number): unknown { return this.prop('midTypeValue', value); }
+  /** Il punto centrale passato al costruttore non viene serializzato fino all’assegnazione esplicita tramite questo setter o il caricamento JSON. */
   midValue(value?: number): unknown { return this.prop('midValueValue', value); }
   midColor(value?: string): unknown { return this.prop('midColorValue', value); }
   maxType(value?: number): unknown { return this.prop('maxTypeValue', value); }
   maxValue(value?: number): unknown { return this.prop('maxValueValue', value); }
   maxColor(value?: string): unknown { return this.prop('maxColorValue', value); }
   override stopIfTrue(value?: boolean): boolean | this { return super.stopIfTrue(value); }
+  /** Restituisce sempre null; i colori della scala vengono invece calcolati dalla raccolta durante la valutazione della visualizzazione. */
   override evaluate(): Style | null {
     return null;
   }

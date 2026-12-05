@@ -1,7 +1,13 @@
 import { ContentType, type IContentBlock, type ILinkBlock } from './types.ts';
 import { resolveCachedUser } from './users.ts';
 
-/** Convert a list of content blocks into the plain text shown by the UI. */
+/**
+ * Converte il contenuto di una risposta in testo da visualizzare, rispettando l’ordine dei blocchi.
+ * @param {IContentBlock[]} blocks - Blocchi di testo, menzioni e link di una risposta a un commento in thread.
+ * @returns {string} - Testo concatenato; per le menzioni usa il nome in cache o l’ID utente, per i link l’etichetta o l’URL.
+ * @example
+ * const text = blocksToText([]); // ''
+ */
 export function blocksToText(blocks: IContentBlock[]): string {
   return (blocks ?? [])
     .map((block) => {
@@ -32,10 +38,10 @@ interface ContentBlockSource {
 }
 
 /**
- * Clones a content block keeping only the fields valid for its type
- * (trial probe `tc:conv`: `{type:0,value:'v'}` stays complete, the unknown
- * `text` field on a type-1 block is dropped). Blocks missing their payload
- * fields keep the partial shape, exactly like the trial round-trip.
+ * Clona un blocco di contenuto usando solo i campi associati al suo discriminante.
+ * I campi mancanti del payload legacy restano assenti invece di essere popolati con valori inventati.
+ * @param {IContentBlock} block - Blocco da clonare.
+ * @returns {IContentBlock} - Copia dei campi pertinenti al tipo di blocco.
  */
 export function cloneContentBlock(block: IContentBlock): IContentBlock {
   if (!block || typeof block !== 'object') return block;

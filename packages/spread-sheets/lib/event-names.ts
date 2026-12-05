@@ -1,3 +1,8 @@
+/**
+ * Nomi usati per registrare gli handler di workbook e fogli di lavoro.
+ * Il catalogo include nomi per funzionalità opzionali; la sola presenza di un nome
+ * non garantisce che ogni operazione associata emetta un evento.
+ */
 export class Events {
   static ActiveSheetChanged = 'ActiveSheetChanged';
   static ActiveSheetChanging = 'ActiveSheetChanging';
@@ -72,7 +77,9 @@ export class Events {
   static RowOperation = 'RowOperation';
   static ScenarioChanged = 'ScenarioChanged';
   static ScenarioChanging = 'ScenarioChanging';
+  /** Emesso quando la selezione cambia per interazione dell'utente, non con una chiamata diretta a setSelection. */
   static SelectionChanged = 'SelectionChanged';
+  /** Segnala una selezione interattiva in corso; imposta il flag cancel dell'evento per impedirla. */
   static SelectionChanging = 'SelectionChanging';
   static ShapeChanged = 'ShapeChanged';
   static ShapeRemoved = 'ShapeRemoved';

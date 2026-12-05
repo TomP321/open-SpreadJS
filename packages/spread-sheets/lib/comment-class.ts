@@ -4,6 +4,14 @@ import { Events } from './events.ts';
 import { COMMENT_DEFAULTS } from './comment-defaults.ts';
 import { installCommentMethods } from './comment-install-methods.ts';
 
+/**
+ * Nota classica con un unico testo associata a una cella del foglio, distinta da una conversazione.
+ * Usa il manager comments del foglio per posizionarla; modificare il testo memorizzato emette CommentChanged.
+ * Le opzioni di aspetto sono memorizzate sulla nota; l'overlay corrente ne usa solo una parte.
+ * @example
+ * const note = sheet.comments.add(0, 0, 'Check this total');
+ * note.text('Total checked');
+ */
 export class Comment {
   private content: string;
   private row = 0;
@@ -29,6 +37,7 @@ export class Comment {
     this.explicit.add(key);
     return this;
   }
+  /** Legge o sostituisce il testo della nota; una nota associata emette CommentChanged solo quando il testo cambia. */
   text(): string;
   text(value: string): this;
   text(value?: string, options?: JsonRecord): string | this {
@@ -43,16 +52,15 @@ export class Comment {
       this.owner._emit(Events.CommentChanged, { sheet: this.owner, sheetName: this.owner.name(), comment: this, row: this.row, col: this.col, propertyName: 'text', newValue: value, oldValue, viaCommand: options?.viaCommand === true ? true : undefined });
     return this;
   }
+  /** Riga del foglio con indice a partire da 0, assegnata dal manager. */
   rowIndex(): number { return this.row; }
+  /** Colonna del foglio con indice a partire da 0, assegnata dal manager. */
   colIndex(): number { return this.col; }
-  /** Clone of the comment including its stored properties and cell position (trial `Comment.prototype.clone`). */
-  /**
-   * Assigns a stable anonymous author id used when bridging the note into
-   * threaded comments (trial exposes `assignId` on `Comment.prototype`).
-   */
+  /** Assegna alla nota un nuovo identificativo anonimo dell'autore. */
   assignId(): void {
     this.authorId = `{${(globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx').toUpperCase()}}`;
   }
+  /** Copia testo, posizione e aspetto senza associare la copia a un foglio; le proprietà di tipo oggetto sono condivise. */
   clone(): Comment {
     const copy = new Comment(this.content);
     for (const [key, value] of Object.entries(this.props)) copy.props[key] = value;

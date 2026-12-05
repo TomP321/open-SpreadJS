@@ -17,7 +17,12 @@ export function setDesignerSerializationMode(on: boolean): void {
   designerMode = on;
 }
 
-/** True when the Designer build's eager serialisation applies. */
+/**
+ * Legge la modalità di serializzazione condivisa dal modulo; caricando il Designer si possono abilitare campi JSON aggiuntivi.
+ * @returns {boolean} - True se è attiva la serializzazione estesa del Designer, altrimenti false.
+ * @example
+ * const extended = designerSerializationMode();
+ */
 export function designerSerializationMode(): boolean {
   return designerMode;
 }

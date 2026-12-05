@@ -17,12 +17,19 @@ export interface IUserManagerOptions {
 
 const GUEST_NAME = 'Guest';
 
+/**
+ * Configura l'identità e la rubrica globale degli utenti per le conversazioni nei commenti e le menzioni.
+ * I provider configurati e l'utente corrente sono condivisi da tutti i workbook di questo runtime.
+ * @example
+ * GC.Spread.Common.UserManager.current('editor-1');
+ */
 export class UserManager {
   private static handlers = new Map<string, Set<Handler>>();
   private static configured: Partial<IUserManagerOptions> = {};
   private static currentId?: string;
   private static known = new Map<string, IUser>();
 
+  /** Aggiunge un handler per un evento comune; i cambi di identità usano attualmente 'currentChanged'. */
   static bind(event: string, handler: Handler): void {
     let set = UserManager.handlers.get(event);
     if (!set) UserManager.handlers.set(event, (set = new Set()));
@@ -31,9 +38,14 @@ export class UserManager {
   static unbind(event: string, handler: Handler): void {
     UserManager.handlers.get(event)?.delete(handler);
   }
+  /** Configura i provider asincroni di ricerca; la ricerca per id usa il provider prima della cache locale. */
   static configure(options: IUserManagerOptions): void {
     UserManager.configured = { ...UserManager.configured, ...options };
   }
+  /**
+   * Legge l'id corrente (inizializzando l'id dell'ospite se necessario), oppure lo imposta
+   * e avvisa gli handler registrati per i cambi di identità.
+   */
   static current(userId?: string): string | undefined {
     if (userId !== undefined) {
       UserManager.currentId = userId;
@@ -52,6 +64,12 @@ export class UserManager {
       _cacheUser(user);
     }
   }
+  /**
+   * Cerca un utente in modo asincrono e salva nella cache il risultato del provider per
+   * il rendering dei commenti. Senza provider usa gli utenti registrati e l'ospite come fallback.
+   * @param {string} userId - Id dell'utente da cercare.
+   * @returns {Promise<IUser | undefined>} - Utente trovato, oppure undefined se non disponibile.
+   */
   static get(userId: string): Promise<IUser | undefined> {
     const guestId = UserManager.guestId();
     if (UserManager.configured.get) {
@@ -73,6 +91,7 @@ export class UserManager {
     }
     return Promise.resolve(undefined);
   }
+  /** Cerca tramite il provider oppure confronta i nomi noti localmente senza distinguere maiuscole e minuscole. */
   static search(query: string): Promise<IUser[] | undefined> {
     if (UserManager.configured.search) return UserManager.configured.search(query);
     const needle = String(query ?? '').toLowerCase();

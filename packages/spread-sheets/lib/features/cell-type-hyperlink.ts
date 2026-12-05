@@ -4,6 +4,11 @@ import { Style, canvasFont, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { Base } from './cell-type-base.ts';
 
+/**
+ * Disegna il testo del link sottolineato usando il valore della cella, se non è configurata un'etichetta.
+ * @remarks I clic aprono il link registrato nel foglio o un URL riconosciuto nella cella;
+ * handler personalizzati, aspetto del link visitato e opzioni di tooltip non vengono applicati dal core.
+ */
 export class HyperLink extends Base {
   override typeName = '8';
   private props: JsonRecord = {
@@ -21,10 +26,15 @@ export class HyperLink extends Base {
   }
   text(value?: string): unknown { return this.prop('text', value); }
   linkColor(value?: string): unknown { return this.prop('linkColor', value); }
+  /** @remarks Colore memorizzato; il rendering non tiene traccia delle visite. */
   visitedLinkColor(value?: string): unknown { return this.prop('visitedLinkColor', value); }
+  /** @remarks Tooltip memorizzato; al passaggio del puntatore non viene disegnato un tooltip dedicato. */
   linkToolTip(value?: string): unknown { return this.prop('linkToolTip', value); }
+  /** @remarks Codice di destinazione memorizzato; il clic usa invece il link registrato nel foglio. */
   target(value?: number): unknown { return this.prop('target', value); }
+  /** @remarks Flag memorizzato ma non usato dal gestore dei clic del core. */
   activeOnClick(value?: boolean): unknown { return this.prop('activeOnClick', value); }
+  /** @remarks Callback memorizzata; la navigazione del core non la invoca e il JSON non conserva la funzione. */
   onClickAction(value?: (...args: unknown[]) => unknown): unknown { return this.prop('onClickAction', value); }
   override fromJSON(settings: unknown): void {
     const json = asRecord(deserializeValue(settings));

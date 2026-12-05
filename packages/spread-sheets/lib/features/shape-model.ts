@@ -79,20 +79,20 @@ export class ModelShape extends ShapeBase {
   }
   /** Public accessor for the AutoShapeType (alias of `shapeType`). */
   type(value?: number): number | this { return this.shapeType(value); }
-  /** Rotation in degrees; the trial answers the number on read and nothing on set. */
+  /** Rotazione in gradi, normalizzata modulo 360; il setter restituisce void, il getter legge l'angolo memorizzato. */
   rotate(value?: number | string): number | void {
     if (value === undefined) return Number(this._shape.rotation);
     const numeric = typeof value === 'string' ? Number(value.replace(/^=/, '')) : Number(value);
     this.rotation(numeric);
   }
-  /** Preset adjustment values (corner radius, arrow depth, ...). */
+  /** Memorizza i valori numerici di aggiustamento della forma predefinita. @remarks Parziale: il relativo renderer del core non usa questo array. */
   adjustments(arrayValue?: number[]): number[] | this {
     // The raw adjustments array retains the original getter contract without normalization.
     if (arrayValue === undefined) return (this._shape.adjustments as number[] | undefined) ?? [];
     // The protected hook returns unknown; a defined setter value returns the fluent receiver.
     return this.prop('adjustments', arrayValue.map(Number)) as this;
   }
-  /** Fill/line/text style bag shared with the shape model. */
+  /** Unisce le proprietà di riempimento/linea ricevute. @remarks Parziale: textEffect/textFrame vengono memorizzati ma non restituiti dal getter né disegnati. */
   style(value?: ShapeStyle | JsonRecord): ShapeStyle | this {
     // The model bag holds raw fill/line records; style reads them without new validation.
     if (value === undefined) return new ShapeStyle({ fill: this._shape.fill as ShapeFill, line: this._shape.line as ShapeLine });

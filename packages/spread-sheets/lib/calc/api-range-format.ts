@@ -47,6 +47,14 @@ function formatRange(
   return `${start}:${end}`;
 }
 
+/**
+ * Format a zero-based Range as a reference fragment, absolute by default.
+ * @param baseRow Zero-based origin for R1C1 formatting.
+ * @param baseCol Zero-based origin for R1C1 formatting.
+ * @param rangeReferenceRelative Bit mask of relative endpoints (zero means all absolute).
+ * @remarks Does not prefix a sheet name or equals sign. R1C1 currently subtracts
+ * the origin even for absolute components; use a zero origin for those components.
+ */
 export function rangeToFormula(
   range: Range,
   baseRow = 0,
@@ -57,6 +65,11 @@ export function rangeToFormula(
   return formatRange(range, baseRow, baseCol, rangeReferenceRelative, useR1C1);
 }
 
+/**
+ * Join range reference fragments with commas, applying the same origin and
+ * relative mask to every range. Shares the R1C1 limitations of rangeToFormula.
+ * @returns Reference text, or an empty string for an empty list.
+ */
 export function rangesToFormula(
   ranges: Range[],
   baseRow = 0,

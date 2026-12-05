@@ -39,11 +39,11 @@ export function registeredCalcLanguagePackageNames(): string[] {
 }
 
 /**
- * `GC.Spread.CalcEngine.LanguagePackages.languagePackages` implementation.
- * With a name: activates that registered package and returns its name (undefined when the
- * name is unknown, leaving the previous package active). Without a name: returns the active
- * package name, or undefined while no package is active (the pre-add-in core behaviour).
- * Passing null/empty deactivates the package (back to plain English formulas).
+ * Select the shared formula language for parsing and displaying formulas.
+ * @param languageName Registered name (case-insensitive); null or empty restores English.
+ * Omit to query the current language.
+ * @returns Active name when queried or selected; undefined for an unknown name,
+ * which leaves the previous language active, or after deactivation.
  */
 export function languagePackages(languageName?: string | null): string | undefined {
   if (languageName === undefined) return active?.languageName;

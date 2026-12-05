@@ -12,6 +12,13 @@ import { outlineShift } from './outline-shift.ts';
 import { outlineGroups, outlineRuns, outlineSerialGroups } from './outline-runs.ts';
 import { outlineToJSON, outlineFromJSON } from './outline-json.ts';
 
+/**
+ * Gestisce gruppi annidati lungo un asse del foglio. Usa rowOutlines o
+ * columnOutlines sul foglio per modificare insieme raggruppamento e visibilità.
+ * @example
+ * sheet.rowOutlines.group(2, 4);
+ * sheet.rowOutlines.setCollapsed(2, true);
+ */
 export class Outline {
   private items: (OutlineItem | null)[] = [];
   private axis: 'row' | 'col' = 'row';
@@ -37,20 +44,25 @@ export class Outline {
     if (this.axis === 'row') _setRowVisible(this.sheet, index, visible, undefined, false);
     else _setColumnVisible(this.sheet, index, visible, undefined, false);
   }
+  /** Legge o imposta il lato del riepilogo (OutlineDirection); modificarlo non espande né comprime i gruppi. */
   direction(direction?: number): number | this {
     if (direction === undefined) return this.directionValue;
     this.directionValue = direction;
     return this;
   }
+  /** Restituisce la profondità del gruppo all'indice dell'asse, a partire da 0, oppure -1 fuori dai gruppi. */
   getLevel(index: number): number {
     return this.items[index]?.level ?? -1;
   }
+  /** Legge lo stato di compressione memorizzato all'indice (spesso la voce di riepilogo), non la visibilità effettiva. */
   getCollapsed(index: number): boolean {
     return this.items[index]?.collapsed ?? false;
   }
+  /** Legge lo stato di compressione della vista all'indice, compreso l'occultamento dovuto a un gruppo contenitore. */
   isCollapsed(index: number): boolean {
     return this.items[index]?.viewCollapsed ?? false;
   }
+  /** Livello più profondo dei gruppi (a partire da 0), oppure -1 se non ci sono gruppi. */
   getMaxLevel(): number {
     let max = -1;
     for (const item of this.items) if (item) max = Math.max(max, item.level);
@@ -88,14 +100,17 @@ export class Outline {
   private invalidateTree(): void {
     this.rootInfo = null;
   }
+  /** Aggiunge un livello di raggruppamento a count elementi consecutivi dall'indice dell'asse a partire da 0; invalida il layout. */
   group(index: number, count: number): void {
     outlineGroup(this, index, count);
   }
+  /** Azzera il modello dei gruppi e la cache del layout; non ripristina esplicitamente righe o colonne nascoste. */
   ungroup(): void {
     this.items = [];
     this.invalidateTree();
     this.sheet?.invalidateLayout();
   }
+  /** Elimina un livello nell'intervallo con indice iniziale a partire da 0; non ripristina esplicitamente la visibilità dell'asse. */
   ungroupRange(index: number, count: number): void {
     outlineUngroupRange(this, index, count);
   }
@@ -115,6 +130,7 @@ export class Outline {
   private collapsedNestedRows(group: { start: number; end: number }, level: number): Set<number> {
     return outlineCollapsedNestedRows(this, group, level);
   }
+  /** Espande o comprime ogni gruppo che inizia al livello indicato (a partire da 0), aggiornando la visibilità dell'asse. */
   expand(level: number, expand: boolean): void {
     outlineExpand(this, level, expand);
   }
@@ -127,6 +143,7 @@ export class Outline {
   _touchSummaryMarker(index: number): void {
     outlineTouchSummaryMarker(this, index);
   }
+  /** Espande o comprime l'intervallo del gruppo; durante l'espansione i gruppi annidati compressi possono restare nascosti. */
   expandGroup(groupInfo: OutlineInfo, expand: boolean): void {
     outlineExpandGroup(this, groupInfo, expand);
   }
@@ -144,19 +161,23 @@ export class Outline {
   find(index: number, level: number): OutlineInfo | null {
     return outlineFind(this, index, level);
   }
+  /** Restituisce OutlineState in base agli stati di compressione all'inizio del gruppo e sul lato del riepilogo. */
   getState(groupInfo: OutlineInfo): number {
     // A collapsed group is flagged on the entry on its summary side.
     const marker = this.markerIndex(groupInfo);
     return (marker >= 0 && this.getCollapsed(marker)) || this.getCollapsed(groupInfo.start) ? 1 : 0;
   }
+  /** Verifica parziale della fine del gruppo: true solo con livello di elaborazione positivo e nessuna sequenza di gruppo che inizi all'indice. */
   isGroupEnd(index: number, processLevel: number): boolean {
     const run = this.groupAt(index);
     return !run && processLevel > 0;
   }
+  /** Invalida la cache dell'albero dei gruppi e il layout del foglio. */
   refresh(): void {
     this.invalidateTree();
     this.sheet?.invalidateLayout();
   }
+  /** Impedisce alle righe o colonne inserite di ereditare il livello di raggruppamento dell'elemento precedente. */
   suspendAdding(): void { this.suspended = true; }
   /** Resumes automatic outline-level inheritance on row/column insertion (TASK 105,
    *  trial probe): while NOT suspended, a row inserted inside or just past a group
@@ -208,6 +229,7 @@ export class Outline {
   toJSON(): JsonRecord {
     return outlineToJSON(this);
   }
+  /** Ripristina gli elementi di raggruppamento e nasconde quelli con stato di compressione della vista memorizzato. */
   fromJSON(data: unknown): void {
     outlineFromJSON(this, data);
   }

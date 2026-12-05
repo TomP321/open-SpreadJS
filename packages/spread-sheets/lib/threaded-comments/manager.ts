@@ -11,6 +11,13 @@ import { usedThreadRange, shiftThreads } from './geometry.ts';
 import { serializeThreads, deserializeThreads } from './thread-codec.ts';
 import { changingArgs, cellArgs, notifyMentions } from './events.ts';
 
+/**
+ * Raccolta di conversazioni del foglio, indicizzate per riga e colonna a partire da 0.
+ * Usa worksheet.threadedComments affinché gli eventi delle risposte e le notifiche delle menzioni raggiungano il foglio.
+ * @example
+ * const thread = sheet.threadedComments.add(0, 1);
+ * thread?.add('Check formula');
+ */
 export class ThreadedCommentManager {
   private threads = new Map<number, Map<number, ThreadedComment>>();
   private sheet?: Worksheet;
@@ -19,22 +26,27 @@ export class ThreadedCommentManager {
     this.sheet = sheet;
   }
 
+  /** Crea una conversazione o riusa quella già presente nella cella, aggiungendo le eventuali risposte fornite. */
   add(row: number, col: number, replies?: IReply[]): ThreadedComment | null {
     return addThread(this, row, col, replies);
   }
 
+  /** Restituisce le conversazioni in ordine per riga e poi per colonna, ciascuna come istanza live. */
   all(): ThreadedComment[] {
     return sortedThreads(this);
   }
 
+  /** Cancella tutte le conversazioni o solo quelle nell'intervallo; solo la rimozione per intervallo emette eventi di modifica per cella. */
   clear(range?: Range): void {
     clearThreads(this, range);
   }
 
+  /** Restituisce la conversazione nella cella, oppure undefined se assente. */
   get(row: number, col: number): ThreadedComment | undefined {
     return this.threads.get(row)?.get(col);
   }
 
+  /** Rimuove e restituisce una conversazione se presente, emettendo ThreadedCommentChanged sul foglio associato. */
   remove(row: number, col: number): ThreadedComment | undefined {
     return removeThread(this, row, col);
   }
@@ -44,21 +56,22 @@ export class ThreadedCommentManager {
     for (const byCol of this.threads.values()) total += byCol.size;
     return total;
   }
-  /** True when the manager holds at least one thread (trial exposes `hasComments`; see docs/STATUS.md for the trial ambiguity). */
+  /** Indica se almeno una cella contiene una conversazione, anche se priva di risposte. */
   hasComments(): boolean {
     return this.threads.size > 0;
   }
 
-  /** Bounding cells of all threads (trial probe `tc:usedrange-json`: `{}` when empty, else `{ minRow, minCol, maxRow, maxCol }`). */
+  /** Estremi inclusivi a partire da 0 di tutte le celle con conversazioni, oppure un oggetto vuoto se non ce ne sono. */
   getUsedRange(): { minRow?: number; minCol?: number; maxRow?: number; maxCol?: number } {
     return usedThreadRange(this);
   }
 
-  /** Serialize in the official row/col nested shape. */
+  /** Serializza le conversazioni in un record annidato indicizzato prima per riga, poi per colonna. */
   toJSON(): JsonRecord {
     return serializeThreads(this);
   }
 
+  /** Sostituisce tutte le conversazioni dal record annidato di righe e colonne, senza emettere singoli eventi di modifica. */
   fromJSON(data: JsonRecord): void {
     deserializeThreads(this, data);
   }

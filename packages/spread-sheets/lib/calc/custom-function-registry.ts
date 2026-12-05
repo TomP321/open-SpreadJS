@@ -3,6 +3,10 @@ import { type BuiltinFunction, builtinList, getBuiltin } from './evaluate.ts';
 
 const globalFunctions = new Map<string, Function>();
 
+/**
+ * Register or replace a function for all workbooks using a case-insensitive name.
+ * @returns The supplied function instance. Already parsed cell formulas retain earlier bindings until rebuilt.
+ */
 export function defineGlobalCustomFunction(name: string, fn: Function): Function {
   globalFunctions.set(name.toUpperCase(), fn);
   return fn;
@@ -30,6 +34,12 @@ function builtinAdapter(builtIn: BuiltinFunction): Function {
   return adapter;
 }
 
+/**
+ * Find a custom function first, then a built-in adapter, ignoring name case.
+ * With no name (or an empty name), return both registries as a list.
+ * @returns Function, list, or undefined for an unknown name.
+ * @remarks Built-in adapters expose metadata; direct evaluate calls lack a spreadsheet evaluation context.
+ */
 export function findGlobalFunction(name?: string): Function | Function[] | undefined {
   if (!name) return [...builtinList().map(builtinAdapter), ...globalFunctions.values()];
   const upper = name.toUpperCase();
@@ -41,6 +51,10 @@ function builtinAdapterIfBuiltin(name: string): Function | undefined {
   return builtIn ? builtinAdapter(builtIn) : undefined;
 }
 
+/**
+ * Remove one custom registration (case-insensitive), or clear the custom registry
+ * when no name is supplied. Built-ins remain; rebuild formulas to discard cached bindings.
+ */
 export function removeGlobalFunction(name?: string): void {
   if (!name) globalFunctions.clear();
   else globalFunctions.delete(name.toUpperCase());

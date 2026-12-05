@@ -32,6 +32,19 @@ let sheetTabJSONHook: SheetTabJSONHook | undefined;
 export function registerSheetTabJSONHook(hook: SheetTabJSONHook): void { sheetTabJSONHook = hook; }
 
 
+/**
+ * Data-backed worksheet tab: viewport cells read and write a View rather than
+ * independent cell records. The tab adds a trailing insertion row and supports
+ * field grouping, filtering, hierarchy and pinned rows/columns.
+ * @remarks Fetch the view before relying on its rows. Constructor options are not
+ * applied by this implementation; alternate group layout modes are not implemented.
+ * For parent, level and children-path hierarchies, editing requires a rowOrder
+ * field (and a primary key for parent hierarchies).
+ * @example
+ * const view = workbook.dataManager().addTable('sales', { data: [{ amount: 10 }] }).addView('detail');
+ * await view.fetch();
+ * const sheet = new GC.Spread.Sheets.TableSheet.TableSheet('Sales', view);
+ */
 export class TableSheet extends Worksheet {
   readonly _isTableSheet = true;
   private view?: View;
@@ -57,6 +70,7 @@ export class TableSheet extends Worksheet {
   private templateNames = new Map<string, string>();
   private templateRules = new Map<string, { rules: NonNullable<ReturnType<typeof ruleFromJSON>>[];
     validators: DefaultDataValidator[]; states: { state: number; style: Partial<Style> }[] }>();
+  /** Creates an initially empty tab; optionally binds a view immediately. The options argument is ignored. */
   constructor(name = 'TableSheet1', view?: View, _options?: object) {
     super(name);
     this.defaults.rowHeight = 30;
@@ -78,6 +92,7 @@ export class TableSheet extends Worksheet {
     // Feature hooks may have upgraded the instance to a subclass with this optional member.
     (this as { _afterTabJSON?: (settings: object) => void })._afterTabJSON?.(settings);
   }
+  /** Replaces the view subscription and refreshes dimensions, visibility and existing grouping. Does not fetch data. */
   setDataView(view: View): void {
     setDataView.call(sheetState(this), view);
   }
@@ -85,9 +100,11 @@ export class TableSheet extends Worksheet {
     this.viewListeners.add(listener);
     return () => this.viewListeners.delete(listener);
   }
+  /** With worksheet JSON, replaces the custom column header, copying its heights and spans; without it, returns the header JSON if present. */
   applyFreeHeaderArea(sheetJson?: object): object | undefined {
     return applyFreeHeaderArea.call(sheetState(this), sheetJson);
   }
+  /** Returns the bound view. Despite the non-null type, the result is undefined before binding. */
   getDataView(): View { return this.view!; }
   override _usedRange(): { row: number; col: number } {
     const stored = super._usedRange();
@@ -97,6 +114,7 @@ export class TableSheet extends Worksheet {
       col: Math.max(stored.col, this.getColumnCount() - 1),
     };
   }
+  /** Applies a workbook-registered template to matching view fields, including styles, rules and validators; unknown names or fields are ignored. */
   applyNamedCellTemplate(name: string, fieldNames: string[]): void {
     applyNamedCellTemplate.call(sheetState(this), name, fieldNames);
   }
@@ -151,6 +169,7 @@ export class TableSheet extends Worksheet {
     this.updateGroupHeaderWidth();
     this._invalidate();
   }
+  /** Updates viewport visibility at the zero-based sheet column and remembers bound-field visibility across refreshes. */
   override setColumnVisible(col: number, value: boolean, area = 3): void {
     if (area === 3 && this.view) {
       // With an index getColumn returns the corresponding column, possibly absent.
@@ -253,13 +272,21 @@ export class TableSheet extends Worksheet {
     this.updateHierarchyVisibility();
     this._invalidate();
   }
+  /** Inserts a new parent above the zero-based view row, reparenting the selected item. Requires a bound hierarchy view. */
   addHierarchyItemAbove(row: number, data: Record<string, unknown>): void { this.editHierarchy('addAbove', row, data); }
+  /** Inserts a sibling after the zero-based view row. */
   addHierarchyItemAfter(row: number, data: Record<string, unknown>): void { this.editHierarchy('addAfter', row, data); }
+  /** Inserts a sibling before the zero-based view row. */
   addHierarchyItemBefore(row: number, data: Record<string, unknown>): void { this.editHierarchy('addBefore', row, data); }
+  /** Inserts a child below the zero-based view row. */
   addHierarchyItemBelow(row: number, data: Record<string, unknown>): void { this.editHierarchy('addBelow', row, data); }
+  /** Moves a view row up one hierarchy level; ignored without an outline column. */
   promoteHierarchyLevel(row: number): void { this.editHierarchy('promote', row); }
+  /** Moves a view row down one hierarchy level, with descendants by default; ignored without an outline column. */
   demoteHierarchyLevel(row: number, withChildren = true): void { this.editHierarchy('demote', row, undefined, withChildren); }
+  /** Moves the hierarchy item at a zero-based view row upward among its siblings. */
   moveUp(row: number): void { this.editHierarchy('up', row); }
+  /** Moves the hierarchy item at a zero-based view row downward among its siblings. */
   moveDown(row: number): void { this.editHierarchy('down', row); }
   private editHierarchy(operation: string, row: number, data?: Record<string, unknown>, withChildren = true): void {
     editHierarchy.call(sheetState(this), operation, row, data, withChildren);
@@ -267,17 +294,21 @@ export class TableSheet extends Worksheet {
   private _hasOutlineColumn(): boolean {
     return _hasOutlineColumn.call(sheetState(this));
   }
+  /** Hides hierarchy descendants while keeping the root rows visible. */
   collapseAllHierarchyLevels(): void {
     this.expandHierarchyLevel(0);
   }
+  /** Clears hierarchy collapse state and refreshes row visibility. */
   expandAllHierarchyLevels(): void {
     this.collapsedHierarchy.clear();
     this.updateHierarchyVisibility();
     this._invalidate();
   }
+  /** Expands to a zero-based hierarchy depth, collapsing items at that depth and below. */
   expandHierarchyLevel(level: number): void {
     expandHierarchyLevel.call(sheetState(this), level);
   }
+  /** Reads a view field at zero-based viewport coordinates; group columns precede data fields and repeated group labels return undefined. */
   override getValue(row: number, col: number, area = 3, valueType = 0): unknown {
     if (area === 1 && this.freeHeader && row < this.freeHeader.getRowCount()) {
       return this.freeHeader.getValue(row, col);
@@ -300,6 +331,7 @@ export class TableSheet extends Worksheet {
     if (this.isGroupAncestorCollapsed(this.groups.length, row)) return undefined;
     return typeof field === 'string' ? this.view.getRowData(row)[field] : undefined;
   }
+  /** Resolves worksheet style with table-theme, group, hierarchy and named-template overrides. */
   override getActualStyle(row: number, col: number, area = 3, sheetStyleOnly = false): Style {
     if (area === 1 && this.freeHeader && row < this.freeHeader.getRowCount()) {
       return this.freeHeader.getActualStyle(row, col, 3, sheetStyleOnly);
@@ -345,10 +377,12 @@ export class TableSheet extends Worksheet {
     }
     return style;
   }
+  /** Converts the bound value to a string (empty for nullish values), rather than applying the worksheet formatter. */
   override getText(row: number, col: number, area = 3): string {
     const value = this.getValue(row, col, area);
     return value == null ? '' : String(value);
   }
+  /** Updates a writable bound field with schema conversion; writing at the trailing row inserts a record. Non-viewport writes delegate to Worksheet. */
   override setValue(row: number, col: number, value: unknown, area = 3, ignoreRecalc = false): void {
     if (!this.view || area !== 3) return super.setValue(row, col, value, area, ignoreRecalc);
     // The indexed form returns one column, possibly absent.
@@ -360,6 +394,7 @@ export class TableSheet extends Worksheet {
       this.refreshView();
     }
   }
+  /** Sets the default row height in pixels for the specified sheet area (viewport by default). */
   setDefaultRowHeight(value: number, area = 3): void {
     this.setRowHeight(-1, value, area);
   }
@@ -376,15 +411,20 @@ export class TableSheet extends Worksheet {
     const rows = this.getRowCount() - 1, columns = this.getColumnCount();
     return rows > 0 && columns > 0 ? new Range(0, 0, rows, columns) : null;
   }
+  /** Appends a record to the bound view, saves the newest tracked insertion if present, and refreshes the tab. */
   async addRow(data: Record<string, unknown>): Promise<void> {
     this.view?.insertItem(this.view.length(), data);
     const inserted = this.view?.getChanges().reverse().find(change => change.type === 'insert');
     if (inserted && inserted.index >= 0) this.view?.saveItem(inserted.index);
     this.refreshView();
   }
+  /** Removes the item at a zero-based view row and refreshes the tab. */
   async removeRow(row: number): Promise<void> { this.view?.removeItem(row); this.refreshView(); }
+  /** Saves the tracked item at a zero-based view row, then refreshes the sheet. */
   async saveRow(row: number): Promise<void> { this.view?.saveItem(row); this.refreshView(); }
+  /** Resets the tracked item at a zero-based view row, then refreshes the sheet. */
   resetRow(row: number): void { this.view?.resetItem(row); this.refreshView(); }
+  /** Tests whether any supplied state bit matches a view row; only active, selected, dirty, inserted and updated are supported. */
   hasRowState(type: number, row: number): boolean {
     if (!this.view) return false;
     const inserted = this.view.isInserted(row), updated = this.view.isUpdated(row);
@@ -393,9 +433,13 @@ export class TableSheet extends Worksheet {
       || ((type & 64) !== 0 && (inserted || updated))
       || ((type & 128) !== 0 && inserted) || ((type & 256) !== 0 && updated);
   }
+  /** Returns the view change list, or an empty array if there is no bound view. */
   getChanges(): ReturnType<View['getChanges']> { return this.view?.getChanges() ?? []; }
+  /** Submits pending view changes through its data source and refreshes the tab after completion. */
   async submitChanges(): Promise<void> { await this.view?.submitChanges(); this.refreshView(); }
+  /** Delegates cancellation to the view and refreshes; cancellation is implemented for its remote batch path only. */
   async cancelChanges(): Promise<void> { await this.view?.cancelChanges(); this.refreshView(); }
+  /** Gets or replaces the live row-action array; an empty array removes all actions. Icons with commands dispatch through the workbook registry, not a built-in action executor. */
   rowActionOptions(options?: RowAction[]): RowAction[] {
     if (options) { this.actions = options; this._invalidate(); }
     return this.actions;
@@ -419,10 +463,12 @@ export class TableSheet extends Worksheet {
     const workbook = this.getParent() as Workbook | undefined;
     return workbook?.commandManager().execute({ cmd: action.command, sheetName: this.name(), row }) ?? false;
   }
+  /** Replaces the table theme used for headers and body styles and invalidates rendering. */
   applyTableTheme(theme: TableTheme): void {
     if (theme) { this.tableTheme = theme; this._invalidate(); }
   }
   getTableTheme(): TableTheme { return this.tableTheme; }
+  /** Gets or sets field-based sort descriptors; a string comparator resolves a workbook custom function. An empty list clears sorting. Returns shallow copies. */
   sort(sorts?: SortInfo[]): SortInfo[] {
     return sort.call(sheetState(this), sorts);
   }
@@ -432,6 +478,7 @@ export class TableSheet extends Worksheet {
   // reloaded from JSON: sort() reads the spec back, rowFilter serializes it,
   // but the display order is the natural hierarchy order (probe hier-probe3 I/J/M).
   _restoreSortSpec(sorts: SortInfo[]): void { this.sorts = sorts.map(sort => ({ ...sort })); }
+  /** Reads shallow copies of grouping descriptors, or replaces grouping and resets collapsed groups. Set mode returns undefined despite the getter-shaped signature. */
   groupBy(groups?: { field: string; [key: string]: unknown }[]): { field: string; [key: string]: unknown }[] {
     if (groups) {
       this.groups = groups.map(group => ({ ...group }));
@@ -443,6 +490,7 @@ export class TableSheet extends Worksheet {
     }
     return this.groups.map(group => ({ ...group }));
   }
+  /** Clears groups and collapse state in both the sheet and the bound view. */
   removeGroupBy(): void {
     this.groups = [];
     this.collapsedGroups.clear();
@@ -450,22 +498,27 @@ export class TableSheet extends Worksheet {
     this.refreshView();
     for (const listener of this.viewListeners) listener();
   }
+  /** Expands or collapses all groups for the named grouping field; unknown fields are ignored. */
   expandGroup(field: string, expand: boolean): void {
     expandGroup.call(sheetState(this), field, expand);
   }
+  /** Expands or collapses one group identified by zero-based grouping level and view row; out-of-range inputs are ignored. */
   expandGroupItem(level: number, index: number, expand: boolean): void {
     expandGroupItem.call(sheetState(this), level, index, expand);
   }
+  /** Gets or sets where group expanders appear. Row-header positions adjust its width; set mode returns undefined. */
   groupOutlinePosition(value?: number): number {
     if (value !== undefined) {
       this.outlinePosition = value; this.updateGroupHeaderWidth(); this._invalidate(); return setModeResult;
     }
     return this.outlinePosition;
   }
+  /** Gets or toggles visibility of data columns (group columns remain visible); set mode returns undefined. */
   detailColumnsVisible(value?: boolean): boolean {
     if (value !== undefined) { this.detailsVisible = value; this.refreshView(); return setModeResult; }
     return this.detailsVisible;
   }
+  /** Toggles pinning at zero-based view indexes, updates frozen rows and returns their count; hierarchy views are a no-op returning undefined. */
   togglePinnedRows(indexes: number[]): number | undefined {
     // TASK 97 TS-1: hierarchy views make pinned rows inert in the trial; mirror
     // the no-op (undefined return, no frozen-rows change) — probe hier-probe2 F.
@@ -475,18 +528,21 @@ export class TableSheet extends Worksheet {
     this.refreshView();
     return count;
   }
+  /** Toggles pins at zero-based viewport indexes, accounting for group columns, and returns the new frozen column count. */
   togglePinnedColumns(indexes: number[]): number {
     const count = this.view?.togglePinnedColumns(indexes.map(index => index - this.groupColumns().length)) ?? 0;
     this.frozenColumnCount(count);
     this.refreshView();
     return count;
   }
+  /** Gets the active filter array or replaces field filters (values, conditions or hierarchy paths); missing value/path types default to value. Pass [] to clear. */
   filter(filters?: FilterInfo[]): FilterInfo[] {
     return filter.call(sheetState(this), filters);
   }
   removeFilter(): void { this.filter([]); }
 }
 
+/** TableSheet inherits worksheet options; the serialized table-specific options are a default record, not a complete live layout API. */
 Object.defineProperty(TableSheet.prototype, 'options', { value: undefined, writable: true, configurable: true });
 Object.defineProperty(TableSheet.prototype, 'currentTheme', {
   value: Worksheet.prototype.currentTheme, writable: true, configurable: true,

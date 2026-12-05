@@ -2,14 +2,15 @@ import { CustomThemeManagerBase } from '../features/workbook-managers.ts';
 import { PivotTableTheme } from './theme-container.ts';
 
 /**
- * Workbook-level store of custom pivot themes
- * (`spread.customPivotTableThemes`). Extends the shared `CustomThemeManagerBase`
- * (as the official contract declares); `add` accepts a plain name and creates an
- * empty theme carrying it, like the table manager. The add/get/remove/update
- * members are re-declared own members (the official d.ts repeats them per class,
- * the same pattern as `CustomTableThemeManager`).
+ * Workbook-wide registry for user-defined pivot themes, available as
+ * `workbook.customPivotTableThemes`. Register a named theme to reuse its
+ * appearance across reports.
+ * @example
+ * const theme = workbook.customPivotTableThemes.add('Sales');
+ * theme?.headerRowStyle(new GC.Spread.Pivot.PivotTableStyle('#e6f0ff'));
  */
 export class CustomPivotTableThemeManager extends CustomThemeManagerBase<PivotTableTheme> {
+  /** Registers a supplied theme or creates an empty theme for the given name. */
   add(theme: string | PivotTableTheme): PivotTableTheme | undefined {
     if (typeof theme === 'string') {
       const value = new PivotTableTheme();

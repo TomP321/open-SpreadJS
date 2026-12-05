@@ -18,6 +18,16 @@ import { shapeCollectionHitTest, shapeCollectionGetUsedRange } from './shape-col
 import { shapeCollectionImportShapes, shapeCollectionFromJSON } from './shape-collection-import.ts';
 import { shapeCollectionBuildHandle, shapeCollectionFoldLegacyGroups } from './shape-collection-build.ts';
 
+/**
+ * Raccolta degli oggetti grafici del foglio, accessibile tramite sheet.shapes.
+ * I metodi di creazione inseriscono e ancorano subito le forme. Il raggruppamento sostituisce le voci di primo livello con un gruppo,
+ * mentre la ricerca per nome continua a trovare gli elementi annidati.
+ * @example
+ * const a = sheet.shapes.add('a', GC.Spread.Sheets.Shapes.AutoShapeType.rectangle, 0, 0, 80, 40);
+ * const b = sheet.shapes.add('b', GC.Spread.Sheets.Shapes.AutoShapeType.rectangle, 100, 0, 80, 40);
+ * const group = sheet.shapes.group([a, b]);
+ * sheet.shapes.ungroup(group);
+ */
 export class ShapeCollection {
   /** Top-level entries only — grouped members live inside their `GroupShape` handle (TASK 81). */
   private items: TopShape[] = [];
@@ -27,7 +37,7 @@ export class ShapeCollection {
   private disposed = false;
   constructor(private sheet?: Worksheet) {}
 
-  /** Inserts an existing shape or creates a rectangle from arguments. */
+  /** Inserisce una forma esistente o ne crea una predefinita da nome, tipo e rettangolo in pixel; lancia un errore in caso di nomi duplicati. */
   add(shapeOrName: ModelShape | string, shapeType?: number, x?: number, y?: number, width?: number, height?: number): Shape {
     const shape = shapeOrName instanceof ModelShape ? shapeOrName : new Shape(String(shapeOrName), shapeType ?? 1, x, y, width, height);
     // The public add contract returns Shape for every ModelShape handle.
@@ -42,19 +52,19 @@ export class ShapeCollection {
     this.sheet?._view()?.schedule();
     return shape;
   }
-  /** Camera shape that mirrors a live cell range (named `Picture N` in the trial). */
+  /** Aggiunge una camera collegata a un riferimento di cella; posizione e dimensioni sono in pixel del foglio. I nomi vuoti vengono generati automaticamente. */
   addCameraShape(name: string, cellRange: string, x = 0, y = 0, width = 100, height = 100): CameraShape {
     return shapeCollectionAddCameraShape(this, name, cellRange, x, y, width, height);
   }
-  /** Form-control shape; `formControlType` is the public enum value ("checkBox"). */
+  /** Aggiunge un controllo grafico da un valore enum (es. checkBox) o da un record del controllo; dimensioni in pixel del foglio. */
   addFormControl(name: string, controlOrType: ShapeControl | string, x = 0, y = 0, width = 120, height = 24): FormControlShape {
     return shapeCollectionAddFormControl(this, name, controlOrType, x, y, width, height);
   }
-  /** Connector between two sheet points (`ConnectorType`: straight / elbow / curve). */
+  /** Crea un connettore da due estremi in pixel del foglio; il rettangolo di ingombro ha una dimensione minima di quattro pixel per asse. */
   addConnector(name: string, connectorType = 0, beginX = 0, beginY = 0, endX = 100, endY = 100): ConnectorShape {
     return shapeCollectionAddConnector(this, name, connectorType, beginX, beginY, endX, endY);
   }
-  /** Picture shape over the cells. */
+  /** Inserisce un'immagine da URL nel rettangolo della forma misurato in pixel del foglio. */
   addPictureShape(name: string, src: string, x = 0, y = 0, width = 100, height = 100): PictureShape {
     return shapeCollectionAddPictureShape(this, name, src, x, y, width, height);
   }
@@ -62,12 +72,13 @@ export class ShapeCollection {
   addTextBox(name: string, x: number, y: number, width: number, height: number): Shape {
     return shapeCollectionAddTextBox(this, name, x, y, width, height);
   }
-  /** TOP-LEVEL shapes (trial rule): a grouped member is answered by its group handle instead. */
+  /** Restituisce una copia superficiale degli oggetti di primo livello; gli elementi raggruppati sono accessibili tramite il loro gruppo. */
   // The public collection exposes Shape[] including group and specialized handles.
   all(): Shape[] { return [...this.items] as Shape[]; }
-  /** Finds by name across the whole tree: top level plus nested group members (trial `get()` answers both). */
+  /** Cerca l'istanza per nome al primo livello e nei gruppi annidati; restituisce undefined se assente. */
   // The public lookup reports Shape regardless of the underlying handle class.
   get(name: string): Shape | undefined { const item = this._any(name); return item ? (item as Shape) : undefined; }
+  /** Rimuove l'oggetto indicato per nome, anche se annidato in un gruppo, e libera il relativo contenitore. */
   remove(name: string): void {
     shapeCollectionRemove(this, name);
   }
@@ -159,6 +170,7 @@ export class ShapeCollection {
   }
   canBringForward(name: string): boolean { const item = this._top(name); return !!item && this.items.indexOf(item) < this.items.length - 1; }
   canSendBackward(name: string): boolean { const item = this._top(name); return !!item && this.items.indexOf(item) > 0; }
+  /** Trova il rettangolo di ingombro visibile di primo livello più in alto alle coordinate in pixel del foglio; non verifica il tracciato della forma. */
   hitTest(x: number, y: number): Shape | undefined {
     return shapeCollectionHitTest(this, x, y);
   }
@@ -166,6 +178,7 @@ export class ShapeCollection {
   getUsedRange(): { x: number; y: number; width: number; height: number } | null {
     return shapeCollectionGetUsedRange(this);
   }
+  /** Legge o memorizza la modalità di aggancio della raccolta. @remarks Parziale: il trascinamento tramite puntatore del core non applica l'aggancio. */
   snapMode(value?: number): number | this {
     if (value === undefined) return this._snap;
     this._snap = Number(value) || 0;

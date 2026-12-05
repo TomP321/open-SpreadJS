@@ -1,6 +1,6 @@
 /**
  * `worksheet.pivotTables` — the sheet-scoped pivot table manager
- * (TASK 41 item 1). Names must be unique across the whole workbook.
+ * (TASK 41 item 1). The local manager checks names for duplicates on add.
  */
 import type { Range } from '../primitives.ts';
 import type { PivotTable, PivotSheet } from './pivot-table.ts';
@@ -12,6 +12,13 @@ import { addPivotTable } from './manager-add.ts';
 import { restorePivotTable } from './manager-restore.ts';
 import { findPivotTable, getRangePivotAreas } from './manager-queries.ts';
 export { nextCacheId } from './manager-cache-id.ts';
+/**
+ * Sheet-scoped registry of pivot reports; use it to create, locate and remove
+ * reports without constructing their source caches yourself.
+ * @example
+ * sheet.pivotTables.add('Summary', 'Data!A1:C10', 0, 0);
+ * sheet.pivotTables.remove('Summary');
+ */
 export class PivotTableManager {
   private tables: PivotTable[] = [];
   private customSortList: string[] = [];
@@ -39,6 +46,7 @@ export class PivotTableManager {
   /** @internal */
   _list(): PivotTable[] { return this.tables.slice(); }
 
+  /** Creates a report at zero-based sheet coordinates; duplicate names in this manager throw. */
   add(
     name: string,
     sourceData: PivotSource,
@@ -54,15 +62,18 @@ export class PivotTableManager {
 
   all(): PivotTable[] { return this.tables.slice(); }
 
+  /** Case-insensitive lookup; returns undefined for a missing name despite the declared return type. */
   get(name: string): PivotTable {
     // The declared API returns PivotTable even though a missing name yields undefined.
     return this.findByName(name) as PivotTable;
   }
 
+  /** Finds a page or content area containing the zero-based cell; returns null if absent. */
   findPivotTable(r: number, c: number): PivotTable {
     return findPivotTable(this.tables, r, c);
   }
 
+  /** Removes the report and clears the values and styles it wrote; missing names are ignored. */
   remove(name: string): void {
     const table = this.findByName(name);
     if (!table) return;
@@ -79,13 +90,13 @@ export class PivotTableManager {
     return restorePivotTable.call(this as unknown as ManagerState, entry, cache);
   }
 
-  /** Workbook-scoped custom sort list shared with the sort engine. */
+  /** Reads or replaces this manager’s custom sort list; the getter returns a copy. */
   customList(customList?: string[]): string[] | void {
     if (customList === undefined) return this.customSortList.slice();
     this.customSortList = Array.isArray(customList) ? customList.map(String) : [];
   }
 
-  /** Trial shape: `{ [pivotTableName]: IPivotArea[] }` (areas intersecting). */
+  /** Returns intersecting pivot areas keyed by report name for a worksheet range. */
   getRangePivotAreas(range: Range): IPivotAreasCollection {
     return getRangePivotAreas(this.tables, range);
   }

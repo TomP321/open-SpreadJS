@@ -18,6 +18,12 @@ import { PivotNamespace } from './namespace-pivot.ts';
 import { createSheetsNamespace } from './namespace-sheets.ts';
 import { installNamespaceHooks } from './namespace-hidden-hooks.ts';
 
+/**
+ * API del modello del foglio di calcolo, dei comandi, della formattazione, del calcolo e dei report.
+ * Usa `Spread.Sheets` per creare o modificare un workbook.
+ * @example
+ * const workbook = new Spread.Sheets.Workbook();
+ */
 export const Spread = {
   ...Enums.Spread,
   Pivot: PivotNamespace,
@@ -29,8 +35,17 @@ export const Spread = {
   Commands: { ...Enums.Spread.Commands, CommandManager, UndoManager },
   Sheets: createSheetsNamespace(),
 };
+/**
+ * Namespace condiviso delle API e degli enum delle tabelle pivot, disponibile anche in `Spread.Pivot`.
+ * @example
+ * const mode = Pivot.PivotShowDataAs.percentOfTotal;
+ */
 export const Pivot = PivotNamespace;
-/** Shared spreadsheet namespace containing the public Spread, Data and Pivot APIs. */
+/**
+ * Namespace condiviso del foglio di calcolo, che contiene le API pubbliche Spread, Data e Pivot.
+ * @example
+ * const workbook = new GC.Spread.Sheets.Workbook();
+ */
 export const GC = { ...Enums, Spread, Pivot: PivotNamespace, Data: { ...Enums.Data, DataManager, Table: DataTable, View: DataView } };
 bindSlicerHosts(Workbook, WorkbookRenderer);
 bindPivotHooks(WorkbookRenderer);
@@ -41,6 +56,11 @@ installFallbacks(GC);
 // exposes undefined until that add-on patches the shared Workbook constructor.
 for (const method of ['import', 'export', 'open', 'save'])
   Object.defineProperty(Workbook.prototype, method, { value: undefined, writable: true, configurable: true });
+/**
+ * Gestori dei dati, tabelle, viste e relativi enum. È lo stesso namespace di `GC.Data`.
+ * @example
+ * const manager = new Data.DataManager();
+ */
 export const Data = GC.Data;
 export { designerSerializationMode } from './serialization-mode.ts';
 export { userColor, blocksToText } from './threaded-comments.ts';

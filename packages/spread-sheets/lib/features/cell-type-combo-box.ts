@@ -4,6 +4,11 @@ import { Style, canvasFont, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { Base } from './cell-type-base.ts';
 
+/**
+ * Cella con un menu di scelta; disegna un'etichetta dagli elementi configurati e una freccia per aprire il menu.
+ * @remarks Il menu scrive il valore dell'elemento (o l'etichetta se assente), indipendentemente da editorValueType;
+ * le opzioni avanzate di modifica, binding e dimensione del menu sono parziali.
+ */
 export class ComboBox extends Base {
   override typeName = '7';
   private props: JsonRecord = {
@@ -20,6 +25,7 @@ export class ComboBox extends Base {
     this.props[key] = value;
     return this;
   }
+  /** Accetta elementi primitivi o record con text/value; degli oggetti viene creata una copia superficiale. */
   items(items?: unknown[]): unknown {
     if (items === undefined) return this.props.items;
     this.props.items = items.map((item) =>
@@ -27,11 +33,17 @@ export class ComboBox extends Base {
     );
     return this;
   }
+  /** @remarks Opzione memorizzata ma non usata dal menu di scelta. */
   editable(value?: boolean): unknown { return this.prop('editable', value); }
+  /** Controlla la visualizzazione: testo invariato, indice dell'elemento a partire da 0 o ricerca per valore dell'elemento. */
   editorValueType(value?: number): unknown { return this.prop('editorValueType', value); }
+  /** @remarks Altezza richiesta della riga in pixel, non applicata dal menu di scelta. */
   itemHeight(value?: number): unknown { return this.prop('itemHeight', value); }
+  /** @remarks Limite memorizzato ma non applicato dal menu del core. */
   maxDropDownItems(value?: number): unknown { return this.prop('maxDropDownItems', value); }
+  /** @remarks Opzione memorizzata; non è implementato un posizionamento alternativo del menu. */
   allowFloat(value?: boolean): unknown { return this.prop('allowFloat', value); }
+  /** @remarks Memorizza un descrittore; il menu del core legge direttamente gli elementi senza risolvere il binding. */
   dataBinding(value?: JsonRecord): unknown { return this.prop('dataBinding', value); }
   override fromJSON(settings: unknown): void {
     const json = asRecord(deserializeValue(settings));
@@ -79,6 +91,7 @@ export class ComboBox extends Base {
     ctx.fill();
     ctx.restore();
   }
+  /** Ricava l'etichetta da mostrare dal valore memorizzato nella cella in base a editorValueType. */
   displayText(value: unknown): string {
     // The list setter supplies an array; JSON restore also preserves raw items rather than normalizing them.
     const items = this.props.items as unknown[];

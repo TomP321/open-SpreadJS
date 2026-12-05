@@ -1,6 +1,6 @@
 import { instanceProperties } from '../not-implemented.ts';
 
-/** Expression tree node types from the public enum (const assertion preserves literal member types). */
+/** Numeric tags identifying the payload of a parsed formula node. Not every tag has a standalone expression decoder. */
 export const ExpressionType = {
   unknow: 0,
   reference: 1,
@@ -19,6 +19,10 @@ export const ExpressionType = {
   LocalName: 100,
 } as const;
 
+/**
+ * Open-ended node record produced by formulaToExpression; type identifies its payload.
+ * Use expressionToFormula to turn the parsed tree back into formula text.
+ */
 export class Expression {
   // TASK 102: declared data property — the standard lazy prototype accessor keeps the
   // member descriptor real; expressions built by the parser store their own `type`.
@@ -30,6 +34,7 @@ export class Expression {
 }
 instanceProperties(Expression, 'type');
 
+/** Bit mask selecting relative row and column components at each end of a range. */
 // Preserve the public literal flag types rather than widening them to number.
 export const RangeReferenceRelative = {
   allAbsolute: 0,

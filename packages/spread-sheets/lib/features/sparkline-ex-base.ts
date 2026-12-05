@@ -23,6 +23,12 @@ for (const [key, member] of Object.entries(sparklineExMembers))
 const asCtor = (fn: ((this: SparklineExObject) => void) & { prototype: unknown }): SparklineExConstructor =>
   fn as unknown as SparklineExConstructor;
 
+/**
+ * Base constructor for formula-driven mini charts and custom workbook extensions.
+ * Override createFunction and paint for custom charts; the bare base exposes no calculation function and paints nothing.
+ * Built-in subclasses produce formula records, which the cell renderer draws independently of their inherited paint method.
+ * Only registered instances with a nonempty typeName are included in workbook JSON.
+ */
 export const SparklineEx = asCtor(SparklineExBase);
 
 /** A built-in subclass: same members, own prototypes (trial layout), own formula name. */

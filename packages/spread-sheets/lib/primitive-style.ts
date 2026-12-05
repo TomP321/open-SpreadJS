@@ -4,6 +4,15 @@ import { styleProperties } from './style-properties.ts';
 import { styleArguments, styleJSONOrder } from './style-slot-order.ts';
 import { getFont, setFont } from './style-font-state.ts';
 
+/**
+ * Descrive la formattazione di una cella. Le proprietà non assegnate restano undefined,
+ * così il foglio può risolvere i valori predefiniti e gli altri livelli di stile.
+ * Assegna un’istanza di Style a una cella oppure registrala come stile con nome.
+ * @example
+ * const style = new GC.Spread.Sheets.Style();
+ * style.backColor = 'yellow';
+ * sheet.setStyle(0, 0, style);
+ */
 export class Style {
   [key: string]: unknown;
   get font(): unknown {

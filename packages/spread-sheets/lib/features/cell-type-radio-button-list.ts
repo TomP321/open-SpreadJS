@@ -4,17 +4,31 @@ import { Style, canvasFont, clone } from '../primitives.ts';
 import type { JsonRecord } from '../serialization.ts';
 import { ItemListBase } from './cell-type-list-base.ts';
 
+/**
+ * Disegna radio button in una riga orizzontale; evidenzia le opzioni corrispondenti a un'etichetta o a un indice a partire da 0.
+ * @remarks Al clic viene scritto il valore o l'etichetta di un elemento. Direzione, disposizione a flusso,
+ * allineamento delle etichette, spaziatura e limiti di righe/colonne vengono memorizzati ma non applicati dal renderer.
+ */
 export class RadioButtonList extends ItemListBase {
   override typeName = '11';
 
+  /** Normalizza gli elementi primitivi in record testo/valore e crea una copia superficiale degli oggetti. */
   override items(value?: unknown[]): unknown { return super.items(value); }
+  /** @remarks Direzione memorizzata ma non applicata dal renderer. */
   override direction(value?: number): unknown { return super.direction(value); }
+  /** @remarks Opzione memorizzata ma non usata dal renderer per il ritorno a capo. */
   override isFlowLayout(value?: boolean): unknown { return super.isFlowLayout(value); }
+  /** @remarks Limite di colonne memorizzato ma non applicato dal renderer. */
   override maxColumnCount(value?: number): unknown { return super.maxColumnCount(value); }
+  /** @remarks Limite di righe memorizzato ma non applicato dal renderer. */
   override maxRowCount(value?: number): unknown { return super.maxRowCount(value); }
+  /** @remarks Spaziatura memorizzata; il renderer usa una spaziatura fissa. */
   override itemSpacing(value?: JsonRecord): unknown { return super.itemSpacing(value); }
+  /** Dimensione in pixel; zero usa quella di default. */
   override boxSize(value?: number | string): unknown { return super.boxSize(value); }
+  /** @remarks Allineamento memorizzato ma non applicato dal renderer. */
   override textAlign(value?: number): unknown { return super.textAlign(value); }
+  /** @remarks Parziale: isFlowLayout non viene serializzato. */
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
     if (asRecord(this.props.items).length) result.items = clone(this.props.items);

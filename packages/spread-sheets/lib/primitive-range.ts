@@ -1,5 +1,9 @@
 import { instanceProperties } from './not-implemented.ts';
 
+/**
+ * Oggetto che descrive un rettangolo di celle con indici di riga/colonna da zero e relative quantità.
+ * Una coordinata pari a -1 indica l’intero asse. A differenza di CellRange, non modifica il foglio.
+ */
 export class Range {
   constructor(
     public row = 0,
@@ -22,6 +26,7 @@ export class Range {
       ['row', 'col', 'rowCount', 'colCount'].every((k) => this[k as keyof Range] === range[k as keyof Range])
     );
   }
+  /** Restituisce l’intersezione, espandendo gli interi assi secondo le dimensioni passate, oppure null se non si sovrappongono. */
   getIntersect(range: Range, maxRowCount: number, maxColumnCount: number): Range | null {
     const a = this.normalized(maxRowCount, maxColumnCount),
       b = range.normalized(maxRowCount, maxColumnCount);
@@ -38,6 +43,7 @@ export class Range {
       Number.MAX_SAFE_INTEGER,
     );
   }
+  /** Restituisce un intervallo traslato, con x in colonne e y in righe; gli interi assi non cambiano. */
   offset(x: number, y: number): Range {
     return new Range(
       this.row === -1 ? -1 : this.row + y,
@@ -46,6 +52,7 @@ export class Range {
       this.colCount,
     );
   }
+  /** Restituisce il rettangolo che racchiude entrambi gli intervalli, preservando gli indicatori di intero asse. */
   union(range: Range): Range {
     const r = Math.min(this.row, range.row),
       c = Math.min(this.col, range.col);

@@ -17,6 +17,7 @@
  */
 export type CollectionLength = number & (() => number);
 
+/** Mutable ordered collection of style rules. Use the numeric length and all(), not length() or array indexing. */
 export class Collection<T> {
   private items: T[];
 
@@ -26,15 +27,18 @@ export class Collection<T> {
   get length(): CollectionLength { return this.items.length as unknown as CollectionLength; }
 
   add(item: T): void { this.items.push(item); }
+  /** Returns the live backing array, not a snapshot. */
   all(): T[] { return this.items; }
   clear(): void { this.items.length = 0; }
   getIndexByItem(item: T): number { return this.items.indexOf(item); }
   getItemAt(index: number): T { return this.items[index]; }
+  /** Looks up the first item with this name; returns null if none matches. */
   getRule(name: string): T | null {
     // The generic collection is unconstrained; name lookup also tolerates nullish entries.
     return this.items.find(item => (item as { name?: string } | null | undefined)?.name === name) ?? null;
   }
   insert(index: number, item: T): void { this.items.splice(index, 0, item); }
+  /** Removes by identity; pass only existing items (a missing item removes the last entry). */
   remove(item: T): void { this.items.splice(this.items.indexOf(item), 1); }
   removeAt(index: number): void { this.items.splice(index, 1); }
   setItemAt(index: number, item: T): void { this.items[index] = item; }

@@ -2,6 +2,14 @@ import { Range } from '../primitives.ts';
 import type { IDataProvider, IDataRangeOptions, DataRangeRecord } from './data-range-types.ts';
 import { refreshDataRangeShadow } from './data-range-shadow.ts';
 
+/**
+ * Rettangolo alimentato da un provider di valori anziché da normali celle memorizzate.
+ * Aggiungilo tramite `sheet.dataRanges`; il rettangolo usa coordinate assolute
+ * del foglio a partire da 0, mentre getValue riceve indici relativi alla cella in alto a sinistra.
+ * @remarks Parziale: il provider può fornire valori, ma le scritture dirette sul foglio
+ * nel rettangolo vengono bloccate invece di essere inoltrate a provider.setValue.
+ * Le callback del provider per stili, celle unite, modifiche strutturali e undo non sono collegate.
+ */
 export class DataRange {
   /** Trial exposes the provider and the normalized options as own properties. */
   dataProvider: IDataProvider;
@@ -33,6 +41,7 @@ export class DataRange {
   /** Provider values read so far, keyed by `row:col` absolute coordinates. */
   private _shadow = new Map<string, unknown>();
 
+  /** Legge o modifica il nome visualizzato; il manager continua a usare la chiave di registrazione originale. */
   name(): string;
   name(name: string): string;
   name(name?: string): string {
@@ -40,6 +49,7 @@ export class DataRange {
     return this._displayName;
   }
 
+  /** Legge una copia del rettangolo coperto oppure assegna un nuovo rettangolo e aggiorna i valori del provider. */
   range(): Range;
   range(range: Range | { row: number, col: number, rowCount: number, colCount: number }): void;
   range(range?: Range | { row: number, col: number, rowCount: number, colCount: number }): Range | void {
@@ -55,6 +65,7 @@ export class DataRange {
     return undefined;
   }
 
+  /** Aggiorna la cache dei valori del provider in tutto il rettangolo; usa intervalli di dimensioni contenute. */
   repaint(): void {
     this.refresh();
     return undefined;

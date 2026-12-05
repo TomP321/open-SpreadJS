@@ -4,6 +4,10 @@ import type { SlicerBorderStyle } from './types.ts';
 // Literal slot names are shared with the style accessors.
 export const SLICER_BORDER_KEYS = ['borderLeft', 'borderTop', 'borderRight', 'borderBottom'] as const;
 
+/**
+ * Mutable border descriptor for slicer regions, with width in pixels, a style name and a color string.
+ * @remarks Canvas rendering uses fixed strokes and selected color fields (left border, header bottom).
+ */
 export class SlicerBorder {
   private props: JsonRecord;
   constructor(borderWidth: number, borderStyle: SlicerBorderStyle | string, borderColor: string) {

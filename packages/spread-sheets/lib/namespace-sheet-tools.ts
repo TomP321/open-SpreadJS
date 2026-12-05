@@ -32,6 +32,11 @@ export function sheetTools() {
     // hands back the live global (probe core46r: 'Text' -> the DOM Text interface, 'Image'
     // and 'Lock' -> the trial page's globals for those legacy classes; every other name,
     // including case variants like 'text' or 'button', answers undefined).
+    /**
+     * Looks up only the exact legacy global names Text, Image or Lock.
+     * @param typeString Case-sensitive name.
+     * @returns The host global if it is a function; otherwise undefined. Does not resolve cell-type classes or arbitrary paths.
+     */
     getTypeFromString: (typeString: string): unknown => {
       if (typeof typeString !== 'string' || !(typeString === 'Text' || typeString === 'Image' || typeString === 'Lock')) return undefined;
       // The allowed legacy global names are not all declared on the host global type.

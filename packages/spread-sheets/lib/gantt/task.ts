@@ -9,7 +9,7 @@ import { setFinish } from './task-finish.ts';
 import { setDuration } from './task-duration.ts';
 import { getCompleteThrough, getStartDisplayed, getFinishDisplayed } from './task-display.ts';
 
-/** A task owned by a project. */
+/** A scheduled task or summary node. Edit through typed properties so the owning project can propagate scheduling changes. */
 export class Task {
   // TASK 102: `name`/`parent` are declared data properties; the prototype carries the standard
   // lazy accessors (reads before any assignment answer `undefined`, as in the trial), and
@@ -29,7 +29,9 @@ export class Task {
     this.project?.schedule(false);
   }
   level = 1;
+  /** Outline number (root = 0), which can differ from rowIndex after sorting. */
   taskNumber = 0;
+  /** Zero-based display row. */
   rowIndex = 0;
   private _children: Task[] = [];
   /** A cloned array, as declared by the official d.ts. */
@@ -54,19 +56,23 @@ export class Task {
   private durationPinned = false;
   /** Start of this task's own bar as the last layout pass computed it; children inherit it. */
   private layoutStart?: Date;
+  /** Scheduled start; assigning a summary start pins its edge. */
   get start(): OptionalDate { return this.startValue; }
   set start(value: OptionalDate) { setStart.call(this, value); }
+  /** Scheduled finish; assigning a summary finish pins its edge. */
   get finish(): OptionalDate { return this.finishValue; }
   set finish(value: OptionalDate) { setFinish.call(this, value); }
   private durationValue: Duration | null | undefined;
   private milestoneValue?: boolean;
   private styleValue?: Record<string, unknown>;
   constructor(private project?: Project) {}
+  /** Working duration; assignment accepts a number, duration text or object and pins a summary length. */
   get duration(): Duration | null | undefined { return this.durationValue; }
   set duration(value: number | string | Duration | null) { setDuration.call(this, value); }
   /** Trial-observed: derived from the displayed start, duration and complete; assignment is ignored. */
   get completeThrough(): OptionalDate { return getCompleteThrough.call(this); }
   set completeThrough(_value: OptionalDate) { /* the trial ignores assignment and keeps the derived value */ }
+  /** @remarks Custom bar styles are stored on the task but not interpreted by the painter. */
   get style(): Record<string, unknown> | undefined { return this.styleValue; }
   set style(value: Record<string, unknown> | undefined) { this.styleValue = value; }
   get predecessorDependencies(): TaskDependency<Task>[] {
@@ -75,10 +81,12 @@ export class Task {
   get successorDependencies(): TaskDependency<Task>[] {
     return this.project ? this.project.dependencies.filter(d => d.from === this) : [];
   }
+  /** Comma-separated task numbers and link types; assignments defer scheduling and discard lag suffixes. */
   get predecessors(): string {
     return this.predecessorDependencies.map(d => `${d.from.taskNumber}${d.type === 'FS' ? '' : d.type}`).join(',');
   }
   set predecessors(value: string) { this.project?.setLinks(this, value, true); }
+  /** Comma-separated successor task numbers and link types; assignments defer scheduling. */
   get successors(): string {
     return this.successorDependencies.map(d => `${d.to.taskNumber}${d.type === 'FS' ? '' : d.type}`).join(',');
   }
@@ -86,7 +94,7 @@ export class Task {
   get startDisplayed(): OptionalDate { return getStartDisplayed.call(this); }
   get finishDisplayed(): OptionalDate { return getFinishDisplayed.call(this); }
   getValue(property: string): unknown { return (asRecord(this))[property]; }
-  /** The trial never applies `setValue` to task fields; mirrored for behavioral parity. */
+  /** @remarks Not implemented; use the typed property setters instead. */
   setValue(_property: string, _value: unknown): void { /* trial-observed no-op */ }
   get isSummary(): boolean { return this._children.length > 0; }
   get isMilestone(): boolean | undefined {

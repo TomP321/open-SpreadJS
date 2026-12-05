@@ -6,7 +6,9 @@ import { instanceProperties } from '../not-implemented.ts';
 import { ctext } from './control-captions.ts';
 import { controls, hostElement } from './control-registry.ts';
 
+/** Input for the active A1 address, navigation to ranges and creation of workbook-level names from the selection. Dispose when removing the host. */
 export class NameBox {
+  /** Navigation/name-creation switches and initial name-list indicator configuration; dropdown height is in CSS pixels. */
   options: { dropDownMaxHeight?: number; enableAddCustomName?: boolean; enableNavigateToRange?: boolean; showCustomNameListIndicator?: boolean };
   private host: HTMLElement;
   private input: HTMLInputElement;
@@ -25,7 +27,9 @@ export class NameBox {
     for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged]) workbook.bind(event, this.bound); this.refresh();
   }
   getHost(): HTMLElement { return this.host; }
+  /** Displays the current active-cell A1 address, regardless of a custom name for that cell. */
   refresh(): void { const s = this.workbook.getActiveSheet(); this.input.value = `${columnLabel(s.getActiveColumnIndex())}${s.getActiveRowIndex() + 1}`; }
+  /** Unbinds selection events, aborts DOM listeners, restores original children and unregisters the host. */
   dispose(): void { for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged]) this.workbook.unbind(event, this.bound); this.abort.abort(); this.host.replaceChildren(...this.original); controls.delete(this.host); }
 }
 

@@ -4,9 +4,10 @@ import { blocksToText, cloneContentBlock } from './blocks.ts';
 import { ThreadedComment } from './thread.ts';
 
 /**
- * Converts classic (SJS note) comment data into the threaded reply shape
- * (trial probe `tc:conv`: converting a classic note yields `{message:[], createdAt:null}` -
- * the note text is not part of the threaded blocks in the trial).
+ * Legge i blocchi del messaggio e il timestamp da un record legacy.
+ * @param {JsonRecord} commentData - Record serializzato del commento.
+ * @returns {{ message: IContentBlock[]; createdAt: Date | null }} - Blocchi clonati e data di creazione.
+ * @remarks Parziale: il semplice testo di una nota classica non viene convertito in blocchi; un timestamp assente vale null.
  */
 export function fromSJSThreadedComment(commentData: JsonRecord): { message: IContentBlock[]; createdAt: Date | null } {
   const raw = commentData ?? {};
@@ -24,10 +25,11 @@ function legacyCreatedAt(raw: JsonRecord): Date | null {
 }
 
 /**
- * Converts a threaded comment (instance or serialized data) back toward the
- * classic record shape using a legacy-user id map (`context.idToUUIDMap`),
- * mirroring the purpose of the trial helper (the trial throws without a
- * context; ours degrades to an empty map).
+ * Converte la prima risposta in un record di commento classico, associando facoltativamente l'ID dell'autore.
+ * @param {ThreadedComment | JsonRecord} comment - Conversazione o record serializzato.
+ * @param {{ idToUUIDMap?: Record<string, string> }} [context] - Mappa facoltativa degli identificativi degli autori.
+ * @returns {JsonRecord} - Record con autore, data, testo e stato di risoluzione.
+ * @remarks Parziale: le risposte successive vengono omesse; senza un contesto si conserva l'ID originale dell'autore.
  */
 export function toSJSThreadedComment(comment: ThreadedComment | JsonRecord, context?: { idToUUIDMap?: Record<string, string> }): JsonRecord {
   const data = comment instanceof ThreadedComment ? comment.toJSON() : comment ?? {};
@@ -45,7 +47,11 @@ export function toSJSThreadedComment(comment: ThreadedComment | JsonRecord, cont
   };
 }
 
-/** Normalizes any reply-like value into a plain `IReply` (trial helper exposed on the namespace). */
+/**
+ * Costruisce un record di risposta con blocchi clonati, usando per l'ID autore mancante una stringa vuota e per il timestamp quello corrente.
+ * @param {Partial<IReply> | IReply | undefined} reply - Risposta da normalizzare, anche parziale o assente.
+ * @returns {IReply} - Record della risposta con campi valorizzati.
+ */
 export function replyToIReply(reply: Partial<IReply> | IReply | undefined): IReply {
   return {
     message: (reply?.message ?? []).map(cloneContentBlock),
@@ -54,7 +60,11 @@ export function replyToIReply(reply: Partial<IReply> | IReply | undefined): IRep
   };
 }
 
-/** The visible text of a reply (trial helper name; used for legacy comment bridging). */
+/**
+ * Converte una risposta in testo da visualizzare, includendo i nomi delle menzioni e le etichette dei link.
+ * @param {Partial<IReply> | IReply} reply - Risposta da convertire, anche parziale.
+ * @returns {string} - Testo del messaggio.
+ */
 export function replyToCapabilityCommentText(reply: Partial<IReply> | IReply): string {
   return blocksToText((reply?.message ?? []));
 }

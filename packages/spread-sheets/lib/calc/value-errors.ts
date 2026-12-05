@@ -33,23 +33,27 @@ export const ErrorCodeValueMap: Record<string, number> = {
   '#CALC!': 100,
 };
 
-/** A calculation error, matching the public `GC.Spread.CalcEngine.CalcError`. */
+/**
+ * Error value returned by formula evaluation, rather than a thrown JavaScript exception.
+ * Convert to text for display or serialize the error literal and numeric identity.
+ */
 export class CalcError {
   error: string;
   constructor(error: string) {
     this.error = error;
   }
+  /** Wrap a literal without checking whether it is a known spreadsheet error code. */
   static parse(value: string): CalcError {
     return new CalcError(value);
   }
   toString(): string {
     return this.error;
   }
-  /** A copy of this error, like the trial's `clone`. */
+  /** Return an independent error object carrying the same literal. */
   clone(): CalcError {
     return new CalcError(this.error);
   }
-  /** The identity the trial serialises an error with. */
+  /** Serialize the literal and numeric code; unrecognized literals use code zero. */
   toJSON(): { _calcError: string; _code: number } {
     return { _calcError: this.error, _code: ErrorCodeValueMap[this.error] ?? 0 };
   }

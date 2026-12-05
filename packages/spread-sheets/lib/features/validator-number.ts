@@ -4,6 +4,15 @@ import { DefaultDataValidator } from './default-data-validator.ts';
 import { setType } from './validator-factory.ts';
 
 
+/**
+ * Crea un vincolo numerico che accetta valori decimali, a meno che non siano richiesti numeri interi.
+ * @param {number} typeOperator - Valore di ConditionalFormatting.ComparisonOperators.
+ * @param {unknown} v1 - Primo operando del confronto.
+ * @param {unknown} [v2] - Secondo operando per gli operatori di intervallo; between include gli estremi.
+ * @param {boolean | undefined} [isIntegerValue] - Se true, richiede valori interi.
+ * @returns {DefaultDataValidator} - Il validatore numerico.
+ * @remarks Parziale: per notBetween il valutatore delle relazioni usa attualmente AND, non OR.
+ */
 export function createNumberValidator(
   typeOperator: number,
   v1: unknown,
@@ -32,6 +41,14 @@ function numberCondition(typeOperator: number, v1: unknown, v2: unknown, integer
     ...(withInt ? { integerValue: true } : {}),
   });
 }
+/**
+ * Confronta la lunghezza del valore convertito in testo (unità di codice UTF-16 di JavaScript).
+ * @param {number} typeOperator - Valore di ConditionalFormatting.ComparisonOperators.
+ * @param {unknown} v1 - Primo operando di lunghezza.
+ * @param {unknown} [v2] - Secondo operando per gli operatori di intervallo.
+ * @returns {DefaultDataValidator} - Il validatore della lunghezza del testo.
+ * @remarks Parziale: notBetween non è completo perché la valutazione delle relazioni usa attualmente AND.
+ */
 export function createTextLengthValidator(typeOperator: number, v1: unknown, v2?: unknown): DefaultDataValidator {
   if (typeOperator === Comparison.between || typeOperator === Comparison.notBetween) {
     const between = typeOperator === Comparison.between;

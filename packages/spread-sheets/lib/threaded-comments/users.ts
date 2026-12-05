@@ -10,6 +10,13 @@ export function resolveCachedUser(userId: string): { id: string; name: string; c
 /** Avatar background colors assigned to users in first-seen order. */
 const USER_COLORS = ['#26a69a', '#5c8ae6', '#ffb54d', '#e06c75', '#7cc47f', '#b48ead', '#56b6c2', '#d19a66'];
 const userColorIndex = new Map<string, number>();
+/**
+ * Assegna il colore di sfondo dell’avatar da una palette ciclica, nell’ordine in cui incontra gli utenti.
+ * @param {string} userId - ID utente; le chiamate successive mantengono lo stesso colore in questa istanza del modulo.
+ * @returns {string} - Colore CSS esadecimale, non una preferenza utente persistente.
+ * @example
+ * const color = userColor('user-1');
+ */
 export function userColor(userId: string): string {
   let index = userColorIndex.get(userId);
   if (index === undefined) userColorIndex.set(userId, (index = userColorIndex.size % USER_COLORS.length));

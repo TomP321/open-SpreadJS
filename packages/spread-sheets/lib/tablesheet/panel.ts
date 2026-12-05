@@ -15,10 +15,14 @@ import { commitSummary, writeSummaries } from './panel-summary-model.ts';
 
 
 /**
- * TableSheet field panel: an embedded mini-workbook listing the data-view fields
- * (checkbox + caption per row, view name on the frozen first row), a row-group
- * area, and a summary editor for the selected group. Structure, sizes, colours
- * and behaviour follow the reference product's panel (measured black-box).
+ * DOM field panel for a bound TableSheet, with an embedded workbook for
+ * field visibility, grouping controls and a summary editor.
+ * @remarks The panel replaces its host content; destroy it when unmounting.
+ * Cross grouping is not implemented (the section is hidden).
+ * @example
+ * const panel = new GC.Spread.Sheets.TableSheet.TableSheetPanel('fields', sheet, host);
+ * // When the host is no longer needed:
+ * panel.destroy();
  */
 export class TableSheetPanel {
   private static controls = new WeakMap<HTMLElement, TableSheetPanel | null>();
@@ -51,6 +55,7 @@ export class TableSheetPanel {
     this.renderSummary();
   };
 
+  /** Creates the panel in the supplied host and subscribes to the sheet and its current view. */
   constructor(private name: string, sheet: TableSheet, private host: HTMLElement, private options: PanelOptions = {}) {
     TableSheetPanel.controls.set(host, this);
     this.build();
@@ -70,6 +75,7 @@ export class TableSheetPanel {
     layout.call(panelState(this));
   }
 
+  /** Switches the attached sheet and subscriptions. Use while the panel is mounted; detach removes the host UI rather than merely pausing updates. */
   attach(sheet: TableSheet): void {
     this.unsubscribe?.();
     this.unsubscribeSheet?.();
@@ -196,6 +202,7 @@ export class TableSheetPanel {
     writeSummaries.call(panelState(this), field, update);
   }
 
+  /** Removes listeners, the embedded workbook, resize observation and host content; retains the host registry entry. */
   detach(): void {
     this.unsubscribe?.();
     this.unsubscribeSheet?.();
@@ -214,6 +221,7 @@ export class TableSheetPanel {
     this.host.replaceChildren();
   }
 
+  /** Detaches the panel and marks its host registry entry as null. */
   destroy(): void {
     this.detach();
     // Trial keeps the host key with a null value after panel destroy: findControl(host)
@@ -221,6 +229,7 @@ export class TableSheetPanel {
     TableSheetPanel.controls.set(this.host, null);
   }
 
+  /** Looks up by exact host element or id; returns null after destroy, undefined for an unregistered or missing host. */
   static findControl(host: HTMLElement | string): TableSheetPanel | null | undefined {
     const element = typeof host === 'string' ? document.getElementById(host) : host;
     return element ? this.controls.get(element) : undefined;

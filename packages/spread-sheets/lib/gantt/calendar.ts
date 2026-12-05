@@ -3,6 +3,7 @@ export type WorkDay = { start: Time; end: Time }[];
 export type DurationUnit = 'Month' | 'Week' | 'Day' | 'Hour' | 'Minute';
 import { instanceProperties } from '../not-implemented.ts';
 
+/** Duration conversion factors and default local clock times used by a project and its mapping. */
 export class CalendarSettings {
   daysPerMonth = 20;
   defaultDurationDecimalDigits = 3;
@@ -13,6 +14,7 @@ export class CalendarSettings {
   hoursPerWeek = 40;
   unitLabels = ['min', 'hr', 'day', 'wk', 'mon', 'yr'];
   unitLabelsPlurals = ['mins', 'hrs', 'days', 'wks', 'mons', 'yrs'];
+  /** First-weekday metadata (Sunday = 0); the chart still places weekly ticks on Sundays. */
   weekStartOn = 0;
 }
 
@@ -20,12 +22,15 @@ export class CalendarSettings {
 instanceProperties(CalendarSettings, 'daysPerMonth', 'defaultDurationDecimalDigits', 'defaultDurationUnit',
   'defaultFinishTime', 'defaultStartTime', 'hoursPerDay', 'hoursPerWeek', 'unitLabels', 'unitLabelsPlurals', 'weekStartOn');
 
+/** Seven arrays of local working intervals, indexed Sunday (0) through Saturday (6). */
 export class WorkWeek {
   constructor(private workDays: WorkDay[]) {
     if (workDays.length !== 7) throw new Error('invalidWorkDays');
   }
+  /** Returns the live interval array at a zero-based weekday index. */
   getWorkDay(index: number): WorkDay { return this.workDays[index]; }
 }
+/** Replaces the normal week for local midnights in the half-open interval [start, finish). */
 export class CustomWorkWeek extends WorkWeek {
   declare start: Date;
   declare finish: Date;
@@ -46,6 +51,10 @@ const standardDays = (): WorkDay[] => Array.from({ length: 7 }, (_, day) =>
 const nightDays = (): WorkDay[] => [[], [interval(23, 24)],
   ...Array.from({ length: 4 }, () => [interval(0, 3), interval(4, 8), interval(23, 24)]),
   [interval(0, 3), interval(4, 8)]];
+/**
+ * Working-time schedule with a default week and dated overrides; the first matching override wins.
+ * Copy a shared preset before editing it to avoid changing other consumers of that preset.
+ */
 export class Calendar {
   static standard = new Calendar('Standard', new WorkWeek(standardDays()));
   static hours24 = new Calendar('24 Hours', new WorkWeek(Array.from({ length: 7 }, () => [interval(0, 24)])));
@@ -63,6 +72,7 @@ export class Calendar {
     this.customWorkWeeks = customWorkWeeks;
     if (name !== undefined) this.name = name;
   }
+  /** Copies the interval objects and override dates into an independent calendar. */
   copyTo(newName: string): Calendar {
     const copyDays = (week: WorkWeek) => Array.from({ length: 7 }, (_, i) =>
       week.getWorkDay(i).map(time => ({ start: { ...time.start }, end: { ...time.end } })));

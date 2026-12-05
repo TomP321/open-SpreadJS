@@ -16,7 +16,9 @@ const months = [
   '',
 ];
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+/** Impostazioni locali modificabili per formattare numeri, date e testo; ogni nuova istanza ha impostazioni indipendenti. */
 export class CultureInfo {
+  /** Nomi del calendario e formati di data e ora; gli array dei giorni della settimana iniziano dalla domenica. */
   DateTimeFormat: DateCulture = {
     abbreviatedDayNames: days.map((d) => d.slice(0, 3)),
     abbreviatedMonthNames: months.map((m) => m.slice(0, 3)),
@@ -37,20 +39,20 @@ export class CultureInfo {
   };
   displayName = '';
   /**
-   * Pairs of characters the culture treats as equivalent (`"pair<->base"`
-   * spelling). The trial's core cultures store the field on every instance;
-   * only ja-JP populates it with the ten documented Japanese pairs (probe
-   * `culture:ctor-own`/`culture:names`), all other cultures keep it unset.
+   * Coppie di caratteri equivalenti, memorizzate come stringhe `"pair<->base"`.
+   * @remarks Parziale: metadati valorizzati per ja-JP; non è un servizio di normalizzazione generica del testo.
    */
   equalCharacters: string[] | undefined = undefined;
-  /** Writing-system hint (e.g. `'Hans'`); unset in the trial's built-in cultures. */
+  /** @remarks Parziale: indicazione opzionale del sistema di scrittura, memorizzata ma non valorizzata dalle culture predefinite. */
   fontScriptCode?: string;
   /** Trial runtime fields of every core culture instance (probe `culture8`). */
   instanceType = 'CultureInfo';
   TimelineDateOrder: number[] = [2, 3, 1];
   TimelineDateSuffix: Record<string, string> = { year: '', quarter: '', month: '', date: '' };
   id = -1;
+  /** Associa gli identificativi locali dei formati numerici alle rispettive stringhe di formato. */
   LocalNumberFormat: Record<number, string> = {};
+  /** Separatori, simbolo della valuta e altre impostazioni dei formati numerici. */
   NumberFormat: NumberCulture = {
     currencyDecimalSeparator: '.',
     currencyGroupSeparator: ',',
@@ -62,10 +64,14 @@ export class CultureInfo {
     arrayGroupSeparator: ';',
     dbNumber: {},
   };
+  /** Identificativo regionale del formato carta, memorizzato nei metadati della cultura. */
   paperKind = 1;
+  /** Gruppi di formati regionali identificati per nome. */
   predefinedFormats: Record<string, unknown> = {};
+  /** Caratteri usati come indicazioni per andare a capo nelle impostazioni locali del testo. */
   TextFormat = { lineBreakingChar: [' ', '-'] };
   private cultureId = '';
+  /** Restituisce il nome della cultura predefinita; stringa vuota per una nuova istanza personalizzata. */
   name(): string {
     return this.cultureId;
   }

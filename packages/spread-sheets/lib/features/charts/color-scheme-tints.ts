@@ -34,6 +34,13 @@ function applyTint(base: string, tint: number): string {
   return `rgb(${mixed.join(',')})`;
 }
 
+/**
+ * Chooses a palette color or tinted variant without requiring a workbook.
+ * @param colorScheme A [ColorRule, colorTokens] tuple; an empty list uses the default palette.
+ * @param index Zero-based position within the palette sequence.
+ * @param count Number of colors in the sequence, used for the tint ramp (defaults to 1).
+ * @returns A theme color token or color string, not necessarily a resolved CSS color.
+ */
 export function getColor(colorScheme: unknown, index: number, count?: number): string {
   // The public scheme is a raw tuple; the array check is the existing validation boundary.
   const scheme = Array.isArray(colorScheme) ? (colorScheme as [number, string[]]) : undefined;

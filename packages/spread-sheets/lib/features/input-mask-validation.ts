@@ -63,6 +63,12 @@ function scanMaskGrammar(input: string): boolean {
   }
   return restriction;
 }
+/**
+ * Controlla la sintassi della maschera e la presenza di una restrizione; non verifica il valore di una cella.
+ * @param {string} pattern - Grammatica della maschera, con nomi registrati o token diretti dei campi data/ora.
+ * @returns {{ success: boolean; message?: string }} - Esito positivo o messaggio esplicativo per un pattern rifiutato.
+ * @remarks I controlli sulle date rilevano famiglie di campi duplicate, non date reali del calendario.
+ */
 export function validatePattern(pattern: string): { success: boolean; message?: string } {
   if (!pattern) return { success: false, message: 'Empty Pattern' };
   if (isDatePattern(pattern)) {

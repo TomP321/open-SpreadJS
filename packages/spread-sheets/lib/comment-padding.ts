@@ -7,9 +7,8 @@ export interface PaddingLike {
 }
 
 /**
- * `Comments.Padding`: the reference's four-side holder. Construction stores the sides as own
- * fields (missing sides are 0), and the prototype carries `clone()` and the CSS shorthand
- * `toString()` — trial values from probe f40ct2-padding.
+ * Quattro misure in pixel per i margini interni della nota, nell'ordine alto, destra, basso, sinistra.
+ * I lati omessi valgono 0; usa toString() per ottenere la proprietà CSS padding abbreviata.
  */
 export class Padding implements PaddingLike {
   top: number;

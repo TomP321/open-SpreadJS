@@ -14,6 +14,13 @@ interface Accessor {
   (): unknown;
   (value: unknown): CellRange;
 }
+/**
+ * Vista collegata a una porzione rettangolare di Worksheet, con metodi concatenabili per valori e formattazione.
+ * Le coordinate numeriche partono da zero; -1 indica un intero asse. I getter leggono
+ * una cella, mentre i setter si applicano all’intervallo e in genere lo restituiscono.
+ * @example
+ * sheet.getRange(0, 0, 2, 1).value(5).backColor('yellow');
+ */
 export class CellRange {
   declare allowEditInCell: Accessor;
   declare backColor: Accessor;
@@ -24,12 +31,15 @@ export class CellRange {
   declare borderRadius: Accessor;
   declare borderRight: Accessor;
   declare borderTop: Accessor;
+  /** Configura i pulsanti disegnati e i relativi comandi; un simbolo da solo non esegue un'azione. */
   declare cellButtons: Accessor;
   declare cellPadding: Accessor;
   declare cellType: Accessor;
+  /** Configura angoli ripiegati e immagini decorative; le posizioni degli angoli possono essere combinate come flag. */
   declare decoration: Accessor;
   declare diagonalDown: Accessor;
   declare diagonalUp: Accessor;
+  /** @remarks Parziale: memorizza e serializza le definizioni dei menu a discesa senza avviarne gli editor. */
   declare dropDowns: Accessor;
   declare font: Accessor;
   declare fontFamily: Accessor;
@@ -40,10 +50,13 @@ export class CellRange {
   declare formatter: Accessor;
   declare hAlign: Accessor;
   declare hidden: Accessor;
+  /** @remarks Parziale: memorizza la modalità IME richiesta; non modifica l'IME del browser. */
   declare imeMode: Accessor;
   declare isVerticalText: Accessor;
+  /** Configura allineamento, visibilità, font e margini del testo in filigrana della cella. */
   declare labelOptions: Accessor;
   declare locked: Accessor;
+  /** Configura l'oggetto maschera (pattern e opzioni dei segnaposto/caratteri letterali) usato dall'editor interattivo; non valida i valori già presenti nelle celle. */
   declare mask: Accessor;
   declare name: Accessor;
   declare parentName: Accessor;
@@ -97,6 +110,7 @@ export class CellRange {
       this.sheet.resumePaint();
     }
   }
+  /** Legge il valore della prima cella oppure scrive lo stesso valore in tutto l’intervallo. */
   value(): unknown;
   value(value: unknown): this;
   value(value?: unknown): unknown {
@@ -105,6 +119,7 @@ export class CellRange {
     this._each((r, c) => this.sheet.setValue(r, c, value, this.sheetArea));
     return this;
   }
+  /** Legge il testo visualizzato nella prima cella oppure interpreta il testo passato in tutto l’intervallo. */
   text(): string;
   text(value: string): this;
   text(value?: string): string | this {
@@ -113,6 +128,7 @@ export class CellRange {
     this._each((r, c) => this.sheet.setText(r, c, value, this.sheetArea));
     return this;
   }
+  /** Legge la prima formula oppure scrive una formula in tutto l’intervallo, traslando i riferimenti relativi se richiesto. */
   formula(): string | null;
   formula(value: string, autoAdjustReference?: boolean): this;
   formula(value?: string, autoAdjustReference = false): string | null | this {
@@ -175,6 +191,7 @@ export class CellRange {
     this._each((r, c) => this.sheet.setDataValidator(r, c, value, this.sheetArea));
     return this;
   }
+  /** Legge o imposta la larghezza delle colonne in pixel. */
   width(): number | undefined;
   width(value: number): this;
   width(value?: number): number | undefined | this {
@@ -183,6 +200,7 @@ export class CellRange {
     setRangeWidth.call(this, range, value);
     return this;
   }
+  /** Legge o imposta l’altezza delle righe in pixel. */
   height(): number | undefined;
   height(value: number): this;
   height(value?: number): number | undefined | this {
@@ -235,9 +253,11 @@ export class CellRange {
   ): void {
     setRangeBorder.call(this, this.extent(), border, options);
   }
+  /** Applica il raggio alle celle; il parametro options al momento è ignorato. */
   setBorderRadius(value: string | undefined, _options: object = {}): void {
     this._each((r, c) => this.sheet._setStyleProperty(r, c, 'borderRadius', value, this.sheetArea));
   }
+  /** Cancella solo i dati indicati dalla maschera StorageType; se omessa, non cancella nulla. */
   clear(type: number): void {
     // Trial probe: without a storage mask `CellRange.clear()` clears nothing
     // (`StorageType` has no `all` member in the trial either).

@@ -4,9 +4,9 @@ import { Base } from './cell-type-base.ts';
 import { instanceProperties } from '../not-implemented.ts';
 
 /**
- * File-upload cell type (`CellTypes.FileUpload`). The defaults are the trial's answers
- * (probe f40ct-fileupload): a 2 px margin on every side, a 2048 byte limit, every capability
- * enabled and the `dataUrl` value path.
+ * Tipo di cella con impostazioni di selezione file, anteprima e percorso del valore.
+ * @remarks Parziale: usa il renderer di testo base; nel core non sono implementati caricamento, anteprima, download,
+ * azione di rimozione e applicazione di limiti di dimensione o filtri.
  */
 export class FileUpload extends Base {
   override typeName = '19';
@@ -32,14 +32,23 @@ export class FileUpload extends Base {
     this.props[key] = typeof value === 'number' ? Number(value) : value;
     return this;
   }
+  /** @remarks Filtro file memorizzato, non applicato da un selettore. */
   accept(value?: string): unknown { return this.prop('accept', value); }
+  /** @remarks Flag memorizzato; non è implementata un'azione di rimozione dedicata. */
   isClearEnabled(value?: boolean): unknown { return this.prop('isClearEnabled', value); }
+  /** @remarks Flag memorizzato; non è implementata un'azione di download. */
   isDownloadEnabled(value?: boolean): unknown { return this.prop('isDownloadEnabled', value); }
+  /** @remarks Flag memorizzato; non è implementata un'azione di anteprima. */
   isPreviewEnabled(value?: boolean): unknown { return this.prop('isPreviewEnabled', value); }
+  /** Distanza memorizzata in pixel; non è usata da un renderer di caricamento dedicato. */
   marginBottom(value?: number): unknown { return this.prop('marginBottom', value); }
+  /** Distanza memorizzata in pixel; non è usata da un renderer di caricamento dedicato. */
   marginLeft(value?: number): unknown { return this.prop('marginLeft', value); }
+  /** Distanza memorizzata in pixel; non è usata da un renderer di caricamento dedicato. */
   marginRight(value?: number): unknown { return this.prop('marginRight', value); }
+  /** Distanza memorizzata in pixel; non è usata da un renderer di caricamento dedicato. */
   marginTop(value?: number): unknown { return this.prop('marginTop', value); }
+  /** Limite di dimensione richiesto in byte (default 2048), non applicato. */
   maxSize(value?: number): unknown { return this.prop('maxSize', value); }
   /** Value path of the file info; an explicit `valuePath(undefined)` clears it to `null`. */
   valuePath(value?: string): unknown {

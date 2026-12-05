@@ -31,12 +31,17 @@ export function menuText(item: MenuItemData): string {
   if (menuDefaults.get(item.name) !== undefined && text !== menuDefaults.get(item.name)) return text;
   return localized;
 }
+/** Creates the DOM for context-menu entries and provides hooks for command arguments. */
 export class MenuView {
   private height?: number;
   private scrolling?: boolean;
+  /** Stores a height in CSS pixels; the current menu renderer does not enforce it. */
   maxHeight(value?: number): number | void { if (value === undefined) return this.height; this.height = value; }
+  /** Stores the scrolling preference; the current menu renderer does not apply it. */
   scrollable(value?: boolean): boolean | void { if (value === undefined) return this.scrolling; this.scrolling = value; }
+  /** Returns the entry’s commandOptions; override to derive arguments from the host or event. */
   getCommandOptions(item: MenuItemData, _host: object, _event: object): unknown { return item.commandOptions; }
+  /** Builds an unattached menu entry with localized text, disabled state and submenu affordance. */
   createMenuItemElement(item: MenuItemData): HTMLElement {
     const element = document.createElement('div');
     element.className = `gc-ui-contextmenu-menuitem ${item.itemClass ?? ''}`;
@@ -59,9 +64,12 @@ export class MenuView {
     return element;
   }
 }
+/** Per-workbook menu configuration; customize workbook.contextMenu.menuData or its MenuView before opening the menu. */
 export class ContextMenu {
+  /** Editable menu definitions, independently cloned for each instance. */
   menuData: MenuItemData[] = clone(builtInMenuData);
   menuView = new MenuView();
+  /** Hook called after context filtering; return true to suppress the built-in menu. The default returns false. */
   onOpenMenu(_menuData: MenuItemData[], _itemsDataForShown: MenuItemData[], _hitInfo: object, _spread: object): boolean { return false; }
 }
 /** Drop redundant separators after context filtering, as the reference does. */

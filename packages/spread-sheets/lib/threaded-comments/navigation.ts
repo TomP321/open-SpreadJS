@@ -18,12 +18,14 @@ function moveThreadSelection(sheet: Worksheet, direction: 1 | -1): boolean {
   return true;
 }
 
+/** Seleziona la cella con conversazione successiva in ordine di riga e colonna, ripartendo dall'inizio alla fine dell'elenco; undo naviga all'indietro. */
 export class NavigateNextThreadedCommentAction {
   constructor(private sheet: Worksheet) {}
   execute(): boolean { return moveThreadSelection(this.sheet, 1); }
   undo(): boolean { return moveThreadSelection(this.sheet, -1); }
 }
 
+/** Seleziona la cella con conversazione precedente in ordine di riga e colonna, ripartendo dalla fine all'inizio dell'elenco; undo naviga in avanti. */
 export class NavigatePreviousThreadedCommentAction {
   constructor(private sheet: Worksheet) {}
   execute(): boolean { return moveThreadSelection(this.sheet, -1); }

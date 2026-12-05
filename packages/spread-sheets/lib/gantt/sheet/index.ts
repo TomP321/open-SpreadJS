@@ -23,6 +23,8 @@ export type { GanttColumn, GanttRenderer } from './types.ts';
  * A Gantt sheet: a TableSheet whose left grid is driven by a scheduling {@link Project} and whose
  * right chart area is drawn on the canvas. The project is the single source of truth: grid rows map
  * to project tasks (in row order), grid edits go through the project setters and reschedule.
+ * @remarks Without a bound data view the project model is usable but the grid is empty.
+ * Rebinding or view changes replace imported tasks; grid edits update the project, not source records.
  */
 export class GanttSheet extends TableSheet {
   readonly _isGanttSheet = true;
@@ -147,6 +149,7 @@ export class GanttSheet extends TableSheet {
     return area === 3 || area === -1 ? this.columnsValue.length : super.getColumnCount(area);
   }
 
+  /** Reads zero-based grid coordinates; task dates and durations are returned as display strings. */
   override getValue(row: number, col: number, area = 3, valueType = 0): unknown {
     if (area === 1) return this.columnsValue[col]?.caption;
     // The trial leaves the row headers empty; the task numbers live in the NO. column.
@@ -205,10 +208,10 @@ export class GanttSheet extends TableSheet {
   /** Writes one edited grid value into the matching task field, converting through the mapping. */
   applyTaskEdit(task: Task, field: string, value: unknown): void { runApplyTaskEdit.call(this, task, field, value); }
 
-  /** The task on the active grid row. */
+  /** Task at the active row; may be undefined at runtime if no task occupies it. */
   getActiveTask(): Task { return this.projectValue.getTaskByRow(this.getActiveRowIndex()); }
 
-  /** The task at a specific grid row. */
+  /** Task at a zero-based display row, or undefined at runtime for a missing/blank row. */
   getTaskByRow(rowIndex: number): Task { return this.projectValue.getTaskByRow(rowIndex); }
 
   /** Selection ranges in the grid area. */
@@ -286,6 +289,7 @@ export class GanttSheet extends TableSheet {
   /** The trial's `gantt.taskbarColumn.width` for the default task grid. */
   private _taskbarColumnWidth = 452;
 
+  /** Stores project appearance and dates; calendar serialization keeps only its name, not custom working intervals. */
   override toJSON(options?: Parameters<TableSheet['toJSON']>[0]): ReturnType<TableSheet['toJSON']> {
     const result = super.toJSON(options);
     result.gantt = this._ganttSectionJSON();

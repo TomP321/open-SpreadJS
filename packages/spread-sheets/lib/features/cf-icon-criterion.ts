@@ -1,6 +1,11 @@
 import { type JsonRecord } from '../serialization.ts';
 import { CF } from './cf-base.ts';
 
+/**
+ * Soglia che separa due fasce di valori associate a icone adiacenti. Se il flag di confronto vale true,
+ * include l’uguaglianza; le soglie percentuali usano l’ampiezza dell’intervallo, i percentili la distribuzione dei valori.
+ * @remarks Parziale: per le soglie espresse come formula il calcolo della visualizzazione converte semplicemente il valore fornito in un numero.
+ */
 export class IconCriterion {
   constructor(
     public isGreaterThanOrEqualTo: boolean,

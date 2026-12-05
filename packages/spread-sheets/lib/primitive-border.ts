@@ -1,3 +1,4 @@
+/** Formattazione del bordo di una cella con colore e stile numerico della linea (LineStyle); un colore vuoto diventa nero. */
 export class LineBorder {
   constructor(
     public color = 'black',

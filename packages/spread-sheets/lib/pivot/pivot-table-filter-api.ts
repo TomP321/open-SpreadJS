@@ -43,8 +43,11 @@ export const pivotFilterApiMethods = {
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotFilterApiApi {
+  /** Reads the label filter or replaces it; null clears it and rewrites the report. */
   labelFilter(fieldName: string, filterInfo?: (IPivotTextFilterInfo | IPivotConditionFilterInfo) | null): IPivotTextFilterInfo | IPivotConditionFilterInfo | void;
+  /** Reads the value filter or replaces it; null clears it and rewrites the report. */
   valueFilter(fieldName: string, filterInfo?: IPivotConditionFilterInfo | null): IPivotConditionFilterInfo | void;
   sort(fieldName: string, sortInfo: IPivotViewSortInfo): IPivotViewSortInfo | void;
+  /** Reads or stores the auto-sort flag. @remarks Setting the flag alone does not sort or relayout the report. */
   autoSortState(fieldName: string, enabled?: boolean): boolean | void;
 }

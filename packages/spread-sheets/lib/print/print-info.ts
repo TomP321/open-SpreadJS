@@ -17,12 +17,12 @@ type PlainAccessor<K extends keyof PrintInfoPlain> = {
 };
 
 /**
- * Printing options for one worksheet. Every accessor is a get/set pair that
- * returns `this` after a set, matching the reference component's chaining.
- * When bound to a sheet the print-area range accessors (`rowStart` and
- * friends) are backed by the sheet's `Print_Area` defined name, which is how
- * the reference component persists the print area; the range fields never
- * appear inside the serialised `printInfo` object in that case.
+ * Per-worksheet settings shared by browser printing and PDF pagination.
+ * Call an accessor without arguments to read it, or with a value to set it
+ * and continue chaining. Get the bound instance from sheet.printInfo();
+ * the print-area coordinates are persisted in the sheet's Print_Area name.
+ * @example
+ * sheet.printInfo().orientation(GC.Spread.Sheets.Print.PrintPageOrientation.landscape).fitPagesWide(1);
  */
 export class PrintInfo {
   private _sheet: Worksheet | undefined;
@@ -87,30 +87,52 @@ export class PrintInfo {
     return readWrite;
   }
 
+  /** @remarks Not implemented: stored and serialized; pagination uses the current column widths. */
   bestFitColumns = this._plainAccessor('bestFitColumns');
+  /** @remarks Not implemented: stored and serialized; pagination uses the current row heights. */
   bestFitRows = this._plainAccessor('bestFitRows');
+  /** Applies a grayscale CSS class in browser printing; not implemented for vector PDF export. */
   blackAndWhite = this._plainAccessor('blackAndWhite');
+  /** Choose the horizontal or vertical offset inside the printable area using PrintCentering. */
   centering = this._plainAccessor('centering');
+  /** Use the first-page header/footer section when present, before odd/even or normal sections. */
   differentFirstPage = this._plainAccessor('differentFirstPage');
+  /** Select odd/even header/footer sections by the displayed page number, falling back to normal. */
   differentOddAndEvenPages = this._plainAccessor('differentOddAndEvenPages');
+  /** Initial displayed page number (positive integers); automatic numbering starts at 1. */
   firstPageNumber = this._plainAccessor('firstPageNumber');
+  /** Upper target for vertical page count; 0 normalizes to -1 (automatic). Fit only shrinks the zoom. */
   fitPagesTall = this._plainAccessor('fitPagesTall');
+  /** Upper target for horizontal page count; 0 normalizes to -1 (automatic). Fit only shrinks the zoom. */
   fitPagesWide = this._plainAccessor('fitPagesWide');
+  /** Order row/column page bands; auto currently traverses down then across. */
   pageOrder = this._plainAccessor('pageOrder');
+  /** Comma-separated 1-based page positions or ranges (e.g. "1,3-5"); empty means all pages. */
   pageRange = this._plainAccessor('pageRange');
+  /** Raster scale for browser printing, rounded and clamped to 1–4; ignored by vector PDF export. */
   qualityFactor = this._plainAccessor('qualityFactor');
+  /** Inclusive zero-based last repeated column; a negative or reversed range disables repeats. */
   repeatColumnEnd = this._plainAccessor('repeatColumnEnd');
+  /** Zero-based first repeated column, drawn before each page body. */
   repeatColumnStart = this._plainAccessor('repeatColumnStart');
+  /** Inclusive zero-based last repeated row; a negative or reversed range disables repeats. */
   repeatRowEnd = this._plainAccessor('repeatRowEnd');
+  /** Zero-based first repeated row, drawn before each page body. */
   repeatRowStart = this._plainAccessor('repeatRowStart');
   showBorder = this._plainAccessor('showBorder');
+  /** PrintVisibilityType for column headings; showOnce reserves header space on every page. */
   showColumnHeader = this._plainAccessor('showColumnHeader');
   showGridLine = this._plainAccessor('showGridLine');
+  /** PrintVisibilityType for row headings; showOnce reserves header space on every page. */
   showRowHeader = this._plainAccessor('showRowHeader');
+  /** @remarks Not implemented as a switch: pagination uses Print_Area or detected content bounds regardless of this flag. */
   useMax = this._plainAccessor('useMax');
+  /** Scale ratio (1 = 100%) before any fit-to-page reduction. */
   zoomFactor = this._plainAccessor('zoomFactor');
+  /** Images positioned in CSS pixels from the printable-area origin; missing images are omitted. */
   watermark = this._plainAccessor('watermark');
 
+  /** Margins in hundredths of an inch. Each assignment replaces the previous partial record; rendering fills missing keys with defaults. */
   margin(): PrintMargins;
   margin(value: Partial<PrintMargins>): this;
   margin(value?: Partial<PrintMargins>): PrintMargins | this {
@@ -128,6 +150,7 @@ export class PrintInfo {
     this._change?.();
     return this;
   }
+  /** Landscape swaps paper dimensions; other supplied codes normalize to portrait. */
   orientation(): number;
   orientation(value: number): this;
   orientation(value?: number): number | this {
@@ -138,6 +161,7 @@ export class PrintInfo {
     this._change?.();
     return this;
   }
+  /** Assign partial normal/first/odd/even sections. The getter returns a detached copy; omitted fields stay absent. */
   pageHeaderFooter(): PageCustomHeaderFooterOptions;
   pageHeaderFooter(value: Partial<Record<'normal' | 'first' | 'odd' | 'even', PageHeaderFooterInput>>): this;
   pageHeaderFooter(value?: Partial<Record<'normal' | 'first' | 'odd' | 'even', PageHeaderFooterInput>>): PageCustomHeaderFooterOptions | this {
@@ -150,6 +174,7 @@ export class PrintInfo {
     this._change?.();
     return this;
   }
+  /** Read the live PaperSize or replace it with a size instance or a dimensions record. */
   paperSize(): PaperSize;
   paperSize(value: PaperSize | Partial<{ width: number; height: number; kind: number }>): this;
   paperSize(value?: PaperSize | Partial<{ width: number; height: number; kind: number }>): PaperSize | this {
@@ -205,9 +230,13 @@ export class PrintInfo {
     // The arrow implements both overloads via the undefined guard; keep its lexical receiver and descriptor.
     return readWrite as { (): number; (value: number): PrintInfo };
   }
+  /** Inclusive zero-based first print row; a negative endpoint clears the bound Print_Area name. */
   rowStart = this._rangeAccessor('rowStart');
+  /** Inclusive zero-based last print row. */
   rowEnd = this._rangeAccessor('rowEnd');
+  /** Inclusive zero-based first print column. */
   columnStart = this._rangeAccessor('columnStart');
+  /** Inclusive zero-based last print column. */
   columnEnd = this._rangeAccessor('columnEnd');
 
   /* ------------------------------------------------------------ internal */

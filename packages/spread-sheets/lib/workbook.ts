@@ -68,6 +68,15 @@ import { isTabSheet } from './workbook/tab-kind.ts';
  */
 export type SheetTab = TableSheet | ReportSheet;
 
+/**
+ * Gestisce i fogli, il servizio di calcolo, lo storico dei comandi e il contenitore canvas opzionale.
+ * Crea un'istanza per documento; ometti il contenitore se ti serve solo il modello
+ * e distruggi l'istanza quando non ti serve più.
+ * @example
+ * const workbook = new GC.Spread.Sheets.Workbook();
+ * workbook.getActiveSheet().setValue(0, 0, 42);
+ * workbook.destroy();
+ */
 export class Workbook {
   readonly namedCellTemplates = new NamedCellTemplatesManager();
   contextMenu = new ContextMenu();
@@ -148,6 +157,7 @@ export class Workbook {
   private calc?: CalcEngine;
   /** Workbooks the formulas of this workbook read (`=[Book1.xlsx]Sheet1!A1`). */
   private externalRefs = new ExternalReferenceStore();
+  /** Accetta un elemento DOM o il suo ID; ometti l’host per l’uso senza rendering. Crea un foglio per impostazione predefinita. */
   constructor(host?: HTMLElement | string, options: WorkbookOptions = {}) {
     const sheetCount = options.sheetCount ?? 1;
     count(sheetCount);
@@ -196,6 +206,7 @@ export class Workbook {
   _renderer(): WorkbookRenderer | undefined { return this.renderer; }
   _formulaFunctionNames(sheet: Worksheet): string[] { return this.calc?.formulaFunctionNames(sheet) ?? []; }
   _calcEngine(): CalcEngine | undefined { return this.calc; }
+  /** Richiede esplicitamente il calcolo, anche quando il calcolo automatico è disabilitato. */
   calculate(type = 0, address?: string): void { this.calc?.calculate(type, address); }
   addCustomFunction(fn: import('./calc/functions-api.ts').CalcFunction): void {
     assertCustomFunction(fn);
@@ -268,7 +279,10 @@ export class Workbook {
   getCircularReference(): CellsInfo[] {
     return this.calc?.circularReferences() ?? [];
   }
-  /** Searches every sheet the condition allows, in workbook order. */
+  /**
+   * Returns the first matching cell in the inclusive sheet-index window, visiting sheets in workbook order.
+   * An invalid window returns a miss record; a null or missing condition returns null at runtime.
+   */
   search(searchCondition: SearchCondition): SearchResult {
     // Null input returns null at runtime despite the public non-null SearchResult signature.
     if (searchCondition === undefined || searchCondition === null) return null as unknown as SearchResult;
@@ -306,10 +320,12 @@ export class Workbook {
     const active = this.sheets[this.active];
     for (const sheet of this.sheets) sheet.settings.isSelected = sheet === active;
   }
+  /** Elemento host; a runtime è undefined se il workbook è stato creato senza host. */
   getHost(): HTMLElement {
     return this.host!;
   }
   private dataManagerInstance = new DataManager();
+  /** Return the workbook-owned data registry shared by its TableSheets. */
   dataManager(): DataManager { return this.dataManagerInstance; }
   /** The sheet tabs in strip order. */
   private tabSheets(): SheetTab[] { return this.sheets.filter(isTabSheet); }
@@ -405,6 +421,7 @@ export class Workbook {
   removeSheetTab(indexOrName: number | string): void {
     removeWorkbookSheetTab.call(this, indexOrName);
   }
+  /** Recupera il foglio all’indice da zero; restituisce undefined se manca, oppure null dopo la distruzione. */
   getSheet(index: number): Worksheet {
     // TASK 127 (`.probe/t127` post-destroy matrix): after destroy() the reference returns null
     // from its sheet getters instead of throwing, so app cleanup paths that still hold the
@@ -417,7 +434,7 @@ export class Workbook {
   }
   /**
    * Prints the sheet at `sheetIndex` through the browser print pipeline, or
-   * every visible sheet when the index is omitted (public `Workbook.print`).
+   * every sheet with visible() !== 0 when omitted (currently includes veryHidden).
    */
   print(sheetIndex?: number): void {
     printWorkbook(this, sheetIndex);
@@ -425,7 +442,8 @@ export class Workbook {
   /**
    * Exports the print pages as a vector PDF and passes the bytes to
    * `successCallback` as an `application/pdf` blob (public
-   * `Workbook.savePDF`). `sheetIndex` omitted exports every visible sheet;
+   * `Workbook.savePDF`). Omitting `sheetIndex` exports sheets with visible() !== 0
+   * (currently includes veryHidden);
    * `options` fills the document's Info dictionary. Failures are reported
    * through `errorCallback` with `{ errorCode, errorMessage }`.
    */
@@ -437,6 +455,7 @@ export class Workbook {
   ): void {
     saveWorkbookPdf(this, successCallback, errorCallback, options, sheetIndex);
   }
+  /** Cerca un foglio per nome esatto, distinguendo maiuscole e minuscole; restituisce undefined se non lo trova. */
   getSheetFromName(name: string): Worksheet {
     // TASK 115 black-box probe (official trial 19.2.5, live Designer page, 2026-11-25):
     // the lookup is CASE-SENSITIVE (`getSheetFromName('DATA')` for a `Data` sheet returns
@@ -444,6 +463,7 @@ export class Workbook {
     if (typeof name !== 'string') return undefined as unknown as Worksheet;
     return this.sheets.find((s) => s.name() === name) as Worksheet;
   }
+  /** Restituisce l’indice da zero del foglio con il nome esatto (maiuscole e minuscole incluse); null a runtime se non lo trova. */
   getSheetIndex(name: string): number {
     // TASK 115 black-box probe (official trial 19.2.5, live Designer page, 2026-11-25):
     // only an exact-case sheet-name string resolves; every other argument — a missing
@@ -465,9 +485,11 @@ export class Workbook {
   private _rebaseSheetNameCounter(): void {
     this.nameCounter = Math.max(1, this.sheets.length);
   }
+  /** Inserisce un foglio all’indice da zero, creandone uno se non viene passato. */
   addSheet(index?: number, sheet?: Worksheet): void {
     insertWorksheet.call(this, index, sheet);
   }
+  /** Rimuove il foglio all’indice da zero nella raccolta. */
   removeSheet(index: number): void {
     removeWorksheet.call(this, index);
   }
@@ -493,12 +515,14 @@ export class Workbook {
   getActiveSheetIndex(): number {
     return this.active;
   }
+  /** Attiva il foglio per nome esatto; usa setActiveSheetIndex per le posizioni numeriche. */
   setActiveSheet(sheet: string): void {
     // TASK 158 trial parity: the trial activates by sheet NAME only — a Worksheet
     // object or an index is silently ignored (`.probe/t158/probe-sas.js`).
     const index = typeof sheet === 'string' ? this.getSheetIndex(sheet) : -1;
     if (index >= 0) this.setActiveSheetIndex(index);
   }
+  /** Attiva il foglio all’indice da zero, emettendo gli eventi pubblici di cambio del foglio attivo. */
   setActiveSheetIndex(index: number): void {
     this._setActiveSheetIndex(index, false);
   }
@@ -511,6 +535,7 @@ export class Workbook {
   _setActiveSheetIndex(index: number, silent: boolean): void {
     activateWorksheet.call(this, index, silent);
   }
+  /** Legge o imposta l’indice da zero del foglio attivo; il setter restituisce questo workbook. */
   activeSheetIndex(): number;
   activeSheetIndex(value: number): this;
   activeSheetIndex(value?: number): number | this {
@@ -518,6 +543,7 @@ export class Workbook {
     this.setActiveSheetIndex(value);
     return this;
   }
+  /** Legge o imposta l’indice del primo foglio visibile nella barra delle schede; i valori non validi vengono riportati a zero. */
   startSheetIndex(): number;
   startSheetIndex(value: number): this;
   startSheetIndex(value?: number): number | this {
@@ -586,10 +612,12 @@ export class Workbook {
     return { pages: sheetPageInfos(this.getSheet(sheetIndex)) };
   }
   /**
-   * Registers the AI request callback or environment used by AI-assisted features
-   * (TASK 46 item 5). The trial core (v19.2.5) has no offline AI service: the trial
-   * runtime does not expose `injectAI` at all; we store the configuration and issue no
-   * request, mirroring what the trial can do offline (see docs/STATUS.md).
+   * Registra il callback per le richieste AI o l’ambiente usato dalle funzionalità assistite da AI
+   * (TASK 46, punto 5). Il componente di riferimento (v19.2.5) non ha un servizio AI offline
+   * e non espone `injectAI` a runtime; la libreria memorizza la configurazione senza inviare
+   * richieste, riproducendo il comportamento offline (vedi docs/STATUS.md).
+   * @remarks Parziale: solo registrazione; le richieste AI non sono implementate.
+   * @throws {TypeError} Se l’argomento non è una funzione o un oggetto non nullo.
    */
   injectAI(callbackOrEnv: AIRequestCallbackLike | AIEnvironmentLike): void {
     if (typeof callbackOrEnv === 'function' || (callbackOrEnv !== null && typeof callbackOrEnv === 'object' && callbackOrEnv !== undefined)) {
@@ -640,15 +668,19 @@ export class Workbook {
   _isEventSuspended(): boolean {
     return this.events.depth > 0;
   }
+  /** Sospende l’emissione degli eventi del workbook fino alle corrispondenti chiamate a resumeEvent. */
   suspendEvent(): void {
     this.events.depth++;
   }
+  /** Rilascia una sospensione degli eventi; gli eventi soppressi non vengono emessi nuovamente. */
   resumeEvent(): void {
     this.events.depth = Math.max(0, this.events.depth - 1);
   }
+  /** Rinvia il ridisegno del workbook e dei fogli; supporta sospensioni annidate. */
   suspendPaint(): void {
     this.batch.paint++;
   }
+  /** Rilascia una sospensione del rendering, eseguendo i ridisegni in attesa al termine dell’ultima sospensione. */
   resumePaint(): void {
     this.batch.paint = Math.max(0, this.batch.paint - 1);
     if (!this.batch.paint) {
@@ -667,9 +699,11 @@ export class Workbook {
   private applyCalculationMode(): void {
     this.calc?.setManual(this.options.calculationMode === 1);
   }
+  /** Rinvia il ricalcolo; il parametro ignoreDirty non è implementato. */
   suspendCalcService(_ignoreDirty = false): void {
     this.batch.calc++;
   }
+  /** Rilascia una sospensione del calcolo; l’ultima ripresa esegue il lavoro in attesa oppure ricalcola tutti i fogli. */
   resumeCalcService(recalcAll = false): void {
     this.batch.calc = Math.max(0, this.batch.calc - 1);
     if (!this.batch.calc) for (const sheet of this.sheets) sheet._resumeWorkbookCalc(recalcAll);
@@ -680,9 +714,11 @@ export class Workbook {
   _isUndoing(): boolean {
     return !this.history.recording;
   }
+  /** Dispatcher dei comandi condiviso dal workbook; usa i comandi per le operazioni che richiedono lo storico. */
   commandManager(): CommandManager {
     return this.manager;
   }
+  /** Accede allo storico dei comandi del workbook, non allo storico di ogni scrittura diretta nel modello. */
   undoManager(): UndoManager {
     return this.history;
   }
@@ -723,6 +759,11 @@ export class Workbook {
   focus(focusIn = true): void {
     if (focusIn) (this.renderer?.root ?? this.host)?.focus();    else this.host?.blur();
   }
+  /**
+   * Serializza il workbook ed elabora i valori calcolati in attesa.
+   * @remarks Non implementato: le opzioni saveAsView, rowHeadersAsFrozenColumns, columnHeadersAsFrozenRows,
+   * includeAutoMergedCells, saveR1C1Formula e saveExternalSourcePivotCache.
+   */
   toJSON(options: SerializationOptions = {}): JsonRecord {
     const result = workbookJSONBase.call(this, options);
     const doneTables = serializePlainSheets.call(this, result, options);
@@ -731,6 +772,10 @@ export class Workbook {
     serializeWorkbookFeatures.call(this, result, options);
     return finalizeWorkbookJSON.call(this, result, doneTables);
   }
+  /**
+   * Sostituisce il contenuto del workbook con il documento serializzato passato, ricostruendo lo stato del calcolo.
+   * @remarks Non implementato: frozenColumnsAsRowHeaders, frozenRowsAsColumnHeaders e incrementalLoading.
+   */
   async fromJSON(data: object, options: JsonRecord = {}): Promise<void> {
     this.assertAlive();
     for (const key of ['frozenColumnsAsRowHeaders', 'frozenRowsAsColumnHeaders', 'incrementalLoading'])
@@ -821,6 +866,7 @@ export class Workbook {
   private _restorePivotTables(json: Record<string, unknown>): void {
     restorePivotTables.call(this, json);
   }
+  /** Rilascia l’integrazione con l’host e il modello; puoi chiamarlo più volte in sicurezza. Non riutilizzare un workbook distrutto. */
   destroy(): void {
     destroyWorkbook.call(this);
   }

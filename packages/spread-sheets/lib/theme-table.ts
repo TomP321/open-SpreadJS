@@ -17,9 +17,7 @@ export function staticThemeTable<T>(): Record<string, T> {
 }
 
 /**
- * `GC.Spread.Sheets.Themes`: the built-in theme gallery, one entry per theme.
- * Every theme but `Default` serialises as its name — `Default` pairs the legacy
- * colour scheme with the Office 2007 fonts, and the trial serialises it as a full
- * record with a plain (script-table-free) font pair.
+ * Temi predefiniti e condivisi, indicizzati per nome nella galleria. La maggior parte viene serializzata con il proprio
+ * nome; Default serializza l’intera palette e i font. Crea un tema separato per le tue personalizzazioni.
  */
 export const Themes: Record<string, Theme> = staticThemeTable();

@@ -4,6 +4,10 @@ import { Style, canvasFont, clone } from '../primitives.ts';
 import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { Base } from './cell-type-base.ts';
 
+/**
+ * Disegna un pulsante nella cella, usando l'etichetta configurata o il valore formattato della cella.
+ * @remarks Il core disegna il pulsante ma non invoca un'azione dedicata al clic.
+ */
 export class Button extends Base {
   override typeName = '6';
   // Trial default margins (task 56 `.probe/t56` scans): a default button in a 130x26 cell at
@@ -15,9 +19,13 @@ export class Button extends Base {
     return this;
   }
   buttonBackColor(value?: string): unknown { return this.prop('buttonBackColor', value); }
+  /** Distanza in pixel dal bordo inferiore della cella (default 2). */
   marginBottom(value?: number): unknown { return this.prop('marginBottom', value); }
+  /** Distanza in pixel dal bordo sinistro della cella (default 2). */
   marginLeft(value?: number): unknown { return this.prop('marginLeft', value); }
+  /** Distanza in pixel dal bordo destro della cella (default 2). */
   marginRight(value?: number): unknown { return this.prop('marginRight', value); }
+  /** Distanza in pixel dal bordo superiore della cella (default 2). */
   marginTop(value?: number): unknown { return this.prop('marginTop', value); }
   text(value?: string): unknown { return this.prop('text', value); }
   override fromJSON(settings: unknown): void {

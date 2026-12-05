@@ -21,12 +21,22 @@ export type PaginationSetting = {
   [key: string]: unknown;
 };
 
+/**
+ * The editable worksheet that defines a report before data expansion.
+ * Stores normal worksheet content plus per-cell bindings, pagination and data-entry rules.
+ * @remarks Layout settings are preserved but report rendering with them is not implemented.
+ * @example
+ * const template = new GC.Spread.Report.TemplateSheet('Sales');
+ * template.setTemplateCell(0, 0, { type: 'List', binding: 'Sales[Amount]' });
+ */
 export class TemplateSheet extends Worksheet {
   private cells = new Map<string, TemplateCell>();
   private pagination?: PaginationSetting;
   private layout?: object;
   private dataEntry?: object[];
+  /** Stores a cloned template-cell descriptor at zero-based coordinates; use Table[Field] to bind a data column. */
   setTemplateCell(row: number, col: number, cell: TemplateCell): void { this.cells.set(`${row},${col}`, structuredClone(cell)); }
+  /** Returns the stored descriptor (not a copy), or undefined for an unconfigured cell. */
   getTemplateCell(row: number, col: number): TemplateCell | undefined { return this.cells.get(`${row},${col}`); }
   entries(): [number, number, TemplateCell][] {
     return [...this.cells].map(([key, cell]) => {
@@ -34,12 +44,19 @@ export class TemplateSheet extends Worksheet {
       return [row!, col!, cell];
     });
   }
+  /** Copies pagination settings; row bounds are zero-based and paginationDataCell is an A1 address. Full layout pagination is partial. */
   setPaginationSetting(value: PaginationSetting): void { this.pagination = structuredClone(value); }
+  /** Returns the stored settings object, or undefined before assignment. */
   getPaginationSetting(): PaginationSetting | undefined { return this.pagination; }
+  /** Copies layout metadata for JSON. @remarks Not implemented in report rendering; refresh throws when a layout is set. */
   setLayoutSetting(value: object): void { this.layout = structuredClone(value); }
+  /** Returns the stored layout metadata, or undefined. */
   getLayoutSetting(): object | undefined { return this.layout; }
+  /** Copies the data-entry rules that map generated cells to record fields for write-back. Arbitrary record layouts are not supported. */
   setDataEntrySetting(value: object[]): void { this.dataEntry = structuredClone(value); }
+  /** Returns the stored data-entry rules, or undefined. */
   getDataEntrySetting(): object[] | undefined { return this.dataEntry; }
+  /** Serializes the worksheet and template metadata, including binding descriptors under data.dataTable. */
   override toJSON(options: SerializationOptions = {}): Record<string, unknown> {
     const result = super.toJSON(options);
     // The base worksheet serializer creates a data dictionary in an opaque JSON record.
@@ -58,6 +75,7 @@ export class TemplateSheet extends Worksheet {
     result.type = 1;
     return result;
   }
+  /** Replaces worksheet content and template descriptors from current or legacy template JSON. */
   override fromJSON(value: object): void {
     // Serialized template payloads are object-typed at the public API boundary.
     const json = structuredClone(value) as Record<string, unknown>;

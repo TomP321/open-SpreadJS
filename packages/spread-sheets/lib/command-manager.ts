@@ -6,6 +6,12 @@ export interface CommandContext {
   options?: { allowUndo?: boolean };
   undoManager?(): UndoManager;
 }
+/**
+ * Registro dei comandi identificati per nome e delle scorciatoie da tastiera. Usa il
+ * manager del workbook per eseguire comandi sul modello e registrare operazioni annullabili.
+ * @example
+ * workbook.commandManager().execute({ cmd: 'editCell', row: 0, col: 0, newValue: 42 });
+ */
 export class CommandManager {
   private commands = new Map<string, Command>();
   readonly shortcuts = new Map<string, string>();
@@ -14,6 +20,10 @@ export class CommandManager {
     this.history = context.undoManager?.() ?? new UndoManager();
     this.history.operationGate = () => this.context.options?.allowUndo !== false;
   }
+  /**
+   * Registra o sostituisce un comando per nome, associando facoltativamente un codice
+   * numerico del tasto e una combinazione di modificatori. Il comando stabilisce come annullare i propri effetti.
+   */
   register(
     name: string,
     command: Command,
@@ -27,6 +37,12 @@ export class CommandManager {
     Object.defineProperty(this, name, { configurable: true, enumerable: true, value: command });
     if (key !== undefined) this.setShortcutKey(name, key, ctrl, shift, alt, meta);
   }
+  /**
+   * Esegue il comando indicato con il contesto del manager e le opzioni ricevute.
+   * Registra il comando annullabile, salvo che restituisca false o segnali l'assenza di modifiche.
+   * @param {CommandOptions} options - Opzioni del comando, incluso il suo nome in cmd.
+   * @returns {boolean} - Risultato effettivo del comando a runtime, oppure undefined se il nome è sconosciuto.
+   */
   execute(options: CommandOptions): boolean {
     const command = this.commands.get(options.cmd);
     // The public boolean signature does not express the legacy missing-command result.
@@ -62,6 +78,10 @@ export class CommandManager {
     // Public signature is boolean, but the legacy runtime forwards the raw command result.
     return result as boolean;
   }
+  /**
+   * Associa un comando a un codice numerico del tasto e ai modificatori. Ometti il nome
+   * per rimuovere quella combinazione, oppure il tasto per rimuovere tutte le combinazioni del comando.
+   */
   setShortcutKey(
     name: string | undefined,
     key?: number,

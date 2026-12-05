@@ -35,7 +35,17 @@ export function assertCustomFunction(fn: unknown): void {
     throw new Error('invalid custom function');
 }
 
-/** Represents a user defined (or built-in style) spreadsheet function. */
+/**
+ * Base class for a custom formula function. Override evaluate and register the
+ * instance on a sheet, workbook or the global Functions registry.
+ * @remarks minArgs and maxArgs guide formula validation, not runtime argument enforcement.
+ * @example
+ * class Double extends GC.Spread.CalcEngine.Functions.Function {
+ *   constructor() { super('DOUBLE', 1, 1); }
+ *   evaluate(value: number) { return value * 2; }
+ * }
+ * workbook.addCustomFunction(new Double());
+ */
 export class Function {
   name: string;
   minArgs: number;
@@ -48,39 +58,50 @@ export class Function {
     this.maxArgs = maxArgs;
     this.functionDescription = description;
   }
+  /** Return true to receive a two-dimensional matrix for this zero-based argument. */
   acceptsArray(_argIndex: number): boolean {
     return false;
   }
+  /** Return true to bypass ordinary scalar coercion for this argument, including error values. */
   acceptsError(_argIndex: number): boolean {
     return false;
   }
+  /** @remarks Not implemented as a gate: missing arguments reach evaluate regardless of this flag. */
   acceptsMissingArgument(_argIndex: number): boolean {
     return false;
   }
+  /** Return true to receive the engine reference itself rather than its cell value. */
   acceptsReference(_argIndex: number): boolean {
     return false;
   }
   description(): IFunctionDescription {
     return this.functionDescription ?? { description: '', parameters: [] };
   }
+  /** Implement the calculation here; exceptions from user code become cell errors. */
   evaluate(..._args: unknown[]): unknown {
     return undefined;
   }
+  /** For lazy branches, return the zero-based argument to evaluate from the test value, or -1. */
   findBranchArgument(_test: unknown): number {
     return -1;
   }
+  /** Zero-based test argument evaluated first when isBranch returns true. */
   findTestArgument(): number {
     return 0;
   }
+  /** Enable lazy evaluation of the test and selected branch only. */
   isBranch(): boolean {
     return false;
   }
+  /** When true, evaluate receives a context object before the formula arguments. */
   isContextSensitive(): boolean {
     return false;
   }
+  /** Mark formulas using this function as volatile during dependency registration. */
   isVolatile(): boolean {
     return false;
   }
+  /** @remarks Calculation worker execution is not implemented by the core. */
   supportCalcWorker(): boolean {
     return false;
   }

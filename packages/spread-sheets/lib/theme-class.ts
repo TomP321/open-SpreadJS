@@ -4,7 +4,13 @@ import type { ThemeValue } from './theme-types.ts';
 import { themeMethods } from './theme-class-methods.ts';
 import { installThemeMethods } from './theme-install-methods.ts';
 
-/** A workbook theme: name + colour scheme + heading/body font pair. */
+/**
+ * Un tema del foglio di calcolo combina una palette identificata per nome con i font dei titoli e del corpo.
+ * Le voci predefinite della galleria sono oggetti condivisi: crea un tema separato per le tue personalizzazioni.
+ * @example
+ * const theme = new GC.Spread.Sheets.Theme('Custom');
+ * theme.bodyFont('Arial');
+ */
 export class Theme {
   private _name: string;
   private _colors: ColorScheme;
@@ -31,6 +37,7 @@ export class Theme {
     this._name = String(value);
     return this;
   }
+  /** Restituisce la palette effettivamente usata dal tema, non una copia, oppure la sostituisce se passi una palette. */
   colors(): ColorScheme;
   colors(value: ColorScheme): this;
   colors(value?: ColorScheme): ColorScheme | this {
@@ -38,6 +45,7 @@ export class Theme {
     this._colors = value;
     return this;
   }
+  /** Restituisce lo schema di font effettivamente usato dal tema, non una copia, oppure lo sostituisce se passi uno schema. */
   font(value?: ThemeFont): ThemeFont | this {
     if (value === undefined) return this._font;
     this._font = value;
@@ -48,7 +56,7 @@ export class Theme {
     this._font.headingFont(String(value));
     return this;
   }
-  /** Alias of `headingFont` in the public surface. */
+  /** Alias di `headingFont` nell’API pubblica. */
   headerFont(value?: string): string | this {
     if (value === undefined) return this._font._getHeading();
     this._font.headingFont(String(value));
@@ -59,11 +67,11 @@ export class Theme {
     this._font.bodyFont(String(value));
     return this;
   }
-  /** Resolves a theme colour reference through the colour scheme. */
+  /** Risolve un riferimento a un colore del tema tramite la palette. */
   getColor(name: string): string {
     return this._colors.getColor(name);
   }
-  /** `'Heading'`/`'Body'` resolve to the theme font, anything else passes through. */
+  /** `'Heading'` e `'Body'` restituiscono il rispettivo font del tema; qualsiasi altro nome viene restituito invariato. */
   getFont(name?: string): string {
     if (name === undefined) return this._font._nameValue();
     const key = String(name).toLowerCase();
@@ -71,7 +79,7 @@ export class Theme {
     if (key === 'body') return this._font._getBody();
     return String(name);
   }
-  /** Builds a theme from a serialised theme value. */
+  /** Crea un tema a partire da un valore di tema serializzato. */
   static fromJSON(value: ThemeValue | undefined | null): Theme {
     return new Theme('').fromJSON(value);
   }

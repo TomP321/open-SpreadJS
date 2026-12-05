@@ -1,5 +1,6 @@
 import { lastTouchContext, type TouchContext } from './context.ts';
 
+/** Vertical divider between touch command items; an optional no-argument callback controls its visibility per paint. */
 export class TouchToolStripSeparator {
   /** @internal Assigned by the strip at add time (`separator<N>`); `null` = unassigned. */
   _name: string | null = null;

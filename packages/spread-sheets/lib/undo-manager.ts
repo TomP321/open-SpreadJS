@@ -1,5 +1,11 @@
 import type { HistoryEntry, CommandOptions } from './command-types.ts';
 
+/**
+ * Storico dei comandi annullabili, normalmente accessibile dal workbook.
+ * Le scritture dirette sul modello non vengono registrate automaticamente come comandi.
+ * @example
+ * if (workbook.undoManager().canUndo()) workbook.undoManager().undo();
+ */
 export class UndoManager {
   private undos: HistoryEntry[] = [];
   private redos: HistoryEntry[] = [];
@@ -12,9 +18,11 @@ export class UndoManager {
    * The CommandManager installs this gate from the workbook options.
    */
   operationGate?: () => boolean;
+  /** Verifica se lo storico redo contiene operazioni, non se la loro esecuzione è abilitata. */
   canRedo(): boolean {
     return this.redos.length > 0;
   }
+  /** Verifica se lo storico undo contiene operazioni, anche quando allowUndo è false. */
   canUndo(): boolean {
     return this.undos.length > 0;
   }
@@ -22,12 +30,15 @@ export class UndoManager {
     this.undos = [];
     this.redos = [];
   }
+  /** Restituisce un nuovo array degli oggetti opzione registrati, dal meno recente. */
   getRedoStack(): CommandOptions[] {
     return this.redos.map((e) => e.options);
   }
+  /** Restituisce un nuovo array delle opzioni registrate, con l'operazione più recente in fondo. */
   getUndoStack(): CommandOptions[] {
     return this.undos.map((e) => e.options);
   }
+  /** Legge o imposta il limite delle operazioni undo; quando lo imposti, elimina subito le operazioni più vecchie in eccesso. */
   maxSize(): number;
   maxSize(value: number): this;
   maxSize(value?: number): number | this {
@@ -46,9 +57,11 @@ export class UndoManager {
   // (empty stack or `allowUndo=false` gate) and otherwise the recorded command's own result —
   // `true` for the core built-ins, `undefined` for commands the Designer registers itself
   // (TASK 139 batteries `g2.addRows_api`, `g4.undo_on_empty`, `g4.allowUndo_off`, `dsn.*`).
+  /** Annulla l'ultima operazione undo; restituisce true se lo storico è vuoto o disabilitato. */
   undo(): boolean {
     return this.run(this.undos, this.redos, 'undo') as unknown as boolean;
   }
+  /** Ripete l'ultima operazione redo; restituisce true se lo storico è vuoto o disabilitato. */
   redo(): boolean {
     return this.run(this.redos, this.undos, 'redo') as unknown as boolean;
   }

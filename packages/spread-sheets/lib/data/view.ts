@@ -15,9 +15,20 @@ import { editCustomHierarchy } from './custom-hierarchy-edit.ts';
 import { insertCustomHierarchyItem } from './custom-hierarchy-insert.ts';
 import { removeViewItem } from './remove-view-item.ts';
 
+/**
+ * Projection of a table with its own columns, sorting, filters and grouping.
+ * Fetch before reading rows; edits are forwarded to the shared table.
+ * @remarks Custom style rules are stored as metadata, not applied by the renderer.
+ * @example
+ * const view = table.addView('summary', ['amount']);
+ * await view.fetch();
+ * const visibleCount = view.visibleLength();
+ */
 export class View {
   _tableName(): string | undefined { return this.table?.name; }
+  /** @remarks Partial: stores the option; does not itself apply or enable filtering. */
   autoFilter = false;
+  /** @remarks Partial: stores the option; sorting is applied by sort(), independently of this flag. */
   autoSort = true;
   private columnInfos: Column[];
   private pinnedColumns = new Set<Column>();
@@ -64,6 +75,10 @@ export class View {
         width: column.width ?? this.options?.defaultColumnWidth ?? 60 };
     });
   }
+  /**
+   * Load the underlying table and referenced related tables, returning one row array per loaded table and notifying change listeners.
+   * @throws NotImplemented when constructed without a table.
+   */
   async fetch(reload?: boolean): Promise<Row[][]> {
     if (!this.table) return notImplemented('GC.Data.View.fetch without table');
     const rows = await this.table.fetch(reload);
@@ -91,12 +106,14 @@ export class View {
     for (const listener of this.listeners) listener();
     return results;
   }
+  /** Return columns in display order, or one column at the given zero-based position (undefined when out of bounds). */
   getColumn(index?: number): Column | Column[] {
     const columns = this.pinnedColumns.size
       ? [...this.columnInfos.filter(column => this.pinnedColumns.has(column)),
         ...this.columnInfos.filter(column => !this.pinnedColumns.has(column))] : this.columnInfos;
     return index === undefined ? columns : columns[index]!;
   }
+  /** Toggle distinct valid display-column indexes; return the total number pinned. */
   togglePinnedColumns(indexes: number[]): number {
     // getColumn without an index returns the column array; keep its public union signature intact.
     const columns = this.getColumn() as Column[];
@@ -121,11 +138,15 @@ export class View {
     this.columnInfos.splice(this.columnInfos.indexOf(target), 0, source);
     for (const listener of this.listeners) listener();
   }
+  /** @remarks Partial: store rule and style metadata by name without applying custom state rules to the renderer. */
   addStyleRule(name: string, style?: object, rule?: object): void { this.styleRules[name] = { style, rule }; }
+  /** Return one named rule or the live registry when name is omitted. */
   getStyleRule(name?: string): object | undefined { return name === undefined ? this.styleRules : this.styleRules[name]; }
   removeStyleRule(name: string): void { delete this.styleRules[name]; }
   clearStyleRules(): void { this.styleRules = {}; }
+  /** Number of loaded table rows, including those filtered out of this view. */
   length(): number { return this.table?.rowCount() ?? 0; }
+  /** Number of records in the filtered projection, not the number of on-screen rendered rows. */
   visibleLength(): number { return this.orderedRows().length; }
   private hierarchyParents(rows: Row[]): Map<Row, Row> {
     return hierarchyParents.call(viewState(this), rows);
@@ -152,11 +173,13 @@ export class View {
   private insertCustomHierarchyItem(operation: string, index: number, item?: Row): void {
     return insertCustomHierarchyItem.call(viewState(this), operation, index, item);
   }
+  /** Group matching records in first-seen order; collapse metadata does not hide the detail records here. */
   groupBy(groups: GroupDescription[]): void {
     this.cachedRows = undefined;
     this.groups = groups.map(group => ({ ...group }));
   }
   removeGroupBy(): void { this.groups = []; this.cachedRows = undefined; }
+  /** Toggle zero-based view row positions and return the visible pinned count; hierarchy views do not support this operation. */
   togglePinnedRows(indexes: number[]): number | undefined {
     // TASK 97 TS-1: on hierarchy views the trial's pinned-rows feature is inert —
     // togglePinnedRows changes nothing and returns undefined, while flat views
@@ -171,6 +194,7 @@ export class View {
     this.cachedRows = undefined;
     return this.orderedRows().filter(row => this.pinnedRows.has(row)).length;
   }
+  /** Append predicates combined with AND, or clear them using no argument or an empty array; return the visible row count. */
   filter(filters?: Filter | Filter[]): number {
     this.cachedRows = undefined;
     let next: Filter[];
@@ -180,6 +204,7 @@ export class View {
     else this.filters.push(...next.map(filter => ({ ...filter })));
     return this.visibleLength();
   }
+  /** Resolve projected fields and calculated summaries for a zero-based view position; return an empty record if absent. */
   getRowData(index: number): Row {
     const row = this.orderedRows()[index];
     if (!row || !this.table || this.filteredHierarchyInsertions.has(row)) return {};
@@ -221,20 +246,25 @@ export class View {
     }
     return result;
   }
+  /** Replace the sort descriptions when supplied, or return the current descriptions without arguments. */
   sort(sorts?: { field: string; ascending?: boolean; compare?: (a: unknown, b: unknown, ascending: boolean) => number }[]):
     { field: string; ascending?: boolean; compare?: (a: unknown, b: unknown, ascending: boolean) => number }[] | undefined {
     if (sorts !== undefined) { this.sorts = sorts.map(sort => ({ ...sort })); this.cachedRows = undefined; }
     return this.sorts;
   }
+  /** Insert at a table index, unlike updateItem and removeItem which use view indexes. */
   insertItem(index: number, item: Row): void { this.table?.insertItem(index, item); }
   private tableIndex(index: number): number {
     const row = this.orderedRows()[index];
     return row ? this.table?.indexOf(row) ?? -1 : -1;
   }
+  /** Merge values into the underlying record at a zero-based view position. */
   updateItem(index: number, item: Row): void { this.table?.updateItem(this.tableIndex(index), item); }
+  /** Remove the record at a zero-based view position and its hierarchy descendants from the underlying table. */
   removeItem(index: number): void {
     return removeViewItem.call(viewState(this), index);
   }
+  /** Return pending table edits with non-deletion indexes mapped to this view (-1 if filtered out). */
   getChanges(): ReturnType<Table['getChanges']> {
     const rows = this.orderedRows();
     return (this.table?.getChanges() ?? [])
@@ -243,7 +273,9 @@ export class View {
   }
   isInserted(index: number): boolean { return this.table?.isInserted(this.tableIndex(index)) ?? false; }
   isUpdated(index: number): boolean { return this.table?.isUpdated(this.tableIndex(index)) ?? false; }
+  /** Reset an updated record using its zero-based view position. */
   resetItem(index: number): void { this.table?.resetItem(this.tableIndex(index)); }
+  /** Save an individual record using its zero-based view position; remote auto-sync completes asynchronously. */
   saveItem(index: number): void { this.table?.saveItem(this.tableIndex(index)); }
   async cancelChanges(): Promise<void> { await this.table?.cancelChanges(); }
   async submitChanges(): ReturnType<Table['submitChanges']> { return this.table?.submitChanges(); }

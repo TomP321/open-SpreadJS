@@ -4,10 +4,19 @@ import type { Worksheet } from '../worksheet.ts';
 
 interface Entry { range: Range; state: number; style: Partial<Style>; area: number; owner?: string }
 
+/**
+ * Memorizza gli stili condizionali sovrapposti agli intervalli del foglio; usa sheet.cellStates.
+ * @example
+ * sheet.cellStates.add(new GC.Spread.Sheets.Range(0, 0, 1, 1),
+ *   GC.Spread.Sheets.CellStatesType.hover, { backColor: 'yellow' });
+ * @remarks Il rendering gestisce gli stati hover, invalid, readonly, edit, active e selected;
+ * dirty e invalidFormula non vengono valutati dal renderer.
+ */
 export class CellStateManager {
   private entries: Entry[] = [];
   constructor(private sheet: Worksheet) {}
   _hasAny(): boolean { return this.entries.length > 0; }
+  /** Memorizza una copia dello stile e dell'intervallo con indici a partire da 0; l'area di default è viewport (3). Invalida il rendering. */
   add(range: Range, state: number, style: Partial<Style>, area = 3): void {
     this.entries.push({ range: new Range(range.row, range.col, range.rowCount, range.colCount), state, style: clone(style), area });
     this.sheet._invalidate();
@@ -23,6 +32,7 @@ export class CellStateManager {
       style: clone(entry.style), state: entry.state,
     }));
   }
+  /** Sottrae l'intervallo indicato dalle voci dell'area specificata, conservando le parti non coinvolte; invalida il rendering. */
   clear(range: Range, area = 3): void {
     this.entries = this.entries.flatMap(entry => {
       if (entry.area !== area) return [entry];

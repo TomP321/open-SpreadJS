@@ -31,6 +31,13 @@ function transactionSheets(workbook: Workbook, options: CommandOptions): Workshe
   return out;
 }
 
+/**
+ * Avvia la registrazione delle modifiche alle celle per un comando personalizzato,
+ * acquisendo i dati sparsi delle celle del viewport nei fogli esistenti indicati in options.sheetName.
+ * @remarks Parziale: non registra modifiche strutturali o cambi di nome dei fogli.
+ * @param {Workbook} context - Workbook di cui acquisire i fogli.
+ * @param {CommandOptions} options - Opzioni del comando; sheetName può indicare un foglio o un array di fogli.
+ */
 export function startTransaction(context: Workbook, options: CommandOptions): void {
   const stack = frames(context);
   const snapshots = new Map<string, Map<string, CellData>>();
@@ -38,6 +45,12 @@ export function startTransaction(context: Workbook, options: CommandOptions): vo
   stack.push({ options, snapshots });
 }
 
+/**
+ * Chiude l'ultima transazione aperta. Solo la transazione più esterna
+ * registra le differenze, sullo stesso oggetto opzioni passato a startTransaction.
+ * @param {Workbook} context - Workbook della transazione.
+ * @param {CommandOptions} _options - Opzioni del comando (non usate in chiusura).
+ */
 export function endTransaction(context: Workbook, _options: CommandOptions): void {
   const stack = openTransactions.get(context);
   if (!stack || !stack.length) return;
@@ -52,6 +65,13 @@ export function endTransaction(context: Workbook, _options: CommandOptions): voi
   }
 }
 
+/**
+ * Ripristina i dati precedenti delle celle registrati nelle opzioni del comando, inclusi
+ * formule e stili, e pianifica il ricalcolo e il ridisegno. Non produce effetti per fogli
+ * mancanti o opzioni prive di modifiche registrate.
+ * @param {Workbook} context - Workbook da ripristinare.
+ * @param {CommandOptions} options - Opzioni contenenti le modifiche registrate.
+ */
 export function undoTransaction(context: Workbook, options: CommandOptions): void {
   for (const key of Object.keys(options)) {
     if (!key.startsWith('changes')) continue;

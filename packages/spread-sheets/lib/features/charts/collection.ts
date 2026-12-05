@@ -10,6 +10,14 @@ import { CT_SHAPE_TYPE } from './types.ts';
 import { Chart } from './chart.ts';
 import { refreshPlotAreaSpPr } from './dlabels.ts';
 
+/**
+ * The worksheet-owned chart registry, exposed as sheet.charts. Creates named
+ * floating charts, controls their stacking order, and persists them as sheet shapes.
+ * @example
+ * const charts = sheet.charts;
+ * charts.add('Sales', GC.Spread.Sheets.Charts.ChartType.line, 0, 0, 320, 180, 'A1:B4');
+ * charts.remove('Sales');
+ */
 export class ChartCollection {
   private items: Chart[] = [];
   private _flag: boolean | undefined;
@@ -17,6 +25,7 @@ export class ChartCollection {
 
   constructor(private sheet?: Worksheet) {}
 
+  /** Adds a uniquely named chart in worksheet pixels. Throws for empty/duplicate names or combo; A1 source and series orientation are optional. */
   add(name: string, chartType: number, x: number, y: number, width: number, height: number,
     dataRange?: string, dataOrientation?: number, colorScheme?: unknown): Chart {
     if (!name) throw new Error('Chart name must be specified');
@@ -35,10 +44,13 @@ export class ChartCollection {
     return chart;
   }
 
+  /** Returns a new array of the current chart instances, in stacking order. */
   all(): Chart[] { return [...this.items]; }
 
+  /** Returns the matching chart instance, or null when the name is absent. */
   get(name: string): Chart | null { return this.items.find(item => String(item.name()) === String(name)) ?? null; }
 
+  /** Disposes the matching chart and schedules repaint; an unknown name is ignored. */
   remove(name: string): void {
     const index = this.items.findIndex(item => String(item.name()) === String(name));
     if (index < 0) return;
@@ -50,12 +62,14 @@ export class ChartCollection {
     this.sheet?._view()?.schedule();
   }
 
+  /** Disposes all registered charts and schedules repaint. */
   clear(): void {
     for (const item of this.items) item._dispose();
     this.items = [];
     this.sheet?._view()?.schedule();
   }
 
+  /** Reads or moves the chart in zero-based stacking order, clamping the destination. Returns -1 for an unknown name. */
   zIndex(name: string, zIndex?: number): unknown {
     const item = this.get(name);
     if (!item) return -1;
@@ -66,6 +80,7 @@ export class ChartCollection {
     return this;
   }
 
+  /** Reads or stores the unsupported-chart preservation flag. @remarks The paint callback is stored but not invoked by the current renderer. */
   preserveUnsupportedChart(flag?: boolean, paintCallBack?: unknown): boolean | undefined {
     if (flag === undefined && paintCallBack === undefined) return this._flag;
     if (flag !== undefined) this._flag = !!flag;

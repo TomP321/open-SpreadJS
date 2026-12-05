@@ -4,9 +4,9 @@ import { themeFontMethods } from './theme-font-methods.ts';
 import { installThemeMethods } from './theme-install-methods.ts';
 
 /**
- * Heading/body font pair of a workbook theme. Only the built-in schemes carry
- * the script fallback tables — a hand-made font serialises without them, which
- * is what the trial does for custom themes.
+ * Schema di font del tema per titoli e corpo del testo, con font opzionali per l’Asia orientale
+ * e font di fallback per sistema di scrittura. Gli schemi predefiniti partono con tabelle già valorizzate;
+ * quelli personalizzati partono con tabelle vuote, a meno che siano creati con un nome predefinito.
  */
 export class ThemeFont {
   private _name: string;
@@ -55,11 +55,13 @@ export class ThemeFont {
     this._body = String(value);
     return this;
   }
+  /** Legge il font dei titoli per l’Asia orientale (undefined se non impostato), oppure lo imposta restituendo questa istanza. */
   headingEastAsianFont(value?: string): string | this | undefined {
     if (value === undefined) return this._headingEastAsian || undefined; // trial: unset answers `undefined`
     this._headingEastAsian = String(value);
     return this;
   }
+  /** Legge il font del corpo per l’Asia orientale (undefined se non impostato), oppure lo imposta restituendo questa istanza. */
   bodyEastAsianFont(value?: string): string | this | undefined {
     if (value === undefined) return this._bodyEastAsian || undefined;
     this._bodyEastAsian = String(value);
@@ -74,7 +76,7 @@ export class ThemeFont {
     else this._headingScripts.push({ script: String(script), typeface: String(typeface) });
     return this;
   }
-  /** Gets/sets the body fallback of one script. */
+  /** Legge o imposta il font del corpo per un codice di sistema di scrittura; in lettura restituisce undefined se il codice è assente. */
   bodyFontScriptTypeface(script: string, typeface?: string): string | this | undefined {
     const found = this._bodyScripts.find((entry) => entry.script === script);
     if (typeface === undefined) return found ? found.typeface : undefined;

@@ -1,9 +1,3 @@
-/**
- * SlicerCollection: `worksheet.slicers`. Creates table slicers bound to a
- * table column (pivot/timeline slicers are declared but stay NotImplemented
- * until the pivot feature lands), keeps the name map and (de)serialises the
- * `slicers` sheet-JSON section.
- */
 import { installSlicers } from './install.ts';
 import { Slicer } from './slicer.ts';
 import { slicerShapeEntry } from './shapes-section.ts';
@@ -15,6 +9,12 @@ import { slicerCollectionFromJSON } from './collection-json.ts';
 import { slicerCollectionToPivotCachesJSON } from './collection-cache-json.ts';
 import { slicerCollectionOnCellChanged, slicerCollectionRefreshForTables } from './collection-table-updates.ts';
 
+/**
+ * Owns the floating slicer controls of one worksheet, including table filters,
+ * pivot field filters and pivot timelines.
+ * @example
+ * sheet.slicers.add('regionFilter', 'Sales', 'Region');
+ */
 export class SlicerCollection {
   private items: Slicer[] = [];
   constructor(private sheet: Worksheet) {
@@ -24,6 +24,7 @@ export class SlicerCollection {
     installSlicers();
   }
 
+  /** Adds or replaces a named slicer; target must be an existing table or pivot selected by type (table by default). */
   add(slicerName: string, targetName: string, itemName: string,
     style?: unknown, type?: unknown): Slicer {
     return slicerCollectionAdd(this, slicerName, targetName, itemName, style, type);
@@ -34,6 +35,7 @@ export class SlicerCollection {
     return slicerCollectionAddPivot(this, slicerName, ptName, field, style, timeline);
   }
 
+  /** Returns a new array, optionally filtered by the bound target and field names. */
   all(targetName?: string, itemName?: string): Slicer[] {
     if (targetName === undefined && itemName === undefined) return [...this.items];
     return this.items.filter(slicer =>
@@ -45,6 +47,7 @@ export class SlicerCollection {
     return this.items.find(item => item.name() === name);
   }
 
+  /** Disposes the named floating control and schedules repaint; missing names are ignored. */
   remove(name: string): void {
     const item = this.get(name);
     if (!item) return;

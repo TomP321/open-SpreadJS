@@ -12,6 +12,14 @@ function defaultHighlight(): string {
   return JSON.stringify({ type: 0, color: 'red' });
 }
 
+/**
+ * Regola di validazione riutilizzabile per le celle, con messaggi opzionali di modifica ed evidenziazione dei valori non validi.
+ * Associa alla cella un’istanza creata da una factory tramite Worksheet.setDataValidator.
+ * La validazione non blocca le scritture dirette dei valori: verifica il valore da inserire con isValid.
+ * @example
+ * const dv = GC.Spread.Sheets.DataValidation.createListValidator('open,closed');
+ * sheet.setDataValidator(0, 0, dv);
+ */
 export class DefaultDataValidator {
   private conditionValue?: Condition;
   private typeValue = Criteria.anyValue;
@@ -46,6 +54,7 @@ export class DefaultDataValidator {
     const value: unknown = condition.compareType();
     return typeof value === 'number' ? value : 0;
   }
+  /** Legge l’operatore ricavato dalla condizione o ne memorizza uno diverso nei metadati; impostarlo non ricostruisce il predicato. */
   comparisonOperator(value?: number): number | this {
     if (value === undefined) {
       if (this.comparisonOperatorValue !== undefined) return this.comparisonOperatorValue;
@@ -65,6 +74,7 @@ export class DefaultDataValidator {
     this.comparisonOperatorValue = value;
     return this;
   }
+  /** Accetta null, undefined e stringhe vuote senza valutare il predicato; abilitato di default. */
   ignoreBlank(value?: boolean): boolean | this {
     if (value === undefined) return this.ignoreBlankValue;
     this.ignoreBlankValue = !!value;
@@ -76,6 +86,7 @@ export class DefaultDataValidator {
     this.dropdownValue = !!value;
     return this;
   }
+  /** Durante la modifica dei valori, stop e warning rifiutano l’input non valido; information consente la modifica e genera un evento. */
   errorStyle(value?: number): number | this {
     if (value === undefined) return this.errorStyleValue;
     this.errorStyleValue = value;
@@ -101,6 +112,7 @@ export class DefaultDataValidator {
     this.inputMessageValue = value;
     return this;
   }
+  /** Se false, consente le modifiche con valori non validi senza mostrare l’avviso di rifiuto. */
   showErrorMessage(value?: boolean): boolean | this {
     if (value === undefined) return this.showErrorMessageValue;
     this.showErrorMessageValue = !!value;
@@ -111,6 +123,7 @@ export class DefaultDataValidator {
     this.showInputMessageValue = !!value;
     return this;
   }
+  /** Memorizza un oggetto di evidenziazione come testo JSON; il getter lo deserializza se possibile. Abilita highlightInvalidData sul workbook per visualizzarlo. */
   highlightStyle(style?: JsonRecord | string): JsonRecord | string | this {
     if (style === undefined) {
       try {
@@ -122,12 +135,14 @@ export class DefaultDataValidator {
     this.highlight = typeof style === 'string' ? style : JSON.stringify(style);
     return this;
   }
+  /** Include l’ora nel confronto tra date anziché confrontare solo il giorno di calendario UTC. */
   preciseCompareDate(value?: boolean): boolean | this {
     if (value === undefined) return this.precise;
     this.precise = !!value;
     this.conditionValue?.preciseCompareDate(value);
     return this;
   }
+  /** Legge il primo operando (le sorgenti formula per elenco o validazione personalizzata mantengono il prefisso =); le coordinate omesse valgono zero. */
   value1(baseRow?: number, baseColumn?: number): unknown {
     const condition = this.conditionValue;
     if (!condition) return null;
@@ -137,11 +152,13 @@ export class DefaultDataValidator {
       return '=' + String(formula);
     return condition.getExpected(null, baseRow ?? 0, baseColumn ?? 0);
   }
+  /** Legge il secondo operando della condizione, ripiegando su value1 quando non è memorizzato. */
   value2(baseRow?: number, baseColumn?: number): unknown {
     const item = this.conditionValue?.item2();
     if (item) return item.getExpected(null, baseRow ?? 0, baseColumn ?? 0);
     return this.value1(baseRow, baseColumn);
   }
+  /** Ripristina criteri, messaggi ed evidenziazione di default, senza cancellare gli intervalli memorizzati o il flag di precisione. */
   reset(): void {
     this.conditionValue = undefined;
     this.typeValue = Criteria.anyValue;
@@ -157,9 +174,11 @@ export class DefaultDataValidator {
     this.inputMessageValue = '';
     this.highlight = defaultHighlight();
   }
+  /** Ricava le opzioni dell’elenco usando un foglio di lavoro come valutatore e coordinate di base con indici da zero. */
   getValidList(evaluator: unknown, baseRow: number, baseColumn: number): unknown[] {
     return this.conditionValue?.getValidList(evaluator, baseRow, baseColumn) ?? [];
   }
+  /** Verifica un valore senza scriverlo. Usa il foglio di lavoro come valutatore per le condizioni basate su formule. */
   isValid(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): boolean {
     if (this.typeValue === Criteria.anyValue) return true;
     if (this.ignoreBlankValue && (actual === null || actual === undefined || actual === '')) return true;

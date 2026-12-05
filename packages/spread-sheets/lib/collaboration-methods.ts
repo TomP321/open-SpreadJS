@@ -15,11 +15,11 @@ interface CollaborationState {
 declare module './collaboration-model.ts' {
   interface Collaboration {
     /**
-     * Value writes recorded through the public `Worksheet.setValue` /
-     * `Worksheet.setFormula` wrappers while a batch is open (mirrors the d.ts
-     * example where both calls merge into one ChangeSet).
+     * Records cell value and formula writes on the current sheets until endBatchOp.
+     * Repeated start calls reuse the same batch; structural changes are not recorded.
      */
     startBatchOp(): void;
+    /** Returns a detached copy of the workbook JSON, not a server synchronization state. */
     toSnapshot(): object;
     /** @internal Registered collaboration types (introspection for tests). */
     _collaborationTypes(): CollaborationType[];
@@ -30,15 +30,15 @@ declare module './collaboration-model.ts' {
 
 const collaborationMethods = {
   /**
-   * Value writes recorded through the public `Worksheet.setValue` /
-   * `Worksheet.setFormula` wrappers while a batch is open (mirrors the d.ts
-   * example where both calls merge into one ChangeSet).
+   * Records cell value and formula writes on the current sheets until endBatchOp.
+   * Repeated start calls reuse the same batch; structural changes are not recorded.
    */
   startBatchOp(): void {
     this.batch ??= [];
     for (const sheet of this.workbook.sheets) sheet._collabRecord = true;
   },
 
+  /** Returns a detached copy of the workbook JSON, not a server synchronization state. */
   toSnapshot(): object {
     return structuredClone(this.workbook.toJSON());
   },

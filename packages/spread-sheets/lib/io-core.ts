@@ -34,6 +34,13 @@ export const IO_FILE_PARSER_HOOK = Symbol.for('@opensheets/io-file-parser');
 /** Internal font-metrics cache seeded by `registerMaxDigitWidth`. */
 const maxDigitWidths = new Map<string, number | undefined>();
 
+/**
+ * Stores a font digit-width hint keyed by family and size.
+ * @param fontFamily Font family name.
+ * @param fontSize Font size used as part of the cache key.
+ * @param maxDigitWidth Stored maximum digit width.
+ * @remarks Partial: the cache is not consulted by auto-fit or rendering.
+ */
 export function registerMaxDigitWidth(fontFamily: string, fontSize?: number, maxDigitWidth?: number): void {
   maxDigitWidths.set(`${fontFamily}|${fontSize ?? ''}`, maxDigitWidth);
 }

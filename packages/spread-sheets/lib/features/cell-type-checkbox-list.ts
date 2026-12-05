@@ -7,6 +7,12 @@ import { CHECK_BOX_MODES, TOGGLE_DEFAULTS } from './cell-type-checkbox-defaults.
 import { drawCheckBox } from './cell-type-checkbox-glyphs.ts';
 import { drawToggle } from './cell-type-toggle-paint.ts';
 
+/**
+ * Disegna più checkbox o toggle selezionabili con etichetta in una cella, andando a capo in base alla larghezza disponibile.
+ * La selezione confronta etichette o indici a partire da 0 in un array o in un valore separato da virgole.
+ * @remarks I clic usano un indice orizzontale approssimato; limiti di layout, direzione,
+ * allineamento del testo e spaziatura personalizzata degli elementi non vengono applicati dal renderer.
+ */
 export class CheckBoxList extends ItemListBase {
   override typeName = '12';
 
@@ -15,7 +21,7 @@ export class CheckBoxList extends ItemListBase {
     this.props.mode = 'checkbox';
   }
 
-  /** Switch mode of the check boxes; the trial ignores a mode it does not know. */
+  /** Imposta checkbox, toggle o modern; modern viene memorizzato ma in questa lista usa il disegno delle checkbox ordinarie. */
   mode(value?: string): unknown {
     if (value === undefined) return this.props.mode;
     if (!CHECK_BOX_MODES.includes(String(value))) return this;
@@ -31,13 +37,21 @@ export class CheckBoxList extends ItemListBase {
     return this;
   }
 
+  /** Normalizza gli elementi primitivi in record testo/valore e crea una copia superficiale degli oggetti. */
   override items(value?: unknown[]): unknown { return super.items(value); }
+  /** @remarks Direzione memorizzata ma non applicata dal renderer. */
   override direction(value?: number): unknown { return super.direction(value); }
+  /** @remarks Opzione memorizzata ma non usata dal renderer per il ritorno a capo. */
   override isFlowLayout(value?: boolean): unknown { return super.isFlowLayout(value); }
+  /** @remarks Limite di colonne memorizzato ma non applicato dal renderer. */
   override maxColumnCount(value?: number): unknown { return super.maxColumnCount(value); }
+  /** @remarks Limite di righe memorizzato ma non applicato dal renderer. */
   override maxRowCount(value?: number): unknown { return super.maxRowCount(value); }
+  /** @remarks Spaziatura memorizzata; il renderer usa una spaziatura fissa. */
   override itemSpacing(value?: JsonRecord): unknown { return super.itemSpacing(value); }
+  /** Dimensione in pixel; zero usa quella di default. */
   override boxSize(value?: number | string): unknown { return super.boxSize(value); }
+  /** @remarks Allineamento memorizzato ma non applicato dal renderer. */
   override textAlign(value?: number): unknown { return super.textAlign(value); }
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };

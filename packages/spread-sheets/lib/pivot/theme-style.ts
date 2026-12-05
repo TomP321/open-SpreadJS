@@ -7,9 +7,11 @@ import { styleJsonMethods } from './theme-style-json.ts';
 import { sheetStyleMethods } from './theme-sheet-style.ts';
 
 /**
- * A pivot style: the plain style bag the trial uses for theme slots and for
- * `getStyle`/`setStyle` results. Constructor parameters and writable data
- * properties follow the public contract.
+ * Optional color, border, font and decoration values for a pivot theme slot.
+ * The layout resolves color tokens against the workbook palette when applying
+ * the style to cells; omitted properties remain undefined.
+ * @example
+ * const style = new GC.Spread.Pivot.PivotTableStyle('#e6f0ff', '#202020');
  */
 export class PivotTableStyle {
   // The trial exposes these nine as plain data members (TASK 46 coverage probe); they are
@@ -51,6 +53,7 @@ export class PivotTableStyle {
     if (fontFamily !== undefined) this.fontFamily = fontFamily;
   }
 
+  /** CSS font shorthand assembled from the individual font properties; assigning it replaces those parts. */
   get font(): string | undefined {
     const { style, weight, size, family } = this.parts;
     if (style === undefined && weight === undefined && size === undefined && family === undefined) return undefined;

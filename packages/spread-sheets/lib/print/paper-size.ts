@@ -4,9 +4,11 @@ import { GC } from '../generated/enums.ts';
 const Print = GC.Spread.Sheets.Print;
 
 /**
- * Paper size in hundredths of an inch. `new PaperSize()` uses the culture
- * default (Letter for en-US); `new PaperSize(kind)` expands through the
- * built-in table; `new PaperSize(width, height)` is a custom size.
+ * Physical paper dimensions in hundredths of an inch. The no-argument
+ * constructor always starts with Letter; pass a PaperKind to select a table
+ * entry or two dimensions for a custom page. Orientation is set on PrintInfo.
+ * @example
+ * sheet.printInfo().paperSize(new GC.Spread.Sheets.Print.PaperSize(500, 800));
  */
 export class PaperSize {
   private _kind: number;
@@ -27,10 +29,12 @@ export class PaperSize {
       this._height = size ? size[1] : 0;
     }
   }
+  /** Look up a paper kind without changing this instance; unknown and custom codes return zero dimensions. */
   getPageSize(kind: number): { width: number; height: number } {
     const size = PAPER_SIZES[kind];
     return { width: size ? size[0] : 0, height: size ? size[1] : 0 };
   }
+  /** Changing to a known non-custom kind replaces both dimensions. */
   kind(): number;
   kind(value: number): this;
   kind(value?: number): number | this {
@@ -43,6 +47,7 @@ export class PaperSize {
     }
     return this;
   }
+  /** Width in hundredths of an inch; assigning it does not change the paper kind. */
   width(): number;
   width(value: number): this;
   width(value?: number): number | this {
@@ -50,6 +55,7 @@ export class PaperSize {
     this._width = value;
     return this;
   }
+  /** Height in hundredths of an inch; assigning it does not change the paper kind. */
   height(): number;
   height(value: number): this;
   height(value?: number): number | this {

@@ -14,23 +14,22 @@ import { restoreDataChart, type DataChartShapeJson } from './chart-json-read.ts'
 import { renderDataChart } from './chart-render.ts';
 import { hoverDataChart } from './chart-tooltip.ts';
 
-/**
- * The DataChart class (GC.Spread.Sheets.DataCharts.DataChart): a floating
- * object bound to a GC.Data table through an IDataChartConfig. Painting
- * happens on a canvas in the floating layer (paint.ts); serialisation is a
- * `shapes`-section entry with shapeType 9 (trial JSON shape).
- *
- * Trial-measured geometry model: x/y/width/height are the source of truth;
- * the start/end anchor members are derived from them against the current
- * row/column layout. Setters move/resize the chart without coupling the two
- * ends (unlike ShapeBase). Row/column add/remove shifts the anchor indices
- * (the chart follows the grid regardless of dynamicMove), row-height changes
- * do not move it.
- */
-
 export { DEFAULT_PALETTE, SHAPE_TYPE, defaultChartConfig } from './chart-default-config.ts';
 export { resolveType, resolveConfigType } from './chart-config-type.ts';
 
+/**
+ * Floating canvas chart backed by a named GC.Data table in the parent workbook.
+ * Create it through the sheet's dataCharts manager, then supply plot encodings
+ * describing which fields to group and aggregate. Unbound charts show sample data.
+ * Geometry uses sheet pixels; cell anchors are derived from the current grid.
+ * @remarks Rendering is partial: many configuration options are stored but not
+ * painted, plots share a surface, and the header is captured on the first paint.
+ * @example
+ * const chart = sheet.dataCharts.add('Sales', 20, 40, 300, 200, DataCharts.DataChartType.column);
+ * chart.setChartConfig({ tableName: 'sales', plots: [
+ *   { type: DataCharts.DataChartType.column, encodings: { values: [{ field: 'amount' }] } }
+ * ] });
+ */
 export class DataChart extends FloatingObject {
     override typeName = String(SHAPE_TYPE);
     private _config: IDataChartConfig;
@@ -78,6 +77,7 @@ export class DataChart extends FloatingObject {
         return this;
     }
 
+    /** Hiding a selected chart also clears its selection. */
     override isVisible(value?: boolean): boolean | DataChart {
         if (value === undefined) return this.props.isVisible !== false;
         // Trial: hiding a data chart also drops its selection.
@@ -86,10 +86,18 @@ export class DataChart extends FloatingObject {
         return this;
     }
 
+    /** Returns a JSON-cloned snapshot; editing it has no effect until setChartConfig is called. */
     getChartConfig(): IDataChartConfig {
         return clone(this._config);
     }
 
+    /**
+     * Replaces configuration rather than merging it, normalizes plot types and schedules repaint.
+     * @param config Must contain a plots array; an omitted config section becomes empty.
+     * @param inferMissingEncodings Adds a VALUE_NAMES color field to plots with values but no color.
+     * @throws TypeError if plots is not an array.
+     * @remarks A header changed after the first paint is stored but not redrawn.
+     */
     setChartConfig(config: IDataChartConfig, inferMissingEncodings = false): void {
         setDataChartConfig(this, config, inferMissingEncodings);
     }
@@ -132,30 +140,35 @@ export class DataChart extends FloatingObject {
 
     private _anchorGet(part: keyof AnchorSnapshot): number { return this._derived()[part]; }
 
+    /** Zero-based top anchor; setting it moves the chart while preserving height. */
     override startRow(value?: number): number | DataChart {
         if (value === undefined) return this._anchorGet('row');
         const rows = this._rows();
         const a = this._derived();
         return this._setPixel('y', (rows?.prefixSum(Number(value)) ?? Number(value) * 20) + a.dy);
     }
+    /** Zero-based left anchor; setting it moves the chart while preserving width. */
     override startColumn(value?: number): number | DataChart {
         if (value === undefined) return this._anchorGet('col');
         const cols = this._cols();
         const a = this._derived();
         return this._setPixel('x', (cols?.prefixSum(Number(value)) ?? Number(value) * 62) + a.dx);
     }
+    /** Pixel offset below the top anchor row; setting it moves the chart. */
     override startRowOffset(value?: number): number | DataChart {
         if (value === undefined) return this._anchorGet('dy');
         const rows = this._rows();
         const a = this._derived();
         return this._setPixel('y', (rows?.prefixSum(a.row) ?? a.row * 20) + Number(value));
     }
+    /** Pixel offset right of the left anchor column; setting it moves the chart. */
     override startColumnOffset(value?: number): number | DataChart {
         if (value === undefined) return this._anchorGet('dx');
         const cols = this._cols();
         const a = this._derived();
         return this._setPixel('x', (cols?.prefixSum(a.col) ?? a.col * 62) + Number(value));
     }
+    /** Zero-based bottom anchor; setting it resizes without moving the top edge. */
     override endRow(value?: number): number | DataChart {
         if (value === undefined) return this._anchorGet('endRow');
         const rows = this._rows();
@@ -163,6 +176,7 @@ export class DataChart extends FloatingObject {
         const bottom = (rows?.prefixSum(Number(value)) ?? Number(value) * 20) + a.endDy;
         return this._setPixel('height', bottom - Number(this.props.y));
     }
+    /** Zero-based right anchor; setting it resizes without moving the left edge. */
     override endColumn(value?: number): number | DataChart {
         if (value === undefined) return this._anchorGet('endCol');
         const cols = this._cols();
@@ -170,6 +184,7 @@ export class DataChart extends FloatingObject {
         const right = (cols?.prefixSum(Number(value)) ?? Number(value) * 62) + a.endDx;
         return this._setPixel('width', right - Number(this.props.x));
     }
+    /** Pixel offset below the bottom anchor row; setting it resizes the height. */
     override endRowOffset(value?: number): number | DataChart {
         if (value === undefined) return this._anchorGet('endDy');
         const rows = this._rows();
@@ -177,6 +192,7 @@ export class DataChart extends FloatingObject {
         const bottom = (rows?.prefixSum(a.endRow) ?? a.endRow * 20) + Number(value);
         return this._setPixel('height', bottom - Number(this.props.y));
     }
+    /** Pixel offset right of the right anchor column; setting it resizes the width. */
     override endColumnOffset(value?: number): number | DataChart {
         if (value === undefined) return this._anchorGet('endDx');
         const cols = this._cols();
@@ -196,6 +212,7 @@ export class DataChart extends FloatingObject {
 
     // ---------------------------------------------------------- serialisation
 
+    /** Returns the shapeType-9 payload stored in the worksheet shapes section. */
     override toJSON(): Record<string, unknown> {
         return writeDataChartJSON(this);
     }

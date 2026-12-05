@@ -5,6 +5,14 @@ import { outlineColumnSetCollapsed, outlineColumnHiddenRows, outlineColumnApplyV
 import { outlineColumnIndent, outlineColumnGroup, outlineColumnParent } from './outline-column-hierarchy.ts';
 import { outlineColumnSyncJSON, outlineColumnEnsureLoaded } from './outline-column-json.ts';
 
+/**
+ * Helper del foglio per la gerarchia delle righe, ricavata dal textIndent delle celle di
+ * una colonna scelta, con stato delle checkbox a cascata e discendenti comprimibili.
+ * @remarks Parziale: le opzioni conservano le impostazioni di indicatori e immagini, ma il loro disegno specifico per la colonna di struttura non è implementato.
+ * @example
+ * sheet.outlineColumn.options({ columnIndex: 0, showCheckBox: true });
+ * sheet.outlineColumn.setCheckStatus(1, true);
+ */
 export class OutlineColumn {
   private _options: IOutlineColumnOptions = {};
   private _checked: boolean[] | null = null;
@@ -13,6 +21,7 @@ export class OutlineColumn {
 
   constructor(private sheet: Worksheet) {}
 
+  /** Legge una copia superficiale delle opzioni o le sostituisce interamente; columnIndex parte da 0. */
   options(): IOutlineColumnOptions;
   options(outlineColumnOptions: IOutlineColumnOptions): this;
   options(outlineColumnOptions?: IOutlineColumnOptions): IOutlineColumnOptions | this {
@@ -25,6 +34,7 @@ export class OutlineColumn {
     return this;
   }
 
+  /** Restituisce lo stato di una riga (indice a partire da 0) o una copia di tutti gli stati; null indica checkbox non inizializzate. */
   getCheckStatus(row?: number): unknown {
     this._ensureLoaded();
     const count = this.sheet.getRowCount();
@@ -33,6 +43,7 @@ export class OutlineColumn {
     return row === undefined ? [...this._checked] : (this._checked[row] ?? false);
   }
 
+  /** Restituisce lo stato di compressione di una riga o una copia degli stati di tutte le righe; questi stati non vengono serializzati. */
   getCollapsed(row?: number): unknown {
     this._ensureLoaded();
     const count = this.sheet.getRowCount();
@@ -40,14 +51,17 @@ export class OutlineColumn {
     return row === undefined ? [...this._collapsed] : (this._collapsed[row] ?? false);
   }
 
+  /** Seleziona o deseleziona una riga e i discendenti; la deselezione azzera anche gli stati degli antenati. Emette OutlineColumnCheckStatusChanged una sola volta. Non fa nulla prima di inizializzare le checkbox o senza una colonna. */
   setCheckStatus(row: number, checkStatus: boolean): void {
     outlineColumnSetCheckStatus(this, row, checkStatus);
   }
 
+  /** Cambia la visibilità dei discendenti; la compressione imposta anche lo stato dei gruppi annidati lungo la catena dei primi figli. Non fa nulla senza una colonna configurata. */
   setCollapsed(row: number, collapsed: boolean): void {
     outlineColumnSetCollapsed(this, row, collapsed);
   }
 
+  /** Riapplica la visibilità dei discendenti in base al rientro corrente e invalida il layout. */
   refresh(): void {
     this._ensureLoaded();
     this._applyVisibility();

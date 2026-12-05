@@ -5,8 +5,15 @@ import { RuleType } from './cf-base.ts';
 import { type JsonRecord } from '../serialization.ts';
 import { writeIconSetJSON, readIconSetJSON } from './cf-icon-set-json.ts';
 
+/**
+ * Mostra un’icona selezionata tramite soglie numeriche anziché una scala di colori.
+ * @remarks Parziale: i descrittori delle icone personalizzate vengono memorizzati, ma il calcolo della visualizzazione
+ * usa l’identificativo numerico del set e l’indice della soglia anziché i singoli descrittori.
+ * I nomi dei set espressi come stringhe vengono memorizzati ma non risolti in identificativi numerici per il rendering.
+ */
 export class IconSetRule extends ScaleRule {
   iconSet: number | string = 0;
+  /** La selezione delle icone avviene nel calcolo della visualizzazione della raccolta, non nella condizione di stile. */
   override evaluate(): Style | null { return null; }
   criteria: IconCriterion[] = [];
   iconInfos: { iconSetType: number | string; iconIndex: number }[] = [];
@@ -41,20 +48,24 @@ export class IconSetRule extends ScaleRule {
     });
     this.iconInfos = Array.from({ length: count }, (_, index) => ({ iconSetType: this.iconSet, iconIndex: index }));
   }
+  /** Crea un descrittore di icona usando un indice a partire da 0 nel set; non restituisce un’immagine. */
   static getIcon(iconSetType: number, iconIndex: number): unknown {
     return { iconSetType, iconIndex };
   }
+  /** Impostare un nuovo set sostituisce i criteri personalizzati e i descrittori delle icone con quelli predefiniti a intervalli regolari. */
   iconSetType(value?: number | string): number | string | this {
     if (value === undefined) return this.iconSet;
     this.iconSet = value;
     this.resetCriteria();
     return this;
   }
+  /** Legge o sostituisce l’array effettivo delle soglie; fornisci le soglie in ordine crescente. */
   iconCriteria(value?: IconCriterion[]): IconCriterion[] | this {
     if (value === undefined) return this.criteria;
     this.criteria = value;
     return this;
   }
+  /** @remarks Parziale: memorizza i descrittori per la serializzazione e il conteggio in ordine inverso, non per disegnare le singole icone. */
   icons(iconInfos?: { iconSetType: number | string; iconIndex: number }[]): { iconSetType: number | string; iconIndex: number }[] | this {
     if (iconInfos === undefined) return this.iconInfos;
     this.iconInfos = iconInfos;
@@ -70,6 +81,7 @@ export class IconSetRule extends ScaleRule {
     this.iconOnly = value;
     return this;
   }
+  /** Azzera lo stato base della regola e ricostruisce gli array predefiniti di soglie e descrittori. */
   override reset(): void {
     super.reset();
     this.resetCriteria();

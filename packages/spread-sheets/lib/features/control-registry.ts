@@ -10,15 +10,17 @@ export const controls = new WeakMap<HTMLElement, object>();
 
 export function hostElement(host: HTMLElement | string): HTMLElement { const element = typeof host === 'string' ? document.getElementById(host) : host; if (!element) throw new Error('Control host not found'); return element; }
 
-// The caller selects the expected control type; the registry stores heterogeneous objects by host.
+/**
+ * Looks up a registered DOM control by exact host element or element id.
+ * FormulaTextBox, NameBox and StatusBar share this registry without type filtering;
+ * an existing unregistered element returns undefined.
+ * @throws If a string id does not resolve to an element.
+ */
 export function findControl<T>(host: HTMLElement | string): T | undefined { return controls.get(hostElement(host)) as T | undefined; }
 
 /**
- * `GC.Spread.Sheets.findControl(host)` (TASK 46, probes core46p/core46q): exact-host
- * lookup of workbook registrations only — canvas/child elements, inner wrappers and
- * workbook objects answer `undefined`; host elements and their id strings map to the
- * workbook; an unknown id answers `undefined`; a destroyed workbook's host answers `null`
- * (trial: `afterDestroy: null`, `unknownId: undefined`, `twoWb: "first"`).
+ * Finds a workbook by its exact registered host element or id, never by a descendant.
+ * @returns The first registered workbook, null after destruction, or undefined for an unknown host.
  */
 export function findSheetControl(host: HTMLElement | string): object | null | undefined {
   if (typeof host === 'string') {

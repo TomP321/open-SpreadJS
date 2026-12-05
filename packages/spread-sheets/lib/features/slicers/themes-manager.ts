@@ -12,6 +12,11 @@ import type { JsonRecord } from '../../serialization.ts';
  * flavour keeps its trial-observed case-sensitive store and name hooks of its
  * own, so all members are overridden.
  */
+/**
+ * Case-sensitive workbook registry of custom slicer appearances.
+ * @example
+ * workbook.customSlicerThemes.add('SalesFilter');
+ */
 export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle | TimelineStyle> {
   protected styles = new Map<string, SlicerStyle | TimelineStyle>();
   constructor(workbook?: unknown) {
@@ -20,6 +25,7 @@ export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle
   }
   /** The style flavour this manager creates for a plain name (timeline subclass overrides). */
   protected create(): SlicerStyle { return new SlicerStyle(); }
+  /** Registers a style or creates one by name; empty and duplicate names return undefined. */
   add(theme: string | SlicerStyle | TimelineStyle): SlicerStyle | TimelineStyle | undefined {
     const name = typeof theme === 'string' ? theme : String(theme.name?.() ?? '');
     if (!name || this.styles.has(name)) return undefined;
@@ -31,6 +37,7 @@ export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle
   override all(): (SlicerStyle | TimelineStyle)[] { return [...this.styles.values()]; }
   override get(name: string): SlicerStyle | undefined { return this.styles.get(name); }
   override remove(name: string): void { this.styles.delete(name); }
+  /** Removes the old named style before registering the replacement; a duplicate replacement name is not overwritten. */
   override update(oldThemeName: string, newTheme: SlicerStyle | TimelineStyle): void {
     if (!this.styles.has(oldThemeName)) return;
     this.styles.delete(oldThemeName);
@@ -39,6 +46,11 @@ export class CustomSlicerThemeManager extends CustomThemeManagerBase<SlicerStyle
   toJSON(): JsonRecord[] { return this.all().map(theme => theme.toJSON()); }
 }
 
+/**
+ * Workbook registry of custom timeline appearances; adding a name creates a TimelineStyle.
+ * @example
+ * workbook.customTimelineThemes.add('FiscalPeriods');
+ */
 export class CustomTimelineThemeManager extends CustomSlicerThemeManager {
   constructor(workbook?: unknown) {
     super(workbook);

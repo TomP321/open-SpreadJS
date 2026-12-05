@@ -25,6 +25,16 @@ import { createWorksheet } from './report-worksheet.ts';
 interface ReportOptions { printAllPages?: boolean; showHiddenRowCol?: boolean; dirtyStyle?: Style;
   hiddenRowColStyle?: Style; joinType?: 'Left' | 'Right'; renderMode?: Mode }
 
+/**
+ * A worksheet generated from a reusable template and optional data tables.
+ * Use the template for layout and bindings, then refresh to materialize the report.
+ * @remarks Expansion, pagination, serialization and data entry are partial; arbitrary
+ * layout settings, contexts and remote submission are not fully implemented.
+ * @example
+ * const report = new GC.Spread.Report.ReportSheet('Summary');
+ * report.getTemplate().setValue(0, 0, 'Sales');
+ * report.refresh();
+ */
 export class ReportSheet extends Worksheet {
   /** Marks the sheet for the renderer (same pattern as `_isTableSheet`/`_isGanttSheet`). */
   readonly _isReportSheet = true;
@@ -65,6 +75,7 @@ export class ReportSheet extends Worksheet {
     // Report-only fields extend the same live sheet options object, not its base type.
     return this.options as typeof this.options & ReportOptions;
   }
+  /** Writes a preview cell and tracks its original value for data entry; covered span cells are ignored. Indices are zero-based. */
   updateCellValue(row: number, col: number, value: unknown): void {
     // A write onto a cell covered by a generated group span (not its anchor) is ignored, like
     // the trial: the value stays put and no change is recorded (TASK 48 `entry-blank-insert`).
@@ -72,6 +83,7 @@ export class ReportSheet extends Worksheet {
     if (span && (span.row !== row || span.col !== col)) return;
     this.changes.update(row, col, value);
   }
+  /** Inserts a pending record below a generated record cell; unsupported editing layouts throw NotImplemented. */
   addRecordAt(row: number, col: number): void {
     if (!this.sourceCells.has(`${row},${col}`)) return;
     this.checkRecordLayout(row, col);
@@ -81,6 +93,7 @@ export class ReportSheet extends Worksheet {
     this.resizeBlocks(row, 1);
     this.height++;
   }
+  /** Removes the generated row and tracks the deletion; unsupported editing layouts throw NotImplemented. */
   deleteRecordAt(row: number, col: number): void {
     if (!this.sourceCells.has(`${row},${col}`)) return;
     this.checkRecordLayout(row, col);
@@ -160,9 +173,13 @@ export class ReportSheet extends Worksheet {
   private shiftOrigins(row: number, delta: 1 | -1): void {
     shiftOrigins.call(reportState(this), row, delta);
   }
+  /** Restores the original tracked value of a generated cell and clears its update. */
   resetCellValue(row: number, col: number): void { this.changes.reset(row, col); }
+  /** Collects pending data-entry changes by configured rule, resolving records by primary values. */
   getChanges(): ReturnType<ReportChanges['get']> { return this.changes.get(); }
+  /** Reports whether the current rule-based change set contains records to write or delete. */
   isDirty(): boolean { return this.changes.isDirty(); }
+  /** Applies changes to the data tables and clears tracking. Remote submission is partial; missing required tables throw NotImplemented. */
   submit(): void {
     submitRecords.call(reportState(this));
   }
@@ -171,15 +188,18 @@ export class ReportSheet extends Worksheet {
     const ref = this.resolveRecord(row, [field], false);
     return ref?.covering.get(field.dbColumnName);
   }
+  /** Returns the live template; refresh the report after changing its layout or bindings. */
   getTemplate(): TemplateSheet { return this.template; }
   /** The trial's ReportSheet answers `undefined` (not `null`) for a cell without a style. */
   override getStyle(row: number, col: number, area?: number): Style | null {
     // The inherited signature must stay Style | null even though report cells return undefined.
     return (super.getStyle(row, col, area) ?? undefined) as Style | null;
   }
+  /** Looks up the template cell at zero-based template coordinates in Design, or the origin of a generated cell in preview. */
   getTemplateCell(row: number, col: number): TemplateCell | undefined {
     return this.mode === 'Design' ? this.template.getTemplateCell(row, col) : this.sourceCells.get(`${row},${col}`);
   }
+  /** Reads or selects Design, Preview or PaginatedPreview. A valid mode assignment regenerates the first page; other values are ignored. */
   renderMode(): Mode;
   renderMode(value: Mode): Mode;
   renderMode(value?: Mode): Mode {
@@ -201,11 +221,14 @@ export class ReportSheet extends Worksheet {
     const wanted = this.printIndexes.length ? this.printIndexes : Array.from({ length: this.pages }, (_, index) => index);
     return wanted.filter(index => Number.isInteger(index) && index >= 0 && index < this.pages);
   }
+  /** Promise form of renderMode; regeneration is performed synchronously. */
   async setRenderModeAsync(value: Mode): Promise<void> { this.renderMode(value); }
+  /** Reads or replaces the live parameter dictionary used during filtering; refresh to regenerate with new parameters. */
   parameter(value?: Record<string, unknown>): Record<string, unknown> {
     if (value !== undefined) this.params = value;
     return this.params;
   }
+  /** Replaces the parameter workbook in the host and initializes its bound sheet. Edit callbacks may replace newValue before write-back. */
   setParametersUI(host: HTMLElement | string, init: (sheet: Worksheet) => void,
     onChange: (sheet: ReportSheet, args: { tag: unknown; oldValue: unknown; newValue: unknown }) => void): void {
     this.parameterWorkbook?.destroy();
@@ -231,12 +254,14 @@ export class ReportSheet extends Worksheet {
       onChange(this, { tag: sheet.getTag(row, col), oldValue: undefined, newValue: undefined });
     });
   }
+  /** Reads or sets the zero-based page index; setting it renders the page only in PaginatedPreview. */
   currentPage(value?: number): number {
     if (value !== undefined) { this.page = value; if (this.mode === 'PaginatedPreview') this.renderPage(value); }
     return this.page;
   }
   getPageCount(): number { return this.pages; }
   getPagesCount(): number { return this.getPageCount(); }
+  /** Tests whether a generated group cell is marked collapsed. Coordinates are zero-based. */
   getCollapseState(row: number, col: number): boolean { return this.collapsed.has(`${row},${col}`); }
   /** Internal: all Group-cell instances of the rendered layout (collapse command targets). */
   _groupInstances(): [number, number][] {
@@ -276,6 +301,7 @@ export class ReportSheet extends Worksheet {
     if (value !== undefined) this.chartPreviews.set(key, value);
     return this.chartPreviews.get(key) === true;
   }
+  /** Toggles or explicitly sets a generated group’s collapse state. Non-group cells are ignored; recursive and horizontal layouts are partial. */
   toggleCollapseState(row: number, col: number, targetState?: 'Collapsed' | 'Expanded', recursive = false): void {
     toggleCollapseState.call(reportState(this), row, col, targetState, recursive);
   }
@@ -288,10 +314,12 @@ export class ReportSheet extends Worksheet {
   private applyCollapse(): void {
     applyCollapse.call(reportState(this));
   }
+  /** Reads or sets zero-based print page indexes; an empty array selects all pages when printAllPages is enabled. */
   printPageIndexes(value?: number[]): number[] {
     if (value !== undefined) this.printIndexes = value;
     return this.printIndexes;
   }
+  /** Copies each paginated preview page to a new worksheet, optionally appending it to the parent workbook. Restores the selected page; returns [] in other modes. */
   generatePageSheets(addToSpread: boolean, sheetNameGenerator?: (pageIndex: number) => string): Worksheet[] {
     if (this.mode !== 'PaginatedPreview') return [];
     const current = this.page;
@@ -314,9 +342,11 @@ export class ReportSheet extends Worksheet {
     }
     return sheets;
   }
+  /** Copies the current generated region into a static worksheet (values, styles, spans and axis sizes, not the live bindings). */
   toWorksheet(): Worksheet {
     return createWorksheet.call(this);
   }
+  /** Without arguments, returns the template extent in Design or the generated report extent in preview. */
   override getRange(): CellRange;
   override getRange(row: number, col: number, rowCount?: number, colCount?: number, area?: number): CellRange;
   override getRange(address: string, area?: number): CellRange;
@@ -326,6 +356,7 @@ export class ReportSheet extends Worksheet {
       this.mode === 'Design' ? this.template.getColumnCount() : this.width);
     return typeof row === 'string' ? super.getRange(row, col) : super.getRange(row, col, rowCount, colCount, area);
   }
+  /** Finds generated instances of a zero-based template cell, optionally restricted by the current report cell’s context. Context resolution is partial. */
   getCells(row: number, col: number, currentRow?: number, currentCol?: number):
   { value: unknown; row: number; col: number; rowCount: number; colCount: number }[] {
     return reportCells.call(reportState(this), row, col, currentRow, currentCol);
@@ -336,12 +367,14 @@ export class ReportSheet extends Worksheet {
     cells.push([r, c]);
     this.cellOrigins.set(key, cells);
   }
+  /** Serializes the template, name, mode, parameters and selected options, not the generated cell grid or pending changes. */
   override toJSON(options: SerializationOptions = {}): Record<string, unknown> {
     const report = this.reportOptions();
     return { template: this.template.toJSON(options), reportName: this.name(), name: this.name(), sheetType: 3,
       renderMode: this.mode, printAllPages: report.printAllPages ?? true, joinType: report.joinType ?? 'Left',
       parameter: this.params };
   }
+  /** Restores template, name, mode and parameters, then regenerates the first page. Not all serialized report options are restored. */
   override fromJSON(value: object): void {
     // Report serialization accepts object publicly; read its report-specific fields without coercion.
     const json = value as { template?: object; name?: string; reportName?: string; renderMode?: Mode;
@@ -352,11 +385,17 @@ export class ReportSheet extends Worksheet {
     this.params = json.parameter ?? {};
     this.refresh();
   }
+  /** Replaces the template from JSON and regenerates the first page. */
   loadTemplate(value: object): void { this.template.fromJSON(value); this.refresh(); }
+  /** Promise form of loadTemplate; the load and regeneration run synchronously. */
   async loadTemplateAsync(value: object): Promise<void> { this.loadTemplate(value); }
+  /** Regenerates from the current template and data, returning to page zero and clearing pending edits. */
   regenerateReport(): void { this.refresh(); }
+  /** Promise form of regenerateReport; no background rendering is scheduled. */
   async regenerateReportAsync(): Promise<void> { this.refresh(); }
+  /** Promise form of refresh; the rebuild runs synchronously. */
   async refreshAsync(): Promise<void> { this.refresh(); }
+  /** Rebuilds page zero, discarding pending changes and resetting collapse state. Unsupported layouts, filters or contexts can throw NotImplemented. */
   refresh(): void { this.page = 0; this.renderPage(0); }
   /**
    * Record range shown on one page of a report whose pagination data cell is a plain list

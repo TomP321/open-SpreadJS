@@ -2,11 +2,7 @@ import type { JsonRecord } from './serialization.ts';
 import type { Worksheet } from './worksheet.ts';
 import type { Comment } from './comment-class.ts';
 
-/**
- * Undo action recording a deleted legacy comment (trial: `Comments` namespace
- * exposes `CommentDeleteUndoAction` with `execute`/`undo`, probe
- * `comments:undo-actions`; constructor arity 2).
- */
+/** Salva una copia della nota classica e della relativa cella; la elimina all'esecuzione e ripristina una copia con undo. */
 export class CommentDeleteUndoAction {
   private row: number;
   private col: number;
@@ -28,10 +24,7 @@ export class CommentDeleteUndoAction {
   }
 }
 
-/**
- * Undo action recording a property change of a legacy comment (trial:
- * `CommentPropertyUndoAction` with `execute`/`undo`/`toJSON`).
- */
+/** Riproduce gli stati precedente e successivo della nota classica nella cella indicata tramite il manager comments del foglio. */
 export class CommentPropertyUndoAction {
   constructor(private sheet: Worksheet, private state: { row: number; col: number; before: Comment; after: Comment }) {}
   /** Applies the recorded new state. */
