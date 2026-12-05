@@ -51,7 +51,7 @@ export const FormatOptionList: FC<FormatOptionListProps> = ({
           tabIndex={keyboard ? 0 : undefined}
           className={[itemClass, item.className, item.selected ? 'selected' : undefined].filter(Boolean).join(' ')}
           onClick={onSelect ? () => onSelect(item.key) : undefined}
-          style={{ padding: token.paddingXS, background: item.selected ? token.controlItemBgActive : undefined,
+          style={{ background: item.selected ? token.controlItemBgActive : undefined,
             cursor: onSelect ? 'pointer' : undefined, ...item.style }}>
           {item.content ?? item.label}
         </Flex>

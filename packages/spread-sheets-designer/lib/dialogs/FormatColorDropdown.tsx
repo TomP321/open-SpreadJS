@@ -33,7 +33,7 @@ export const ColorDropdown: FC<ColorDropdownProps> = ({ gc, value, onChange, cla
       <Flex className={`gc-num-colordd${className ? ` ${className}` : ''}`}>
         <Space.Compact block>
           <Button size="small" role="combobox" aria-label={ariaLabel} aria-expanded={open} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter style={{ flex: 1, minWidth: 0 }}>
-            <Flex style={{ background: paletteColor(gc, value === '' ? '#000000' : value), flex: 1, height: token.controlHeightSM / 2 }} />
+            <Flex className="gc-num-colordd-swatch" style={{ background: paletteColor(gc, value === '' ? '#000000' : value), flex: 1 }} />
           </Button>
           <Button size="small" aria-label={ariaLabel}>▾</Button>
         </Space.Compact>

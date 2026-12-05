@@ -29,7 +29,7 @@ export const FontTab: FC = () => {
           <AntInput size="small" className="gc-font-input gc-font-family-input" aria-label={`${fmt(designer, 'font', 'Font')}:`} value={state.family} onChange={(event) => edit({ family: event.target.value })} onBlur={() => undefined} />
           <FormatOptionList className="gc-font-list gc-font-family-list" itemClass="gc-font-list-item"
             label={`${fmt(designer, 'font', 'Font')}:`} height={token.controlHeight * 4} onSelect={(name) => edit({ family: name })}
-            options={FONT_LISTS.map((name) => ({ key: name, label: name, style: { fontFamily: name }, selected: state.family === name }))} />
+            options={FONT_LISTS.map((name) => ({ key: name, label: name, selected: state.family === name }))} />
         </Flex>
         <Flex vertical gap="small" className="gc-format-font-editor">
           <div className="gc-font-lbl gc-font-lbl-style">{fmt(designer, 'fontStyle', 'Font style:')}</div>

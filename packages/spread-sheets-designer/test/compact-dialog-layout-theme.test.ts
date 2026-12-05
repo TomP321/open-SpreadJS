@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Designer } from '../lib/designer.ts';
 import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
 import { extraTemplates } from '../lib/dialogs/extra-templates.ts';
+import { compactTemplateWidths } from '../lib/dialogs/compact-template-widths.ts';
 import type { DialogState } from '../lib/designer-api.ts';
 import { englishResources } from '../lib/resources.ts';
 
@@ -44,18 +45,19 @@ describe('consumer-themed compact templates', () => {
   }
 
   it.each([
-    ['rowHeightDialogTemplate', 'size', '24.5', 'input.gc-template-input', 10],
-    ['columnWidthDialogTemplate', 'size', '90', 'input.gc-template-input', 10],
-    ['defaultRowHeightDialogTemplate', 'size', '28', 'input.gc-template-input', 10],
-    ['defaultColumnWidthDialogTemplate', 'size', '96', 'input.gc-template-input', 10],
-    ['insertTableDialogTemplate', 'range', 'A1:C5', '.gc-create-table-range', 12],
-    ['GoalSeekDialogTemplate', 'formulaCell', '$D$8', '.gc-goal-cell', 14],
-    ['protectSheetDialogTemplate', 'password', 'sample', '.gc-protect-password', 12],
-    ['unprotectSheetDialogTemplate', 'password', 'sample', '.gc-unprotect-password', 10],
-    ['protectWorkbookDialog', 'password', 'sample', '.gc-protect-password', 12],
-    ['confirmPasswordDialogTemplate', 'password', 'sample', '.gc-confirm-password', 14],
-    ['formatCommentDialogTemplate', 'text', 'A comment', '.gc-comment-text', 14],
-  ] as const)('%s grows with theme control size and retains the input and focus', (name, binding, value, selector, width) => {
+    ['rowHeightDialogTemplate', 'size', '24.5', 'input.gc-template-input'],
+    ['columnWidthDialogTemplate', 'size', '90', 'input.gc-template-input'],
+    ['defaultRowHeightDialogTemplate', 'size', '28', 'input.gc-template-input'],
+    ['defaultColumnWidthDialogTemplate', 'size', '96', 'input.gc-template-input'],
+    ['insertTableDialogTemplate', 'range', 'A1:C5', '.gc-create-table-range'],
+    ['GoalSeekDialogTemplate', 'formulaCell', '$D$8', '.gc-goal-cell'],
+    ['protectSheetDialogTemplate', 'password', 'sample', '.gc-protect-password'],
+    ['unprotectSheetDialogTemplate', 'password', 'sample', '.gc-unprotect-password'],
+    ['protectWorkbookDialog', 'password', 'sample', '.gc-protect-password'],
+    ['confirmPasswordDialogTemplate', 'password', 'sample', '.gc-confirm-password'],
+    ['formatCommentDialogTemplate', 'text', 'A comment', '.gc-comment-text'],
+  ] as const)('%s grows with theme control size and retains the input and focus', (name, binding, value, selector) => {
+    const width = compactTemplateWidths.get(name)!; // width factor of the template, in control heights
     const dialog = entry(name, { [binding]: value });
     render(dialog, light);
     const surface = control('.gc-dialog-compact-flow');
@@ -95,7 +97,7 @@ describe('consumer-themed compact templates', () => {
     const pause = control<HTMLButtonElement>('button.gc-goal-seek-pause');
     const footer = control('[data-dialog-footer]');
     render(dialog, dark);
-    expect(control('.gc-dialog-compact-flow').style.width).toBe('672px');
+    expect(control('.gc-dialog-compact-flow').style.width).toBe(`${48 * compactTemplateWidths.get('GoalSeekStatusDialogTemplate')!}px`);
     expect(footer.contains(step) && footer.contains(pause)).toBe(true);
     expect(step.disabled && pause.disabled).toBe(true);
     expect(control('.gc-goal-seek-message').textContent).toBe('Found a solution');

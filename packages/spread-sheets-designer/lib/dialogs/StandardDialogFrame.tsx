@@ -3,6 +3,8 @@ import { useCallback, useId, type FC, type KeyboardEventHandler, type PointerEve
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { focusDialogBody } from './focus-dialog-body.ts';
 import { compactTemplateWidths } from './compact-template-widths.ts';
+import { DialogCloseIcon } from './DialogCloseIcon.tsx';
+import { dialogFrameSize } from './dialog-frame-sizes.ts';
 
 interface StandardDialogFrameProps extends Pick<ModalProps, 'footer' | 'children' | 'onCancel'> {
   title: string;
@@ -26,6 +28,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   const surfaceStyle = useDialogSurfaceStyle();
   const { token } = theme.useToken();
   const compactWidth = compactTemplateWidths.get(name);
+  const frameSize = dialogFrameSize(name, activeTab);
   const bindDialog = useCallback((element: HTMLDivElement | null) => {
     const dialog = element?.closest<HTMLDivElement>('[role="dialog"]');
     dialogRef.current = dialog ?? null;
@@ -49,10 +52,16 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   };
 
   return (
-    <Modal open centered destroyOnHidden getContainer={false} width="fit-content"
-      className="gc-designer-modal"
-      style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)` }}
-      classNames={{ mask: 'gc-designer-modal-mask' }}
+    <Modal open centered destroyOnHidden getContainer={false} width={frameSize?.[0] ?? 'fit-content'}
+      className={`gc-designer-modal gc-designer-dialog${frameSize ? ' gc-dialog-sized' : ''}`}
+      style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)`, height: frameSize?.[1] }}
+      classNames={{
+        mask: 'gc-designer-modal-mask gc-designer-dialog-overlay',
+        header: 'gc-designer-dialog-header',
+        title: 'gc-designer-dialog-title',
+        footer: 'gc-designer-dialog-footer',
+        close: 'gc-designer-dialog-close-button',
+      }}
       title={<Flex className="gc-dialog-drag-handle" style={{ minWidth: 0 }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove}
         onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
@@ -62,7 +71,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       scrollLock={false}
       focusable={{ trap: false, focusTriggerAfterClose: false }}
       mask={{ closable: false }}
-      closable={{ 'aria-label': closeLabel }}
+      closable={{ 'aria-label': closeLabel, closeIcon: <DialogCloseIcon /> }}
       onCancel={onCancel}
       afterOpenChange={(open) => { if (open) focusBody(); }}
       modalRender={(node) => <div ref={bindDialog} onKeyDown={onKeyDown}>{node}</div>}
@@ -70,7 +79,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       zIndex={2000}
       footer={footer || null}
     >
-      <div className={`gc-designer-dialog gc-dialog-template-body gc-dialog-token-surface${compactWidth ? ' gc-dialog-compact-flow' : ''}`}
+      <div className={`gc-dialog-surface gc-dialog-template-body gc-dialog-token-surface${compactWidth ? ' gc-dialog-compact-flow' : ''}`}
         style={compactWidth ? { ...surfaceStyle, width: token.controlHeight * compactWidth, height: 'auto', maxHeight: '60vh' } : surfaceStyle}
         data-template={name} data-active-tab={activeTab}>
         {children}

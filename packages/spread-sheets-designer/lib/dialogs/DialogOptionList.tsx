@@ -59,6 +59,7 @@ export const DialogOptionList: FC<DialogOptionListProps> = ({
     <Flex vertical className={className} role={listbox ? 'listbox' : undefined}
       aria-label={label} aria-multiselectable={multiple || undefined} tabIndex={multiple ? 0 : undefined}
       onKeyDown={onKeyDown ?? navigate}>
+      {options.length === 0 && <div className="gc-option-list-empty" style={{ height: visibleRows * token.controlHeight, border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadius }} />}
       {options.length > 0 && <Listy items={options} rowKey="key" virtual={false}
         height={visibleRows * token.controlHeight}
         styles={{ item: { padding: 0 }, root: { border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadius } }}
