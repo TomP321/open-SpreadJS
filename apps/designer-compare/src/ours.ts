@@ -6,9 +6,8 @@ export async function bootOurs(host: HTMLElement): Promise<any> {
   const dark = new URLSearchParams(location.search).get('theme') === 'dark';
   await import('@opensheets/spread-sheets/styles/gc.spread.sheets.css');
   await import('@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css');
-  await import(dark
-    ? '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.dark.min.css'
-    : '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.light.min.css');
+  if (dark) await import('@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.dark.min.css');
+  else await import('@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.light.min.css');
   const core: any = await import('@opensheets/spread-sheets');
   const GC = core.GC;
   (globalThis as any).GC = GC;
@@ -21,7 +20,8 @@ export async function bootOurs(host: HTMLElement): Promise<any> {
   // created (the official order: load the resource package, then construct), so
   // every label cached or measured at startup already uses the Italian strings.
   const lang = new URLSearchParams(location.search).get('lang');
-  await import(lang === 'it' ? '@opensheets/spread-sheets-designer-resources-it' : '@opensheets/spread-sheets-designer-resources-en');
+  if (lang === 'it') await import('@opensheets/spread-sheets-designer-resources-it');
+  else await import('@opensheets/spread-sheets-designer-resources-en');
   // TASK 89: `?lang=it` also activates the Italian calc language package (and culture) on
   // the core before the Designer creates its workbook, so formulas accept/display
   // `=SOMMA(A1;A2)` — the same activation `@opensheets/spread-sheets-resources-it` performs.

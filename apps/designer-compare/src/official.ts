@@ -5,9 +5,8 @@ export async function bootOfficial(host: HTMLElement): Promise<any> {
   // (harness switch only; the product itself is untouched).
   const dark = new URLSearchParams(location.search).get('theme') === 'dark';
   await import('@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css');
-  await import(dark
-    ? '@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.dark.min.css'
-    : '@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.light.min.css');
+  if (dark) await import('@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.dark.min.css');
+  else await import('@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.light.min.css');
   const core: any = await import('@mescius/spread-sheets');
   const GC = (window as any).GC ?? core?.default ?? core;
   (window as any).GC = GC;
