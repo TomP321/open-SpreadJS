@@ -522,7 +522,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [!] bloccato
+- Stato: [ ] da fare (ripresa B13: Node 24 + jsdom latest con shim di ambiente)
 - Evidenza: 26.1.0 → 31.0.1
 - Azione: Verificare requisiti Node e teardown, aggiornare ambienti test.
 - Criterio di accettazione: Test DOM/Designer verdi e audit.
@@ -1368,6 +1368,18 @@ Il campo `files` è l'UNICA modifica ammessa ai `package.json`.
 - Misure sul ramo integrato (packages/*/lib): 3751 file; 86 sopra ~100 righe (dati/generati e classi pubbliche motivate);
   2 `useLayoutEffect` (wrapper, motivati); 0 classi React; 0 `export default`; 8 occorrenze di `any` (4 del contratto in
   `props.ts`); 290 file con antd.
+
+### B13 – DEP-04, jsdom e Node 24 (2026-12-05)
+- Runtime di sviluppo: **Node 24**, come nei repository FE aziendali (`.nvmrc` v24.x in tofu e bento). Sulla macchina è
+  installato Node 24.23.0 (npm 11) accanto a Node 20; da questo item i gate del supervisore girano su Node 24.
+  Aggiornare `.nvmrc`, `engines.node` del `package.json` di root (coerente con il requisito di jsdom latest), il testo
+  «Compilare dai sorgenti» del README e la CI (usa già `.nvmrc`). I pacchetti pubblicati non dichiarano `engines`: non cambia.
+- jsdom: portarlo alla latest. La regressione nota (`test/task136-clipboard.test.ts`, font predefinito dell'incolla HTML:
+  jsdom recente restituisce la stringa «depends on user agent» dove un browser dà un font reale) si risolve SOLO con uno shim di
+  AMBIENTE in un setup file di Vitest del core che ripristina il valore predefinito del browser per `font-family`
+  (`'Times New Roman'`), senza toccare l'asserzione né il codice di produzione, e senza altri mock. Se con lo shim il test non
+  passa, o se emergono altre regressioni che richiederebbero di cambiare asserzioni, l'item torna `[!]` con l'evidenza.
+- Verifiche: tutti i test di tutti i workspace su Node 24 (conteggi prima/dopo), `npm audit` aggiornato.
 
 ## Domande aperte
 - Come ottenere registry/credenziali autorizzate per Sensei e verificarne ultima versione? Nessun tentativo di installazione.
