@@ -6,14 +6,14 @@ import { type JsonRecord } from '../serialization.ts';
 import { writeIconSetJSON, readIconSetJSON } from './cf-icon-set-json.ts';
 
 /**
- * Displays an icon selected by numeric thresholds instead of a color scale.
- * @remarks Partial: custom icon descriptors are stored, but the visual evaluator
- * uses the rule's numeric set identifier and threshold index rather than individual descriptors.
- * String set names are stored but are not resolved to numeric rendering identifiers.
+ * Mostra un’icona selezionata tramite soglie numeriche anziché una scala di colori.
+ * @remarks Parziale: i descrittori delle icone personalizzate vengono memorizzati, ma il calcolo della visualizzazione
+ * usa l’identificativo numerico del set e l’indice della soglia anziché i singoli descrittori.
+ * I nomi dei set espressi come stringhe vengono memorizzati ma non risolti in identificativi numerici per il rendering.
  */
 export class IconSetRule extends ScaleRule {
   iconSet: number | string = 0;
-  /** Icon selection runs in the collection visual evaluator, not the style predicate. */
+  /** La selezione delle icone avviene nel calcolo della visualizzazione della raccolta, non nella condizione di stile. */
   override evaluate(): Style | null { return null; }
   criteria: IconCriterion[] = [];
   iconInfos: { iconSetType: number | string; iconIndex: number }[] = [];
@@ -48,24 +48,24 @@ export class IconSetRule extends ScaleRule {
     });
     this.iconInfos = Array.from({ length: count }, (_, index) => ({ iconSetType: this.iconSet, iconIndex: index }));
   }
-  /** Creates an icon descriptor using a zero-based index within the set; does not return an image. */
+  /** Crea un descrittore di icona usando un indice a partire da 0 nel set; non restituisce un’immagine. */
   static getIcon(iconSetType: number, iconIndex: number): unknown {
     return { iconSetType, iconIndex };
   }
-  /** Setting a new set replaces custom criteria and icon descriptors with evenly spaced defaults. */
+  /** Impostare un nuovo set sostituisce i criteri personalizzati e i descrittori delle icone con quelli predefiniti a intervalli regolari. */
   iconSetType(value?: number | string): number | string | this {
     if (value === undefined) return this.iconSet;
     this.iconSet = value;
     this.resetCriteria();
     return this;
   }
-  /** Reads or replaces the live threshold array; supply thresholds in ascending order. */
+  /** Legge o sostituisce l’array effettivo delle soglie; fornisci le soglie in ordine crescente. */
   iconCriteria(value?: IconCriterion[]): IconCriterion[] | this {
     if (value === undefined) return this.criteria;
     this.criteria = value;
     return this;
   }
-  /** Partial: stores descriptors for serialization and reverse-order count, not per-bucket rendering. */
+  /** @remarks Parziale: memorizza i descrittori per la serializzazione e il conteggio in ordine inverso, non per disegnare le singole icone. */
   icons(iconInfos?: { iconSetType: number | string; iconIndex: number }[]): { iconSetType: number | string; iconIndex: number }[] | this {
     if (iconInfos === undefined) return this.iconInfos;
     this.iconInfos = iconInfos;
@@ -81,7 +81,7 @@ export class IconSetRule extends ScaleRule {
     this.iconOnly = value;
     return this;
   }
-  /** Clears base rule state and rebuilds the default threshold and descriptor arrays. */
+  /** Azzera lo stato base della regola e ricostruisce gli array predefiniti di soglie e descrittori. */
   override reset(): void {
     super.reset();
     this.resetCriteria();

@@ -3,9 +3,9 @@ import { Range, Style } from '../primitives.ts';
 import { type JsonRecord, serializeValue } from '../serialization.ts';
 
 /**
- * Stores a conditional sparkline's type, options and display flag.
- * @remarks Partial: the conditional-format visual evaluator does not draw sparklines;
- * JSON loading through the collection does not restore a SparklineRule instance.
+ * Memorizza il tipo, le opzioni e il flag di visualizzazione di uno sparkline condizionale.
+ * @remarks Parziale: il calcolo della visualizzazione della formattazione condizionale non disegna gli sparkline;
+ * il caricamento JSON tramite la raccolta non ripristina un’istanza di SparklineRule.
  */
 export class SparklineRule extends ConditionRuleBase {
   constructor(type?: number, options?: unknown, ranges?: Range[]) {
@@ -21,19 +21,19 @@ export class SparklineRule extends ConditionRuleBase {
     this.sparklineOptionsValue = value;
     return this;
   }
-  /** Stores a request to hide the cell value; not applied by conditional-format rendering. */
+  /** Memorizza la richiesta di nascondere il valore della cella; non viene applicata dal rendering della formattazione condizionale. */
   showSparklineOnly(value?: boolean): unknown {
     if (value === undefined) return this.sparklineOnlyValue ?? false;
     this.sparklineOnlyValue = value;
     return this;
   }
   sparklineOnlyValue?: boolean;
-  /** No style evaluation is implemented for sparkline rules; always returns null. */
+  /** @remarks Non implementato: la valutazione dello stile per le regole sparkline restituisce sempre null. */
   override evaluate(_evaluator: unknown, _baseRow: number, _baseColumn: number, _actual: unknown): Style | null {
     return null;
   }
   override reset(): void { super.reset(); }
-  /** Writes type, options and display flag, but does not include rule ranges. */
+  /** Scrive tipo, opzioni e flag di visualizzazione, ma non include gli intervalli della regola. */
   override toJSON(): JsonRecord {
     const result = super.toJSON();
     if (this.sparklineTypeValue !== undefined) result.sparklineType = String(this.sparklineTypeValue).toUpperCase();

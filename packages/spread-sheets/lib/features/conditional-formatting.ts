@@ -32,8 +32,8 @@ export { ruleFromJSON } from './cf-rule-json.ts';
 export { CF_CELL_PLACEHOLDER, CF_RANGE_PLACEHOLDER, DateExConditionExpectType, SparklineFormulaBuilder, normalizeSparklineFormulaPlaceholdersForCollaboration, restoreSparklineFormulaPlaceholders, validateSparklineType, validateSparklineOptions } from './cf-sparkline-helpers.ts';
 
 /**
- * Worksheet-owned collection of conditional formatting rules. Add rules to
- * the collection to include them in cell styling and visual evaluation.
+ * Raccolta di regole di formattazione condizionale del foglio di lavoro. Aggiungi le regole
+ * alla raccolta per includerle nella valutazione dello stile e della visualizzazione delle celle.
  * @example
  * const style = new GC.Spread.Sheets.Style();
  * style.backColor = 'yellow';
@@ -56,7 +56,7 @@ export class ConditionalFormats {
     const sheet = this.sheet as { _formatterEpoch?: number };
     sheet._formatterEpoch = (sheet._formatterEpoch ?? 0) + 1;
   }
-  /** Appends the rule, assigns priority 1, bumps existing priorities and invalidates the layout. */
+  /** Aggiunge la regola in coda, le assegna priorità 1, incrementa le priorità esistenti e invalida il layout. */
   addRule(rule: ConditionRuleBase): ConditionRuleBase {
     this.assignPriority(rule);
     this.rules.push(rule);
@@ -92,18 +92,18 @@ export class ConditionalFormats {
   addSpecificTextRule(comparisonOperator: number, text: string, style: Style, ranges: Range[]): ConditionRuleBase {
     return this.addRule(new NormalConditionRule(RuleType.specificTextRule, ranges, style, comparisonOperator, undefined, undefined, text));
   }
-  /** Accepts a formula with or without its leading equals sign; relative references use the first range as origin. */
+  /** Accetta una formula con o senza il segno di uguale iniziale; i riferimenti relativi usano come origine il primo intervallo. */
   addFormulaRule(formula: string, style: Style, ranges: Range[]): ConditionRuleBase {
     const normalized = formula.startsWith('=') ? formula.slice(1) : formula;
     const rule = new NormalConditionRule(RuleType.formulaRule, ranges, style, undefined, undefined, undefined, '', normalized);
     this.addRule(rule);
     return rule;
   }
-  /** Partial: week and quarter windows are not supported by the collection date matcher. */
+  /** @remarks Parziale: la valutazione delle date nella raccolta non supporta i periodi settimanali e trimestrali. */
   addDateOccurringRule(type: number, style: Style, ranges: Range[]): ConditionRuleBase {
     return this.addRule(new NormalConditionRule(RuleType.dateOccurringRule, ranges, style, undefined, undefined, undefined, '', '', type));
   }
-  /** Rank is a count, or a percentage of numeric cells when isPercent is true. Ties may match beyond that count. */
+  /** Rank indica un numero di celle, o una percentuale di celle numeriche se isPercent vale true. I valori a pari merito possono superare tale numero. */
   addTop10Rule(type: number, rank: number, style: Style, ranges: Range[], isPercent?: boolean): ConditionRuleBase {
     const rule = new NormalConditionRule(RuleType.top10Rule, ranges, style, undefined, undefined, undefined, '', '', type, rank, isPercent);
     this.addRule(rule);
@@ -115,7 +115,7 @@ export class ConditionalFormats {
   addDuplicateRule(style: Style, ranges: Range[]): ConditionRuleBase {
     return this.addRule(new NormalConditionRule(RuleType.duplicateRule, ranges, style));
   }
-  /** Compares finite numeric values against the range mean and population standard deviation. */
+  /** Confronta i valori numerici finiti con la media dell’intervallo e la deviazione standard della popolazione. */
   addAverageRule(type: number, style: Style, ranges: Range[]): ConditionRuleBase {
     return this.addRule(new NormalConditionRule(RuleType.averageRule, ranges, style, undefined, undefined, undefined, '', '', type));
   }
@@ -154,7 +154,7 @@ export class ConditionalFormats {
   ): ConditionRuleBase {
     return this.addRule(new DataBarRule(minType, minValue, maxType, maxValue, color, ranges));
   }
-  /** Uses the last array argument as the ranges; an intermediate legacy argument is ignored. */
+  /** Usa l’ultimo argomento di tipo array come elenco degli intervalli; l’argomento intermedio della vecchia firma viene ignorato. */
   addIconSetRule(iconSetType: number | string, ...args: unknown[]): ConditionRuleBase {
     // TASK 115 (official trial probe): the reference accepts the documented
     // `(iconSetType, ranges)` pair AND the older `(iconSetType, filterConditionType, ranges)`
@@ -163,31 +163,31 @@ export class ConditionalFormats {
     const ranges = args.filter((arg): arg is Range[] => Array.isArray(arg)).pop();
     return this.addRule(new IconSetRule(iconSetType, ranges ?? []));
   }
-  /** Partial: stores state metadata and only the first style of an array; state-driven styling is not implemented here. */
+  /** @remarks Parziale: memorizza i metadati di stato e solo il primo stile dell’array; l’applicazione dello stile in base allo stato non è implementata. */
   addRowStateRule(state: number, style: Style | Style[], ranges: Range[]): ConditionRuleBase {
     const rule = new StateRule(RuleType.rowStateRule, Array.isArray(style) ? style[0] : style, ranges);
     rule.stateValue = state;
     return this.addRule(rule);
   }
-  /** Partial: stores state metadata and only the first style of an array; state-driven styling is not implemented here. */
+  /** @remarks Parziale: memorizza i metadati di stato e solo il primo stile dell’array; l’applicazione dello stile in base allo stato non è implementata. */
   addColumnStateRule(state: number, style: Style | Style[], ranges: Range[]): ConditionRuleBase {
     const rule = new StateRule(RuleType.columnStateRule, Array.isArray(style) ? style[0] : style, ranges);
     rule.stateValue = state;
     return this.addRule(rule);
   }
-  /** Partial: registers sparkline configuration, but the conditional-format visual evaluator does not draw it. */
+  /** @remarks Parziale: registra la configurazione dello sparkline, ma il calcolo della visualizzazione condizionale non lo disegna. */
   addSparklineRule(type: number, options?: unknown, ranges?: Range[]): SparklineRule {
     // addRule returns the base type but this call supplies a SparklineRule; keep virtual dispatch.
     return this.addRule(new SparklineRule(type, options, ranges)) as SparklineRule;
   }
-  /** Removes every rule and invalidates the sheet layout and formatter cache. */
+  /** Rimuove tutte le regole e invalida il layout del foglio e la cache dei formatter. */
   clearRule(): void {
     this.rules = [];
     this._epochBump();
     // Sheet is unknown at the public constructor boundary; this is its optional layout hook.
     (this.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
   }
-  /** Tests registration by identity and containment at zero-based row and column indices. */
+  /** Verifica la registrazione per identità e l’inclusione della cella con indici di riga e colonna a partire da 0. */
   containsRule(rule: ConditionRuleBase, row: number, column: number): boolean {
     return this.rules.includes(rule) && rule.contains(row, column);
   }
@@ -195,16 +195,16 @@ export class ConditionalFormats {
     return this.rules.length;
   }
   _hasRules(): boolean { return this.rules.length > 0; }
-  /** Reads a rule by zero-based insertion index, not priority; an out-of-range index returns undefined. */
+  /** Legge una regola tramite l’indice di inserimento a partire da 0, non la priorità; un indice fuori intervallo restituisce undefined. */
   getRule(index: number): ConditionRuleBase {
     return this.rules[index]!;
   }
-  /** Returns a shallow array copy, filtered by cell only when both zero-based coordinates are supplied. */
+  /** Restituisce una copia superficiale dell’array, filtrata per cella solo quando vengono fornite entrambe le coordinate a partire da 0. */
   getRules(row?: number, column?: number): ConditionRuleBase[] {
     if (row === undefined || column === undefined) return [...this.rules];
     return this.rules.filter((rule) => rule.contains(row, column));
   }
-  /** Removes by identity and renumbers remaining priorities in insertion order. */
+  /** Rimuove la regola per identità e rinumera le priorità rimanenti in ordine di inserimento. */
   removeRule(rule: ConditionRuleBase): void {
     const index = this.rules.indexOf(rule);
     if (index < 0) return;
@@ -215,7 +215,7 @@ export class ConditionalFormats {
     // Sheet is unknown at the public constructor boundary; this is its optional layout hook.
     (this.sheet as { invalidateLayout?: () => void }).invalidateLayout?.();
   }
-  /** Removes only rules whose every range lies inside the supplied zero-based rectangle; does not trim overlaps. */
+  /** Rimuove solo le regole i cui intervalli sono tutti inclusi nel rettangolo fornito con indici a partire da 0; non ritaglia le sovrapposizioni. */
   removeRuleByRange(row: number, column: number, rowCount: number, columnCount: number): void {
     const target = new Range(row, column, rowCount, columnCount);
     this.rules = this.rules.filter(
@@ -243,7 +243,7 @@ export class ConditionalFormats {
     if (!this.rules.length) return {};
     return { rules: this.rules.map((rule) => rule.toJSON()) };
   }
-  /** Replaces all rules; state and sparkline rule kinds currently restore as base rules. */
+  /** Sostituisce tutte le regole; quelle di stato e sparkline vengono attualmente ripristinate come regole base. */
   fromJSON(data: unknown): void {
     // Restore consumes the supplied rule record without introducing new input validation.
     const json = asRecord(data);

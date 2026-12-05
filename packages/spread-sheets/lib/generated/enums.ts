@@ -1381,7 +1381,7 @@ export enum DisplayMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Compares a numeric cell with the range mean or a multiple of its population standard deviation. */
+/** Confronta una cella numerica con la media dell’intervallo o con un multiplo della deviazione standard della popolazione. */
 export enum AverageConditionType {
 "above" = 0,
 "below" = 1,
@@ -1400,7 +1400,7 @@ export enum AverageConditionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Horizontal growth direction of an in-cell data bar. */
+/** Direzione di crescita orizzontale della barra dati nella cella. */
 export enum BarDirection {
 "leftToRight" = 0,
 "rightToLeft" = 1,
@@ -1482,8 +1482,8 @@ export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
 /**
- * Axis placement code for data bars.
- * @remarks Partial: none is stored, but negative-range bars still show an axis.
+ * Codice di posizionamento dell’asse delle barre dati.
+ * @remarks Parziale: none viene memorizzato, ma le barre degli intervalli con valori negativi mostrano comunque un asse.
  */
 export enum DataBarAxisPosition {
 "automatic" = 0,
@@ -1512,9 +1512,9 @@ export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
 /**
- * Relative calendar windows for date conditions.
- * @remarks Week and quarter windows are implemented by dynamic date conditions,
- * but not by the conditional formatting collection's date rule matcher.
+ * Periodi di calendario relativi per le condizioni sulle date.
+ * @remarks Le condizioni dinamiche sulle date implementano i periodi settimanali e trimestrali,
+ * ma la valutazione delle date nella raccolta di formattazione condizionale non li supporta.
  */
 export enum DateOccurringType {
 "today" = 0,
@@ -1555,7 +1555,7 @@ export enum GeneralComparisonOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Identifies the icon family and its bucket count; noIcons has no descriptors. */
+/** Identifica la famiglia di icone e il numero di fasce; noIcons non ha descrittori. */
 export enum IconSetType {
 "threeArrowsColored" = 0,
 "threeArrowsGray" = 1,
@@ -1586,8 +1586,8 @@ export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
 /**
- * Selects the interpretation of a numeric icon threshold.
- * @remarks Formula thresholds are partial: the visual evaluator only performs numeric conversion.
+ * Seleziona l’interpretazione di una soglia numerica delle icone.
+ * @remarks Parziale: per le soglie espresse come formula il calcolo della visualizzazione esegue solo la conversione numerica.
  */
 export enum IconValueType {
 "number" = 1,
@@ -1629,8 +1629,8 @@ export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
 /**
- * Discriminates conditional formatting rule kinds for styling, visuals and JSON.
- * @remarks State and sparkline kinds carry metadata but do not have a dedicated visual evaluation path.
+ * Distingue i tipi di regola di formattazione condizionale per stile, visualizzazione e JSON.
+ * @remarks I tipi di stato e sparkline contengono metadati ma non hanno un calcolo dedicato della visualizzazione.
  */
 export enum RuleType {
 "conditionRuleBase" = 0,
@@ -1657,9 +1657,9 @@ export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
 /**
- * Selects fixed, calculated or distribution-based bounds for color scales and bars.
- * Percent uses 0–100 across the range span; percentile interpolates sorted data.
- * Automatic bounds include zero when it is outside the observed numeric range.
+ * Seleziona limiti fissi, calcolati o basati sulla distribuzione dei valori per scale di colori e barre.
+ * La percentuale usa valori da 0 a 100 sull’ampiezza dell’intervallo; il percentile interpola i dati ordinati.
+ * I limiti automatici includono lo zero quando è al di fuori dell’intervallo numerico osservato.
  */
 export enum ScaleValueType {
 "number" = 0,
@@ -1694,7 +1694,7 @@ export enum TextCompareType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Maps the text-rule operator to a substring, prefix or suffix predicate. */
+/** Associa l’operatore della regola testuale a una condizione su sottostringa, prefisso o suffisso. */
 export enum TextComparisonOperators {
 "contains" = 0,
 "doesNotContain" = 1,
@@ -1707,7 +1707,7 @@ export enum TextComparisonOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Selects the highest or lowest values for a count- or percentage-ranked rule. */
+/** Seleziona i valori più alti o più bassi per una regola di classifica per numero o percentuale. */
 export enum Top10ConditionType {
 "top" = 0,
 "bottom" = 1,

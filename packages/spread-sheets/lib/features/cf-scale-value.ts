@@ -4,8 +4,8 @@ import { instanceProperties } from '../not-implemented.ts';
 export type ScaleValueType = GC.Spread.Sheets.ConditionalFormatting.ScaleValueType;
 
 /**
- * Mutable descriptor for a single scale anchor: its interpretation and raw value.
- * Both fields remain undefined when constructed without arguments.
+ * Descrittore modificabile di un singolo punto della scala: ne contiene l’interpretazione e il valore grezzo.
+ * Entrambi i campi rimangono undefined se costruito senza argomenti.
  */
 export class ScaleValue {
   declare type: ScaleValueType;

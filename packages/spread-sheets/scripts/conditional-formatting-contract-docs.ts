@@ -23,7 +23,7 @@ const ruleSources = {
   Top10ConditionType: 'generated/enums.ts',
 };
 
-/** Original declaration documentation for conditional format rules and visual settings. */
+/** JSDoc originali delle dichiarazioni delle regole di formattazione condizionale e delle impostazioni visive. */
 export function conditionalFormattingContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [name, file] of Object.entries(ruleSources)) {

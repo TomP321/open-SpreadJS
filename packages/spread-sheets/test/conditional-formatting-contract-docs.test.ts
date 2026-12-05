@@ -20,9 +20,9 @@ it('documents all 20 remaining conditional formatting declarations without chang
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(20);
   expect(documented.match(/\/\*\*/g)).toHaveLength(20);
-  expect(documented).toContain('Worksheet-owned collection of conditional formatting rules');
-  expect(documented).toContain('state-driven style evaluation is not implemented');
-  expect(documented).toContain('Formula thresholds are partial');
+  expect(documented).toContain('Raccolta di regole di formattazione condizionale del foglio di lavoro');
+  expect(documented).toContain('la valutazione dello stile in base allo stato non è implementata');
+  expect(documented).toContain('Parziale: per le soglie espresse come formula');
   expect(documented).toContain('declare namespace Other { class StateRule {} enum RuleType {} }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

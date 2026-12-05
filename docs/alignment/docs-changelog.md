@@ -45,3 +45,5 @@
 - Core: completata la traduzione in italiano dei JSDoc di dichiarazione di Workbook, Worksheet, FormatterBase, ThemeColors, Key, startTransaction, CommonEvents ed Events, anche nei tipi pubblicati. Prima/dopo: `new GC.Spread.Sheets.Workbook()` → stessa API con la descrizione di classe in italiano. Nessuna modifica di firma, comportamento o migrazione.
 
 - Core: localize data validation and shared-condition JSDoc in Italian, including the seven validator factories, typed parameters and return values, and documented limits. Before/after: `GC.Spread.Sheets.DataValidation.createListValidator('open,closed')` → the same API with Italian usage guidance. No signature, behavior or migration change.
+
+- Core: tradotti in italiano i JSDoc delle regole di formattazione condizionale, delle scale di colori, delle barre dati, delle icone e degli helper sparkline, preservandone esempi e limiti. Prima/dopo: `sheet.conditionalFormats.addCellValueRule(operator, 10, undefined, style, ranges)` → stessa API con documentazione in italiano nell'IDE. Nessuna modifica di firma, comportamento o migrazione.

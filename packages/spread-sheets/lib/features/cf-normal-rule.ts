@@ -8,8 +8,8 @@ import { writeNormalRuleJSON } from './cf-normal-json-write.ts';
 import { readNormalRuleJSON } from './cf-normal-json-read.ts';
 
 /**
- * Predicate-based formatting rule for cell values, text, formulas and range statistics.
- * Prefer the corresponding add*Rule method on the sheet to register it.
+ * Regola di formattazione basata su condizioni per valori di cella, testo, formule e statistiche di intervallo.
+ * Per registrarla, usa preferibilmente il metodo add*Rule corrispondente sul foglio.
  */
 export class NormalConditionRule extends ConditionRuleBase {
   operatorValue?: number;
@@ -66,7 +66,7 @@ export class NormalConditionRule extends ConditionRuleBase {
   private syncCondition(): void {
     this.conditionValue = this.createCondition();
   }
-  /** Reads the comparison code, or null when unused; setting it rebuilds the condition. */
+  /** Legge il codice di confronto, o null se non utilizzato; impostarlo ricostruisce la condizione. */
   operator(value?: number): number | this {
     if (value === undefined) return this.trialOperator() as number; // the trial answers null when no operator was set (contract: number)
     this.operatorValue = value;
@@ -97,7 +97,7 @@ export class NormalConditionRule extends ConditionRuleBase {
   private trialFormula(): unknown {
     return normalRuleFormula.call(this);
   }
-  /** Only specific-text rules return a stored text operand; other kinds return null. */
+  /** Solo le regole sul testo specifico restituiscono l’operando testuale memorizzato; le altre restituiscono null. */
   text(value?: string): string | null | this {
     // TASK 134 battery 5 (`top10.get`, `avg.get`, `date1.get`, `formula1.get`, battery 5b):
     // the trial answers `null` for `text()` on every rule kind except the specific-text rule.
@@ -106,7 +106,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
-  /** Sets the expression with a string. The numeric two-index form currently stores the indices as operands. */
+  /** Imposta l’espressione tramite una stringa. La variante numerica con due indici attualmente memorizza gli indici come operandi. */
   formula(formulaOrBaseRow?: string | number, baseColumn?: number): unknown {
     if (typeof formulaOrBaseRow === 'number') {
       this.value1Value = formulaOrBaseRow;
@@ -121,7 +121,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
-  /** Date window, ranking direction or average comparison code; null for unrelated rule kinds. */
+  /** Codice del periodo di date, dell’ordine di classifica o del confronto con la media; null per gli altri tipi di regola. */
   type(value?: number): number | this {
     // Compatibility getters return null for unused operands despite the published number signature.
     if (value === undefined) return this.trialType() as number;
@@ -129,7 +129,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
-  /** Top/bottom count or percentage, or null for unrelated rule types. */
+  /** Numero o percentuale di valori più alti o più bassi, oppure null per gli altri tipi di regola. */
   rank(value?: number): number | this {
     // Compatibility getters return null for unused operands despite the published number signature.
     if (value === undefined) return this.trialRank() as number;
@@ -137,14 +137,14 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
-  /** Selects percentage rather than count ranking; returns undefined when never specified. */
+  /** Seleziona la classifica percentuale anziché per numero di valori; restituisce undefined se mai impostato. */
   isPercent(value?: boolean): boolean | this {
     // Unspecified percent stays undefined at runtime despite the published boolean signature.
     if (value === undefined) return this.percentValue as boolean;
     this.percentValue = !!value;
     return this;
   }
-  /** Reads the encoded first operand; supplying two numeric coordinates stores both coordinates as operands. */
+  /** Legge il primo operando codificato; passando due coordinate numeriche, le memorizza entrambe come operandi. */
   value1(valueOrBaseRow?: unknown, baseColumn?: number): unknown {
     if (typeof valueOrBaseRow === 'number' && baseColumn !== undefined) {
       this.value1Value = valueOrBaseRow;
@@ -158,7 +158,7 @@ export class NormalConditionRule extends ConditionRuleBase {
     this.syncCondition();
     return this;
   }
-  /** Reads the encoded second operand (may mirror the first); the two-coordinate form stores both as operands. */
+  /** Legge il secondo operando codificato (può coincidere con il primo); la variante a due coordinate memorizza entrambe come operandi. */
   value2(valueOrBaseRow?: unknown, baseColumn?: number): unknown {
     if (typeof valueOrBaseRow === 'number' && baseColumn !== undefined) {
       this.value1Value = valueOrBaseRow;
@@ -175,7 +175,7 @@ export class NormalConditionRule extends ConditionRuleBase {
   override createCondition(): Condition {
     return createNormalCondition.call(this);
   }
-  /** Evaluates a cell relative to the first range for formulas; ranking and average comparisons need the collection. */
+  /** Valuta una cella relativamente al primo intervallo per le formule; classifica e confronti con la media richiedono la raccolta di regole. */
   override evaluate(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): Style | null {
     if (this.ruleTypeValue === RuleType.formulaRule) {
       const range = this.rangesValue[0];

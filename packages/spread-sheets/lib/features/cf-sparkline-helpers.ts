@@ -10,13 +10,13 @@
  *   the remaining semantics in docs/STATUS.md.
  * ---------------------------------------------------------------------- */
 
-/** Cell reference placeholder token used in sparkline formula metadata. */
+/** Segnaposto dei riferimenti a cella usato nei metadati delle formule sparkline. */
 export const CF_CELL_PLACEHOLDER = '@';
 
-/** Range reference placeholder token used in sparkline formula metadata. */
+/** Segnaposto dei riferimenti a intervallo usato nei metadati delle formule sparkline. */
 export const CF_RANGE_PLACEHOLDER = '$CF_RANGE$';
 
-/** Identifies a calendar period or date component for extended date conditions. */
+/** Identifica un periodo di calendario o una componente della data per le condizioni sulle date estese. */
 export enum DateExConditionExpectType {
   dateOccurring = 0,
   yearOccurring = 1,
@@ -40,17 +40,17 @@ export const SPARKLINE_OPTION_KEYS = new Set([
 export const PLAIN_OBJECT_KEYS = new Set(['type', 'setting', 'dataRange', 'theme', 'highPoint', 'lowPoint', 'firstPoint', 'lastPoint', 'negativePoints', 'markers', 'displayEmptyCellsAs']);
 
 /**
- * String helpers for sparkline expressions and option argument ordering.
- * @remarks Partial: argument reordering supports only a flat comma-separated
- * final argument list, not general nested formula parsing.
+ * Utility per le espressioni sparkline e l’ordinamento degli argomenti in base alle opzioni.
+ * @remarks Parziale: il riordino degli argomenti supporta solo una lista finale separata da virgole,
+ * senza l’analisi generale delle formule annidate.
  */
 export class SparklineFormulaBuilder {
   constructor() {}
-  /** Wraps the stringified input, e.g. [1, 2] becomes "=1,2()". */
+  /** Racchiude il valore convertito in stringa, ad esempio [1, 2] diventa "=1,2()". */
   static buildFormulaFromArray(values: unknown): string {
     return `=${String(values)}()`;
   }
-  /** Reorders the final argument list by zero-based paramOrder indices. */
+  /** Riordina la lista finale degli argomenti usando gli indici di paramOrder, a partire da 0. */
   static buildFormula(formula: string, options?: { paramOrder?: unknown[] }): string {
     const paramOrder = Array.isArray(options?.paramOrder) ? options.paramOrder : [];
     const text = String(formula ?? '');
@@ -60,31 +60,50 @@ export class SparklineFormulaBuilder {
     const args = inner[1].split(',');
     return `${text.slice(0, text.length - inner[1].length - 2)}(${paramOrder.map((order) => args[Number(order)] ?? '').join(',')})`;
   }
-  /** Returns a shallow copy of paramOrder, or an empty array. */
+  /** Restituisce una copia superficiale di paramOrder o un array vuoto. */
   static buildArguments(options?: { paramOrder?: unknown[] }): unknown[] {
     return Array.isArray(options?.paramOrder) ? [...options.paramOrder] : [];
   }
 }
 
-/** @remarks Not implemented: returns the input string unchanged (origin is ignored). */
+/**
+ * @remarks Non implementato: restituisce la stringa invariata (origin viene ignorato).
+ * @param {string} formula - Formula da normalizzare.
+ * @param {{row?: number, column?: number, col?: number}} [origin] - Coordinate di origine, attualmente ignorate.
+ * @returns {string} - Formula invariata.
+ */
 export function normalizeSparklineFormulaPlaceholdersForCollaboration(formula: string, origin?: { row?: number; column?: number; col?: number }): string {
   void origin;
   // Trial probe `cf:validate`: a literal list formula passes through unchanged.
   return String(formula ?? '');
 }
 
-/** @remarks Not implemented: returns the string unchanged, without expanding placeholder tokens. */
+/**
+ * @remarks Non implementato: restituisce la stringa invariata, senza espandere i segnaposto.
+ * @param {string} formula - Formula con eventuali segnaposto.
+ * @returns {string} - Formula invariata.
+ */
 export function restoreSparklineFormulaPlaceholders(formula: string): string {
   return String(formula ?? '');
 }
 
-/** Accepts uppercase alphabetic tokens ending in SPARKLINE; does not check a supported-type registry. Returns null or an error string. */
+/**
+ * Accetta identificativi alfabetici maiuscoli che terminano in SPARKLINE; non verifica il registro dei tipi supportati.
+ * @param {unknown} type - Identificativo da verificare.
+ * @param {unknown} [_options] - Opzioni, attualmente ignorate.
+ * @returns {string | null} - null se valido, altrimenti un messaggio di errore.
+ */
 export function validateSparklineType(type: unknown, _options?: unknown): string | null {
   if (typeof type === 'string' && /^[A-Za-z]+SPARKLINE$/.test(type.toUpperCase()) && type === type.toUpperCase()) return null;
   return SPARKLINE_TYPE_MESSAGE;
 }
 
-/** Checks for a non-array object with at least one recognized key; does not validate its values or type-specific options. Returns null or an error string. */
+/**
+ * Verifica che sia un oggetto non array con almeno una chiave riconosciuta; non valida i valori né le opzioni specifiche del tipo.
+ * @param {unknown} options - Opzioni da verificare.
+ * @param {unknown} [_type] - Tipo di sparkline, attualmente ignorato.
+ * @returns {string | null} - null se valido, altrimenti un messaggio di errore.
+ */
 export function validateSparklineOptions(options: unknown, _type?: unknown): string | null {
   if (options && typeof options === 'object' && !Array.isArray(options) && !Date.prototype.hasOwnProperty.call(options, 'toISOString')) {
     const keys = Object.keys(options);

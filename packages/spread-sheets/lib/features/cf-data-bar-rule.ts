@@ -5,12 +5,12 @@ import { type JsonRecord } from '../serialization.ts';
 import { writeDataBarJSON, readDataBarJSON } from './cf-data-bar-json.ts';
 
 /**
- * Numeric range visualization using an in-cell bar. The lower and upper
- * scale bounds determine the bar length; negative ranges may introduce a zero axis.
+ * Visualizza un intervallo numerico con una barra nella cella. I limiti inferiore e superiore
+ * della scala determinano la lunghezza della barra; gli intervalli con valori negativi possono mostrare un asse dello zero.
  */
 export class DataBarRule extends ScaleRule {
   colorValue = '#638ec6';
-  /** Bar geometry is evaluated by the collection, not by the ordinary style predicate. */
+  /** La geometria della barra viene calcolata dalla raccolta di regole, non dalla condizione di stile ordinaria. */
   override evaluate(): Style | null { return null; }
   constructor(
     minType: number,
@@ -37,14 +37,14 @@ export class DataBarRule extends ScaleRule {
     this.colorValue = value;
     return this;
   }
-  /** Selects gradient rather than solid fill; defaults to true. */
+  /** Seleziona il riempimento sfumato anziché uniforme; di default vale true. */
   gradient(value?: boolean): unknown {
     if (value === undefined) return this.gradientValue ?? true;
     this.gradientValue = value;
     return this;
   }
   gradientValue?: boolean;
-  /** When true, suppresses the formatted cell value beside the bar. */
+  /** Se true, nasconde il valore formattato della cella accanto alla barra. */
   showBarOnly(value?: boolean): unknown {
     if (value === undefined) return this.showBarOnlyValue ?? false;
     this.showBarOnlyValue = value;
@@ -69,7 +69,7 @@ export class DataBarRule extends ScaleRule {
     return this;
   }
   negativeFillColorValue?: string;
-  /** Enables the custom negative fill; the visual evaluator otherwise uses red. */
+  /** Abilita il riempimento personalizzato per i valori negativi; altrimenti il renderer usa il rosso. */
   useNegativeFillColor(value?: boolean): unknown {
     if (value === undefined) return this.useNegativeFillColorValue ?? false;
     this.useNegativeFillColorValue = value;
@@ -82,7 +82,7 @@ export class DataBarRule extends ScaleRule {
     return this;
   }
   negativeBorderColorValue?: string;
-  /** Enables a separate negative border color rather than the normal border. */
+  /** Abilita un colore di bordo separato per i valori negativi anziché quello normale. */
   useNegativeBorderColor(value?: boolean): unknown {
     if (value === undefined) return this.useNegativeBorderColorValue ?? false;
     this.useNegativeBorderColorValue = value;
@@ -95,14 +95,14 @@ export class DataBarRule extends ScaleRule {
     return this;
   }
   axisColorValue?: string;
-  /** Partial: defaults to automatic; none does not suppress the negative-range axis. */
+  /** @remarks Parziale: di default vale automatic; none non nasconde l’asse negli intervalli con valori negativi. */
   axisPosition(value?: number): unknown {
     if (value === undefined) return this.axisPositionValue ?? 0;
     this.axisPositionValue = value;
     return this;
   }
   axisPositionValue?: number;
-  /** Selects left-to-right (default) or right-to-left bar growth using BarDirection. */
+  /** Seleziona la direzione di crescita della barra con BarDirection: da sinistra a destra (default) o da destra a sinistra. */
   dataBarDirection(value?: number): unknown {
     if (value === undefined) return this.directionValue ?? 0;
     this.directionValue = value;

@@ -159,3 +159,7 @@
 
 - `lib/command-manager.ts`: 100 → 101 righe esclusivamente per il tag JSDoc del parametro `options`; eccezione documentale B11. `lib/user-manager.ts` era già esentato (117 → 118 righe); nessuna logica modificata.
 - JSDoc di dichiarazione di `Key` (`lib/generated/enums.ts`), `startTransaction` (`lib/transactions/stack.ts`), `CommonEvents` (`lib/common-events.ts`) ed `Events` (`lib/event-names.ts`): conservati temporaneamente in inglese per le quattro asserzioni letterali di `test/command-contract-docs.test.ts` (righe 23–26). Richiesta di autorizzazione estesa nel registro; test lasciati intatti.
+
+## Ripasso italiano, tranche 5
+
+- `lib/features/cf-sparkline-helpers.ts`: 94 → 113 righe esclusivamente per i tag JSDoc dei quattro helper di normalizzazione e validazione; eccezione esclusivamente documentale B11. Nessuna logica modificata. Gli altri file già sopra soglia e il catalogo enum mantengono le dimensioni precedenti.

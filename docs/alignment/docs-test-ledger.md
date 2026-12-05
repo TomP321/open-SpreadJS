@@ -207,3 +207,13 @@ Decisione del supervisore 2026-12-05 00:50: tradotte esclusivamente le tre attes
 | `validation-contract-docs.test.ts` | 3 | «A reusable cell validation rule» → «Regola di validazione riutilizzabile per le celle»; «Relation evaluation currently combines both children with AND» → «la valutazione delle relazioni combina sempre le due condizioni con AND»; «notBetween currently builds the same inclusive interval» → «notBetween costruisce attualmente lo stesso intervallo inclusivo» |
 
 Verificata l'identità del file precedente dopo la sola sostituzione delle tre stringhe: numero di test, selettori, verifiche di presenza/contenuto, confronto AST e altre asserzioni invariati. Nessun test aggiunto, rimosso, saltato o indebolito; core 6.877 test passati, 1 skip preesistente invariato.
+
+## STD-11 / ripasso italiano — tranche 5
+
+Decisione del supervisore 2026-12-05 00:50: tradotte esclusivamente le tre attese letterali di `packages/spread-sheets/test/conditional-formatting-contract-docs.test.ts`.
+
+| File | Stringhe | Prima → dopo |
+| --- | ---: | --- |
+| `conditional-formatting-contract-docs.test.ts` | 3 | «Worksheet-owned collection of conditional formatting rules» → «Raccolta di regole di formattazione condizionale del foglio di lavoro»; «state-driven style evaluation is not implemented» → «la valutazione dello stile in base allo stato non è implementata»; «Formula thresholds are partial» → «Parziale: per le soglie espresse come formula» |
+
+Verificata l'identità del file precedente dopo la sola sostituzione delle tre stringhe: numero di test, selettori, verifiche di presenza/contenuto, confronto AST e altre asserzioni invariati. Nessun test aggiunto, rimosso, saltato o indebolito.
