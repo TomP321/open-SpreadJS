@@ -87,12 +87,15 @@ describe('sparse structures', () => {
     }
     const check = () => {
       for (let i = 0; i <= dense.length; i++)
-        expect(axis.prefixSum(i)).toBe(dense.slice(0, i).reduce((a, b) => a + b, 0));
+        expect(axis.prefixSum(i)).toBe(
+          dense.slice(0, i).reduce((a, b) => a + b, 0),
+        );
       const total = dense.reduce((a, b) => a + b, 0);
       for (let offset = 0; offset <= total + 2; offset += 7) {
         let index = 0,
           sum = 0;
-        while (index < dense.length && sum + dense[index] <= offset) sum += dense[index++];
+        while (index < dense.length && sum + dense[index] <= offset)
+          sum += dense[index++];
         expect(axis.indexAtOffset(offset)).toBe(index);
       }
     };

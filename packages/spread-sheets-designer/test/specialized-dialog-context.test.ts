@@ -4,7 +4,10 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
-import { SettingsBody, type SettingsDialogData } from '../lib/dialogs/SettingsDialog.tsx';
+import {
+  SettingsBody,
+  type SettingsDialogData,
+} from '../lib/dialogs/SettingsDialog.tsx';
 import { FormatDialogContent } from '../lib/dialogs/FormatDialog.tsx';
 import { spreadSettingTabs } from '../lib/settings-model.ts';
 import { englishResources } from '../lib/resources.ts';
@@ -25,14 +28,20 @@ afterEach(() => {
 
 function designerFixture(): Designer {
   return Object.assign(Object.create(Designer.prototype), {
-    gc: GC, resources: englishResources, dialog: { initialTab: 'number' },
-    getWorkbook: () => null, showBuiltInFileIcons: vi.fn(),
+    gc: GC,
+    resources: englishResources,
+    dialog: { initialTab: 'number' },
+    getWorkbook: () => null,
+    showBuiltInFileIcons: vi.fn(),
   });
 }
 
 function edit(input: HTMLInputElement, value: string): void {
   act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, value);
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )!.set!.call(input, value);
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
@@ -42,27 +51,61 @@ it('scopes Settings rows and actions to their dialog and reads replacement draft
   const second = designerFixture();
   const firstUpdate = vi.fn();
   const secondUpdate = vi.fn();
-  let firstData: SettingsDialogData = { values: { scrollPixel: 2, allowUserDragDrop: true } };
-  const secondData: SettingsDialogData = { values: { scrollPixel: 7, allowUserDragDrop: false } };
-  const render = () => root.render(createElement(StrictMode, null,
-    createElement(SettingsBody, { designer: first, data: firstData, update: firstUpdate, tabs: spreadSettingTabs, kind: 'spread' }),
-    createElement(SettingsBody, { designer: second, data: secondData, update: secondUpdate, tabs: spreadSettingTabs, kind: 'spread' }),
-  ));
+  let firstData: SettingsDialogData = {
+    values: { scrollPixel: 2, allowUserDragDrop: true },
+  };
+  const secondData: SettingsDialogData = {
+    values: { scrollPixel: 7, allowUserDragDrop: false },
+  };
+  const render = () =>
+    root.render(
+      createElement(
+        StrictMode,
+        null,
+        createElement(SettingsBody, {
+          designer: first,
+          data: firstData,
+          update: firstUpdate,
+          tabs: spreadSettingTabs,
+          kind: 'spread',
+        }),
+        createElement(SettingsBody, {
+          designer: second,
+          data: secondData,
+          update: secondUpdate,
+          tabs: spreadSettingTabs,
+          kind: 'spread',
+        }),
+      ),
+    );
   act(render);
   const dialogs = host.querySelectorAll('.gc-settings-dialog');
-  const firstInput = dialogs[0]!.querySelector<HTMLInputElement>('input[aria-label="Scroll by <pixels>"]')!;
-  const secondInput = dialogs[1]!.querySelector<HTMLInputElement>('input[aria-label="Scroll by <pixels>"]')!;
+  const firstInput = dialogs[0]!.querySelector<HTMLInputElement>(
+    'input[aria-label="Scroll by <pixels>"]',
+  )!;
+  const secondInput = dialogs[1]!.querySelector<HTMLInputElement>(
+    'input[aria-label="Scroll by <pixels>"]',
+  )!;
   expect(firstInput.value).toBe('2');
   expect(secondInput.value).toBe('7');
   edit(firstInput, '9');
-  expect(firstUpdate).toHaveBeenLastCalledWith('values', { scrollPixel: 9, allowUserDragDrop: true });
+  expect(firstUpdate).toHaveBeenLastCalledWith('values', {
+    scrollPixel: 9,
+    allowUserDragDrop: true,
+  });
   expect(secondUpdate).not.toHaveBeenCalled();
   firstData = { values: { scrollPixel: 11, allowUserDragDrop: false } };
   act(render);
-  expect(dialogs[0]!.querySelector('input[aria-label="Scroll by <pixels>"]')).toBe(firstInput);
+  expect(
+    dialogs[0]!.querySelector('input[aria-label="Scroll by <pixels>"]'),
+  ).toBe(firstInput);
   expect(firstInput.value).toBe('11');
   expect(secondInput.value).toBe('7');
-  act(() => Array.from(dialogs[1]!.querySelectorAll('button')).find((button) => button.textContent === 'Manage Icons')!.click());
+  act(() =>
+    Array.from(dialogs[1]!.querySelectorAll('button'))
+      .find((button) => button.textContent === 'Manage Icons')!
+      .click(),
+  );
   expect(second.showBuiltInFileIcons).toHaveBeenCalledOnce();
   expect(first.showBuiltInFileIcons).not.toHaveBeenCalled();
 });
@@ -78,14 +121,31 @@ it('scopes Format Cells tab edits and replacement data to their own dialog', () 
       render();
     }
   });
-  const render = () => root.render(createElement(StrictMode, null,
-    createElement(FormatDialogContent, { designer, data: firstData, update: firstUpdate }),
-    createElement(FormatDialogContent, { designer, data: secondData, update: secondUpdate }),
-  ));
+  const render = () =>
+    root.render(
+      createElement(
+        StrictMode,
+        null,
+        createElement(FormatDialogContent, {
+          designer,
+          data: firstData,
+          update: firstUpdate,
+        }),
+        createElement(FormatDialogContent, {
+          designer,
+          data: secondData,
+          update: secondUpdate,
+        }),
+      ),
+    );
   act(render);
   const dialogs = host.querySelectorAll('.gc-format-dialog-content');
-  const firstInput = dialogs[0]!.querySelector<HTMLInputElement>('input[aria-label="Decimal places:"]')!;
-  const secondInput = dialogs[1]!.querySelector<HTMLInputElement>('input[aria-label="Decimal places:"]')!;
+  const firstInput = dialogs[0]!.querySelector<HTMLInputElement>(
+    'input[aria-label="Decimal places:"]',
+  )!;
+  const secondInput = dialogs[1]!.querySelector<HTMLInputElement>(
+    'input[aria-label="Decimal places:"]',
+  )!;
   expect(firstInput.value).toBe('2');
   expect(secondInput.value).toBe('5');
   edit(secondInput, '8');
@@ -93,7 +153,9 @@ it('scopes Format Cells tab edits and replacement data to their own dialog', () 
   expect(firstUpdate).not.toHaveBeenCalled();
   firstData = { category: 'Number', decimals: 4 };
   act(render);
-  expect(dialogs[0]!.querySelector('input[aria-label="Decimal places:"]')).toBe(firstInput);
+  expect(dialogs[0]!.querySelector('input[aria-label="Decimal places:"]')).toBe(
+    firstInput,
+  );
   expect(firstInput.value).toBe('4');
   expect(secondInput.value).toBe('8');
 });

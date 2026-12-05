@@ -7,10 +7,23 @@ export function workbookMetadataContractDocs(): Map<string, string> {
     SheetTabStyleManager: 'features/sheet-tab-style-manager.ts',
   };
   const enums = [
-    'AllowDragHeaderToMove', 'AllSheetsListVisibility', 'AutoFitType', 'HeaderAutoText',
-    'HeaderOptions', 'ResizeMode', 'ResizeZeroIndicator', 'ScrollbarAppearance',
-    'SelectionPolicy', 'SelectionUnit', 'SheetArea', 'SheetTabState', 'SheetTabVisible',
-    'SheetType', 'ShowResizeTip', 'ShowScrollTip', 'TabStripPosition',
+    'AllowDragHeaderToMove',
+    'AllSheetsListVisibility',
+    'AutoFitType',
+    'HeaderAutoText',
+    'HeaderOptions',
+    'ResizeMode',
+    'ResizeZeroIndicator',
+    'ScrollbarAppearance',
+    'SelectionPolicy',
+    'SelectionUnit',
+    'SheetArea',
+    'SheetTabState',
+    'SheetTabVisible',
+    'SheetType',
+    'ShowResizeTip',
+    'ShowScrollTip',
+    'TabStripPosition',
   ];
   const docs = new Map<string, string>();
   for (const [name, file] of Object.entries(classes)) {

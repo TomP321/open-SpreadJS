@@ -8,9 +8,19 @@ import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import { applyFormatCells } from '../lib/commands/style-actions.ts';
 
-function makeDesigner(): { gc: typeof GC; getWorkbook: () => GC.Spread.Sheets.Workbook; spreadsheet: GC.Spread.Sheets.Workbook; invalidate: () => void } {
+function makeDesigner(): {
+  gc: typeof GC;
+  getWorkbook: () => GC.Spread.Sheets.Workbook;
+  spreadsheet: GC.Spread.Sheets.Workbook;
+  invalidate: () => void;
+} {
   const workbook = new GC.Spread.Sheets.Workbook();
-  return { gc: GC, spreadsheet: workbook, getWorkbook: () => workbook, invalidate: () => undefined };
+  return {
+    gc: GC,
+    spreadsheet: workbook,
+    getWorkbook: () => workbook,
+    invalidate: () => undefined,
+  };
 }
 
 const DEFAULT_FONT = '14.6667px Calibri';
@@ -29,7 +39,11 @@ describe('TASK 90 ribbon font commands (trial shorthand semantics)', () => {
   const snapshot = (row = 1, col = 1) => {
     const actual = sheet.getActualStyle(row, col);
     const cell = sheet.getStyle(row, col);
-    const json = cell ? (cell as unknown as { toJSON?: () => Record<string, unknown> }).toJSON?.() ?? null : null;
+    const json = cell
+      ? ((
+          cell as unknown as { toJSON?: () => Record<string, unknown> }
+        ).toJSON?.() ?? null)
+      : null;
     return {
       actualFont: actual.font ?? null,
       cellFont: json?.font ?? null,
@@ -53,10 +67,21 @@ describe('TASK 90 ribbon font commands (trial shorthand semantics)', () => {
     expect(snapshot().actualFont).toBe(DEFAULT_FONT);
 
     applyBuiltin(d as never, 'increaseFontsize'); // Home ▸ Increase Font Size
-    expect(snapshot()).toMatchObject({ actualFont: '12pt Calibri', cellFont: '12pt', size: '12pt', family: 'Calibri' });
+    expect(snapshot()).toMatchObject({
+      actualFont: '12pt Calibri',
+      cellFont: '12pt',
+      size: '12pt',
+      family: 'Calibri',
+    });
 
     applyBuiltin(d as never, 'fontWeight', { value: true }); // Home ▸ Bold
-    expect(snapshot()).toMatchObject({ actualFont: 'bold 12pt Calibri', cellFont: 'bold 12pt', weight: 'bold', size: '12pt', family: 'Calibri' });
+    expect(snapshot()).toMatchObject({
+      actualFont: 'bold 12pt Calibri',
+      cellFont: 'bold 12pt',
+      weight: 'bold',
+      size: '12pt',
+      family: 'Calibri',
+    });
 
     // the ladder the trial uses (the ribbon list 8,9,10,11,12,14,16,18,20,...), both directions
     applyBuiltin(d as never, 'increaseFontsize');
@@ -65,26 +90,70 @@ describe('TASK 90 ribbon font commands (trial shorthand semantics)', () => {
     expect(snapshot().actualFont).toBe('bold 12pt Calibri');
 
     applyBuiltin(d as never, 'fontItalic', { value: true });
-    expect(snapshot()).toMatchObject({ actualFont: 'italic bold 12pt Calibri', cellFont: 'italic bold 12pt' });
+    expect(snapshot()).toMatchObject({
+      actualFont: 'italic bold 12pt Calibri',
+      cellFont: 'italic bold 12pt',
+    });
 
     applyBuiltin(d as never, 'fontSize', { value: 20 });
-    expect(snapshot()).toMatchObject({ actualFont: 'italic bold 20pt Calibri', cellFont: 'italic bold 20pt' });
+    expect(snapshot()).toMatchObject({
+      actualFont: 'italic bold 20pt Calibri',
+      cellFont: 'italic bold 20pt',
+    });
 
     applyBuiltin(d as never, 'fontFamily', { value: 'Georgia' });
-    expect(snapshot()).toMatchObject({ actualFont: 'italic bold 20pt Georgia', cellFont: 'italic bold 20pt Georgia', family: 'Georgia' });
+    expect(snapshot()).toMatchObject({
+      actualFont: 'italic bold 20pt Georgia',
+      cellFont: 'italic bold 20pt Georgia',
+      family: 'Georgia',
+    });
 
     applyBuiltin(d as never, 'fontWeight', { value: false }); // Ctrl+B / Bold off
-    expect(snapshot()).toMatchObject({ actualFont: 'italic normal 20pt Georgia', cellFont: 'italic normal 20pt Georgia', weight: 'normal' });
+    expect(snapshot()).toMatchObject({
+      actualFont: 'italic normal 20pt Georgia',
+      cellFont: 'italic normal 20pt Georgia',
+      weight: 'normal',
+    });
   });
 
   it('rebuilds the shorthand for a cell that only has a size, only a family, or a two-word family', () => {
-    const cases: { name: string; style: { font: string }; before: string; on: boolean; after: string }[] = [
-      { name: 'size only', style: { font: '18pt' }, before: '18pt Calibri', on: true, after: 'bold 18pt Calibri' },
-      { name: 'family only', style: { font: 'Georgia' }, before: '14.6667px Georgia', on: true, after: 'bold 14.6667px Georgia' },
-      { name: 'two-word family', style: { font: '12pt Arial Black' }, before: "12pt 'Arial Black'", on: true, after: "bold 12pt 'Arial Black'" },
+    const cases: {
+      name: string;
+      style: { font: string };
+      before: string;
+      on: boolean;
+      after: string;
+    }[] = [
+      {
+        name: 'size only',
+        style: { font: '18pt' },
+        before: '18pt Calibri',
+        on: true,
+        after: 'bold 18pt Calibri',
+      },
+      {
+        name: 'family only',
+        style: { font: 'Georgia' },
+        before: '14.6667px Georgia',
+        on: true,
+        after: 'bold 14.6667px Georgia',
+      },
+      {
+        name: 'two-word family',
+        style: { font: '12pt Arial Black' },
+        before: "12pt 'Arial Black'",
+        on: true,
+        after: "bold 12pt 'Arial Black'",
+      },
       // Bold off on a cell that is already italic+bold: the trial keeps the italic and writes the
       // weight explicitly (`italic normal 20pt Georgia`, .probe/t90/fonts-r1.json)
-      { name: 'weight + italic', style: { font: 'italic bold 11pt Calibri' }, before: 'italic bold 11pt Calibri', on: false, after: 'italic normal 11pt Calibri' },
+      {
+        name: 'weight + italic',
+        style: { font: 'italic bold 11pt Calibri' },
+        before: 'italic bold 11pt Calibri',
+        on: false,
+        after: 'italic normal 11pt Calibri',
+      },
     ];
     for (const item of cases) {
       sheet.setStyle(1, 1, styleOf(item.style));
@@ -93,8 +162,12 @@ describe('TASK 90 ribbon font commands (trial shorthand semantics)', () => {
       expect(snapshot().actualFont, item.name).toBe(item.after);
       applyBuiltin(d as never, 'increaseFontsize');
       // the size a command walks is the resolved one, never a fragment
-      expect(String(snapshot().size), item.name).toMatch(/^\d+(?:\.\d+)?(?:pt|px)$/);
-      expect(snapshot().actualFont, item.name).toMatch(/^(?:italic |normal |bold )*[\d.]+(?:pt|px) /);
+      expect(String(snapshot().size), item.name).toMatch(
+        /^\d+(?:\.\d+)?(?:pt|px)$/,
+      );
+      expect(snapshot().actualFont, item.name).toMatch(
+        /^(?:italic |normal |bold )*[\d.]+(?:pt|px) /,
+      );
     }
   });
 
@@ -106,13 +179,24 @@ describe('TASK 90 ribbon font commands (trial shorthand semantics)', () => {
     sheet.setStyle(1, 3, new GC.Spread.Sheets.Style());
     sheet.setSelection(1, 1, 1, 3);
     applyBuiltin(d as never, 'increaseFontsize');
-    expect([1, 2, 3].map((col) => sheet.getActualStyle(1, col).font)).toEqual(['20pt Arial', 'bold 20pt Georgia', '20pt Calibri']);
+    expect([1, 2, 3].map((col) => sheet.getActualStyle(1, col).font)).toEqual([
+      '20pt Arial',
+      'bold 20pt Georgia',
+      '20pt Calibri',
+    ]);
     applyBuiltin(d as never, 'fontWeight', { value: true });
-    expect([1, 2, 3].map((col) => sheet.getActualStyle(1, col).font)).toEqual(['bold 20pt Arial', 'bold 20pt Georgia', 'bold 20pt Calibri']);
+    expect([1, 2, 3].map((col) => sheet.getActualStyle(1, col).font)).toEqual([
+      'bold 20pt Arial',
+      'bold 20pt Georgia',
+      'bold 20pt Calibri',
+    ]);
   });
 
   it('walks the ladder from a size that only a named, row, column or area style carries', () => {
-    const named = styleOf({ name: 't90ribbon', font: 'italic 14pt "Segoe UI"' });
+    const named = styleOf({
+      name: 't90ribbon',
+      font: 'italic 14pt "Segoe UI"',
+    });
     d.getWorkbook().addNamedStyle(named);
     sheet.setStyleName(1, 1, 't90ribbon');
     expect(snapshot().actualFont).toBe("italic 14pt 'Segoe UI'");
@@ -148,17 +232,61 @@ describe('TASK 90 ribbon font commands (trial shorthand semantics)', () => {
     // Same rule as the ribbon (supervisor repro list): the dialog's Font tab must never leave a
     // size-only or weight-only shorthand in the cell. Trial: only the touched members are written.
     sheet.setStyle(1, 1, styleOf({ font: "italic 14pt 'Segoe UI'" }));
-    applyFormatCells(d as never, { font: { family: 'Segoe UI', style: 'Italic', size: '18', underline: 0, strike: false, color: '', touched: ['size'] } });
-    expect(snapshot()).toMatchObject({ actualFont: "italic 18pt 'Segoe UI'", weight: null, style: 'italic', size: '18pt' });
-    applyFormatCells(d as never, { font: { family: 'Segoe UI', style: 'Bold Italic', size: '18', underline: 0, strike: false, color: '', touched: ['style'] } });
+    applyFormatCells(d as never, {
+      font: {
+        family: 'Segoe UI',
+        style: 'Italic',
+        size: '18',
+        underline: 0,
+        strike: false,
+        color: '',
+        touched: ['size'],
+      },
+    });
+    expect(snapshot()).toMatchObject({
+      actualFont: "italic 18pt 'Segoe UI'",
+      weight: null,
+      style: 'italic',
+      size: '18pt',
+    });
+    applyFormatCells(d as never, {
+      font: {
+        family: 'Segoe UI',
+        style: 'Bold Italic',
+        size: '18',
+        underline: 0,
+        strike: false,
+        color: '',
+        touched: ['style'],
+      },
+    });
     /* TASK 149b (live official probe, apps/designer-compare ?side=official, Format Cells > Font
      * style `Bold Italic` OK — matches the ex/fc font-style-bolditalic-ok store probe AND the
      * direct-API probe `Object.assign(style,{fontStyle:'Bold Italic',…})`): the trial keeps the
      * combo DISPLAY string in `fontStyle`, writes NO `fontWeight` member, and its actual style
      * reports the shorthand with the string verbatim — it never splits it into italic+bold. */
-    expect(snapshot()).toMatchObject({ actualFont: "Bold Italic 18pt 'Segoe UI'", cellFont: "Bold Italic 18pt 'Segoe UI'", style: 'Bold Italic', weight: null });
-    applyFormatCells(d as never, { font: { family: 'Verdana', style: 'Bold Italic', size: '18', underline: 1, strike: false, color: '#FF0000', touched: ['family', 'underline', 'color'] } });
-    expect(snapshot()).toMatchObject({ actualFont: "Bold Italic 18pt Verdana", cellFont: "Bold Italic 18pt Verdana", decoration: 1 });
+    expect(snapshot()).toMatchObject({
+      actualFont: "Bold Italic 18pt 'Segoe UI'",
+      cellFont: "Bold Italic 18pt 'Segoe UI'",
+      style: 'Bold Italic',
+      weight: null,
+    });
+    applyFormatCells(d as never, {
+      font: {
+        family: 'Verdana',
+        style: 'Bold Italic',
+        size: '18',
+        underline: 1,
+        strike: false,
+        color: '#FF0000',
+        touched: ['family', 'underline', 'color'],
+      },
+    });
+    expect(snapshot()).toMatchObject({
+      actualFont: 'Bold Italic 18pt Verdana',
+      cellFont: 'Bold Italic 18pt Verdana',
+      decoration: 1,
+    });
     // the untouched size/weight members carried over from the cell's own style, not re-parsed
     // from the dialog's widget state (the dialog echoes what it showed; only `touched` writes)
     expect(sheet.getActualStyle(1, 1).fontSize).toBe('18pt');
@@ -168,7 +296,17 @@ describe('TASK 90 ribbon font commands (trial shorthand semantics)', () => {
     const named = styleOf({ name: 't90dlg', font: 'bold 12pt Georgia' });
     d.getWorkbook().addNamedStyle(named);
     sheet.setStyleName(1, 1, 't90dlg');
-    applyFormatCells(d as never, { font: { family: 'Georgia', style: 'Bold', size: '20', underline: 0, strike: false, color: '', touched: ['size'] } });
+    applyFormatCells(d as never, {
+      font: {
+        family: 'Georgia',
+        style: 'Bold',
+        size: '20',
+        underline: 0,
+        strike: false,
+        color: '',
+        touched: ['size'],
+      },
+    });
     expect(sheet.getActualStyle(1, 1).font).toBe('bold 20pt Georgia');
     sheet.setStyleName(1, 1, '');
     sheet.setStyle(1, 1, new GC.Spread.Sheets.Style());
@@ -188,7 +326,10 @@ describe('TASK 90 ribbon font commands (trial shorthand semantics)', () => {
     ];
     for (const step of steps) {
       applyBuiltin(d as never, step.command, { value: step.value });
-      expect(sheet.getActualStyle(1, 1).textDecoration, `${step.command} ${step.value}`).toBe(step.expected);
+      expect(
+        sheet.getActualStyle(1, 1).textDecoration,
+        `${step.command} ${step.value}`,
+      ).toBe(step.expected);
     }
     sheet.setStyle(1, 1, new GC.Spread.Sheets.Style());
     applyBuiltin(d as never, 'fontUnderline', { value: true });

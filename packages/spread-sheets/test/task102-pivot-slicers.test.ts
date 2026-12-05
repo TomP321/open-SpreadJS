@@ -7,14 +7,24 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
-import { PivotTableItemSlicer, PivotTableTimelineSlicer } from '../lib/features/slicers/pivot-slicer.ts';
+import {
+  PivotTableItemSlicer,
+  PivotTableTimelineSlicer,
+} from '../lib/features/slicers/pivot-slicer.ts';
 
 const { Workbook, Point, SortState } = GC.Spread.Sheets;
 const { SlicerType, TimelineLevel } = GC.Spread.Sheets.Slicers as unknown as {
   SlicerType: { pivotTable: string; pivotTimeline: string };
-  TimelineLevel: { years: number; quarters: number; months: number; days: number };
+  TimelineLevel: {
+    years: number;
+    quarters: number;
+    months: number;
+    days: number;
+  };
 };
-const Layout = (GC.Spread.Pivot as unknown as { PivotTableLayoutType: { compact: number } }).PivotTableLayoutType.compact;
+const Layout = (
+  GC.Spread.Pivot as unknown as { PivotTableLayoutType: { compact: number } }
+).PivotTableLayoutType.compact;
 
 const SALES = [
   ['Date', 'Buyer', 'Type', 'Amount'],
@@ -29,18 +39,41 @@ function build() {
   const wb = new Workbook(undefined, { sheetCount: 2 });
   const data = wb.getSheet(0);
   data.name('Data');
-  data.setArray(0, 0, SALES.map(row => row.slice()));
+  data.setArray(
+    0,
+    0,
+    SALES.map((row) => row.slice()),
+  );
   data.tables.add('sourceData', 0, 0, SALES.length, SALES[0]!.length);
   const sheet = wb.getSheet(1);
   sheet.name('Pivot');
-  sheet.pivotTables.add('pivot1', 'sourceData' as never, 1, 1, Layout, 'Medium2');
+  sheet.pivotTables.add(
+    'pivot1',
+    'sourceData' as never,
+    1,
+    1,
+    Layout,
+    'Medium2',
+  );
   return { wb, data, sheet };
 }
 
 const item = (): PivotTableItemSlicer =>
-  build().sheet.slicers.add('slicer1', 'pivot1', 'Buyer', undefined, SlicerType.pivotTable) as PivotTableItemSlicer;
+  build().sheet.slicers.add(
+    'slicer1',
+    'pivot1',
+    'Buyer',
+    undefined,
+    SlicerType.pivotTable,
+  ) as PivotTableItemSlicer;
 const timeline = (): PivotTableTimelineSlicer =>
-  build().sheet.slicers.add('timeline1', 'pivot1', 'Date', undefined, SlicerType.pivotTimeline) as PivotTableTimelineSlicer;
+  build().sheet.slicers.add(
+    'timeline1',
+    'pivot1',
+    'Date',
+    undefined,
+    SlicerType.pivotTimeline,
+  ) as PivotTableTimelineSlicer;
 
 const call = (obj: object, name: string, ...args: unknown[]): unknown =>
   (obj as Record<string, (...a: unknown[]) => unknown>)[name]!(...args);
@@ -48,16 +81,27 @@ const call = (obj: object, name: string, ...args: unknown[]): unknown =>
 describe('GC.Spread.Pivot.PivotTable namespace entry', () => {
   it('exposes the two pivot slicer classes', () => {
     expect(GC.Spread.Pivot.PivotTableItemSlicer).toBe(PivotTableItemSlicer);
-    expect(GC.Spread.Pivot.PivotTableTimelineSlicer).toBe(PivotTableTimelineSlicer);
+    expect(GC.Spread.Pivot.PivotTableTimelineSlicer).toBe(
+      PivotTableTimelineSlicer,
+    );
   });
 });
 
 describe('PivotTableItemSlicer (42 declared members)', () => {
   // Anchor/geometry accessors inherited from the floating-object surface.
   const geometry: [string, number][] = [
-    ['x', 31], ['y', 32], ['width', 181], ['height', 182],
-    ['startRow', 2], ['startColumn', 3], ['endRow', 4], ['endColumn', 5],
-    ['startRowOffset', 6], ['startColumnOffset', 7], ['endRowOffset', 8], ['endColumnOffset', 9],
+    ['x', 31],
+    ['y', 32],
+    ['width', 181],
+    ['height', 182],
+    ['startRow', 2],
+    ['startColumn', 3],
+    ['endRow', 4],
+    ['endColumn', 5],
+    ['startRowOffset', 6],
+    ['startColumnOffset', 7],
+    ['endRowOffset', 8],
+    ['endColumnOffset', 9],
   ];
   it.each(geometry)('%s stores the value and chains', (name, value) => {
     const slicer = item();
@@ -66,8 +110,13 @@ describe('PivotTableItemSlicer (42 declared members)', () => {
   });
 
   const flags: [string, boolean][] = [
-    ['allowMove', false], ['allowResize', false], ['isLocked', true], ['isSelected', true],
-    ['isVisible', false], ['showHeader', false], ['dynamicMove', false],
+    ['allowMove', false],
+    ['allowResize', false],
+    ['isLocked', true],
+    ['isSelected', true],
+    ['isVisible', false],
+    ['showHeader', false],
+    ['dynamicMove', false],
   ];
   it.each(flags)('%s stores the value and chains', (name, value) => {
     const slicer = item();
@@ -76,8 +125,11 @@ describe('PivotTableItemSlicer (42 declared members)', () => {
   });
 
   const options: [string, unknown, unknown][] = [
-    ['columnCount', 2, 2], ['itemHeight', 26, 26], ['multiSelect', true, true],
-    ['showNoDataItems', false, false], ['showNoDataItemsInLast', false, false],
+    ['columnCount', 2, 2],
+    ['itemHeight', 26, 26],
+    ['multiSelect', true, true],
+    ['showNoDataItems', false, false],
+    ['showNoDataItemsInLast', false, false],
     ['visuallyNoDataItems', false, false],
     ['sortState', SortState.descending, SortState.descending],
   ];
@@ -107,8 +159,21 @@ describe('PivotTableItemSlicer (42 declared members)', () => {
   });
   it('connectPivotTable attaches another pivot of the sheet', () => {
     const { sheet } = build();
-    sheet.pivotTables.add('pivot2', 'sourceData' as never, 12, 1, Layout, 'Medium2');
-    const slicer = sheet.slicers.add('s1', 'pivot1', 'Buyer', undefined, SlicerType.pivotTable) as PivotTableItemSlicer;
+    sheet.pivotTables.add(
+      'pivot2',
+      'sourceData' as never,
+      12,
+      1,
+      Layout,
+      'Medium2',
+    );
+    const slicer = sheet.slicers.add(
+      's1',
+      'pivot1',
+      'Buyer',
+      undefined,
+      SlicerType.pivotTable,
+    ) as PivotTableItemSlicer;
     slicer.connectPivotTable('pivot2');
     expect(slicer.isConnectedPivotTable('pivot2')).toBe(true);
   });
@@ -119,14 +184,31 @@ describe('PivotTableItemSlicer (42 declared members)', () => {
   });
   it('getAllConnectedPivotTables answers the live pivot objects', () => {
     const slicer = item();
-    const names = (slicer.getAllConnectedPivotTables() as { name(): string }[]).map(p => p.name());
+    const names = (
+      slicer.getAllConnectedPivotTables() as { name(): string }[]
+    ).map((p) => p.name());
     expect(names).toContain('pivot1');
   });
   it('getAllPivotTables answers every pivot of the slicer sheet', () => {
     const { sheet } = build();
-    sheet.pivotTables.add('pivot2', 'sourceData' as never, 12, 1, Layout, 'Medium2');
-    const slicer = sheet.slicers.add('s1', 'pivot1', 'Buyer', undefined, SlicerType.pivotTable) as PivotTableItemSlicer;
-    const names = (slicer.getAllPivotTables() as { name(): string }[]).map(p => p.name());
+    sheet.pivotTables.add(
+      'pivot2',
+      'sourceData' as never,
+      12,
+      1,
+      Layout,
+      'Medium2',
+    );
+    const slicer = sheet.slicers.add(
+      's1',
+      'pivot1',
+      'Buyer',
+      undefined,
+      SlicerType.pivotTable,
+    ) as PivotTableItemSlicer;
+    const names = (slicer.getAllPivotTables() as { name(): string }[]).map(
+      (p) => p.name(),
+    );
     expect(names.sort()).toEqual(['pivot1', 'pivot2']);
   });
   it('getConnectedPivotTableNameList answers the connected pivot names', () => {
@@ -143,7 +225,13 @@ describe('PivotTableItemSlicer (42 declared members)', () => {
   });
   it('name renames the slicer in its collection', () => {
     const { sheet } = build();
-    const slicer = sheet.slicers.add('s1', 'pivot1', 'Buyer', undefined, SlicerType.pivotTable) as PivotTableItemSlicer;
+    const slicer = sheet.slicers.add(
+      's1',
+      'pivot1',
+      'Buyer',
+      undefined,
+      SlicerType.pivotTable,
+    ) as PivotTableItemSlicer;
     slicer.name('s2');
     expect(slicer.name()).toBe('s2');
     expect(sheet.slicers.get('s2')).toBe(slicer);
@@ -162,7 +250,13 @@ describe('PivotTableItemSlicer (42 declared members)', () => {
   });
   it('sheet reports the worksheet the slicer lives on', () => {
     const { sheet } = build();
-    const slicer = sheet.slicers.add('s1', 'pivot1', 'Buyer', undefined, SlicerType.pivotTable) as PivotTableItemSlicer;
+    const slicer = sheet.slicers.add(
+      's1',
+      'pivot1',
+      'Buyer',
+      undefined,
+      SlicerType.pivotTable,
+    ) as PivotTableItemSlicer;
     expect(slicer.sheet()).toBe(sheet);
   });
   it('sourceName reports the bound pivot field', () => {
@@ -172,15 +266,30 @@ describe('PivotTableItemSlicer (42 declared members)', () => {
     const slicer = item();
     expect(slicer.style('SlicerStyleDark1')).toBe(slicer);
     expect(slicer.getStyleName()).toBe('SlicerStyleDark1');
-    expect(slicer.style()).toBeInstanceOf((GC.Spread.Sheets.Slicers as unknown as { SlicerStyle: new () => unknown }).SlicerStyle);
+    expect(slicer.style()).toBeInstanceOf(
+      (
+        GC.Spread.Sheets.Slicers as unknown as {
+          SlicerStyle: new () => unknown;
+        }
+      ).SlicerStyle,
+    );
   });
 });
 
 describe('PivotTableTimelineSlicer (41 declared members)', () => {
   const geometry: [string, number][] = [
-    ['x', 33], ['y', 34], ['width', 335], ['height', 151],
-    ['startRow', 2], ['startColumn', 3], ['endRow', 4], ['endColumn', 5],
-    ['startRowOffset', 6], ['startColumnOffset', 7], ['endRowOffset', 8], ['endColumnOffset', 9],
+    ['x', 33],
+    ['y', 34],
+    ['width', 335],
+    ['height', 151],
+    ['startRow', 2],
+    ['startColumn', 3],
+    ['endRow', 4],
+    ['endColumn', 5],
+    ['startRowOffset', 6],
+    ['startColumnOffset', 7],
+    ['endRowOffset', 8],
+    ['endColumnOffset', 9],
   ];
   it.each(geometry)('%s stores the value and chains', (name, value) => {
     const bar = timeline();
@@ -189,9 +298,16 @@ describe('PivotTableTimelineSlicer (41 declared members)', () => {
   });
 
   const flags: [string, boolean][] = [
-    ['allowMove', false], ['allowResize', false], ['isLocked', true], ['isSelected', true],
-    ['isVisible', false], ['showHeader', false], ['dynamicMove', false],
-    ['showTimeLevel', false], ['showSelectionLabel', false], ['showHorizontalScrollbar', false],
+    ['allowMove', false],
+    ['allowResize', false],
+    ['isLocked', true],
+    ['isSelected', true],
+    ['isVisible', false],
+    ['showHeader', false],
+    ['dynamicMove', false],
+    ['showTimeLevel', false],
+    ['showSelectionLabel', false],
+    ['showHorizontalScrollbar', false],
   ];
   it.each(flags)('%s stores the value and chains', (name, value) => {
     const bar = timeline();
@@ -219,8 +335,21 @@ describe('PivotTableTimelineSlicer (41 declared members)', () => {
   });
   it('connectPivotTable attaches another pivot of the sheet', () => {
     const { sheet } = build();
-    sheet.pivotTables.add('pivot2', 'sourceData' as never, 12, 1, Layout, 'Medium2');
-    const bar = sheet.slicers.add('t1', 'pivot1', 'Date', undefined, SlicerType.pivotTimeline) as PivotTableTimelineSlicer;
+    sheet.pivotTables.add(
+      'pivot2',
+      'sourceData' as never,
+      12,
+      1,
+      Layout,
+      'Medium2',
+    );
+    const bar = sheet.slicers.add(
+      't1',
+      'pivot1',
+      'Date',
+      undefined,
+      SlicerType.pivotTimeline,
+    ) as PivotTableTimelineSlicer;
     bar.connectPivotTable('pivot2');
     expect(bar.isConnectedPivotTable('pivot2')).toBe(true);
   });
@@ -230,14 +359,31 @@ describe('PivotTableTimelineSlicer (41 declared members)', () => {
     expect(bar.isConnectedPivotTable('pivot1')).toBe(false);
   });
   it('getAllConnectedPivotTables answers the live pivot objects', () => {
-    const names = (timeline().getAllConnectedPivotTables() as { name(): string }[]).map(p => p.name());
+    const names = (
+      timeline().getAllConnectedPivotTables() as { name(): string }[]
+    ).map((p) => p.name());
     expect(names).toContain('pivot1');
   });
   it('getAllPivotTables answers every pivot of the timeline sheet', () => {
     const { sheet } = build();
-    sheet.pivotTables.add('pivot2', 'sourceData' as never, 12, 1, Layout, 'Medium2');
-    const bar = sheet.slicers.add('t1', 'pivot1', 'Date', undefined, SlicerType.pivotTimeline) as PivotTableTimelineSlicer;
-    const names = (bar.getAllPivotTables() as { name(): string }[]).map(p => p.name());
+    sheet.pivotTables.add(
+      'pivot2',
+      'sourceData' as never,
+      12,
+      1,
+      Layout,
+      'Medium2',
+    );
+    const bar = sheet.slicers.add(
+      't1',
+      'pivot1',
+      'Date',
+      undefined,
+      SlicerType.pivotTimeline,
+    ) as PivotTableTimelineSlicer;
+    const names = (bar.getAllPivotTables() as { name(): string }[]).map((p) =>
+      p.name(),
+    );
     expect(names.sort()).toEqual(['pivot1', 'pivot2']);
   });
   it('getConnectedPivotTableNameList answers the connected pivot names', () => {
@@ -253,7 +399,11 @@ describe('PivotTableTimelineSlicer (41 declared members)', () => {
   it('level defaults to months and stores the four timeline levels', () => {
     const bar = timeline();
     expect(bar.level()).toBe(TimelineLevel.months);
-    for (const value of [TimelineLevel.years, TimelineLevel.quarters, TimelineLevel.days]) {
+    for (const value of [
+      TimelineLevel.years,
+      TimelineLevel.quarters,
+      TimelineLevel.days,
+    ]) {
       expect(bar.level(value)).toBe(bar);
       expect(bar.level()).toBe(value);
     }
@@ -265,7 +415,13 @@ describe('PivotTableTimelineSlicer (41 declared members)', () => {
   });
   it('name renames the timeline in its collection', () => {
     const { sheet } = build();
-    const bar = sheet.slicers.add('t1', 'pivot1', 'Date', undefined, SlicerType.pivotTimeline) as PivotTableTimelineSlicer;
+    const bar = sheet.slicers.add(
+      't1',
+      'pivot1',
+      'Date',
+      undefined,
+      SlicerType.pivotTimeline,
+    ) as PivotTableTimelineSlicer;
     bar.name('t2');
     expect(bar.name()).toBe('t2');
     expect(sheet.slicers.get('t2')).toBe(bar);
@@ -291,7 +447,13 @@ describe('PivotTableTimelineSlicer (41 declared members)', () => {
   });
   it('sheet reports the worksheet the timeline lives on', () => {
     const { sheet } = build();
-    const bar = sheet.slicers.add('t1', 'pivot1', 'Date', undefined, SlicerType.pivotTimeline) as PivotTableTimelineSlicer;
+    const bar = sheet.slicers.add(
+      't1',
+      'pivot1',
+      'Date',
+      undefined,
+      SlicerType.pivotTimeline,
+    ) as PivotTableTimelineSlicer;
     expect(bar.sheet()).toBe(sheet);
   });
   it('sourceName reports the bound date field', () => {

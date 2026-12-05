@@ -26,28 +26,48 @@ proto.hasPointerCapture ??= () => false;
 function host(width = 600, height = 400) {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: width },
+    clientHeight: { configurable: true, value: height },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
   const view = workbook._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: width },
+    clientHeight: { configurable: true, value: height },
+  });
   view.layout();
   view.computeSlots();
-  const rowHeaderW = sheet.getColumnWidth(0, GC.Spread.Sheets.SheetArea.rowHeader) ?? 0;
-  const colHeaderH = sheet.getRowHeight(0, GC.Spread.Sheets.SheetArea.colHeader) ?? 0;
+  const rowHeaderW =
+    sheet.getColumnWidth(0, GC.Spread.Sheets.SheetArea.rowHeader) ?? 0;
+  const colHeaderH =
+    sheet.getRowHeight(0, GC.Spread.Sheets.SheetArea.colHeader) ?? 0;
   const colW = () => sheet.getColumnWidth(0) ?? 0;
   const rowH = (row: number) => sheet.getRowHeight(row) ?? 0;
   return {
-    sheet, view, workbook,
+    sheet,
+    view,
+    workbook,
     rowHeaderX: rowHeaderW / 2,
     headerY: colHeaderH / 2,
     rowY: (row: number) => colHeaderH + row * rowH(row) + rowH(row) / 2, // uniform default heights
     colX: (col: number) => rowHeaderW + col * colW() + colW() / 2,
-    rowHeaderPoint: (row: number) => ({ x: rowHeaderW / 2, y: colHeaderH + row * rowH(row) + rowH(row) / 2 }),
-    colHeaderPoint: (col: number) => ({ x: rowHeaderW + col * colW() + colW() / 2, y: colHeaderH / 2 }),
+    rowHeaderPoint: (row: number) => ({
+      x: rowHeaderW / 2,
+      y: colHeaderH + row * rowH(row) + rowH(row) / 2,
+    }),
+    colHeaderPoint: (col: number) => ({
+      x: rowHeaderW + col * colW() + colW() / 2,
+      y: colHeaderH / 2,
+    }),
     cornerPoint: () => ({ x: rowHeaderW / 2, y: colHeaderH / 2 }),
-    cellPoint: (row: number, col: number) => ({ x: rowHeaderW + col * colW() + colW() / 2, y: colHeaderH + row * rowH(row) + rowH(row) / 2 }),
-    ranges: () => sheet.getSelections().map(r => [r.row, r.col, r.rowCount, r.colCount]),
+    cellPoint: (row: number, col: number) => ({
+      x: rowHeaderW + col * colW() + colW() / 2,
+      y: colHeaderH + row * rowH(row) + rowH(row) / 2,
+    }),
+    ranges: () =>
+      sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount]),
     active: () => [sheet.getActiveRowIndex(), sheet.getActiveColumnIndex()],
   };
 }
@@ -55,29 +75,87 @@ function host(width = 600, height = 400) {
 type View = ReturnType<typeof host>;
 
 /** jsdom has no PointerEvent: build the shape our handlers read. */
-function press(h: View, p: { x: number; y: number }, shiftKey = false, ctrlKey = false): void {
+function press(
+  h: View,
+  p: { x: number; y: number },
+  shiftKey = false,
+  ctrlKey = false,
+): void {
   for (const type of ['pointerdown', 'pointerup']) {
-    const event = new Event(type, { bubbles: true, cancelable: true }) as Event & Record<string, unknown>;
-    Object.assign(event, { clientX: p.x, clientY: p.y, pointerId: 1, button: 0, buttons: type === 'pointerdown' ? 1 : 0, shiftKey, ctrlKey, metaKey: false, pointerType: 'mouse' });
+    const event = new Event(type, {
+      bubbles: true,
+      cancelable: true,
+    }) as Event & Record<string, unknown>;
+    Object.assign(event, {
+      clientX: p.x,
+      clientY: p.y,
+      pointerId: 1,
+      button: 0,
+      buttons: type === 'pointerdown' ? 1 : 0,
+      shiftKey,
+      ctrlKey,
+      metaKey: false,
+      pointerType: 'mouse',
+    });
     h.view.overlay.dispatchEvent(event);
   }
 }
 
-function drag(h: View, from: { x: number; y: number }, to: { x: number; y: number }, shiftKey = false): void {
+function drag(
+  h: View,
+  from: { x: number; y: number },
+  to: { x: number; y: number },
+  shiftKey = false,
+): void {
   const fire = (type: string, p: { x: number; y: number }, buttons: number) => {
-    const event = new Event(type, { bubbles: true, cancelable: true }) as Event & Record<string, unknown>;
-    Object.assign(event, { clientX: p.x, clientY: p.y, pointerId: 1, button: 0, buttons, shiftKey, ctrlKey: false, metaKey: false, pointerType: 'mouse' });
+    const event = new Event(type, {
+      bubbles: true,
+      cancelable: true,
+    }) as Event & Record<string, unknown>;
+    Object.assign(event, {
+      clientX: p.x,
+      clientY: p.y,
+      pointerId: 1,
+      button: 0,
+      buttons,
+      shiftKey,
+      ctrlKey: false,
+      metaKey: false,
+      pointerType: 'mouse',
+    });
     h.view.overlay.dispatchEvent(event);
   };
-  fire('pointerdown', from, 1); fire('pointermove', to, 1); fire('pointerup', to, 0);
+  fire('pointerdown', from, 1);
+  fire('pointermove', to, 1);
+  fire('pointerup', to, 0);
 }
 
 /** Real KeyboardEvent shape: our keydown handler reads keyCode (jsdom default 0 -> define it). */
 function key(h: View, k: string, shiftKey = false, ctrlKey = false): void {
-  const code = k === ' ' ? 32 : k === 'ArrowDown' ? 40 : k === 'ArrowRight' ? 39 : k === 'ArrowUp' ? 38 : k === 'ArrowLeft' ? 37 : k.charCodeAt(0);
+  const code =
+    k === ' '
+      ? 32
+      : k === 'ArrowDown'
+        ? 40
+        : k === 'ArrowRight'
+          ? 39
+          : k === 'ArrowUp'
+            ? 38
+            : k === 'ArrowLeft'
+              ? 37
+              : k.charCodeAt(0);
   h.view.root.focus();
   for (const type of ['keydown', 'keyup']) {
-    const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, key: k, code: k === ' ' ? 'Space' : k, shiftKey, ctrlKey, metaKey: false, altKey: false });
+    const event = new KeyboardEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      key: k,
+      code: k === ' ' ? 'Space' : k,
+      shiftKey,
+      ctrlKey,
+      metaKey: false,
+      altKey: false,
+    });
     Object.defineProperty(event, 'keyCode', { get: () => code });
     Object.defineProperty(event, 'which', { get: () => code });
     h.view.root.dispatchEvent(event);
@@ -89,7 +167,10 @@ describe('Ctrl+click on row/column headers (official battery)', () => {
     const h = host();
     press(h, h.rowHeaderPoint(1));
     press(h, h.rowHeaderPoint(4), false, true);
-    expect(h.ranges()).toEqual([[1, -1, 1, 20], [4, -1, 1, 20]]);
+    expect(h.ranges()).toEqual([
+      [1, -1, 1, 20],
+      [4, -1, 1, 20],
+    ]);
     expect(h.active()).toEqual([4, 0]);
     press(h, h.rowHeaderPoint(1), false, true);
     expect(h.ranges()).toEqual([[4, -1, 1, 20]]);
@@ -99,7 +180,10 @@ describe('Ctrl+click on row/column headers (official battery)', () => {
     const h = host();
     press(h, h.rowHeaderPoint(1));
     press(h, h.colHeaderPoint(2), false, true);
-    expect(h.ranges()).toEqual([[1, -1, 1, 20], [-1, 2, 200, 1]]);
+    expect(h.ranges()).toEqual([
+      [1, -1, 1, 20],
+      [-1, 2, 200, 1],
+    ]);
     expect(h.active()).toEqual([0, 2]);
   });
   it('Ctrl+Space after several whole-row selections wholes only the last range', () => {
@@ -107,7 +191,10 @@ describe('Ctrl+click on row/column headers (official battery)', () => {
     press(h, h.rowHeaderPoint(1));
     press(h, h.rowHeaderPoint(4), false, true);
     key(h, ' ', false, true);
-    expect(h.ranges()).toEqual([[1, -1, 1, 20], [-1, -1, 200, 20]]);
+    expect(h.ranges()).toEqual([
+      [1, -1, 1, 20],
+      [-1, -1, 200, 20],
+    ]);
     expect(h.active()).toEqual([4, 0]);
   });
 });
@@ -150,7 +237,10 @@ describe('Shift+click between cells and headers (official battery)', () => {
     press(h, h.rowHeaderPoint(1));
     press(h, h.rowHeaderPoint(4), false, true);
     press(h, h.cellPoint(0, 3), true);
-    expect(h.ranges()).toEqual([[1, -1, 1, 20], [0, 0, 5, 4]]);
+    expect(h.ranges()).toEqual([
+      [1, -1, 1, 20],
+      [0, 0, 5, 4],
+    ]);
     expect(h.active()).toEqual([4, 0]);
   });
 });

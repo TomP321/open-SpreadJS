@@ -36,7 +36,10 @@ usano i nomi `@sheetsmith/...`; se hai configurato alias, usa lo
 specifier che risolve la stessa istanza peer nella tua app.
 
 ```ts
-import { resources, italianResources } from '@sheetsmith/spread-sheets-designer-resources-it';
+import {
+  resources,
+  italianResources,
+} from '@sheetsmith/spread-sheets-designer-resources-it';
 
 console.log(resources.ribbon.home.bold); // Grassetto
 console.log(italianResources.formatDialog.title); // Formato celle
@@ -52,6 +55,7 @@ Le risorse vengono acquisite in inizializzazione: registrare il catalogo
 dopo aver creato l'editor non aggiorna automaticamente le etichette già montate.
 
 **Wrong:**
+
 ```ts
 import { Designer } from '@sheetsmith/spread-sheets-designer';
 
@@ -60,6 +64,7 @@ await import('@sheetsmith/spread-sheets-designer-resources-it');
 ```
 
 **Correct:**
+
 ```ts
 import { Designer } from '@sheetsmith/spread-sheets-designer';
 import '@sheetsmith/spread-sheets-designer-resources-it';
@@ -78,11 +83,13 @@ L'italiano non è una prop da passare al provider.
 Un modulo già valutato non riesegue il side effect all'import.
 
 **Wrong:**
+
 ```ts
 await import('@sheetsmith/spread-sheets-designer-resources-it'); // già caricato
 ```
 
 **Correct:**
+
 ```ts
 import { getResources, setResources } from '@sheetsmith/spread-sheets-designer';
 import { italianResources } from '@sheetsmith/spread-sheets-designer-resources-it';
@@ -103,6 +110,7 @@ I due export sono alias, non copie indipendenti. Tratta entrambi,
 e il risultato di `getResources()`, in sola lettura.
 
 **Wrong:**
+
 ```ts
 import { italianResources } from '@sheetsmith/spread-sheets-designer-resources-it';
 
@@ -110,11 +118,15 @@ italianResources.ribbon.home.bold = 'Evidenzia';
 ```
 
 **Correct:**
+
 ```ts
 import { setResources } from '@sheetsmith/spread-sheets-designer';
 import '@sheetsmith/spread-sheets-designer-resources-it';
 
-setResources({ ribbon: { home: { bold: 'Evidenzia' } }, custom: { greeting: 'Ciao' } });
+setResources({
+  ribbon: { home: { bold: 'Evidenzia' } },
+  custom: { greeting: 'Ciao' },
+});
 ```
 
 Personalizza le risorse tramite `setResources` dopo aver registrato la lingua

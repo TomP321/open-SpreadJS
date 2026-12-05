@@ -12,7 +12,10 @@ import { extendView } from './view-helpers.ts';
 {
   const register = sheetsNamespace(core)._registerBarcodeFunctions;
   if (typeof register === 'function') register();
-  else console.warn('[Sheetsmith Designer] the paired core exposes no _registerBarcodeFunctions hook; BC_* formulas stay #NAME?');
+  else
+    console.warn(
+      '[Sheetsmith Designer] the paired core exposes no _registerBarcodeFunctions hook; BC_* formulas stay #NAME?',
+    );
 }
 
 /**
@@ -54,15 +57,25 @@ export interface SheetsNamespaceExtras {
    *  for a selected non-formula cell — culture separators, `TRUE`/`FALSE`, General dates). */
   _generalText?: (value: unknown) => string;
 }
-export function sheetsNamespace(gc: GCRoot): SheetsNamespaceExtras & GCRoot['Spread']['Sheets'] {
-  return extendView<SheetsNamespaceExtras, GCRoot['Spread']['Sheets']>(gc.Spread.Sheets);
+export function sheetsNamespace(
+  gc: GCRoot,
+): SheetsNamespaceExtras & GCRoot['Spread']['Sheets'] {
+  return extendView<SheetsNamespaceExtras, GCRoot['Spread']['Sheets']>(
+    gc.Spread.Sheets,
+  );
 }
 
 /* -------------------------------------------------------- namespace views --- */
 
 /** `GC.Spread.Common.UserManager` with the core's internal display-name cache (used by the threaded-comments panel for mention blocks). */
-export interface UserManagerView { _knownNameSync?(userId?: string): string | undefined }
-export function userManager(gc: GCRoot | undefined): UserManagerView & object | undefined {
+export interface UserManagerView {
+  _knownNameSync?(userId?: string): string | undefined;
+}
+export function userManager(
+  gc: GCRoot | undefined,
+): (UserManagerView & object) | undefined {
   const manager = gc?.Spread?.Common?.UserManager;
-  return manager === undefined ? undefined : extendView<UserManagerView, NonNullable<typeof manager>>(manager);
+  return manager === undefined
+    ? undefined
+    : extendView<UserManagerView, NonNullable<typeof manager>>(manager);
 }

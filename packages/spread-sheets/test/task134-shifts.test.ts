@@ -15,7 +15,8 @@ const CF = S.ConditionalFormatting;
 const area = S.SheetArea.viewport;
 
 const style = (props: Partial<StyleT>) => Object.assign(new S.Style(), props);
-const range = (row: number, col: number, rowCount = 1, colCount = 1) => new S.Range(row, col, rowCount, colCount);
+const range = (row: number, col: number, rowCount = 1, colCount = 1) =>
+  new S.Range(row, col, rowCount, colCount);
 
 /** The battery's seeded sheet: one rule, one validator, one table, one name, all anchored. */
 function seeded() {
@@ -23,17 +24,56 @@ function seeded() {
   const sh = wb.getActiveSheet();
   sh.setRowCount(40);
   sh.setColumnCount(20);
-  sh.conditionalFormats.addCellValueRule(CF.ComparisonOperators.greaterThan, 5, '', style({ backColor: '#0f0' }), [range(11, 0, 3, 3)]);
-  sh.setDataValidator(12, 0, 2, 2, S.DataValidation.createNumberValidator(CF.ComparisonOperators.between, 1, 10, true));
+  sh.conditionalFormats.addCellValueRule(
+    CF.ComparisonOperators.greaterThan,
+    5,
+    '',
+    style({ backColor: '#0f0' }),
+    [range(11, 0, 3, 3)],
+  );
+  sh.setDataValidator(
+    12,
+    0,
+    2,
+    2,
+    S.DataValidation.createNumberValidator(
+      CF.ComparisonOperators.between,
+      1,
+      10,
+      true,
+    ),
+  );
   sh.tables.add('MyTable1', 0, 15, 4, 3);
   sh.addCustomName('MyName1', '=$A$16', 0, 0);
   const view = () => {
     const json = sh.toJSON();
     return {
-      cf: (json.conditionalFormats as { rules: { ranges: { row: number; col: number; rowCount: number; colCount: number }[] }[] }).rules[0].ranges.map((r) => [r.row, r.col, r.rowCount, r.colCount]),
-      validations: ((json.validations as { ranges: string }[]) || []).map((v) => v.ranges),
-      tables: ((json.tables as { row: number; col: number; rowCount: number; colCount: number }[]) || []).map((t) => [t.row, t.col, t.rowCount, t.colCount]),
-      names: ((json.names as { formula: string }[]) || []).map((n) => n.formula),
+      cf: (
+        json.conditionalFormats as {
+          rules: {
+            ranges: {
+              row: number;
+              col: number;
+              rowCount: number;
+              colCount: number;
+            }[];
+          }[];
+        }
+      ).rules[0].ranges.map((r) => [r.row, r.col, r.rowCount, r.colCount]),
+      validations: ((json.validations as { ranges: string }[]) || []).map(
+        (v) => v.ranges,
+      ),
+      tables: (
+        (json.tables as {
+          row: number;
+          col: number;
+          rowCount: number;
+          colCount: number;
+        }[]) || []
+      ).map((t) => [t.row, t.col, t.rowCount, t.colCount]),
+      names: ((json.names as { formula: string }[]) || []).map(
+        (n) => n.formula,
+      ),
     };
   };
   return { sh, view };
@@ -76,7 +116,13 @@ describe('TASK 134 custom names follow the sheet structure', () => {
     const target = new S.Workbook().getActiveSheet();
     target.fromJSON(json);
     expect(target.toJSON().names).toEqual([
-      { name: 'MyName1', formula: 'Sheet1!$A$16', row: 0, col: 0, isReadOnly: false },
+      {
+        name: 'MyName1',
+        formula: 'Sheet1!$A$16',
+        row: 0,
+        col: 0,
+        isReadOnly: false,
+      },
     ]);
     expect(target.getCustomName('MyName1').getRow()).toBe(0);
   });
@@ -161,12 +207,23 @@ describe('TASK 134 named styles and sheet defaults', () => {
   it('writes borders per side and ignores the trial-unused inner/outer options (batt3 `borderInnerOuter`)', () => {
     const wb = new S.Workbook();
     const sh = wb.getActiveSheet();
-    sh.getRange(12, 0, 3, 3).setBorder(new S.LineBorder('#000000', S.LineStyle.medium), { inner: true } as { all?: boolean });
+    sh.getRange(12, 0, 3, 3).setBorder(
+      new S.LineBorder('#000000', S.LineStyle.medium),
+      { inner: true } as { all?: boolean },
+    );
     expect(sh.getStyle(12, 0, area)).toBeFalsy();
     expect(sh.getStyle(13, 1, area)).toBeFalsy();
-    sh.getRange(14, 0, 2, 2).setBorder(new S.LineBorder('#00ff00', S.LineStyle.dotted), { top: true, bottom: true, left: true, right: true });
+    sh.getRange(14, 0, 2, 2).setBorder(
+      new S.LineBorder('#00ff00', S.LineStyle.dotted),
+      { top: true, bottom: true, left: true, right: true },
+    );
     const corner = sh.getStyle(14, 0, area) as StyleT;
-    expect(JSON.stringify({ borderLeft: corner.borderLeft, borderTop: corner.borderTop })).toBe(
+    expect(
+      JSON.stringify({
+        borderLeft: corner.borderLeft,
+        borderTop: corner.borderTop,
+      }),
+    ).toBe(
       '{"borderLeft":{"color":"#00ff00","style":4},"borderTop":{"color":"#00ff00","style":4}}',
     );
   });
@@ -178,7 +235,9 @@ describe('TASK 134 named styles and sheet defaults', () => {
     expect(() => {
       (sh.defaults as Record<string, unknown>).font = '18px Arial';
     }).not.toThrow();
-    expect((sh.getActualStyle(6, 0, area) as StyleT).font).toBe('14.6667px Calibri');
+    expect((sh.getActualStyle(6, 0, area) as StyleT).font).toBe(
+      '14.6667px Calibri',
+    );
     expect(() => {
       (sh.defaults as unknown as { rowHeight: number }).rowHeight = -1;
     }).toThrow('Invalid default dimension');

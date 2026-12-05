@@ -28,7 +28,12 @@ export default function App() {
         <Worksheet name="Inventory" dataSource={rows}>
           <Column dataField="item" headerText="Item" width={160} />
           <Column dataField="qty" headerText="Qty" width={90} />
-          <Column dataField="price" headerText="Price" width={110} formatter="$#,##0.00" />
+          <Column
+            dataField="price"
+            headerText="Price"
+            width={110}
+            formatter="$#,##0.00"
+          />
         </Worksheet>
       </SpreadSheets>
     </div>

@@ -9,7 +9,11 @@ import { unterminatedField } from './csv-unterminated.ts';
  * closing quote the remaining characters continue the same field (trial
  * `.probe/t128-probe8.json`: `"a,b";y` → `a,b;y`).
  */
-export function parseRows(text: string, rowDelimiter: string, columnDelimiter: string): string[][] {
+export function parseRows(
+  text: string,
+  rowDelimiter: string,
+  columnDelimiter: string,
+): string[][] {
   const rows: string[][] = [];
   let row: string[] = [],
     field = '',

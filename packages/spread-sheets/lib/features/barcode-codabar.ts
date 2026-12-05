@@ -11,11 +11,26 @@
  * (verified against a third-party decoder).
  */
 const CODABAR_PATTERNS: Record<string, [number[], number[]]> = {
-  '0': [[4], [3]], '1': [[3], [3]], '4': [[2], [3]], '5': [[1], [3]],
-  '2': [[4], [2]], '-': [[3], [2]], '$': [[2], [2]], '9': [[1], [2]],
-  '6': [[4], [1]], '7': [[3], [1]], '8': [[2], [1]], '3': [[1], [1]],
-  '.': [[1, 2, 3], []], '/': [[1, 2, 4], []], ':': [[1, 3, 4], []], '+': [[2, 3, 4], []],
-  A: [[2], [2, 3]], B: [[4], [1, 2]], C: [[4], [2, 3]], D: [[3], [2, 3]],
+  '0': [[4], [3]],
+  '1': [[3], [3]],
+  '4': [[2], [3]],
+  '5': [[1], [3]],
+  '2': [[4], [2]],
+  '-': [[3], [2]],
+  $: [[2], [2]],
+  '9': [[1], [2]],
+  '6': [[4], [1]],
+  '7': [[3], [1]],
+  '8': [[2], [1]],
+  '3': [[1], [1]],
+  '.': [[1, 2, 3], []],
+  '/': [[1, 2, 4], []],
+  ':': [[1, 3, 4], []],
+  '+': [[2, 3, 4], []],
+  A: [[2], [2, 3]],
+  B: [[4], [1, 2]],
+  C: [[4], [2, 3]],
+  D: [[3], [2, 3]],
 };
 
 function codabarWidths(char: string): number[] | null {
@@ -24,7 +39,8 @@ function codabarWidths(char: string): number[] | null {
   const [bars, spaces] = entry;
   const widths: number[] = [];
   for (let element = 1; element <= 7; element++) {
-    if (element % 2 === 1) widths.push(bars.includes((element + 1) / 2) ? 3 : 1);
+    if (element % 2 === 1)
+      widths.push(bars.includes((element + 1) / 2) ? 3 : 1);
     else widths.push(spaces.includes(element / 2) ? 3 : 1);
   }
   return widths;

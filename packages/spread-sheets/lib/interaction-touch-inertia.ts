@@ -8,7 +8,10 @@ export const interactionTouchInertiaMethods = {
   },
   startInertia(v: { vx: number; vy: number } | undefined): void {
     if (!v || (Math.abs(v.vx) < 0.02 && Math.abs(v.vy) < 0.02)) return;
-    let vx = v.vx, vy = v.vy, last = performance.now(), frames = 0;
+    let vx = v.vx,
+      vy = v.vy,
+      last = performance.now(),
+      frames = 0;
     // Ignore the rAF timestamp: jsdom delivers it on a different clock than performance.now(),
     // so measure frame gaps with performance.now() alone.
     const step = (): void => {
@@ -19,10 +22,17 @@ export const interactionTouchInertiaMethods = {
         last = now;
         const frame = Math.min(64, dt);
         const decay = Math.exp(-frame / 110);
-        vx *= decay; vy *= decay;
-        this.view.scroll(vy * frame / this.view.zoom, vx * frame / this.view.zoom);
+        vx *= decay;
+        vy *= decay;
+        this.view.scroll(
+          (vy * frame) / this.view.zoom,
+          (vx * frame) / this.view.zoom,
+        );
       }
-      if (++frames > 400 || (Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05)) { this.inertia = undefined; return; }
+      if (++frames > 400 || (Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05)) {
+        this.inertia = undefined;
+        return;
+      }
       this.inertia = requestAnimationFrame(step);
     };
     this.inertia = requestAnimationFrame(step);

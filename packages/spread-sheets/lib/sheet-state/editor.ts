@@ -13,7 +13,10 @@ export function startEdit(sheet: Worksheet): void {
 export function setEditorStatus(sheet: Worksheet, status: number): void {
   sheet.editorStatusValue = status;
 }
-export function endEdit(sheet: Worksheet, _ignoreValueChange?: boolean): boolean {
+export function endEdit(
+  sheet: Worksheet,
+  _ignoreValueChange?: boolean,
+): boolean {
   sheet.editorStatusValue = EditorStatus.ready;
   return true;
 }

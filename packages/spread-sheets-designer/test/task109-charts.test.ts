@@ -16,7 +16,11 @@ import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import { CHART_TYPE_TILES } from '../lib/dialogs/ChartTypeDialogs.tsx';
 
-function makeDesigner(): { d: any; sheet: any; opened: { template: string; data: any; ok: any; cancel: any }[] } {
+function makeDesigner(): {
+  d: any;
+  sheet: any;
+  opened: { template: string; data: any; ok: any; cancel: any }[];
+} {
   const workbook = new GC.Spread.Sheets.Workbook();
   const sheet = workbook.getActiveSheet();
   const rows = [
@@ -26,7 +30,9 @@ function makeDesigner(): { d: any; sheet: any; opened: { template: string; data:
     ['East', 75, 80, 90, 100, 345],
     ['West', 110, 115, 105, 130, 460],
   ];
-  rows.forEach((row, r) => row.forEach((value, c) => sheet.setValue(r, c, value)));
+  rows.forEach((row, r) =>
+    row.forEach((value, c) => sheet.setValue(r, c, value)),
+  );
   sheet.setSelection(0, 0, 5, 6);
   const opened: { template: string; data: any; ok: any; cancel: any }[] = [];
   const d: any = {
@@ -34,7 +40,8 @@ function makeDesigner(): { d: any; sheet: any; opened: { template: string; data:
     spreadsheet: workbook,
     getWorkbook: () => workbook,
     invalidate: () => undefined,
-    showDialog: (template: string, data: any, ok: any, cancel: any) => opened.push({ template, data, ok, cancel }),
+    showDialog: (template: string, data: any, ok: any, cancel: any) =>
+      opened.push({ template, data, ok, cancel }),
     showMessageBox: () => undefined,
     executeCommand: () => undefined,
   };
@@ -68,26 +75,39 @@ describe('TASK 109 insertChart dialog', () => {
     /* Trial anchor rule (re-measured on the trial 2026-11-24 through the public API):
      * x = selection right + 20 with the trial's own widths — for this plain 6x62 px sheet
      * that is 6*62+20 = 392 (the compare app's A/F widths 110/90 give the 468 of the e2e spec). */
-    expect({ x: chart.x(), y: chart.y(), width: chart.width(), height: chart.height() }).toEqual({ x: 392, y: 20, width: 480, height: 300 });
-    expect(chart.chartType()).toBe(GC.Spread.Sheets.Charts.ChartType.lineStacked);
-    const refs = (chart.series().get() as any[]);
+    expect({
+      x: chart.x(),
+      y: chart.y(),
+      width: chart.width(),
+      height: chart.height(),
+    }).toEqual({ x: 392, y: 20, width: 480, height: 300 });
+    expect(chart.chartType()).toBe(
+      GC.Spread.Sheets.Charts.ChartType.lineStacked,
+    );
+    const refs = chart.series().get() as any[];
     /* Series references keep the trial's qualified form (core charts-family tests). */
     expect(refs[0].name).toBe('Sheet1!$A$2');
     expect(refs[0].yValues).toContain('$B$2');
-    expect((CHART_TYPE_TILES.Line[1].typeName)).toBe('lineStacked');
+    expect(CHART_TYPE_TILES.Line[1].typeName).toBe('lineStacked');
   });
 
   it('OK with a Combo preset splits the plot groups; an open dialog inserts nothing', () => {
     const { d, sheet, opened } = makeDesigner();
     applyBuiltin(d as never, 'insertChart', {});
-    opened[0].ok({ category: 'Combo', tile: 0, comboBase: { first: 'columnClustered', second: 'line', axisGroup: 0 } });
+    opened[0].ok({
+      category: 'Combo',
+      tile: 0,
+      comboBase: { first: 'columnClustered', second: 'line', axisGroup: 0 },
+    });
     const chart = sheet.charts.all()[0];
     const series = chart.series().get() as any[];
     /* Trial (measured 2026-11-24 by inserting through the trial dialog itself with the
      * same A1:F5 data): combo charts report the `combo` placeholder 0 through the getter,
      * and the series view reports 12,12,9,9 (the line group without markers = `line`). */
     expect(chart.chartType()).toBe(0);
-    expect(series.map((item) => Number(item.chartType))).toEqual([12, 12, 9, 9]);
+    expect(series.map((item) => Number(item.chartType))).toEqual([
+      12, 12, 9, 9,
+    ]);
     expect(series.map((item) => Number(item.axisGroup))).toEqual([0, 0, 0, 0]);
     const groups = (chart as any)._space.chart.plotArea.chartGroups;
     expect(groups.length).toBe(2);
@@ -109,9 +129,16 @@ describe('TASK 109 chart gallery items', () => {
     applyBuiltin(d as never, 'clusteredColumnChart', {});
     const chart = sheet.charts.all()[0];
     expect(chart).toBeTruthy();
-    expect({ x: chart.x(), y: chart.y(), width: chart.width(), height: chart.height() }).toEqual({ x: 392, y: 20, width: 480, height: 300 });
-    expect(chart.chartType()).toBe(GC.Spread.Sheets.Charts.ChartType.columnClustered);
-    const refs = (chart.series().get() as any[]);
+    expect({
+      x: chart.x(),
+      y: chart.y(),
+      width: chart.width(),
+      height: chart.height(),
+    }).toEqual({ x: 392, y: 20, width: 480, height: 300 });
+    expect(chart.chartType()).toBe(
+      GC.Spread.Sheets.Charts.ChartType.columnClustered,
+    );
+    const refs = chart.series().get() as any[];
     expect(refs[0].name).toBe('Sheet1!$A$2');
     expect(refs[0].yValues).toContain('$B$2');
   });

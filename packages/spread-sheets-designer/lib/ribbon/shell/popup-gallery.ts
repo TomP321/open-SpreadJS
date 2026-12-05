@@ -1,5 +1,8 @@
-import type { RibbonMenuState } from "../../designer-api.ts";
-import { chartPreviewGalleries, isChartPreviewGallery } from "../chart-galleries.tsx";
+import type { RibbonMenuState } from '../../designer-api.ts';
+import {
+  chartPreviewGalleries,
+  isChartPreviewGallery,
+} from '../chart-galleries.tsx';
 
 /** TASK 113: the trial clamps the Format Table gallery to the space left under the ribbon
  *  (host height − gallery top − 26 px; measured 576 px visible at a 720 px host, natural

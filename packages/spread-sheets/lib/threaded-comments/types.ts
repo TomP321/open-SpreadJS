@@ -13,9 +13,19 @@ export enum ThreadedCommentFilterType {
   ResolvedOnly = 4,
 }
 
-export interface ITextBlock { type: ContentType.text; value: string; }
-export interface IMentionBlock { type: ContentType.mention; userId: string; }
-export interface ILinkBlock { type: ContentType.link; href: string; text: string; }
+export interface ITextBlock {
+  type: ContentType.text;
+  value: string;
+}
+export interface IMentionBlock {
+  type: ContentType.mention;
+  userId: string;
+}
+export interface ILinkBlock {
+  type: ContentType.link;
+  href: string;
+  text: string;
+}
 export type IContentBlock = ITextBlock | IMentionBlock | ILinkBlock;
 
 export interface IReply {

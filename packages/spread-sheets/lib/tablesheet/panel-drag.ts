@@ -5,7 +5,13 @@ export function bindDocumentDrag(this: PanelState): void {
   if (this.documentDragCleanup) return;
   const handleMove = (event: MouseEvent): void => {
     const drag = this.pointerDrag;
-    if (drag && !drag.active && (Math.abs(event.clientX - drag.x) > 3 || Math.abs(event.clientY - drag.y) > 3)) drag.active = true;
+    if (
+      drag &&
+      !drag.active &&
+      (Math.abs(event.clientX - drag.x) > 3 ||
+        Math.abs(event.clientY - drag.y) > 3)
+    )
+      drag.active = true;
   };
   const handleUp = (event: MouseEvent): void => {
     const drag = this.pointerDrag;
@@ -18,10 +24,14 @@ export function bindDocumentDrag(this: PanelState): void {
     if (!drag.group) {
       if (list && this.hasGroup(drag.field) === -1) {
         this.addGroup(drag.field);
-        this.markMoveSpan(String(this.columns()[drag.index]?.caption ?? drag.field));
+        this.markMoveSpan(
+          String(this.columns()[drag.index]?.caption ?? drag.field),
+        );
       }
     } else if (item) {
-      const destinationIndex = [...this.groupList.querySelectorAll('.gc-table-sheet-group-item')].indexOf(item);
+      const destinationIndex = [
+        ...this.groupList.querySelectorAll('.gc-table-sheet-group-item'),
+      ].indexOf(item);
       if (destinationIndex >= 0 && destinationIndex !== drag.index) {
         // Open group records contain the panel-specific hierarchy and summary descriptors.
         const groups = this.sheet.groupBy() as GroupEntry[];
@@ -46,7 +56,9 @@ export function bindDocumentDrag(this: PanelState): void {
 }
 
 export function markMoveSpan(this: PanelState, caption: string): void {
-  let span = this.root.querySelector<HTMLSpanElement>('.gc-table-sheet-move-span');
+  let span = this.root.querySelector<HTMLSpanElement>(
+    '.gc-table-sheet-move-span',
+  );
   if (!span) {
     span = document.createElement('span');
     span.className = 'gc-table-sheet-move-span';

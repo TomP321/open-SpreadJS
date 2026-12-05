@@ -1,7 +1,13 @@
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { IRibbonPanel } from '../types.ts';
 import { resolveRibbon } from '../config.ts';
-import { hasActiveFormulaSparkline, hasActiveSparkline, hasActiveTable, hasSelectedChart, hasSelectedObject } from '../contextual-actions.ts';
+import {
+  hasActiveFormulaSparkline,
+  hasActiveSparkline,
+  hasActiveTable,
+  hasSelectedChart,
+  hasSelectedObject,
+} from '../contextual-actions.ts';
 
 /**
  * Which trigger keeps each contextual tab visible (TASK 74): the trial shows a
@@ -29,7 +35,8 @@ export const contextualTriggers: Record<string, (d: Designer) => boolean> = {
   shapeFormat: (d) => d.hasSelectedShapes() || hasSelectedChart(d),
   chartDesign: (d) => hasSelectedChart(d),
   sparkLineDesign: (d) => hasActiveSparkline(d) && !hasSelectedObject(d),
-  formulaSparkLineDesign: (d) => hasActiveFormulaSparkline(d) && !hasSelectedObject(d),
+  formulaSparkLineDesign: (d) =>
+    hasActiveFormulaSparkline(d) && !hasSelectedObject(d),
   /* TASK 77: ONE function object for both pivot tabs. The ribbon's fresh-tab activation detects
    * "tabs sharing one trigger" by reference identity; two lambdas with the same body counted as
    * two triggers and the trial-vs-ours probe (t77-follow) showed our ribbon then activated the
@@ -39,23 +46,39 @@ export const contextualTriggers: Record<string, (d: Designer) => boolean> = {
 };
 
 /** Register (or override) the visibility trigger of a contextual ribbon tab. */
-export function setContextualTrigger(panelId: string, trigger: (d: Designer) => boolean): void {
+export function setContextualTrigger(
+  panelId: string,
+  trigger: (d: Designer) => boolean,
+): void {
   contextualTriggers[panelId] = trigger;
 }
 
 /** The trigger function registered for a panel (undefined when it has none). */
-export function contextualTrigger(panel: IRibbonPanel): ((d: Designer) => boolean) | undefined {
+export function contextualTrigger(
+  panel: IRibbonPanel,
+): ((d: Designer) => boolean) | undefined {
   return contextualTriggers[panel.id];
 }
 
-export function contextualTabVisible(d: Designer, panel: IRibbonPanel): boolean {
+export function contextualTabVisible(
+  d: Designer,
+  panel: IRibbonPanel,
+): boolean {
   const trigger = contextualTrigger(panel);
   return trigger ? trigger(d) : true;
 }
 
-export function currentRibbon(d: Designer): { panels: IRibbonPanel[]; ribbonHeight: number } {
+export function currentRibbon(d: Designer): {
+  panels: IRibbonPanel[];
+  ribbonHeight: number;
+} {
   const ribbon = resolveRibbon(d.getConfig());
   // Contextual tabs (Shape Format, PivotTable Analyze/Design, ...) only exist while their trigger holds.
-  const contextual = ribbon.contextualPanels.filter((panel) => contextualTabVisible(d, panel));
-  return { panels: [...ribbon.panels, ...contextual], ribbonHeight: ribbon.ribbonHeight };
+  const contextual = ribbon.contextualPanels.filter((panel) =>
+    contextualTabVisible(d, panel),
+  );
+  return {
+    panels: [...ribbon.panels, ...contextual],
+    ribbonHeight: ribbon.ribbonHeight,
+  };
 }

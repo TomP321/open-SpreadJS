@@ -11,14 +11,31 @@ interface BackstageFlagsProps {
   groupStarts?: readonly string[];
 }
 
-export const BackstageFlags: FC<BackstageFlagsProps> = ({ items, value, onChange, disabledKeys, groupStarts }) => {
+export const BackstageFlags: FC<BackstageFlagsProps> = ({
+  items,
+  value,
+  onChange,
+  disabledKeys,
+  groupStarts,
+}) => {
   const bs = useBackstageText();
   return (
     <Flex vertical className="gc-designer-backstage-flags">
       {items.map(([key, fallback]) => (
-        <Checkbox key={key} className={groupStarts?.includes(key) ? 'gc-designer-backstage-flag-group-start' : undefined} checked={value[key] ?? false}
-          disabled={disabledKeys?.includes(key)} indeterminate={disabledKeys?.includes(key)}
-          onChange={(event) => onChange({ ...value, [key]: event.target.checked })}>
+        <Checkbox
+          key={key}
+          className={
+            groupStarts?.includes(key)
+              ? 'gc-designer-backstage-flag-group-start'
+              : undefined
+          }
+          checked={value[key] ?? false}
+          disabled={disabledKeys?.includes(key)}
+          indeterminate={disabledKeys?.includes(key)}
+          onChange={(event) =>
+            onChange({ ...value, [key]: event.target.checked })
+          }
+        >
           {bs(`flag.${key}`, fallback)}
         </Checkbox>
       ))}

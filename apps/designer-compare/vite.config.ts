@@ -8,8 +8,12 @@ import { fileURLToPath } from 'node:url';
 // importer is one of our packages (same pattern as apps/compare).
 const ours = (rel: string) => fileURLToPath(new URL(rel, import.meta.url));
 const PEERS: Record<string, string> = {
-  '@mescius/spread-sheets': ours('../../packages/spread-sheets/dist/gc.spread.sheets.esm.js'),
-  '@mescius/spread-sheets-designer': ours('../../packages/spread-sheets-designer/dist/gc.spread.sheets.designer.esm.js'),
+  '@mescius/spread-sheets': ours(
+    '../../packages/spread-sheets/dist/gc.spread.sheets.esm.js',
+  ),
+  '@mescius/spread-sheets-designer': ours(
+    '../../packages/spread-sheets-designer/dist/gc.spread.sheets.designer.esm.js',
+  ),
 };
 
 export default defineConfig({
@@ -20,7 +24,8 @@ export default defineConfig({
       enforce: 'pre',
       resolveId(id, importer) {
         if (!id.startsWith('@mescius/') || !importer) return null;
-        if (!/[\\/]packages[\\/]spread-sheets[^\\/]*[\\/]/.test(importer)) return null;
+        if (!/[\\/]packages[\\/]spread-sheets[^\\/]*[\\/]/.test(importer))
+          return null;
         return PEERS[id] ?? null;
       },
     },

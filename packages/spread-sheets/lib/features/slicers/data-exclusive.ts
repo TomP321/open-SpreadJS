@@ -3,7 +3,10 @@ import { cellValue, cellText, inRange } from './data-cell-values.ts';
 import type { GeneralSlicerData } from './general-data.ts';
 import type { GeneralDataState } from './data-model-state.ts';
 
-export function generalSlicerDataExclusive(receiver: GeneralSlicerData, columnName: string): string[] {
+export function generalSlicerDataExclusive(
+  receiver: GeneralSlicerData,
+  columnName: string,
+): string[] {
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as GeneralDataState;
   const index = state.getColumnIndex(columnName);
@@ -12,12 +15,19 @@ export function generalSlicerDataExclusive(receiver: GeneralSlicerData, columnNa
   const result: string[] = [];
   for (const row of state.data) {
     const text = cellText(row[index]);
-    if (!seen.has(text)) { seen.set(text, true); result.push(text); }
+    if (!seen.has(text)) {
+      seen.set(text, true);
+      result.push(text);
+    }
   }
   return result;
 }
 
-export function generalSlicerDataExclusiveIndexOf(receiver: GeneralSlicerData, columnName: string, rowIndex: number): number {
+export function generalSlicerDataExclusiveIndexOf(
+  receiver: GeneralSlicerData,
+  columnName: string,
+  rowIndex: number,
+): number {
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as GeneralDataState;
   const index = state.getColumnIndex(columnName);
@@ -26,7 +36,11 @@ export function generalSlicerDataExclusiveIndexOf(receiver: GeneralSlicerData, c
   return state.exclusive(columnName).indexOf(text);
 }
 
-export function generalSlicerDataGetData(receiver: GeneralSlicerData, columnName: string, range?: ISlicerRangeConditional): string[] {
+export function generalSlicerDataGetData(
+  receiver: GeneralSlicerData,
+  columnName: string,
+  range?: ISlicerRangeConditional,
+): string[] {
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as GeneralDataState;
   const index = state.getColumnIndex(columnName);
@@ -40,7 +54,11 @@ export function generalSlicerDataGetData(receiver: GeneralSlicerData, columnName
   return out;
 }
 
-export function generalSlicerDataGetRowIndexes(receiver: GeneralSlicerData, columnName: string, exclusiveRowIndex: number): number[] {
+export function generalSlicerDataGetRowIndexes(
+  receiver: GeneralSlicerData,
+  columnName: string,
+  exclusiveRowIndex: number,
+): number[] {
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as GeneralDataState;
   const texts = state.exclusive(columnName);
@@ -48,6 +66,8 @@ export function generalSlicerDataGetRowIndexes(receiver: GeneralSlicerData, colu
   if (wanted === undefined) return [];
   const index = state.getColumnIndex(columnName);
   const out: number[] = [];
-  state.data.forEach((row, r) => { if (cellText(row[index]) === wanted) out.push(r); });
+  state.data.forEach((row, r) => {
+    if (cellText(row[index]) === wanted) out.push(r);
+  });
   return out;
 }

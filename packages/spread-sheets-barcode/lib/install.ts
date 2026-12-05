@@ -18,9 +18,12 @@ interface BarcodeCoreView {
  */
 export function install(gc: unknown): boolean {
   // L’host fornisce un namespace non tipizzato: verifica i membri opzionali senza imporre una classe concreta.
-  const register = (gc as BarcodeCoreView | null | undefined)?.Spread?.Sheets?._registerBarcodeFunctions;
+  const register = (gc as BarcodeCoreView | null | undefined)?.Spread?.Sheets
+    ?._registerBarcodeFunctions;
   if (typeof register !== 'function') {
-    console.warn('[sheetsmith/spread-sheets-barcode] no Sheetsmith core found (GC.Spread.Sheets._registerBarcodeFunctions is missing); install the @sheetsmith core under the @mescius/spread-sheets name, load the barcode add-in after it, and BC_* formulas will evaluate.');
+    console.warn(
+      '[sheetsmith/spread-sheets-barcode] no Sheetsmith core found (GC.Spread.Sheets._registerBarcodeFunctions is missing); install the @sheetsmith core under the @mescius/spread-sheets name, load the barcode add-in after it, and BC_* formulas will evaluate.',
+    );
     return false;
   }
   register();

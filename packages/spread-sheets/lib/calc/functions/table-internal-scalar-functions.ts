@@ -1,5 +1,9 @@
 import { define, type DefinedFunction } from './common.ts';
-import { argValue, isReference, scalarToText } from './table-internal-scalar.ts';
+import {
+  argValue,
+  isReference,
+  scalarToText,
+} from './table-internal-scalar.ts';
 import { isError, error, ErrorCode, parseNumberText } from '../values.ts';
 
 export const TABLE_INTERNAL_SCALAR_FUNCTIONS: DefinedFunction[] = [
@@ -32,7 +36,7 @@ export const TABLE_INTERNAL_SCALAR_FUNCTIONS: DefinedFunction[] = [
   // PHI: the standard normal probability density (PHI(1) = 0.241970724519143, PHI(0) = 0.398942280401433).
   define('PHI', 1, 1, (args) => {
     const x = args.number(0);
-    return Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+    return Math.exp((-x * x) / 2) / Math.sqrt(2 * Math.PI);
   }),
   // DBCS: full-width conversion (measured: DBCS(1) = "１", DBCS("foo") = "ｆｏｏ", DBCS(0) = "").
   define('DBCS', 1, 1, (args) => {
@@ -46,7 +50,8 @@ export const TABLE_INTERNAL_SCALAR_FUNCTIONS: DefinedFunction[] = [
     for (const ch of text) {
       const code = ch.charCodeAt(0);
       if (code === 0x20) out += '\u3000';
-      else if (code >= 0x21 && code <= 0x7e) out += String.fromCharCode(code - 0x21 + 0xff01);
+      else if (code >= 0x21 && code <= 0x7e)
+        out += String.fromCharCode(code - 0x21 + 0xff01);
       else out += ch;
     }
     return out;
@@ -56,7 +61,8 @@ export const TABLE_INTERNAL_SCALAR_FUNCTIONS: DefinedFunction[] = [
     const date = argValue(args, 0);
     if (isError(date)) return date;
     if (isReference(date)) return error(ErrorCode.value);
-    if (typeof date === 'string' && parseNumberText(date) === undefined) return error(ErrorCode.value);
+    if (typeof date === 'string' && parseNumberText(date) === undefined)
+      return error(ErrorCode.value);
     return '';
   }),
   // EURO: retired instrument helper; measured: scalar -> #NUM!, reference -> #VALUE!, errors propagate.

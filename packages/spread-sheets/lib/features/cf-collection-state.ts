@@ -11,6 +11,8 @@ export interface ConditionalFormatsState {
 }
 
 // This view accesses existing private/protected members on the original receiver, without copying its state.
-export function conditionalFormatsState(value: ConditionalFormats): ConditionalFormatsState {
+export function conditionalFormatsState(
+  value: ConditionalFormats,
+): ConditionalFormatsState {
   return value as unknown as ConditionalFormatsState;
 }

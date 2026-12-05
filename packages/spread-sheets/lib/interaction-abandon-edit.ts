@@ -2,7 +2,9 @@ import { GC } from './generated/enums.ts';
 import { parseEditText } from './sheet-cells.ts';
 import type { InteractionState } from './interaction-state.ts';
 export const interactionAbandonEditMethods = {
-  commitFromFormulaBar(): void { if (this.endEdit()) this.navigate(1, 0); },
+  commitFromFormulaBar(): void {
+    if (this.endEdit()) this.navigate(1, 0);
+  },
   /**
    * TASK 160 (measured on both sides, designer-compare 5197 probe `t160-editor.json`): a
    * workbook reseed (`fromJSON`) WHILE the cell editor is open DISCARDS the pending edit on

@@ -1,7 +1,11 @@
 import type { GC } from '@mescius/spread-sheets';
 import type { Worksheet } from '../core-internals.ts';
 import type { IDialogTemplate } from '../types.ts';
-import type { CommentUiFacade, DrawTool, DockPane } from './interaction-contracts.ts';
+import type {
+  CommentUiFacade,
+  DrawTool,
+  DockPane,
+} from './interaction-contracts.ts';
 
 export interface DesignerObjectViewCommands {
   commentUi(): CommentUiFacade;
@@ -18,7 +22,12 @@ export interface DesignerObjectViewCommands {
   /* shapes & charts */
   nextShapeName(base: string): string;
   armDrawTool(tool: DrawTool): void;
-  finishDrawTool(box: { x: number; y: number; width: number; height: number }): void;
+  finishDrawTool(box: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }): void;
   placePicture(mode: 'in' | 'over'): Promise<void>;
   pickImageFile(): Promise<{ src: string; name: string } | null>;
   beginShapeTextEdit(): void;
@@ -38,7 +47,13 @@ export interface DesignerObjectViewCommands {
   showChartAltTextDialog(): void;
 
   /* view & print */
-  getSelectionInfo(): { reference: string; formula: string; value: unknown; canUndo: boolean; canRedo: boolean };
+  getSelectionInfo(): {
+    reference: string;
+    formula: string;
+    value: unknown;
+    canUndo: boolean;
+    canRedo: boolean;
+  };
   commitFormula(text: string, move?: 'down' | 'right'): void;
   commitReference(reference: string): boolean;
   toggleFocusCell(): void;
@@ -64,7 +79,11 @@ export interface DesignerObjectViewCommands {
   syncPageLayoutDefaults(sheet: Worksheet): void;
   pickWorksheetBackground(): void;
   showPageSetup(initialTab?: 'page' | 'margins' | 'header' | 'print'): void;
-  showCustomHeaderFooter(kind: 'header' | 'footer', current: Record<string, string>, done: (values: Record<string, string>) => void): void;
+  showCustomHeaderFooter(
+    kind: 'header' | 'footer',
+    current: Record<string, string>,
+    done: (values: Record<string, string>) => void,
+  ): void;
   applyWorkbookTheme(name: string): void;
   applyThemeColors(name: string): void;
   applyThemeFonts(name: string): void;

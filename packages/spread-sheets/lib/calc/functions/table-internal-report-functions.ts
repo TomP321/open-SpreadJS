@@ -15,7 +15,11 @@ function reportField(
   textResult: 'ref' | 'value' | 'name',
   referenceResult: 'ref' | 'value' | 'name',
 ): (args: Args) => Value {
-  const table = { ref: ErrorCode.ref, value: ErrorCode.value, name: ErrorCode.name };
+  const table = {
+    ref: ErrorCode.ref,
+    value: ErrorCode.value,
+    name: ErrorCode.name,
+  };
   return (args) => {
     // TASK 124 (measured): references are never scalarized here (R.A(D1,1) -> #NAME? even
     // though D1 is an error cell).
@@ -28,7 +32,12 @@ function reportField(
 }
 
 /** Functions that always answer #VALUE! outside their table/frame context. */
-export function alwaysValue(name: string, min: number, max: number, propagateFirstError = true): DefinedFunction {
+export function alwaysValue(
+  name: string,
+  min: number,
+  max: number,
+  propagateFirstError = true,
+): DefinedFunction {
   return define(name, min, max, (args) => {
     if (propagateFirstError) {
       const first = argValue(args, 0);

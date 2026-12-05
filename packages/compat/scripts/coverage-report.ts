@@ -3,10 +3,17 @@ import path from 'node:path';
 import type { Counts } from './coverage-counts.ts';
 
 function percent(done: number, total: number) {
-  return total ? `${done}/${total} (${((100 * done) / total).toFixed(1)}%)` : '—';
+  return total
+    ? `${done}/${total} (${((100 * done) / total).toFixed(1)}%)`
+    : '—';
 }
 
-export function writeCoverageReport(repoRoot: string, namespaces: Map<string, Counts>, gaps: string[], missing: string[]): void {
+export function writeCoverageReport(
+  repoRoot: string,
+  namespaces: Map<string, Counts>,
+  gaps: string[],
+  missing: string[],
+): void {
   const lines = [
     '# API coverage — reference version 19.2.6 contract',
     '',
@@ -40,12 +47,15 @@ export function writeCoverageReport(repoRoot: string, namespaces: Map<string, Co
     declared: 0,
     total: 0,
   };
-  for (const [namespace, counts] of [...namespaces].sort(([a], [b]) => a.localeCompare(b))) {
+  for (const [namespace, counts] of [...namespaces].sort(([a], [b]) =>
+    a.localeCompare(b),
+  )) {
     lines.push(
       `| ${namespace} | ${percent(counts.classes, counts.classTotal)} | ${percent(counts.methods, counts.methodTotal)} | ${percent(counts.enums, counts.enumTotal)} | ${percent(counts.declared, counts.total)} |`,
     );
     // Object.keys loses the statically known keys of this fixed Counts accumulator.
-    for (const key of Object.keys(totals) as (keyof Counts)[]) totals[key] += counts[key];
+    for (const key of Object.keys(totals) as (keyof Counts)[])
+      totals[key] += counts[key];
   }
   lines.push(
     `| **Total** | ${percent(totals.classes, totals.classTotal)} | ${percent(totals.methods, totals.methodTotal)} | ${percent(totals.enums, totals.enumTotal)} | ${percent(totals.declared, totals.total)} |`,
@@ -71,10 +81,15 @@ export function writeCoverageReport(repoRoot: string, namespaces: Map<string, Co
       : 'None: declarations and explicit fallbacks exist. See above for implementation gaps.',
     '',
   );
-  fs.writeFileSync(path.join(repoRoot, 'docs/API_COVERAGE.md'), lines.join('\n'));
+  fs.writeFileSync(
+    path.join(repoRoot, 'docs/API_COVERAGE.md'),
+    lines.join('\n'),
+  );
   console.log(
     `Classes ${percent(totals.classes, totals.classTotal)}; methods ${percent(totals.methods, totals.methodTotal)}; enums ${percent(totals.enums, totals.enumTotal)}; declarations ${percent(totals.declared, totals.total)}.`,
   );
   if (missing.length)
-    throw new Error(`${missing.length} missing/mismatched API surfaces. See docs/API_COVERAGE.md.`);
+    throw new Error(
+      `${missing.length} missing/mismatched API surfaces. See docs/API_COVERAGE.md.`,
+    );
 }

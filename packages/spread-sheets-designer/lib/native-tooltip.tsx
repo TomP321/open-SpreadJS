@@ -1,4 +1,10 @@
-import { cloneElement, isValidElement, type FC, type ReactElement, type ReactNode } from 'react';
+import {
+  cloneElement,
+  isValidElement,
+  type FC,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
 
 export interface NativeTooltipProps {
   title?: ReactNode;
@@ -16,6 +22,13 @@ export interface NativeTooltipProps {
  * A control that already has its own `title` keeps it.
  */
 export const Tooltip: FC<NativeTooltipProps> = ({ title, children }) => {
-  if (typeof title !== 'string' || title === '' || !isValidElement<{ title?: string }>(children)) return children;
-  return children.props.title === undefined ? cloneElement(children, { title }) : children;
+  if (
+    typeof title !== 'string' ||
+    title === '' ||
+    !isValidElement<{ title?: string }>(children)
+  )
+    return children;
+  return children.props.title === undefined
+    ? cloneElement(children, { title })
+    : children;
 };

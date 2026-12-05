@@ -16,7 +16,14 @@ export function scanString(this: LexerState): Token {
         continue;
       }
       this.pos++;
-      return { type: 'string', text: text.slice(start, this.pos), start, end: this.pos, wsBefore: false, value };
+      return {
+        type: 'string',
+        text: text.slice(start, this.pos),
+        start,
+        end: this.pos,
+        wsBefore: false,
+        value,
+      };
     }
     value += ch;
     this.pos++;
@@ -38,7 +45,12 @@ export function scanQuotedSheet(this: LexerState): Token {
         continue;
       }
       this.pos++;
-      if (text[this.pos] !== '!') throw new FormulaParseError('Expected ! after sheet name', this.pos, text);
+      if (text[this.pos] !== '!')
+        throw new FormulaParseError(
+          'Expected ! after sheet name',
+          this.pos,
+          text,
+        );
       this.pos++;
       return {
         type: 'sheet',

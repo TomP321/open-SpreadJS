@@ -1,7 +1,11 @@
 import type { GCRoot, Style } from '../core-internals.ts';
 import type { DialogState, MessageBoxState } from './dialog-contracts.ts';
 import type { SaveFileDialogState } from './file-contracts.ts';
-import type { RibbonMenuState, ContextMenuState, DrawTool } from './interaction-contracts.ts';
+import type {
+  RibbonMenuState,
+  ContextMenuState,
+  DrawTool,
+} from './interaction-contracts.ts';
 
 export interface DesignerShellState {
   readonly gc: GCRoot;

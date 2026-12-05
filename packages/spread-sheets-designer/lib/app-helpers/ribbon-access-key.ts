@@ -9,18 +9,40 @@ import { commandModifier } from './platform.ts';
  * core grid swallows F10 (stopPropagation) before a bubble-phase document listener would see
  * it; the DesignerShell registers it in the CAPTURE phase.
  */
-export function designerRibbonAccessKey(designer: Designer, event: KeyboardEvent): boolean {
+export function designerRibbonAccessKey(
+  designer: Designer,
+  event: KeyboardEvent,
+): boolean {
   void designer;
   // Keyboard events originate in the DOM; EventTarget does not declare element methods.
   const target = event.target as HTMLElement | null;
-  if (target?.closest?.('.gc-designer-dialog, .gc-designer-modal, .gc-designer-modeless, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
-  if (designer.saveFileDialog && target?.closest?.('[role="dialog"], [role="listbox"]')) return false;
+  if (
+    target?.closest?.(
+      '.gc-designer-dialog, .gc-designer-modal, .gc-designer-modeless, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette',
+    )
+  )
+    return false;
+  if (
+    designer.saveFileDialog &&
+    target?.closest?.('[role="dialog"], [role="listbox"]')
+  )
+    return false;
   // Headless Chromium reserves F10: some embedders deliver it only as a legacy `keypress`
   // (with `key` empty), so accept the F10 keyCode from any keyboard event we are given.
-  const isF10 = event.key === 'F10' || (event.key === '' && event.keyCode === 121);
-  if (!isF10 || commandModifier(event) || event.shiftKey || event.altKey) return false;
-  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return false;
-  const container = document.querySelector<HTMLElement>('.gc-designer-container') ?? document.querySelector<HTMLElement>('.gc-designer-ribbon');
+  const isF10 =
+    event.key === 'F10' || (event.key === '' && event.keyCode === 121);
+  if (!isF10 || commandModifier(event) || event.shiftKey || event.altKey)
+    return false;
+  if (
+    target &&
+    (target.tagName === 'INPUT' ||
+      target.tagName === 'TEXTAREA' ||
+      target.isContentEditable)
+  )
+    return false;
+  const container =
+    document.querySelector<HTMLElement>('.gc-designer-container') ??
+    document.querySelector<HTMLElement>('.gc-designer-ribbon');
   if (!container) return false;
   if (container.tabIndex < 0) container.tabIndex = -1;
   event.preventDefault();

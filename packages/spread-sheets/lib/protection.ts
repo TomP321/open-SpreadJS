@@ -39,7 +39,8 @@ const fromBase64 = (value: string): Uint8Array | null => {
 const passwordBytes = (password: string): Uint8Array => {
   const bytes = new Uint8Array(password.length * 2);
   const view = new DataView(bytes.buffer);
-  for (let i = 0; i < password.length; i++) view.setUint16(i * 2, password.charCodeAt(i), true);
+  for (let i = 0; i < password.length; i++)
+    view.setUint16(i * 2, password.charCodeAt(i), true);
   return bytes;
 };
 
@@ -75,7 +76,11 @@ function equalBase64(a: string, b: string): boolean {
 }
 
 /** Verify a candidate password against stored verifier fields. */
-export function verifySheetPassword(password: string, saltValue: string, hashValue: string): boolean {
+export function verifySheetPassword(
+  password: string,
+  saltValue: string,
+  hashValue: string,
+): boolean {
   if (saltValue === EMPTY_SALT && hashValue === EMPTY_HASH) return !password;
   if (!password) return false;
   const salt = fromBase64(saltValue);
@@ -88,8 +93,12 @@ export function verifySheetPassword(password: string, saltValue: string, hashVal
 }
 
 /** True when a stored verifier belongs to a real (non-empty) password. */
-export function isRealPasswordVerifier(protectionOptions: Record<string, unknown> | undefined): boolean {
-  const hash = protectionOptions?.hashValue, salt = protectionOptions?.saltValue;
-  if (typeof hash !== 'string' || typeof salt !== 'string' || !hash || !salt) return false;
+export function isRealPasswordVerifier(
+  protectionOptions: Record<string, unknown> | undefined,
+): boolean {
+  const hash = protectionOptions?.hashValue,
+    salt = protectionOptions?.saltValue;
+  if (typeof hash !== 'string' || typeof salt !== 'string' || !hash || !salt)
+    return false;
   return !(salt === EMPTY_SALT && hash === EMPTY_HASH);
 }

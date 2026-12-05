@@ -6,6 +6,15 @@ interface FormatInputProps extends Omit<InputProps, 'value' | 'onChange'> {
   onChange: (value: string) => void;
 }
 
-export const FormatInput: FC<FormatInputProps> = ({ value, onChange, ...props }) => (
-  <Input size="small" {...props} value={String(value ?? '')} onChange={(event) => onChange(event.target.value)} />
+export const FormatInput: FC<FormatInputProps> = ({
+  value,
+  onChange,
+  ...props
+}) => (
+  <Input
+    size="small"
+    {...props}
+    value={String(value ?? '')}
+    onChange={(event) => onChange(event.target.value)}
+  />
 );

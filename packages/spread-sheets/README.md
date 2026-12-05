@@ -127,26 +127,26 @@ applica lo stesso cambio al nome del pacchetto che importi.
 
 ## API principali
 
-| Export | Che cosa fa | Note |
-| --- | --- | --- |
-| `GC.Spread.Sheets.Workbook` | Gestisce la raccolta dei fogli, i comandi, undo/redo, gli eventi e il JSON | Chiama `destroy()` quando non ti serve più |
-| `GC.Spread.Sheets.Worksheet` | Gestisce valori, formule, binding, dimensioni e selezioni | Indici da zero |
-| `sheet.getCell(row, col)` / `sheet.getRange(row, col, rows, cols)` | Restituisce un `CellRange` per leggere e scrivere celle | Metodi concatenabili |
-| `GC.Spread.Sheets.Range` | Descrive un rettangolo di celle | Non modifica il foglio |
-| `GC.Spread.Sheets.Style` / `LineBorder` | Imposta la formattazione esplicita | Passa istanze di stile a `setStyle()` |
-| `GC.Data` | Gestisce tabelle dati e viste | Disponibile anche come export `Data` |
-| `GC.Spread.Pivot` | API delle tabelle pivot | Disponibile anche come `GC.Pivot` ed export `Pivot` |
+| Export                                                             | Che cosa fa                                                                | Note                                                |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------- | --------------------------------------------------- |
+| `GC.Spread.Sheets.Workbook`                                        | Gestisce la raccolta dei fogli, i comandi, undo/redo, gli eventi e il JSON | Chiama `destroy()` quando non ti serve più          |
+| `GC.Spread.Sheets.Worksheet`                                       | Gestisce valori, formule, binding, dimensioni e selezioni                  | Indici da zero                                      |
+| `sheet.getCell(row, col)` / `sheet.getRange(row, col, rows, cols)` | Restituisce un `CellRange` per leggere e scrivere celle                    | Metodi concatenabili                                |
+| `GC.Spread.Sheets.Range`                                           | Descrive un rettangolo di celle                                            | Non modifica il foglio                              |
+| `GC.Spread.Sheets.Style` / `LineBorder`                            | Imposta la formattazione esplicita                                         | Passa istanze di stile a `setStyle()`               |
+| `GC.Data`                                                          | Gestisce tabelle dati e viste                                              | Disponibile anche come export `Data`                |
+| `GC.Spread.Pivot`                                                  | API delle tabelle pivot                                                    | Disponibile anche come `GC.Pivot` ed export `Pivot` |
 
 ## Contenuto del pacchetto
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/gc.spread.sheets.esm.js` | ESM (export per nome `GC`, `Spread`, `Data`, `Pivot`) |
-| `dist/gc.spread.sheets.cjs` | CommonJS (oggetto con gli export per nome) |
-| `dist/gc.spread.sheets.all.min.js` | IIFE per il browser (script tag, espone `window.GC`) |
-| `dist/gc.spread.sheets.d.ts` / `.d.cts` | Dichiarazioni dei tipi per ESM e CommonJS |
-| `dist/gc.spread.sheets.internals.*` | Helper interni per il Designer, non fanno parte dell'API pubblica |
-| `styles/gc.spread.sheets.css` e i temi `excel2013*` / `excel2016*` | Temi del foglio di calcolo |
+| Percorso                                                           | Formato                                                           |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `dist/gc.spread.sheets.esm.js`                                     | ESM (export per nome `GC`, `Spread`, `Data`, `Pivot`)             |
+| `dist/gc.spread.sheets.cjs`                                        | CommonJS (oggetto con gli export per nome)                        |
+| `dist/gc.spread.sheets.all.min.js`                                 | IIFE per il browser (script tag, espone `window.GC`)              |
+| `dist/gc.spread.sheets.d.ts` / `.d.cts`                            | Dichiarazioni dei tipi per ESM e CommonJS                         |
+| `dist/gc.spread.sheets.internals.*`                                | Helper interni per il Designer, non fanno parte dell'API pubblica |
+| `styles/gc.spread.sheets.css` e i temi `excel2013*` / `excel2016*` | Temi del foglio di calcolo                                        |
 
 ## Sviluppo e manutenzione della libreria
 

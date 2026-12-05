@@ -45,12 +45,12 @@ il costruttore Workbook emette un avviso.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `workbook.savePDF(success, error, options?, sheetIndex?)` | Esporta le pagine stampabili | Asincrono, ritorna `void` |
-| `sheet.printInfo()` | Configura la stampa | Formato carta, margini, intervalli, paginazione |
-| `GC.Spread.Sheets.PDF.PDFFontsManager.registerFont(name, faces)` | Registra una famiglia TrueType | Almeno uno fra `normal`, `bold`, `italic`, `boldItalic`; dati non validi rifiutati |
-| `GC.Spread.Sheets.PDF.PDFFontsManager.fallbackFont(family)` | Seleziona un fallback registrato | Stringa vuota per azzerare, nessun argomento per leggere |
+| Export / API                                                     | Che cosa fa                      | Note                                                                               |
+| ---------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
+| `workbook.savePDF(success, error, options?, sheetIndex?)`        | Esporta le pagine stampabili     | Asincrono, ritorna `void`                                                          |
+| `sheet.printInfo()`                                              | Configura la stampa              | Formato carta, margini, intervalli, paginazione                                    |
+| `GC.Spread.Sheets.PDF.PDFFontsManager.registerFont(name, faces)` | Registra una famiglia TrueType   | Almeno uno fra `normal`, `bold`, `italic`, `boldItalic`; dati non validi rifiutati |
+| `GC.Spread.Sheets.PDF.PDFFontsManager.fallbackFont(family)`      | Seleziona un fallback registrato | Stringa vuota per azzerare, nessun argomento per leggere                           |
 
 ## Esempio TypeScript
 
@@ -119,7 +119,12 @@ workbook.savePDF(console.log, console.error, {}, workbook.getSheetCount());
 
 ```ts
 if (workbook.getSheetCount() > 0) {
-  workbook.savePDF(console.log, console.error, {}, workbook.getSheetCount() - 1);
+  workbook.savePDF(
+    console.log,
+    console.error,
+    {},
+    workbook.getSheetCount() - 1,
+  );
 }
 ```
 

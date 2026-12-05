@@ -25,7 +25,9 @@ function defaultGlyph(name: string): string {
 }
 
 function glyphDataUri(name: string): string {
-  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(defaultGlyph(name));
+  return (
+    'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(defaultGlyph(name))
+  );
 }
 
 /**
@@ -33,24 +35,52 @@ function glyphDataUri(name: string): string {
  * the workbook strip builds `wijspread_toolstrip_<op>0` + `separator0`; the
  * first standalone strip builds `<op>1` items and takes the next separator index.
  */
-export function defaultItems(workbook: Workbook, context: TouchContext, stripIndex: number): TouchToolStripEntry[] {
+export function defaultItems(
+  workbook: Workbook,
+  context: TouchContext,
+  stripIndex: number,
+): TouchToolStripEntry[] {
   const run = (command: string) => () => {
     const sheet = workbook.getActiveSheet();
     try {
-      workbook.commandManager().execute({ cmd: command, sheetName: sheet.name() });
+      workbook
+        .commandManager()
+        .execute({ cmd: command, sheetName: sheet.name() });
     } catch {
       /* headless: no clipboard UI */
     }
   };
   const suffix = String(stripIndex);
   const items: TouchToolStripEntry[] = [
-    new TouchToolStripItem(`wijspread_toolstrip_paste${suffix}`, 'Paste', glyphDataUri('paste'), run('paste')),
-    new TouchToolStripItem(`wijspread_toolstrip_cut${suffix}`, 'Cut', glyphDataUri('cut'), run('cut')),
-    new TouchToolStripItem(`wijspread_toolstrip_copy${suffix}`, 'Copy', glyphDataUri('copy'), run('copy')),
+    new TouchToolStripItem(
+      `wijspread_toolstrip_paste${suffix}`,
+      'Paste',
+      glyphDataUri('paste'),
+      run('paste'),
+    ),
+    new TouchToolStripItem(
+      `wijspread_toolstrip_cut${suffix}`,
+      'Cut',
+      glyphDataUri('cut'),
+      run('cut'),
+    ),
+    new TouchToolStripItem(
+      `wijspread_toolstrip_copy${suffix}`,
+      'Copy',
+      glyphDataUri('copy'),
+      run('copy'),
+    ),
   ];
   const separator = new TouchToolStripSeparator();
   separator._name = `separator${context.separators++}`;
   items.push(separator);
-  items.push(new TouchToolStripItem(`wijspread_toolstrip_autofill${suffix}`, 'AutoFill', glyphDataUri('autofill'), run('fill')));
+  items.push(
+    new TouchToolStripItem(
+      `wijspread_toolstrip_autofill${suffix}`,
+      'AutoFill',
+      glyphDataUri('autofill'),
+      run('fill'),
+    ),
+  );
   return items;
 }

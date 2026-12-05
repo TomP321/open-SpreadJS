@@ -1,10 +1,21 @@
-import type { PdfPaintStyle, PdfReport, PdfResourcePool } from './pdf-resources.ts';
+import type {
+  PdfPaintStyle,
+  PdfReport,
+  PdfResourcePool,
+} from './pdf-resources.ts';
 import type { BASE14_FONTS } from './pdf-fonts.ts';
 
 /** Print pixel (1/96 inch) -> PDF point. */
 export const PX_TO_PT = 0.75;
 
-export interface Matrix { a: number; b: number; c: number; d: number; e: number; f: number }
+export interface Matrix {
+  a: number;
+  b: number;
+  c: number;
+  d: number;
+  e: number;
+  f: number;
+}
 
 export const IDENTITY_MATRIX: Matrix = { a: 1, b: 0, c: 0, d: 1, e: 0, f: 0 };
 

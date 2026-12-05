@@ -2,7 +2,12 @@ import { showInsertChartDialog } from '../insert.ts';
 import { unhandledAction } from './action-handler.ts';
 import type { ExtraAction } from './action-handler.ts';
 
-export const applyChartLauncherCommand: ExtraAction = (d, name, _args, _sheet) => {
+export const applyChartLauncherCommand: ExtraAction = (
+  d,
+  name,
+  _args,
+  _sheet,
+) => {
   switch (name) {
     case 'insertChart': {
       /* TASK 109 (re-measured on the trial 2026-11-24): the big Charts button is a PLAIN
@@ -16,6 +21,7 @@ export const applyChartLauncherCommand: ExtraAction = (d, name, _args, _sheet) =
       showInsertChartDialog(d);
       return;
     }
-    default: return unhandledAction;
+    default:
+      return unhandledAction;
   }
 };

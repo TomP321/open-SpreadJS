@@ -33,17 +33,24 @@ export const interactionTouchPinchMethods = {
     };
   },
   pinchMove(): void {
-    if (!this.pinch || this.touchPointers.size < 2 || this.pinch.distance <= 0) return;
+    if (!this.pinch || this.touchPointers.size < 2 || this.pinch.distance <= 0)
+      return;
     const pts = [...this.touchPointers.values()];
     const s = this.view.sheet!;
     if (!this.view.workbook.options.allowUserZoom) return;
     const distance = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
     const oldZoomFactor = s.zoom();
-    const newZoomFactor = Math.max(0.5, Math.min(4, this.pinch.zoom * (distance / this.pinch.distance)));
+    const newZoomFactor = Math.max(
+      0.5,
+      Math.min(4, this.pinch.zoom * (distance / this.pinch.distance)),
+    );
     if (newZoomFactor !== oldZoomFactor) {
       const info = { sheet: s, oldZoomFactor, newZoomFactor, cancel: false };
       s._emit(Events.ViewZooming, info);
-      if (!info.cancel) { s._setZoomFactor(newZoomFactor); s._emit(Events.ViewZoomed, info); }
+      if (!info.cancel) {
+        s._setZoomFactor(newZoomFactor);
+        s._emit(Events.ViewZoomed, info);
+      }
     }
   },
 } satisfies ThisType<InteractionState>;

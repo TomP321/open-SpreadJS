@@ -15,4 +15,5 @@ interface ScenarioManagerMembers {
   publicScenario(scenario: RuntimeScenario): IScenario;
 }
 
-export type ScenarioManagerState = Omit<ScenarioManager, never> & ScenarioManagerMembers;
+export type ScenarioManagerState = Omit<ScenarioManager, never> &
+  ScenarioManagerMembers;

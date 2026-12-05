@@ -19,7 +19,11 @@ export function normalRuleOperator(this: NormalConditionRule): number | null {
 export function normalRuleType(this: NormalConditionRule): number | null {
   const state = normalConditionRuleState(this);
   const type = state.ruleTypeValue;
-  if (type === RuleType.top10Rule || type === RuleType.averageRule || type === RuleType.dateOccurringRule) {
+  if (
+    type === RuleType.top10Rule ||
+    type === RuleType.averageRule ||
+    type === RuleType.dateOccurringRule
+  ) {
     return this.typeValue;
   }
   return null;
@@ -41,19 +45,24 @@ export function normalRuleValue1(this: NormalConditionRule): unknown {
   if (type === RuleType.formulaRule) return '=' + this.formulaValue;
   // Battery 5 `dup.get`/`uniq.get`: duplicate/unique rules carry no bound at all and answer
   // `undefined`; the other rule kinds answer null.
-  if (type === RuleType.duplicateRule || type === RuleType.uniqueRule) return undefined;
+  if (type === RuleType.duplicateRule || type === RuleType.uniqueRule)
+    return undefined;
   return null;
 }
 
 export function normalRuleValue2(this: NormalConditionRule): unknown {
   const state = normalConditionRuleState(this);
   const type = state.ruleTypeValue;
-  if (type === RuleType.duplicateRule || type === RuleType.uniqueRule) return undefined; // batt5 `dup.get.value2`
+  if (type === RuleType.duplicateRule || type === RuleType.uniqueRule)
+    return undefined; // batt5 `dup.get.value2`
   if (type === RuleType.cellValueRule) {
     if (!this.value1Specified) return undefined;
     // Battery 5 `cellStr.get.value2`/`notEqStr.v2`: an empty (or never-given) value2 mirrors
     // value1; a real bound (`gtNum.v2` with `''` under a numeric value1) stays its own text.
-    if (!this.value2Specified || (this.value2Value === '' && typeof this.value1Value !== 'number')) {
+    if (
+      !this.value2Specified ||
+      (this.value2Value === '' && typeof this.value1Value !== 'number')
+    ) {
       return cellExpr(this.value1Value);
     }
     return cellExpr(this.value2Value);
@@ -69,7 +78,13 @@ export function normalRuleFormula(this: NormalConditionRule): unknown {
   // TASK 146 probe (probe-cf-new, official New Formatting Rule): a between/notBetween cell-value
   // rule answers formula() undefined — the mirror belongs to single-operand rules only.
   const op = this.operatorValue;
-  if (type === RuleType.cellValueRule && this.value1Specified && typeof this.value1Value !== 'number' && op !== 6 && op !== 7) {
+  if (
+    type === RuleType.cellValueRule &&
+    this.value1Specified &&
+    typeof this.value1Value !== 'number' &&
+    op !== 6 &&
+    op !== 7
+  ) {
     return String(cellExpr(this.value1Value)).slice(1);
   }
   return undefined;

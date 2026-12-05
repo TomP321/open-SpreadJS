@@ -2,8 +2,15 @@ import type { GanttChartDrawOptions } from './chart-options.ts';
 import { GANTT_COLORS } from './chart-constants.ts';
 
 export function drawChartGridlines(
-  ctx: CanvasRenderingContext2D, options: GanttChartDrawOptions, x: number, width: number,
-  rowHeight: number, scrollY: number, bodyTop: number, bodyBottom: number, rowsEnd: number,
+  ctx: CanvasRenderingContext2D,
+  options: GanttChartDrawOptions,
+  x: number,
+  width: number,
+  rowHeight: number,
+  scrollY: number,
+  bodyTop: number,
+  bodyBottom: number,
+  rowsEnd: number,
   dateToX: (date: Date) => number,
 ): void {
   const bodyLine = (px: number, color: string, dashed: boolean): void => {
@@ -25,7 +32,8 @@ export function drawChartGridlines(
   const rowLines = gridlines?.ganttRows;
   if (rowLines && rowLines.lineColor && rowLines.lineColor !== 'transparent') {
     for (let row = 0; row < options.rowCount; row++) {
-      const py = Math.round(options.rowsTop + (row + 1) * rowHeight - scrollY) + 0.5;
+      const py =
+        Math.round(options.rowsTop + (row + 1) * rowHeight - scrollY) + 0.5;
       if (py < bodyTop || py > bodyBottom) continue;
       ctx.strokeStyle = rowLines.lineColor;
       ctx.lineWidth = 1;
@@ -37,7 +45,15 @@ export function drawChartGridlines(
       if (rowLines.lineType === 4) ctx.setLineDash([]);
     }
   }
-  if (options.currentDate && (!gridlines || (gridlines.currentDate.lineColor && gridlines.currentDate.lineType !== 0))) {
-    bodyLine(dateToX(options.currentDate), gridlines?.currentDate.lineColor || GANTT_COLORS.todayLine, gridlines?.currentDate.lineType === 4);
+  if (
+    options.currentDate &&
+    (!gridlines ||
+      (gridlines.currentDate.lineColor && gridlines.currentDate.lineType !== 0))
+  ) {
+    bodyLine(
+      dateToX(options.currentDate),
+      gridlines?.currentDate.lineColor || GANTT_COLORS.todayLine,
+      gridlines?.currentDate.lineType === 4,
+    );
   }
 }

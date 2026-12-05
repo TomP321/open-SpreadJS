@@ -32,10 +32,15 @@ export function groupPublicType(group: JsonRecord): number {
     case GroupType.radar:
       if (group.radarStyle === 2) return 43;
       return markerOn ? 42 : 2;
-    case GroupType.bubble: return 11;
-    case GroupType.stock: return 9; // trial reports stock series as line
-    case GroupType.pie: return 10;
-    case GroupType.doughnut: return 3;
-    default: return 12;
+    case GroupType.bubble:
+      return 11;
+    case GroupType.stock:
+      return 9; // trial reports stock series as line
+    case GroupType.pie:
+      return 10;
+    case GroupType.doughnut:
+      return 3;
+    default:
+      return 12;
   }
 }

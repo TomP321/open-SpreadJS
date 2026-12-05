@@ -1,4 +1,3 @@
-
 export interface CommandOptions {
   cmd: string;
   [key: string]: unknown;

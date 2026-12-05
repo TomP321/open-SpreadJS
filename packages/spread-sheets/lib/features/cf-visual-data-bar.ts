@@ -4,12 +4,33 @@ import { type CFRuleVisual } from './cf-visual-types.ts';
 import { conditionalFormatsState } from './cf-collection-state.ts';
 import { scaleValue } from './cf-scale-statistics.ts';
 
-export function dataBarVisual(this: ConditionalFormats, barRule: DataBarRule, values: number[], value: number, visual: CFRuleVisual | null): CFRuleVisual {
+export function dataBarVisual(
+  this: ConditionalFormats,
+  barRule: DataBarRule,
+  values: number[],
+  value: number,
+  visual: CFRuleVisual | null,
+): CFRuleVisual {
   const state = conditionalFormatsState(this);
-  const min = scaleValue(state.sheet, barRule, values, Number(barRule.minType()), Number(barRule.minValue()), true);
-  const max = scaleValue(state.sheet, barRule, values, Number(barRule.maxType()), Number(barRule.maxValue()), false);
+  const min = scaleValue(
+    state.sheet,
+    barRule,
+    values,
+    Number(barRule.minType()),
+    Number(barRule.minValue()),
+    true,
+  );
+  const max = scaleValue(
+    state.sheet,
+    barRule,
+    values,
+    Number(barRule.maxType()),
+    Number(barRule.maxValue()),
+    false,
+  );
   const span = max - min;
-  const fraction = span === 0 ? 1 : Math.max(0, Math.min(1, (value - min) / span));
+  const fraction =
+    span === 0 ? 1 : Math.max(0, Math.min(1, (value - min) / span));
   // Trial behaviour (task 56, `.probe/t56` scans of the official data bars): a scale that
   // reaches negative values anchors the bars at zero, splits the cell at the zero position
   // and grows every bar from that axis; a scale without negatives anchors at `min` and
@@ -35,7 +56,9 @@ export function dataBarVisual(this: ConditionalFormats, barRule: DataBarRule, va
       showBorder: barRule.showBorder() === true,
       // No-argument color getters return the raw color, not a fluent setter receiver.
       borderColor: barRule.borderColor() as string | undefined,
-      negativeColor: barRule.useNegativeFillColor() ? String(barRule.negativeFillColor() ?? '#ff0000') : '#ff0000',
+      negativeColor: barRule.useNegativeFillColor()
+        ? String(barRule.negativeFillColor() ?? '#ff0000')
+        : '#ff0000',
       // Keep the same raw getter fallback; coercing it would change unset colors.
       negativeBorderColor: barRule.useNegativeBorderColor()
         ? String(barRule.negativeBorderColor() ?? barRule.borderColor() ?? '')

@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 
-export function cellTypeValueGlyph(name: string, stroke: { stroke: string; strokeWidth: number; fill: string }): ReactNode {
+export function cellTypeValueGlyph(
+  name: string,
+  stroke: { stroke: string; strokeWidth: number; fill: string },
+): ReactNode {
   let body: ReactNode;
   switch (name) {
-    case "Color":
+    case 'Color':
       body = (
         <g>
           <rect x={1} y={1} width={6} height={6} fill="#e03b3b" />
@@ -13,7 +16,7 @@ export function cellTypeValueGlyph(name: string, stroke: { stroke: string; strok
         </g>
       );
       break;
-    case "DateTime":
+    case 'DateTime':
       body = (
         <g>
           <rect x={1.5} y={2.5} width={10} height={11} {...stroke} />
@@ -26,7 +29,7 @@ export function cellTypeValueGlyph(name: string, stroke: { stroke: string; strok
         </g>
       );
       break;
-    case "DateRange":
+    case 'DateRange':
       body = (
         <g>
           <rect x={2.5} y={1.5} width={11} height={10} {...stroke} />
@@ -39,7 +42,7 @@ export function cellTypeValueGlyph(name: string, stroke: { stroke: string; strok
         </g>
       );
       break;
-    case "Time":
+    case 'Time':
       body = (
         <g>
           <circle cx={8} cy={8} r={6.5} {...stroke} />
@@ -47,7 +50,7 @@ export function cellTypeValueGlyph(name: string, stroke: { stroke: string; strok
         </g>
       );
       break;
-    case "Calculator":
+    case 'Calculator':
       body = (
         <g>
           <rect x={3} y={1.5} width={10} height={13} rx={1.5} {...stroke} />
@@ -71,7 +74,7 @@ export function cellTypeValueGlyph(name: string, stroke: { stroke: string; strok
         </g>
       );
       break;
-    case "Month":
+    case 'Month':
       body = (
         <g>
           <rect x={1.5} y={2.5} width={13} height={12} {...stroke} />

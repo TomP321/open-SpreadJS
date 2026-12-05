@@ -11,10 +11,13 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { parseExcelHtml } from '../lib/features/paste-excel.ts';
 
-const NO_STYLE_HTML = '<html><body><table><tr><td>pp1</td><td>pp2</td></tr><tr><td>pp3</td><td>pp4</td></tr></table></body></html>';
+const NO_STYLE_HTML =
+  '<html><body><table><tr><td>pp1</td><td>pp2</td></tr><tr><td>pp3</td><td>pp4</td></tr></table></body></html>';
 
 function stubEngineFontFamily(family: string): void {
-  vi.spyOn(window, 'getComputedStyle').mockImplementation(() => ({ fontFamily: family }) as unknown as CSSStyleDeclaration);
+  vi.spyOn(window, 'getComputedStyle').mockImplementation(
+    () => ({ fontFamily: family }) as unknown as CSSStyleDeclaration,
+  );
 }
 
 describe('TASK 142 Excel-paste fallback font follows the engine (battery ui-excel-paste)', () => {
@@ -36,7 +39,8 @@ describe('TASK 142 Excel-paste fallback font follows the engine (battery ui-exce
 
   it('an explicit class font-family still wins over the engine default (ui-excel-paste)', () => {
     stubEngineFontFamily('serif');
-    const html = '<html><head><style>.s1{font-family:Arial;}</style></head><body><table><tr><td class=s1>x</td></tr></table></body></html>';
+    const html =
+      '<html><head><style>.s1{font-family:Arial;}</style></head><body><table><tr><td class=s1>x</td></tr></table></body></html>';
     const cells = parseExcelHtml(html)!;
     expect((cells[0][0].style as any).font).toContain('Arial');
   });

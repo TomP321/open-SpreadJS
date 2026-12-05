@@ -11,7 +11,11 @@ const COMMA_NUMBER_RE = /(?:\d+(?:[.,]\d+)?|[.,]\d+)(?:[eE][+-]?\d+)?/y;
 export function scanNumber(this: LexerState): Token {
   const text = this.text;
   const start = this.pos;
-  const match = matchAt(this.decimalComma ? COMMA_NUMBER_RE : NUMBER_RE, text, this.pos);
+  const match = matchAt(
+    this.decimalComma ? COMMA_NUMBER_RE : NUMBER_RE,
+    text,
+    this.pos,
+  );
   if (!match) throw new FormulaParseError('Invalid number', start, text);
   this.pos += match[0].length;
   const literal = this.decimalComma ? match[0].replace(',', '.') : match[0];

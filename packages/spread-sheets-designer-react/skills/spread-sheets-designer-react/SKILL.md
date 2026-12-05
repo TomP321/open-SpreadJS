@@ -62,7 +62,11 @@ Sostituisci i segnaposto negli import dei CSS con i nomi degli alias installati.
 
 ```tsx
 import { Button } from 'antd';
-import { Designer, DesignerProvider, useDesigner } from '@sheetsmith/spread-sheets-designer-react';
+import {
+  Designer,
+  DesignerProvider,
+  useDesigner,
+} from '@sheetsmith/spread-sheets-designer-react';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
 import '<spread-sheets-designer esistente>/styles/gc.spread.sheets.designer.min.css';
@@ -70,9 +74,14 @@ import '<spread-sheets-designer esistente>/styles/gc.spread.sheets.designer.min.
 function EditSheet() {
   const designer = useDesigner();
   return (
-    <Button disabled={!designer} onClick={() =>
-      designer?.getWorkbook().getActiveSheet().setValue(0, 0, 'Edited')
-    }>Edit sheet</Button>
+    <Button
+      disabled={!designer}
+      onClick={() =>
+        designer?.getWorkbook().getActiveSheet().setValue(0, 0, 'Edited')
+      }
+    >
+      Edit sheet
+    </Button>
   );
 }
 
@@ -82,7 +91,7 @@ export function DesignerScreen() {
       <Designer
         styleInfo={{ height: 480 }}
         spreadOptions={{ sheetCount: 2 }}
-        designerInitialized={designer => {
+        designerInitialized={(designer) => {
           designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ready');
         }}
       />
@@ -98,16 +107,20 @@ Usa il provider quando altri componenti devono accedere allo stesso controllo.
 ## Failure Mode: trattare l'host React come una classe del controllo
 
 **Wrong:**
+
 ```tsx
 const wrapper = new Designer({});
 ```
 
 **Correct:**
+
 ```tsx
-<Designer styleInfo={{ height: 480 }}
-  designerInitialized={designer => {
+<Designer
+  styleInfo={{ height: 480 }}
+  designerInitialized={(designer) => {
     designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ready');
-  }} />
+  }}
+/>
 ```
 
 Non costruire il componente React e non mettere una ref alla vecchia classe
@@ -116,6 +129,7 @@ del wrapper. La callback di inizializzazione fornisce il controllo effettivo.
 ## Failure Mode: leggere il controllo fuori dal provider
 
 **Wrong:**
+
 ```tsx
 <>
   <Designer />
@@ -124,6 +138,7 @@ del wrapper. La callback di inizializzazione fornisce il controllo effettivo.
 ```
 
 **Correct:**
+
 ```tsx
 <DesignerProvider>
   <Designer styleInfo={{ height: 480 }} />
@@ -136,21 +151,28 @@ Mantieni il controllo di null in EditSheet. Usa un provider distinto per host.
 ## Failure Mode: modificare spreadOptions per aggiornare un workbook attivo
 
 **Wrong:**
+
 ```tsx
 // Modificare questa prop dopo il montaggio non cambia il numero di fogli.
 <Designer spreadOptions={{ sheetCount: nextSheetCount }} />
 ```
 
 **Correct:**
+
 ```tsx
 function AddSheet() {
   const designer = useDesigner();
   return (
-    <Button disabled={!designer} onClick={() => {
-      if (!designer) return;
-      const workbook = designer.getWorkbook();
-      workbook.setSheetCount(workbook.getSheetCount() + 1);
-    }}>Add a sheet</Button>
+    <Button
+      disabled={!designer}
+      onClick={() => {
+        if (!designer) return;
+        const workbook = designer.getWorkbook();
+        workbook.setSheetCount(workbook.getSheetCount() + 1);
+      }}
+    >
+      Add a sheet
+    </Button>
   );
 }
 ```

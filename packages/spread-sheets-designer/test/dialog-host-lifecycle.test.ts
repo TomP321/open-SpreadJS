@@ -20,19 +20,43 @@ describe('DialogHost lifecycle', () => {
     document.body.append(host);
     root = createRoot(host);
     designer = Object.assign(Object.create(Designer.prototype), {
-      resources: englishResources, closeDialog: vi.fn(), invalidate: vi.fn(),
+      resources: englishResources,
+      closeDialog: vi.fn(),
+      invalidate: vi.fn(),
     });
     entry = {
-      name: 'draftDialog', nonce: 0, data: { value: 'First', activeTab: 'a' },
+      name: 'draftDialog',
+      nonce: 0,
+      data: { value: 'First', activeTab: 'a' },
       template: {
-        templateName: 'draftDialog', title: 'Draft', modal: false,
-        content: [{ type: 'TabControl', items: [
-          { key: 'a', text: 'A', children: [{ type: 'TextEditor', bindingPath: 'value' }] },
-          { key: 'b', text: 'B', children: [{ type: 'TextEditor', bindingPath: 'other' }] },
-        ] }],
+        templateName: 'draftDialog',
+        title: 'Draft',
+        modal: false,
+        content: [
+          {
+            type: 'TabControl',
+            items: [
+              {
+                key: 'a',
+                text: 'A',
+                children: [{ type: 'TextEditor', bindingPath: 'value' }],
+              },
+              {
+                key: 'b',
+                text: 'B',
+                children: [{ type: 'TextEditor', bindingPath: 'other' }],
+              },
+            ],
+          },
+        ],
         buttons: [
           { text: 'Action A', primaryWhenTab: 'a', click: () => false },
-          { text: 'Action B', primaryWhenTab: 'b', visibleWhen: 'b', click: () => false },
+          {
+            text: 'Action B',
+            primaryWhenTab: 'b',
+            visibleWhen: 'b',
+            click: () => false,
+          },
         ],
       },
     };
@@ -44,7 +68,15 @@ describe('DialogHost lifecycle', () => {
   });
 
   function render() {
-    act(() => root.render(createElement(StrictMode, null, createElement(DialogHost, { designer, entry }))));
+    act(() =>
+      root.render(
+        createElement(
+          StrictMode,
+          null,
+          createElement(DialogHost, { designer, entry }),
+        ),
+      ),
+    );
   }
 
   function editor() {
@@ -55,7 +87,11 @@ describe('DialogHost lifecycle', () => {
     render();
     const input = editor();
     expect(document.activeElement).toBe(input);
-    const replacement = { value: 'Refreshed', activeTab: 'a', dialogTitle: 'Updated' };
+    const replacement = {
+      value: 'Refreshed',
+      activeTab: 'a',
+      dialogTitle: 'Updated',
+    };
     entry.data = replacement;
     render();
     expect(entry.data).toBe(replacement);
@@ -63,7 +99,10 @@ describe('DialogHost lifecycle', () => {
     expect(input.value).toBe('Refreshed');
     expect(document.activeElement).toBe(input);
     act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Edited');
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )!.set!.call(input, 'Edited');
       input.dispatchEvent(new Event('input', { bubbles: true }));
       expect(entry.data.value).toBe('Edited');
     });
@@ -75,21 +114,34 @@ describe('DialogHost lifecycle', () => {
     entry = { ...entry, data: { activeTab: 'b', other: 'Second' } };
     render();
     expect(editor().value).toBe('Second');
-    expect(host.querySelector('[data-dialog-primary]')?.textContent).toBe('Action B');
+    expect(host.querySelector('[data-dialog-primary]')?.textContent).toBe(
+      'Action B',
+    );
     expect(entry.data.dialogTitle).toBe('Draft');
     act(() => host.querySelectorAll<HTMLElement>('[role=tab]')[0]!.click());
     expect(entry.data.activeTab).toBe('a');
-    expect(host.querySelector('[data-dialog-primary]')?.textContent).toBe('Action A');
+    expect(host.querySelector('[data-dialog-primary]')?.textContent).toBe(
+      'Action A',
+    );
     expect(entry.data.__touched).toContain('activeTab');
   });
 
   it('keeps a single keyboard listener across StrictMode commits and removes it on detach', () => {
     render();
     render();
-    act(() => editor().dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
-    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith(entry.name, false);
+    act(() =>
+      editor().dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+      ),
+    );
+    expect(designer.closeDialog).toHaveBeenCalledExactlyOnceWith(
+      entry.name,
+      false,
+    );
     act(() => root.render(null));
-    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+    act(() =>
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })),
+    );
     expect(designer.closeDialog).toHaveBeenCalledTimes(1);
   });
 });

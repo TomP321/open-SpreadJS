@@ -17,7 +17,11 @@ const presets: Record<string, Record<string, unknown>> = {
 };
 
 /** Opens the New Formatting Rule dialog for one of the gallery entry points. */
-export function showNewFormattingRule(designer: Designer, preset?: string, options?: { editing?: number; data?: DialogData; returnToManager?: boolean }): void {
+export function showNewFormattingRule(
+  designer: Designer,
+  preset?: string,
+  options?: { editing?: number; data?: DialogData; returnToManager?: boolean },
+): void {
   const draft: ConditionalRuleDraft = {
     data: options?.data ?? { ...presets[preset ?? 'style'] },
     editing: options?.editing,
@@ -29,12 +33,16 @@ export function showNewFormattingRule(designer: Designer, preset?: string, optio
 
 /** Shows the dialog the draft belongs to (the full rule dialog or the TASK 109 quick
  *  dialog) and commits the rule it produces. */
-export function openRuleDraft(designer: Designer, draft: ConditionalRuleDraft): void {
+export function openRuleDraft(
+  designer: Designer,
+  draft: ConditionalRuleDraft,
+): void {
   const template = draft.template ?? RULE_TEMPLATE;
   const commit = (data: DialogData): void => {
     const current = designer._conditionalRuleDraft;
     designer._conditionalRuleDraft = undefined;
-    if (current?.template === QUICK_TEMPLATE) applyQuickConditionalRule(designer, data);
+    if (current?.template === QUICK_TEMPLATE)
+      applyQuickConditionalRule(designer, data);
     else applyConditionalRule(designer, data, current?.editing);
     if (current?.returnToManager) showRuleManagerDialog(designer);
   };
@@ -48,9 +56,15 @@ export function openRuleDraft(designer: Designer, draft: ConditionalRuleDraft): 
 
 /** TASK 109: the small dialog behind one Highlight Cells Rules / Top 10 Items menu
  *  item. The trial shows it instead of the full rule dialog and writes the rule on OK. */
-export function showQuickConditionalRule(designer: Designer, kind: QuickRuleKind): void {
+export function showQuickConditionalRule(
+  designer: Designer,
+  kind: QuickRuleKind,
+): void {
   const draft: ConditionalRuleDraft = {
-    data: quickRuleData(kind), editing: undefined, returnToManager: false, template: QUICK_TEMPLATE,
+    data: quickRuleData(kind),
+    editing: undefined,
+    returnToManager: false,
+    template: QUICK_TEMPLATE,
   };
   designer._conditionalRuleDraft = draft;
   openRuleDraft(designer, draft);

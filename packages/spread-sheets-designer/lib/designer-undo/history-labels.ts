@@ -68,7 +68,8 @@ export const officialHistoryLabels: Record<string, string> = {
    * (k49 pre-B diag). Every comment-text commit (editor Escape/click-away) records `changeComment`. */
   contextMenuInsertComment: 'gc.spread.contextMenu.insertComment',
   contextMenuDeleteComment: 'gc.spread.contextMenu.deleteComment',
-  contextMenuInsertThreadedComment: 'gc.spread.contextMenu.insertThreadedComment',
+  contextMenuInsertThreadedComment:
+    'gc.spread.contextMenu.insertThreadedComment',
   removeThreadedComment: 'removeThreadedComment',
   changeComment: 'changeComment',
   /* TASK 157 item 2 (`.probe/t157/k65-tabcolor-single.mjs`): the trial records the tab-color pick

@@ -1,6 +1,9 @@
 import ts from 'typescript';
 import { expect, it } from 'vitest';
-import { annotateContract, modelContractDocs } from '../scripts/contract-docs.ts';
+import {
+  annotateContract,
+  modelContractDocs,
+} from '../scripts/contract-docs.ts';
 
 it('adds original class documentation only to the matching qualified declarations', () => {
   const contract = [
@@ -19,7 +22,9 @@ it('adds original class documentation only to the matching qualified declaration
 
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

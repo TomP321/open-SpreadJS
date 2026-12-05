@@ -20,9 +20,12 @@ export const interactionPageStepMethods = {
     const s = this.view.sheet!;
     const axis = s._rowLayout();
     const frozen = s.frozenRowCount();
-    const first = Math.max(top, frozen), last = axis.count - s.frozenTrailingRowCount();
+    const first = Math.max(top, frozen),
+      last = axis.count - s.frozenTrailingRowCount();
     const extent = this.view.visibleExtent(true);
-    let used = 0, visible = 0, index = 0;
+    let used = 0,
+      visible = 0,
+      index = 0;
     for (let i = first; i < last || used < extent; i++) {
       // Past the sheet's last row the viewport keeps scrolling through blank rows, so the page
       // capacity is still the extent (probe5: top 90 of a 100-row sheet still travels 27).
@@ -33,7 +36,11 @@ export const interactionPageStepMethods = {
         visible++;
       }
       index++; // a hidden row costs no pixels, but the jump still crosses its index
-      if (i > last + Math.ceil(extent / Math.max(1, s.getDefaultRowHeight())) + 2) break;
+      if (
+        i >
+        last + Math.ceil(extent / Math.max(1, s.getDefaultRowHeight())) + 2
+      )
+        break;
     }
     if (frozen > 0) {
       // With frozen rows the trial still jumps a whole sheet page: measured 26 rows for 1, 5 and
@@ -51,7 +58,8 @@ export const interactionPageStepMethods = {
     const s = this.view.sheet!;
     const axis = s._rowLayout();
     const frozen = s.frozenRowCount();
-    let seen = 0, row = top;
+    let seen = 0,
+      row = top;
     while (row > frozen) {
       row--;
       if (axis.getSize(row)) seen++;

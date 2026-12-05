@@ -25,6 +25,9 @@ export function domControlsContractDocs(): Map<string, string> {
     const name = path.slice(path.lastIndexOf('.') + 1);
     docs.set(`${sheets}.${path}`, originalDeclarationDoc(name, file));
   }
-  docs.set(`${sheets}.findControl`, originalDeclarationDoc('findSheetControl', 'features/control-registry.ts'));
+  docs.set(
+    `${sheets}.findControl`,
+    originalDeclarationDoc('findSheetControl', 'features/control-registry.ts'),
+  );
   return docs;
 }

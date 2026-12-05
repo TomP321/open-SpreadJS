@@ -17,16 +17,39 @@ export interface CheckBoxControlProps {
   disabled: boolean;
 }
 
-export const CheckBoxControl: FC<CheckBoxControlProps> = ({ name, command, state, title, text, disabled }) => {
+export const CheckBoxControl: FC<CheckBoxControlProps> = ({
+  name,
+  command,
+  state,
+  title,
+  text,
+  disabled,
+}) => {
   const designer = useDesigner();
   const { token } = theme.useToken();
   const big = isBig(designer, command);
-  const withText = !!text && (name === 'wrapText' || big || command.type === 'checkbox');
+  const withText =
+    !!text && (name === 'wrapText' || big || command.type === 'checkbox');
   if (command.iconClass) {
-    return <RibbonCommandButton name={name} command={command} title={title} text={withText ? text : undefined} disabled={disabled} big={big} checked={!!state.checked} />;
+    return (
+      <RibbonCommandButton
+        name={name}
+        command={command}
+        title={title}
+        text={withText ? text : undefined}
+        disabled={disabled}
+        big={big}
+        checked={!!state.checked}
+      />
+    );
   }
   return (
-    <Tooltip title={title} placement="bottom" trigger={['hover', 'focus']} zIndex={10001}>
+    <Tooltip
+      title={title}
+      placement="bottom"
+      trigger={['hover', 'focus']}
+      zIndex={10001}
+    >
       <Checkbox
         className="gc-designer-ribbon-check-box"
         aria-label={title}
@@ -43,9 +66,20 @@ export const CheckBoxControl: FC<CheckBoxControlProps> = ({ name, command, state
         }}
       >
         <span className="gc-designer-ribbon-check-box-icon gc-designer-ribbon-icon">
-          <DesignerIcon className={state.checked ? 'ribbon-checkbox-checked' : 'ribbon-checkbox-unchecked'} size={RIBBON_ICON} />
+          <DesignerIcon
+            className={
+              state.checked
+                ? 'ribbon-checkbox-checked'
+                : 'ribbon-checkbox-unchecked'
+            }
+            size={RIBBON_ICON}
+          />
         </span>
-        {withText && <span className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">{text}</span>}
+        {withText && (
+          <span className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">
+            {text}
+          </span>
+        )}
       </Checkbox>
     </Tooltip>
   );

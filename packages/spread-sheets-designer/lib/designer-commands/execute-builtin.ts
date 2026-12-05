@@ -1,6 +1,10 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { applyBuiltin, activeSheet, isUndoableAction } from "../commands/actions.ts";
-import { COMMAND_ALIASES, INERT_COMMAND_NAMES } from "./command-contract.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import {
+  applyBuiltin,
+  activeSheet,
+  isUndoableAction,
+} from '../commands/actions.ts';
+import { COMMAND_ALIASES, INERT_COMMAND_NAMES } from './command-contract.ts';
 
 export function executeDesignerBuiltin(
   d: Designer,
@@ -15,13 +19,13 @@ export function executeDesignerBuiltin(
     return;
   }
   if (
-    (commandName === "insertSheet" || commandName === "deleteSheet") &&
+    (commandName === 'insertSheet' || commandName === 'deleteSheet') &&
     !d.ensureStructureEditable()
   )
     return;
   /* Trial (TASK 75 sweep): New Threaded Comment on a bare execute (no ribbon property
    * name) creates an EMPTY thread record at the active cell without opening the composer. */
-  if (commandName === "NewThreadedComment" && propertyName === undefined) {
+  if (commandName === 'NewThreadedComment' && propertyName === undefined) {
     const sheet = activeSheet(d);
     sheet.threadedComments.add(
       Math.max(0, sheet.getActiveRowIndex()),

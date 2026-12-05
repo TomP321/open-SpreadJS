@@ -10,15 +10,28 @@ export const pivotLayoutApplyMethods = {
   },
   /** @internal relayout + repaint (public-ish: used by the manager after a JSON restore). */
   _apply(): void {
-    if (this.suspendCount > 0) { this._stale = true; return; }
+    if (this.suspendCount > 0) {
+      this._stale = true;
+      return;
+    }
     if (!this.sheet?.setValue) return;
     const previous = this.layoutModel;
     this.layoutModel = this.buildLayout();
     this.clearWritten(previous);
     for (const cell of this.layoutModel.cells) this.writeCell(cell, true);
-    if (this.layoutModel.cells.length) this.written = this.layoutModel.cells.map(cell => ({ row: this.row + cell.row, col: this.col + cell.col }));
+    if (this.layoutModel.cells.length)
+      this.written = this.layoutModel.cells.map((cell) => ({
+        row: this.row + cell.row,
+        col: this.col + cell.col,
+      }));
     this.sheet._invalidate?.();
-    for (const panel of this._panelInstances) { try { panel._onModelChanged(); } catch { /* detached while rendering */ } }
+    for (const panel of this._panelInstances) {
+      try {
+        panel._onModelChanged();
+      } catch {
+        /* detached while rendering */
+      }
+    }
     this._refreshSheetSlicers();
     this._emitChanged();
   },

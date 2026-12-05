@@ -17,10 +17,19 @@ export class Theme {
   private _font: ThemeFont;
   /** Built-in themes serialise as their name; custom ones as a full record. */
   private _builtIn = false;
-  constructor(name: string, colorScheme?: ColorScheme, headingFont?: string, bodyFont?: string) {
+  constructor(
+    name: string,
+    colorScheme?: ColorScheme,
+    headingFont?: string,
+    bodyFont?: string,
+  ) {
     this._name = String(name ?? '');
     this._colors = colorScheme ?? new ColorScheme(name);
-    this._font = new ThemeFont('', String(headingFont ?? ''), String(bodyFont ?? ''));
+    this._font = new ThemeFont(
+      '',
+      String(headingFont ?? ''),
+      String(bodyFont ?? ''),
+    );
   }
   /** @internal Mark as one of the built-in themes (serialises by name). */
   _asBuiltIn(): this {
@@ -28,10 +37,18 @@ export class Theme {
     return this;
   }
   /** @internal Typed readers used by the renderer and the designer. */
-  _colorsValue(): ColorScheme { return this._colors; }
-  /** @internal */ _fontValue(): ThemeFont { return this._font; }
-  /** @internal */ _headingFont(): string { return this._font._getHeading(); }
-  /** @internal */ _bodyFont(): string { return this._font._getBody(); }
+  _colorsValue(): ColorScheme {
+    return this._colors;
+  }
+  /** @internal */ _fontValue(): ThemeFont {
+    return this._font;
+  }
+  /** @internal */ _headingFont(): string {
+    return this._font._getHeading();
+  }
+  /** @internal */ _bodyFont(): string {
+    return this._font._getBody();
+  }
   name(value?: string): string | this {
     if (value === undefined) return this._name;
     this._name = String(value);

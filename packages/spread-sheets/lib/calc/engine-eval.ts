@@ -8,7 +8,10 @@
 
 export { evaluateFormula } from './eval-dependencies.ts';
 export { computeFormula } from './eval-compute.ts';
-export { evaluateFormulaValue, evaluateFormulaAsyncValue } from './eval-public.ts';
+export {
+  evaluateFormulaValue,
+  evaluateFormulaAsyncValue,
+} from './eval-public.ts';
 export { applySpill, clearSpill, spillBlocked } from './eval-spill.ts';
 export { applyArrayFormula } from './eval-array-formula.ts';
 export { detachSpillCell, getSpillRange } from './eval-spill-ownership.ts';

@@ -11,7 +11,10 @@
  * - Italic and bold italic use the browser's synthetic slant of these two faces.
  */
 // Keep the literal tuple type for callers of the font matcher.
-export const DEFAULT_CELL_FACES = ['11pt Calibri', 'bold 11pt Calibri'] as const;
+export const DEFAULT_CELL_FACES = [
+  '11pt Calibri',
+  'bold 11pt Calibri',
+] as const;
 
 let installing: Promise<boolean> | undefined;
 
@@ -20,23 +23,37 @@ export function hasCalibri(doc: Document = document): boolean {
   const context = doc.createElement('canvas').getContext?.('2d');
   if (!context) return true; // no canvas (jsdom, workers): nothing to draw, nothing to fix
   const sample = 'mmmmmmmmmmlli 0123456789 WQ';
-  const width = (font: string) => { context.font = font; return context.measureText(sample).width; };
-  return ['monospace', 'serif', 'sans-serif'].every(generic => width(`72px Calibri, ${generic}`) !== width(`72px ${generic}`));
+  const width = (font: string) => {
+    context.font = font;
+    return context.measureText(sample).width;
+  };
+  return ['monospace', 'serif', 'sans-serif'].every(
+    (generic) => width(`72px Calibri, ${generic}`) !== width(`72px ${generic}`),
+  );
 }
 
 /** Adds the Calibri fallback faces once per page when Calibri is missing. Resolves `true` when faces were added. */
-export function ensureCalibriFallback(doc: Document = document): Promise<boolean> {
+export function ensureCalibriFallback(
+  doc: Document = document,
+): Promise<boolean> {
   const fonts = doc.fonts;
-  if (!fonts || typeof FontFace === 'undefined' || typeof atob === 'undefined') return Promise.resolve(false);
+  if (!fonts || typeof FontFace === 'undefined' || typeof atob === 'undefined')
+    return Promise.resolve(false);
   installing ??= (async () => {
     if (hasCalibri(doc)) return false;
     const data = await import('./web-fonts-data.ts');
     const faces = [
-      new FontFace('Calibri', decode(data.CALIBRI_FALLBACK_REGULAR), { weight: '400', style: 'normal' }),
-      new FontFace('Calibri', decode(data.CALIBRI_FALLBACK_BOLD), { weight: '700', style: 'normal' }),
+      new FontFace('Calibri', decode(data.CALIBRI_FALLBACK_REGULAR), {
+        weight: '400',
+        style: 'normal',
+      }),
+      new FontFace('Calibri', decode(data.CALIBRI_FALLBACK_BOLD), {
+        weight: '700',
+        style: 'normal',
+      }),
     ];
     for (const face of faces) fonts.add(face);
-    await Promise.all(faces.map(face => face.load()));
+    await Promise.all(faces.map((face) => face.load()));
     return true;
   })().catch(() => false);
   return installing;
@@ -53,9 +70,14 @@ function decode(base64: string): ArrayBuffer {
 export function watchWebFonts(signal: AbortSignal, repaint: () => void): void {
   const fonts = typeof document === 'undefined' ? undefined : document.fonts;
   if (!fonts) return;
-  if (typeof fonts.addEventListener === 'function') fonts.addEventListener('loadingdone', () => repaint(), { signal });
-  void ensureCalibriFallback().then(added => { if (added && !signal.aborted) repaint(); });
+  if (typeof fonts.addEventListener === 'function')
+    fonts.addEventListener('loadingdone', () => repaint(), { signal });
+  void ensureCalibriFallback().then((added) => {
+    if (added && !signal.aborted) repaint();
+  });
 }
 
 /** Test hook: forget the once-per-page installation. */
-export function _resetCalibriFallback(): void { installing = undefined; }
+export function _resetCalibriFallback(): void {
+  installing = undefined;
+}

@@ -8,20 +8,30 @@ export const pivotConditionalRulesMethods = {
    * public d.ts contract; the trial enforces them from its pivot add-on). The rule's style is
    * applied to every layout cell that matches one of the areas while its condition passes.
    */
-  addConditionalRule(pivotArea: IPivotArea[], conditionalRule: ConditionRuleBase): void {
+  addConditionalRule(
+    pivotArea: IPivotArea[],
+    conditionalRule: ConditionRuleBase,
+  ): void {
     if (!Array.isArray(pivotArea) || !conditionalRule) return;
-    this.conditionalRules.push({ areas: pivotArea.map(area => ({ ...area })), rule: conditionalRule });
+    this.conditionalRules.push({
+      areas: pivotArea.map((area) => ({ ...area })),
+      rule: conditionalRule,
+    });
     this._apply();
   },
   /** Rules registered for areas equal to the given pivot area. */
   getConditionalRules(pivotArea: IPivotArea): ConditionRuleBase[] {
     const key = stableAreaKey(pivotArea);
     return this.conditionalRules
-      .filter(entry => entry.areas.some(area => stableAreaKey(area) === key))
-      .map(entry => entry.rule);
+      .filter((entry) =>
+        entry.areas.some((area) => stableAreaKey(area) === key),
+      )
+      .map((entry) => entry.rule);
   },
   removeConditionalRule(conditionalRule: ConditionRuleBase): void {
-    const index = this.conditionalRules.findIndex(entry => entry.rule === conditionalRule);
+    const index = this.conditionalRules.findIndex(
+      (entry) => entry.rule === conditionalRule,
+    );
     if (index < 0) return;
     this.conditionalRules.splice(index, 1);
     this._apply();
@@ -33,7 +43,10 @@ export interface PivotConditionalRulesApi {
    * public d.ts contract; the trial enforces them from its pivot add-on). The rule's style is
    * applied to every layout cell that matches one of the areas while its condition passes.
    */
-  addConditionalRule(pivotArea: IPivotArea[], conditionalRule: ConditionRuleBase): void;
+  addConditionalRule(
+    pivotArea: IPivotArea[],
+    conditionalRule: ConditionRuleBase,
+  ): void;
   /** Rules registered for areas equal to the given pivot area. */
   getConditionalRules(pivotArea: IPivotArea): ConditionRuleBase[];
   removeConditionalRule(conditionalRule: ConditionRuleBase): void;

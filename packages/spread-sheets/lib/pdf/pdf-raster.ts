@@ -1,7 +1,14 @@
-export interface Raster { width: number; height: number; rgb: Uint8Array; alpha: Uint8Array | null }
+export interface Raster {
+  width: number;
+  height: number;
+  rgb: Uint8Array;
+  alpha: Uint8Array | null;
+}
 
 /** Pixel dimensions of a drawable source, or null when it has none. */
-export function sourceSize(source: CanvasImageSource): { width: number; height: number } | null {
+export function sourceSize(
+  source: CanvasImageSource,
+): { width: number; height: number } | null {
   if (!source || typeof source !== 'object') return null;
   // `in` guards narrow the CanvasImageSource union: only images have the
   // natural* size, SVG elements report width/height as SVGAnimatedLength.
@@ -21,7 +28,11 @@ export function sourceSize(source: CanvasImageSource): { width: number; height: 
 }
 
 /** Split RGBA pixels into an RGB stream and an alpha stream (null when opaque). */
-export function splitRgba(pixels: Uint8ClampedArray | Uint8Array, width: number, height: number): Raster {
+export function splitRgba(
+  pixels: Uint8ClampedArray | Uint8Array,
+  width: number,
+  height: number,
+): Raster {
   const count = width * height;
   const rgb = new Uint8Array(count * 3);
   const alpha = new Uint8Array(count);
@@ -50,12 +61,20 @@ export function rasterize(
   sh: number,
   count: (key: string) => void,
 ): Raster | null {
-  const width = Math.max(1, Math.round(sw)), height = Math.max(1, Math.round(sh));
+  const width = Math.max(1, Math.round(sw)),
+    height = Math.max(1, Math.round(sh));
   const context = 'getContext' in source ? source.getContext('2d') : null;
   if (context?.getImageData) {
     try {
-      return splitRgba(context.getImageData(Math.round(sx), Math.round(sy), width, height).data, width, height);
-    } catch { /* fall through to the offscreen copy */ }
+      return splitRgba(
+        context.getImageData(Math.round(sx), Math.round(sy), width, height)
+          .data,
+        width,
+        height,
+      );
+    } catch {
+      /* fall through to the offscreen copy */
+    }
   }
   const doc: Document | undefined = globalThis.document;
   if (doc?.createElement) {
@@ -64,9 +83,16 @@ export function rasterize(
       canvas.width = width;
       canvas.height = height;
       const offscreen = canvas.getContext('2d');
-      if (!offscreen?.getImageData || !offscreen.drawImage) { count('drawImage:no-2d-context'); return null; }
+      if (!offscreen?.getImageData || !offscreen.drawImage) {
+        count('drawImage:no-2d-context');
+        return null;
+      }
       offscreen.drawImage(source, sx, sy, sw, sh, 0, 0, width, height);
-      return splitRgba(offscreen.getImageData(0, 0, width, height).data, width, height);
+      return splitRgba(
+        offscreen.getImageData(0, 0, width, height).data,
+        width,
+        height,
+      );
     } catch {
       count('drawImage:rasterize-failed');
       return null;

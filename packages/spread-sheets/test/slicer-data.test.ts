@@ -2,13 +2,19 @@
  * and GC.Spread.Sheets.Slicers.TableSlicerData (table-bound filtering). */
 import { describe, expect, it, vi } from 'vitest';
 import { GC } from '../lib/main.ts';
-import { GeneralSlicerData, TableSlicerData } from '../lib/features/slicers/index.ts';
+import {
+  GeneralSlicerData,
+  TableSlicerData,
+} from '../lib/features/slicers/index.ts';
 
 const GSD = GeneralSlicerData;
 const FilteredOut = GC.Spread.Slicers.FilteredOutDataType;
 const Agg = GC.Spread.Slicers.SlicerAggregateType;
 const { Workbook } = GC.Spread.Sheets;
-const themes = GC.Spread.Sheets.Tables.TableThemes as unknown as Record<string, string>;
+const themes = GC.Spread.Sheets.Tables.TableThemes as unknown as Record<
+  string,
+  string
+>;
 
 type Gsd = InstanceType<typeof GSD>;
 
@@ -63,7 +69,12 @@ describe('GC.Spread.Slicers.GeneralSlicerData', () => {
 
   it('getExclusiveData keeps first-appearance distinct values', () => {
     expect(makeData().getExclusiveData('Region')).toEqual(['East', 'West', '']);
-    expect(makeData().getExclusiveData('Amount')).toEqual(['10', '20', '30', '']);
+    expect(makeData().getExclusiveData('Amount')).toEqual([
+      '10',
+      '20',
+      '30',
+      '',
+    ]);
   });
 
   it('getRowIndexes / getExclusiveRowIndex translate between row and exclusive space', () => {
@@ -110,12 +121,20 @@ describe('GC.Spread.Slicers.GeneralSlicerData', () => {
     const g = makeData();
     g.doFilter('Region', { exclusiveRowIndexes: [0] }); // East rows only
     // Amount items '20' and '' lose all their rows through the other column's filter.
-    expect(g.getFilteredOutIndexes('Amount', FilteredOut.byOtherColumns)).toEqual([1, 3]);
-    expect(g.getFilteredOutIndexes('Amount', FilteredOut.byCurrentColumn)).toEqual([]);
+    expect(
+      g.getFilteredOutIndexes('Amount', FilteredOut.byOtherColumns),
+    ).toEqual([1, 3]);
+    expect(
+      g.getFilteredOutIndexes('Amount', FilteredOut.byCurrentColumn),
+    ).toEqual([]);
     expect(g.getFilteredOutIndexes('Amount', FilteredOut.all)).toEqual([1, 3]);
     // Region: item indexes 1 (West) and 2 (blank) fail the column's own filter.
-    expect(g.getFilteredOutIndexes('Region', FilteredOut.byCurrentColumn)).toEqual([1, 2]);
-    expect(g.getFilteredOutIndexes('Region', FilteredOut.byOtherColumns)).toEqual([]);
+    expect(
+      g.getFilteredOutIndexes('Region', FilteredOut.byCurrentColumn),
+    ).toEqual([1, 2]);
+    expect(
+      g.getFilteredOutIndexes('Region', FilteredOut.byOtherColumns),
+    ).toEqual([]);
   });
 
   it('preview filters are reported by inPreview and dropped by clearPreview', () => {
@@ -135,7 +154,10 @@ describe('GC.Spread.Slicers.GeneralSlicerData', () => {
     g.attachListener(spy); // duplicates ignored
     g.doFilter('Region', { exclusiveRowIndexes: [0] });
     expect(spy.onFiltered).toHaveBeenCalledTimes(1);
-    expect(spy.onFiltered.mock.calls[0][0]).toEqual({ isPreview: false, rowIndexes: [0, 2] });
+    expect(spy.onFiltered.mock.calls[0][0]).toEqual({
+      isPreview: false,
+      rowIndexes: [0, 2],
+    });
     g.doFilter('Amount', { ranges: [{ min: 15, max: 30 }] }, true);
     expect(spy.onFiltered.mock.calls[1][0].isPreview).toBe(true);
     g.detachListener(spy);
@@ -201,7 +223,12 @@ describe('GC.Spread.Slicers.GeneralSlicerData', () => {
     const spy = listenerSpy();
     g.attachListener(spy);
     // Single object: event fires but the trial does NOT touch the data.
-    g.onDataChanged({ columnName: 'Region', rowIndex: 1, row: 1, data: { value: 'North', text: 'North' } });
+    g.onDataChanged({
+      columnName: 'Region',
+      rowIndex: 1,
+      row: 1,
+      data: { value: 'North', text: 'North' },
+    });
     expect(g.getExclusiveData('Region')).toEqual(['East', 'West', '']);
     expect(spy.onDataChanged).toHaveBeenCalledTimes(1);
     // Array form: the trial applies the updates.
@@ -218,9 +245,18 @@ describe('GC.Spread.Slicers.GeneralSlicerData', () => {
   it('onRowsAdded throws over a range-filter table like the trial (distinct-count index)', () => {
     const g = new GSD(
       [
-        [{ value: 'East', text: 'East' }, { value: 10, text: '10' }],
-        [{ value: 'West', text: 'West' }, { value: 20, text: '20' }],
-        [{ value: 'East', text: 'East' }, { value: 30, text: '30' }],
+        [
+          { value: 'East', text: 'East' },
+          { value: 10, text: '10' },
+        ],
+        [
+          { value: 'West', text: 'West' },
+          { value: 20, text: '20' },
+        ],
+        [
+          { value: 'East', text: 'East' },
+          { value: 30, text: '30' },
+        ],
       ],
       ['Region', 'Amount'],
     ) as Gsd;
@@ -229,7 +265,9 @@ describe('GC.Spread.Slicers.GeneralSlicerData', () => {
     g.doFilter('Amount', { ranges: [{ min: 5, max: 25 }] });
     // Trial: the null rows are spliced in, then the cache walk throws before
     // onRowsChanged fires; the message carries the distinct-value count (3).
-    expect(() => g.onRowsAdded(1, 1)).toThrow("Cannot read properties of undefined (reading '3')");
+    expect(() => g.onRowsAdded(1, 1)).toThrow(
+      "Cannot read properties of undefined (reading '3')",
+    );
     expect(g.data.length).toBe(4);
     expect(g.data[1]).toEqual([null, null]);
     expect(spy.onRowsChanged).not.toHaveBeenCalled();
@@ -242,31 +280,55 @@ describe('GC.Spread.Slicers.GeneralSlicerData', () => {
   it('range tables survive clearPreview but not column changes (trial)', () => {
     const g = new GSD(
       [
-        [{ value: 'East', text: 'East' }, { value: 10, text: '10' }],
-        [{ value: 'West', text: 'West' }, { value: 20, text: '20' }],
+        [
+          { value: 'East', text: 'East' },
+          { value: 10, text: '10' },
+        ],
+        [
+          { value: 'West', text: 'West' },
+          { value: 20, text: '20' },
+        ],
       ],
       ['Region', 'Amount'],
     ) as Gsd;
     // Preview filter + clearPreview: trial keeps the stale table → throws from 2.
     g.doFilter('Amount', { ranges: [{ min: 5, max: 15 }] }, true);
     g.clearPreview();
-    expect(() => g.onRowsAdded(0, 1)).toThrow("Cannot read properties of undefined (reading '2')");
+    expect(() => g.onRowsAdded(0, 1)).toThrow(
+      "Cannot read properties of undefined (reading '2')",
+    );
     // Removing another column shifts the index-keyed table: the walk starts at 0.
     const h = new GSD(
       [
-        [{ value: 'A', text: 'A' }, { value: 'B', text: 'B' }, { value: 10, text: '10' }],
-        [{ value: 'C', text: 'C' }, { value: 'D', text: 'D' }, { value: 20, text: '20' }],
+        [
+          { value: 'A', text: 'A' },
+          { value: 'B', text: 'B' },
+          { value: 10, text: '10' },
+        ],
+        [
+          { value: 'C', text: 'C' },
+          { value: 'D', text: 'D' },
+          { value: 20, text: '20' },
+        ],
       ],
       ['X', 'Y', 'N'],
     ) as Gsd;
     h.doFilter('N', { ranges: [{ min: 5, max: 15 }] });
     h.onColumnsRemoved(0, 1);
-    expect(() => h.onRowsAdded(0, 1)).toThrow("Cannot read properties of undefined (reading '0')");
+    expect(() => h.onRowsAdded(0, 1)).toThrow(
+      "Cannot read properties of undefined (reading '0')",
+    );
     // Removing the filtered column itself drops its filter and table: no throw.
     const k = new GSD(
       [
-        [{ value: 'A', text: 'A' }, { value: 10, text: '10' }],
-        [{ value: 'C', text: 'C' }, { value: 20, text: '20' }],
+        [
+          { value: 'A', text: 'A' },
+          { value: 10, text: '10' },
+        ],
+        [
+          { value: 'C', text: 'C' },
+          { value: 20, text: '20' },
+        ],
       ],
       ['X', 'N'],
     ) as Gsd;
@@ -279,7 +341,9 @@ describe('GC.Spread.Slicers.GeneralSlicerData', () => {
   it('range tables on columns holding null cells start the trial walk at 0', () => {
     const g = makeData(); // Amount column has a null cell in the last row
     g.doFilter('Amount', { ranges: [{ min: 5, max: 35 }] });
-    expect(() => g.onRowsAdded(0, 1)).toThrow("Cannot read properties of undefined (reading '0')");
+    expect(() => g.onRowsAdded(0, 1)).toThrow(
+      "Cannot read properties of undefined (reading '0')",
+    );
   });
 
   it('onRowsAdded/onRowsRemoved reshape the matrix and notify onRowsChanged', () => {
@@ -327,12 +391,22 @@ describe('GC.Spread.Slicers.GeneralSlicerData', () => {
 });
 
 describe('GC.Spread.Sheets.Slicers.TableSlicerData', () => {
-  const SOURCE = [['Region', 'Amount'], ['East', 10], ['West', 20], ['East', 30], ['South', 40]];
+  const SOURCE = [
+    ['Region', 'Amount'],
+    ['East', 10],
+    ['West', 20],
+    ['East', 30],
+    ['South', 40],
+  ];
 
   function makeTable() {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, SOURCE.map(row => row.slice()));
+    sheet.setArray(
+      0,
+      0,
+      SOURCE.map((row) => row.slice()),
+    );
     const table = sheet.tables.add('Sales', 0, 0, 5, 2, themes.light1);
     return { wb, sheet, table };
   }
@@ -340,7 +414,10 @@ describe('GC.Spread.Sheets.Slicers.TableSlicerData', () => {
   it('constructs from a table and exposes getTable/sheet/refresh', () => {
     const { sheet, table } = makeTable();
     const data = new TableSlicerData(table);
-    expect((GC.Spread.Sheets.Slicers as unknown as Record<string, unknown>).TableSlicerData).toBe(TableSlicerData);
+    expect(
+      (GC.Spread.Sheets.Slicers as unknown as Record<string, unknown>)
+        .TableSlicerData,
+    ).toBe(TableSlicerData);
     expect(data.getTable()).toBe(table);
     expect(data.sheet).toBe(sheet);
     expect(data.columnNames).toEqual(['Region', 'Amount']);
@@ -362,12 +439,26 @@ describe('GC.Spread.Sheets.Slicers.TableSlicerData', () => {
     const { sheet, table } = makeTable();
     const data = new TableSlicerData(table);
     data.doFilter('Region', { exclusiveRowIndexes: [0] });
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, true, false, true, false]);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      true,
+      false,
+      true,
+      false,
+    ]);
     expect(data.getSelectedIndexes('Region')).toEqual([0]);
     expect(data.getFilteredRowIndexes()).toEqual([0, 2]);
-    expect(data.getFilteredOutIndexes('Amount', FilteredOut.byOtherColumns)).toEqual([1, 3]);
+    expect(
+      data.getFilteredOutIndexes('Amount', FilteredOut.byOtherColumns),
+    ).toEqual([1, 3]);
     data.doUnfilter('Region');
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, true, true, true, true]);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
     expect(data.getSelectedIndexes('Region')).toBeNull();
   });
 
@@ -375,9 +466,21 @@ describe('GC.Spread.Sheets.Slicers.TableSlicerData', () => {
     const { sheet, table } = makeTable();
     const data = new TableSlicerData(table);
     data.doFilter('Amount', { ranges: [{ min: 25, max: 45 }] });
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, false, false, true, true]);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      false,
+      false,
+      true,
+      true,
+    ]);
     data.doUnfilter('Amount');
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, true, true, true, true]);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
   });
 
   it('hasRowForOtherColumns flags items whose rows are hidden by other filters', () => {

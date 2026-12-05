@@ -19,7 +19,10 @@ function frames(workbook: Workbook): TxnFrame[] {
   return list;
 }
 
-function transactionSheets(workbook: Workbook, options: CommandOptions): Worksheet[] {
+function transactionSheets(
+  workbook: Workbook,
+  options: CommandOptions,
+): Worksheet[] {
   const value = options.sheetName;
   if (value === undefined || value === null) return [];
   const names = Array.isArray(value) ? value : [value];
@@ -38,10 +41,14 @@ function transactionSheets(workbook: Workbook, options: CommandOptions): Workshe
  * @param {Workbook} context - Workbook di cui acquisire i fogli.
  * @param {CommandOptions} options - Opzioni del comando; sheetName può indicare un foglio o un array di fogli.
  */
-export function startTransaction(context: Workbook, options: CommandOptions): void {
+export function startTransaction(
+  context: Workbook,
+  options: CommandOptions,
+): void {
   const stack = frames(context);
   const snapshots = new Map<string, Map<string, CellData>>();
-  for (const sheet of transactionSheets(context, options)) snapshots.set(sheet.name(), snapshotCells(sheet));
+  for (const sheet of transactionSheets(context, options))
+    snapshots.set(sheet.name(), snapshotCells(sheet));
   stack.push({ options, snapshots });
 }
 
@@ -51,7 +58,10 @@ export function startTransaction(context: Workbook, options: CommandOptions): vo
  * @param {Workbook} context - Workbook della transazione.
  * @param {CommandOptions} _options - Opzioni del comando (non usate in chiusura).
  */
-export function endTransaction(context: Workbook, _options: CommandOptions): void {
+export function endTransaction(
+  context: Workbook,
+  _options: CommandOptions,
+): void {
   const stack = openTransactions.get(context);
   if (!stack || !stack.length) return;
   const frame = stack.pop()!;
@@ -72,7 +82,10 @@ export function endTransaction(context: Workbook, _options: CommandOptions): voi
  * @param {Workbook} context - Workbook da ripristinare.
  * @param {CommandOptions} options - Opzioni contenenti le modifiche registrate.
  */
-export function undoTransaction(context: Workbook, options: CommandOptions): void {
+export function undoTransaction(
+  context: Workbook,
+  options: CommandOptions,
+): void {
   for (const key of Object.keys(options)) {
     if (!key.startsWith('changes')) continue;
     const sheet = context.getSheetFromName(key.slice('changes'.length));

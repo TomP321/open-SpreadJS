@@ -10,11 +10,22 @@ export const pivotAreaMatchingMethods = {
      * `data: [{ field: 'Sum of Q1', subtotalTypes: [8] }]`. Match when ANY part matches. */
     const parts = areaParts(area);
     // The legacy array/numbered-object descriptors normalize to single pivot areas, without validation.
-    if (parts.length > 1) return parts.some((part) => this.matchesArea(cell, part as IPivotArea));
-    if (parts.length === 1 && parts[0] !== area) return this.matchesArea(cell, parts[0] as IPivotArea);
+    if (parts.length > 1)
+      return parts.some((part) => this.matchesArea(cell, part as IPivotArea));
+    if (parts.length === 1 && parts[0] !== area)
+      return this.matchesArea(cell, parts[0] as IPivotArea);
     if (area.type !== undefined) {
-      if (area.type === 0) { if (cell.kind === 'value' || cell.kind === 'subtotalValue' || cell.kind === 'grandValue') { /* data */ } else if (!cell.text) return false; }
-      if (area.type === 5 && !['corner', 'colHeader'].includes(cell.kind)) return false;
+      if (area.type === 0) {
+        if (
+          cell.kind === 'value' ||
+          cell.kind === 'subtotalValue' ||
+          cell.kind === 'grandValue'
+        ) {
+          /* data */
+        } else if (!cell.text) return false;
+      }
+      if (area.type === 5 && !['corner', 'colHeader'].includes(cell.kind))
+        return false;
       if (area.type === 7 && cell.kind !== 'colHeader') return false;
     }
     if (area.fieldName) {
@@ -24,16 +35,29 @@ export const pivotAreaMatchingMethods = {
       // (the trial's node-info shape), so an area may name either the source
       // field (`Amount`) or its data-area caption (`Sum of Amount`).
       const valueName = cell.node?.valueInfo?.sourceName;
-      const inNode = cell.node?.fieldInfos.some(info => info.fieldName === name)
-        || valueName === name || valueName === model?.displayName;
-      const isHeader = (cell.kind === 'colHeader' || cell.kind === 'corner')
-        && (this.headerFieldOf(cell)?.sourceName === name);
+      const inNode =
+        cell.node?.fieldInfos.some((info) => info.fieldName === name) ||
+        valueName === name ||
+        valueName === model?.displayName;
+      const isHeader =
+        (cell.kind === 'colHeader' || cell.kind === 'corner') &&
+        this.headerFieldOf(cell)?.sourceName === name;
       if (!inNode && !isHeader) return false;
       if (area.dataOnly && !inNode) return false;
       if (area.labelOnly && !(cell.text !== undefined)) return false;
     }
-    if (area.grandRow && cell.kind !== 'grandLabel' && cell.kind !== 'grandValue') return false;
-    if (area.grandCol && cell.kind !== 'grandValue' && !(cell.kind === 'colHeader')) return false;
+    if (
+      area.grandRow &&
+      cell.kind !== 'grandLabel' &&
+      cell.kind !== 'grandValue'
+    )
+      return false;
+    if (
+      area.grandCol &&
+      cell.kind !== 'grandValue' &&
+      !(cell.kind === 'colHeader')
+    )
+      return false;
     /* TASK 116 (measured on the trial): `setStyle` areas describe the data measures as
      * `data: [{ field: 'Sum of Q1', subtotalTypes: [8] }]` (the trial's own serialization of
      * the area, see `.probe/t116`), and an area that names a measure only paints that
@@ -46,9 +70,16 @@ export const pivotAreaMatchingMethods = {
       if (!info) return false;
       const matched = measures.some((measure) => {
         const model = measure.field ? this.fieldFor(measure.field) : undefined;
-        const names = [measure.field, model?.sourceName, model?.displayName].filter(Boolean);
+        const names = [
+          measure.field,
+          model?.sourceName,
+          model?.displayName,
+        ].filter(Boolean);
         if (!names.includes(info.sourceName)) return false;
-        if (Array.isArray(measure.subtotalTypes) && measure.subtotalTypes.length)
+        if (
+          Array.isArray(measure.subtotalTypes) &&
+          measure.subtotalTypes.length
+        )
           return measure.subtotalTypes.includes(info.subtotalType);
         return true;
       });

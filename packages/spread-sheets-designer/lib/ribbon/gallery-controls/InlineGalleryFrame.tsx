@@ -17,22 +17,46 @@ interface InlineGalleryFrameProps {
 const VIEWPORT = 66;
 
 /** A framed, button-scrolled list of tiles shown inline in a ribbon group (Insert Shapes, Shape Styles). */
-export const InlineGalleryFrame: FC<InlineGalleryFrameProps> = ({ width, contentHeight, showAll, className, children }) => {
+export const InlineGalleryFrame: FC<InlineGalleryFrameProps> = ({
+  width,
+  contentHeight,
+  showAll,
+  className,
+  children,
+}) => {
   const [offset, setOffset] = useState(0);
   const maxOffset = Math.max(0, contentHeight - VIEWPORT);
-  const move = (delta: number): void => setOffset(current => Math.min(maxOffset, Math.max(0, current + delta)));
+  const move = (delta: number): void =>
+    setOffset((current) => Math.min(maxOffset, Math.max(0, current + delta)));
   return (
-    <div className={`gc-ribbon-list-preview gc-inline-gallery ${className}`} style={{ width: width + 20 }}>
+    <div
+      className={`gc-ribbon-list-preview gc-inline-gallery ${className}`}
+      style={{ width: width + 20 }}
+    >
       <div className="gc-preview-content" style={{ width }}>
-        <div className="gc-inline-gallery-list" style={{ marginTop: -offset }}>{children}</div>
+        <div className="gc-inline-gallery-list" style={{ marginTop: -offset }}>
+          {children}
+        </div>
       </div>
       <div className="gc-preview-buttonContainer">
-        <button type="button" tabIndex={-1} aria-label="Move Up" title="Move Up" disabled={offset <= 0}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Move Up"
+          title="Move Up"
+          disabled={offset <= 0}
           className={`gc-preview-button gc-preview-up-button${offset <= 0 ? ' disabled' : ''}`}
-          onClick={() => move(-INLINE_GALLERY_STEP)} />
-        <button type="button" tabIndex={-1} aria-label="Move Down" title="Move Down" disabled={offset >= maxOffset}
+          onClick={() => move(-INLINE_GALLERY_STEP)}
+        />
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Move Down"
+          title="Move Down"
+          disabled={offset >= maxOffset}
           className={`gc-preview-button gc-preview-down-button${offset >= maxOffset ? ' disabled' : ''}`}
-          onClick={() => move(INLINE_GALLERY_STEP)} />
+          onClick={() => move(INLINE_GALLERY_STEP)}
+        />
         {showAll}
       </div>
     </div>

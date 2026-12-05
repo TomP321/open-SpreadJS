@@ -7,8 +7,10 @@ export const outlineRemoveCommands: Record<string, SweepCommand> = {
     canUndo: true,
     execute(context, options, isUndo) {
       const sheet = sheetAt(context, options);
-      const index = num(options.index), count = num(options.count);
-      if (!sheet || index === undefined || count === undefined || count <= 0) return false;
+      const index = num(options.index),
+        count = num(options.count);
+      if (!sheet || index === undefined || count === undefined || count <= 0)
+        return false;
       return outlineRemove(sheet.columnOutlines, index, count, isUndo, options);
     },
   },
@@ -16,8 +18,10 @@ export const outlineRemoveCommands: Record<string, SweepCommand> = {
     canUndo: true,
     execute(context, options, isUndo) {
       const sheet = sheetAt(context, options);
-      const index = num(options.index), count = num(options.count);
-      if (!sheet || index === undefined || count === undefined || count <= 0) return false; // trial: false without `count`
+      const index = num(options.index),
+        count = num(options.count);
+      if (!sheet || index === undefined || count === undefined || count <= 0)
+        return false; // trial: false without `count`
       return outlineRemove(sheet.rowOutlines, index, count, isUndo, options);
     },
   },

@@ -17,5 +17,13 @@ export interface RowEntry {
   values: boolean;
 }
 
-export type PivotLabel = (field: PivotFieldModel | undefined, key: string | undefined) => string;
-export type FinishLayout = (pageRows: number, contentTop: number, rowCount: number, colCount: number) => PivotLayoutModel;
+export type PivotLabel = (
+  field: PivotFieldModel | undefined,
+  key: string | undefined,
+) => string;
+export type FinishLayout = (
+  pageRows: number,
+  contentTop: number,
+  rowCount: number,
+  colCount: number,
+) => PivotLayoutModel;

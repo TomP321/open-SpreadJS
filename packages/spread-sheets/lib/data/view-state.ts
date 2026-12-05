@@ -11,7 +11,13 @@ export interface ViewState extends Pick<View, keyof View> {
   columnInfos: Column[];
   explicitColumns: (string | Column)[] | undefined;
   defaultColumns: boolean;
-  sorts: { field: string; ascending?: boolean; compare?: (a: unknown, b: unknown, ascending: boolean) => number }[] | undefined;
+  sorts:
+    | {
+        field: string;
+        ascending?: boolean;
+        compare?: (a: unknown, b: unknown, ascending: boolean) => number;
+      }[]
+    | undefined;
   filters: Filter[];
   groups: GroupDescription[];
   pinnedRows: Set<Row>;
@@ -26,7 +32,12 @@ export interface ViewState extends Pick<View, keyof View> {
   hierarchyParents(rows: Row[]): Map<Row, Row>;
   orderedRows(): Row[];
   insertCustomHierarchyItem(operation: string, index: number, item?: Row): void;
-  editCustomHierarchy(operation: string, index: number, item?: Row, withChildren?: boolean): void;
+  editCustomHierarchy(
+    operation: string,
+    index: number,
+    item?: Row,
+    withChildren?: boolean,
+  ): void;
 }
 
 export function viewState(view: View): ViewState {

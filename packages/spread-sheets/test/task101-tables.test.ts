@@ -8,7 +8,14 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
-import { CustomTableThemeManager, Table, TableStyle, TableTheme, TableThemes, TableColumn } from '../lib/features/tables.ts';
+import {
+  CustomTableThemeManager,
+  Table,
+  TableStyle,
+  TableTheme,
+  TableThemes,
+  TableColumn,
+} from '../lib/features/tables.ts';
 import { Style } from '../lib/primitives.ts';
 import type { Worksheet } from '../lib/model.ts';
 
@@ -24,14 +31,24 @@ const table = () => sheet.tables.add('Table1', 1, 0, 3, 2);
 
 describe('Table (declared members)', () => {
   const toggles: [string, boolean][] = [
-    ['showHeader', true], ['showFooter', false], ['useFooterDropDownList', false], ['showResizeHandle', false],
-    ['bandRows', true], ['bandColumns', false], ['highlightFirstColumn', false], ['highlightLastColumn', false],
-    ['allowAutoExpand', true], ['autoGenerateColumns', true], ['expandBoundRows', false],
+    ['showHeader', true],
+    ['showFooter', false],
+    ['useFooterDropDownList', false],
+    ['showResizeHandle', false],
+    ['bandRows', true],
+    ['bandColumns', false],
+    ['highlightFirstColumn', false],
+    ['highlightLastColumn', false],
+    ['allowAutoExpand', true],
+    ['autoGenerateColumns', true],
+    ['expandBoundRows', false],
   ];
   for (const [option, initial] of toggles) {
     it(`${option}(): trial default ${initial}, settable and chainable`, () => {
       const t = table();
-      const accessor = (t as unknown as Record<string, (value?: boolean) => unknown>)[option];
+      const accessor = (
+        t as unknown as Record<string, (value?: boolean) => unknown>
+      )[option];
       expect(accessor.call(t)).toBe(initial);
       expect(accessor.call(t, !initial)).toBe(t);
       expect(accessor.call(t)).toBe(!initial);
@@ -45,10 +62,20 @@ describe('Table (declared members)', () => {
     expect(() => t.name('1bad')).toThrow('The table name is not valid.');
   });
   it('range(): the full table range (the add() rectangle includes the header row)', () => {
-    expect(table().range()).toMatchObject({ row: 1, col: 0, rowCount: 3, colCount: 2 });
+    expect(table().range()).toMatchObject({
+      row: 1,
+      col: 0,
+      rowCount: 3,
+      colCount: 2,
+    });
   });
   it('dataRange(): the data rows below the header', () => {
-    expect(table().dataRange()).toMatchObject({ row: 2, col: 0, rowCount: 2, colCount: 2 });
+    expect(table().dataRange()).toMatchObject({
+      row: 2,
+      col: 0,
+      rowCount: 2,
+      colCount: 2,
+    });
   });
   it('headerIndex(): the header row while the header is shown', () => {
     expect(table().headerIndex()).toBe(1);
@@ -144,7 +171,9 @@ describe('Table (declared members)', () => {
   it('bind(): binds a record source and a binding path', () => {
     const t = table();
     const data = [{ price: 2 }, { price: 3 }];
-    expect(t.bind([new TableColumn(1, 'price', 'Price')], 'items', data)).toBe(t);
+    expect(t.bind([new TableColumn(1, 'price', 'Price')], 'items', data)).toBe(
+      t,
+    );
   });
   it('getBindingSource(): the bound source, null while unbound', () => {
     const t = table();
@@ -264,7 +293,10 @@ describe('TableManager (declared members)', () => {
     expect(sheet.tables.all()).toHaveLength(1);
   });
   it('addFromDataSource(): a bound table with the records written into the sheet', () => {
-    const t = sheet.tables.addFromDataSource('Bound', 1, 0, [{ price: 2 }, { price: 3 }]);
+    const t = sheet.tables.addFromDataSource('Bound', 1, 0, [
+      { price: 2 },
+      { price: 3 },
+    ]);
     expect(t.getBindingSource()).not.toBeNull();
     expect(sheet.getValue(2, 0)).toBe(2);
     expect(t.getColumnName(0)).toBe('price');
@@ -293,7 +325,12 @@ describe('TableManager (declared members)', () => {
   it('resize(): applies a new table rectangle through the resizing events', () => {
     const t = table();
     sheet.tables.resize(t, new SS.Range(0, 0, 5, 3));
-    expect(t.range()).toMatchObject({ row: 0, col: 0, rowCount: 5, colCount: 3 });
+    expect(t.range()).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 5,
+      colCount: 3,
+    });
   });
   it('move(): re-anchors the table at the new top-left (the header slot)', () => {
     const t = table();
@@ -308,12 +345,24 @@ describe('TableManager (declared members)', () => {
 });
 
 describe('TableStyle (declared members)', () => {
-  const slots = ['backColor', 'foreColor', 'borderLeft', 'borderTop', 'borderRight', 'borderBottom', 'borderHorizontal', 'borderVertical', 'textDecoration'] as const;
+  const slots = [
+    'backColor',
+    'foreColor',
+    'borderLeft',
+    'borderTop',
+    'borderRight',
+    'borderBottom',
+    'borderHorizontal',
+    'borderVertical',
+    'textDecoration',
+  ] as const;
   for (const slot of slots) {
     it(`${slot}: own data slot, null when unset and storable`, () => {
       const style = new TableStyle();
       expect((style as Record<string, unknown>)[slot]).toBeNull();
-      (style as Record<string, unknown>)[slot] = slot.startsWith('border') ? new SS.LineBorder('red', 1) : 'red';
+      (style as Record<string, unknown>)[slot] = slot.startsWith('border')
+        ? new SS.LineBorder('red', 1)
+        : 'red';
       expect((style as Record<string, unknown>)[slot]).toBeDefined();
       expect(Object.hasOwn(style, slot)).toBe(true);
     });
@@ -324,37 +373,78 @@ describe('TableStyle (declared members)', () => {
     expect(Object.hasOwn(style, 'font')).toBe(false);
   });
   it('fontStyle: accessor, the trial never stores the constructor argument', () => {
-    const style = new TableStyle(undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, 'italic');
+    const style = new TableStyle(
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      'italic',
+    );
     expect(style.fontStyle).toBeNull();
     style.fontStyle = 'italic';
     expect(style.fontStyle).toBe('italic');
   });
   it('fontWeight: parsed out of the font shorthand', () => {
-    expect(new TableStyle(undefined, undefined, 'bold 12px Arial').fontWeight).toBe('bold');
+    expect(
+      new TableStyle(undefined, undefined, 'bold 12px Arial').fontWeight,
+    ).toBe('bold');
   });
   it('fontSize: parsed out of the font shorthand', () => {
-    expect(new TableStyle(undefined, undefined, 'bold 12px Arial').fontSize).toBe('12px');
+    expect(
+      new TableStyle(undefined, undefined, 'bold 12px Arial').fontSize,
+    ).toBe('12px');
   });
   it('fontFamily: parsed out of the font shorthand', () => {
-    expect(new TableStyle(undefined, undefined, 'bold 12px Arial').fontFamily).toBe('Arial');
+    expect(
+      new TableStyle(undefined, undefined, 'bold 12px Arial').fontFamily,
+    ).toBe('Arial');
   });
 });
 
 describe('TableTheme (declared members)', () => {
-  const styleKeys = ['headerRowStyle', 'footerRowStyle', 'wholeTableStyle', 'firstRowStripStyle', 'secondRowStripStyle', 'firstColumnStripStyle', 'secondColumnStripStyle', 'firstHeaderCellStyle', 'lastHeaderCellStyle', 'firstFooterCellStyle', 'lastFooterCellStyle', 'highlightFirstColumnStyle', 'highlightLastColumnStyle'] as const;
+  const styleKeys = [
+    'headerRowStyle',
+    'footerRowStyle',
+    'wholeTableStyle',
+    'firstRowStripStyle',
+    'secondRowStripStyle',
+    'firstColumnStripStyle',
+    'secondColumnStripStyle',
+    'firstHeaderCellStyle',
+    'lastHeaderCellStyle',
+    'firstFooterCellStyle',
+    'lastFooterCellStyle',
+    'highlightFirstColumnStyle',
+    'highlightLastColumnStyle',
+  ] as const;
   for (const key of styleKeys) {
     it(`${key}(): unset until assigned; the assignment chains and reads back a Style`, () => {
       const theme = new TableTheme();
-      const accessor = (theme as unknown as Record<string, (value?: unknown) => unknown>)[key];
+      const accessor = (
+        theme as unknown as Record<string, (value?: unknown) => unknown>
+      )[key];
       expect(accessor.call(theme)).toBeUndefined();
       expect(accessor.call(theme, { backColor: 'red' })).toBe(theme);
       expect(accessor.call(theme)).toBeInstanceOf(Style);
     });
   }
-  for (const key of ['firstRowStripSize', 'secondRowStripSize', 'firstColumnStripSize', 'secondColumnStripSize'] as const) {
+  for (const key of [
+    'firstRowStripSize',
+    'secondRowStripSize',
+    'firstColumnStripSize',
+    'secondColumnStripSize',
+  ] as const) {
     it(`${key}(): the stripe size round-trips as a number`, () => {
       const theme = new TableTheme();
-      const accessor = (theme as unknown as Record<string, (value?: number) => unknown>)[key];
+      const accessor = (
+        theme as unknown as Record<string, (value?: number) => unknown>
+      )[key];
       expect(accessor.call(theme)).toBeUndefined();
       accessor.call(theme, 2);
       expect(Number(accessor.call(theme))).toBe(2);
@@ -369,20 +459,33 @@ describe('TableTheme (declared members)', () => {
   it('toJSON(): serializes the assigned slots', () => {
     const theme = new TableTheme();
     theme.name('mine');
-    (theme as unknown as Record<string, (value: unknown) => unknown>).headerRowStyle({ backColor: 'red' });
-    expect(theme.toJSON()).toMatchObject({ name: 'mine', headerRowStyle: { backColor: 'red' } });
+    (
+      theme as unknown as Record<string, (value: unknown) => unknown>
+    ).headerRowStyle({ backColor: 'red' });
+    expect(theme.toJSON()).toMatchObject({
+      name: 'mine',
+      headerRowStyle: { backColor: 'red' },
+    });
   });
   it('fromJSON(): reads a serialized theme back', () => {
     const theme = new TableTheme();
     theme.fromJSON({ name: 'mine', firstRowStripSize: 3 });
     expect(theme.name()).toBe('mine');
-    expect(Number((theme as unknown as Record<string, () => unknown>).firstRowStripSize())).toBe(3);
+    expect(
+      Number(
+        (theme as unknown as Record<string, () => unknown>).firstRowStripSize(),
+      ),
+    ).toBe(3);
   });
 });
 
 describe('TableThemes (84 declared static themes)', () => {
   const names: string[] = [];
-  for (let i = 1; i <= 21; i++) { names.push(`light${i}`); if (i <= 11) names.push(`dark${i}`); names.push(`medium${i}`); }
+  for (let i = 1; i <= 21; i++) {
+    names.push(`light${i}`);
+    if (i <= 11) names.push(`dark${i}`);
+    names.push(`medium${i}`);
+  }
   for (let i = 22; i <= 28; i++) names.push(`medium${i}`);
   for (let i = 1; i <= 24; i++) names.push(`professional${i}`);
   expect(names).toHaveLength(84);
@@ -397,7 +500,8 @@ describe('TableThemes (84 declared static themes)', () => {
 });
 
 describe('CustomTableThemeManager (declared members)', () => {
-  const manager = () => new SS.Workbook().customTableThemes as unknown as CustomTableThemeManager;
+  const manager = () =>
+    new SS.Workbook().customTableThemes as unknown as CustomTableThemeManager;
   it('add(name): registers a new empty theme, duplicates answer undefined', () => {
     const m = manager();
     expect(m.add('my theme')!.name()).toBe('my theme');
@@ -405,8 +509,14 @@ describe('CustomTableThemeManager (declared members)', () => {
   });
   it('all(): every registered theme', () => {
     const m = manager();
-    m.add('a'); m.add('b');
-    expect(m.all().map((t) => t.name()).sort()).toEqual(['a', 'b']);
+    m.add('a');
+    m.add('b');
+    expect(
+      m
+        .all()
+        .map((t) => t.name())
+        .sort(),
+    ).toEqual(['a', 'b']);
   });
   it('get(): case-insensitive lookup', () => {
     const m = manager();
@@ -431,6 +541,9 @@ describe('CustomTableThemeManager (declared members)', () => {
     expect(m.get('fresh')?.name()).toBe('fresh');
   });
   it('the concrete manager owns its all/get/update members (no inherited fallback copies)', () => {
-    for (const key of ['all', 'get', 'update']) expect(Object.hasOwn(CustomTableThemeManager.prototype, key), key).toBe(true);
+    for (const key of ['all', 'get', 'update'])
+      expect(Object.hasOwn(CustomTableThemeManager.prototype, key), key).toBe(
+        true,
+      );
   });
 });

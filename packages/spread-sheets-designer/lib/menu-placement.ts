@@ -24,11 +24,20 @@ export const FLIP_RIGHT_OFFSET = 58;
 export const BOTTOM_RESERVE = 22;
 
 /** Top-left corner for a menu opened at (pointerX, pointerY) with size (width, height). */
-export function placeMenu(pointerX: number, pointerY: number, width: number, height: number, bounds: PlacementBounds): { left: number; top: number } {
+export function placeMenu(
+  pointerX: number,
+  pointerY: number,
+  width: number,
+  height: number,
+  bounds: PlacementBounds,
+): { left: number; top: number } {
   let left = pointerX;
   if (pointerX + width > bounds.innerWidth) {
     // Flip left: right edge = pointerX + FLIP_RIGHT_OFFSET, but never outside the window.
-    left = Math.min(pointerX - width + FLIP_RIGHT_OFFSET, bounds.innerWidth - width);
+    left = Math.min(
+      pointerX - width + FLIP_RIGHT_OFFSET,
+      bounds.innerWidth - width,
+    );
   }
   left = Math.max(0, left);
   // Bottom overflow (measured live, TASK 51): the official flips the menu above the pointer
@@ -36,7 +45,8 @@ export function placeMenu(pointerX: number, pointerY: number, width: number, hei
   // the flipped top would rise above the grid host it pins the bottom edge to
   // (viewport height - 22) instead, so the menu is never clipped and never covers the ribbon.
   let top = pointerY;
-  if (pointerY + height > bounds.innerHeight - BOTTOM_RESERVE) top = pointerY - height;
+  if (pointerY + height > bounds.innerHeight - BOTTOM_RESERVE)
+    top = pointerY - height;
   if (top < bounds.minTop) top = bounds.innerHeight - BOTTOM_RESERVE - height;
   if (top < bounds.minTop) top = bounds.minTop;
   return { left, top };
@@ -47,7 +57,13 @@ export function placeMenu(pointerX: number, pointerY: number, width: number, hei
  * item's bounding-box right and top. The submenu opens to the right of the item,
  * aligned with its top, flipping left / shifting up exactly like a main menu.
  */
-export function placeSubmenu(itemRight: number, itemTop: number, width: number, height: number, bounds: PlacementBounds): { flipLeft: boolean; top: number } {
+export function placeSubmenu(
+  itemRight: number,
+  itemTop: number,
+  width: number,
+  height: number,
+  bounds: PlacementBounds,
+): { flipLeft: boolean; top: number } {
   const flipLeft = itemRight + width > bounds.innerWidth;
   let top = itemTop;
   if (itemTop + height > bounds.innerHeight) top = bounds.innerHeight - height;

@@ -4,7 +4,13 @@
  * regions per side). Multi-block sizes interleave error correction codewords
  * between the blocks; the data codewords stay in stream order.
  */
-interface DMSize { data: number; ec: number; region: number; regions: number; blocks: number }
+interface DMSize {
+  data: number;
+  ec: number;
+  region: number;
+  regions: number;
+  blocks: number;
+}
 export const DM_TABLE: DMSize[] = [
   { data: 3, ec: 5, region: 8, regions: 1, blocks: 1 },
   { data: 5, ec: 7, region: 10, regions: 1, blocks: 1 },

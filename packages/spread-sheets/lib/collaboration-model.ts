@@ -1,8 +1,18 @@
 import type { Workbook } from './workbook.ts';
 import { GC as Enums } from './generated/enums.ts';
 import { UserManager } from './user-manager.ts';
-import type { CollaborationPermission, CollaborationPresence, CollaborationUser, ChangeSetOp, ChangeSet, CollaborationType } from './collaboration-types.ts';
-import { SET_VALUE_OP, installCollaborationMethods } from './collaboration-methods.ts';
+import type {
+  CollaborationPermission,
+  CollaborationPresence,
+  CollaborationUser,
+  ChangeSetOp,
+  ChangeSet,
+  CollaborationType,
+} from './collaboration-types.ts';
+import {
+  SET_VALUE_OP,
+  installCollaborationMethods,
+} from './collaboration-methods.ts';
 
 /**
  * Gestisce lo stato locale della collaborazione nel workbook, la registrazione in batch e il ripristino degli snapshot.
@@ -13,7 +23,9 @@ import { SET_VALUE_OP, installCollaborationMethods } from './collaboration-metho
  * workbook.collaboration.endBatchOp();
  */
 export class Collaboration {
-  private permission: CollaborationPermission = { mode: Enums.Spread.Sheets.Collaboration.BrowsingMode.edit };
+  private permission: CollaborationPermission = {
+    mode: Enums.Spread.Sheets.Collaboration.BrowsingMode.edit,
+  };
   private presences: CollaborationPresence[] = [];
   private user?: CollaborationUser;
   private handlers: ((changeSet: ChangeSet) => void)[] = [];

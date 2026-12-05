@@ -27,22 +27,32 @@ const TEXT_DOUBLE_UNDERLINE = 8;
  *  `TextDecorationType` mask and keep the other decorations — a strikethrough cell measured
  *  2 -> 3 (underline added) -> 2 (underline removed). A bare execute (no value) clears the
  *  decoration, the value the TASK 75 sweep recorded. */
-export function setDecorationToggle(d: Designer, bit: number, on: unknown): void {
+export function setDecorationToggle(
+  d: Designer,
+  bit: number,
+  on: unknown,
+): void {
   if (on === undefined) {
     applyStyle(d, 'textDecoration', 0);
     return;
   }
   const sheet = activeSheet(d);
-  const siblings = bit === TEXT_DOUBLE_UNDERLINE ? TEXT_UNDERLINE : TEXT_DOUBLE_UNDERLINE;
+  const siblings =
+    bit === TEXT_DOUBLE_UNDERLINE ? TEXT_UNDERLINE : TEXT_DOUBLE_UNDERLINE;
   for (const range of activeRanges(sheet)) {
-    const r = range.row, c = range.col;
-    const rows = r < 0 ? [r] : Array.from({ length: range.rowCount }, (_, i) => r + i);
-    const cols = c < 0 ? [c] : Array.from({ length: range.colCount }, (_, i) => c + i);
-    for (const row of rows) for (const col of cols) {
-      const mask = Number(sheet.getActualStyle(row, col).textDecoration ?? 0) >>> 0;
-      const next = on ? (mask | bit) & ~siblings : mask & ~bit;
-      internals(sheet)._setStyleProperty(row, col, 'textDecoration', next);
-    }
+    const r = range.row,
+      c = range.col;
+    const rows =
+      r < 0 ? [r] : Array.from({ length: range.rowCount }, (_, i) => r + i);
+    const cols =
+      c < 0 ? [c] : Array.from({ length: range.colCount }, (_, i) => c + i);
+    for (const row of rows)
+      for (const col of cols) {
+        const mask =
+          Number(sheet.getActualStyle(row, col).textDecoration ?? 0) >>> 0;
+        const next = on ? (mask | bit) & ~siblings : mask & ~bit;
+        internals(sheet)._setStyleProperty(row, col, 'textDecoration', next);
+      }
   }
   d.invalidate();
 }

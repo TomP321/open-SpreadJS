@@ -13,7 +13,18 @@ import { describe, expect, it, vi } from 'vitest';
 import { designerKeyChord } from '../lib/app-helpers.ts';
 
 function fakeEvent(key: string, target: any, shift = false): any {
-  return { key, shiftKey: shift, ctrlKey: false, metaKey: false, altKey: false, target, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; } };
+  return {
+    key,
+    shiftKey: shift,
+    ctrlKey: false,
+    metaKey: false,
+    altKey: false,
+    target,
+    defaultPrevented: false,
+    preventDefault() {
+      this.defaultPrevented = true;
+    },
+  };
 }
 
 /** The core grid's keyboard sink: contenteditable + aria-hidden, empty (interaction.ts TASK 106). */
@@ -26,7 +37,13 @@ function gridSink(): any {
 
 describe('TASK 159 F9 chord', () => {
   it('F9 on the grid keyboard sink calculates the workbook', () => {
-    const designer: any = { calculate: vi.fn(), invalidate: vi.fn(), openFind: vi.fn(), executeCommand: vi.fn(), getCommandState: () => ({ checked: false }) };
+    const designer: any = {
+      calculate: vi.fn(),
+      invalidate: vi.fn(),
+      openFind: vi.fn(),
+      executeCommand: vi.fn(),
+      getCommandState: () => ({ checked: false }),
+    };
     const event = fakeEvent('F9', gridSink());
     expect(designerKeyChord(designer, event)).toBe(true);
     expect(designer.calculate).toHaveBeenCalledWith(true);
@@ -34,7 +51,9 @@ describe('TASK 159 F9 chord', () => {
   });
   it('Shift+F9 calculates the active sheet only', () => {
     const designer: any = { calculate: vi.fn(), invalidate: vi.fn() };
-    expect(designerKeyChord(designer, fakeEvent('F9', gridSink(), true))).toBe(true);
+    expect(designerKeyChord(designer, fakeEvent('F9', gridSink(), true))).toBe(
+      true,
+    );
     expect(designer.calculate).toHaveBeenCalledWith(false);
   });
   it('real editors (inline cell editor, formula bar) keep the keystroke', () => {

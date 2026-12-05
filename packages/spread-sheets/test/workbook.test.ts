@@ -7,7 +7,9 @@ describe('Workbook', () => {
     it(`initializes live options.${key}`, () => {
       const first = new Workbook(),
         second = new Workbook();
-      expect(first.options[key]).toEqual(defaults[key as keyof typeof defaults]);
+      expect(first.options[key]).toEqual(
+        defaults[key as keyof typeof defaults],
+      );
       if (first.options[key] && typeof first.options[key] === 'object')
         expect(first.options[key]).not.toBe(second.options[key]);
     });
@@ -51,7 +53,9 @@ describe('Workbook', () => {
     expect(wb.getActiveSheet()).toBeUndefined();
     expect(() => wb.addSheet(-1)).toThrow(RangeError);
     expect(() => wb.setSheetCount(-1)).toThrow(RangeError);
-    expect(() => new Workbook(undefined, { sheetCount: 0.5 })).toThrow(RangeError);
+    expect(() => new Workbook(undefined, { sheetCount: 0.5 })).toThrow(
+      RangeError,
+    );
   });
   it('activates by NAME only (the trial ignores an object or index) and keeps Sheet<N> naming', () => {
     // TASK 158 (`.probe/t158/v11-sas.mjs`, official 19.2.5): with three sheets the trial answers
@@ -91,7 +95,12 @@ describe('Workbook', () => {
     expect(wb.getActiveSheetIndex()).toBe(0);
     wb.unbind('.guard');
     wb.setActiveSheetIndex(1);
-    expect(info).toEqual([['ActiveSheetChanged', { oldSheet: wb.getSheet(0), newSheet: wb.getSheet(1) }]]);
+    expect(info).toEqual([
+      [
+        'ActiveSheetChanged',
+        { oldSheet: wb.getSheet(0), newSheet: wb.getSheet(1) },
+      ],
+    ]);
     wb.bind('SheetChanging.guard', cancel);
     wb.setSheetCount(0);
     expect(wb.getSheetCount()).toBe(2);
@@ -100,7 +109,9 @@ describe('Workbook', () => {
     const wb = new Workbook(),
       sheet = wb.getSheet(0);
     const calls: unknown[] = [];
-    const fn = vi.fn((e, a) => calls.push([e.type, e.data, a.row, a.col, a.newValue]));
+    const fn = vi.fn((e, a) =>
+      calls.push([e.type, e.data, a.row, a.col, a.newValue]),
+    );
     wb.bind('CellChanged.alpha.beta RowChanged.alpha', { context: 1 }, fn);
     sheet.setValue(2, 3, 8);
     expect(calls).toEqual([['CellChanged', { context: 1 }, 2, 3, 8]]);

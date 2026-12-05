@@ -19,17 +19,23 @@ type DesignerInstance = {
   getCommand(name?: string): Record<string, unknown> | unknown;
 };
 type DesignerApi = {
-  Designer: new (host: string | HTMLElement, config?: unknown) => DesignerInstance;
+  Designer: new (
+    host: string | HTMLElement,
+    config?: unknown,
+  ) => DesignerInstance;
   getResources?: () => { ribbon?: { home?: { bold?: string } } };
 };
 
-const designerApi = (GC.Spread.Sheets as unknown as { Designer?: DesignerApi }).Designer;
+const designerApi = (GC.Spread.Sheets as unknown as { Designer?: DesignerApi })
+  .Designer;
 const host = document.getElementById('designer-host') as HTMLElement;
 
 if (!designerApi) {
   window.__RESULT__ = { designerInstalledOnAppGC: false };
   window.__READY__ = true;
-  throw new Error('GC.Spread.Sheets.Designer was not installed on the GC namespace this app imported');
+  throw new Error(
+    'GC.Spread.Sheets.Designer was not installed on the GC namespace this app imported',
+  );
 }
 
 const designer = new designerApi.Designer(host);
@@ -48,14 +54,28 @@ sheet.setValue(2, 0, 'South');
 sheet.setValue(2, 1, 900);
 sheet.setValue(3, 0, 'Total');
 sheet.setFormula(3, 1, '=SUM(B2:B3)');
-const chartType = (GC.Spread.Sheets as unknown as { Charts?: { ChartType: Record<string, number> } }).Charts?.ChartType;
-if (chartType) sheet.charts.add('UnitsChart', chartType.columnClustered, 420, 60, 420, 260, 'A1:B3');
+const chartType = (
+  GC.Spread.Sheets as unknown as {
+    Charts?: { ChartType: Record<string, number> };
+  }
+).Charts?.ChartType;
+if (chartType)
+  sheet.charts.add(
+    'UnitsChart',
+    chartType.columnClustered,
+    420,
+    60,
+    420,
+    260,
+    'A1:B3',
+  );
 sheet.resumePaint();
 
 const commands = designer.getCommand();
 window.__RESULT__ = {
   designerInstalledOnAppGC: true,
-  commandCount: commands && typeof commands === 'object' ? Object.keys(commands).length : 0,
+  commandCount:
+    commands && typeof commands === 'object' ? Object.keys(commands).length : 0,
   // Single-instance proof: the workbook the designer hosts must be a Workbook of the core the app imported.
   hostedWorkbookIsCoreWorkbook: workbook instanceof GC.Spread.Sheets.Workbook,
   sheetName: sheet.name(),

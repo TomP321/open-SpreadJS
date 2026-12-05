@@ -7,14 +7,21 @@ import { selectRowDifferences } from './selectRowDifferences.ts';
 import { selectCurrentArray } from './selectCurrentArray.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { GoToSpecialData } from './go-to-special-data.ts';
-import { type SheetSelectionResult, specialScope, boundingRange } from './special-selection-ranges.ts';
+import {
+  type SheetSelectionResult,
+  specialScope,
+  boundingRange,
+} from './special-selection-ranges.ts';
 import { currentRegion } from '../data-engine.ts';
 
 /**
  * The cells `Go To Special` selects for `data`, inside `scope`. `null` means
  * the trial's `No cells were found.` report.
  */
-export function computeSpecialSelection(designer: Designer, data: GoToSpecialData): SheetSelectionResult | null {
+export function computeSpecialSelection(
+  designer: Designer,
+  data: GoToSpecialData,
+): SheetSelectionResult | null {
   const sheet = designer.getWorkbook().getActiveSheet();
   const scope = specialScope(sheet);
   const activeRow = Math.max(0, sheet.getActiveRowIndex());
@@ -34,7 +41,12 @@ export function computeSpecialSelection(designer: Designer, data: GoToSpecialDat
     case 'currentRegion': {
       // TASK 149 (ex/gotospecial r-Current-region-ok, official): the trial selects the whole region
       // and the active cell lands on its top-left corner.
-      const region = currentRegion(sheet, { row: activeRow, col: activeCol, rowCount: 1, colCount: 1 });
+      const region = currentRegion(sheet, {
+        row: activeRow,
+        col: activeCol,
+        rowCount: 1,
+        colCount: 1,
+      });
       return { ranges: [region], active: { row: region.row, col: region.col } };
     }
     case 'currentArray':
@@ -59,7 +71,8 @@ export function computeSpecialSelection(designer: Designer, data: GoToSpecialDat
     case 'conditionalFormats': {
       const getRules = sheet.conditionalFormats.getRules;
       if (!getRules) return null;
-      const rulesFor = (row: number, col: number): unknown[] => getRules.call(sheet.conditionalFormats, row, col) ?? [];
+      const rulesFor = (row: number, col: number): unknown[] =>
+        getRules.call(sheet.conditionalFormats, row, col) ?? [];
       const activeRules = rulesFor(activeRow, activeCol);
       forEach((row, col) => {
         const rules = rulesFor(row, col);

@@ -7,7 +7,11 @@ import type { GeneralFormatter } from '../formatter.ts';
 import { formatValue, parseCellText } from './cell-type-value.ts';
 import { paintCellText } from './cell-type-text-paint.ts';
 import { cellAutoFitHeight, cellAutoFitWidth } from './cell-type-autofit.ts';
-import { createCellEditor, setCellEditorValue, sizeCellEditor } from './cell-type-editor.ts';
+import {
+  createCellEditor,
+  setCellEditorValue,
+  sizeCellEditor,
+} from './cell-type-editor.ts';
 
 /**
  * Classe base per un renderer di cella personalizzato: ridefinisci paintContent per disegnare il valore
@@ -24,13 +28,23 @@ export class Base {
     return createCellEditor();
   }
   /** @remarks Hook di estensione senza effetti; ridefiniscilo per gestire l'attivazione. */
-  activateEditor(_editorContext: HTMLElement, _cellStyle: Style, _cellRect: CellRect, _context?: unknown): void {}
+  activateEditor(
+    _editorContext: HTMLElement,
+    _cellStyle: Style,
+    _cellRect: CellRect,
+    _context?: unknown,
+  ): void {}
   /** @remarks Hook di estensione senza effetti; ridefiniscilo per liberare le risorse. */
   deactivateEditor(_editorContext: HTMLElement, _context?: unknown): void {}
   focus(editorContext: HTMLElement, _context?: unknown): void {
     editorContext.focus();
   }
-  format(value: unknown, format: GeneralFormatter | string, _formattedData?: unknown, _context?: unknown): string {
+  format(
+    value: unknown,
+    format: GeneralFormatter | string,
+    _formattedData?: unknown,
+    _context?: unknown,
+  ): string {
     return formatValue(value, format);
   }
   /**
@@ -44,21 +58,39 @@ export class Base {
     return parseCellText(text, formatStr);
   }
   fromJSON(settings: unknown): void {
-    if (settings && typeof settings === 'object') for (const [key, value] of Object.entries(asRecord(settings))) if (key !== 'typeName') asRecord(this)[key] = deserializeValue(value);
+    if (settings && typeof settings === 'object')
+      for (const [key, value] of Object.entries(asRecord(settings)))
+        if (key !== 'typeName') asRecord(this)[key] = deserializeValue(value);
   }
   /** Stima l'altezza in pixel dal numero di righe, dalla dimensione del font e dal fattore di zoom. */
-  getAutoFitHeight(_value: unknown, text: string, cellStyle: Style, zoomFactor: number): number {
+  getAutoFitHeight(
+    _value: unknown,
+    text: string,
+    cellStyle: Style,
+    zoomFactor: number,
+  ): number {
     return cellAutoFitHeight(text, cellStyle, zoomFactor);
   }
   /** Stima la larghezza del testo in pixel tramite la misura su canvas e il fattore di zoom. */
-  getAutoFitWidth(_value: unknown, text: string, cellStyle: Style, zoomFactor: number): number {
+  getAutoFitWidth(
+    _value: unknown,
+    text: string,
+    cellStyle: Style,
+    zoomFactor: number,
+  ): number {
     return cellAutoFitWidth(text, cellStyle, zoomFactor);
   }
   getEditorValue(editorContext: HTMLElement, _context?: unknown): unknown {
     // Custom editors may expose input-like members even on a generic HTMLElement.
-    return (editorContext as HTMLInputElement).value ?? editorContext.textContent;
+    return (
+      (editorContext as HTMLInputElement).value ?? editorContext.textContent
+    );
   }
-  setEditorValue(editorContext: HTMLElement, value: unknown, _context?: unknown): void {
+  setEditorValue(
+    editorContext: HTMLElement,
+    value: unknown,
+    _context?: unknown,
+  ): void {
     setCellEditorValue(editorContext, value);
   }
   selectAll(editorContext: HTMLElement, _context?: unknown): void {
@@ -66,15 +98,27 @@ export class Base {
     (editorContext as HTMLInputElement).select?.();
   }
   /** Restituisce il rettangolo ricevuto senza modificarlo (coordinate in pixel). */
-  updateEditor(_editorContext: HTMLElement, _cellStyle: Style, cellRect: CellRect): CellRect {
+  updateEditor(
+    _editorContext: HTMLElement,
+    _cellStyle: Style,
+    cellRect: CellRect,
+  ): CellRect {
     return cellRect;
   }
   /** Applica all'editor DOM le dimensioni e la posizione in pixel. */
-  updateEditorContainer(editorContext: HTMLElement, editorBounds: CellRect, _cellStyle: Style): void {
+  updateEditorContainer(
+    editorContext: HTMLElement,
+    editorBounds: CellRect,
+    _cellStyle: Style,
+  ): void {
     sizeCellEditor(editorContext, editorBounds);
   }
   /** @remarks Non implementato: non viene applicata alcuna configurazione IME. */
-  updateImeMode(_editorContext: HTMLElement, _imeMode: number, _context?: unknown): void {}
+  updateImeMode(
+    _editorContext: HTMLElement,
+    _imeMode: number,
+    _context?: unknown,
+  ): void {}
   /** Restituisce true di default; non configura l'IME del browser. */
   isImeAware(_context?: unknown): boolean {
     return true;
@@ -84,25 +128,49 @@ export class Base {
     return false;
   }
   /** Confronta i valori secondo la semantica di Object.is, senza confronto profondo. */
-  isEditingValueChanged(oldValue: unknown, newValue: unknown, _context?: unknown): boolean {
+  isEditingValueChanged(
+    oldValue: unknown,
+    newValue: unknown,
+    _context?: unknown,
+  ): boolean {
     return !Object.is(oldValue, newValue);
   }
   /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
-  processKeyDown(_event: KeyboardEvent, _context?: unknown): boolean { return false; }
+  processKeyDown(_event: KeyboardEvent, _context?: unknown): boolean {
+    return false;
+  }
   /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
-  processKeyUp(_event: KeyboardEvent, _context?: unknown): boolean { return false; }
+  processKeyUp(_event: KeyboardEvent, _context?: unknown): boolean {
+    return false;
+  }
   /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
-  processMouseDown(_hitInfo: unknown): boolean { return false; }
+  processMouseDown(_hitInfo: unknown): boolean {
+    return false;
+  }
   /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
-  processMouseEnter(_hitInfo: unknown): boolean { return false; }
+  processMouseEnter(_hitInfo: unknown): boolean {
+    return false;
+  }
   /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
-  processMouseLeave(_hitInfo: unknown): boolean { return false; }
+  processMouseLeave(_hitInfo: unknown): boolean {
+    return false;
+  }
   /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
-  processMouseMove(_hitInfo: unknown): boolean { return false; }
+  processMouseMove(_hitInfo: unknown): boolean {
+    return false;
+  }
   /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
-  processMouseUp(_hitInfo: unknown): boolean { return false; }
+  processMouseUp(_hitInfo: unknown): boolean {
+    return false;
+  }
   /** Restituisce null di default; i tipi personalizzati possono ridefinirlo per descrivere il punto colpito. */
-  getHitInfo(_x: number, _y: number, _cellStyle: Style, _cellRect: CellRect, _context?: unknown): unknown {
+  getHitInfo(
+    _x: number,
+    _y: number,
+    _cellStyle: Style,
+    _cellRect: CellRect,
+    _context?: unknown,
+  ): unknown {
     return null;
   }
   /** Disegna nel rettangolo del canvas indicato in pixel, delegando a paintContent. */
@@ -136,7 +204,12 @@ export class Base {
   toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
     for (const [key, value] of Object.entries(this))
-      if (key !== 'typeName' && value !== undefined && typeof value !== 'function') result[key] = clone(value);
+      if (
+        key !== 'typeName' &&
+        value !== undefined &&
+        typeof value !== 'function'
+      )
+        result[key] = clone(value);
     return result;
   }
 }

@@ -2,7 +2,12 @@ import type { AstNode } from './ast.ts';
 
 /** Merges two static references into a single reference when possible. */
 export function mergeRange(left: AstNode, right: AstNode): AstNode {
-  if (left.kind === 'ref' && right.kind === 'ref' && !left.wholeRow && !right.wholeRow) {
+  if (
+    left.kind === 'ref' &&
+    right.kind === 'ref' &&
+    !left.wholeRow &&
+    !right.wholeRow
+  ) {
     // `Sheet1!A1:B2` names the sheet once for the whole range, so the sheet of
     // either endpoint belongs to both sides. Only two *different* sheet names
     // (`Sheet1!A1:Sheet2!B2`) keep the range split into two references.

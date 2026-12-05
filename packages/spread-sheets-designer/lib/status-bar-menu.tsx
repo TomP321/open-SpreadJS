@@ -9,14 +9,21 @@ interface StatusBarMenuProps {
   children: ReactElement;
 }
 
-export const StatusBarMenu: FC<StatusBarMenuProps> = ({ rows, toggles, onToggle, children }) => {
+export const StatusBarMenu: FC<StatusBarMenuProps> = ({
+  rows,
+  toggles,
+  onToggle,
+  children,
+}) => {
   const [open, setOpen] = useState(false);
   const items: MenuProps['items'] = rows.map((row) => ({
     key: row.key,
     label: (
       <Flex align="center" justify="space-between" gap="large">
         <Typography.Text>{row.label}</Typography.Text>
-        {row.value !== null && <Typography.Text type="secondary">{row.value}</Typography.Text>}
+        {row.value !== null && (
+          <Typography.Text type="secondary">{row.value}</Typography.Text>
+        )}
       </Flex>
     ),
     // Selection is visible and available even when no aggregate value is shown.
@@ -35,7 +42,9 @@ export const StatusBarMenu: FC<StatusBarMenuProps> = ({ rows, toggles, onToggle,
         items,
         multiple: true,
         selectable: true,
-        selectedKeys: rows.filter((row) => toggles[row.key]).map((row) => row.key),
+        selectedKeys: rows
+          .filter((row) => toggles[row.key])
+          .map((row) => row.key),
         onClick: ({ key }) => {
           const row = rows.find((item) => item.key === key);
           if (row) onToggle(row.key);

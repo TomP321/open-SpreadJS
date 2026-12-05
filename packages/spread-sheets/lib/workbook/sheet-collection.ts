@@ -4,7 +4,11 @@ import { count } from '../sheet-common.ts';
 import type { Workbook } from '../workbook.ts';
 import { workbookState } from './state.ts';
 
-export function insertWorksheet(this: Workbook, index?: number, sheet?: Worksheet): void {
+export function insertWorksheet(
+  this: Workbook,
+  index?: number,
+  sheet?: Worksheet,
+): void {
   const state = workbookState(this);
   state.assertAlive();
   // TASK 134 (`batt4.crossSheet`, probe `p.crosssheet`): the trial accepts `addSheet()` with
@@ -22,7 +26,8 @@ export function insertWorksheet(this: Workbook, index?: number, sheet?: Workshee
     state.nameCounter = suffix;
     sheet = new Worksheet(`Sheet${suffix}`);
   }
-  if (this.getSheetFromName(sheet.name())) throw new Error('Worksheet name already exists');
+  if (this.getSheetFromName(sheet.name()))
+    throw new Error('Worksheet name already exists');
   const active = this.sheets[state.active];
   this.sheets.splice(index, 0, sheet);
   sheet._attach(this);
@@ -43,7 +48,12 @@ export function removeWorksheet(this: Workbook, index: number): void {
   if (index < 0 || index >= this.sheets.length) return;
   const sheet = this.sheets[index],
     oldActive = this.getActiveSheet();
-  const info = { sheetName: sheet.name(), sheetIndex: index, propertyName: 'removeSheet', cancel: false };
+  const info = {
+    sheetName: sheet.name(),
+    sheetIndex: index,
+    propertyName: 'removeSheet',
+    cancel: false,
+  };
   this._emit(Events.SheetChanging, info);
   if (info.cancel) return;
   this.sheets.splice(index, 1);

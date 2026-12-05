@@ -9,21 +9,21 @@ export function trafficLightPreview(id: string): React.ReactNode {
       cy={6}
       r={3.6}
       fill={color}
-      stroke={rim ? "#595959" : "none"}
+      stroke={rim ? '#595959' : 'none'}
       strokeWidth={1}
     />
   );
-    const four = id.includes("Four");
-    const rimmed = id.includes("Rimmed");
-    const cols =
-      id === "iconSetFourRedToBlack"
-        ? [ICONSET_TONE.red, "#f4a9a0", "#a6a6a6", "#404040"]
-        : [ICONSET_TONE.green, ICONSET_TONE.gold, ICONSET_TONE.red, "#404040"];
-    return (
-      <>
-        {Array.from({ length: four ? 4 : 3 }, (_, i) =>
-          dot(7 + i * 10, cols[i], rimmed),
-        )}
-      </>
-    );
+  const four = id.includes('Four');
+  const rimmed = id.includes('Rimmed');
+  const cols =
+    id === 'iconSetFourRedToBlack'
+      ? [ICONSET_TONE.red, '#f4a9a0', '#a6a6a6', '#404040']
+      : [ICONSET_TONE.green, ICONSET_TONE.gold, ICONSET_TONE.red, '#404040'];
+  return (
+    <>
+      {Array.from({ length: four ? 4 : 3 }, (_, i) =>
+        dot(7 + i * 10, cols[i], rimmed),
+      )}
+    </>
+  );
 }

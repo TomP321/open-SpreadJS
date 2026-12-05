@@ -44,10 +44,18 @@ type AnySheet = {
   setFormula(row: number, col: number, formula: string | null): void;
   setStyle(row: number, col: number, style: unknown, area?: number): void;
   getStyle(row: number, col: number): { fontWeight?: string };
-  getActualStyle(row: number, col: number): { hAlign?: number; vAlign?: number; imeMode?: number; themeFont?: string };
+  getActualStyle(
+    row: number,
+    col: number,
+  ): { hAlign?: number; vAlign?: number; imeMode?: number; themeFont?: string };
   getActiveRowIndex(): number;
   setActiveCell(row: number, col: number): void;
-  setSelection(row: number, col: number, rowCount: number, colCount: number): void;
+  setSelection(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ): void;
   setRowVisible(row: number, visible: boolean, area?: number): void;
   setRowCount(rows: number): void;
   setColumnCount(cols: number): void;
@@ -66,7 +74,17 @@ type AnyWorkbook = {
   commandManager(): { execute(options: unknown): unknown };
   bind(event: unknown, handler: () => void): void;
 };
-type View = { workbook: AnyWorkbook; sheet: AnySheet; view: { root: HTMLElement; layout(): void; computeSlots(): void; viewHeight: number; headerHeight: number } };
+type View = {
+  workbook: AnyWorkbook;
+  sheet: AnySheet;
+  view: {
+    root: HTMLElement;
+    layout(): void;
+    computeSlots(): void;
+    viewHeight: number;
+    headerHeight: number;
+  };
+};
 
 const { Workbook, Style, Events, SheetArea } = GC.Spread.Sheets;
 const proto = Element.prototype as unknown as Record<string, unknown>;
@@ -78,32 +96,57 @@ function host(rows = 100, cols = 20, height = 400): View {
   stubCanvas2d();
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: height } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: height },
+  });
   const workbook = new Workbook(element) as unknown as AnyWorkbook;
   const sheet = workbook.getSheet(0) as unknown as AnySheet;
   sheet.setRowCount(rows);
   sheet.setColumnCount(cols);
-  const view = (workbook as unknown as { _renderer(): View['view'] | null })._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: height } });
+  const view = (
+    workbook as unknown as { _renderer(): View['view'] | null }
+  )._renderer()!;
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: height },
+  });
   view.layout();
   view.computeSlots();
   return { workbook, sheet, view };
 }
 
 /** A real keydown/keyup on the focused sheet (the battery presses real keys through Playwright). */
-function key(h: View, name: string, modifiers: { ctrlKey?: boolean; shiftKey?: boolean } = {}): void {
-  const codes: Record<string, number> = { PageDown: 34, PageUp: 33, Enter: 13, Escape: 27 };
+function key(
+  h: View,
+  name: string,
+  modifiers: { ctrlKey?: boolean; shiftKey?: boolean } = {},
+): void {
+  const codes: Record<string, number> = {
+    PageDown: 34,
+    PageUp: 33,
+    Enter: 13,
+    Escape: 27,
+  };
   const code = codes[name] ?? name.toUpperCase().charCodeAt(0);
   h.view.root.focus();
   for (const type of ['keydown', 'keyup']) {
-    const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, key: name, code: name, shiftKey: !!modifiers.shiftKey, ctrlKey: !!modifiers.ctrlKey });
+    const event = new KeyboardEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      key: name,
+      code: name,
+      shiftKey: !!modifiers.shiftKey,
+      ctrlKey: !!modifiers.ctrlKey,
+    });
     Object.defineProperty(event, 'keyCode', { get: () => code });
     Object.defineProperty(event, 'which', { get: () => code });
     h.view.root.dispatchEvent(event);
   }
 }
 const styleOf = (h: View, row: number, col: number): Record<string, unknown> =>
-  (h.sheet.toJSON().data?.dataTable?.[String(row)]?.[String(col)]?.style ?? {}) as Record<string, unknown>;
+  (h.sheet.toJSON().data?.dataTable?.[String(row)]?.[String(col)]?.style ??
+    {}) as Record<string, unknown>;
 const topRow = (h: View): number => h.sheet.getViewportTopRow(1);
 const place = (h: View, row: number): void => {
   h.sheet.showRow(row, 0);
@@ -112,8 +155,21 @@ const place = (h: View, row: number): void => {
 };
 
 describe("TASK 138: the typed value's automatic number format", () => {
-  const commit = (h: View, row: number, col: number, value: unknown, text: string): void => {
-    h.workbook.commandManager().execute({ cmd: 'editCell', sheetName: h.sheet.name(), row, col, newValue: value, editText: text });
+  const commit = (
+    h: View,
+    row: number,
+    col: number,
+    value: unknown,
+    text: string,
+  ): void => {
+    h.workbook.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: h.sheet.name(),
+      row,
+      col,
+      newValue: value,
+      editText: text,
+    });
   };
 
   it('`e-type-group-commit`: `1,234` caches `#,##0` (grouping, no fraction) and paints with it', () => {
@@ -126,7 +182,9 @@ describe("TASK 138: the typed value's automatic number format", () => {
   it('`e-type-sci-commit`: `1E+05` caches `0.00E+00` (the text needs no fraction)', () => {
     const h = host();
     commit(h, 18, 10, 100000, '1E+05');
-    expect(styleOf(h, 18, 10).autoFormatter).toEqual({ formatCached: '0.00E+00' });
+    expect(styleOf(h, 18, 10).autoFormatter).toEqual({
+      formatCached: '0.00E+00',
+    });
     expect(h.sheet.getText(18, 10)).toBe('1.00E+05');
   });
 });
@@ -135,9 +193,17 @@ describe("TASK 138: the trial's style record members", () => {
   it('`f-ctrl-b`: a written style carries the `name`/`fontForColumnWidth` members', () => {
     const h = host();
     h.sheet.setStyle(1, 1, new Style({ fontWeight: 'bold' }));
-    expect(Object.keys(styleOf(h, 1, 1)).sort()).toEqual(['font', 'fontForColumnWidth', 'fontWeight', 'name']);
+    expect(Object.keys(styleOf(h, 1, 1)).sort()).toEqual([
+      'font',
+      'fontForColumnWidth',
+      'fontWeight',
+      'name',
+    ]);
     // Both are value-less members: the serialised tree is unchanged for a JSON consumer.
-    expect(JSON.parse(JSON.stringify(styleOf(h, 1, 1)))).toEqual({ font: 'bold', fontWeight: 'bold' });
+    expect(JSON.parse(JSON.stringify(styleOf(h, 1, 1)))).toEqual({
+      font: 'bold',
+      fontWeight: 'bold',
+    });
   });
 
   it('a style with no content writes no record at all', () => {
@@ -159,8 +225,18 @@ describe("TASK 138: Ctrl+D / Ctrl+R copy the source's resolved style", () => {
     // `.probe/t138/probe6.cjs`: after the fill `getActualStyle(7,0).vAlign === 0` — the
     // bottom-aligned source won over the row-level center — and the target stores the resolved
     // members `hAlign`/`vAlign`/`imeMode`/`themeFont`.
-    expect(h.sheet.getActualStyle(7, 0)).toMatchObject({ hAlign: 3, vAlign: 0, imeMode: 1, themeFont: 'Body' });
-    expect(styleOf(h, 7, 0)).toMatchObject({ hAlign: 3, vAlign: 0, imeMode: 1, themeFont: 'Body' });
+    expect(h.sheet.getActualStyle(7, 0)).toMatchObject({
+      hAlign: 3,
+      vAlign: 0,
+      imeMode: 1,
+      themeFont: 'Body',
+    });
+    expect(styleOf(h, 7, 0)).toMatchObject({
+      hAlign: 3,
+      vAlign: 0,
+      imeMode: 1,
+      themeFont: 'Body',
+    });
     expect(h.sheet.getActualStyle(6, 0).vAlign).toBe(0);
   });
 
@@ -181,7 +257,14 @@ describe("TASK 138: Ctrl+D / Ctrl+R copy the source's resolved style", () => {
     // three-cell selection, not to the fill.)
     expect(fired).toEqual(['6,0', '7,0']);
     expect(h.sheet.getStyle(7, 0).fontWeight).toBe('bold');
-    expect(styleOf(h, 7, 0)).toMatchObject({ font: 'bold', fontWeight: 'bold', hAlign: 3, vAlign: 0, imeMode: 1, themeFont: 'Body' });
+    expect(styleOf(h, 7, 0)).toMatchObject({
+      font: 'bold',
+      fontWeight: 'bold',
+      hAlign: 3,
+      vAlign: 0,
+      imeMode: 1,
+      themeFont: 'Body',
+    });
   });
 
   it('`e-ctrl-r`: a horizontal fill copies the resolved style too', () => {
@@ -194,7 +277,12 @@ describe("TASK 138: Ctrl+D / Ctrl+R copy the source's resolved style", () => {
     key(h, 'R', { ctrlKey: true });
     // The source (general align) wins over the column's center, exactly like the vertical case.
     expect(h.sheet.getActualStyle(5, 5).hAlign).toBe(3);
-    expect(styleOf(h, 5, 5)).toMatchObject({ hAlign: 3, vAlign: 0, imeMode: 1, themeFont: 'Body' });
+    expect(styleOf(h, 5, 5)).toMatchObject({
+      hAlign: 3,
+      vAlign: 0,
+      imeMode: 1,
+      themeFont: 'Body',
+    });
   });
 });
 
@@ -204,7 +292,10 @@ describe('TASK 138: the sheet-switch keys', () => {
     h.workbook.addSheet(1);
     const fired: string[] = [];
     for (const name of ['ActiveSheetChanging', 'ActiveSheetChanged'] as const)
-      h.workbook.bind((Events as unknown as Record<string, unknown>)[name], () => fired.push(name));
+      h.workbook.bind(
+        (Events as unknown as Record<string, unknown>)[name],
+        () => fired.push(name),
+      );
     key(h, 'PageDown', { ctrlKey: true });
     expect([h.workbook.getActiveSheetIndex(), fired]).toEqual([1, []]);
     key(h, 'PageDown', { ctrlKey: true }); // already the last sheet: nothing moves, nothing fires
@@ -225,18 +316,30 @@ describe('TASK 138: the page model', () => {
     place(h, 60);
     key(h, 'PageDown');
     const page = h.sheet.getActiveRowIndex() - 60;
-    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([60 + page, 60 + page]);
+    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([
+      60 + page,
+      60 + page,
+    ]);
     // From top 0 the hidden row 14 sits INSIDE the page, so the viewport travels one index more
     // than the rows that fit (probe5: top 0 -> 28, while top 20 -> 47 = +27).
     place(h, 0);
     key(h, 'PageDown');
-    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([page + 1, page + 1]);
+    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([
+      page + 1,
+      page + 1,
+    ]);
     // Above the hidden row the page is exactly the rows that fit again, and PageUp mirrors it.
     place(h, page + 1);
     key(h, 'PageDown');
-    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([2 * page + 1, 2 * page + 1]);
+    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([
+      2 * page + 1,
+      2 * page + 1,
+    ]);
     key(h, 'PageUp');
-    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([page + 1, page + 1]);
+    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([
+      page + 1,
+      page + 1,
+    ]);
   });
 
   it('`n-page-up-moves`: PageUp moves the active cell by the visible rows only', () => {
@@ -250,7 +353,10 @@ describe('TASK 138: the page model', () => {
     // VISIBLE rows of the page (40 -> viewport 12, active 13).
     place(h, 40);
     key(h, 'PageUp');
-    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([40 - page, 40 - page - 1]);
+    expect([h.sheet.getActiveRowIndex(), topRow(h)]).toEqual([
+      40 - page,
+      40 - page - 1,
+    ]);
   });
 });
 
@@ -258,7 +364,10 @@ describe('TASK 138: showCell without positions', () => {
   it('`.probe/t138/probe6.cjs`: the cell goes to the TOP-LEFT of the viewport', () => {
     const h = host();
     h.sheet.showCell(12, 5);
-    expect([h.sheet.getViewportTopRow(1), h.sheet.getViewportLeftColumn(1)]).toEqual([12, 5]);
+    expect([
+      h.sheet.getViewportTopRow(1),
+      h.sheet.getViewportLeftColumn(1),
+    ]).toEqual([12, 5]);
   });
 });
 
@@ -276,7 +385,14 @@ describe('TASK 138: the formula notification order', () => {
       fired.push(`RC:${ev.row},${ev.col},${ev.action}`);
     });
     h.sheet.bind(Events.ValueChanged, () => fired.push('VC'));
-    h.workbook.commandManager().execute({ cmd: 'editCell', sheetName: h.sheet.name(), row: 18, col: 4, newValue: '=A1', editText: '=A1' });
+    h.workbook.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: h.sheet.name(),
+      row: 18,
+      col: 4,
+      newValue: '=A1',
+      editText: '=A1',
+    });
     // Measured live (the paired battery): `EditEnd → RangeChanged(evaluateFormula) → CellChanged`.
     // Ours used to flush the formula evaluation AFTER the write's notification (the write's own
     // calc-batch suspension swallowed it); with the queue live, the flush's `RangeChanged` lands
@@ -301,7 +417,14 @@ describe('TASK 138: the formula notification order', () => {
       const ev = e as { row?: number; col?: number };
       fired.push(`VC:${ev.row},${ev.col}`);
     });
-    h.workbook.commandManager().execute({ cmd: 'editCell', sheetName: h.sheet.name(), row: 1, col: 1, newValue: 77, editText: '77' });
+    h.workbook.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: h.sheet.name(),
+      row: 1,
+      col: 1,
+      newValue: 77,
+      editText: '77',
+    });
     // Measured live (battery `e-type-commit-tab`/`e-type-commit-enter`, the battery run that first
     // swapped them proves the order is observable): write → `ValueChanged` → the DEPENDENT's
     // evaluation → the typed text's automatic-format record. The formula commit above must NOT
@@ -319,8 +442,16 @@ describe('TASK 138: the formula notification order', () => {
       fired.push(`CC:${ev.row},${ev.col}`);
     });
     h.sheet.bind(Events.RangeChanged, (_s, e) => {
-      const ev = e as { row?: number; col?: number; rowCount?: number; colCount?: number; action?: number };
-      fired.push(`RC:${ev.row},${ev.col},${ev.rowCount}x${ev.colCount},${ev.action}`);
+      const ev = e as {
+        row?: number;
+        col?: number;
+        rowCount?: number;
+        colCount?: number;
+        action?: number;
+      };
+      fired.push(
+        `RC:${ev.row},${ev.col},${ev.rowCount}x${ev.colCount},${ev.action}`,
+      );
     });
     h.sheet.setSelection(5, 1, 3, 1);
     key(h, 'D', { ctrlKey: true });
@@ -328,8 +459,14 @@ describe('TASK 138: the formula notification order', () => {
     // RangeChanged` — the trial flushes the write's calculation PER CELL (1x1, not the whole
     // column run) and announces a second evaluation round even though the value no longer moves.
     expect(fired).toEqual([
-      'CC:6,1', 'RC:6,1,1x1,6', 'CC:6,1', 'RC:6,1,1x1,6',
-      'CC:7,1', 'RC:7,1,1x1,6', 'CC:7,1', 'RC:7,1,1x1,6',
+      'CC:6,1',
+      'RC:6,1,1x1,6',
+      'CC:6,1',
+      'RC:6,1,1x1,6',
+      'CC:7,1',
+      'RC:7,1,1x1,6',
+      'CC:7,1',
+      'RC:7,1,1x1,6',
     ]);
   });
 });
@@ -339,25 +476,40 @@ describe('TASK 138: the sheet default-style records materialize when the sheet i
     const h = host();
     h.workbook.addSheet(1);
     type AreaJson = { defaultDataNode?: { style?: Record<string, unknown> } };
-    const json = () => h.workbook.toJSON() as unknown as { sheets: Record<string, { data?: AreaJson; rowHeaderData?: AreaJson; colHeaderData?: AreaJson }> };
+    const json = () =>
+      h.workbook.toJSON() as unknown as {
+        sheets: Record<
+          string,
+          {
+            data?: AreaJson;
+            rowHeaderData?: AreaJson;
+            colHeaderData?: AreaJson;
+          }
+        >;
+      };
     const first = h.workbook.getSheet(0).name();
     const second = h.workbook.getSheet(1).name();
     // The trial (base capture): the active sheet carries its area defaults, the never-opened
     // second sheet carries NONE — the records appear only when the sheet is activated.
     expect(json().sheets[first].data?.defaultDataNode).toBeTruthy();
     expect(json().sheets[second].data?.defaultDataNode).toBeUndefined();
-    expect(json().sheets[second].rowHeaderData?.defaultDataNode).toBeUndefined();
+    expect(
+      json().sheets[second].rowHeaderData?.defaultDataNode,
+    ).toBeUndefined();
     // Activating the sheet materializes the records (battery: the first Ctrl+PageDown).
     h.workbook.setActiveSheetIndex(1);
     const s2 = json().sheets[second];
     for (const key of ['data', 'rowHeaderData', 'colHeaderData'] as const) {
       // The record is a full style record: the value-less `name`/`fontForColumnWidth` members the
       // trial writes on every style it emits (battery `f-ctrl-b`), plus the built-in theme font.
-      expect(Object.keys(s2[key]?.defaultDataNode?.style ?? {}).sort())
-        .toEqual(['fontForColumnWidth', 'name', 'themeFont']);
+      expect(Object.keys(s2[key]?.defaultDataNode?.style ?? {}).sort()).toEqual(
+        ['fontForColumnWidth', 'name', 'themeFont'],
+      );
     }
     expect(s2.data?.defaultDataNode?.style?.themeFont).toBe('Body');
     // JSON consumers are unaffected by the value-less members (they stringify away).
-    expect(JSON.parse(JSON.stringify(s2.data?.defaultDataNode))).toEqual({ style: { themeFont: 'Body' } });
+    expect(JSON.parse(JSON.stringify(s2.data?.defaultDataNode))).toEqual({
+      style: { themeFont: 'Body' },
+    });
   });
 });

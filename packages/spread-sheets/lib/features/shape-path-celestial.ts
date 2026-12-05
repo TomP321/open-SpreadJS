@@ -33,12 +33,17 @@ export function sun(g: GeomCtx): void {
  *  at the box's right edge (trial measure 38x60 device in the 20 px cell). */
 export function moon(g: GeomCtx): void {
   const { ctx, x, y, w, h } = g;
-  const cx = x + w, cy = y + h / 2;
-  const rx = w, ry = h / 2;
+  const cx = x + w,
+    cy = y + h / 2;
+  const rx = w,
+    ry = h / 2;
   ctx.moveTo(cx, y);
   ctx.ellipse(cx, cy, rx, ry, 0, -Math.PI / 2, Math.PI / 2, true);
-  const s = w * 0.42, r2 = Math.hypot(s, ry), cx2 = cx + s;
-  const aBot = Math.atan2(ry, -s), aTop = 2 * Math.PI - aBot;
+  const s = w * 0.42,
+    r2 = Math.hypot(s, ry),
+    cx2 = cx + s;
+  const aBot = Math.atan2(ry, -s),
+    aTop = 2 * Math.PI - aBot;
   ctx.ellipse(cx2, cy, r2, ry, 0, aBot, aTop);
   ctx.closePath();
 }

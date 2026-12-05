@@ -14,17 +14,35 @@ function formatRange(
   relative: number,
   useR1C1: boolean,
 ): string {
-  const startRowRelative = Boolean(relative & RangeReferenceRelative.startRowRelative);
-  const startColRelative = Boolean(relative & RangeReferenceRelative.startColRelative);
-  const endRowRelative = Boolean(relative & RangeReferenceRelative.endRowRelative);
-  const endColRelative = Boolean(relative & RangeReferenceRelative.endColRelative);
+  const startRowRelative = Boolean(
+    relative & RangeReferenceRelative.startRowRelative,
+  );
+  const startColRelative = Boolean(
+    relative & RangeReferenceRelative.startColRelative,
+  );
+  const endRowRelative = Boolean(
+    relative & RangeReferenceRelative.endRowRelative,
+  );
+  const endColRelative = Boolean(
+    relative & RangeReferenceRelative.endColRelative,
+  );
   if (useR1C1) {
-    const part = (row: number, col: number, rowRel: boolean, colRel: boolean) => {
+    const part = (
+      row: number,
+      col: number,
+      rowRel: boolean,
+      colRel: boolean,
+    ) => {
       const rowText = formatRcPart(row, rowRel);
       const colText = formatRcPart(col, colRel);
       return `R${rowText}C${colText}`;
     };
-    const start = part(range.row - baseRow, range.col - baseCol, startRowRelative, startColRelative);
+    const start = part(
+      range.row - baseRow,
+      range.col - baseCol,
+      startRowRelative,
+      startColRelative,
+    );
     if (range.rowCount === 1 && range.colCount === 1) return start;
     const end = part(
       range.row + range.rowCount - 1 - baseRow,
@@ -78,6 +96,8 @@ export function rangesToFormula(
   useR1C1 = false,
 ): string {
   return ranges
-    .map((range) => formatRange(range, baseRow, baseCol, rangeReferenceRelative, useR1C1))
+    .map((range) =>
+      formatRange(range, baseRow, baseCol, rangeReferenceRelative, useR1C1),
+    )
     .join(',');
 }

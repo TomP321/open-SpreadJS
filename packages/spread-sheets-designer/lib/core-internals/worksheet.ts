@@ -6,11 +6,29 @@ import { extendView } from './view-helpers.ts';
 /** Internal worksheet members the designer commands call. */
 export interface SheetInternals {
   /** Write one style property onto a cell's own style (the ribbon applyStyle primitive). */
-  _setStyleProperty(row: number, col: number, property: string, value: unknown, sheetArea?: SheetArea): void;
+  _setStyleProperty(
+    row: number,
+    col: number,
+    property: string,
+    value: unknown,
+    sheetArea?: SheetArea,
+  ): void;
   /** Insert-cell/delete-cell shift over a column band, adjusting formula references pointing into it. */
-  _shiftRowsInColumns(row: number, count: number, colStart: number, colEnd: number, remove: boolean): void;
+  _shiftRowsInColumns(
+    row: number,
+    count: number,
+    colStart: number,
+    colEnd: number,
+    remove: boolean,
+  ): void;
   /** Row-band mirror of `_shiftRowsInColumns`. */
-  _shiftColumnsInRows(col: number, count: number, rowStart: number, rowEnd: number, remove: boolean): void;
+  _shiftColumnsInRows(
+    col: number,
+    count: number,
+    rowStart: number,
+    rowEnd: number,
+    remove: boolean,
+  ): void;
   /** Core clipboard state of the sheet (designer Paste / Insert Cut Cells menus read it). */
   _clipboardMode(): 'none' | 'copy' | 'cut';
   /** Last `sortRange` result serialized as the sheet's `sortState` (trial parity, TASK 75). */
@@ -30,17 +48,41 @@ export interface SheetInternals {
   /** Renderer view of the workbook (pixel scroll/zoom the draw overlay maps pointer events through). */
   _view(): SheetView | undefined;
   /** Array-formula range covering the cell (TASK 91: the formula bar shows `{=...}` for these), undefined otherwise. */
-  _arrayFormula(row: number, col: number): { rowCount: number; colCount: number } | undefined;
+  _arrayFormula(
+    row: number,
+    col: number,
+  ): { rowCount: number; colCount: number } | undefined;
   /** Last `backgroundImage()` call: source plus layout/paintOrder options. */
-  getBackgroundImageInfo(): { backgroundImage: string | null; option: { layout?: 'repeat' | 'none'; paintOrder?: 'normal' | 'over-content' } };
+  getBackgroundImageInfo(): {
+    backgroundImage: string | null;
+    option: {
+      layout?: 'repeat' | 'none';
+      paintOrder?: 'normal' | 'over-content';
+    };
+  };
   /** `backgroundImage` viewed with the `null` our core accepts to remove the image (the contract types the value `string`). */
-  backgroundImage(value: string | null, option?: { layout?: 'repeat' | 'none'; paintOrder?: 'normal' | 'over-content' }): void;
+  backgroundImage(
+    value: string | null,
+    option?: {
+      layout?: 'repeat' | 'none';
+      paintOrder?: 'normal' | 'over-content';
+    },
+  ): void;
   /** Merged span covering a cell (the base of `Range`), null when the cell is not merged. */
-  getSpan(row: number, col: number, sheetArea?: SheetArea): SelectionRange | null;
+  getSpan(
+    row: number,
+    col: number,
+    sheetArea?: SheetArea,
+  ): SelectionRange | null;
   /** Multi-range user selection with the active cell inside (Go To Special selects scattered strips). */
   _setUserSelections(ranges: SelectionRange[], row: number, col: number): void;
   /** Interaction-driven single-range selection: fires `SelectionChanged` with `byUser: true` (TASK 70). */
-  _userSetSelection(row: number, col: number, rowCount: number, colCount: number): void;
+  _userSetSelection(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ): void;
   /** Interaction-driven active-cell move: fires the selection events with `byUser: true` (TASK 70). */
   _userSetActiveCell(row: number, col: number): void;
   /** Raw frozen-pane state the public API exposes no getter for (the Sheet Settings dialog reads it). */

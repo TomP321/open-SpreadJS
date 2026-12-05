@@ -1,4 +1,3 @@
-
 /** `getDirtyRows`/`getInsertRows` entry (the trial always carries `item`). */
 export interface RowChangeInfo {
   row: number;

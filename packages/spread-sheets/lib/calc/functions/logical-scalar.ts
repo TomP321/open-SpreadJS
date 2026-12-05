@@ -18,7 +18,8 @@ export function scalarOf(ctx: EvalContext, value: Value): ScalarValue {
   if (value instanceof ReferenceValue) {
     const area = value.areas[0];
     if (!area) return error(ErrorCode.value);
-    if (area.r1 === area.r2 && area.c1 === area.c2) return ctx.host.getCellValue(area.sheet, area.r1, area.c1);
+    if (area.r1 === area.r2 && area.c1 === area.c2)
+      return ctx.host.getCellValue(area.sheet, area.r1, area.c1);
     if (area.r1 === area.r2) {
       if (ctx.col < area.c1 || ctx.col > area.c2) return error(ErrorCode.value);
       return ctx.host.getCellValue(area.sheet, area.r1, ctx.col);
@@ -51,7 +52,8 @@ export function truthy(value: ScalarValue): boolean | CalcError {
 
 export function safeScalar(args: Args, index: number, ctx: EvalContext): Value {
   const value = args.value(index);
-  if (value instanceof ReferenceValue || value instanceof CalcArray) return value;
+  if (value instanceof ReferenceValue || value instanceof CalcArray)
+    return value;
   if (isMissing(value)) return null;
   void ctx;
   return value;
@@ -61,10 +63,13 @@ export function compareEquality(a: ScalarValue, b: ScalarValue): boolean {
   if (a === null && b === null) return true;
   if (a === null || b === null) return false;
   if (typeof a === 'number' && typeof b === 'number') return a === b;
-  if (typeof a === 'string' && typeof b === 'string') return a.toLowerCase() === b.toLowerCase();
+  if (typeof a === 'string' && typeof b === 'string')
+    return a.toLowerCase() === b.toLowerCase();
   if (typeof a === 'boolean' && typeof b === 'boolean') return a === b;
-  if (typeof a === 'number' && typeof b === 'string') return numberToText(a) === b;
-  if (typeof a === 'string' && typeof b === 'number') return a === numberToText(b);
+  if (typeof a === 'number' && typeof b === 'string')
+    return numberToText(a) === b;
+  if (typeof a === 'string' && typeof b === 'number')
+    return a === numberToText(b);
   return false;
 }
 

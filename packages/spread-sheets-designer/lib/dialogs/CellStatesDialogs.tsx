@@ -9,7 +9,14 @@
  *  - Like the trial, both dialogs work on a copy: the sheet's `cellStates` only change
  *    when the manager's OK commits them, through the public `cellStates.clear` +
  *    `cellStates.add` API (`GC.Spread.Sheets.Range`/`Style`/`SheetArea.viewport`). */
-export { CELL_STATE_TYPES, cellStateTypeLabel, rangeText, parseCellStateRange, cellStateRows, commitCellStates } from './cell-state-model.ts';
+export {
+  CELL_STATE_TYPES,
+  cellStateTypeLabel,
+  rangeText,
+  parseCellStateRange,
+  cellStateRows,
+  commitCellStates,
+} from './cell-state-model.ts';
 export type { CellStateRow } from './cell-state-model.ts';
 export { cellStateSwatchCss } from './cell-state-swatch.ts';
 export { CellStatesManagerBody } from './CellStatesManagerBody.tsx';

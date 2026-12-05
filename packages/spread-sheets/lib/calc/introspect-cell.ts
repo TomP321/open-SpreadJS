@@ -5,10 +5,20 @@ import { localizeFormulaText } from './parser.ts';
 import { getActiveCalcLanguagePackage } from './language-packages.ts';
 
 function isInside(sheet: Worksheet, row: number, col: number): boolean {
-  return row >= 0 && col >= 0 && row < sheet.getRowCount() && col < sheet.getColumnCount();
+  return (
+    row >= 0 &&
+    col >= 0 &&
+    row < sheet.getRowCount() &&
+    col < sheet.getColumnCount()
+  );
 }
 
-export function formulaCellAt(engine: CalcEngine, sheet: Worksheet, row: number, col: number): FormulaCell | undefined {
+export function formulaCellAt(
+  engine: CalcEngine,
+  sheet: Worksheet,
+  row: number,
+  col: number,
+): FormulaCell | undefined {
   if (!isInside(sheet, row, col)) return undefined;
   return engine.formulas.get(engine.key(sheet, row, col));
 }
@@ -33,11 +43,20 @@ export function formulaInformationOf(
   info.isArrayFormula = Boolean(sheet._arrayFormula(row, col));
   info.formula = text;
   // TASK 89: the engine's official slot for the localized display form.
-  info.formulaWithCulture = localizeFormulaText(text, getActiveCalcLanguagePackage(), engine.isR1C1());
+  info.formulaWithCulture = localizeFormulaText(
+    text,
+    getActiveCalcLanguagePackage(),
+    engine.isR1C1(),
+  );
   const spill = cell?.spill;
   if (spill && engine.allowDynamicArray()) {
     info.isDynamicArray = true;
-    info.baseRange = { row, col, rowCount: spill.rowCount, colCount: spill.colCount };
+    info.baseRange = {
+      row,
+      col,
+      rowCount: spill.rowCount,
+      colCount: spill.colCount,
+    };
   }
   return info;
 }
@@ -54,7 +73,9 @@ export function circularReferences(engine: CalcEngine): CellsInfo[] {
   }
   const workbook = engine.workbook;
   cells.sort((a, b) => {
-    const sheetDelta = workbook.getSheetIndex(a.sheet.name()) - workbook.getSheetIndex(b.sheet.name());
+    const sheetDelta =
+      workbook.getSheetIndex(a.sheet.name()) -
+      workbook.getSheetIndex(b.sheet.name());
     return sheetDelta || a.row - b.row || a.col - b.col;
   });
   return cells.map((cell) => ({

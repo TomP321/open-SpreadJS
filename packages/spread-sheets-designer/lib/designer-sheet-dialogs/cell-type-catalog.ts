@@ -12,27 +12,75 @@
  *  listCellType/calculatorCellType -> the shared "Format Cells" editor (cell dropdowns).
  *  OK in the setting dialog applies the type over the selection; Cancel/Escape is the official's
  *  no-op. The old TASK 93 note ("gallery applies real types" / "add-in notice") measured OUR side. */
-export const GALLERY_CELL_TYPE_DIALOGS: Record<string, { template: string; title: string }> = {
-  buttonListCellType: { template: 'buttonListCellTypeDialogTemplate', title: 'ButtonList CellType' },
-  checkboxCellType: { template: 'checkboxCellTypeDialogTemplate', title: 'CheckBox CellType' },
-  checkboxListCellType: { template: 'checkboxListCellTypeDialogTemplate', title: 'Checkbox List CellType' },
-  comboBoxCellType: { template: 'comboBoxCellTypeDialogTemplate', title: 'ComboBox CellType' },
-  dataObjectCellType: { template: 'dataObjectCellTypeDialogTemplate', title: 'DataObject CellType' },
-  diagonalCellType: { template: 'diagonalCellTypeDialogTemplate', title: 'Diagonal CellType' },
-  fileUploadCellType: { template: 'fileUploadCellTypeDialogTemplate', title: 'File Upload' },
-  hyperlinkCellType: { template: 'hyperlinkCellTypeDialogTemplate', title: 'HyperLink CellType' },
-  radioListCellType: { template: 'radioListCellTypeDialogTemplate', title: 'Radio List CellType' },
-  rangeTemplateCellType: { template: 'rangeTemplateCellTypeDialogTemplate', title: 'Range Template' },
-  ribbonButtonButtonCellType: { template: 'buttonCellTypeDialogTemplate', title: 'Button CellType' },
+export const GALLERY_CELL_TYPE_DIALOGS: Record<
+  string,
+  { template: string; title: string }
+> = {
+  buttonListCellType: {
+    template: 'buttonListCellTypeDialogTemplate',
+    title: 'ButtonList CellType',
+  },
+  checkboxCellType: {
+    template: 'checkboxCellTypeDialogTemplate',
+    title: 'CheckBox CellType',
+  },
+  checkboxListCellType: {
+    template: 'checkboxListCellTypeDialogTemplate',
+    title: 'Checkbox List CellType',
+  },
+  comboBoxCellType: {
+    template: 'comboBoxCellTypeDialogTemplate',
+    title: 'ComboBox CellType',
+  },
+  dataObjectCellType: {
+    template: 'dataObjectCellTypeDialogTemplate',
+    title: 'DataObject CellType',
+  },
+  diagonalCellType: {
+    template: 'diagonalCellTypeDialogTemplate',
+    title: 'Diagonal CellType',
+  },
+  fileUploadCellType: {
+    template: 'fileUploadCellTypeDialogTemplate',
+    title: 'File Upload',
+  },
+  hyperlinkCellType: {
+    template: 'hyperlinkCellTypeDialogTemplate',
+    title: 'HyperLink CellType',
+  },
+  radioListCellType: {
+    template: 'radioListCellTypeDialogTemplate',
+    title: 'Radio List CellType',
+  },
+  rangeTemplateCellType: {
+    template: 'rangeTemplateCellTypeDialogTemplate',
+    title: 'Range Template',
+  },
+  ribbonButtonButtonCellType: {
+    template: 'buttonCellTypeDialogTemplate',
+    title: 'Button CellType',
+  },
 };
 export const GALLERY_FORMAT_EDITOR_TYPES = new Set([
-  'calculatorCellType', 'colorPickerCellType', 'dateTimePickerCellType', 'listCellType',
-  'monthPickerCellType', 'sliderCellType', 'timePickerCellType',
+  'calculatorCellType',
+  'colorPickerCellType',
+  'dateTimePickerCellType',
+  'listCellType',
+  'monthPickerCellType',
+  'sliderCellType',
+  'timePickerCellType',
 ]);
 /** Cell Types class name per gallery command (the dialog OK writes this type over the selection). */
 export const GALLERY_CELL_TYPE_CLASS: Record<string, string> = {
-  buttonListCellType: 'ButtonList', checkboxCellType: 'CheckBox', checkboxListCellType: 'CheckBoxList',
-  comboBoxCellType: 'ComboBox', dataObjectCellType: 'DataObject', diagonalCellType: 'Diagonal',
-  fileUploadCellType: 'FileUpload', hyperlinkCellType: 'HyperLink', radioListCellType: 'RadioButtonList',
-  rangeTemplateCellType: 'RangeTemplate', ribbonButtonButtonCellType: 'Button',
+  buttonListCellType: 'ButtonList',
+  checkboxCellType: 'CheckBox',
+  checkboxListCellType: 'CheckBoxList',
+  comboBoxCellType: 'ComboBox',
+  dataObjectCellType: 'DataObject',
+  diagonalCellType: 'Diagonal',
+  fileUploadCellType: 'FileUpload',
+  hyperlinkCellType: 'HyperLink',
+  radioListCellType: 'RadioButtonList',
+  rangeTemplateCellType: 'RangeTemplate',
+  ribbonButtonButtonCellType: 'Button',
 };

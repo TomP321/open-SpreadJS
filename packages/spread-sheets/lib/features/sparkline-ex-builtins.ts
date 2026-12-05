@@ -52,14 +52,29 @@ export const YearSparkline = sparklineClass('YEARSPARKLINE', {
 });
 
 const classFor = new Map<string, new () => SparklineExObject>([
-  ['AREASPARKLINE', AreaSparkline], ['BOXPLOTSPARKLINE', BoxPlotSparkline], ['BULLETSPARKLINE', BulletSparkline],
-  ['CASCADESPARKLINE', CascadeSparkline], ['COLUMNSPARKLINE', ColumnSparkline], ['GAUGEKPISPARKLINE', GaugeKPISparkline],
-  ['HBARSPARKLINE', HBarSparkline], ['HISTOGRAMSPARKLINE', HistogramSparkline], ['IMAGE', ImageSparkline],
-  ['LINESPARKLINE', LineSparkline], ['LOLLIPOPVARISPARKLINE', LollipopVariSparkline], ['MONTHSPARKLINE', MonthSparkline],
-  ['PARETOSPARKLINE', ParetoSparkline], ['PIESPARKLINE', PieSparkline], ['PROGRESSSPARKLINE', ProgressSparkline],
-  ['RANGEBLOCKSPARKLINE', RangeBlockSparkline], ['SCATTERSPARKLINE', ScatterSparkline], ['SPREADSPARKLINE', SpreadSparkline],
-  ['STACKEDSPARKLINE', StackedSparkline], ['VARISPARKLINE', VariSparkline], ['VBARSPARKLINE', VBarSparkline],
-  ['WINLOSSSPARKLINE', WinlossSparkline], ['YEARSPARKLINE', YearSparkline],
+  ['AREASPARKLINE', AreaSparkline],
+  ['BOXPLOTSPARKLINE', BoxPlotSparkline],
+  ['BULLETSPARKLINE', BulletSparkline],
+  ['CASCADESPARKLINE', CascadeSparkline],
+  ['COLUMNSPARKLINE', ColumnSparkline],
+  ['GAUGEKPISPARKLINE', GaugeKPISparkline],
+  ['HBARSPARKLINE', HBarSparkline],
+  ['HISTOGRAMSPARKLINE', HistogramSparkline],
+  ['IMAGE', ImageSparkline],
+  ['LINESPARKLINE', LineSparkline],
+  ['LOLLIPOPVARISPARKLINE', LollipopVariSparkline],
+  ['MONTHSPARKLINE', MonthSparkline],
+  ['PARETOSPARKLINE', ParetoSparkline],
+  ['PIESPARKLINE', PieSparkline],
+  ['PROGRESSSPARKLINE', ProgressSparkline],
+  ['RANGEBLOCKSPARKLINE', RangeBlockSparkline],
+  ['SCATTERSPARKLINE', ScatterSparkline],
+  ['SPREADSPARKLINE', SpreadSparkline],
+  ['STACKEDSPARKLINE', StackedSparkline],
+  ['VARISPARKLINE', VariSparkline],
+  ['VBARSPARKLINE', VBarSparkline],
+  ['WINLOSSSPARKLINE', WinlossSparkline],
+  ['YEARSPARKLINE', YearSparkline],
 ]);
 const shared = new Map<string, SparklineExObject>();
 export function sparklineFor(name: string): SparklineExObject | undefined {

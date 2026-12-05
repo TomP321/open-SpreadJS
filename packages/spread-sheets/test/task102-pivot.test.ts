@@ -21,7 +21,11 @@ const P = GC.Spread.Pivot as unknown as {
   PivotTableTheme: typeof PivotTableTheme;
   PivotTableThemes: Record<string, PivotTableTheme>;
   CustomPivotTableThemeManager: unknown;
-  PivotPanel: new (name: string, pivotTable: unknown, host: HTMLElement) => {
+  PivotPanel: new (
+    name: string,
+    pivotTable: unknown,
+    host: HTMLElement,
+  ) => {
     attach(pivotTable: unknown): void;
     destroy(): void;
     detach(): void;
@@ -49,7 +53,11 @@ function build() {
   const wb = new Workbook(undefined, { sheetCount: 2 });
   const data = wb.getSheet(0);
   data.name('Data');
-  data.setArray(0, 0, SALES.map(row => row.slice()));
+  data.setArray(
+    0,
+    0,
+    SALES.map((row) => row.slice()),
+  );
   data.tables.add('sourceData', 0, 0, SALES.length, 5);
   const sheet = wb.getSheet(1);
   sheet.name('Pivot');
@@ -59,7 +67,14 @@ function build() {
 /** A pivot with Buyer on rows, Amount in values (the standard shape). */
 function shaped(name = 'pivot1') {
   const env = build();
-  const table = env.sheet.pivotTables.add(name, 'sourceData' as never, 1, 1, P.PivotTableLayoutType.compact, 'Medium2');
+  const table = env.sheet.pivotTables.add(
+    name,
+    'sourceData' as never,
+    1,
+    1,
+    P.PivotTableLayoutType.compact,
+    'Medium2',
+  );
   table.add('Buyer', 'Buyer', Area.rowField);
   table.add('Amount', 'Sum of Amount', Area.valueField);
   return { ...env, table };
@@ -67,8 +82,14 @@ function shaped(name = 'pivot1') {
 
 describe('GC.Spread.Pivot namespace entry', () => {
   it('exposes the pivot classes', () => {
-    for (const name of ['PivotTable', 'PivotTableStyle', 'PivotTableTheme', 'PivotTableThemes',
-      'CustomPivotTableThemeManager', 'PivotPanel'])
+    for (const name of [
+      'PivotTable',
+      'PivotTableStyle',
+      'PivotTableTheme',
+      'PivotTableThemes',
+      'CustomPivotTableThemeManager',
+      'PivotPanel',
+    ])
       expect(P, name).toHaveProperty(name);
   });
 });
@@ -121,17 +142,25 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
     expect(String(table.getSource())).toContain('Data!');
   });
   it('getSourceFields lists the source columns', () => {
-    expect(shaped().table.getSourceFields().map(f => f.name))
-      .toEqual(['Date', 'Buyer', 'Type', 'Amount', 'Region']);
+    expect(
+      shaped()
+        .table.getSourceFields()
+        .map((f) => f.name),
+    ).toEqual(['Date', 'Buyer', 'Type', 'Amount', 'Region']);
   });
   it('getField answers the field info or undefined', () => {
     const { table } = shaped();
-    expect(table.getField('Buyer')).toMatchObject({ fieldName: 'Buyer', pivotArea: Area.rowField });
+    expect(table.getField('Buyer')).toMatchObject({
+      fieldName: 'Buyer',
+      pivotArea: Area.rowField,
+    });
     expect(table.getField('Nope')).toBeUndefined();
   });
   it('getFieldsByArea lists the fields placed in an area', () => {
     const { table } = shaped();
-    expect(table.getFieldsByArea(Area.rowField).map(f => f.fieldName)).toEqual(['Buyer']);
+    expect(
+      table.getFieldsByArea(Area.rowField).map((f) => f.fieldName),
+    ).toEqual(['Buyer']);
     expect(table.getFieldsByArea(Area.columnField)).toEqual([]);
   });
   it('add places a source field into an area', () => {
@@ -156,12 +185,22 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
   });
   it('getItemsByField answers the distinct values of a field', () => {
     const items = shaped().table.getItemsByField('Buyer');
-    expect([...new Set(items)] as unknown[]).toEqual(expect.arrayContaining(['Mom', 'Dad', 'Kelly']));
+    expect([...new Set(items)] as unknown[]).toEqual(
+      expect.arrayContaining(['Mom', 'Dad', 'Kelly']),
+    );
   });
   const slicerFixture = () => {
     const env = shaped();
-    const { SlicerType } = GC.Spread.Sheets.Slicers as unknown as { SlicerType: { pivotTable: string } };
-    const slicer = env.sheet.slicers.add('s1', 'pivot1', 'Buyer', undefined, SlicerType.pivotTable) as { name(): string };
+    const { SlicerType } = GC.Spread.Sheets.Slicers as unknown as {
+      SlicerType: { pivotTable: string };
+    };
+    const slicer = env.sheet.slicers.add(
+      's1',
+      'pivot1',
+      'Buyer',
+      undefined,
+      SlicerType.pivotTable,
+    ) as { name(): string };
     return { ...env, slicer };
   };
   it('connectSlicer attaches a slicer to the table', () => {
@@ -186,20 +225,28 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
   });
   it('labelFilter stores, reads and clears a text filter on a field', () => {
     const { table } = shaped();
-    table.labelFilter('Buyer', { textItem: { list: ['Mom'], isAll: false } } as never);
+    table.labelFilter('Buyer', {
+      textItem: { list: ['Mom'], isAll: false },
+    } as never);
     expect(table.labelFilter('Buyer' as never)).toBeTruthy();
     table.labelFilter('Buyer', null as never);
     expect(table.labelFilter('Buyer' as never)).toBeFalsy();
   });
   it('valueFilter stores, reads and clears a value filter on a field', () => {
     const { table } = shaped();
-    table.valueFilter('Buyer', { conditionByName: 'Amount', condition: { conType: 2, val: [300], operator: 2 } } as never);
+    table.valueFilter('Buyer', {
+      conditionByName: 'Amount',
+      condition: { conType: 2, val: [300], operator: 2 },
+    } as never);
     expect(table.valueFilter('Buyer' as never)).toBeTruthy();
   });
   it('sort stores the sort state of a field', () => {
     const { table } = shaped();
     table.sort('Buyer', { sortType: 0, sortOrder: 1 } as never);
-    expect((table.sort as (f: string) => unknown)('Buyer')).toMatchObject({ sortType: 0, sortOrder: 1 });
+    expect((table.sort as (f: string) => unknown)('Buyer')).toMatchObject({
+      sortType: 0,
+      sortOrder: 1,
+    });
   });
   it('autoSortState toggles the automatic sorting of a field', () => {
     const { table } = shaped();
@@ -214,7 +261,9 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
   it('subtotalPosition stores the subtotal placement', () => {
     const { table } = shaped();
     table.subtotalPosition('Buyer', P.SubtotalsPosition.top);
-    expect((table.subtotalPosition as (f: string) => unknown)('Buyer')).toBe(P.SubtotalsPosition.top);
+    expect((table.subtotalPosition as (f: string) => unknown)('Buyer')).toBe(
+      P.SubtotalsPosition.top,
+    );
   });
   it('subtotalVisible hides and shows the subtotal rows', () => {
     const { table } = shaped();
@@ -230,7 +279,10 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
   it('showDataAs switches the value display mode', () => {
     const { table } = shaped();
     table.showDataAs('Sum of Amount', { showDataAs: 3 } as never);
-    expect((table.showDataAs('Sum of Amount' as never) as { showDataAs: number }).showDataAs).toBe(3);
+    expect(
+      (table.showDataAs('Sum of Amount' as never) as { showDataAs: number })
+        .showDataAs,
+    ).toBe(3);
   });
   it('showNoData toggles showing items without data of a field', () => {
     const { table } = shaped();
@@ -256,7 +308,10 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
   });
   it('getPivotAreaRanges answers the ranges of a pivot area', () => {
     const { table } = shaped();
-    const ranges = table.getPivotAreaRanges({ area: 2, fieldIndex: 0 } as never);
+    const ranges = table.getPivotAreaRanges({
+      area: 2,
+      fieldIndex: 0,
+    } as never);
     expect(Array.isArray(ranges)).toBe(true);
   });
   it('getStyle answers the theme-derived style of a pivot area', () => {
@@ -267,33 +322,59 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
     const { table } = shaped();
     const style = new GC.Spread.Sheets.Style();
     style.foreColor = '#ff0000';
-    expect(() => table.setStyle({ area: 2, fieldIndex: 0 } as never, style)).not.toThrow();
+    expect(() =>
+      table.setStyle({ area: 2, fieldIndex: 0 } as never, style),
+    ).not.toThrow();
   });
   it('addConditionalRule registers a rule for pivot areas', () => {
     const { table } = shaped();
     const CF = GC.Spread.Sheets.ConditionalFormatting;
-    const rule = new CF.NormalConditionRule(2, [], undefined, CF.ComparisonOperators.greaterThan, 100) as never;
-    expect(() => table.addConditionalRule([{ area: 2, fieldIndex: 0 }] as never, rule)).not.toThrow();
+    const rule = new CF.NormalConditionRule(
+      2,
+      [],
+      undefined,
+      CF.ComparisonOperators.greaterThan,
+      100,
+    ) as never;
+    expect(() =>
+      table.addConditionalRule([{ area: 2, fieldIndex: 0 }] as never, rule),
+    ).not.toThrow();
   });
   it('getConditionalRules answers the rules of a pivot area', () => {
     const { table } = shaped();
     const CF = GC.Spread.Sheets.ConditionalFormatting;
-    const rule = new CF.NormalConditionRule(2, [], undefined, CF.ComparisonOperators.greaterThan, 100) as never;
+    const rule = new CF.NormalConditionRule(
+      2,
+      [],
+      undefined,
+      CF.ComparisonOperators.greaterThan,
+      100,
+    ) as never;
     table.addConditionalRule([{ area: 2, fieldIndex: 0 }] as never, rule);
-    expect(table.getConditionalRules({ area: 2, fieldIndex: 0 } as never)).toContain(rule);
+    expect(
+      table.getConditionalRules({ area: 2, fieldIndex: 0 } as never),
+    ).toContain(rule);
   });
   it('removeConditionalRule drops a registered rule', () => {
     const { table } = shaped();
     const CF = GC.Spread.Sheets.ConditionalFormatting;
-    const rule = new CF.NormalConditionRule(2, [], undefined, CF.ComparisonOperators.greaterThan, 100) as never;
+    const rule = new CF.NormalConditionRule(
+      2,
+      [],
+      undefined,
+      CF.ComparisonOperators.greaterThan,
+      100,
+    ) as never;
     table.addConditionalRule([{ area: 2, fieldIndex: 0 }] as never, rule);
     table.removeConditionalRule(rule);
-    expect(table.getConditionalRules({ area: 2, fieldIndex: 0 } as never)).not.toContain(rule);
+    expect(
+      table.getConditionalRules({ area: 2, fieldIndex: 0 } as never),
+    ).not.toContain(rule);
   });
   it('addCalcField registers a calculated field', () => {
     const { table } = shaped();
     table.addCalcField('Twice', 'Amount*2');
-    expect(table.getCalcFields().map(f => f.fieldName)).toContain('Twice');
+    expect(table.getCalcFields().map((f) => f.fieldName)).toContain('Twice');
   });
   it('getCalcFields lists the calculated fields', () => {
     const { table } = shaped();
@@ -305,12 +386,16 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
     const { table } = shaped();
     table.addCalcField('Twice', 'Amount*2');
     table.removeCalcField('Twice');
-    expect(table.getCalcFields().map(f => f.fieldName)).not.toContain('Twice');
+    expect(table.getCalcFields().map((f) => f.fieldName)).not.toContain(
+      'Twice',
+    );
   });
   it('addCalcItem registers a calculated item on a field', () => {
     const { table } = shaped();
     table.addCalcItem('Buyer', 'Both', 'Mom+Dad');
-    expect(table.getCalcItems('Buyer').map(i => i.calcItemName)).toContain('Both');
+    expect(table.getCalcItems('Buyer').map((i) => i.calcItemName)).toContain(
+      'Both',
+    );
   });
   it('getCalcItems lists the calculated items of a field', () => {
     expect(shaped().table.getCalcItems('Buyer')).toEqual([]);
@@ -319,7 +404,9 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
     const { table } = shaped();
     table.addCalcItem('Buyer', 'Both', 'Mom+Dad');
     table.updateCalcItem('Buyer', 'Both', 'Mom+Kelly', 1);
-    expect(table.getCalcItems('Buyer').map(i => i.formula)).toContain('Mom+Kelly');
+    expect(table.getCalcItems('Buyer').map((i) => i.formula)).toContain(
+      'Mom+Kelly',
+    );
   });
   it('removeCalcItem drops the named calculated item', () => {
     const { table } = shaped();
@@ -354,18 +441,28 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
     const range = table.getRange();
     const content = range.content as unknown as { row: number; col: number };
     const details = table.getPivotDetails([
-      { pivotArea: { area: 2, fieldIndex: 0 } as never, row: content.row + 1, col: content.col + 1 },
+      {
+        pivotArea: { area: 2, fieldIndex: 0 } as never,
+        row: content.row + 1,
+        col: content.col + 1,
+      },
     ] as never);
     expect(Array.isArray(details)).toBe(true);
   });
   it('group/ungroup group the items of a text field', () => {
     const { table } = shaped();
-    table.group({ originFieldName: 'Buyer', textGroup: { fieldName: 'Group1', groupItems: [['Dad', 'Group1']] } } as never);
+    table.group({
+      originFieldName: 'Buyer',
+      textGroup: { fieldName: 'Group1', groupItems: [['Dad', 'Group1']] },
+    } as never);
     expect(JSON.stringify(table.serialize())).toContain('Group1');
   });
   it('ungroup removes the grouping of a field', () => {
     const { table } = shaped();
-    table.group({ originFieldName: 'Buyer', textGroup: { fieldName: 'Group1', groupItems: [['Dad', 'Group1']] } } as never);
+    table.group({
+      originFieldName: 'Buyer',
+      textGroup: { fieldName: 'Group1', groupItems: [['Dad', 'Group1']] },
+    } as never);
     table.ungroup('Buyer');
     expect(JSON.stringify(table.serialize())).not.toContain('Group1');
   });
@@ -403,7 +500,9 @@ describe('PivotTable (GC.Spread.Pivot.PivotTable)', () => {
   it('remove with an unknown field name leaves the layout unchanged', () => {
     const { table } = shaped();
     table.remove('NoSuchField');
-    expect(table.getFieldsByArea(Area.rowField).map(f => f.fieldName)).toEqual(['Buyer']);
+    expect(
+      table.getFieldsByArea(Area.rowField).map((f) => f.fieldName),
+    ).toEqual(['Buyer']);
   });
 });
 
@@ -415,8 +514,10 @@ describe('PivotTableViewManager (GC.Spread.Pivot.PivotTable.PivotTableViewManage
   };
   it('add stores a named view snapshot', () => {
     const { table } = shaped();
-    expect(table.views.add({ name: 'v1', config: table.serialize() } as never)).toBe(true);
-    expect(table.views.all().map(v => v.name)).toContain('v1');
+    expect(
+      table.views.add({ name: 'v1', config: table.serialize() } as never),
+    ).toBe(true);
+    expect(table.views.all().map((v) => v.name)).toContain('v1');
   });
   it('all lists the stored views (empty at the start)', () => {
     expect(withView().all().length).toBe(1);
@@ -436,7 +537,9 @@ describe('PivotTableViewManager (GC.Spread.Pivot.PivotTable.PivotTableViewManage
     table.views.add({ name: 'v1', config: table.serialize() } as never);
     table.add('Region', 'Region', Area.filterField);
     table.views.apply('v1');
-    expect(table.getFieldsByArea(Area.rowField).map(f => f.fieldName)).toEqual(['Buyer']);
+    expect(
+      table.getFieldsByArea(Area.rowField).map((f) => f.fieldName),
+    ).toEqual(['Buyer']);
   });
   it('remove drops a stored view', () => {
     const manager = withView();
@@ -448,9 +551,14 @@ describe('PivotTableViewManager (GC.Spread.Pivot.PivotTable.PivotTableViewManage
 describe('PivotTableStyle (GC.Spread.Pivot.PivotTableStyle)', () => {
   const style = () => new P.PivotTableStyle();
   const simple: [string, unknown][] = [
-    ['backColor', '#111111'], ['fontFamily', 'Calibri'], ['fontSize', '11pt'],
-    ['fontStyle', 'italic'], ['fontWeight', 'bold'], ['foreColor', '#222222'],
-    ['textDecoration', 'underline'], ['font', 'bold 11pt Calibri'],
+    ['backColor', '#111111'],
+    ['fontFamily', 'Calibri'],
+    ['fontSize', '11pt'],
+    ['fontStyle', 'italic'],
+    ['fontWeight', 'bold'],
+    ['foreColor', '#222222'],
+    ['textDecoration', 'underline'],
+    ['font', 'bold 11pt Calibri'],
   ];
   it.each(simple)('%s stores the value and reads it back', (name, value) => {
     const s = style() as unknown as Record<string, unknown>;
@@ -458,31 +566,60 @@ describe('PivotTableStyle (GC.Spread.Pivot.PivotTableStyle)', () => {
     s[name] = value;
     expect(s[name]).toEqual(value);
   });
-  const borders: [string][] = [['borderLeft'], ['borderTop'], ['borderRight'], ['borderBottom'],
-    ['borderHorizontal'], ['borderVertical']];
+  const borders: [string][] = [
+    ['borderLeft'],
+    ['borderTop'],
+    ['borderRight'],
+    ['borderBottom'],
+    ['borderHorizontal'],
+    ['borderVertical'],
+  ];
   it.each(borders)('%s stores a LineBorder and reads it back', (name) => {
     const s = style() as unknown as Record<string, unknown>;
     const border = new GC.Spread.Sheets.LineBorder('#333333', 1);
     s[name] = border;
-    expect((s[name] as { color?: string })!.color ?? String(s[name])).toContain('#333333');
+    expect((s[name] as { color?: string })!.color ?? String(s[name])).toContain(
+      '#333333',
+    );
   });
 });
 
 describe('PivotTableTheme (GC.Spread.Pivot.PivotTableTheme)', () => {
-  const theme = () => new P.PivotTableTheme().name('Mine') as unknown as PivotTableTheme;
+  const theme = () =>
+    new P.PivotTableTheme().name('Mine') as unknown as PivotTableTheme;
   it('name reads the theme name and stores updates', () => {
     const t = theme();
     expect(t.name()).toBe('Mine');
     t.name('Other');
     expect(t.name()).toBe('Other');
   });
-  const slots = ['reportFilterLabelsStyle', 'reportFilterValuesStyle', 'rowSubheading1Style',
-    'rowSubheading2Style', 'rowSubheading3Style', 'columnSubheading1Style', 'columnSubheading2Style',
-    'columnSubheading3Style', 'grandTotalRowStyle', 'grandTotalColumnStyle', 'firstColumnStyle',
-    'firstHeaderCellStyle', 'firstRowStripeStyle', 'firstColumnStripeStyle', 'secondRowStripeStyle',
-    'secondColumnStripeStyle', 'subtotalRow1Style', 'subtotalRow2Style', 'subtotalRow3Style',
-    'subtotalColumn1Style', 'subtotalColumn2Style', 'subtotalColumn3Style', 'headerRowStyle',
-    'blankRowStyle', 'wholeTableStyle'];
+  const slots = [
+    'reportFilterLabelsStyle',
+    'reportFilterValuesStyle',
+    'rowSubheading1Style',
+    'rowSubheading2Style',
+    'rowSubheading3Style',
+    'columnSubheading1Style',
+    'columnSubheading2Style',
+    'columnSubheading3Style',
+    'grandTotalRowStyle',
+    'grandTotalColumnStyle',
+    'firstColumnStyle',
+    'firstHeaderCellStyle',
+    'firstRowStripeStyle',
+    'firstColumnStripeStyle',
+    'secondRowStripeStyle',
+    'secondColumnStripeStyle',
+    'subtotalRow1Style',
+    'subtotalRow2Style',
+    'subtotalRow3Style',
+    'subtotalColumn1Style',
+    'subtotalColumn2Style',
+    'subtotalColumn3Style',
+    'headerRowStyle',
+    'blankRowStyle',
+    'wholeTableStyle',
+  ];
   it.each(slots)('%s stores a PivotTableStyle and serializes it', (name) => {
     const t = theme() as unknown as Record<string, (v?: unknown) => unknown>;
     const style = new P.PivotTableStyle();
@@ -490,8 +627,12 @@ describe('PivotTableTheme (GC.Spread.Pivot.PivotTableTheme)', () => {
     (t[name] as (v: unknown) => void)(style);
     expect(JSON.stringify(t.toJSON())).toContain('#ff0000');
   });
-  const strips: [string][] = [['firstRowStripSize'], ['secondRowStripSize'],
-    ['firstColumnStripSize'], ['secondColumnStripSize']];
+  const strips: [string][] = [
+    ['firstRowStripSize'],
+    ['secondRowStripSize'],
+    ['firstColumnStripSize'],
+    ['secondColumnStripSize'],
+  ];
   it.each(strips)('%s stores a strip size', (name) => {
     const t = theme() as unknown as Record<string, (v?: number) => unknown>;
     (t[name] as (v: number) => void)(2);
@@ -504,7 +645,9 @@ describe('PivotTableTheme (GC.Spread.Pivot.PivotTableTheme)', () => {
     const source = P.PivotTableThemes.light1;
     const target = new P.PivotTableTheme();
     target.fromJSON(source.toJSON());
-    expect(JSON.stringify(target.toJSON())).toBe(JSON.stringify(source.toJSON()));
+    expect(JSON.stringify(target.toJSON())).toBe(
+      JSON.stringify(source.toJSON()),
+    );
   });
 });
 
@@ -512,24 +655,32 @@ describe('PivotTableThemes (GC.Spread.Pivot.PivotTableThemes)', () => {
   const light = Array.from({ length: 29 }, (_, i) => `light${i}`); // light0..light28
   const medium = Array.from({ length: 28 }, (_, i) => `medium${i + 1}`);
   const dark = Array.from({ length: 28 }, (_, i) => `dark${i + 1}`);
-  it.each([...light, ...medium, ...dark])('%s answers a built-in PivotTableTheme', (name) => {
-    const theme = (P.PivotTableThemes as unknown as Record<string, PivotTableTheme>)[name]!;
-    expect(theme).toBeInstanceOf(P.PivotTableTheme);
-    expect(theme.name().toLowerCase()).toBe(name); // stored with the trial's display casing
-    expect(theme.toJSON()).toHaveProperty('name');
-  });
+  it.each([...light, ...medium, ...dark])(
+    '%s answers a built-in PivotTableTheme',
+    (name) => {
+      const theme = (
+        P.PivotTableThemes as unknown as Record<string, PivotTableTheme>
+      )[name]!;
+      expect(theme).toBeInstanceOf(P.PivotTableTheme);
+      expect(theme.name().toLowerCase()).toBe(name); // stored with the trial's display casing
+      expect(theme.toJSON()).toHaveProperty('name');
+    },
+  );
 });
 
 describe('CustomPivotTableThemeManager (GC.Spread.Pivot.CustomPivotTableThemeManager)', () => {
-  const manager = () => new Workbook().customPivotTableThemes as unknown as {
-    add(theme: unknown): unknown;
-    all(): unknown[];
-    get(name: string): PivotTableTheme | undefined;
-    remove(name: string): void;
-    update(oldName: string, theme: unknown): void;
-  };
+  const manager = () =>
+    new Workbook().customPivotTableThemes as unknown as {
+      add(theme: unknown): unknown;
+      all(): unknown[];
+      get(name: string): PivotTableTheme | undefined;
+      remove(name: string): void;
+      update(oldName: string, theme: unknown): void;
+    };
   it('add registers a custom theme', () => {
-    const theme = new P.PivotTableTheme().name('Mine') as unknown as PivotTableTheme;
+    const theme = new P.PivotTableTheme().name(
+      'Mine',
+    ) as unknown as PivotTableTheme;
     expect(manager().add(theme)).toBe(theme);
   });
   it('all lists the registered custom themes', () => {
@@ -551,7 +702,9 @@ describe('CustomPivotTableThemeManager (GC.Spread.Pivot.CustomPivotTableThemeMan
   it('update replaces the theme stored under a name', () => {
     const m = manager();
     m.add('Old');
-    const next = new P.PivotTableTheme().name('New') as unknown as PivotTableTheme;
+    const next = new P.PivotTableTheme().name(
+      'New',
+    ) as unknown as PivotTableTheme;
     m.update('Old', next);
     expect(m.get('Old')).toBeUndefined();
     expect(m.get('New')).toBe(next);
@@ -581,7 +734,9 @@ describe('PivotPanel (GC.Spread.Pivot.PivotPanel)', () => {
   });
   it('findControl (static) answers the panel registered for a host', () => {
     const { host } = panel();
-    const findControl = (P.PivotPanel as unknown as { findControl(h: HTMLElement): unknown }).findControl;
+    const findControl = (
+      P.PivotPanel as unknown as { findControl(h: HTMLElement): unknown }
+    ).findControl;
     expect(findControl(host)).toBeTruthy();
   });
   it('panelLayout reads the layout and switches stack/flow', () => {
@@ -601,28 +756,63 @@ describe('PivotPanel (GC.Spread.Pivot.PivotPanel)', () => {
 describe('PivotTableManager (GC.Spread.Sheets.PivotTableManager)', () => {
   it('add creates a pivot table on the sheet', () => {
     const { sheet } = build();
-    const table = sheet.pivotTables.add('p1', 'sourceData' as never, 1, 1, P.PivotTableLayoutType.compact, 'Medium2');
+    const table = sheet.pivotTables.add(
+      'p1',
+      'sourceData' as never,
+      1,
+      1,
+      P.PivotTableLayoutType.compact,
+      'Medium2',
+    );
     expect(table).toBeInstanceOf(PivotTable);
   });
   it('all lists the pivot tables of the sheet', () => {
     const { sheet } = build();
-    sheet.pivotTables.add('p1', 'sourceData' as never, 1, 1, P.PivotTableLayoutType.compact, 'Medium2');
-    expect(sheet.pivotTables.all().map(t => t.name())).toEqual(['p1']);
+    sheet.pivotTables.add(
+      'p1',
+      'sourceData' as never,
+      1,
+      1,
+      P.PivotTableLayoutType.compact,
+      'Medium2',
+    );
+    expect(sheet.pivotTables.all().map((t) => t.name())).toEqual(['p1']);
   });
   it('get answers the table by name', () => {
     const { sheet } = build();
-    const table = sheet.pivotTables.add('p1', 'sourceData' as never, 1, 1, P.PivotTableLayoutType.compact, 'Medium2');
+    const table = sheet.pivotTables.add(
+      'p1',
+      'sourceData' as never,
+      1,
+      1,
+      P.PivotTableLayoutType.compact,
+      'Medium2',
+    );
     expect(sheet.pivotTables.get('p1')).toBe(table);
   });
   it('findPivotTable answers the table covering a cell', () => {
     const { sheet } = build();
-    const table = sheet.pivotTables.add('p1', 'sourceData' as never, 1, 1, P.PivotTableLayoutType.compact, 'Medium2');
+    const table = sheet.pivotTables.add(
+      'p1',
+      'sourceData' as never,
+      1,
+      1,
+      P.PivotTableLayoutType.compact,
+      'Medium2',
+    );
     expect(sheet.pivotTables.findPivotTable(1, 1)).toBe(table);
     expect(sheet.pivotTables.findPivotTable(500, 500)).toBeFalsy();
   });
   it('remove drops the named pivot table', () => {
     const { sheet } = build();
-    sheet.pivotTables.add('p1', 'sourceData' as never, 1, 1, P.PivotTableLayoutType.compact, 'Medium2');
+    sheet.pivotTables.add(
+      'p1',
+      'sourceData' as never,
+      1,
+      1,
+      P.PivotTableLayoutType.compact,
+      'Medium2',
+    );
     sheet.pivotTables.remove('p1');
     expect(sheet.pivotTables.all()).toEqual([]);
   });
@@ -634,10 +824,19 @@ describe('PivotTableManager (GC.Spread.Sheets.PivotTableManager)', () => {
   });
   it('getRangePivotAreas answers the pivot areas a range covers', () => {
     const { sheet } = build();
-    sheet.pivotTables.add('p1', 'sourceData' as never, 1, 1, P.PivotTableLayoutType.compact, 'Medium2');
+    sheet.pivotTables.add(
+      'p1',
+      'sourceData' as never,
+      1,
+      1,
+      P.PivotTableLayoutType.compact,
+      'Medium2',
+    );
     const areas = sheet.pivotTables.getRangePivotAreas(new Range(1, 1, 2, 2));
     expect(Object.keys(areas)).toEqual(['p1']);
     expect(areas.p1.length).toBeGreaterThan(0);
-    expect(sheet.pivotTables.getRangePivotAreas(new Range(500, 500, 1, 1))).toEqual({});
+    expect(
+      sheet.pivotTables.getRangePivotAreas(new Range(500, 500, 1, 1)),
+    ).toEqual({});
   });
 });

@@ -27,7 +27,12 @@ export function paintArrow(
   ctx.lineTo(-shaftWidth / 2, top + headHeight);
   ctx.lineTo(-headWidth / 2, top + headHeight);
   ctx.closePath();
-  const gradient = ctx.createLinearGradient(-half * 0.5, -half * 0.5, half * 0.55, half * 0.55);
+  const gradient = ctx.createLinearGradient(
+    -half * 0.5,
+    -half * 0.5,
+    half * 0.55,
+    half * 0.55,
+  );
   gradient.addColorStop(0, palette.light);
   gradient.addColorStop(0.52, palette.fill);
   gradient.addColorStop(1, palette.fill);

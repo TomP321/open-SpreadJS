@@ -35,8 +35,13 @@ const reportEnums = [
 /** Raccoglie la documentazione originale degli enum di calcolo e report pivot. */
 export function pivotEnumContractDocs(): Map<string, string> {
   const paths = [
-    ...calculationEnums.map(name => `GC.Pivot.${name}`),
-    ...reportEnums.map(name => `GC.Spread.Pivot.${name}`),
+    ...calculationEnums.map((name) => `GC.Pivot.${name}`),
+    ...reportEnums.map((name) => `GC.Spread.Pivot.${name}`),
   ];
-  return new Map(paths.map(path => [path, originalDeclarationDoc(path, 'generated/enums.ts')]));
+  return new Map(
+    paths.map((path) => [
+      path,
+      originalDeclarationDoc(path, 'generated/enums.ts'),
+    ]),
+  );
 }

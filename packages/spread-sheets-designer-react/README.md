@@ -112,16 +112,22 @@ const wrapperRef = React.createRef<Designer>();
 Accedi al controllo effettivo con la callback di inizializzazione:
 
 ```tsx
-<Designer designerInitialized={designer => {
-  designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ready');
-}} />;
+<Designer
+  designerInitialized={(designer) => {
+    designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ready');
+  }}
+/>
 ```
 
 Con il provider puoi accedere al controllo anche da un componente fratello
 (l'esempio presuppone gli import CSS del Quick start):
 
 ```tsx
-import { Designer, DesignerProvider, useDesigner } from '@sheetsmith/spread-sheets-designer-react';
+import {
+  Designer,
+  DesignerProvider,
+  useDesigner,
+} from '@sheetsmith/spread-sheets-designer-react';
 
 function DesignerConsumer() {
   const designer = useDesigner();
@@ -140,11 +146,11 @@ export function DesignerScreen() {
 
 ## API principali
 
-| Export | Che cosa fa | Note |
-| --- | --- | --- |
-| `Designer`, `DesignerProp` | Monta il controllo e configura host, opzioni iniziali e callback. | `spreadOptions` solo alla costruzione. |
-| `DesignerProvider`, `DesignerProviderProps` | Condivide il controllo ospitato con i discendenti. | Un host per provider. |
-| `DesignerContext`, `useDesigner` | Leggono il controllo attivo. | L'hook verifica la presenza del provider. |
+| Export                                      | Che cosa fa                                                       | Note                                      |
+| ------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------- |
+| `Designer`, `DesignerProp`                  | Monta il controllo e configura host, opzioni iniziali e callback. | `spreadOptions` solo alla costruzione.    |
+| `DesignerProvider`, `DesignerProviderProps` | Condivide il controllo ospitato con i discendenti.                | Un host per provider.                     |
+| `DesignerContext`, `useDesigner`            | Leggono il controllo attivo.                                      | L'hook verifica la presenza del provider. |
 
 ## Script tag (senza bundler)
 
@@ -159,9 +165,18 @@ context e hook. Adatta i percorsi HTML ai nomi dei pacchetti che hai installato
 (alias se presenti).
 
 ```html
-<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.css" />
-<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
-<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css" />
+<link
+  rel="stylesheet"
+  href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.css"
+/>
+<link
+  rel="stylesheet"
+  href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css"
+/>
+<link
+  rel="stylesheet"
+  href="/node_modules/@sheetsmith/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css"
+/>
 <div id="host" style="width: 900px; height: 480px"></div>
 <script src="/node_modules/react/umd/react.production.min.js"></script>
 <script src="/node_modules/react-dom/umd/react-dom.production.min.js"></script>
@@ -171,7 +186,9 @@ context e hook. Adatta i percorsi HTML ai nomi dei pacchetti che hai installato
 <script src="/node_modules/@sheetsmith/spread-sheets-designer-react/dist/gc.spread.sheets.designer.react.min.js"></script>
 <script>
   var Designer = GC.Spread.Sheets.Designer.React.Designer;
-  ReactDOM.createRoot(document.getElementById('host')).render(React.createElement(Designer, null));
+  ReactDOM.createRoot(document.getElementById('host')).render(
+    React.createElement(Designer, null),
+  );
 </script>
 ```
 

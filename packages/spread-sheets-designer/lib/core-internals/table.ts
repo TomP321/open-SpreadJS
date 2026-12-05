@@ -23,7 +23,12 @@ export interface TableInternals {
   _growRowCount?(delta: number): void;
   _growColCount?(delta: number): void;
   /** Rebuild the table around a new outer range (the "Resize Table" dialog). */
-  _resize?(range: { row: number; col: number; rowCount: number; colCount: number }): void;
+  _resize?(range: {
+    row: number;
+    col: number;
+    rowCount: number;
+    colCount: number;
+  }): void;
 }
 
 export function tableInternals(table: Table): TableInternals & Table {

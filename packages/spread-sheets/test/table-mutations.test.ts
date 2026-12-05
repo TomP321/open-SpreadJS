@@ -12,17 +12,28 @@ import { TableStyle, TableThemes } from '../lib/features/tables.ts';
 
 function sheetWith(values: (string | number | boolean | null)[][]): Worksheet {
   const sheet = new Worksheet('Tables');
-  for (let r = 0; r < values.length; r++) for (let c = 0; c < values[r].length; c++) if (values[r][c] !== null) sheet.setValue(r, c, values[r][c] as never);
+  for (let r = 0; r < values.length; r++)
+    for (let c = 0; c < values[r].length; c++)
+      if (values[r][c] !== null) sheet.setValue(r, c, values[r][c] as never);
   return sheet;
 }
 type TableJSON = { columns?: { id: number; name: string }[] };
-const columnNames = (table: ReturnType<Worksheet['tables']['add']>): (string | undefined)[] | undefined =>
+const columnNames = (
+  table: ReturnType<Worksheet['tables']['add']>,
+): (string | undefined)[] | undefined =>
   (table.toJSON() as TableJSON).columns?.map((c) => c.name);
-const columnsOf = (table: ReturnType<Worksheet['tables']['add']>): [number, string][] =>
-  ((table.toJSON() as TableJSON).columns ?? []).map((column) => [column.id as number, String(column.name)]);
+const columnsOf = (
+  table: ReturnType<Worksheet['tables']['add']>,
+): [number, string][] =>
+  ((table.toJSON() as TableJSON).columns ?? []).map((column) => [
+    column.id as number,
+    String(column.name),
+  ]);
 const cells = (sheet: Worksheet, rows: number[], cols: number[]): unknown[][] =>
   rows.map((r) => cols.map((c) => sheet.getValue(r, c)));
-const rangeOf = (table: ReturnType<Worksheet['tables']['add']>): [number, number, number, number] => {
+const rangeOf = (
+  table: ReturnType<Worksheet['tables']['add']>,
+): [number, number, number, number] => {
   const range = table.range();
   return [range.row, range.col, range.rowCount, range.colCount];
 };
@@ -57,11 +68,25 @@ describe('Table.insertColumns', () => {
     ]);
     const table = sheet.tables.add('T', 0, 0, 4, 3);
     table.insertColumns(1, 1);
-    expect(columnsOf(table)).toEqual([[1, '0'], [4, '02'], [2, '1'], [3, '2']]);
+    expect(columnsOf(table)).toEqual([
+      [1, '0'],
+      [4, '02'],
+      [2, '1'],
+      [3, '2'],
+    ]);
     // A second operation continues the trial's chain from the blank `02`.
     table.insertColumns(1, 2);
-    expect(columnsOf(table)).toEqual([[1, '0'], [5, '03'], [6, '4'], [4, '02'], [2, '1'], [3, '2']]);
-    expect(cells(sheet, [0], COLS_0_5)).toEqual([['0', '03', '4', '02', '1', '2']]);
+    expect(columnsOf(table)).toEqual([
+      [1, '0'],
+      [5, '03'],
+      [6, '4'],
+      [4, '02'],
+      [2, '1'],
+      [3, '2'],
+    ]);
+    expect(cells(sheet, [0], COLS_0_5)).toEqual([
+      ['0', '03', '4', '02', '1', '2'],
+    ]);
   });
 
   it('continues a blank chain from the left neighbour (probe f40h)', () => {
@@ -100,7 +125,13 @@ describe('Table.insertColumns', () => {
     ]);
     const table = sheet.tables.add('T', 0, 0, 4, 3);
     table.insertColumns(1, 2);
-    expect(columnsOf(table)).toEqual([[1, 'A'], [4, 'Column1'], [5, 'Column2'], [2, 'B'], [3, 'C']]);
+    expect(columnsOf(table)).toEqual([
+      [1, 'A'],
+      [4, 'Column1'],
+      [5, 'Column2'],
+      [2, 'B'],
+      [3, 'C'],
+    ]);
     expect(cells(sheet, [0, 1], COLS_0_5)).toEqual([
       ['A', 'Column1', 'Column2', 'B', 'C', null],
       [1, null, null, 2, 3, null],
@@ -112,16 +143,25 @@ describe('Table.insertColumns', () => {
     const table = sheet.tables.add('T', 0, 0, 4, 3);
     expect(columnNames(table)).toEqual(['Column1', 'Column2', 'Column3']);
     table.insertColumns(1, 2);
-    expect(columnNames(table)).toEqual(['Column1', 'Column12', 'Column13', 'Column2', 'Column3']);
+    expect(columnNames(table)).toEqual([
+      'Column1',
+      'Column12',
+      'Column13',
+      'Column2',
+      'Column3',
+    ]);
   });
 
   it('shortens the base on a name collision (probe f40ba D/E)', () => {
     const sheet = new Worksheet('Dup headers');
     const table = sheet.tables.add('T', 12, 0, 4, 3);
-    for (let r = 12; r < 16; r++) for (let c = 0; c < 3; c++) sheet.setValue(r, c, (r - 11) * 10);
+    for (let r = 12; r < 16; r++)
+      for (let c = 0; c < 3; c++) sheet.setValue(r, c, (r - 11) * 10);
     table.insertColumns(1, 1);
     expect(columnNames(table)).toEqual(['10', '11', '102', '103']);
-    expect(cells(sheet, [12], [0, 1, 2, 3])).toEqual([['10', '11', '102', '103']]);
+    expect(cells(sheet, [12], [0, 1, 2, 3])).toEqual([
+      ['10', '11', '102', '103'],
+    ]);
   });
 
   it('writes the new names into the header row', () => {
@@ -133,7 +173,9 @@ describe('Table.insertColumns', () => {
     ]);
     const table = sheet.tables.add('T', 0, 0, 4, 3);
     table.insertColumns(1, 1);
-    expect(cells(sheet, [0], [0, 1, 2, 3])).toEqual([['A', 'Column1', 'B', 'C']]);
+    expect(cells(sheet, [0], [0, 1, 2, 3])).toEqual([
+      ['A', 'Column1', 'B', 'C'],
+    ]);
   });
 
   it('rejects bounds like the trial', () => {
@@ -144,9 +186,15 @@ describe('Table.insertColumns', () => {
       [30, 31, 32],
     ]);
     const table = sheet.tables.add('T', 0, 0, 4, 3);
-    expect(() => table.insertColumns(3, 1)).toThrow('The param col out of data range of table.');
-    expect(() => table.insertColumns(-1, 1)).toThrow('The param col out of data range of table.');
-    expect(() => table.insertColumns(9, 1)).toThrow('The param col out of data range of table.');
+    expect(() => table.insertColumns(3, 1)).toThrow(
+      'The param col out of data range of table.',
+    );
+    expect(() => table.insertColumns(-1, 1)).toThrow(
+      'The param col out of data range of table.',
+    );
+    expect(() => table.insertColumns(9, 1)).toThrow(
+      'The param col out of data range of table.',
+    );
     // A non-numeric string reads as 0 (trial coercion), and a zero count is a no-op.
     table.insertColumns('a' as unknown as number, 0);
     expect(rangeOf(table)).toEqual([0, 0, 4, 3]);
@@ -162,7 +210,9 @@ describe('Table.insertColumns', () => {
     const table = sheet.tables.add('T', 0, 0, 4, 3);
     // A second table directly right of the first band blocks the shift.
     sheet.tables.add('U', 0, 3, 4, 3);
-    expect(() => table.insertColumns(1, 1)).toThrow("This won't work because it would move cells in a table on your worksheet.");
+    expect(() => table.insertColumns(1, 1)).toThrow(
+      "This won't work because it would move cells in a table on your worksheet.",
+    );
   });
 });
 
@@ -177,7 +227,10 @@ describe('Table.deleteColumns', () => {
     const table = sheet.tables.add('T', 0, 0, 4, 3);
     table.deleteColumns(1, 1);
     expect(rangeOf(table)).toEqual([0, 0, 4, 2]);
-    expect(columnsOf(table)).toEqual([[1, '0'], [3, '2']]);
+    expect(columnsOf(table)).toEqual([
+      [1, '0'],
+      [3, '2'],
+    ]);
     expect(cells(sheet, [0, 1, 2, 3], [0, 1, 2, 3])).toEqual([
       ['0', '2', null, null],
       [10, 12, null, null],
@@ -212,9 +265,15 @@ describe('Table.deleteColumns', () => {
       [30, 31, 32],
     ]);
     const table = sheet.tables.add('T', 0, 0, 4, 3);
-    expect(() => table.deleteColumns(0, 3)).toThrow('The param count to delete will cause empty table.');
-    expect(() => table.deleteColumns(4, 1)).toThrow('The param col out of data range of table.');
-    expect(() => table.deleteColumns(-1, 1)).toThrow('The param col out of data range of table.');
+    expect(() => table.deleteColumns(0, 3)).toThrow(
+      'The param count to delete will cause empty table.',
+    );
+    expect(() => table.deleteColumns(4, 1)).toThrow(
+      'The param col out of data range of table.',
+    );
+    expect(() => table.deleteColumns(-1, 1)).toThrow(
+      'The param col out of data range of table.',
+    );
     expect(rangeOf(table)).toEqual([0, 0, 4, 3]);
   });
 });
@@ -269,7 +328,8 @@ describe('Table.insertRows / Table.deleteRows', () => {
 
   it('clamps deleteRows to the data rows that exist (probes f40af-pos6-r1c3 / r2c2)', () => {
     const sheet = new Worksheet('Deep');
-    for (let r = 6; r < 10; r++) for (let c = 0; c < 3; c++) sheet.setValue(r, c, r * 10 + c);
+    for (let r = 6; r < 10; r++)
+      for (let c = 0; c < 3; c++) sheet.setValue(r, c, r * 10 + c);
     const table = sheet.tables.add('T', 6, 0, 4, 3);
     table.deleteRows(1, 3);
     expect(cells(sheet, [6, 7, 8, 9, 10], [0, 1, 2])).toEqual([
@@ -280,7 +340,8 @@ describe('Table.insertRows / Table.deleteRows', () => {
       [null, null, null],
     ]);
     const sheet2 = new Worksheet('Deep2');
-    for (let r = 6; r < 10; r++) for (let c = 0; c < 3; c++) sheet2.setValue(r, c, r * 10 + c);
+    for (let r = 6; r < 10; r++)
+      for (let c = 0; c < 3; c++) sheet2.setValue(r, c, r * 10 + c);
     const table2 = sheet2.tables.add('U', 6, 0, 4, 3);
     table2.deleteRows(2, 2);
     expect(cells(sheet2, [6, 7, 8, 9, 10], [0, 1, 2])).toEqual([
@@ -300,9 +361,15 @@ describe('Table.insertRows / Table.deleteRows', () => {
       [30, 31, 32],
     ]);
     const table = sheet.tables.add('T', 0, 0, 4, 3);
-    expect(() => table.insertRows(4, 1)).toThrow('The param row out of data range of table.');
-    expect(() => table.insertRows(-2, 1)).toThrow('The param row out of data range of table.');
-    expect(() => table.deleteRows(3, 1)).toThrow('The param row out of data range of table.');
+    expect(() => table.insertRows(4, 1)).toThrow(
+      'The param row out of data range of table.',
+    );
+    expect(() => table.insertRows(-2, 1)).toThrow(
+      'The param row out of data range of table.',
+    );
+    expect(() => table.deleteRows(3, 1)).toThrow(
+      'The param row out of data range of table.',
+    );
     table.deleteRows(1, 9);
     expect(rangeOf(table)).toEqual([0, 0, 2, 3]);
   });
@@ -339,17 +406,39 @@ describe('Table.insertRows / Table.deleteRows', () => {
       [20, 21, 22],
       [30, 31, 32],
     ]);
-    const table = sheet.tables.add('T', 0, 0, 4, 3, TableThemes.medium2 as never);
+    const table = sheet.tables.add(
+      'T',
+      0,
+      0,
+      4,
+      3,
+      TableThemes.medium2 as never,
+    );
     table.showFooter(true);
     table.insertColumns(1, 1);
     table.insertRows(2, 1);
     table.deleteColumns(2, 1);
     table.deleteRows(1, 1);
-    const sheetJson = sheet.toJSON() as { objects?: { tables?: { columns: { id: number; name: string }[]; rowCount: number }[] }, tables?: { columns: { id: number; name: string }[]; rowCount: number }[] };
-    const json = (sheetJson.objects?.tables ?? sheetJson.tables ?? []) as { columns: { id: number; name: string }[]; rowCount: number }[];
+    const sheetJson = sheet.toJSON() as {
+      objects?: {
+        tables?: {
+          columns: { id: number; name: string }[];
+          rowCount: number;
+        }[];
+      };
+      tables?: { columns: { id: number; name: string }[]; rowCount: number }[];
+    };
+    const json = (sheetJson.objects?.tables ?? sheetJson.tables ?? []) as {
+      columns: { id: number; name: string }[];
+      rowCount: number;
+    }[];
     // Trial value (probe f40c-json-roundtrip): the surviving columns keep their
     // ids and the auto-name `02`; the table keeps header + 3 data rows + footer.
-    expect(json[0].columns.map((c) => [c.id, c.name])).toEqual([[1, '0'], [4, '02'], [3, '2']]);
+    expect(json[0].columns.map((c) => [c.id, c.name])).toEqual([
+      [1, '0'],
+      [4, '02'],
+      [3, '2'],
+    ]);
     expect(json[0].rowCount).toBe(5);
   });
 });
@@ -377,8 +466,25 @@ describe('TableStyle value record (trial shape)', () => {
   });
 
   it('exposes the font members through the prototype, never as own keys', () => {
-    const style = new TableStyle('aliceblue', 'green', 'bold 10pt arial', border, border, border, border, border, border, 3);
-    for (const key of ['font', 'fontStyle', 'fontWeight', 'fontSize', 'fontFamily'])
+    const style = new TableStyle(
+      'aliceblue',
+      'green',
+      'bold 10pt arial',
+      border,
+      border,
+      border,
+      border,
+      border,
+      border,
+      3,
+    );
+    for (const key of [
+      'font',
+      'fontStyle',
+      'fontWeight',
+      'fontSize',
+      'fontFamily',
+    ])
       expect(Object.hasOwn(TableStyle.prototype, key)).toBe(true);
     expect(style.font).toBe('bold 10pt arial');
     expect(style.fontWeight).toBe('bold');
@@ -410,7 +516,18 @@ describe('TableStyle value record (trial shape)', () => {
   });
 
   it('serialises the trial key order with font last', () => {
-    const style = new TableStyle('aliceblue', 'green', 'bold 10pt arial', border, border, border, border, border, border, 3);
+    const style = new TableStyle(
+      'aliceblue',
+      'green',
+      'bold 10pt arial',
+      border,
+      border,
+      border,
+      border,
+      border,
+      border,
+      3,
+    );
     expect(Object.keys(style.toJSON() as object)).toEqual([
       'backColor',
       'foreColor',

@@ -3,7 +3,11 @@ import { act, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
 import type { GC } from '@mescius/spread-sheets';
-import { SpreadSheets, SpreadSheetsProvider, useSpreadSheets } from '../lib/main.tsx';
+import {
+  SpreadSheets,
+  SpreadSheetsProvider,
+  useSpreadSheets,
+} from '../lib/main.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -16,10 +20,14 @@ it('exposes the current workbook through the provider without subscribing to cel
     return null;
   }
   function render(show: boolean) {
-    root.render(<StrictMode><SpreadSheetsProvider>
-      {show && <SpreadSheets workbookInitialized={initialized} />}
-      <Consumer />
-    </SpreadSheetsProvider></StrictMode>);
+    root.render(
+      <StrictMode>
+        <SpreadSheetsProvider>
+          {show && <SpreadSheets workbookInitialized={initialized} />}
+          <Consumer />
+        </SpreadSheetsProvider>
+      </StrictMode>,
+    );
   }
   try {
     act(() => render(true));
@@ -43,7 +51,9 @@ it('throws if useSpreadSheets is used outside its provider', () => {
     return null;
   }
   try {
-    expect(() => act(() => root.render(<Consumer />))).toThrow('useSpreadSheets must be used within a SpreadSheetsProvider');
+    expect(() => act(() => root.render(<Consumer />))).toThrow(
+      'useSpreadSheets must be used within a SpreadSheetsProvider',
+    );
   } finally {
     act(() => root.unmount());
   }

@@ -6,9 +6,17 @@ import { panelViewsSection } from './panel-views-section.ts';
 import { panelDeferred } from './panel-deferred.ts';
 
 export function installPanelMethods(prototype: object): void {
-  for (const methods of [panelRender, panelFieldSection, panelAreaSection, panelFieldChange, panelViewsSection, panelDeferred]) {
+  for (const methods of [
+    panelRender,
+    panelFieldSection,
+    panelAreaSection,
+    panelFieldChange,
+    panelViewsSection,
+    panelDeferred,
+  ]) {
     const descriptors = Object.getOwnPropertyDescriptors(methods);
-    for (const descriptor of Object.values(descriptors)) descriptor.enumerable = false;
+    for (const descriptor of Object.values(descriptors))
+      descriptor.enumerable = false;
     Object.defineProperties(prototype, descriptors);
   }
 }

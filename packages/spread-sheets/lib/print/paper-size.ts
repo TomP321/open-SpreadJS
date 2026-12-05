@@ -67,7 +67,9 @@ export class PaperSize {
   _toJSON(): { width: number; height: number; kind: number } {
     return { width: this._width, height: this._height, kind: this._kind };
   }
-  static _fromJSON(json: Partial<{ width: number; height: number; kind: number }> | undefined): PaperSize {
+  static _fromJSON(
+    json: Partial<{ width: number; height: number; kind: number }> | undefined,
+  ): PaperSize {
     const size = new PaperSize();
     if (!json) return size;
     if (json.kind !== undefined) size._kind = Number(json.kind);

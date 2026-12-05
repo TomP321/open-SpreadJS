@@ -13,14 +13,22 @@ export class TouchToolStripItem {
   _canExecute?: () => boolean;
 
   /** Il comando viene eseguito al clic senza argomenti. La callback opzionale canExecute è valutata a ogni disegno e nasconde il pulsante se restituisce false; non impedisce direttamente l'esecuzione del comando. */
-  constructor(name?: string, text?: string, image?: string, command?: unknown, canExecute?: unknown) {
+  constructor(
+    name?: string,
+    text?: string,
+    image?: string,
+    command?: unknown,
+    canExecute?: unknown,
+  ) {
     this._name = name === undefined ? null : String(name);
     this._text = text === undefined ? null : String(text);
     this._image = image === undefined ? null : String(image);
     // The constructor accepts unknown callbacks; the runtime function check cannot infer their call signatures.
-    if (typeof command === 'function') this._command = command as (...args: unknown[]) => unknown;
+    if (typeof command === 'function')
+      this._command = command as (...args: unknown[]) => unknown;
     // Visibility gates are invoked without arguments and compared against false.
-    if (typeof canExecute === 'function') this._canExecute = canExecute as () => boolean;
+    if (typeof canExecute === 'function')
+      this._canExecute = canExecute as () => boolean;
   }
 
   name(value?: string): string | TouchToolStripItem | null {

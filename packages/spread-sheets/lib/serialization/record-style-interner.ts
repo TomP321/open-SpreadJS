@@ -13,7 +13,9 @@ import { styleFromJSON } from './style-from-json.ts';
  * content sharing is behaviour-invisible: every in-model style mutation goes through
  * copy-on-write (`_setStyleProperty` clones first).
  */
-export function recordStyleInterner(identity: WeakMap<object, Style | string>): (record: object) => Style {
+export function recordStyleInterner(
+  identity: WeakMap<object, Style | string>,
+): (record: object) => Style {
   const LOAD_NULL = Symbol('load-null');
   const buckets = new Map<number, { slots: unknown[]; style: Style }[]>();
   const scratch: unknown[] = [];
@@ -63,16 +65,22 @@ export function recordStyleInterner(identity: WeakMap<object, Style | string>): 
       }
       scratch.push(name, tag, value);
       let c = codeFor(name);
-      hash = (Math.imul(hash ^ c, 16777619)) >>> 0;
+      hash = Math.imul(hash ^ c, 16777619) >>> 0;
       c = codeFor(tag);
-      hash = (Math.imul(hash ^ c, 16777619)) >>> 0;
+      hash = Math.imul(hash ^ c, 16777619) >>> 0;
       switch (typeof value) {
         case 'string':
-          for (let j = 0; j < value.length; j++) hash = (Math.imul(hash ^ value.charCodeAt(j), 16777619)) >>> 0;
+          for (let j = 0; j < value.length; j++)
+            hash = Math.imul(hash ^ value.charCodeAt(j), 16777619) >>> 0;
           break;
-        case 'number': hash = (Math.imul(hash ^ (value | 0), 16777619)) >>> 0; break;
-        case 'boolean': hash = (Math.imul(hash ^ (value ? 1 : 2), 16777619)) >>> 0; break;
-        default: hash = (Math.imul(hash ^ 3, 16777619)) >>> 0;
+        case 'number':
+          hash = Math.imul(hash ^ (value | 0), 16777619) >>> 0;
+          break;
+        case 'boolean':
+          hash = Math.imul(hash ^ (value ? 1 : 2), 16777619) >>> 0;
+          break;
+        default:
+          hash = Math.imul(hash ^ 3, 16777619) >>> 0;
       }
     }
     const bucket = buckets.get(hash);

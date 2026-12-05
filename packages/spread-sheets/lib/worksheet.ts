@@ -12,14 +12,26 @@ import { ChartCollection } from './features/charts.ts';
 import { DataChartManager } from './datacharts/manager.ts';
 import { SlicerCollection } from './features/slicers/index.ts';
 import { PivotTableManager } from './pivot/manager.ts';
-import { Sparkline, SparklineGroup, SparklineSetting, getSparkline, setSparkline, removeSparkline, groupSparkline, ungroupSparkline } from './features/sparklines.ts';
+import {
+  Sparkline,
+  SparklineGroup,
+  SparklineSetting,
+  getSparkline,
+  setSparkline,
+  removeSparkline,
+  groupSparkline,
+  ungroupSparkline,
+} from './features/sparklines.ts';
 
 import { WorkbookRenderer, type Rect } from './rendering.ts';
 import { GC } from './generated/enums.ts';
 
 import { AxisLayout, CellStore, DirtyGrid } from './structures.ts';
 import { clone, NameInfo, Range, Style } from './primitives.ts';
-import { autoMerge as autoMergeImpl, type AutoMergeInfo } from './auto-merge.ts';
+import {
+  autoMerge as autoMergeImpl,
+  type AutoMergeInfo,
+} from './auto-merge.ts';
 import { fillAuto as fillAutoImpl } from './fill-auto.ts';
 import { CellRange } from './range.ts';
 import { applyNamedCellTemplateAddress } from './named-cell-templates.ts';
@@ -65,20 +77,213 @@ import { Theme, type ThemeValue } from './themes.ts';
 import type { ICalcEngine } from './calc.ts';
 import { type JsonRecord } from './serialization.ts';
 import worksheetDefaults from './worksheet-defaults.json';
-import { type AreaData, type CellData, type DirtyCell, type SerializationOptions, type WorksheetOptions, Batching, coordinate } from './sheet-common.ts';
+import {
+  type AreaData,
+  type CellData,
+  type DirtyCell,
+  type SerializationOptions,
+  type WorksheetOptions,
+  Batching,
+  coordinate,
+} from './sheet-common.ts';
 import { worksheetToJSON } from './sheet-serialization.ts';
-import { _arrayFormula, _attach, _autoExpandTables, area as areaImpl, _defaultSheetSettings, _defaultsProxy, _fastValue, _flushPaint, _getFormula, _getValue, _invalidatingProxy, _isEditableCell, _isFreshHyperlink, _isSelectableCell, _onInvalidate, _resumeWorkbookCalc, _setCalculatedValue, _setCalcEngine, _setValue, _setFormulaText, _tag, _translateFormula, _usedRange, _viewCellStore, a1Cell, addCustomFunction, addCustomName, addNamedStyle, axisChanged, axisInfo, bindColumns, cell, changed, clearCustomFunctions, clearCustomNames, clearPendingChanges, ensure, flushCalc, markDirty, prune, getArray, getCell, getCustomFunction, getCustomName, getDependents, getDirtyCells, getFormulaInformation, getHyperlink, getNamedStyle, getNamedStyles, getPrecedents, getRange, getSpan, getSpans, getText, hasPassword, hasPendingChanges, invalidateLayout, isDirty, isDirtySuspended, isPaintSuspended, loadBinding, name, getParent, protect, queueCalc, recalcAll, removeCustomFunction, removeCustomName, resumeCalcService, resumePaint, removeNamedStyle, repaint, rowFilter, setArray, setArrayFormula, setDataSource, setFormula, setHyperlink, setText, resumeDirty, suspendCalcService, suspendDirty, suspendPaint, unprotect } from './sheet-cells.ts';
-import { _setDataValidator, _setStyleProperty, _setValidatorRecord, _tableStyleAt, _themeFontRaw, fillStyleRecord, getActualStyle, getAltText, getBindingPath, getCellType, getCellStyleRecord, getDataValidator, getDefaultStyle, getDefaultValue, getFormatter, getStyle, getStyleName as getStyleNameImpl, getTag, isValid, materializeEditStyle, setAltText, setCellStyleRecord, setCellType, setDefaultStyle, setDefaultValue, setFormatter, setStyleName, setTag } from './sheet-styles.ts';
+import {
+  _arrayFormula,
+  _attach,
+  _autoExpandTables,
+  area as areaImpl,
+  _defaultSheetSettings,
+  _defaultsProxy,
+  _fastValue,
+  _flushPaint,
+  _getFormula,
+  _getValue,
+  _invalidatingProxy,
+  _isEditableCell,
+  _isFreshHyperlink,
+  _isSelectableCell,
+  _onInvalidate,
+  _resumeWorkbookCalc,
+  _setCalculatedValue,
+  _setCalcEngine,
+  _setValue,
+  _setFormulaText,
+  _tag,
+  _translateFormula,
+  _usedRange,
+  _viewCellStore,
+  a1Cell,
+  addCustomFunction,
+  addCustomName,
+  addNamedStyle,
+  axisChanged,
+  axisInfo,
+  bindColumns,
+  cell,
+  changed,
+  clearCustomFunctions,
+  clearCustomNames,
+  clearPendingChanges,
+  ensure,
+  flushCalc,
+  markDirty,
+  prune,
+  getArray,
+  getCell,
+  getCustomFunction,
+  getCustomName,
+  getDependents,
+  getDirtyCells,
+  getFormulaInformation,
+  getHyperlink,
+  getNamedStyle,
+  getNamedStyles,
+  getPrecedents,
+  getRange,
+  getSpan,
+  getSpans,
+  getText,
+  hasPassword,
+  hasPendingChanges,
+  invalidateLayout,
+  isDirty,
+  isDirtySuspended,
+  isPaintSuspended,
+  loadBinding,
+  name,
+  getParent,
+  protect,
+  queueCalc,
+  recalcAll,
+  removeCustomFunction,
+  removeCustomName,
+  resumeCalcService,
+  resumePaint,
+  removeNamedStyle,
+  repaint,
+  rowFilter,
+  setArray,
+  setArrayFormula,
+  setDataSource,
+  setFormula,
+  setHyperlink,
+  setText,
+  resumeDirty,
+  suspendCalcService,
+  suspendDirty,
+  suspendPaint,
+  unprotect,
+} from './sheet-cells.ts';
+import {
+  _setDataValidator,
+  _setStyleProperty,
+  _setValidatorRecord,
+  _tableStyleAt,
+  _themeFontRaw,
+  fillStyleRecord,
+  getActualStyle,
+  getAltText,
+  getBindingPath,
+  getCellType,
+  getCellStyleRecord,
+  getDataValidator,
+  getDefaultStyle,
+  getDefaultValue,
+  getFormatter,
+  getStyle,
+  getStyleName as getStyleNameImpl,
+  getTag,
+  isValid,
+  materializeEditStyle,
+  setAltText,
+  setCellStyleRecord,
+  setCellType,
+  setDefaultStyle,
+  setDefaultValue,
+  setFormatter,
+  setStyleName,
+  setTag,
+} from './sheet-styles.ts';
 import { getActiveCalcLanguagePackage } from './calc/language-packages.ts';
 import { localizeFormulaText } from './calc/parser.ts';
-import { addSpan, autoFitColumn, autoFitRow, axisMetadata, frozenColumnCount, frozenRowCount, frozenTrailingColumnCount, frozenTrailingRowCount, getCellRect, measureContext, removeSpan, setAxisMetadata, setDimension, _columnCount, _outlineGutters, _rowCount, _setColumnVisible, _setRowVisible } from './sheet-layout.ts';
-import { _backgroundImageJSON, _clearPrintAreaName, _manualPageBreaks, _pageBreakIndices, _setPrintAreaRange, _setZoomFactor, _themeFonts, _themePalette, _themeValue, backgroundImage, currentTheme, getBackgroundImageInfo, getColumnPageBreak, getRowPageBreak, isPrintLineVisible, printInfo, setColumnPageBreak, setRowPageBreak, showColumnOutline, showRowOutline, tabColor, visible, zoom } from './sheet-print.ts';
-import { _clipboardMode, _clipboardSource, _setUserSelections, addSelection, clearSelection, getActiveColumnIndex, getActiveRowIndex, getSelections, moveUserActiveCell, setActiveCell, setSelection, updateSelections } from './sheet-selection.ts';
-import { clearRange, resizeAxis, shiftAxis, shiftAxisBand, snapshotRanges, transferRange } from './sheet-shifts.ts';
+import {
+  addSpan,
+  autoFitColumn,
+  autoFitRow,
+  axisMetadata,
+  frozenColumnCount,
+  frozenRowCount,
+  frozenTrailingColumnCount,
+  frozenTrailingRowCount,
+  getCellRect,
+  measureContext,
+  removeSpan,
+  setAxisMetadata,
+  setDimension,
+  _columnCount,
+  _outlineGutters,
+  _rowCount,
+  _setColumnVisible,
+  _setRowVisible,
+} from './sheet-layout.ts';
+import {
+  _backgroundImageJSON,
+  _clearPrintAreaName,
+  _manualPageBreaks,
+  _pageBreakIndices,
+  _setPrintAreaRange,
+  _setZoomFactor,
+  _themeFonts,
+  _themePalette,
+  _themeValue,
+  backgroundImage,
+  currentTheme,
+  getBackgroundImageInfo,
+  getColumnPageBreak,
+  getRowPageBreak,
+  isPrintLineVisible,
+  printInfo,
+  setColumnPageBreak,
+  setRowPageBreak,
+  showColumnOutline,
+  showRowOutline,
+  tabColor,
+  visible,
+  zoom,
+} from './sheet-print.ts';
+import {
+  _clipboardMode,
+  _clipboardSource,
+  _setUserSelections,
+  addSelection,
+  clearSelection,
+  getActiveColumnIndex,
+  getActiveRowIndex,
+  getSelections,
+  moveUserActiveCell,
+  setActiveCell,
+  setSelection,
+  updateSelections,
+} from './sheet-selection.ts';
+import {
+  clearRange,
+  resizeAxis,
+  shiftAxis,
+  shiftAxisBand,
+  snapshotRanges,
+  transferRange,
+} from './sheet-shifts.ts';
 import { instanceProperties } from './not-implemented.ts';
 import type { WorkbookHost } from './worksheet/workbook-host.ts';
-import { setWorksheetStyle, setWorksheetStyleRecord } from './worksheet/style-assignment.ts';
-import { openDefaultNodes, notifyTablesChanged, loadWorksheetJSON } from './worksheet/lifecycle.ts';
+import {
+  setWorksheetStyle,
+  setWorksheetStyleRecord,
+} from './worksheet/style-assignment.ts';
+import {
+  openDefaultNodes,
+  notifyTablesChanged,
+  loadWorksheetJSON,
+} from './worksheet/lifecycle.ts';
 import { startWorksheetEdit, endWorksheetEdit } from './worksheet/editing.ts';
 import { sortWorksheetRange } from './worksheet/sorting.ts';
 
@@ -108,17 +313,44 @@ export class Worksheet {
   readonly pivotTables: PivotTableManager = new PivotTableManager(this);
   sparklineCells = new Map<string, Sparkline>();
   /** Cerca il grafico classico per la sua chiave di memorizzazione con indici da zero, oppure restituisce null. */
-  getSparkline(row: number, col: number): Sparkline | null { return getSparkline(this, row, col); }
+  getSparkline(row: number, col: number): Sparkline | null {
+    return getSparkline(this, row, col);
+  }
   /** Sostituisce il grafico classico alla destinazione con indici da zero, usando un Range o un riferimento A1 come origine. Gli intervalli di date forniti come stringhe sono ignorati e la spaziatura basata sulle date non è implementata. */
-  setSparkline(row: number, col: number, dataRange: Range | string, orientation: number, type: number, setting = new SparklineSetting(), dateRange?: Range | string, dateOrientation?: number): Sparkline {
-    return setSparkline(this, row, col, dataRange, orientation, type, setting, dateRange, dateOrientation);
+  setSparkline(
+    row: number,
+    col: number,
+    dataRange: Range | string,
+    orientation: number,
+    type: number,
+    setting = new SparklineSetting(),
+    dateRange?: Range | string,
+    dateOrientation?: number,
+  ): Sparkline {
+    return setSparkline(
+      this,
+      row,
+      col,
+      dataRange,
+      orientation,
+      type,
+      setting,
+      dateRange,
+      dateOrientation,
+    );
   }
   /** Rimuove il grafico alle coordinate da zero sia dal foglio sia dal gruppo. */
-  removeSparkline(row: number, col: number): void { removeSparkline(this, row, col); }
+  removeSparkline(row: number, col: number): void {
+    removeSparkline(this, row, col);
+  }
   /** Riunisce un elenco non vuoto in un gruppo, usando il tipo del primo grafico e una copia delle sue impostazioni. */
-  groupSparkline(sparklines: Sparkline[]): SparklineGroup { return groupSparkline(this, sparklines); }
+  groupSparkline(sparklines: Sparkline[]): SparklineGroup {
+    return groupSparkline(this, sparklines);
+  }
   /** Assegna a ogni membro un proprio gruppo con copie indipendenti delle impostazioni condivise. */
-  ungroupSparkline(group: SparklineGroup): void { ungroupSparkline(this, group); }
+  ungroupSparkline(group: SparklineGroup): void {
+    ungroupSparkline(this, group);
+  }
 
   autoGenerateColumns = true;
   readonly options: WorksheetOptions;
@@ -145,7 +377,8 @@ export class Worksheet {
   readonly cellStates = new CellStateManager(this);
   readonly rowOutlines = new Outline();
   readonly columnOutlines = new Outline();
-  validationRecords: { ranges: Range[]; validator: DefaultDataValidator }[] = [];
+  validationRecords: { ranges: Range[]; validator: DefaultDataValidator }[] =
+    [];
   /**
    * TASK 134 (battery 2 `setRowCountShrink.st`): `setRowCount`/`setColumnCount` shrink the axis
    * without relocating CF rules, validators or custom names; the shift helper reads this flag.
@@ -173,7 +406,12 @@ export class Worksheet {
   cols = new AxisLayout(20, 62);
   headerRows = new AxisLayout(1, 20);
   headerCols = new AxisLayout(1, 40);
-  dimensions = { rowHeight: 20, colWidth: 62, colHeaderRowHeight: 20, rowHeaderColWidth: 40 };
+  dimensions = {
+    rowHeight: 20,
+    colWidth: 62,
+    colHeaderRowHeight: 20,
+    rowHeaderColWidth: 40,
+  };
   selections = [new Range(0, 0, 1, 1)];
   activeRow = 0;
   activeCol = 0;
@@ -184,9 +422,16 @@ export class Worksheet {
   objectSource?: object;
   cellSource?: CellBindingSource;
   hasBoundValues = false;
-  _enableBindings(): void { this.hasBoundValues = true; }
-  _hasBindingValues(): boolean { return this.hasBoundValues; }
-  boundColumns = new Map<number, import('./sheet-cells.ts').SheetColumnBinding>();
+  _enableBindings(): void {
+    this.hasBoundValues = true;
+  }
+  _hasBindingValues(): boolean {
+    return this.hasBoundValues;
+  }
+  boundColumns = new Map<
+    number,
+    import('./sheet-cells.ts').SheetColumnBinding
+  >();
   /** Pending-batch snapshots of bound rows (`getDirtyRows().originalItem`, TASK 132). */
   boundOriginals = new Map<number, Record<string, unknown>>();
   /** Records removed by `deleteRows` since the last `clearPendingChanges` (`getDeletedRows().originalItem`). */
@@ -222,7 +467,10 @@ export class Worksheet {
   _hasArrayFormulas = false;
   /** TASK 134 (`batt6.setDataSource`): deferral window for `WorksheetDataChanged` events. */
   _wdcDefer = 0;
-  _wdcDeferred?: { type: string | undefined; extra?: Record<string, unknown> }[];
+  _wdcDeferred?: {
+    type: string | undefined;
+    extra?: Record<string, unknown>;
+  }[];
   /** Trial-compatible internal identifiers: `__ID__` is the sheet's token, `_id` its monotonic number. */
   private readonly _sheetIdentity = nextSheetToken();
   readonly __ID__: string = this._sheetIdentity.token;
@@ -256,7 +504,11 @@ export class Worksheet {
   _printInfo?: PrintInfo;
   _printInfoJSON?: Record<string, unknown>;
   _printLineVisible = false;
-  _backgroundImage: { src: string | null; layout?: 'repeat' | 'none'; paintOrder?: 'normal' | 'over-content' } = { src: null };
+  _backgroundImage: {
+    src: string | null;
+    layout?: 'repeat' | 'none';
+    paintOrder?: 'normal' | 'over-content';
+  } = { src: null };
 
   constructor(name = 'Sheet1') {
     this.sheetName = name;
@@ -304,16 +556,32 @@ export class Worksheet {
     prune(this, row, col, area);
   }
   /** Legacy A1-string overloads: getValue('B2') / setValue('B2', v) work at runtime like the official build. */
-  private a1Cell(row: unknown, col: unknown, value: unknown): [number, number, unknown] {
+  private a1Cell(
+    row: unknown,
+    col: unknown,
+    value: unknown,
+  ): [number, number, unknown] {
     return a1Cell(this, row, col, value);
   }
   /** Legge il valore della cella con indici da zero, inclusi i risultati del calcolo; le celle vuote in genere restituiscono null. */
-  getValue(row: number, col: number, area = VIEW, valueType = ValueType.normal): unknown {
+  getValue(
+    row: number,
+    col: number,
+    area = VIEW,
+    valueType = ValueType.normal,
+  ): unknown {
     return _getValue(this, row, col, area, valueType);
   }
   /** Scrive un valore grezzo, non il testo di una formula. Ignora le coordinate fuori griglia; ignoreRecalc salta la notifica al servizio di calcolo. */
-  setValue(row: number, col: number, value: unknown, area = VIEW, ignoreRecalc = false): void {
-    if (this._collabRecord) this.parent?.collaboration?._recordValue(this.name(), row, col, value);
+  setValue(
+    row: number,
+    col: number,
+    value: unknown,
+    area = VIEW,
+    ignoreRecalc = false,
+  ): void {
+    if (this._collabRecord)
+      this.parent?.collaboration?._recordValue(this.name(), row, col, value);
     _setValue(this, row, col, value, area, ignoreRecalc);
   }
   /** Legge il testo formattato visualizzato, non il valore sottostante. */
@@ -332,20 +600,36 @@ export class Worksheet {
     // (editor/formula bar/showFormulas read it); storage, toJSON and XLSX stay canonical.
     const language = getActiveCalcLanguagePackage();
     if (!language) return canonicalFormula;
-    return localizeFormulaText(canonicalFormula, language, this.calcEngine?.isR1C1?.() ?? false);
+    return localizeFormulaText(
+      canonicalFormula,
+      language,
+      this.calcEngine?.isR1C1?.() ?? false,
+    );
   }
   /** The cell's STORED canonical (English) formula — internal machinery, never display text. */
   _getFormula(row: number, col: number, area = VIEW): string | null {
     return _getFormula(this, row, col, area);
   }
   /** Memorizza il testo della formula e pianifica il calcolo; passa null per rimuovere la formula. */
-  setFormula(row: number, col: number, value: string | null, area = VIEW): void {
-    if (this._collabRecord) this.parent?.collaboration?._recordValue(this.name(), row, col, value);
+  setFormula(
+    row: number,
+    col: number,
+    value: string | null,
+    area = VIEW,
+  ): void {
+    if (this._collabRecord)
+      this.parent?.collaboration?._recordValue(this.name(), row, col, value);
     setFormula(this, row, col, value, area);
   }
   /** Internal write of STORED canonical text (bypasses the localized user grammar). */
-  _setFormula(row: number, col: number, value: string | null, area = VIEW): void {
-    if (this._collabRecord) this.parent?.collaboration?._recordValue(this.name(), row, col, value);
+  _setFormula(
+    row: number,
+    col: number,
+    value: string | null,
+    area = VIEW,
+  ): void {
+    if (this._collabRecord)
+      this.parent?.collaboration?._recordValue(this.name(), row, col, value);
     setFormula(this, row, col, value, area, true);
   }
   _setCalcEngine(engine?: ICalcEngine): void {
@@ -369,17 +653,34 @@ export class Worksheet {
   ): void {
     setArrayFormula(this, row, col, rowCount, colCount, value, area);
   }
-  _arrayFormula(row: number, col: number): { rowCount: number; colCount: number } | undefined {
+  _arrayFormula(
+    row: number,
+    col: number,
+  ): { rowCount: number; colCount: number } | undefined {
     return _arrayFormula(this, row, col);
   }
-  _setCalculatedValue(row: number, col: number, value: unknown, area = VIEW): void {
+  _setCalculatedValue(
+    row: number,
+    col: number,
+    value: unknown,
+    area = VIEW,
+  ): void {
     _setCalculatedValue(this, row, col, value, area);
   }
   /** TASK 139 (see sheet-styles.ts): explicit style-slot access for the `editCell` command. */
-  _getCellStyleRecord(row: number, col: number, area = VIEW): Style | string | undefined {
+  _getCellStyleRecord(
+    row: number,
+    col: number,
+    area = VIEW,
+  ): Style | string | undefined {
     return getCellStyleRecord(this, row, col, area);
   }
-  _setCellStyleRecord(row: number, col: number, style: Style | string | undefined, area = VIEW): void {
+  _setCellStyleRecord(
+    row: number,
+    col: number,
+    style: Style | string | undefined,
+    area = VIEW,
+  ): void {
     setCellStyleRecord(this, row, col, style, area);
   }
   _materializeEditStyle(row: number, col: number, area = VIEW): void {
@@ -404,16 +705,31 @@ export class Worksheet {
   }
   getDataSource(): Record<string, unknown>[] | CellBindingSource | null {
     // Object binding can store a plain object; preserve the public array-shaped signature and original object identity.
-    return this.cellSource ?? this.source ?? (this.objectSource as Record<string, unknown>[] | undefined) ?? null;
+    return (
+      this.cellSource ??
+      this.source ??
+      (this.objectSource as Record<string, unknown>[] | undefined) ??
+      null
+    );
   }
-  setDataSource(data: Record<string, unknown>[] | CellBindingSource | null, reset?: boolean): void {
+  setDataSource(
+    data: Record<string, unknown>[] | CellBindingSource | null,
+    reset?: boolean,
+  ): void {
     // Pass the raw option through: the trial distinguishes an omitted `reset` from
     // an explicit `true` (TASK 132 probes `t132-x1` vs `t132-y1`).
     setDataSource(this, data, reset);
   }
   /** Associa la colonna con indice da zero a un campo della sorgente dati. */
-  bindColumn(index: number, column: string | import('./sheet-cells.ts').SheetColumnBinding): void {
-    this.boundColumns.set(index, typeof column === 'string' ? { name: column } : column); this.loadBinding();
+  bindColumn(
+    index: number,
+    column: string | import('./sheet-cells.ts').SheetColumnBinding,
+  ): void {
+    this.boundColumns.set(
+      index,
+      typeof column === 'string' ? { name: column } : column,
+    );
+    this.loadBinding();
   }
   bindColumns(columns: import('./sheet-cells.ts').SheetColumnBinding[]): void {
     bindColumns(this, columns);
@@ -422,11 +738,22 @@ export class Worksheet {
     loadBinding(this);
   }
   /** Legge un array rettangolare organizzato per righe; getFormula seleziona il testo delle formule al posto dei valori. */
-  getArray(row: number, col: number, rowCount: number, colCount: number, getFormula = false): unknown[][] {
+  getArray(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+    getFormula = false,
+  ): unknown[][] {
     return getArray(this, row, col, rowCount, colCount, getFormula);
   }
   /** Scrive un array organizzato per righe a partire dalla cella con indici da zero indicata; può interpretare gli elementi come formule. */
-  setArray(row: number, col: number, array: unknown[], setFormula = false): void {
+  setArray(
+    row: number,
+    col: number,
+    array: unknown[],
+    setFormula = false,
+  ): void {
     setArray(this, row, col, array, setFormula);
   }
   /** Restituisce un intervallo collegato a una singola cella con metodi concatenabili per valori e stili. */
@@ -434,9 +761,21 @@ export class Worksheet {
     return getCell(this, row, col, area);
   }
   /** Restituisce un intervallo rettangolare collegato al foglio tramite coordinate da zero o indirizzo A1; -1 indica l’intero asse. */
-  getRange(row: number, col: number, rowCount?: number, colCount?: number, area?: number): CellRange;
+  getRange(
+    row: number,
+    col: number,
+    rowCount?: number,
+    colCount?: number,
+    area?: number,
+  ): CellRange;
   getRange(address: string, area?: number): CellRange;
-  getRange(row: number | string, col = 0, rowCount = 1, colCount = 1, area = VIEW): CellRange {
+  getRange(
+    row: number | string,
+    col = 0,
+    rowCount = 1,
+    colCount = 1,
+    area = VIEW,
+  ): CellRange {
     return getRange(this, row, col, rowCount, colCount, area);
   }
   /** Legge lo stile memorizzato della cella, che può essere null; usa getActualStyle per la formattazione risolta. */
@@ -453,7 +792,12 @@ export class Worksheet {
    * that are not `Style` instances (TASK 134, probe `A.setStyle_plain`); the Designer's
    * style commands use this entry instead.
    */
-  setStyleRecord(row: number, col: number, style: Style | Partial<Style> | null, area = VIEW): void {
+  setStyleRecord(
+    row: number,
+    col: number,
+    style: Style | Partial<Style> | null,
+    area = VIEW,
+  ): void {
     setWorksheetStyleRecord(this, row, col, style, area);
   }
   getDefaultStyle(area = VIEW): Style {
@@ -463,7 +807,12 @@ export class Worksheet {
     setDefaultStyle(this, style, area);
   }
   /** Risolve la formattazione della cella tramite i livelli di stile invece di leggere solo quello memorizzato; sheetStyleOnly al momento è ignorato. */
-  getActualStyle(row: number, col: number, area = VIEW, _sheetStyleOnly = false): Style {
+  getActualStyle(
+    row: number,
+    col: number,
+    area = VIEW,
+    _sheetStyleOnly = false,
+  ): Style {
     return getActualStyle(this, row, col, area, _sheetStyleOnly);
   }
   _tableStyleAt(row: number, col: number): Style | null {
@@ -493,11 +842,23 @@ export class Worksheet {
    * il rendering delle celle unite o la loro selezione.
    */
   autoMerge(): AutoMergeInfo[];
-  autoMerge(range: Range, direction?: number, mode?: number, sheetArea?: number, selectionMode?: number): void;
-  autoMerge(range?: Range, direction?: number, mode?: number, sheetArea?: number, selectionMode?: number): AutoMergeInfo[] | void {
+  autoMerge(
+    range: Range,
+    direction?: number,
+    mode?: number,
+    sheetArea?: number,
+    selectionMode?: number,
+  ): void;
+  autoMerge(
+    range?: Range,
+    direction?: number,
+    mode?: number,
+    sheetArea?: number,
+    selectionMode?: number,
+  ): AutoMergeInfo[] | void {
     if (arguments.length === 0)
       // Trial (t105 probe `autoMergeNoArg`): no arguments lists every recorded request.
-      return this._autoMerges.map(info => ({ ...info }));
+      return this._autoMerges.map((info) => ({ ...info }));
     if (range === undefined)
       // Trial (t105 probe `autoMergeUndef`): an explicit `undefined` range does nothing.
       return;
@@ -510,17 +871,31 @@ export class Worksheet {
    * @remarks Parziale: la modalità date copia il primo valore del campione; auto rileva schemi numerici, di date e testuali.
    * Non è il comando di riempimento annullabile e non copia la formattazione di origine.
    */
-  fillAuto(startRange: Range, wholeRange: Range, options: { fillType?: number; series?: number; direction?: number }): void {
+  fillAuto(
+    startRange: Range,
+    wholeRange: Range,
+    options: { fillType?: number; series?: number; direction?: number },
+  ): void {
     fillAutoImpl(this, startRange, wholeRange, options);
   }
-  getStyleName(row: number, col: number, area = VIEW): string | null | undefined {
+  getStyleName(
+    row: number,
+    col: number,
+    area = VIEW,
+  ): string | null | undefined {
     return getStyleNameImpl(this, row, col, area);
   }
   /** @internal The fill-copy style record (trial parity, TASK 75; see `fillStyleRecord`). */
   _fillStyleRecord(row: number, col: number): Record<string, unknown> {
     return fillStyleRecord(this, row, col);
   }
-  _setStyleProperty(row: number, col: number, property: string, value: unknown, area = VIEW): void {
+  _setStyleProperty(
+    row: number,
+    col: number,
+    property: string,
+    value: unknown,
+    area = VIEW,
+  ): void {
     _setStyleProperty(this, row, col, property, value, area);
   }
   /** @internal Trial-parity raw themeFont walk for the `CellRange.themeFont()` getter (TASK 90). */
@@ -530,7 +905,12 @@ export class Worksheet {
   getFormatter(row: number, col: number, area = VIEW): unknown {
     return getFormatter(this, row, col, area);
   }
-  setFormatter(row: number, col: number, value: string | GeneralFormatter, area = VIEW): void {
+  setFormatter(
+    row: number,
+    col: number,
+    value: string | GeneralFormatter,
+    area = VIEW,
+  ): void {
     setFormatter(this, row, col, value, area);
   }
   cachedDefaultCellType?: ReturnType<typeof defaultCellType>;
@@ -540,7 +920,12 @@ export class Worksheet {
    * `getFormatter` — the per-cell cache for plain cells is validated against it.
    */
   _formatterEpoch = 0;
-  _formatterCache?: { epoch: number; defaultStyle: unknown; area: number; formatter: unknown };
+  _formatterCache?: {
+    epoch: number;
+    defaultStyle: unknown;
+    area: number;
+    formatter: unknown;
+  };
   getCellType(row: number, col: number, area = VIEW): unknown {
     return getCellType(this, row, col, area);
   }
@@ -550,7 +935,12 @@ export class Worksheet {
   getDataValidator(row: number, col: number, area = VIEW): unknown {
     return getDataValidator(this, row, col, area);
   }
-  setDataValidator(row: number, col: number, value: unknown, area?: number): void;
+  setDataValidator(
+    row: number,
+    col: number,
+    value: unknown,
+    area?: number,
+  ): void;
   setDataValidator(
     row: number,
     col: number,
@@ -567,9 +957,21 @@ export class Worksheet {
     fifth?: unknown,
     sixth = VIEW,
   ): void {
-    _setDataValidator(this, arguments.length >= 5, row, col, third, fourth, fifth, sixth);
+    _setDataValidator(
+      this,
+      arguments.length >= 5,
+      row,
+      col,
+      third,
+      fourth,
+      fifth,
+      sixth,
+    );
   }
-  _setValidatorRecord(range: Range, validator: DefaultDataValidator | null): void {
+  _setValidatorRecord(
+    range: Range,
+    validator: DefaultDataValidator | null,
+  ): void {
     _setValidatorRecord(this, range, validator);
   }
   _removeValidatorRanges(range: Range): void {
@@ -645,11 +1047,20 @@ export class Worksheet {
   setColumnCount(value: number, area = VIEW, guardContent?: number): void {
     this.resize('col', value, area, guardContent);
   }
-  resize(axis: 'row' | 'col', value: number, area: number, guardContent?: number): void {
+  resize(
+    axis: 'row' | 'col',
+    value: number,
+    area: number,
+    guardContent?: number,
+  ): void {
     resizeAxis(this, axis, value, area, guardContent);
   }
   /** Legge l’altezza della riga in pixel; richiedendo la dimensione dinamica al momento restituisce undefined. */
-  getRowHeight(row: number, area = VIEW, getDynamicSize = false): number | undefined {
+  getRowHeight(
+    row: number,
+    area = VIEW,
+    getDynamicSize = false,
+  ): number | undefined {
     coordinate(row);
     return getDynamicSize ? undefined : this._rowLayout(area).getSize(row);
   }
@@ -661,9 +1072,15 @@ export class Worksheet {
    * The height a row without an explicit `setRowHeight` gets (trial runtime member, exercised by
    * plain worksheets as 20 and by TableSheet/GanttSheet as 30 — probe .probe/t54/probe-t54-gantt-grid.json).
    */
-  getDefaultRowHeight(): number { return this.defaults.rowHeight; }
+  getDefaultRowHeight(): number {
+    return this.defaults.rowHeight;
+  }
   /** Legge la larghezza della colonna in pixel; richiedendo la dimensione dinamica al momento restituisce undefined. */
-  getColumnWidth(col: number, area = VIEW, getDynamicSize = false): number | undefined {
+  getColumnWidth(
+    col: number,
+    area = VIEW,
+    getDynamicSize = false,
+  ): number | undefined {
     coordinate(col);
     return getDynamicSize ? undefined : this._columnLayout(area).getSize(col);
   }
@@ -671,7 +1088,12 @@ export class Worksheet {
   setColumnWidth(col: number, value: number | string, area = VIEW): void {
     this.setDimension('col', col, value, area);
   }
-  setDimension(axis: 'row' | 'col', index: number, value: number | string, area: number): void {
+  setDimension(
+    axis: 'row' | 'col',
+    index: number,
+    value: number | string,
+    area: number,
+  ): void {
     setDimension(this, axis, index, value, area);
   }
   getRowVisible(row: number, area = VIEW): boolean {
@@ -730,11 +1152,23 @@ export class Worksheet {
    * shifted band adjust exactly like `addRows`/`deleteRows` would (references into a removed band
    * become `#REF!`). The row/column counts do not change.
    */
-  _shiftRowsInColumns(row: number, count: number, colStart: number, colEnd: number, remove: boolean): void {
+  _shiftRowsInColumns(
+    row: number,
+    count: number,
+    colStart: number,
+    colEnd: number,
+    remove: boolean,
+  ): void {
     this.shiftBand('row', row, count, colStart, colEnd, remove);
   }
   /** Column-band mirror of `_shiftRowsInColumns`. */
-  _shiftColumnsInRows(col: number, count: number, rowStart: number, rowEnd: number, remove: boolean): void {
+  _shiftColumnsInRows(
+    col: number,
+    count: number,
+    rowStart: number,
+    rowEnd: number,
+    remove: boolean,
+  ): void {
     this.shiftBand('col', col, count, rowStart, rowEnd, remove);
   }
   shiftBand(
@@ -767,11 +1201,18 @@ export class Worksheet {
   ): void {
     shiftAxis(this, axis, index, amount, area, remove, emit, trackChanges);
   }
-  addSpan(row: number, col: number, rowCount: number, colCount: number, area = VIEW): void {
+  addSpan(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+    area = VIEW,
+  ): void {
     addSpan(this, row, col, rowCount, colCount, area);
   }
   addSpans(spans: Range[], area = VIEW): void {
-    for (const span of spans) this.addSpan(span.row, span.col, span.rowCount, span.colCount, area);
+    for (const span of spans)
+      this.addSpan(span.row, span.col, span.rowCount, span.colCount, area);
   }
   removeSpan(row: number, col: number, area = VIEW): void {
     removeSpan(this, row, col, area);
@@ -802,7 +1243,10 @@ export class Worksheet {
   }
   frozenTrailingColumnCount(): number;
   frozenTrailingColumnCount(value: number, stickToEdge?: boolean): void;
-  frozenTrailingColumnCount(value?: number, stickToEdge?: boolean): number | void {
+  frozenTrailingColumnCount(
+    value?: number,
+    stickToEdge?: boolean,
+  ): number | void {
     return frozenTrailingColumnCount(this, value, stickToEdge);
   }
   showRowOutline(): boolean;
@@ -872,7 +1316,12 @@ export class Worksheet {
     return printInfo(this, value) as PrintInfo | this;
   }
   /** @internal Insert or replace the sheet-scoped `Print_Area` name. */
-  _setPrintAreaRange(row1: number, col1: number, row2: number, col2: number): void {
+  _setPrintAreaRange(
+    row1: number,
+    col1: number,
+    row2: number,
+    col2: number,
+  ): void {
     _setPrintAreaRange(this, row1, col1, row2, col2);
   }
   /** @internal Remove the `Print_Area` name (clears the print area). */
@@ -910,24 +1359,43 @@ export class Worksheet {
    * `'none'` (stretched); `option.paintOrder` is `'normal'` (behind content)
    * or `'over-content'` (above content).
    */
-  backgroundImage(src?: string | null, option?: { layout?: 'repeat' | 'none'; paintOrder?: 'normal' | 'over-content' }): string | null {
+  backgroundImage(
+    src?: string | null,
+    option?: {
+      layout?: 'repeat' | 'none';
+      paintOrder?: 'normal' | 'over-content';
+    },
+  ): string | null {
     return backgroundImage(this, src, option);
   }
   /** @internal Sheet JSON value for the background image. */
   _backgroundImageJSON(): Record<string, unknown> | undefined {
     return _backgroundImageJSON(this);
   }
-  getBackgroundImageInfo(): { backgroundImage: string | null; option: Record<string, unknown> } {
+  getBackgroundImageInfo(): {
+    backgroundImage: string | null;
+    option: Record<string, unknown>;
+  } {
     return getBackgroundImageInfo(this);
   }
   getSelections(): Range[] {
     return getSelections(this);
   }
   /** Sostituisce la selezione da codice, senza emettere l’evento SelectionChanged dell’interazione utente. */
-  setSelection(row: number, col: number, rowCount: number, colCount: number): void {
+  setSelection(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ): void {
     setSelection(this, row, col, rowCount, colCount);
   }
-  addSelection(row: number, col: number, rowCount: number, colCount: number): void {
+  addSelection(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ): void {
     addSelection(this, row, col, rowCount, colCount);
   }
   clearSelection(): void {
@@ -972,7 +1440,16 @@ export class Worksheet {
     // the official treats a missing option as an empty bitfield — nothing is transferred.
     option = 0,
   ): void {
-    this.transfer(fromRow, fromCol, toRow, toCol, rowCount, colCount, option, false);
+    this.transfer(
+      fromRow,
+      fromCol,
+      toRow,
+      toCol,
+      rowCount,
+      colCount,
+      option,
+      false,
+    );
   }
   /** Sposta tra rettangoli con indici da zero; senza la maschera CopyToOptions non trasferisce nulla. */
   moveTo(
@@ -984,7 +1461,16 @@ export class Worksheet {
     colCount: number,
     option = 0,
   ): void {
-    this.transfer(fromRow, fromCol, toRow, toCol, rowCount, colCount, option, true);
+    this.transfer(
+      fromRow,
+      fromCol,
+      toRow,
+      toCol,
+      rowCount,
+      colCount,
+      option,
+      true,
+    );
   }
   transfer(
     fr: number,
@@ -1011,28 +1497,53 @@ export class Worksheet {
   }
   selectionPolicy(): number;
   selectionPolicy(value: number): this;
-  selectionPolicy(value?: number): number | this { if (value === undefined) return this.policy; this.policy = value; return this; }
+  selectionPolicy(value?: number): number | this {
+    if (value === undefined) return this.policy;
+    this.policy = value;
+    return this;
+  }
   selectionUnit(): number;
   selectionUnit(value: number): this;
-  selectionUnit(value?: number): number | this { if (value === undefined) return this.unit; this.unit = value; return this; }
-  _setUserSelections(ranges: Range[], row: number, col: number, opts: { silent?: boolean } = {}): void {
+  selectionUnit(value?: number): number | this {
+    if (value === undefined) return this.unit;
+    this.unit = value;
+    return this;
+  }
+  _setUserSelections(
+    ranges: Range[],
+    row: number,
+    col: number,
+    opts: { silent?: boolean } = {},
+  ): void {
     _setUserSelections(this, ranges, row, col, opts);
   }
   /** TASK 70: interaction-driven variants of the public `setSelection`/`setActiveCell`.
    * They fire `SelectionChanged` with `byUser: true` — the trial emits its selection
    * events for interaction selections only, never for programmatic ones. */
-  _userSetSelection(row: number, col: number, rowCount: number, colCount: number): void {
+  _userSetSelection(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ): void {
     setSelection(this, row, col, rowCount, colCount, true);
   }
-  _userSetActiveCell(row: number, col: number, via: 'key' | 'click' | 'page' = 'key'): void {
+  _userSetActiveCell(
+    row: number,
+    col: number,
+    via: 'key' | 'click' | 'page' = 'key',
+  ): void {
     setActiveCell(this, row, col, true, via);
   }
   /** TASK 138: active-cell move that keeps the selection ranges (Tab/Enter block cycling). */
   _userMoveActiveCell(row: number, col: number): void {
     moveUserActiveCell(this, row, col);
   }
-  *_storedCells(): IterableIterator<[number, number, unknown, string | undefined]> {
-    for (const [row, col, cell] of this.area().cells.entries()) yield [row, col, cell.value, cell.formula];
+  *_storedCells(): IterableIterator<
+    [number, number, unknown, string | undefined]
+  > {
+    for (const [row, col, cell] of this.area().cells.entries())
+      yield [row, col, cell.value, cell.formula];
   }
   /** Sparse snapshots cover user operations without allocating empty rectangle contents. */
   _snapshotRanges(ranges: Range[]): () => void {
@@ -1041,19 +1552,33 @@ export class Worksheet {
   _usedRange(): { row: number; col: number } {
     return _usedRange(this);
   }
-  _view(): WorkbookRenderer | undefined { return this.parent?._renderer(); }
+  _view(): WorkbookRenderer | undefined {
+    return this.parent?._renderer();
+  }
   _outlineGutters(): { row: number; col: number } {
     return _outlineGutters(this);
   }
   /** Restituisce il rettangolo della cella in pixel; supporta solo gli indici del viewport principale (1, 1) o la loro omissione. */
-  getCellRect(row: number, col: number, rowViewportIndex?: number, colViewportIndex?: number): Rect {
+  getCellRect(
+    row: number,
+    col: number,
+    rowViewportIndex?: number,
+    colViewportIndex?: number,
+  ): Rect {
     // TASK 158: the trial accepts 1-based viewport indexes; anything other than the
     // implicit/`1,1` main viewport answers with an all-undefined rectangle.
-    if ((rowViewportIndex !== undefined || colViewportIndex !== undefined)
-      && !(rowViewportIndex === 1 && colViewportIndex === 1)) {
+    if (
+      (rowViewportIndex !== undefined || colViewportIndex !== undefined) &&
+      !(rowViewportIndex === 1 && colViewportIndex === 1)
+    ) {
       // Rect requires numeric fields, but invalid viewport indexes return undefined at runtime.
       const missingCoordinate = undefined as unknown as number;
-      return { x: missingCoordinate, y: missingCoordinate, width: missingCoordinate, height: missingCoordinate };
+      return {
+        x: missingCoordinate,
+        y: missingCoordinate,
+        width: missingCoordinate,
+        height: missingCoordinate,
+      };
     }
     return getCellRect(this, row, col);
   }
@@ -1062,13 +1587,23 @@ export class Worksheet {
     return _clipboardMode(this);
   }
   /** Internal: clipboard source range of the pending copy/cut (null when empty). */
-  _clipboardSource(): { sheetName: string; row: number; col: number; rowCount: number; colCount: number } | null {
+  _clipboardSource(): {
+    sheetName: string;
+    row: number;
+    col: number;
+    rowCount: number;
+    colCount: number;
+  } | null {
     return _clipboardSource(this);
   }
   /** Internal: run the Copy/Cut command on the current selection (Designer menu). */
-  _clipboardCopy(cut: boolean): void { this._view()?.interaction?._copySelection?.(cut); }
+  _clipboardCopy(cut: boolean): void {
+    this._view()?.interaction?._copySelection?.(cut);
+  }
   /** Internal: clear the pending copy/cut state. */
-  _clipboardClear(): void { this._view()?.interaction?._clearClipboard?.(); }
+  _clipboardClear(): void {
+    this._view()?.interaction?._clearClipboard?.();
+  }
   startEdit(selectAll = false, defaultText?: string): void {
     startWorksheetEdit(this, selectAll, defaultText);
   }
@@ -1079,7 +1614,9 @@ export class Worksheet {
     return this._view()?.interaction.isEditing || isEditingImpl(this);
   }
   /** Scorre il viewport nell’host di un dato numero di pixel; non fa nulla se manca la vista. */
-  scroll(vPixels: number, hPixels: number): void { this._view()?.scroll(vPixels, hPixels); }
+  scroll(vPixels: number, hPixels: number): void {
+    this._view()?.scroll(vPixels, hPixels);
+  }
   /**
    * TASK 138 (`.probe/t138/probe6.cjs`, Windows): with the position arguments omitted the trial
    * puts the cell at the TOP-LEFT of the viewport — measured `showCell(12, 2)` from top 0/left 0
@@ -1087,9 +1624,20 @@ export class Worksheet {
    * `VerticalPosition.top`/`HorizontalPosition.left`, not `nearest`. (Arrow-key navigation keeps
    * its own nearest-edge scrolling inside the renderer.)
    */
-  showCell(row: number, col: number, verticalPosition = 0, horizontalPosition = 0): void { this._view()?.showCell(row, col, verticalPosition, horizontalPosition); }
-  showRow(row: number, position = 0): void { this.showCell(row, this.getViewportLeftColumn(1), position, 3); }
-  showColumn(col: number, position = 0): void { this.showCell(this.getViewportTopRow(1), col, 3, position); }
+  showCell(
+    row: number,
+    col: number,
+    verticalPosition = 0,
+    horizontalPosition = 0,
+  ): void {
+    this._view()?.showCell(row, col, verticalPosition, horizontalPosition);
+  }
+  showRow(row: number, position = 0): void {
+    this.showCell(row, this.getViewportLeftColumn(1), position, 3);
+  }
+  showColumn(col: number, position = 0): void {
+    this.showCell(this.getViewportTopRow(1), col, 3, position);
+  }
   /* TASK 90 C (measured on the trial, `.probe/t90/viewport-r1.json` and `.probe/t90/viewport2-r1.json`
    * with leading, trailing and no frozen panes): the viewport index addresses the frozen blocks —
    * 0 is the leading block (top 0, bottom `frozenCount - 1`, empty `-1` when nothing is frozen
@@ -1097,35 +1645,89 @@ export class Worksheet {
    * `count - 1`, and `count`/`count - 1` — an empty range — when there is no trailing freeze).
    * Ours answered every index with the scrolling area, so `getViewportTopRow(0)` reported a scrolled
    * position for the frozen block that cannot scroll (the frozen rows the user sees). */
-  private _frozenViewportRange(index: number, count: number, leading: number, trailing: number): [number, number] | undefined {
+  private _frozenViewportRange(
+    index: number,
+    count: number,
+    leading: number,
+    trailing: number,
+  ): [number, number] | undefined {
     if (index === 0) return [0, leading - 1];
     if (index >= 2) return [trailing > 0 ? count - trailing : count, count - 1];
     return undefined;
   }
   getViewportTopRow(index: number): number {
-    const frozen = this._frozenViewportRange(index, this.rows.count, this.frozenRowCount(), this.frozenTrailingRowCount());
+    const frozen = this._frozenViewportRange(
+      index,
+      this.rows.count,
+      this.frozenRowCount(),
+      this.frozenTrailingRowCount(),
+    );
     if (frozen) return frozen[0];
-    return this._view()?.rows.find(visibleRow => visibleRow.index >= this.frozenRowCount())?.index ?? 0;
+    return (
+      this._view()?.rows.find(
+        (visibleRow) => visibleRow.index >= this.frozenRowCount(),
+      )?.index ?? 0
+    );
   }
   getViewportBottomRow(index: number): number {
-    const frozen = this._frozenViewportRange(index, this.rows.count, this.frozenRowCount(), this.frozenTrailingRowCount());
+    const frozen = this._frozenViewportRange(
+      index,
+      this.rows.count,
+      this.frozenRowCount(),
+      this.frozenTrailingRowCount(),
+    );
     if (frozen) return frozen[1];
-    return this._view()?.rows.filter(visibleRow => visibleRow.index < this.rows.count - this.frozenTrailingRowCount()).at(-1)?.index ?? 0;
+    return (
+      this._view()
+        ?.rows.filter(
+          (visibleRow) =>
+            visibleRow.index < this.rows.count - this.frozenTrailingRowCount(),
+        )
+        .at(-1)?.index ?? 0
+    );
   }
   getViewportLeftColumn(index: number): number {
-    const frozen = this._frozenViewportRange(index, this.cols.count, this.frozenColumnCount(), this.frozenTrailingColumnCount());
+    const frozen = this._frozenViewportRange(
+      index,
+      this.cols.count,
+      this.frozenColumnCount(),
+      this.frozenTrailingColumnCount(),
+    );
     if (frozen) return frozen[0];
-    return this._view()?.cols.find(visibleColumn => visibleColumn.index >= this.frozenColumnCount())?.index ?? 0;
+    return (
+      this._view()?.cols.find(
+        (visibleColumn) => visibleColumn.index >= this.frozenColumnCount(),
+      )?.index ?? 0
+    );
   }
   getViewportRightColumn(index: number): number {
-    const frozen = this._frozenViewportRange(index, this.cols.count, this.frozenColumnCount(), this.frozenTrailingColumnCount());
+    const frozen = this._frozenViewportRange(
+      index,
+      this.cols.count,
+      this.frozenColumnCount(),
+      this.frozenTrailingColumnCount(),
+    );
     if (frozen) return frozen[1];
-    return this._view()?.cols.filter(visibleColumn => visibleColumn.index < this.cols.count - this.frozenTrailingColumnCount()).at(-1)?.index ?? 0;
+    return (
+      this._view()
+        ?.cols.filter(
+          (visibleColumn) =>
+            visibleColumn.index <
+            this.cols.count - this.frozenTrailingColumnCount(),
+        )
+        .at(-1)?.index ?? 0
+    );
   }
   /** Altezza disponibile del viewport nell’host in pixel; al momento ignora l’indice della fascia. */
-  getViewportHeight(_index: number): number { const view = this._view(); return view ? view.viewHeight - view.headerHeight : 0; }
+  getViewportHeight(_index: number): number {
+    const view = this._view();
+    return view ? view.viewHeight - view.headerHeight : 0;
+  }
   /** Larghezza disponibile del viewport nell’host in pixel; al momento ignora l’indice della fascia. */
-  getViewportWidth(_index: number): number { const view = this._view(); return view ? view.viewWidth - view.headerWidth : 0; }
+  getViewportWidth(_index: number): number {
+    const view = this._view();
+    return view ? view.viewWidth - view.headerWidth : 0;
+  }
   /**
    * Protect the sheet. `password` is optional: an empty or omitted password
    * protects without a verifier (matches the interop product). A non-empty
@@ -1151,7 +1753,12 @@ export class Worksheet {
   _isSelectableCell(row: number, col: number): boolean {
     return _isSelectableCell(this, row, col);
   }
-  markDirty(row: number, col: number, oldValue: unknown, newValue: unknown): void {
+  markDirty(
+    row: number,
+    col: number,
+    oldValue: unknown,
+    newValue: unknown,
+  ): void {
     markDirty(this, row, col, oldValue, newValue);
   }
   isDirty(): boolean {
@@ -1160,11 +1767,22 @@ export class Worksheet {
   hasPendingChanges(): boolean {
     return hasPendingChanges(this);
   }
-  getDirtyCells(row = 0, col = 0, rowCount = this.rows.count, colCount = this.cols.count): DirtyCell[] {
+  getDirtyCells(
+    row = 0,
+    col = 0,
+    rowCount = this.rows.count,
+    colCount = this.cols.count,
+  ): DirtyCell[] {
     return getDirtyCells(this, row, col, rowCount, colCount);
   }
   clearPendingChanges(
-    info: { row?: number; col?: number; rowCount?: number; colCount?: number; clearType?: number } = {},
+    info: {
+      row?: number;
+      col?: number;
+      rowCount?: number;
+      colCount?: number;
+      clearType?: number;
+    } = {},
   ): void {
     clearPendingChanges(this, info);
   }
@@ -1243,7 +1861,9 @@ export class Worksheet {
   }
   /** Scenario capture hooks (called from the shared value write path). */
   _scenarioCaptureStart(row: number, col: number): boolean {
-    return this.parent ? this.parent.scenarioManager._captureStart(this, row, col) : false;
+    return this.parent
+      ? this.parent.scenarioManager._captureStart(this, row, col)
+      : false;
   }
   _scenarioCaptureEnd(row: number, col: number): void {
     if (this.parent) this.parent.scenarioManager._captureEnd(this, row, col);
@@ -1268,7 +1888,17 @@ export class Worksheet {
     amount?: number,
     changing = false,
   ): EventInfo {
-    return axisInfo(this, axis, index, sheetArea, propertyName, oldValue, newValue, amount, changing);
+    return axisInfo(
+      this,
+      axis,
+      index,
+      sheetArea,
+      propertyName,
+      oldValue,
+      newValue,
+      amount,
+      changing,
+    );
   }
   axisChanged(
     axis: 'row' | 'col',
@@ -1361,7 +1991,16 @@ export class Worksheet {
     sortInfo: unknown[],
     sortOption?: { sortByValue?: boolean; sortByColor?: boolean },
   ): boolean {
-    return sortWorksheetRange(this, row, column, rowCount, columnCount, byRows, sortInfo, sortOption);
+    return sortWorksheetRange(
+      this,
+      row,
+      column,
+      rowCount,
+      columnCount,
+      byRows,
+      sortInfo,
+      sortOption,
+    );
   }
   getHyperlink(row: number, col: number, area = VIEW): unknown {
     return getHyperlink(this, row, col, area);
@@ -1369,7 +2008,12 @@ export class Worksheet {
   _isFreshHyperlink(row: number, col: number): boolean {
     return _isFreshHyperlink(this, row, col);
   }
-  setHyperlink(row: number, col: number, value: JsonRecord | null, area = VIEW): void {
+  setHyperlink(
+    row: number,
+    col: number,
+    value: JsonRecord | null,
+    area = VIEW,
+  ): void {
     setHyperlink(this, row, col, value, area);
   }
   /** Expands a table when an edit lands in the row directly below or column right of it. */
@@ -1389,10 +2033,24 @@ export class Worksheet {
     rowDelimiter = '\r\n',
     columnDelimiter = '\t',
   ): string {
-    return getCsvImpl(this, row, column, rowCount, columnCount, rowDelimiter, columnDelimiter);
+    return getCsvImpl(
+      this,
+      row,
+      column,
+      rowCount,
+      columnCount,
+      rowDelimiter,
+      columnDelimiter,
+    );
   }
   /** Imports CSV text into the sheet starting at (`row`, `column`). */
-  setCsv(row: number, column: number, text: string, rowDelimiter = '\r\n', columnDelimiter = '\t'): void {
+  setCsv(
+    row: number,
+    column: number,
+    text: string,
+    rowDelimiter = '\r\n',
+    columnDelimiter = '\t',
+  ): void {
     setCsvImpl(this, row, column, text, rowDelimiter, columnDelimiter);
   }
   /** Rows whose cells changed since the last `clearPendingChanges` (trial `{ row, item }`). */
@@ -1465,7 +2123,23 @@ export class Worksheet {
 // same pattern as `Range.row`), replacing the former `NotImplemented` fallback.
 instanceProperties(
   Worksheet,
-  'autoGenerateColumns', 'cellStates', 'charts', 'columnOutlines', 'comments', 'conditionalFormats', 'dataCharts',
-  'dataRanges', 'defaults', 'floatingObjects', 'options', 'outlineColumn', 'pictures', 'pivotTables', 'rowOutlines',
-  'shapes', 'slicers', 'tables', 'threadedComments',
+  'autoGenerateColumns',
+  'cellStates',
+  'charts',
+  'columnOutlines',
+  'comments',
+  'conditionalFormats',
+  'dataCharts',
+  'dataRanges',
+  'defaults',
+  'floatingObjects',
+  'options',
+  'outlineColumn',
+  'pictures',
+  'pivotTables',
+  'rowOutlines',
+  'shapes',
+  'slicers',
+  'tables',
+  'threadedComments',
 );

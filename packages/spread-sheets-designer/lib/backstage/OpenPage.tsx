@@ -15,9 +15,21 @@ export const OpenPage: FC<BackstagePageProps> = ({ active }) => {
   if (!active) return null;
   return (
     <Flex vertical align="start" className="gc-designer-backstage-setting-page">
-      <Typography.Title level={4}>{bs('sjsFile', 'SpreadJS File (.sjs)')}</Typography.Title>
-      <BackstageFlags items={OPEN_FLAGS} value={flags} onChange={setFlags} disabledKeys={['incrementalCalculation', 'calcOnDemand']} groupStarts={OPEN_GROUP_STARTS} />
-      <BigAction icon="file-menu-sjs" label={bs('openSjsButton', 'Open SJS File')} onClick={() => void openSpreadJsFile(d, flags)} />
+      <Typography.Title level={4}>
+        {bs('sjsFile', 'SpreadJS File (.sjs)')}
+      </Typography.Title>
+      <BackstageFlags
+        items={OPEN_FLAGS}
+        value={flags}
+        onChange={setFlags}
+        disabledKeys={['incrementalCalculation', 'calcOnDemand']}
+        groupStarts={OPEN_GROUP_STARTS}
+      />
+      <BigAction
+        icon="file-menu-sjs"
+        label={bs('openSjsButton', 'Open SJS File')}
+        onClick={() => void openSpreadJsFile(d, flags)}
+      />
     </Flex>
   );
 };

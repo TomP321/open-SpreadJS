@@ -3,7 +3,12 @@ import type { ContextItem, ContextSubItem } from './types.ts';
 import { designerMenuDefaultText } from '../context-menu-registry.ts';
 
 /** One entry of the public `spread.contextMenu.menuData`, as far as the Designer reads it. */
-interface MenuDataEntry { name?: string; text?: string; disable?: boolean; subMenu?: MenuDataEntry[] }
+interface MenuDataEntry {
+  name?: string;
+  text?: string;
+  disable?: boolean;
+  subMenu?: MenuDataEntry[];
+}
 
 /**
  * TASK 156 item 5 (measured on the trial, .probe/t156/md2.mjs): the reference Designer's context
@@ -13,8 +18,12 @@ interface MenuDataEntry { name?: string; text?: string; disable?: boolean; subMe
  * An entry whose `text` still equals the registry default does NOT override the label, so the
  * loaded language package keeps working (same rule the core renderer applies via `menuText`).
  */
-export function applyMenuData(d: Designer, items: ContextItem[]): ContextItem[] {
-  const data: MenuDataEntry[] | undefined = d.getWorkbook().contextMenu?.menuData;
+export function applyMenuData(
+  d: Designer,
+  items: ContextItem[],
+): ContextItem[] {
+  const data: MenuDataEntry[] | undefined =
+    d.getWorkbook().contextMenu?.menuData;
   if (!Array.isArray(data)) return items;
   const find = (name: string | undefined): MenuDataEntry | undefined => {
     if (!name) return undefined;
@@ -25,23 +34,40 @@ export function applyMenuData(d: Designer, items: ContextItem[]): ContextItem[] 
     }
     return undefined;
   };
-  const patch = (menuName: string | undefined, label: string, disabled: boolean | undefined): { label: string; disabled: boolean } | null => {
+  const patch = (
+    menuName: string | undefined,
+    label: string,
+    disabled: boolean | undefined,
+  ): { label: string; disabled: boolean } | null => {
     const entry = find(menuName);
     if (menuName && !entry) return null; // entry removed from menuData → row gone (trial behaviour)
     if (!entry) return { label, disabled: !!disabled };
-    const text = typeof entry.text === 'string' && entry.text !== designerMenuDefaultText(menuName ?? '') ? entry.text : label;
+    const text =
+      typeof entry.text === 'string' &&
+      entry.text !== designerMenuDefaultText(menuName ?? '')
+        ? entry.text
+        : label;
     return { label: text, disabled: !!disabled || !!entry.disable };
   };
   const out: ContextItem[] = [];
   for (const item of items) {
     const top = patch(item.menuName, item.label, item.disabled);
     if (!top) continue;
-    const next: ContextItem = { ...item, label: top.label, disabled: top.disabled };
+    const next: ContextItem = {
+      ...item,
+      label: top.label,
+      disabled: top.disabled,
+    };
     if (next.submenu) {
       const subs: ContextSubItem[] = [];
       for (const sub of next.submenu) {
         const patched = patch(sub.menuName, sub.label, sub.disabled);
-        if (patched) subs.push({ ...sub, label: patched.label, disabled: patched.disabled });
+        if (patched)
+          subs.push({
+            ...sub,
+            label: patched.label,
+            disabled: patched.disabled,
+          });
       }
       next.submenu = subs;
     }

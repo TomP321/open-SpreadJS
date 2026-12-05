@@ -17,13 +17,24 @@ export function splitFormatSections(format: string): string[] {
     const ch = format[i];
     if (ch === '"' || ch === '[') {
       const end = format.indexOf(ch === '"' ? '"' : ']', i + 1);
-      if (end === -1) { current += format.slice(i); break; }
+      if (end === -1) {
+        current += format.slice(i);
+        break;
+      }
       current += format.slice(i, end + 1);
       i = end;
       continue;
     }
-    if (ch === '\\') { current += format.slice(i, i + 2); i++; continue; }
-    if (ch === ';') { sections.push(current); current = ''; continue; }
+    if (ch === '\\') {
+      current += format.slice(i, i + 2);
+      i++;
+      continue;
+    }
+    if (ch === ';') {
+      sections.push(current);
+      current = '';
+      continue;
+    }
     current += ch;
   }
   sections.push(current);
@@ -41,7 +52,10 @@ function codeChars(section: string): { index: number; ch: string }[] {
       i = end;
       continue;
     }
-    if (ch === '\\') { i++; continue; }
+    if (ch === '\\') {
+      i++;
+      continue;
+    }
     out.push({ index: i, ch });
   }
   return out;
@@ -73,7 +87,10 @@ export function bumpDecimalsSection(section: string, delta: number): string {
     const stop = code[end - 1].index + 1;
     const digits = end - dotK - 1;
     if (delta > 0) return section.slice(0, stop) + '0' + section.slice(stop);
-    if (digits > 1) return section.slice(0, dot + 1) + '0'.repeat(digits - 1) + section.slice(stop);
+    if (digits > 1)
+      return (
+        section.slice(0, dot + 1) + '0'.repeat(digits - 1) + section.slice(stop)
+      );
     return section.slice(0, dot) + section.slice(stop);
   }
   // No decimal part: the trial steps the trailing `?` padding (accounting `"-"??_` -> `"-"???_`),
@@ -81,18 +98,23 @@ export function bumpDecimalsSection(section: string, delta: number): string {
   let runStart = -1;
   let runEnd = -1; // exclusive index into `code`
   for (let k = code.length - 1; k >= 0; k--) {
-    if (isPad(code[k].ch)) { if (runEnd < 0) runEnd = k + 1; runStart = k; }
-    else if (runEnd >= 0) break;
+    if (isPad(code[k].ch)) {
+      if (runEnd < 0) runEnd = k + 1;
+      runStart = k;
+    } else if (runEnd >= 0) break;
   }
   if (runStart >= 0) {
     const stop = code[runEnd - 1].index + 1;
     if (delta > 0) return section.slice(0, stop) + '?' + section.slice(stop);
-    if (runEnd - runStart > 1) return section.slice(0, code[runEnd - 1].index) + section.slice(stop);
+    if (runEnd - runStart > 1)
+      return section.slice(0, code[runEnd - 1].index) + section.slice(stop);
     return section;
   }
   if (delta < 0) return section;
   const placeholders = code.filter((t) => isDigit(t.ch));
   const last = placeholders[placeholders.length - 1];
   if (!last) return section;
-  return section.slice(0, last.index + 1) + '.0' + section.slice(last.index + 1);
+  return (
+    section.slice(0, last.index + 1) + '.0' + section.slice(last.index + 1)
+  );
 }

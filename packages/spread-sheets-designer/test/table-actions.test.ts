@@ -25,21 +25,41 @@ function makeDesigner(): { d: any; sheet: any } {
     ['East', 75, 80, 90, 100, 345],
     ['West', 110, 115, 105, 130, 460],
   ];
-  rows.forEach((row, r) => row.forEach((value, c) => sheet.setValue(r, c, value)));
-  for (let r = 1; r <= 4; r++) sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
+  rows.forEach((row, r) =>
+    row.forEach((value, c) => sheet.setValue(r, c, value)),
+  );
+  for (let r = 1; r <= 4; r++)
+    sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
   sheet.tables.add('Sales', 0, 0, 4, 5);
-  const d = { gc: GC, spreadsheet: workbook, getWorkbook: () => workbook, invalidate: () => undefined };
+  const d = {
+    gc: GC,
+    spreadsheet: workbook,
+    getWorkbook: () => workbook,
+    invalidate: () => undefined,
+  };
   return { d, sheet };
 }
 
-const rangeOf = (sheet: any): Record<string, unknown> => ({ ...(sheet.tables.findByName('Sales') as any).range() });
+const rangeOf = (sheet: any): Record<string, unknown> => ({
+  ...(sheet.tables.findByName('Sales') as any).range(),
+});
 
 describe('Insert > Table Rows Above', () => {
   it('inserts one row inside the table columns only, keeps rowCount and adjusts references', () => {
     const { d, sheet } = makeDesigner();
-    applyBuiltin(d as never, 'tableInsert', { where: 'rows', at: 2, count: 1, table: 'Sales' });
+    applyBuiltin(d as never, 'tableInsert', {
+      where: 'rows',
+      at: 2,
+      count: 1,
+      table: 'Sales',
+    });
     expect(sheet.getRowCount()).toBe(200);
-    expect(rangeOf(sheet)).toMatchObject({ row: 0, col: 0, rowCount: 5, colCount: 5 });
+    expect(rangeOf(sheet)).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 5,
+      colCount: 5,
+    });
     expect(sheet.getValue(2, 0)).toBeNull();
     expect(sheet.getValue(3, 0)).toBe('South');
     expect(sheet.getValue(5, 0)).toBe('West');
@@ -54,13 +74,20 @@ describe('Insert > Table Rows Above', () => {
 describe('Delete > Table Rows', () => {
   it('removes one row inside the table columns only and turns hit references into #REF!', () => {
     const { d, sheet } = makeDesigner();
-    applyBuiltin(d as never, 'tableDelete', { what: 'rows', at: 2, count: 1, table: 'Sales' });
+    applyBuiltin(d as never, 'tableDelete', {
+      what: 'rows',
+      at: 2,
+      count: 1,
+      table: 'Sales',
+    });
     expect(sheet.getRowCount()).toBe(200);
     expect(rangeOf(sheet)).toMatchObject({ rowCount: 3 });
     expect(sheet.getValue(2, 0)).toBe('East');
     expect(sheet.getValue(3, 0)).toBe('West');
     const errorCell = sheet.getValue(2, 5) as any;
-    expect(errorCell && typeof errorCell === 'object' ? errorCell.error : errorCell).toBe('#REF!');
+    expect(
+      errorCell && typeof errorCell === 'object' ? errorCell.error : errorCell,
+    ).toBe('#REF!');
     expect(sheet.getFormula(3, 5)).toBe('SUM(B3:E3)');
     expect(sheet.getValue(3, 5)).toBe(345);
   });
@@ -112,12 +139,20 @@ describe('Table > Convert to Range', () => {
 describe('Insert Copied Cells ▸ Shift Cells Down/Right', () => {
   it('shifts only the copied band and pastes content into the target', () => {
     const { d, sheet } = makeDesigner();
-    (sheet as any)._clipboardSource = () => ({ sheetName: sheet.name(), row: 1, col: 0, rowCount: 1, colCount: 1 });
+    (sheet as any)._clipboardSource = () => ({
+      sheetName: sheet.name(),
+      row: 1,
+      col: 0,
+      rowCount: 1,
+      colCount: 1,
+    });
     (sheet as any)._clipboardMode = () => 'copy';
     sheet.setSelection(9, 0, 1, 1);
     sheet.setValue(10, 0, 'X11');
     sheet.setValue(10, 1, 'B11');
-    applyBuiltin(d as never, 'insertCopiedCellsDirection', { direction: 'down' });
+    applyBuiltin(d as never, 'insertCopiedCellsDirection', {
+      direction: 'down',
+    });
     expect(sheet.getValue(9, 0)).toBe('North');
     expect(sheet.getValue(10, 0)).toBeNull();
     expect(sheet.getValue(11, 0)).toBe('X11');
@@ -127,11 +162,19 @@ describe('Insert Copied Cells ▸ Shift Cells Down/Right', () => {
 
   it('shifts right within the copied row band only', () => {
     const { d, sheet } = makeDesigner();
-    (sheet as any)._clipboardSource = () => ({ sheetName: sheet.name(), row: 1, col: 0, rowCount: 1, colCount: 1 });
+    (sheet as any)._clipboardSource = () => ({
+      sheetName: sheet.name(),
+      row: 1,
+      col: 0,
+      rowCount: 1,
+      colCount: 1,
+    });
     (sheet as any)._clipboardMode = () => 'copy';
     sheet.setSelection(9, 1, 1, 1);
     sheet.setValue(10, 1, 'B11');
-    applyBuiltin(d as never, 'insertCopiedCellsDirection', { direction: 'right' });
+    applyBuiltin(d as never, 'insertCopiedCellsDirection', {
+      direction: 'right',
+    });
     expect(sheet.getValue(9, 1)).toBe('North');
     expect(sheet.getValue(9, 2)).toBeNull();
     // The neighbour row keeps its address (Excel table-style band shift).

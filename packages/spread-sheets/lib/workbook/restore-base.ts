@@ -26,7 +26,10 @@ export function resetWorkbookFromJSON(this: Workbook, json: JsonRecord): void {
   this.customTableThemes._fromJSON(json.tableStyles);
   // TASK 46: import the workbook default themes written by toJSON().
   state._defaultThemes = {};
-  if (json.defaultPivotTableStyle && typeof json.defaultPivotTableStyle === 'object') {
+  if (
+    json.defaultPivotTableStyle &&
+    typeof json.defaultPivotTableStyle === 'object'
+  ) {
     const theme = new PivotTableTheme();
     // The serialized style object is passed through to its own decoder.
     theme.fromJSON(json.defaultPivotTableStyle as Record<string, unknown>);
@@ -41,7 +44,10 @@ export function resetWorkbookFromJSON(this: Workbook, json: JsonRecord): void {
     style.fromJSON(json.defaultSlicerStyle as Record<string, unknown>);
     state._defaultThemes.slicer = style;
   }
-  if (json.defaultTimelineStyle && typeof json.defaultTimelineStyle === 'object') {
+  if (
+    json.defaultTimelineStyle &&
+    typeof json.defaultTimelineStyle === 'object'
+  ) {
     const style = new TimelineStyle();
     // The serialized style object is passed through to its own decoder.
     style.fromJSON(json.defaultTimelineStyle as Record<string, unknown>);
@@ -51,6 +57,7 @@ export function resetWorkbookFromJSON(this: Workbook, json: JsonRecord): void {
   for (const key of Object.keys(this.options)) delete this.options[key];
   Object.assign(this.options, clone(workbookDefaults));
   for (const key of Object.keys(workbookDefaults))
-    if (json[key] !== undefined) mergeOptions(this.options, { [key]: json[key] });
+    if (json[key] !== undefined)
+      mergeOptions(this.options, { [key]: json[key] });
   state.dataManagerInstance = new DataManager();
 }

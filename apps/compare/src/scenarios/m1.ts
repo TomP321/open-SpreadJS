@@ -1,7 +1,10 @@
 import type * as Reference from '@mescius/spread-sheets';
 
 /** Public API calls only; shared by fixture capture and independent model comparisons. */
-export function configureM1(GC: typeof Reference, workbook: Reference.Spread.Sheets.Workbook): void {
+export function configureM1(
+  GC: typeof Reference,
+  workbook: Reference.Spread.Sheets.Workbook,
+): void {
   const { Style, LineBorder, LineStyle, SheetArea } = GC.Spread.Sheets;
   const sheet = workbook.getSheet(0);
   workbook.options.customList = [['small', 'medium', 'large']];

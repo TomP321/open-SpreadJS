@@ -6,10 +6,20 @@
  * only ZZZ.) Right-clicking OUTSIDE the selection still re-anchors (TASK 106 evidence). */
 import { describe, expect, it, vi } from 'vitest';
 
-import { buildContextItems, type ContextMenuState } from '../lib/context-menu-items.ts';
+import {
+  buildContextItems,
+  type ContextMenuState,
+} from '../lib/context-menu-items.ts';
 
 /** Minimal stand-in for a core Worksheet (same shape as task156-context-menu-data.test.ts). */
-function fakeSheet(selections: { row: number; col: number; rowCount: number; colCount: number }[]): any {
+function fakeSheet(
+  selections: {
+    row: number;
+    col: number;
+    rowCount: number;
+    colCount: number;
+  }[],
+): any {
   return {
     _clipboardMode: () => 'none',
     _usedRange: () => ({ row: 4, col: 5 }),
@@ -33,7 +43,10 @@ function fakeSheet(selections: { row: number; col: number; rowCount: number; col
 function fakeDesigner(sheet: any): any {
   const noop = () => undefined;
   return {
-    getWorkbook: () => ({ getActiveSheet: () => sheet, contextMenu: { menuData: [] } }),
+    getWorkbook: () => ({
+      getActiveSheet: () => sheet,
+      contextMenu: { menuData: [] },
+    }),
     executeBuiltin: vi.fn(noop),
     executeSpecial: vi.fn(noop),
     runUndoable: vi.fn(noop),
@@ -55,7 +68,11 @@ function fakeDesigner(sheet: any): any {
   };
 }
 
-const menu = (row: number, col: number): ContextMenuState => ({ kind: 'cell', row, col });
+const menu = (row: number, col: number): ContextMenuState => ({
+  kind: 'cell',
+  row,
+  col,
+});
 
 function clearAction(sheet: any) {
   const d = fakeDesigner(sheet);

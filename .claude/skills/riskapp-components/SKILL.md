@@ -47,7 +47,9 @@ export const CreateItemButton: FC = () => {
   return (
     <>
       <Button onClick={() => setOpen(true)}>Nuovo</Button>
-      <Modal open={open} onOk={() => setOpen(false)}>{/* contenuto... */}</Modal>
+      <Modal open={open} onOk={() => setOpen(false)}>
+        {/* contenuto... */}
+      </Modal>
     </>
   );
 };
@@ -57,12 +59,20 @@ export const CreateItemModal: FC<CreateItemModalProps> = (props) => (
   <Modal {...props}>{/* contenuto... */}</Modal>
 );
 
-export const CreateItemModalButton: FC<CreateItemModalButtonProps> = (props) => {
+export const CreateItemModalButton: FC<CreateItemModalButtonProps> = (
+  props,
+) => {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button {...props} onClick={() => setOpen(true)}>Nuovo</Button>
-      <CreateItemModal open={open} onOk={() => setOpen(false)} onCancel={() => setOpen(false)} />
+      <Button {...props} onClick={() => setOpen(true)}>
+        Nuovo
+      </Button>
+      <CreateItemModal
+        open={open}
+        onOk={() => setOpen(false)}
+        onCancel={() => setOpen(false)}
+      />
     </>
   );
 };
@@ -80,13 +90,21 @@ resta solo `items.map((item) => <XxxItem key={item.id} item={item} />)`.
 
 ```tsx
 // sbagliato
-{claims.map((claim) => {
-  const isOverdue = dayjs(claim.dueDate).isBefore(dayjs());
-  return <List.Item key={claim.id}>{isOverdue ? <Tag color="red">Scaduto</Tag> : claim.name}</List.Item>;
-})}
+{
+  claims.map((claim) => {
+    const isOverdue = dayjs(claim.dueDate).isBefore(dayjs());
+    return (
+      <List.Item key={claim.id}>
+        {isOverdue ? <Tag color="red">Scaduto</Tag> : claim.name}
+      </List.Item>
+    );
+  });
+}
 
 // giusto
-{claims.map((claim) => <ClaimListItem key={claim.id} claim={claim} />)}
+{
+  claims.map((claim) => <ClaimListItem key={claim.id} claim={claim} />);
+}
 ```
 
 ## Props o Context: niente prop drilling (REGOLA)
@@ -101,7 +119,7 @@ Un componente riusabile ha **poche props, chiare**. Cosa va dove:
 
 ```tsx
 // props: quello che chi istanzia conosce già
-<AppHeader title="Sinistri" menuItems={menuItems} />
+<AppHeader title="Sinistri" menuItems={menuItems} />;
 
 // context: dato trasversale, letto dove serve tramite l'hook consumer
 const { headerBackground } = useThemeSettings();
@@ -162,7 +180,7 @@ export const ClaimList = Object.assign(ClaimListRoot, {
       <ClaimList.ItemActions onEdit={handleEdit} />
     </ClaimList.Item>
   )}
-/>
+/>;
 ```
 
 - Ogni parte resta un componente con una sola responsabilità, in un suo file, con le proprie
@@ -194,7 +212,11 @@ non banali è a sua volta un componente.
 ```tsx
 export const useClaimTableColumns = (): TableColumnsType<Claim> => [
   { title: 'Numero', dataIndex: 'number', ellipsis: true },
-  { title: 'Stato', dataIndex: 'status', render: (status) => <ClaimStatusTag status={status} /> },
+  {
+    title: 'Stato',
+    dataIndex: 'status',
+    render: (status) => <ClaimStatusTag status={status} />,
+  },
 ];
 
 export const ClaimTable: FC<ClaimTableProps> = (props) => {
@@ -233,7 +255,7 @@ const { token } = theme.useToken();
     border: `1px solid ${token.colorBorderSecondary}`,
     borderRadius: token.borderRadius,
   }}
-/>
+/>;
 ```
 
 Mai `#fff`, `16px` o `rgba(...)` hardcoded in `style`: se il token non esiste, il valore va

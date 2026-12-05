@@ -45,18 +45,18 @@ il costruttore Workbook emette un avviso.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `workbook.dataManager().addTable(name, options)` | Definisce sorgente e schema | Dati delle attività |
-| `table.addView(name, columns)` / `await view.fetch()` | Seleziona e carica i campi | Prima dell’associazione |
-| `workbook.addSheetTab(index, name, SheetType.ganttSheet)` | Aggiunge una scheda Gantt | Indice a partire da zero |
-| `GanttSheet.GanttSheet` | Costruttore del foglio Gantt | Usalo per restringere il tipo della scheda |
-| `sheet.bindGanttView(view, options?)` | Popola progetto e griglia | Opzioni: `defaultMode`, `enableGanttColumn` |
-| `sheet.project` | Modello del progetto | Riepilogo, attività, dipendenze, calendario e scala |
-| `project.addTasks(data)` | Aggiunge attività al modello | Non associa la griglia |
-| `project.suspendSchedule()` / `project.resumeSchedule()` | Raggruppa le modifiche di schedulazione | Bilancia ogni sospensione; ricalcolo alla ripresa |
-| `sheet.getTaskByRow(rowIndex)` | Legge un’attività per riga | Riga 0 = riepilogo |
-| `GanttSheet.Project`, `Task`, `Calendar` | Tipi e API del modello | Namespace `GC.Spread.Sheets.GanttSheet` |
+| Export / API                                              | Che cosa fa                             | Note                                                |
+| --------------------------------------------------------- | --------------------------------------- | --------------------------------------------------- |
+| `workbook.dataManager().addTable(name, options)`          | Definisce sorgente e schema             | Dati delle attività                                 |
+| `table.addView(name, columns)` / `await view.fetch()`     | Seleziona e carica i campi              | Prima dell’associazione                             |
+| `workbook.addSheetTab(index, name, SheetType.ganttSheet)` | Aggiunge una scheda Gantt               | Indice a partire da zero                            |
+| `GanttSheet.GanttSheet`                                   | Costruttore del foglio Gantt            | Usalo per restringere il tipo della scheda          |
+| `sheet.bindGanttView(view, options?)`                     | Popola progetto e griglia               | Opzioni: `defaultMode`, `enableGanttColumn`         |
+| `sheet.project`                                           | Modello del progetto                    | Riepilogo, attività, dipendenze, calendario e scala |
+| `project.addTasks(data)`                                  | Aggiunge attività al modello            | Non associa la griglia                              |
+| `project.suspendSchedule()` / `project.resumeSchedule()`  | Raggruppa le modifiche di schedulazione | Bilancia ogni sospensione; ricalcolo alla ripresa   |
+| `sheet.getTaskByRow(rowIndex)`                            | Legge un’attività per riga              | Riga 0 = riepilogo                                  |
+| `GanttSheet.Project`, `Task`, `Calendar`                  | Tipi e API del modello                  | Namespace `GC.Spread.Sheets.GanttSheet`             |
 
 ## Esempio TypeScript
 
@@ -78,15 +78,21 @@ async function createPlan() {
         { name: 'Design', duration: '2d' },
         { name: 'Build', duration: '1w' },
       ],
-      schema: { columns: {
-        name: { dataType: 'string' },
-        duration: { dataType: 'string' },
-      } },
+      schema: {
+        columns: {
+          name: { dataType: 'string' },
+          duration: { dataType: 'string' },
+        },
+      },
     });
     const view = table.addView('tasks', ['name', 'duration']);
     await view.fetch();
 
-    const sheet: unknown = workbook.addSheetTab(0, 'Plan', SheetType.ganttSheet);
+    const sheet: unknown = workbook.addSheetTab(
+      0,
+      'Plan',
+      SheetType.ganttSheet,
+    );
     if (!(sheet instanceof GanttSheet.GanttSheet)) {
       throw new Error('Expected a Gantt sheet');
     }

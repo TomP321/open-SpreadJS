@@ -1,10 +1,14 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { CommandNames } from "../names-generated.ts";
-import { activePivot, pivotPanelTable } from "./active-pivot.ts";
-import { setDockPane } from "../dock-panes.ts";
-import { pivotCommandView, withPivot } from "./pivot-mutation.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import { CommandNames } from '../names-generated.ts';
+import { activePivot, pivotPanelTable } from './active-pivot.ts';
+import { setDockPane } from '../dock-panes.ts';
+import { pivotCommandView, withPivot } from './pivot-mutation.ts';
 
-export function executePivotLifecycle(d: Designer, name: string, value: unknown): boolean | undefined {
+export function executePivotLifecycle(
+  d: Designer,
+  name: string,
+  value: unknown,
+): boolean | undefined {
   switch (name) {
     case CommandNames.InsertPivotTable:
       d.showInsertPivotTable();
@@ -28,7 +32,8 @@ export function executePivotLifecycle(d: Designer, name: string, value: unknown)
       d._pivotFieldListFollow = d._pivotFieldListOpen;
       if (d._pivotFieldListOpen) {
         d._pivotFieldListMounted = true;
-        d._pivotFieldListName = pivotPanelTable(d)?.name() ?? activePivot(d)?.name() ?? null;
+        d._pivotFieldListName =
+          pivotPanelTable(d)?.name() ?? activePivot(d)?.name() ?? null;
       } else {
         d._pivotFieldListName = null;
       }
@@ -46,7 +51,8 @@ export function executePivotLifecycle(d: Designer, name: string, value: unknown)
       return true;
     case CommandNames.PivotTableClearAll:
       return withPivot(d, (pivot) => {
-        for (const field of pivot.getFieldsByArea()) pivotCommandView(pivot).updateField(field.fieldName, -1);
+        for (const field of pivot.getFieldsByArea())
+          pivotCommandView(pivot).updateField(field.fieldName, -1);
       });
     case CommandNames.PivotTableClearFilters:
       return withPivot(d, (pivot) => {

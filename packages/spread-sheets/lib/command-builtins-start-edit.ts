@@ -9,7 +9,13 @@ export const startEditCommands: Record<string, SweepCommand> = {
       if (!sheet) return false;
       const view = sheet._view();
       if (view?.interaction) view.interaction.startEdit();
-      else sheet.setSelection(sheet.getActiveRowIndex(), sheet.getActiveColumnIndex(), 1, 1);
+      else
+        sheet.setSelection(
+          sheet.getActiveRowIndex(),
+          sheet.getActiveColumnIndex(),
+          1,
+          1,
+        );
       return true; // trial: true even with no UI edit
     },
   },

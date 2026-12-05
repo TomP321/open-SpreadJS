@@ -6,9 +6,16 @@ import { extendView } from './view-helpers.ts';
 export interface NumberValidatorFactory {
   createNumberValidator(
     typeOperator: GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators,
-    v1: unknown, v2?: unknown, isIntegerValue?: boolean,
+    v1: unknown,
+    v2?: unknown,
+    isIntegerValue?: boolean,
   ): DataValidator;
 }
-export function dataValidationFactory(gc: GCRoot): NumberValidatorFactory & GCRoot['Spread']['Sheets']['DataValidation'] {
-  return extendView<NumberValidatorFactory, GCRoot['Spread']['Sheets']['DataValidation']>(gc.Spread.Sheets.DataValidation);
+export function dataValidationFactory(
+  gc: GCRoot,
+): NumberValidatorFactory & GCRoot['Spread']['Sheets']['DataValidation'] {
+  return extendView<
+    NumberValidatorFactory,
+    GCRoot['Spread']['Sheets']['DataValidation']
+  >(gc.Spread.Sheets.DataValidation);
 }

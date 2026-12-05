@@ -1,5 +1,11 @@
 import { define, type DefinedFunction } from './common.ts';
-import { error, ErrorCode, ReferenceValue, isError, isReference } from '../values.ts';
+import {
+  error,
+  ErrorCode,
+  ReferenceValue,
+  isError,
+  isReference,
+} from '../values.ts';
 import { textArg } from './text.ts';
 
 export const TEXT_EXTRA_WEB_FUNCTIONS: DefinedFunction[] = [
@@ -15,7 +21,11 @@ export const TEXT_EXTRA_WEB_FUNCTIONS: DefinedFunction[] = [
     let value: unknown = args.value(0);
     if (value instanceof ReferenceValue) {
       const areas = value.areas;
-      if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
+      if (
+        areas.length === 1 &&
+        areas[0]!.r1 === areas[0]!.r2 &&
+        areas[0]!.c1 === areas[0]!.c2
+      ) {
         const area = areas[0]!;
         value = area.sheet._fastValue?.(area.r1, area.c1) ?? value;
       }
@@ -31,7 +41,11 @@ export const TEXT_EXTRA_WEB_FUNCTIONS: DefinedFunction[] = [
     const first = args.value(0);
     if (first instanceof ReferenceValue) {
       const areas = first.areas;
-      if (areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2) {
+      if (
+        areas.length === 1 &&
+        areas[0]!.r1 === areas[0]!.r2 &&
+        areas[0]!.c1 === areas[0]!.c2
+      ) {
         const area = areas[0]!;
         const cell = area.sheet._fastValue?.(area.r1, area.c1);
         if (isError(cell)) return cell;

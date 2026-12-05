@@ -1,5 +1,11 @@
 import { Args, EvalContext } from '../evaluate.ts';
-import { Value, error, ErrorCode, ReferenceValue, ScalarValue } from '../values.ts';
+import {
+  Value,
+  error,
+  ErrorCode,
+  ReferenceValue,
+  ScalarValue,
+} from '../values.ts';
 import { entries, makeCriterion } from './common.ts';
 
 export function countIfs(args: Args, ctx: EvalContext): Value {
@@ -8,7 +14,8 @@ export function countIfs(args: Args, ctx: EvalContext): Value {
   if (args.count % 2 !== 0) return error(ErrorCode.value);
   const pairs = Math.floor(args.count / 2);
   for (let index = 0; index < pairs; index++)
-    if (!(args.value(index * 2) instanceof ReferenceValue)) return error(ErrorCode.value);
+    if (!(args.value(index * 2) instanceof ReferenceValue))
+      return error(ErrorCode.value);
   const ranges: ScalarValue[][] = [];
   const criteria = [];
   for (let index = 0; index < pairs; index++) {

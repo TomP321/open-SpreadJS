@@ -27,9 +27,25 @@ describe('TASK 90 font shorthand parsing (trial values)', () => {
     ['Georgia', { fontFamily: 'Georgia' }],
     ['bold', { fontWeight: 'bold' }],
     ['italic', { fontStyle: 'italic' }],
-    ['italic 600 12pt Arial', { fontStyle: 'italic', fontWeight: '600', fontSize: '12pt', fontFamily: 'Arial' }],
+    [
+      'italic 600 12pt Arial',
+      {
+        fontStyle: 'italic',
+        fontWeight: '600',
+        fontSize: '12pt',
+        fontFamily: 'Arial',
+      },
+    ],
     // the composition is canonical, whatever order the value came in
-    ['bold italic 12pt Arial', { fontStyle: 'italic', fontWeight: 'bold', fontSize: '12pt', fontFamily: 'Arial' }],
+    [
+      'bold italic 12pt Arial',
+      {
+        fontStyle: 'italic',
+        fontWeight: 'bold',
+        fontSize: '12pt',
+        fontFamily: 'Arial',
+      },
+    ],
     ['Georgia 12pt', { fontSize: '12pt', fontFamily: 'Georgia' }],
     // a keyword after the size is part of the family, not a weight (trial: family `'Georgia bold'`)
     ['12pt Georgia bold', { fontSize: '12pt', fontFamily: "'Georgia bold'" }],
@@ -37,15 +53,23 @@ describe('TASK 90 font shorthand parsing (trial values)', () => {
     ['0bold 11px Calibri', { fontSize: '11px', fontFamily: '0bold Calibri' }],
     ['boldx 11px Calibri', { fontSize: '11px', fontFamily: 'boldx Calibri' }],
     // comma lists stay unquoted, single multi-word names get quoted
-    ['Arial, Helvetica, sans-serif', { fontFamily: 'Arial, Helvetica, sans-serif' }],
-    ['bold 11px Calibri, Arial', { fontWeight: 'bold', fontSize: '11px', fontFamily: 'Calibri, Arial' }],
+    [
+      'Arial, Helvetica, sans-serif',
+      { fontFamily: 'Arial, Helvetica, sans-serif' },
+    ],
+    [
+      'bold 11px Calibri, Arial',
+      { fontWeight: 'bold', fontSize: '11px', fontFamily: 'Calibri, Arial' },
+    ],
     ['11pt Calibri Light', { fontSize: '11pt', fontFamily: "'Calibri Light'" }],
     ['11pt "Segoe UI"', { fontSize: '11pt', fontFamily: "'Segoe UI'" }],
   ];
   for (const [value, expected] of cases) {
     it(`parses ${JSON.stringify(value)}`, () => {
       const parts = parseFontParts(value)!.parts;
-      const own = Object.fromEntries(Object.entries(parts).filter(([, v]) => v !== undefined));
+      const own = Object.fromEntries(
+        Object.entries(parts).filter(([, v]) => v !== undefined),
+      );
       expect(own, value).toEqual(expected);
     });
   }
@@ -88,34 +112,75 @@ describe('TASK 90 canvas font strings', () => {
   // An invalid `ctx.font` assignment is ignored by the canvas, which is symptom A/B: whatever font
   // the context held last keeps being used. Every value we hand over must therefore be a complete
   // CSS font shorthand: a size in CSS pixels and a family.
-  const VALID = /^(?:(?:italic|oblique|small-caps|bold|bolder|lighter|normal|[1-9]00) )*[\d.]+px [^\d]/;
+  const VALID =
+    /^(?:(?:italic|oblique|small-caps|bold|bolder|lighter|normal|[1-9]00) )*[\d.]+px [^\d]/;
 
   it('completes a fragment with the default size and family', () => {
     expect(canvasFont(new Style({ font: '12pt' }))).toBe('16px Calibri');
-    expect(canvasFont(new Style({ font: 'bold' }))).toBe('bold 14.6667px Calibri');
-    expect(canvasFont(new Style({ font: 'Georgia' }))).toBe('14.6667px Georgia');
+    expect(canvasFont(new Style({ font: 'bold' }))).toBe(
+      'bold 14.6667px Calibri',
+    );
+    expect(canvasFont(new Style({ font: 'Georgia' }))).toBe(
+      '14.6667px Georgia',
+    );
     expect(canvasFont(undefined)).toBe('14.6667px Calibri');
   });
   it('converts units and scales the size by the sheet zoom', () => {
-    expect(canvasFont(new Style({ fontSize: '11pt', fontFamily: 'Calibri' }), 1.5)).toBe('22px Calibri');
-    expect(canvasFont(new Style({ fontSize: '14.6667px', fontFamily: 'Calibri' }), 1.25)).toBe('18.3334px Calibri');
-    expect(canvasFont(new Style({ fontSize: '14.6667px', fontFamily: 'Calibri' }), 2)).toBe('29.3334px Calibri');
-    expect(canvasFont(new Style({ fontSize: '12pt', fontFamily: 'Calibri' }), 4)).toBe('64px Calibri');
-    expect(canvasFont(new Style({ fontSize: '10px', fontFamily: 'Calibri' }), 1.5)).toBe('15px Calibri');
+    expect(
+      canvasFont(new Style({ fontSize: '11pt', fontFamily: 'Calibri' }), 1.5),
+    ).toBe('22px Calibri');
+    expect(
+      canvasFont(
+        new Style({ fontSize: '14.6667px', fontFamily: 'Calibri' }),
+        1.25,
+      ),
+    ).toBe('18.3334px Calibri');
+    expect(
+      canvasFont(
+        new Style({ fontSize: '14.6667px', fontFamily: 'Calibri' }),
+        2,
+      ),
+    ).toBe('29.3334px Calibri');
+    expect(
+      canvasFont(new Style({ fontSize: '12pt', fontFamily: 'Calibri' }), 4),
+    ).toBe('64px Calibri');
+    expect(
+      canvasFont(new Style({ fontSize: '10px', fontFamily: 'Calibri' }), 1.5),
+    ).toBe('15px Calibri');
   });
   it('keeps weight and style and quotes a multi-word family', () => {
-    expect(canvasFont(new Style({ fontStyle: 'italic', fontWeight: 'bold', fontSize: '12pt', fontFamily: 'Calibri' }))).toBe('italic bold 16px Calibri');
-    expect(canvasFont(new Style({ fontSize: '11pt', fontFamily: 'Calibri Light' }))).toBe("14.6667px 'Calibri Light'");
+    expect(
+      canvasFont(
+        new Style({
+          fontStyle: 'italic',
+          fontWeight: 'bold',
+          fontSize: '12pt',
+          fontFamily: 'Calibri',
+        }),
+      ),
+    ).toBe('italic bold 16px Calibri');
+    expect(
+      canvasFont(new Style({ fontSize: '11pt', fontFamily: 'Calibri Light' })),
+    ).toBe("14.6667px 'Calibri Light'");
   });
   it('never yields an invalid shorthand for any font a style can hold', () => {
     const styles = [
-      new Style({ font: '12pt' }), new Style({ font: 'bold' }), new Style({ font: 'inherit' }),
-      new Style({ font: '12px/1.4 Arial' }), new Style({ font: 'Segoe UI' }), new Style({ fontStyle: 'bold' }),
-      new Style({ fontSize: 'nonsense' }), new Style({ fontFamily: 'Times New Roman' }), new Style(),
+      new Style({ font: '12pt' }),
+      new Style({ font: 'bold' }),
+      new Style({ font: 'inherit' }),
+      new Style({ font: '12px/1.4 Arial' }),
+      new Style({ font: 'Segoe UI' }),
+      new Style({ fontStyle: 'bold' }),
+      new Style({ fontSize: 'nonsense' }),
+      new Style({ fontFamily: 'Times New Roman' }),
+      new Style(),
     ];
     for (const style of styles) {
       const font = canvasFont(style, 1.5);
-      expect(font, `${JSON.stringify(style.toJSON() ?? {})} -> ${font}`).toMatch(VALID);
+      expect(
+        font,
+        `${JSON.stringify(style.toJSON() ?? {})} -> ${font}`,
+      ).toMatch(VALID);
       // the size token is always a plain CSS pixel value: what `renderer.font` and the text
       // measurement regexes expect
       expect(font).toMatch(/\d+(?:\.\d+)?px /);
@@ -124,7 +189,8 @@ describe('TASK 90 canvas font strings', () => {
 });
 
 describe('TASK 90 getActualStyle composes a complete font from the whole cascade', () => {
-  const sheetOf = (): InstanceType<typeof GC.Spread.Sheets.Worksheet> => new Workbook().getSheet(0);
+  const sheetOf = (): InstanceType<typeof GC.Spread.Sheets.Worksheet> =>
+    new Workbook().getSheet(0);
 
   it('fills the missing size and family from the sheet default, like the trial', () => {
     const sheet = sheetOf();
@@ -154,21 +220,34 @@ describe('TASK 90 getActualStyle composes a complete font from the whole cascade
     expect(sheet.getActualStyle(2, 0).font).toBe('12pt Calibri');
     sheet._setStyleProperty(2, 0, 'fontWeight', 'bold');
     expect(sheet.getActualStyle(2, 0).font).toBe('bold 12pt Calibri');
-    expect(sheet.getStyle(2, 0)!.toJSON()).toMatchObject({ font: 'bold 12pt', fontWeight: 'bold', fontSize: '12pt' });
+    expect(sheet.getStyle(2, 0)!.toJSON()).toMatchObject({
+      font: 'bold 12pt',
+      fontWeight: 'bold',
+      fontSize: '12pt',
+    });
     sheet._setStyleProperty(2, 0, 'fontStyle', 'italic');
     expect(sheet.getActualStyle(2, 0).font).toBe('italic bold 12pt Calibri');
     sheet._setStyleProperty(2, 0, 'fontFamily', 'Arial Black');
-    expect(sheet.getActualStyle(2, 0).font).toBe("italic bold 12pt 'Arial Black'");
-    expect(canvasFont(sheet.getActualStyle(2, 0), 1.5)).toBe("italic bold 24px 'Arial Black'");
+    expect(sheet.getActualStyle(2, 0).font).toBe(
+      "italic bold 12pt 'Arial Black'",
+    );
+    expect(canvasFont(sheet.getActualStyle(2, 0), 1.5)).toBe(
+      "italic bold 24px 'Arial Black'",
+    );
 
     // named style
-    const named = new StyleClass({ name: 't90named', font: 'italic 14pt "Segoe UI"' });
+    const named = new StyleClass({
+      name: 't90named',
+      font: 'italic 14pt "Segoe UI"',
+    });
     sheet.addNamedStyle(named);
     sheet.setStyleName(3, 0, 't90named');
     expect(sheet.getActualStyle(3, 0).font).toBe("italic 14pt 'Segoe UI'");
     sheet._setStyleProperty(3, 0, 'fontWeight', 'bold');
     expect(sheet.getActualStyle(3, 0).font).toBe("italic bold 14pt 'Segoe UI'");
-    expect(canvasFont(sheet.getActualStyle(3, 0))).toBe("italic bold 18.6667px 'Segoe UI'");
+    expect(canvasFont(sheet.getActualStyle(3, 0))).toBe(
+      "italic bold 18.6667px 'Segoe UI'",
+    );
     sheet.setStyleName(3, 0, '');
     sheet.setStyle(3, 0, null);
 
@@ -201,15 +280,26 @@ describe('TASK 90 getActualStyle composes a complete font from the whole cascade
     expect(sheet.getActualStyle(8, 8).font).toBe('bold 13pt Calibri');
   });
 
-  it('keeps the parts of every cell of a mixed-font range when a command runs over it', () => {    const sheet = sheetOf();
+  it('keeps the parts of every cell of a mixed-font range when a command runs over it', () => {
+    const sheet = sheetOf();
     const { Style: StyleClass } = GC.Spread.Sheets;
     sheet.setStyle(4, 0, new StyleClass({ font: '18pt Arial' }));
     sheet.setStyle(4, 1, new StyleClass({ font: 'bold 9pt Georgia' }));
     sheet.setStyle(4, 2, null);
-    for (const col of [0, 1, 2]) sheet._setStyleProperty(4, col, 'fontSize', '20pt');
-    expect([0, 1, 2].map((col) => sheet.getActualStyle(4, col).font)).toEqual(['20pt Arial', 'bold 20pt Georgia', '20pt Calibri']);
-    for (const col of [0, 1, 2]) sheet._setStyleProperty(4, col, 'fontWeight', 'bold');
-    expect([0, 1, 2].map((col) => sheet.getActualStyle(4, col).font)).toEqual(['bold 20pt Arial', 'bold 20pt Georgia', 'bold 20pt Calibri']);
+    for (const col of [0, 1, 2])
+      sheet._setStyleProperty(4, col, 'fontSize', '20pt');
+    expect([0, 1, 2].map((col) => sheet.getActualStyle(4, col).font)).toEqual([
+      '20pt Arial',
+      'bold 20pt Georgia',
+      '20pt Calibri',
+    ]);
+    for (const col of [0, 1, 2])
+      sheet._setStyleProperty(4, col, 'fontWeight', 'bold');
+    expect([0, 1, 2].map((col) => sheet.getActualStyle(4, col).font)).toEqual([
+      'bold 20pt Arial',
+      'bold 20pt Georgia',
+      'bold 20pt Calibri',
+    ]);
   });
 
   it('resolves the family through a `themeFont` exactly like the trial (round 4 probe)', () => {
@@ -220,31 +310,88 @@ describe('TASK 90 getActualStyle composes a complete font from the whole cascade
     // clears the themeFont from the result.
     const sheet = sheetOf();
     const { Style: StyleClass } = GC.Spread.Sheets;
-    const read = () => { const a = sheet.getActualStyle(9, 9); return { font: a.font ?? null, family: a.fontFamily ?? null, theme: a.themeFont ?? null }; };
+    const read = () => {
+      const a = sheet.getActualStyle(9, 9);
+      return {
+        font: a.font ?? null,
+        family: a.fontFamily ?? null,
+        theme: a.themeFont ?? null,
+      };
+    };
 
-    sheet.addNamedStyle(new StyleClass({ name: 't90plain', fontFamily: 'Georgia', fontSize: '12pt' }));
+    sheet.addNamedStyle(
+      new StyleClass({
+        name: 't90plain',
+        fontFamily: 'Georgia',
+        fontSize: '12pt',
+      }),
+    );
     sheet.setStyleName(9, 9, 't90plain');
-    expect(read(), 'named family, no themeFont').toMatchObject({ font: '12pt Georgia', family: 'Georgia', theme: null });
+    expect(read(), 'named family, no themeFont').toMatchObject({
+      font: '12pt Georgia',
+      family: 'Georgia',
+      theme: null,
+    });
 
     sheet.setStyleName(9, 9, '');
-    sheet.addNamedStyle(new StyleClass({ name: 't90body', fontFamily: 'Georgia', fontSize: '12pt', themeFont: 'Body' }));
+    sheet.addNamedStyle(
+      new StyleClass({
+        name: 't90body',
+        fontFamily: 'Georgia',
+        fontSize: '12pt',
+        themeFont: 'Body',
+      }),
+    );
     sheet.setStyleName(9, 9, 't90body');
-    expect(read(), 'themeFont Body overrides the style\u0027s own family').toMatchObject({ font: '12pt Calibri', family: 'Calibri', theme: 'Body' });
+    expect(
+      read(),
+      'themeFont Body overrides the style\u0027s own family',
+    ).toMatchObject({ font: '12pt Calibri', family: 'Calibri', theme: 'Body' });
 
     sheet.setStyleName(9, 9, '');
-    sheet.addNamedStyle(new StyleClass({ name: 't90head', fontFamily: 'Georgia', fontSize: '12pt', themeFont: 'Heading' }));
+    sheet.addNamedStyle(
+      new StyleClass({
+        name: 't90head',
+        fontFamily: 'Georgia',
+        fontSize: '12pt',
+        themeFont: 'Heading',
+      }),
+    );
     sheet.setStyleName(9, 9, 't90head');
-    expect(read(), 'themeFont Heading passes the token through (trial: Heading)').toMatchObject({ font: '12pt Heading', family: 'Heading', theme: 'Heading' });
+    expect(
+      read(),
+      'themeFont Heading passes the token through (trial: Heading)',
+    ).toMatchObject({
+      font: '12pt Heading',
+      family: 'Heading',
+      theme: 'Heading',
+    });
     sheet.setStyleName(9, 9, '');
 
-    sheet.setStyle(9, 9, new StyleClass({ themeFont: 'Whatever', fontSize: '12pt' }));
-    expect(read(), 'unknown themeFont token').toMatchObject({ font: '12pt Whatever', family: 'Whatever', theme: 'Whatever' });
+    sheet.setStyle(
+      9,
+      9,
+      new StyleClass({ themeFont: 'Whatever', fontSize: '12pt' }),
+    );
+    expect(read(), 'unknown themeFont token').toMatchObject({
+      font: '12pt Whatever',
+      family: 'Whatever',
+      theme: 'Whatever',
+    });
     sheet.setStyle(9, 9, null);
 
     // a more specific explicit family wins and drops the lower level's themeFont
-    sheet.setStyle(-1, 9, new StyleClass({ themeFont: 'Heading', fontSize: '10pt' }));
+    sheet.setStyle(
+      -1,
+      9,
+      new StyleClass({ themeFont: 'Heading', fontSize: '10pt' }),
+    );
     sheet.setStyle(9, 9, new StyleClass({ fontFamily: 'Verdana' }));
-    expect(read(), 'cell Verdana over row themeFont Heading').toMatchObject({ font: '10pt Verdana', family: 'Verdana', theme: null });
+    expect(read(), 'cell Verdana over row themeFont Heading').toMatchObject({
+      font: '10pt Verdana',
+      family: 'Verdana',
+      theme: null,
+    });
     sheet.setStyle(9, 9, null);
     sheet.setStyle(-1, 9, null);
 
@@ -253,7 +400,10 @@ describe('TASK 90 getActualStyle composes a complete font from the whole cascade
     d.fontSize = '13pt';
     d.fontFamily = 'Trebuchet MS';
     sheet.setDefaultStyle(d);
-    expect(read(), 'default style family resolves through theme Body').toMatchObject({ font: '13pt Calibri', family: 'Calibri', theme: 'Body' });
+    expect(
+      read(),
+      'default style family resolves through theme Body',
+    ).toMatchObject({ font: '13pt Calibri', family: 'Calibri', theme: 'Body' });
     expect(sheet.getActualStyle(9, 9).fontSize).toBe('13pt');
     const d2 = sheet.getDefaultStyle();
     d2.fontSize = undefined;
@@ -266,9 +416,16 @@ describe('TASK 90 zoom: the renderer font stays a valid scaled shorthand', () =>
   const hostOf = (width = 500, height = 320) => {
     document.body.innerHTML = '<div id="sheet"></div>';
     const host = document.getElementById('sheet')!;
-    Object.defineProperties(host, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+    Object.defineProperties(host, {
+      clientWidth: { configurable: true, value: width },
+      clientHeight: { configurable: true, value: height },
+    });
     const workbook = new Workbook(host);
-    return { workbook, sheet: workbook.getSheet(0), view: workbook._renderer()! };
+    return {
+      workbook,
+      sheet: workbook.getSheet(0),
+      view: workbook._renderer()!,
+    };
   };
   it('scales every font by the sheet zoom and keeps family and weight', () => {
     const { sheet, view } = hostOf();
@@ -277,7 +434,9 @@ describe('TASK 90 zoom: the renderer font stays a valid scaled shorthand', () =>
     for (const zoom of [1, 1.25, 1.5, 2, 4]) {
       sheet.zoom(zoom);
       view.layout();
-      expect(view.font(sheet.getActualStyle(0, 0)), `zoom ${zoom}`).toBe(`bold ${Number((16 * zoom).toFixed(4))}px Calibri`);
+      expect(view.font(sheet.getActualStyle(0, 0)), `zoom ${zoom}`).toBe(
+        `bold ${Number((16 * zoom).toFixed(4))}px Calibri`,
+      );
     }
     sheet.zoom(1);
     view.layout();
@@ -287,12 +446,20 @@ describe('TASK 90 zoom: the renderer font stays a valid scaled shorthand', () =>
   it('never hands the renderer a fragment (the autofit and editor paths read the same value)', () => {
     const { sheet, view } = hostOf();
     const { Style: StyleClass } = GC.Spread.Sheets;
-    for (const value of ['12pt', 'bold', 'Georgia', 'inherit', '12px/1.4 Arial']) {
+    for (const value of [
+      '12pt',
+      'bold',
+      'Georgia',
+      'inherit',
+      '12px/1.4 Arial',
+    ]) {
       sheet.setStyle(2, 0, new StyleClass({ font: value }));
       sheet.zoom(1.5);
       view.layout();
       const font = view.font(sheet.getActualStyle(2, 0));
-      expect(font, value).toMatch(/^(?:(?:italic|oblique|bold|bolder|lighter|normal|[1-9]00) )?\d+(?:\.\d+)?px \S/);
+      expect(font, value).toMatch(
+        /^(?:(?:italic|oblique|bold|bolder|lighter|normal|[1-9]00) )?\d+(?:\.\d+)?px \S/,
+      );
     }
   });
 });

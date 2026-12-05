@@ -28,5 +28,9 @@ export function useDesigner(): Designer {
  */
 export function useDesignerVersion(): number {
   const designer = useDesigner();
-  return useSyncExternalStore(designer.subscribe, designer.getVersion, designer.getVersion);
+  return useSyncExternalStore(
+    designer.subscribe,
+    designer.getVersion,
+    designer.getVersion,
+  );
 }

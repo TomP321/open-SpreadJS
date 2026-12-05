@@ -1,7 +1,11 @@
 import type { Workbook } from '../workbook.ts';
 import { clone } from '../primitives.ts';
 import type { JsonRecord } from '../serialization.ts';
-import type { SheetTabStyle, SheetTabStyles, SheetNameTabStyleMap } from './workbook-manager-types.ts';
+import type {
+  SheetTabStyle,
+  SheetTabStyles,
+  SheetNameTabStyleMap,
+} from './workbook-manager-types.ts';
 
 /**
  * Memorizza gli stili delle linguette del workbook per nome del foglio e valore numerico di SheetTabState.
@@ -25,7 +29,8 @@ export class SheetTabStyleManager {
   add(state: number, style?: SheetTabStyle, sheetNames?: string[]): void {
     if (!style) return;
     const names = sheetNames?.length ? sheetNames : this._sheetNames();
-    for (const name of names) this._bucket(String(name)).set(Number(state), clone(style));
+    for (const name of names)
+      this._bucket(String(name)).set(Number(state), clone(style));
   }
   /** Restituisce una copia indipendente degli stili memorizzati, filtrata facoltativamente per nome dei fogli. */
   all(sheetNames?: string[]): SheetNameTabStyleMap {
@@ -68,10 +73,14 @@ export class SheetTabStyleManager {
   _fromJSON(json: unknown): void {
     this.styles.clear();
     // The outer JSON map and nested state maps are read raw, preserving legacy payloads.
-    for (const [name, states] of Object.entries<unknown>((json ?? {}) as JsonRecord)) {
+    for (const [name, states] of Object.entries<unknown>(
+      (json ?? {}) as JsonRecord,
+    )) {
       const bucket = this._bucket(String(name));
       // Imported style records are stored verbatim, including legacy optional fields.
-      for (const [state, style] of Object.entries<unknown>(states as JsonRecord))
+      for (const [state, style] of Object.entries<unknown>(
+        states as JsonRecord,
+      ))
         bucket.set(Number(state), style as SheetTabStyle);
     }
   }

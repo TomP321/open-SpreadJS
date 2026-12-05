@@ -10,18 +10,39 @@ export function stubCanvas2d(): void {
         if (typeof prop === 'symbol') return undefined;
         if (prop in t) return t[prop as string];
         if (prop === 'measureText') {
-          return (text: unknown) => ({ width: String(text).length * 7, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2, fontBoundingBoxAscent: 14, fontBoundingBoxDescent: 3 });
+          return (text: unknown) => ({
+            width: String(text).length * 7,
+            actualBoundingBoxAscent: 8,
+            actualBoundingBoxDescent: 2,
+            fontBoundingBoxAscent: 14,
+            fontBoundingBoxDescent: 3,
+          });
         }
-        if (prop === 'createLinearGradient' || prop === 'createRadialGradient' || prop === 'createPattern') {
+        if (
+          prop === 'createLinearGradient' ||
+          prop === 'createRadialGradient' ||
+          prop === 'createPattern'
+        ) {
           return () => ({ addColorStop: () => undefined });
         }
-        if (prop === 'getImageData') return () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 });
+        if (prop === 'getImageData')
+          return () => ({
+            data: new Uint8ClampedArray(4),
+            width: 1,
+            height: 1,
+          });
         return () => undefined;
       },
-      set: (t, prop, value) => { t[prop as string] = value; return true; },
+      set: (t, prop, value) => {
+        t[prop as string] = value;
+        return true;
+      },
     }) as unknown as CanvasRenderingContext2D;
   };
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, id?: string) {
+  HTMLCanvasElement.prototype.getContext = function (
+    this: HTMLCanvasElement,
+    id?: string,
+  ) {
     return id === '2d' ? makeContext(this) : null;
   } as HTMLCanvasElement['getContext'];
 }

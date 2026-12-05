@@ -9,6 +9,18 @@ interface FormatCheckProps {
   style?: CSSProperties;
 }
 
-export const FormatCheck: FC<FormatCheckProps> = ({ text, checked, onChange, className, style }) => (
-  <RowCheckbox className={className} style={style} label={text} checked={checked} onChange={onChange} />
+export const FormatCheck: FC<FormatCheckProps> = ({
+  text,
+  checked,
+  onChange,
+  className,
+  style,
+}) => (
+  <RowCheckbox
+    className={className}
+    style={style}
+    label={text}
+    checked={checked}
+    onChange={onChange}
+  />
 );

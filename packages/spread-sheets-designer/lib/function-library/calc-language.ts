@@ -15,12 +15,16 @@ import { getPath, getResources } from '../resolve.ts';
 /** View of the core's hidden language-package accessors (our extension of the d.ts surface). */
 interface LanguagePackagesAccess {
   _activeLanguagePackage?: () => LanguagePackage | undefined;
-  _addDescriptions?: (languageName: string, descriptions: Record<string, string>) => boolean;
+  _addDescriptions?: (
+    languageName: string,
+    descriptions: Record<string, string>,
+  ) => boolean;
 }
 
 function languagePackagesAccess(): LanguagePackagesAccess | undefined {
   // The paired core exposes these internal language-package hooks outside its public contract.
-  const calcEngine = designerCore()?.Spread?.CalcEngine as { LanguagePackages?: LanguagePackagesAccess } | undefined;
+  const calcEngine = designerCore()?.Spread?.CalcEngine as
+    { LanguagePackages?: LanguagePackagesAccess } | undefined;
   return calcEngine?.LanguagePackages;
 }
 
@@ -57,7 +61,10 @@ export function syncCalcLanguageDescriptions(language: LanguagePackage): void {
     if (typeof text !== 'string' || text === '') continue;
     descriptions[dotted.get(key) ?? key] = text;
   }
-  languagePackagesAccess()?._addDescriptions?.(language.languageName, descriptions);
+  languagePackagesAccess()?._addDescriptions?.(
+    language.languageName,
+    descriptions,
+  );
 }
 
 /** Eager entry point used at Designer startup (no-op while no package is active). */
@@ -66,7 +73,10 @@ export function syncCalcLanguageDescriptionsForActivePackage(): void {
 }
 
 /** The name a gallery/dialog shows and inserts (`SUM` -> `SOMMA` under `it`). */
-export function functionDisplayName(name: string, language = activeCalcLanguage()): string {
+export function functionDisplayName(
+  name: string,
+  language = activeCalcLanguage(),
+): string {
   return (language?.englishToFunction(name) ?? name).toUpperCase();
 }
 

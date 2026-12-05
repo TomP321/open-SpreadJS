@@ -1,6 +1,10 @@
 import type { WorkbookRenderer } from './rendering.ts';
 import { makeWheelHandler } from './interaction-make-wheel-handler.ts';
-export function bindWheel(view: WorkbookRenderer, root: HTMLDivElement, signal: AbortSignal): void {
+export function bindWheel(
+  view: WorkbookRenderer,
+  root: HTMLDivElement,
+  signal: AbortSignal,
+): void {
   /* TASK 119 (`.probe/t119/wheelburst.mjs`): the trial does not cancel the default action of a
    * plain wheel event, so Chrome keeps the wheel pipeline NON-blocking and hands it every notch.
    * Our old always-blocking (`{ passive: false }` + `preventDefault()`) listener made Chrome drop
@@ -39,13 +43,26 @@ export function bindWheel(view: WorkbookRenderer, root: HTMLDivElement, signal: 
   function setWheelBlocking(on: boolean): void {
     if (on === wheelBlocking) return;
     wheelBlocking = on;
-    if (on) root.addEventListener('wheel', wheelZoom, { passive: false, signal });
+    if (on)
+      root.addEventListener('wheel', wheelZoom, { passive: false, signal });
     else root.removeEventListener('wheel', wheelZoom);
   }
   /* Key state is tracked on `document` in the capture phase: the wheel may be over our canvas
    * while the keystroke lands in the cell editor (or the sheet's keyboard sink), and Control can
    * also be pressed/released outside the sheet. */
-  document.addEventListener('keydown', (event) => { if (event.key === 'Control') setWheelBlocking(true); }, { capture: true, signal });
-  document.addEventListener('keyup', (event) => { if (event.key === 'Control') setWheelBlocking(false); }, { capture: true, signal });
+  document.addEventListener(
+    'keydown',
+    (event) => {
+      if (event.key === 'Control') setWheelBlocking(true);
+    },
+    { capture: true, signal },
+  );
+  document.addEventListener(
+    'keyup',
+    (event) => {
+      if (event.key === 'Control') setWheelBlocking(false);
+    },
+    { capture: true, signal },
+  );
   window.addEventListener('blur', () => setWheelBlocking(false), { signal });
 }

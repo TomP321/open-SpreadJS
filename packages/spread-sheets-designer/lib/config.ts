@@ -1,14 +1,14 @@
-import type { IDesignerConfig, IRibbonPanel } from "./types.ts";
-import { createCommandMap } from "./commands/index.ts";
-import { mainTabs } from "./config/main-tabs.ts";
-import { toolbarTabs } from "./config/toolbar.ts";
-import { sidePanels } from "./config/side-panels.ts";
-import { contextMenu } from "./config/context-menu.ts";
+import type { IDesignerConfig, IRibbonPanel } from './types.ts';
+import { createCommandMap } from './commands/index.ts';
+import { mainTabs } from './config/main-tabs.ts';
+import { toolbarTabs } from './config/toolbar.ts';
+import { sidePanels } from './config/side-panels.ts';
+import { contextMenu } from './config/context-menu.ts';
 
 const base: IDesignerConfig = {
   commandMap: createCommandMap(),
   ribbon: mainTabs,
-  fileMenu: "fileMenuButton",
+  fileMenu: 'fileMenuButton',
   sidePanels,
   contextMenu,
   quickAccessBar: [],
@@ -57,4 +57,4 @@ export function resolveRibbon(config: IDesignerConfig): {
   };
 }
 
-export { ribbonCollapseThresholds } from "./config/collapse-thresholds.ts";
+export { ribbonCollapseThresholds } from './config/collapse-thresholds.ts';

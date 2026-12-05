@@ -8,15 +8,32 @@ interface PdfExportFieldsProps {
   onChange: (next: Record<string, string>) => void;
 }
 
-const fields = [['title', 'Title'], ['author', 'Author'], ['application', 'Application'], ['subject', 'Subject'], ['keywords', 'Key words']];
+const fields = [
+  ['title', 'Title'],
+  ['author', 'Author'],
+  ['application', 'Application'],
+  ['subject', 'Subject'],
+  ['keywords', 'Key words'],
+];
 
-export const PdfExportFields: FC<PdfExportFieldsProps> = ({ value, onChange }) => {
+export const PdfExportFields: FC<PdfExportFieldsProps> = ({
+  value,
+  onChange,
+}) => {
   const bs = useBackstageText();
   return (
     <Flex vertical gap="small">
-      <Typography.Text strong>{bs('basicSettings', 'Basic Settings')}</Typography.Text>
-      {fields.map(([key, fallback]) => <BackstageField key={key} caption={bs(`pdf.${key}`, fallback)}
-        value={value[key] ?? ''} onChange={(next) => onChange({ ...value, [key]: next })} />)}
+      <Typography.Text strong>
+        {bs('basicSettings', 'Basic Settings')}
+      </Typography.Text>
+      {fields.map(([key, fallback]) => (
+        <BackstageField
+          key={key}
+          caption={bs(`pdf.${key}`, fallback)}
+          value={value[key] ?? ''}
+          onChange={(next) => onChange({ ...value, [key]: next })}
+        />
+      ))}
     </Flex>
   );
 };

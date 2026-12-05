@@ -1,5 +1,12 @@
 import { Args, EvalContext } from '../evaluate.ts';
-import { Value, ReferenceValue, error, ErrorCode, ScalarValue, normalizeNumber } from '../values.ts';
+import {
+  Value,
+  ReferenceValue,
+  error,
+  ErrorCode,
+  ScalarValue,
+  normalizeNumber,
+} from '../values.ts';
 import { entries, makeCriterion } from './common.ts';
 import { sumValue } from './math-criteria.ts';
 
@@ -13,7 +20,8 @@ export function multiCriteria(
    * sum range and every criteria range. */
   if (!(args.value(0) instanceof ReferenceValue)) return error(ErrorCode.value);
   for (let pair = 0; pair < Math.floor((args.count - 1) / 2); pair++)
-    if (!(args.value(pair * 2 + 1) instanceof ReferenceValue)) return error(ErrorCode.value);
+    if (!(args.value(pair * 2 + 1) instanceof ReferenceValue))
+      return error(ErrorCode.value);
   const criteriaPairs = Math.floor((args.count - 1) / 2);
   const criteria: ReturnType<typeof makeCriterion>[] = [];
   for (let pair = 0; pair < criteriaPairs; pair++) {
@@ -21,7 +29,12 @@ export function multiCriteria(
   }
   void first;
   let sumEntries: ScalarValue[] | undefined;
-  if (mode === 'sum' || mode === 'average' || mode === 'max' || mode === 'min') {
+  if (
+    mode === 'sum' ||
+    mode === 'average' ||
+    mode === 'max' ||
+    mode === 'min'
+  ) {
     sumEntries = [...entries(args, ctx, 0)].map((entry) => entry.value);
   }
   const reference = [...entries(args, ctx, 1)].map((entry) => entry.value);
@@ -47,11 +60,19 @@ export function multiCriteria(
   }
   if (mode === 'count') return selected.length;
   if (!selected.length)
-    return mode === 'sum' || mode === 'max' || mode === 'min' ? 0 : error(ErrorCode.div0);
+    return mode === 'sum' || mode === 'max' || mode === 'min'
+      ? 0
+      : error(ErrorCode.div0);
   switch (mode) {
-    case 'sum': return normalizeNumber(selected.reduce((sum, value) => sum + value, 0));
-    case 'average': return normalizeNumber(selected.reduce((sum, value) => sum + value, 0) / selected.length);
-    case 'max': return Math.max(...selected);
-    default: return Math.min(...selected);
+    case 'sum':
+      return normalizeNumber(selected.reduce((sum, value) => sum + value, 0));
+    case 'average':
+      return normalizeNumber(
+        selected.reduce((sum, value) => sum + value, 0) / selected.length,
+      );
+    case 'max':
+      return Math.max(...selected);
+    default:
+      return Math.min(...selected);
   }
 }

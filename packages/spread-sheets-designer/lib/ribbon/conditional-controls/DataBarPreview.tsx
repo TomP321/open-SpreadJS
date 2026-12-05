@@ -7,7 +7,12 @@ interface DataBarPreviewProps {
   kind: 'gradientFill' | 'solidFill';
 }
 
-export const DataBarPreview: FC<DataBarPreviewProps> = ({ label, solid, grad, kind }) => {
+export const DataBarPreview: FC<DataBarPreviewProps> = ({
+  label,
+  solid,
+  grad,
+  kind,
+}) => {
   // Trial tile (TASK 153 DPR3 crop): a GREY-framed 4x3 mini table whose left column
   // holds one bar per row, each bar a DIFFERENT length (a real data-bar staircase), the
   // Gradient Fill bars fading to white at their right end; the white grid rules are
@@ -23,15 +28,9 @@ export const DataBarPreview: FC<DataBarPreviewProps> = ({ label, solid, grad, ki
       height={24}
       aria-hidden="true"
     >
-      {kind === "gradientFill" && (
+      {kind === 'gradientFill' && (
         <defs>
-          <linearGradient
-            id={gradientId}
-            x1="0"
-            y1="0"
-            x2="1"
-            y2="0"
-          >
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="0">
             <stop offset="0%" stopColor={solid} />
             <stop offset="55%" stopColor={grad} />
             <stop offset="100%" stopColor="#ffffff" />
@@ -54,9 +53,7 @@ export const DataBarPreview: FC<DataBarPreviewProps> = ({ label, solid, grad, ki
           y={1.9 + r * 5.6}
           width={widths[r]}
           height={4.1}
-          fill={
-            kind === "gradientFill" ? `url(#${gradientId})` : solid
-          }
+          fill={kind === 'gradientFill' ? `url(#${gradientId})` : solid}
         />
       ))}
       <path

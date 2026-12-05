@@ -9,12 +9,24 @@ export function tableSheetContractDocs(): Map<string, string> {
     TableSheetPanel: 'tablesheet/panel.ts',
     BuiltInRowActions: 'built-in-row-actions.ts',
   })) {
-    docs.set(`${prefix}.TableSheet.${name}`, originalDeclarationDoc(name, file));
+    docs.set(
+      `${prefix}.TableSheet.${name}`,
+      originalDeclarationDoc(name, file),
+    );
   }
-  for (const name of ['GroupSort', 'RowColumnStates', 'TableSheet.ActionType',
-    'TableSheet.GroupLayoutMode', 'TableSheet.GroupOutlinePosition', 'TableSheet.ShowSourceOptions']) {
+  for (const name of [
+    'GroupSort',
+    'RowColumnStates',
+    'TableSheet.ActionType',
+    'TableSheet.GroupLayoutMode',
+    'TableSheet.GroupOutlinePosition',
+    'TableSheet.ShowSourceOptions',
+  ]) {
     const qualified = `${prefix}.${name}`;
-    docs.set(qualified, originalDeclarationDoc(qualified, 'generated/enums.ts'));
+    docs.set(
+      qualified,
+      originalDeclarationDoc(qualified, 'generated/enums.ts'),
+    );
   }
   return docs;
 }

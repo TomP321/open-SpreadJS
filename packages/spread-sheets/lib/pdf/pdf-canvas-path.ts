@@ -6,16 +6,27 @@ export abstract class PdfCanvasPath extends PdfCanvasAttributes {
 
   /* ------------------------------------------------------------- path API */
 
-  beginPath(): void { this.path = []; this.lastX = null; this.lastY = null; }
-  closePath(): void { this.path.push('h\n'); }
+  beginPath(): void {
+    this.path = [];
+    this.lastX = null;
+    this.lastY = null;
+  }
+  closePath(): void {
+    this.path.push('h\n');
+  }
   moveTo(x: number, y: number): void {
     this.path.push(`${this.num(this.dx(x, y))} ${this.num(this.dy(x, y))} m\n`);
-    this.lastX = x; this.lastY = y;
+    this.lastX = x;
+    this.lastY = y;
   }
   lineTo(x: number, y: number): void {
-    if (this.lastX === null) { this.moveTo(x, y); return; }
+    if (this.lastX === null) {
+      this.moveTo(x, y);
+      return;
+    }
     this.path.push(`${this.num(this.dx(x, y))} ${this.num(this.dy(x, y))} l\n`);
-    this.lastX = x; this.lastY = y;
+    this.lastX = x;
+    this.lastY = y;
   }
   rect(x: number, y: number, w: number, h: number): void {
     this.moveTo(x, y);
@@ -50,9 +61,15 @@ export abstract class PdfCanvasPath extends PdfCanvasAttributes {
     });
   }
   private withTemporaryPath(paint: () => void): void {
-    const path = this.path, lastX = this.lastX, lastY = this.lastY;
-    this.path = []; this.lastX = null; this.lastY = null;
+    const path = this.path,
+      lastX = this.lastX,
+      lastY = this.lastY;
+    this.path = [];
+    this.lastX = null;
+    this.lastY = null;
     paint();
-    this.path = path; this.lastX = lastX; this.lastY = lastY;
+    this.path = path;
+    this.lastX = lastX;
+    this.lastY = lastY;
   }
 }

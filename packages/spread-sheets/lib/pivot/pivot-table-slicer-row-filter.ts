@@ -5,13 +5,17 @@ export const pivotSlicerRowFilterMethods = {
     let out: Set<number> | undefined;
     const keep = (rows: readonly number[]): void => {
       const set = new Set(rows);
-      out = out === undefined ? set : new Set([...out].filter(r => set.has(r)));
+      out =
+        out === undefined ? set : new Set([...out].filter((r) => set.has(r)));
     };
     for (const model of this.models) {
       if (model.sourceName === exceptField) continue;
       const index = this.cache.fieldIndex.get(model.sourceName);
       if (model.slicerItems?.size) {
-        if (index === undefined) { keep([]); continue; }
+        if (index === undefined) {
+          keep([]);
+          continue;
+        }
         const field = this.cache.fields[index]!;
         const rows: number[] = [];
         for (const key of model.slicerItems) {
@@ -21,7 +25,10 @@ export const pivotSlicerRowFilterMethods = {
         keep(rows);
       }
       if (model.timelineRange) {
-        if (index === undefined) { keep([]); continue; }
+        if (index === undefined) {
+          keep([]);
+          continue;
+        }
         const from = Number(model.timelineRange.from);
         const to = Number(model.timelineRange.to);
         const rows: number[] = [];
@@ -30,7 +37,8 @@ export const pivotSlicerRowFilterMethods = {
           let time: number;
           if (value instanceof Date) time = value.getTime();
           else time = typeof value === 'number' ? value : Number(value);
-          if (Number.isFinite(time) && time >= from && time <= to) rows.push(row);
+          if (Number.isFinite(time) && time >= from && time <= to)
+            rows.push(row);
         }
         keep(rows);
       }

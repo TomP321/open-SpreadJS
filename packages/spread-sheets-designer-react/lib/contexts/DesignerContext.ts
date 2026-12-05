@@ -7,7 +7,11 @@ import type { Designer as DesignerComponent } from '@mescius/spread-sheets-desig
  * lo smontaggio), oppure undefined fuori da un DesignerProvider.
  * Preferisci useDesigner per verificare che il provider sia presente.
  */
-export const DesignerContext = createContext<DesignerComponent | null | undefined>(undefined);
+export const DesignerContext = createContext<
+  DesignerComponent | null | undefined
+>(undefined);
 
 /** Context interno di scrittura, volutamente non esposto dal barrel pubblico. */
-export const DesignerWriterContext = createContext<((designer: DesignerComponent | null) => void) | undefined>(undefined);
+export const DesignerWriterContext = createContext<
+  ((designer: DesignerComponent | null) => void) | undefined
+>(undefined);

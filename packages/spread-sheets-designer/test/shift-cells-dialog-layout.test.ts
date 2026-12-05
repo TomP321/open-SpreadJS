@@ -3,7 +3,13 @@
 import { describe, expect, it } from 'vitest';
 import { extraTemplates } from '../lib/dialogs/extra-templates.ts';
 
-type Node = { type?: string; text?: string; className?: string; value?: string; children?: Node[] };
+type Node = {
+  type?: string;
+  text?: string;
+  className?: string;
+  value?: string;
+  children?: Node[];
+};
 
 describe('Insert / Delete cells dialog layout', () => {
   for (const [name, kind, values] of [
@@ -11,13 +17,19 @@ describe('Insert / Delete cells dialog layout', () => {
     ['insertCellsDialogTemplate', 'insert', ['right', 'down', 'row', 'column']],
   ] as const) {
     it(`${name}: the four options sit in one titled group box`, () => {
-      const template = extraTemplates.find((entry) => entry.templateName === name) as unknown as { content: Node[] };
+      const template = extraTemplates.find(
+        (entry) => entry.templateName === name,
+      ) as unknown as { content: Node[] };
       const group = template.content.find((node) => node.type === 'GroupBox');
       expect(group?.className).toBe('gc-shift-cells-group');
       expect(group?.text).toBe(`\${res.dialogs.${kind}}`);
-      expect(group?.children?.map((child) => [child.type, child.value])).toEqual(values.map((value) => ['Radio', value]));
+      expect(
+        group?.children?.map((child) => [child.type, child.value]),
+      ).toEqual(values.map((value) => ['Radio', value]));
       // no loose radio is left outside the box (that is what wrapped two per row)
-      expect(template.content.filter((node) => node.type === 'Radio')).toEqual([]);
+      expect(template.content.filter((node) => node.type === 'Radio')).toEqual(
+        [],
+      );
     });
   }
 });

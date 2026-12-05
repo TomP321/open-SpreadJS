@@ -14,27 +14,56 @@ stubCanvas2d();
 function host() {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
   const view = workbook._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
-  view.layout(); view.computeSlots();
-  const chord = (key: string, keyCode: number, opts: { ctrl?: boolean; shift?: boolean } = {}): void => {
-    view.root.dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true, ctrlKey: !!opts.ctrl, shiftKey: !!opts.shift }));
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
+  view.layout();
+  view.computeSlots();
+  const chord = (
+    key: string,
+    keyCode: number,
+    opts: { ctrl?: boolean; shift?: boolean } = {},
+  ): void => {
+    view.root.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key,
+        keyCode,
+        bubbles: true,
+        cancelable: true,
+        ctrlKey: !!opts.ctrl,
+        shiftKey: !!opts.shift,
+      }),
+    );
   };
   const selection = (): number[] => {
     const range = sheet.getSelections().at(-1)!;
     return [range.row, range.col, range.rowCount, range.colCount];
   };
-  const active = (): number[] => [sheet.getActiveRowIndex(), sheet.getActiveColumnIndex()];
+  const active = (): number[] => [
+    sheet.getActiveRowIndex(),
+    sheet.getActiveColumnIndex(),
+  ];
   return { sheet, chord, selection, active };
 }
 
 describe('TASK 120: Ctrl+Shift+arrow extends the whole block, not just the anchor row (trial-measured)', () => {
   it('F1:F5 + Ctrl+Shift+Left -> A1:F5 with the active cell kept on F5', () => {
     const { sheet, chord, selection, active } = host();
-    const data = [['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'], ['North', 120, 135, 150, 165, 570], ['South', 90, 105, 95, 125, 415], ['East', 75, 80, 90, 100, 345], ['West', 110, 115, 105, 130, 460]];
+    const data = [
+      ['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'],
+      ['North', 120, 135, 150, 165, 570],
+      ['South', 90, 105, 95, 125, 415],
+      ['East', 75, 80, 90, 100, 345],
+      ['West', 110, 115, 105, 130, 460],
+    ];
     data.forEach((row, r) => row.forEach((v, c) => sheet.setValue(r, c, v)));
     sheet.setActiveCell(1, 1);
     chord('ArrowRight', 39, { ctrl: true }); // B2 -> F2 (data edge)
@@ -62,7 +91,13 @@ describe('TASK 120: Ctrl+Shift+arrow extends the whole block, not just the ancho
 
   it('shrink rule: A1:F5 (active F5) + Ctrl+Shift+Down collapses to the active row A5:F5 (trial-measured)', () => {
     const { sheet, chord, selection, active } = host();
-    const data = [['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'], ['North', 120, 135, 150, 165, 570], ['South', 90, 105, 95, 125, 415], ['East', 75, 80, 90, 100, 345], ['West', 110, 115, 105, 130, 460]];
+    const data = [
+      ['Region', 'Q1', 'Q2', 'Q3', 'Q4', 'Total'],
+      ['North', 120, 135, 150, 165, 570],
+      ['South', 90, 105, 95, 125, 415],
+      ['East', 75, 80, 90, 100, 345],
+      ['West', 110, 115, 105, 130, 460],
+    ];
     data.forEach((row, r) => row.forEach((v, c) => sheet.setValue(r, c, v)));
     sheet.setActiveCell(1, 1);
     chord('ArrowRight', 39, { ctrl: true });

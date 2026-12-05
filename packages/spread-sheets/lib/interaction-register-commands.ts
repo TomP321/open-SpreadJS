@@ -19,7 +19,16 @@ export const interactionRegisterCommandsMethods = {
       // TASK 138 (battery `n-ctrl-end-again`, Windows): a Ctrl-jump that lands where the single-cell
       // selection already is fires NOTHING on the trial (Ctrl+End on the used-range end again).
       const sel = s.getSelections().at(-1);
-      if (s.getActiveRowIndex() === r && s.getActiveColumnIndex() === c && sel && sel.row === r && sel.col === c && sel.rowCount === 1 && sel.colCount === 1) return;
+      if (
+        s.getActiveRowIndex() === r &&
+        s.getActiveColumnIndex() === c &&
+        sel &&
+        sel.row === r &&
+        sel.col === c &&
+        sel.rowCount === 1 &&
+        sel.colCount === 1
+      )
+        return;
       s._setUserSelections([new Range(r, c, 1, 1)], r, c, { silent: true });
       s._emit(Events.ActiveCellChanged, { sheet: s, row: r, col: c });
       this.anchor = { row: r, col: c };
@@ -31,12 +40,23 @@ export const interactionRegisterCommandsMethods = {
     const commandExtend = (s: Worksheet, range: Range): void => {
       const sels = s.getSelections();
       const prev = sels.at(-1);
-      const prevTl = prev ? [Math.max(0, prev.row), Math.max(0, prev.col)] : null;
+      const prevTl = prev
+        ? [Math.max(0, prev.row), Math.max(0, prev.col)]
+        : null;
       const tl = [Math.max(0, range.row), Math.max(0, range.col)];
-      s._setUserSelections([...sels.slice(0, -1), range], s.getActiveRowIndex(), s.getActiveColumnIndex(), { silent: true });
+      s._setUserSelections(
+        [...sels.slice(0, -1), range],
+        s.getActiveRowIndex(),
+        s.getActiveColumnIndex(),
+        { silent: true },
+      );
       if (prevTl && (prevTl[0] !== tl[0] || prevTl[1] !== tl[1])) {
         s._emit(Events.ActiveCellChanged, { sheet: s, row: tl[0], col: tl[1] });
-        s._emit(Events.ActiveCellChanged, { sheet: s, row: s.getActiveRowIndex(), col: s.getActiveColumnIndex() });
+        s._emit(Events.ActiveCellChanged, {
+          sheet: s,
+          row: s.getActiveRowIndex(),
+          col: s.getActiveColumnIndex(),
+        });
       }
     };
     registerNavigationKeys.call(this, cm);

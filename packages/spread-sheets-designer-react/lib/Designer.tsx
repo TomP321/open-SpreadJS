@@ -1,6 +1,9 @@
 import { useContext, type CSSProperties, type FC, type ReactNode } from 'react';
 import { ConfigProvider } from 'antd';
-import type { Designer as DesignerComponent, IDesignerConfig } from '@mescius/spread-sheets-designer';
+import type {
+  Designer as DesignerComponent,
+  IDesignerConfig,
+} from '@mescius/spread-sheets-designer';
 import { DesignerHost } from './DesignerHost.tsx';
 
 /** Opzioni per montare un Designer e accedere al controllo sottostante. */

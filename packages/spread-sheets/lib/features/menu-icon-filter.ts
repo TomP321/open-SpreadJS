@@ -2,28 +2,46 @@ import type { C2D } from './menu-icon-primitives.ts';
 import { fr, ln } from './menu-icon-primitives.ts';
 
 export function drawMenuListCheck(c: C2D, size: number) {
-  const s = size / 18; c.scale(s, s);
+  const s = size / 18;
+  c.scale(s, s);
   // 18x18 ring (#999, 1px at the outermost device rows/columns), fill #e5e6e6,
   // thin light-grey check.
   fr(c, 0, 0, 18, 18, '#e5e6e6');
-  fr(c, 0, 0, 18, 1, '#999999'); fr(c, 0, 17, 18, 1, '#999999');
-  fr(c, 0, 0, 1, 18, '#999999'); fr(c, 17, 0, 1, 18, '#999999');
+  fr(c, 0, 0, 18, 1, '#999999');
+  fr(c, 0, 17, 18, 1, '#999999');
+  fr(c, 0, 0, 1, 18, '#999999');
+  fr(c, 17, 0, 1, 18, '#999999');
   ln(c, '#b1b1b1', 1.5, 4.2, 6.8, 7.5, 11.2, 13, 5.3);
   return;
 }
 
 export function drawMenuFilter(c: C2D, size: number, dim: boolean) {
-  const s = size / 18; c.scale(s, s);
+  const s = size / 18;
+  c.scale(s, s);
   // Light grey funnel: full-width top band tapering to a narrow stem, slightly
   // darker core in the cone, crossed by a large X.
   c.fillStyle = dim ? '#c3c3c3' : '#c4c4c4';
   c.beginPath();
-  c.moveTo(1, 1); c.lineTo(13.5, 1); c.lineTo(13.5, 2.5); c.lineTo(11, 4);
-  c.lineTo(9.5, 6); c.lineTo(9.5, 15.5); c.lineTo(6.5, 15.5); c.lineTo(6.5, 6);
-  c.lineTo(5, 4); c.lineTo(1, 2.5); c.closePath(); c.fill();
+  c.moveTo(1, 1);
+  c.lineTo(13.5, 1);
+  c.lineTo(13.5, 2.5);
+  c.lineTo(11, 4);
+  c.lineTo(9.5, 6);
+  c.lineTo(9.5, 15.5);
+  c.lineTo(6.5, 15.5);
+  c.lineTo(6.5, 6);
+  c.lineTo(5, 4);
+  c.lineTo(1, 2.5);
+  c.closePath();
+  c.fill();
   c.fillStyle = '#b9b9b9';
   c.beginPath();
-  c.moveTo(4.5, 4); c.lineTo(10, 4); c.lineTo(8.6, 6); c.lineTo(6.4, 6); c.closePath(); c.fill();
+  c.moveTo(4.5, 4);
+  c.lineTo(10, 4);
+  c.lineTo(8.6, 6);
+  c.lineTo(6.4, 6);
+  c.closePath();
+  c.fill();
   // The X is always present as a bright #f5f6f6 halo stroke with a darker core arm on
   // top. Active columns paint the core red #dd5b44 (the halo then reads as notches cut
   // through the grey body where the arms cross it); an unfiltered column washes the core

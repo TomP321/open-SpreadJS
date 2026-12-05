@@ -13,18 +13,34 @@ import { registerFileParser, type IoFileParser } from '../lib/io-core.ts';
 // jsdom ships no 2D canvas backend; the autoFit measurement path needs one.
 function stubCanvas2d(): void {
   (globalThis as Record<string, unknown>).CanvasRenderingContext2D = class {};
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, id?: string) {
+  HTMLCanvasElement.prototype.getContext = function (
+    this: HTMLCanvasElement,
+    id?: string,
+  ) {
     if (id !== '2d') return null;
     const target: Record<string, unknown> = { canvas: this };
     return new Proxy(target, {
       get: (t, prop) => {
         if (typeof prop === 'symbol') return undefined;
         if (prop in t) return t[prop as string];
-        if (prop === 'measureText') return (text: unknown) => ({ width: String(text).length * 7, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2 });
-        if (prop === 'createLinearGradient' || prop === 'createRadialGradient' || prop === 'createPattern') return () => ({ addColorStop: () => undefined });
+        if (prop === 'measureText')
+          return (text: unknown) => ({
+            width: String(text).length * 7,
+            actualBoundingBoxAscent: 8,
+            actualBoundingBoxDescent: 2,
+          });
+        if (
+          prop === 'createLinearGradient' ||
+          prop === 'createRadialGradient' ||
+          prop === 'createPattern'
+        )
+          return () => ({ addColorStop: () => undefined });
         return () => undefined;
       },
-      set: (t, prop, value) => { t[prop as string] = value; return true; },
+      set: (t, prop, value) => {
+        t[prop as string] = value;
+        return true;
+      },
     }) as unknown as CanvasRenderingContext2D;
   } as HTMLCanvasElement['getContext'];
 }
@@ -34,7 +50,10 @@ const { Workbook } = GC.Spread.Sheets;
 const FP = GC.Spread.Sheets.FormulaPanel;
 const IO = GC.Spread.Sheets.IO;
 
-function makeWorkbook(): { host: HTMLElement; wb: InstanceType<typeof Workbook> } {
+function makeWorkbook(): {
+  host: HTMLElement;
+  wb: InstanceType<typeof Workbook>;
+} {
   const host = document.createElement('div');
   host.style.width = '400px';
   host.style.height = '300px';
@@ -43,26 +62,54 @@ function makeWorkbook(): { host: HTMLElement; wb: InstanceType<typeof Workbook> 
   return { host, wb };
 }
 
-afterEach(() => { document.body.innerHTML = ''; });
+afterEach(() => {
+  document.body.innerHTML = '';
+});
 
 describe('GC.Spread.Sheets.FormulaPanel namespace (core d.ts contract)', () => {
   it('exposes FormulaEditor, findControl and the six Commands with execute', () => {
-    expect(Object.keys(FP).sort()).toEqual(['Commands', 'FormulaEditor', 'findControl']);
+    expect(Object.keys(FP).sort()).toEqual([
+      'Commands',
+      'FormulaEditor',
+      'findControl',
+    ]);
     expect(typeof FP.FormulaEditor).toBe('function');
     expect(FP.FormulaEditor.length).toBe(2); // (host, options?)
     expect(typeof FP.findControl).toBe('function');
     expect(Object.keys(FP.Commands).sort()).toEqual([
-      'closeHints', 'commitContentToActiveCell', 'exitEdit', 'formatDocument', 'showHints', 'toggleAbsoluteRelativeReferences',
+      'closeHints',
+      'commitContentToActiveCell',
+      'exitEdit',
+      'formatDocument',
+      'showHints',
+      'toggleAbsoluteRelativeReferences',
     ]);
-    for (const name of Object.keys(FP.Commands)) expect(typeof (FP.Commands as Record<string, { execute: unknown }>)[name].execute, name).toBe('function');
+    for (const name of Object.keys(FP.Commands))
+      expect(
+        typeof (FP.Commands as Record<string, { execute: unknown }>)[name]
+          .execute,
+        name,
+      ).toBe('function');
     const proto = Object.getOwnPropertyNames(FP.FormulaEditor.prototype);
-    for (const name of ['attach', 'commandManager', 'destroy', 'detach', 'format', 'refresh', 'text']) expect(proto, name).toContain(name);
+    for (const name of [
+      'attach',
+      'commandManager',
+      'destroy',
+      'detach',
+      'format',
+      'refresh',
+      'text',
+    ])
+      expect(proto, name).toContain(name);
   });
 
   it('text() gets and sets the panel content; options are carried', () => {
     const host = document.createElement('div');
     document.body.append(host);
-    const editor = new FP.FormulaEditor(host, { tabSize: 2, formatWidthLimit: 40 });
+    const editor = new FP.FormulaEditor(host, {
+      tabSize: 2,
+      formatWidthLimit: 40,
+    });
     expect(editor.options).toEqual({ tabSize: 2, formatWidthLimit: 40 });
     expect(editor.text()).toBe('');
     expect(editor.text('1+1')).toBe('1+1');
@@ -171,7 +218,11 @@ describe('GC.Spread.Sheets.IO (trial values via the official io add-on, probe `i
     expect(IO.getPartialValues.length).toBe(4); // trial rm-typeof probe: gpLen 4
     expect(typeof IO.registerMaxDigitWidth).toBe('function');
     expect(IO.registerMaxDigitWidth.length).toBe(3); // trial rm-typeof probe: rmLen 3
-    expect(Object.keys(IO).sort()).toEqual(['ErrorCode', 'getPartialValues', 'registerMaxDigitWidth']);
+    expect(Object.keys(IO).sort()).toEqual([
+      'ErrorCode',
+      'getPartialValues',
+      'registerMaxDigitWidth',
+    ]);
   });
 
   it('registerMaxDigitWidth returns undefined, tolerates missing args, and changes nothing observable (trial: autoFit widths unchanged)', () => {
@@ -191,8 +242,22 @@ describe('GC.Spread.Sheets.IO (trial values via the official io add-on, probe `i
 
   it('an empty refList calls no callback (trial probe `io2:getpartial-empty`: timeout)', () => {
     let calls = 0;
-    IO.getPartialValues([], () => null, () => { calls += 1; }, () => { calls += 1; });
-    return new Promise<void>((resolve) => setTimeout(() => { expect(calls).toBe(0); resolve(); }, 60));
+    IO.getPartialValues(
+      [],
+      () => null,
+      () => {
+        calls += 1;
+      },
+      () => {
+        calls += 1;
+      },
+    );
+    return new Promise<void>((resolve) =>
+      setTimeout(() => {
+        expect(calls).toBe(0);
+        resolve();
+      }, 60),
+    );
   });
 
   it('getFile receives the reference name as a string and throwing getFile propagates synchronously (trial probes `io2:getpartial-garbage`, `io2:getpartial-thrower`)', () => {
@@ -201,7 +266,17 @@ describe('GC.Spread.Sheets.IO (trial values via the official io add-on, probe `i
     sheet.setFormula(1, 0, '=[Book1.xlsx]Sheet1!A1:B2');
     const refs = wb.getExternalReferences(true) as never[];
     const seen: string[] = [];
-    expect(() => IO.getPartialValues(refs, (path: string) => { seen.push(path); throw new Error('boom'); }, () => undefined, () => undefined)).toThrow('boom');
+    expect(() =>
+      IO.getPartialValues(
+        refs,
+        (path: string) => {
+          seen.push(path);
+          throw new Error('boom');
+        },
+        () => undefined,
+        () => undefined,
+      ),
+    ).toThrow('boom');
     expect(seen).toEqual(['Book1.xlsx']);
     wb.destroy();
   });
@@ -211,8 +286,22 @@ describe('GC.Spread.Sheets.IO (trial values via the official io add-on, probe `i
     wb.getActiveSheet().setFormula(1, 0, '=[Book2.xlsx]Sheet9!A1');
     const refs = wb.getExternalReferences(true) as never[];
     let calls = 0;
-    IO.getPartialValues(refs, () => null, () => { calls += 1; }, () => { calls += 1; });
-    return new Promise<void>((resolve) => setTimeout(() => { expect(calls).toBe(0); resolve(); }, 60));
+    IO.getPartialValues(
+      refs,
+      () => null,
+      () => {
+        calls += 1;
+      },
+      () => {
+        calls += 1;
+      },
+    );
+    return new Promise<void>((resolve) =>
+      setTimeout(() => {
+        expect(calls).toBe(0);
+        resolve();
+      }, 60),
+    );
   });
 
   it('an unparsable file reports the trial error object { errorCode: 1, errorMessage: "error file" } (trial probe `io2:error-shape`)', async () => {
@@ -220,18 +309,28 @@ describe('GC.Spread.Sheets.IO (trial values via the official io add-on, probe `i
     wb.getActiveSheet().setFormula(1, 0, '=[Book1.xlsx]Sheet1!A1:B2');
     const refs = wb.getExternalReferences(true) as never[];
     const outcome = await new Promise<unknown>((resolve) => {
-      IO.getPartialValues(refs, () => new Blob([new Uint8Array([80, 75, 3, 4])]),
+      IO.getPartialValues(
+        refs,
+        () => new Blob([new Uint8Array([80, 75, 3, 4])]),
         (values) => resolve({ doneWith: 'success', values }),
-        (err) => resolve({ doneWith: 'error', err }));
+        (err) => resolve({ doneWith: 'error', err }),
+      );
     });
     expect((outcome as { doneWith: string }).doneWith).toBe('error');
-    expect((outcome as { err: unknown }).err).toEqual({ errorCode: 1, errorMessage: 'error file' });
+    expect((outcome as { err: unknown }).err).toEqual({
+      errorCode: 1,
+      errorMessage: 'error file',
+    });
     wb.destroy();
   });
 
   it('a parsed file yields the trial success payload shape file -> sheet -> row -> col (trial probe `io2:getpartial-xlsx`)', async () => {
     const parser: IoFileParser = () => ({
-      Sheet1: { '0': { '0': 'ext1', '1': 'ext3' }, '1': { '0': 'ext2', '1': 'ext4' }, '9': { '9': 'ignored-outside-range' } },
+      Sheet1: {
+        '0': { '0': 'ext1', '1': 'ext3' },
+        '1': { '0': 'ext2', '1': 'ext4' },
+        '9': { '9': 'ignored-outside-range' },
+      },
     });
     registerFileParser(parser);
     const { wb } = makeWorkbook();
@@ -239,14 +338,24 @@ describe('GC.Spread.Sheets.IO (trial values via the official io add-on, probe `i
     sheet.setFormula(3, 0, '=[Book1.xlsx]Sheet1!A1:B2');
     const refs = wb.getExternalReferences(true) as never[];
     const outcome = await new Promise<unknown>((resolve) => {
-      IO.getPartialValues(refs, () => new Blob(['stub'], { type: 'application/octet-stream' }),
+      IO.getPartialValues(
+        refs,
+        () => new Blob(['stub'], { type: 'application/octet-stream' }),
         (values) => resolve({ doneWith: 'success', values }),
-        (err) => resolve({ doneWith: 'error', err }));
+        (err) => resolve({ doneWith: 'error', err }),
+      );
     });
     // Trial: {"Book1.xlsx":{"Sheet1":{"0":{"0":"ext1","1":"ext3"},"1":{"0":"ext2","1":"ext4"}}}}
     expect(outcome).toEqual({
       doneWith: 'success',
-      values: { 'Book1.xlsx': { Sheet1: { '0': { '0': 'ext1', '1': 'ext3' }, '1': { '0': 'ext2', '1': 'ext4' } } } },
+      values: {
+        'Book1.xlsx': {
+          Sheet1: {
+            '0': { '0': 'ext1', '1': 'ext3' },
+            '1': { '0': 'ext2', '1': 'ext4' },
+          },
+        },
+      },
     });
     // The payload feeds Workbook.updateExternalReference like in the trial (probe `io2:update-after`).
     wb.updateExternalReference((outcome as { values: never }).values);

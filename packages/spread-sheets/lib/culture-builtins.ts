@@ -78,6 +78,14 @@ CultureManager.addCultureInfo('it-it', italian, italianStrings);
 // (TASK 105). `equalCharacters`/`fontScriptCode` keep the trial's unset value.
 instanceProperties(
   CultureInfo,
-  'DateTimeFormat', 'displayName', 'equalCharacters', 'fontScriptCode', 'id', 'LocalNumberFormat', 'NumberFormat',
-  'paperKind', 'predefinedFormats', 'TextFormat',
+  'DateTimeFormat',
+  'displayName',
+  'equalCharacters',
+  'fontScriptCode',
+  'id',
+  'LocalNumberFormat',
+  'NumberFormat',
+  'paperKind',
+  'predefinedFormats',
+  'TextFormat',
 );

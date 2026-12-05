@@ -57,12 +57,25 @@ function hasDateToken(section: string): boolean {
       continue;
     }
     switch (char) {
-      case '\\': escaped = true; break;
-      case '"': quoted = !quoted; break;
-      case '[': bracket = true; break;
-      case ']': bracket = false; break;
+      case '\\':
+        escaped = true;
+        break;
+      case '"':
+        quoted = !quoted;
+        break;
+      case '[':
+        bracket = true;
+        break;
+      case ']':
+        bracket = false;
+        break;
       default:
-        if (!quoted && !bracket && (char === 'd' || char === 'D' || char === 'y' || char === 'Y')) return true;
+        if (
+          !quoted &&
+          !bracket &&
+          (char === 'd' || char === 'D' || char === 'y' || char === 'Y')
+        )
+          return true;
     }
   }
   return false;

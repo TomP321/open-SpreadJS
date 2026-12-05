@@ -16,6 +16,38 @@
 export { SPARKLINE_FUNCTION_SPECS } from './sparkline-ex-specs.ts';
 export type { SparklineExObject } from './sparkline-ex-types.ts';
 export { SparklineExBase, SparklineEx } from './sparkline-ex-base.ts';
-export { AreaSparkline, BoxPlotSparkline, BulletSparkline, CascadeSparkline, ColumnSparkline, GaugeKPISparkline, HBarSparkline, HistogramSparkline, ImageSparkline, LineSparkline, LollipopVariSparkline, MonthSparkline, ParetoSparkline, PieSparkline, ProgressSparkline, RangeBlockSparkline, ScatterSparkline, SpreadSparkline, StackedSparkline, VariSparkline, VBarSparkline, WinlossSparkline, YearSparkline, sparklineFor } from './sparkline-ex-builtins.ts';
+export {
+  AreaSparkline,
+  BoxPlotSparkline,
+  BulletSparkline,
+  CascadeSparkline,
+  ColumnSparkline,
+  GaugeKPISparkline,
+  HBarSparkline,
+  HistogramSparkline,
+  ImageSparkline,
+  LineSparkline,
+  LollipopVariSparkline,
+  MonthSparkline,
+  ParetoSparkline,
+  PieSparkline,
+  ProgressSparkline,
+  RangeBlockSparkline,
+  ScatterSparkline,
+  SpreadSparkline,
+  StackedSparkline,
+  VariSparkline,
+  VBarSparkline,
+  WinlossSparkline,
+  YearSparkline,
+  sparklineFor,
+} from './sparkline-ex-builtins.ts';
 export type { SparklineFunctionEntry } from './sparkline-ex-registry.ts';
-export { addSparklineExTo, removeSparklineExFrom, registeredSparklineExs, registeredSparklineFor, serializedSparklineExs, workbookSparklineOf } from './sparkline-ex-registry.ts';
+export {
+  addSparklineExTo,
+  removeSparklineExFrom,
+  registeredSparklineExs,
+  registeredSparklineFor,
+  serializedSparklineExs,
+  workbookSparklineOf,
+} from './sparkline-ex-registry.ts';

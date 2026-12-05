@@ -19,12 +19,17 @@ export const FINANCIAL_RETURN_FUNCTIONS: DefinedFunction[] = [
     const values = collectValues(args, ctx, 0);
     const financeRate = args.number(1);
     const reinvestRate = args.number(2);
-    if (!values.some((value) => value > 0) || !values.some((value) => value < 0)) return error(ErrorCode.div0);
+    if (
+      !values.some((value) => value > 0) ||
+      !values.some((value) => value < 0)
+    )
+      return error(ErrorCode.div0);
     const n = values.length;
     let positive = 0;
     let negative = 0;
     for (let index = 0; index < n; index++) {
-      if (values[index]! > 0) positive += values[index]! * Math.pow(1 + reinvestRate, n - 1 - index);
+      if (values[index]! > 0)
+        positive += values[index]! * Math.pow(1 + reinvestRate, n - 1 - index);
       else negative += values[index]! / Math.pow(1 + financeRate, index);
     }
     if (negative === 0) return error(ErrorCode.div0);

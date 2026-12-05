@@ -37,7 +37,9 @@ import { GC } from '<spread-sheets esistente>';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
 
-const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet')!);
+const workbook = new GC.Spread.Sheets.Workbook(
+  document.getElementById('sheet')!,
+);
 workbook.getActiveSheet().setFormula(0, 0, '=SUM(1,2)');
 ```
 

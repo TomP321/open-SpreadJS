@@ -1,7 +1,14 @@
-import { functionCanonicalName, functionListSeparator, identifierCharClass } from './formula-hint-language.ts';
+import {
+  functionCanonicalName,
+  functionListSeparator,
+  identifierCharClass,
+} from './formula-hint-language.ts';
 
 /** Find the innermost open function call, ignoring commas inside strings and nested expressions. */
-export function activeFormulaCall(text: string, caret: number): { name: string; argument: number } | undefined {
+export function activeFormulaCall(
+  text: string,
+  caret: number,
+): { name: string; argument: number } | undefined {
   const stack: { name?: string; argument: number; delimiter: string }[] = [];
   const before = text.slice(0, caret);
   const separator = functionListSeparator();
@@ -9,7 +16,10 @@ export function activeFormulaCall(text: string, caret: number): { name: string; 
   for (let index = 0; index < before.length; index++) {
     const char = before[index];
     if (quote) {
-      if (char === quote) { if (before[index + 1] === quote) index++; else quote = ''; }
+      if (char === quote) {
+        if (before[index + 1] === quote) index++;
+        else quote = '';
+      }
       continue;
     }
     switch (char) {
@@ -20,9 +30,21 @@ export function activeFormulaCall(text: string, caret: number): { name: string; 
       case '(':
       case '{':
       case '[': {
-        const match = char === '(' ? new RegExp(`(${identifierCharClass})\\s*$`).exec(before.slice(0, index)) : null;
-        stack.push({ name: match?.[1].toUpperCase(), argument: 0, delimiter: char });
-        if (match) stack[stack.length - 1]!.name = functionCanonicalName(match[1]!.toUpperCase());
+        const match =
+          char === '('
+            ? new RegExp(`(${identifierCharClass})\\s*$`).exec(
+                before.slice(0, index),
+              )
+            : null;
+        stack.push({
+          name: match?.[1].toUpperCase(),
+          argument: 0,
+          delimiter: char,
+        });
+        if (match)
+          stack[stack.length - 1]!.name = functionCanonicalName(
+            match[1]!.toUpperCase(),
+          );
         break;
       }
       case ')':
@@ -35,9 +57,10 @@ export function activeFormulaCall(text: string, caret: number): { name: string; 
         break;
       }
       default:
-        if ((char === ',' || char === separator) && stack.length) stack[stack.length - 1].argument++;
+        if ((char === ',' || char === separator) && stack.length)
+          stack[stack.length - 1].argument++;
     }
   }
-  const call = [...stack].reverse().find(entry => entry.name);
+  const call = [...stack].reverse().find((entry) => entry.name);
   return call?.name ? { name: call.name, argument: call.argument } : undefined;
 }

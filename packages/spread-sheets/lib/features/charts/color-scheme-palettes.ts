@@ -12,17 +12,46 @@ const repeat = (tints: number[], accents: number[]): string[] =>
   tints.flatMap((tint) => accents.map((a) => `accent ${a} ${tint}`));
 
 export const COLOR_SCHEMES: Record<string, [number, string[]]> = {
-  colorfulPalette1: [0, repeat([0, -40, 20, -20, 40, -50, 30, -30, 50], ACCENTS)],
-  colorfulPalette2: [0, repeat([0, -40, 20, -20, 40, -50, 30, -30, 50], [1, 3, 5])],
-  colorfulPalette3: [0, repeat([0, -40, 20, -20, 40, -50, 30, -30, 50], [2, 4, 6])],
-  colorfulPalette4: [0, repeat([0, -40, 20, -20, 40, -50, 30, -30, 50], [6, 5, 4])],
-  monochromaticPalette1: [1, ['accent 1']], monochromaticPalette2: [1, ['accent 2']],
-  monochromaticPalette3: [1, ['accent 3']], monochromaticPalette4: [1, ['accent 4']],
-  monochromaticPalette5: [1, ['accent 5']], monochromaticPalette6: [1, ['accent 6']],
-  monochromaticPalette7: [0, ['text 1 11', 'text 1 44', 'text 1 25', 'text 1 1', 'text 1 70', 'text 1 40', 'text 1 19']],
-  monochromaticPalette8: [3, ['accent 1']], monochromaticPalette9: [3, ['accent 2']],
-  monochromaticPalette10: [3, ['accent 3']], monochromaticPalette11: [3, ['accent 4']],
-  monochromaticPalette12: [3, ['accent 5']], monochromaticPalette13: [3, ['accent 6']],
+  colorfulPalette1: [
+    0,
+    repeat([0, -40, 20, -20, 40, -50, 30, -30, 50], ACCENTS),
+  ],
+  colorfulPalette2: [
+    0,
+    repeat([0, -40, 20, -20, 40, -50, 30, -30, 50], [1, 3, 5]),
+  ],
+  colorfulPalette3: [
+    0,
+    repeat([0, -40, 20, -20, 40, -50, 30, -30, 50], [2, 4, 6]),
+  ],
+  colorfulPalette4: [
+    0,
+    repeat([0, -40, 20, -20, 40, -50, 30, -30, 50], [6, 5, 4]),
+  ],
+  monochromaticPalette1: [1, ['accent 1']],
+  monochromaticPalette2: [1, ['accent 2']],
+  monochromaticPalette3: [1, ['accent 3']],
+  monochromaticPalette4: [1, ['accent 4']],
+  monochromaticPalette5: [1, ['accent 5']],
+  monochromaticPalette6: [1, ['accent 6']],
+  monochromaticPalette7: [
+    0,
+    [
+      'text 1 11',
+      'text 1 44',
+      'text 1 25',
+      'text 1 1',
+      'text 1 70',
+      'text 1 40',
+      'text 1 19',
+    ],
+  ],
+  monochromaticPalette8: [3, ['accent 1']],
+  monochromaticPalette9: [3, ['accent 2']],
+  monochromaticPalette10: [3, ['accent 3']],
+  monochromaticPalette11: [3, ['accent 4']],
+  monochromaticPalette12: [3, ['accent 5']],
+  monochromaticPalette13: [3, ['accent 6']],
 };
 
 /**

@@ -16,16 +16,35 @@ export function recordManualUndo(
   options: CommandOptions,
   apply: () => boolean,
 ): boolean {
-  const names = Array.isArray(options.sheetName) ? options.sheetName : [options.sheetName];
+  const names = Array.isArray(options.sheetName)
+    ? options.sheetName
+    : [options.sheetName];
   const states: { sheet: Worksheet; before: Map<string, CellData> }[] = [];
   for (const raw of names) {
-    const sheet = typeof raw === 'string' ? workbook.getSheetFromName(raw) : undefined;
-    if (sheet) states.push({ sheet, before: captureRect(sheet, 0, 0, sheet.getRowCount(), sheet.getColumnCount()) });
+    const sheet =
+      typeof raw === 'string' ? workbook.getSheetFromName(raw) : undefined;
+    if (sheet)
+      states.push({
+        sheet,
+        before: captureRect(
+          sheet,
+          0,
+          0,
+          sheet.getRowCount(),
+          sheet.getColumnCount(),
+        ),
+      });
   }
   const applied = apply();
   const changes: UndoArea[] = [];
   for (const { sheet, before } of states) {
-    const after = captureRect(sheet, 0, 0, sheet.getRowCount(), sheet.getColumnCount());
+    const after = captureRect(
+      sheet,
+      0,
+      0,
+      sheet.getRowCount(),
+      sheet.getColumnCount(),
+    );
     const diff = diffSnapshots(before, after);
     if (diff.length) changes.push({ sheetName: sheet.name(), changes: diff });
   }

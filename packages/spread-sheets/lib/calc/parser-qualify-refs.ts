@@ -9,7 +9,11 @@ import { astToText } from './parser-render.ts';
  * reference (`42`, `"hi"`) keeps its bare text, and workbook-scoped names get the dangling `!`
  * the trial writes for them.
  */
-export function qualifyFormulaRefs(text: string, sheetName: string, r1c1 = false): string {
+export function qualifyFormulaRefs(
+  text: string,
+  sheetName: string,
+  r1c1 = false,
+): string {
   try {
     const visit = (node: AstNode): AstNode => {
       if (node.kind === 'error') {
@@ -20,7 +24,12 @@ export function qualifyFormulaRefs(text: string, sheetName: string, r1c1 = false
         if (node.external) return node;
         // TASK 146 (defineName battery): workbook-scoped names render their refs with the trial's
         // dangling `!` (`!$B$2:$C$5`); a sheet name of `''` cannot render, so mark the node bare.
-        if (!node.sheet) return { ...node, sheet: sheetName, ...(sheetName === '' ? { bare: true } : {}) };
+        if (!node.sheet)
+          return {
+            ...node,
+            sheet: sheetName,
+            ...(sheetName === '' ? { bare: true } : {}),
+          };
         if (node.sheet === sheetName) return { ...node, sheet: '' };
         return node;
       }
@@ -44,7 +53,11 @@ export function qualifyFormulaRefs(text: string, sheetName: string, r1c1 = false
         case 'spill':
           return { ...node, ref: visit(node.ref) };
         case 'call':
-          return { ...node, callee: visit(node.callee), args: node.args.map(visit) };
+          return {
+            ...node,
+            callee: visit(node.callee),
+            args: node.args.map(visit),
+          };
         default:
           return node;
       }

@@ -25,7 +25,11 @@ export function updateMini(this: PanelState): void {
   // Reference select-all checkbox: checked whenever ANY field is visible (probe
   // .probe/api-sweep-item1b.json: hiding one field keeps the header checkbox true;
   // a header click while mixed sets every field hidden).
-  mini.setValue(0, 0, columns.length > 0 && columns.some(column => column.visible !== false));
+  mini.setValue(
+    0,
+    0,
+    columns.length > 0 && columns.some((column) => column.visible !== false),
+  );
   mini.setFormula(0, 1, null);
   mini.setValue(0, 1, sheet.getDataView()?.name ?? this.name);
   const showSource = this.options.showSource ?? 0;
@@ -40,10 +44,17 @@ export function updateMini(this: PanelState): void {
     const caption = String(column.caption ?? field);
     if (field.startsWith('=')) {
       const formula = field.slice(1);
-      try { mini.setFormula(row, 1, formula); } catch { mini.setValue(row, 1, field); }
+      try {
+        mini.setFormula(row, 1, formula);
+      } catch {
+        mini.setValue(row, 1, field);
+      }
     } else {
       mini.setFormula(row, 1, null);
-      const text = showSource === 3 || showSource === 1 ? `${caption} (${field})` : caption;
+      const text =
+        showSource === 3 || showSource === 1
+          ? `${caption} (${field})`
+          : caption;
       if (showSource) mini.setValue(row, 1, text);
       else mini.setValue(row, 1, { richText: [{ text }], text });
     }

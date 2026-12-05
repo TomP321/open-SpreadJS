@@ -30,7 +30,8 @@ export abstract class PdfCanvasText extends PdfCanvasTextMetrics {
     if (align === 'center') shift = -width / 2;
     else if (align === 'right' || align === 'end') shift = -width;
     const offset = this.baselineOffset(size);
-    const px = x + shift, py = y + offset;
+    const px = x + shift,
+      py = y + offset;
     const m = this.state.ctm;
     const rgba = this.textPaint();
     const missing: number[] = [];
@@ -50,8 +51,10 @@ export abstract class PdfCanvasText extends PdfCanvasTextMetrics {
     this.write('BT\n');
     // The text matrix carries the px->pt scale with the y axis flipped back,
     // so glyphs stay upright while the page space itself is y-down.
-    this.write(`${this.num(PX_TO_PT * m.a)} ${this.num(-PX_TO_PT * m.b)} ${this.num(-PX_TO_PT * m.c)} ${this.num(PX_TO_PT * m.d)} `
-      + `${this.num(this.dx(px, py))} ${this.num(this.dy(px, py))} Tm\n`);
+    this.write(
+      `${this.num(PX_TO_PT * m.a)} ${this.num(-PX_TO_PT * m.b)} ${this.num(-PX_TO_PT * m.c)} ${this.num(PX_TO_PT * m.d)} ` +
+        `${this.num(this.dx(px, py))} ${this.num(this.dy(px, py))} Tm\n`,
+    );
     this.write(`/${name.value} ${this.num(size)} Tf\n`);
     this.write(`${operand} Tj\nET\n`);
   }
@@ -68,11 +71,18 @@ function escapeBytes(bytes: number[]): string {
     switch (byte) {
       case 0x28:
       case 0x29:
-      case 0x5c: body += '\\' + String.fromCharCode(byte); break;
-      case 0x0a: body += '\\n'; break;
-      case 0x0d: body += '\\r'; break;
+      case 0x5c:
+        body += '\\' + String.fromCharCode(byte);
+        break;
+      case 0x0a:
+        body += '\\n';
+        break;
+      case 0x0d:
+        body += '\\r';
+        break;
       default:
-        if (byte < 0x20 || byte > 0x7e) body += '\\' + byte.toString(8).padStart(3, '0');
+        if (byte < 0x20 || byte > 0x7e)
+          body += '\\' + byte.toString(8).padStart(3, '0');
         else body += String.fromCharCode(byte);
     }
   }

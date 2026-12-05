@@ -30,25 +30,47 @@ proto.hasPointerCapture ??= () => false;
 function host(rows = 200, cols = 20) {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
   sheet.setRowCount(rows);
   sheet.setColumnCount(cols);
   const view = workbook._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   view.layout();
   view.computeSlots();
   return { workbook, sheet, view };
 }
 type View = ReturnType<typeof host>;
 
-function key(h: View, k: string, opts: { shiftKey?: boolean; ctrlKey?: boolean } = {}): void {
-  const codes: Record<string, number> = { PageDown: 34, PageUp: 33, End: 35, Home: 36 };
+function key(
+  h: View,
+  k: string,
+  opts: { shiftKey?: boolean; ctrlKey?: boolean } = {},
+): void {
+  const codes: Record<string, number> = {
+    PageDown: 34,
+    PageUp: 33,
+    End: 35,
+    Home: 36,
+  };
   const code = codes[k] ?? k.charCodeAt(0);
   h.view.root.focus();
   for (const type of ['keydown', 'keyup']) {
-    const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, key: k, code: k, shiftKey: !!opts.shiftKey, ctrlKey: !!opts.ctrlKey });
+    const event = new KeyboardEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      key: k,
+      code: k,
+      shiftKey: !!opts.shiftKey,
+      ctrlKey: !!opts.ctrlKey,
+    });
     Object.defineProperty(event, 'keyCode', { get: () => code });
     Object.defineProperty(event, 'which', { get: () => code });
     h.view.root.dispatchEvent(event);
@@ -69,7 +91,9 @@ const top = (h: View): number => h.sheet.getViewportTopRow(1);
 function trialPage(h: View): number {
   const rowHeight = h.sheet.getRowHeight(0) ?? 19;
   const frozen = h.sheet.frozenRowCount();
-  const pane = (h.view.viewHeight - h.view.headerHeight) / h.view.zoom - rowHeight * frozen;
+  const pane =
+    (h.view.viewHeight - h.view.headerHeight) / h.view.zoom -
+    rowHeight * frozen;
   const full = Math.floor(pane / rowHeight);
   return frozen > 0 ? full + frozen - 1 : full;
 }
@@ -124,8 +148,16 @@ describe('PageUp/PageDown scroll a whole page (official)', () => {
     place(h, 10);
     key(h, 'PageDown', { shiftKey: true });
     const [range] = h.sheet.getSelections();
-    expect([range.row, range.col, range.rowCount, range.colCount]).toEqual([10, 0, page + 1, 1]);
-    expect([h.sheet.getActiveRowIndex(), h.sheet.getActiveColumnIndex()]).toEqual([10, 0]);
+    expect([range.row, range.col, range.rowCount, range.colCount]).toEqual([
+      10,
+      0,
+      page + 1,
+      1,
+    ]);
+    expect([
+      h.sheet.getActiveRowIndex(),
+      h.sheet.getActiveColumnIndex(),
+    ]).toEqual([10, 0]);
     expect(top(h)).toBe(page);
   });
 
@@ -142,8 +174,19 @@ describe('PageUp/PageDown scroll a whole page (official)', () => {
       place(h, 50);
       h.view.showCell(50, 0, 0, 3);
       key(h, 'PageDown');
-      const frozenPage = Math.floor((((h.view.viewHeight - h.view.headerHeight) / h.view.zoom) - rowHeight * frozen) / rowHeight) + frozen - 1;
-      expect([frozen, h.sheet.getActiveRowIndex() - 50, top(h)]).toEqual([frozen, frozenPage, 50 + frozenPage]);
+      const frozenPage =
+        Math.floor(
+          ((h.view.viewHeight - h.view.headerHeight) / h.view.zoom -
+            rowHeight * frozen) /
+            rowHeight,
+        ) +
+        frozen -
+        1;
+      expect([frozen, h.sheet.getActiveRowIndex() - 50, top(h)]).toEqual([
+        frozen,
+        frozenPage,
+        50 + frozenPage,
+      ]);
     }
   });
 });
@@ -155,22 +198,33 @@ describe('Ctrl+End goes to the used range; navigationLast keeps the sheet end (o
     h.sheet.setValue(12, 7, 'x');
     place(h, 2, 2);
     key(h, 'End', { ctrlKey: true });
-    expect([h.sheet.getActiveRowIndex(), h.sheet.getActiveColumnIndex()]).toEqual([29, 7]);
+    expect([
+      h.sheet.getActiveRowIndex(),
+      h.sheet.getActiveColumnIndex(),
+    ]).toEqual([29, 7]);
   });
 
   it('lands on A1 on a sheet that never had content', () => {
     const h = host();
     place(h, 5, 1);
     key(h, 'End', { ctrlKey: true });
-    expect([h.sheet.getActiveRowIndex(), h.sheet.getActiveColumnIndex()]).toEqual([0, 0]);
+    expect([
+      h.sheet.getActiveRowIndex(),
+      h.sheet.getActiveColumnIndex(),
+    ]).toEqual([0, 0]);
   });
 
   it('commandManager navigationLast still goes to the sheet last row/column', () => {
     const h = host();
     for (let r = 0; r < 30; r++) h.sheet.setValue(r, 0, r);
     place(h, 2, 2);
-    h.workbook.commandManager().execute({ cmd: 'navigationLast', sheetName: h.sheet.name() });
-    expect([h.sheet.getActiveRowIndex(), h.sheet.getActiveColumnIndex()]).toEqual([199, 19]);
+    h.workbook
+      .commandManager()
+      .execute({ cmd: 'navigationLast', sheetName: h.sheet.name() });
+    expect([
+      h.sheet.getActiveRowIndex(),
+      h.sheet.getActiveColumnIndex(),
+    ]).toEqual([199, 19]);
   });
 
   it('Shift+Ctrl+End extends the selection to the sheet end', () => {
@@ -179,6 +233,8 @@ describe('Ctrl+End goes to the used range; navigationLast keeps the sheet end (o
     place(h, 0);
     key(h, 'End', { ctrlKey: true, shiftKey: true });
     const [range] = h.sheet.getSelections();
-    expect([range.row, range.col, range.rowCount, range.colCount]).toEqual([0, 0, 200, 20]);
+    expect([range.row, range.col, range.rowCount, range.colCount]).toEqual([
+      0, 0, 200, 20,
+    ]);
   });
 });

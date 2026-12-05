@@ -4,13 +4,20 @@ import { lettersToIndex } from './source.ts';
 import type { ManagerState } from './manager-state.ts';
 import { nextCacheId } from './manager-cache-id.ts';
 import { entryToOptions } from './manager-restore-options.ts';
-function cacheToSource(cache: Record<string, unknown> | undefined): string | undefined {
+function cacheToSource(
+  cache: Record<string, unknown> | undefined,
+): string | undefined {
   if (!cache) return undefined;
   if (cache.sourceName) return '=' + String(cache.sourceName);
-  if (cache.sheet && cache.ref) return `${String(cache.sheet)}!${String(cache.ref)}`;
+  if (cache.sheet && cache.ref)
+    return `${String(cache.sheet)}!${String(cache.ref)}`;
   return undefined;
 }
-export function restorePivotTable(this: ManagerState, entry: Record<string, unknown>, cache: Record<string, unknown> | undefined): PivotTable | undefined {
+export function restorePivotTable(
+  this: ManagerState,
+  entry: Record<string, unknown>,
+  cache: Record<string, unknown> | undefined,
+): PivotTable | undefined {
   const name = String(entry.name ?? '');
   if (!name || this.findByName(name)) return undefined;
   const source = cacheToSource(cache);
@@ -20,13 +27,28 @@ export function restorePivotTable(this: ManagerState, entry: Record<string, unkn
   // Trial layout semantics in the JSON: no flags = compact, fields with
   // `compact:false` = outline, fields additionally `outline:false` = tabular.
   // The legacy JSON fields array is an unchecked list of field descriptors.
-  const fieldEntries = Array.isArray(entry.fields) ? entry.fields as Record<string, unknown>[] : [];
+  const fieldEntries = Array.isArray(entry.fields)
+    ? (entry.fields as Record<string, unknown>[])
+    : [];
   let layoutType: PivotTableLayoutType = PivotTableLayoutType.compact;
-  if (fieldEntries.some(f => f.outline === false)) layoutType = PivotTableLayoutType.tabular;
-  else if (fieldEntries.some(f => f.compact === false)) layoutType = PivotTableLayoutType.outline;
-  const theme = String(entry.styleName ?? '').replace(/^PivotStyle/i, '').toLowerCase() || 'light0';
+  if (fieldEntries.some((f) => f.outline === false))
+    layoutType = PivotTableLayoutType.tabular;
+  else if (fieldEntries.some((f) => f.compact === false))
+    layoutType = PivotTableLayoutType.outline;
+  const theme =
+    String(entry.styleName ?? '')
+      .replace(/^PivotStyle/i, '')
+      .toLowerCase() || 'light0';
   const options = entryToOptions(entry);
-  const table = new PivotTable(name, this.sheet, row, col, layoutType, theme, options);
+  const table = new PivotTable(
+    name,
+    this.sheet,
+    row,
+    col,
+    layoutType,
+    theme,
+    options,
+  );
   const cacheId = Number(entry.cacheId) || nextCacheId(this.sheet.parent);
   table._setCacheId(cacheId);
   this.tables.push(table);
@@ -34,7 +56,7 @@ export function restorePivotTable(this: ManagerState, entry: Record<string, unkn
     table._init(source ?? '', row, col);
     table._restoreFields(entry, cache);
   } catch {
-    this.tables = this.tables.filter(item => item !== table);
+    this.tables = this.tables.filter((item) => item !== table);
     throw new Error('invalid pivot table entry');
   }
   table._resyncSlicers();

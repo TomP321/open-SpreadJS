@@ -9,7 +9,11 @@
  * while `paintPrintPage` is synchronous.
  */
 export { PdfResourcePool } from './pdf-resource-pool.ts';
-export { PdfPattern, PdfLinearGradient, type PdfPaintStyle } from './pdf-paint-style.ts';
+export {
+  PdfPattern,
+  PdfLinearGradient,
+  type PdfPaintStyle,
+} from './pdf-paint-style.ts';
 export { createPdfReport, type PdfReport } from './pdf-report.ts';
 export { rasterize, sourceSize, splitRgba, type Raster } from './pdf-raster.ts';
 export { averageColor } from './pdf-pattern-color.ts';

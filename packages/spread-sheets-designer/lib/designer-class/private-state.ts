@@ -1,8 +1,12 @@
-import type { Root } from "react-dom/client";
-import type { Designer } from "../designer.ts";
-import type { DialogState, DesignerEventHandler, SaveFileResult } from "../designer-api.ts";
-import type { Workbook } from "../core-internals.ts";
-import type { IDesignerConfig, ITheme } from "../types.ts";
+import type { Root } from 'react-dom/client';
+import type { Designer } from '../designer.ts';
+import type {
+  DialogState,
+  DesignerEventHandler,
+  SaveFileResult,
+} from '../designer-api.ts';
+import type { Workbook } from '../core-internals.ts';
+import type { IDesignerConfig, ITheme } from '../types.ts';
 
 interface DesignerPrivateState {
   workbook: Workbook;

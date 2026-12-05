@@ -1,8 +1,8 @@
-import type { Workbook } from "../core-internals.ts";
-import type { ICommand, CommandState } from "./command.ts";
-import type { IDesignerConfig } from "./config.ts";
-import type { MessageBoxIcon, MessageBoxButtons } from "./message-box.ts";
-import type { ITheme } from "./theme.ts";
+import type { Workbook } from '../core-internals.ts';
+import type { ICommand, CommandState } from './command.ts';
+import type { IDesignerConfig } from './config.ts';
+import type { MessageBoxIcon, MessageBoxButtons } from './message-box.ts';
+import type { ITheme } from './theme.ts';
 
 /**
  * Contratto dell'istanza Designer ricevuta dalle callback getState, execute e init.

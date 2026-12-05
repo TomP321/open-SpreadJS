@@ -9,11 +9,19 @@ export function filterClear(receiver: RowFilterBase, col?: number): void {
   if (!sheet) return;
   const columns = col === undefined ? [...state.filteredColumns] : [col];
   const info = state.eventArgs(columns, Filter.FilterActionType.unfilter);
-  sheet._emit(state.tableName ? Events.TableFilterClearing : Events.RangeFilterClearing, info);
+  sheet._emit(
+    state.tableName ? Events.TableFilterClearing : Events.RangeFilterClearing,
+    info,
+  );
   for (const c of columns) state.filteredColumns.delete(c);
   if (col === undefined) state.filtered.clear();
   else if (state.range)
-    for (let row = state.range.row; row < state.range.row + state.range.rowCount; row++) state.filtered.delete(row);
+    for (
+      let row = state.range.row;
+      row < state.range.row + state.range.rowCount;
+      row++
+    )
+      state.filtered.delete(row);
   // The standard `onFilter` hook (TASK 105, trial probe) receives the POST-unfilter
   // args (empty filtered-out list for the released rows) and restores visibility; a
   // subclass that replaces `onFilter` opts out of the visibility handling, like the trial.
@@ -24,5 +32,8 @@ export function filterClear(receiver: RowFilterBase, col?: number): void {
     const top = Number(sheet.settings.topCellIndex ?? 0);
     if (top > state.range.row) sheet.settings.topCellIndex = state.range.row;
   }
-  sheet._emit(state.tableName ? Events.TableFilterCleared : Events.RangeFilterCleared, info);
+  sheet._emit(
+    state.tableName ? Events.TableFilterCleared : Events.RangeFilterCleared,
+    info,
+  );
 }

@@ -15,7 +15,8 @@ export const tableSheetCommands: Record<string, SweepCommand> = {
       const view = sheet.getDataView();
       let name: string | undefined;
       if (typeof options.name === 'string') name = options.name;
-      else if (typeof options.columnName === 'string') name = options.columnName;
+      else if (typeof options.columnName === 'string')
+        name = options.columnName;
       if (!view || typeof view.addColumn !== 'function' || !name) return false;
       view.addColumn(name);
       return true;
@@ -27,13 +28,28 @@ export const tableSheetCommands: Record<string, SweepCommand> = {
       const sheet = sheetAt(context, options);
       if (!(sheet instanceof TableSheet)) return false;
       // The command accesses the existing private column-info array on the view.
-      const view = sheet.getDataView() as unknown as { columnInfos?: { name: string; caption?: string }[] };
+      const view = sheet.getDataView() as unknown as {
+        columnInfos?: { name: string; caption?: string }[];
+      };
       const index = num(options.col) ?? num(options.index);
       const info = index === undefined ? undefined : view?.columnInfos?.[index];
       if (!info) return false;
       let changed = false;
-      if (typeof options.name === 'string' && options.name && options.name !== info.name) { info.name = options.name; changed = true; }
-      if (typeof options.caption === 'string' && options.caption !== info.caption) { info.caption = options.caption; changed = true; }
+      if (
+        typeof options.name === 'string' &&
+        options.name &&
+        options.name !== info.name
+      ) {
+        info.name = options.name;
+        changed = true;
+      }
+      if (
+        typeof options.caption === 'string' &&
+        options.caption !== info.caption
+      ) {
+        info.caption = options.caption;
+        changed = true;
+      }
       if (!changed) return false;
       return true;
     },
@@ -46,8 +62,10 @@ export const tableSheetCommands: Record<string, SweepCommand> = {
       const view = sheet.getDataView();
       let name: string | undefined;
       if (typeof options.name === 'string') name = options.name;
-      else if (typeof options.columnName === 'string') name = options.columnName;
-      if (!view || typeof view.removeColumn !== 'function' || !name) return false;
+      else if (typeof options.columnName === 'string')
+        name = options.columnName;
+      if (!view || typeof view.removeColumn !== 'function' || !name)
+        return false;
       view.removeColumn(name);
       return true;
     },

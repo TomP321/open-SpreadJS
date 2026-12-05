@@ -20,19 +20,37 @@ export function resolveColor(value: unknown): unknown {
 }
 
 /** Resolves theme colour tokens against the active document palette. */
-export function resolveThemeStyle(style: Style | undefined, palette?: Record<string, string>): Style | undefined {
+export function resolveThemeStyle(
+  style: Style | undefined,
+  palette?: Record<string, string>,
+): Style | undefined {
   if (!style) return undefined;
   const result = Object.assign(new Style(), style);
   const color = (value: unknown) => {
-    if (typeof value !== 'string' || !palette?.[value]) return resolveColor(value);
+    if (typeof value !== 'string' || !palette?.[value])
+      return resolveColor(value);
     const base = value.replace(/ -?\d+(?:\.\d+)?$/, '');
     // Public built-in palette facts include the reference's quantized tints.
     for (const known of [THEME_COLORS, THEME_COLORS_2013])
-      if (known[value] && known[base] && palette[base] && known[base].toLowerCase() === palette[base].toLowerCase()) return known[value];
+      if (
+        known[value] &&
+        known[base] &&
+        palette[base] &&
+        known[base].toLowerCase() === palette[base].toLowerCase()
+      )
+        return known[value];
     return palette[value];
   };
-  for (const key of ['backColor', 'foreColor']) if (typeof result[key] === 'string') result[key] = color(result[key]);
-  for (const key of ['borderLeft', 'borderRight', 'borderTop', 'borderBottom', 'borderHorizontal', 'borderVertical']) {
+  for (const key of ['backColor', 'foreColor'])
+    if (typeof result[key] === 'string') result[key] = color(result[key]);
+  for (const key of [
+    'borderLeft',
+    'borderRight',
+    'borderTop',
+    'borderBottom',
+    'borderHorizontal',
+    'borderVertical',
+  ]) {
     // Style has open unknown slots; the border keys hold structural LineBorder values.
     const border = result[key] as LineBorder | undefined;
     if (!border) continue;

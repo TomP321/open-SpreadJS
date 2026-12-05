@@ -23,9 +23,15 @@ import { fallbackIcons } from './icons/fallback.tsx';
  * Paste, number and cell-editor menus also use these fonts' outlines, converted to paths
  * with fontTools. See the letter and menu refinement modules under ./icons/.
  */
-interface IconProps { className?: string; size?: number }
+interface IconProps {
+  className?: string;
+  size?: number;
+}
 const themedIcons: Record<string, React.ReactNode> = Object.fromEntries(
-  Object.entries(icons).map(([name, content]) => [name, themedIcon(name, content)]),
+  Object.entries(icons).map(([name, content]) => [
+    name,
+    themedIcon(name, content),
+  ]),
 );
 const themedFallback = themedIcon('', fallbackIcons.default);
 
@@ -35,17 +41,23 @@ export function iconColourCount(className?: string): number {
   if (!node) return 0;
   const colours = new Set<string>();
   const visit = (value: unknown): void => {
-    if (Array.isArray(value)) { value.forEach(visit); return; }
+    if (Array.isArray(value)) {
+      value.forEach(visit);
+      return;
+    }
     if (!React.isValidElement<React.SVGProps<SVGElement>>(value)) return;
     const { fill, stroke, children } = value.props;
-    for (const colour of [fill, stroke]) if (typeof colour === 'string' && colour !== 'none') colours.add(colour);
+    for (const colour of [fill, stroke])
+      if (typeof colour === 'string' && colour !== 'none') colours.add(colour);
     React.Children.forEach(children, visit);
   };
   visit(node);
   return colours.size;
 }
 
-export function hasIcon(className?: string): boolean { return !!className && !!icons[className]; }
+export function hasIcon(className?: string): boolean {
+  return !!className && !!icons[className];
+}
 
 export const DesignerIcon: React.FC<IconProps> = ({ className, size = 16 }) => {
   const style = useIconStyle();

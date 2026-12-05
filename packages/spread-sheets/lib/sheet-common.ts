@@ -7,8 +7,20 @@
  * structures) so no class module can be dragged into a cycle through it.
  */
 export { coordinate, outOfBounds, count } from './sheet-common/coordinates.ts';
-export { _worksheetDataChanged, _deferWorksheetDataChanged } from './sheet-common/data-events.ts';
+export {
+  _worksheetDataChanged,
+  _deferWorksheetDataChanged,
+} from './sheet-common/data-events.ts';
 export { subtractRange } from './sheet-common/subtract-range.ts';
-export type { CellData, AreaData, DirtyCell } from './sheet-common/storage-types.ts';
-export type { SerializationOptions, LiveWorkbookOptions, WorkbookOptions, WorksheetOptions } from './sheet-common/option-types.ts';
+export type {
+  CellData,
+  AreaData,
+  DirtyCell,
+} from './sheet-common/storage-types.ts';
+export type {
+  SerializationOptions,
+  LiveWorkbookOptions,
+  WorkbookOptions,
+  WorksheetOptions,
+} from './sheet-common/option-types.ts';
 export { Batching } from './sheet-common/batching.ts';

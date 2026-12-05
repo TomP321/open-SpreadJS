@@ -22,7 +22,9 @@ export type ValidatorState = Omit<DefaultDataValidator, never> & {
 };
 
 // The view exposes private state on the original receiver, without copying or changing the class.
-export function validatorState(validator: DefaultDataValidator): ValidatorState {
+export function validatorState(
+  validator: DefaultDataValidator,
+): ValidatorState {
   // The members are declared on DefaultDataValidator; their visibility is unchanged.
   return validator as unknown as ValidatorState;
 }

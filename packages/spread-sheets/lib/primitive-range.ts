@@ -13,8 +13,10 @@ export class Range {
   ) {}
   contains(row: number, col: number, rowCount = 1, colCount = 1): boolean {
     return (
-      (this.row === -1 || (row >= this.row && row + rowCount <= this.row + this.rowCount)) &&
-      (this.col === -1 || (col >= this.col && col + colCount <= this.col + this.colCount))
+      (this.row === -1 ||
+        (row >= this.row && row + rowCount <= this.row + this.rowCount)) &&
+      (this.col === -1 ||
+        (col >= this.col && col + colCount <= this.col + this.colCount))
     );
   }
   containsRange(range: Range): boolean {
@@ -23,11 +25,17 @@ export class Range {
   equals(range: Range): boolean {
     return (
       !!range &&
-      ['row', 'col', 'rowCount', 'colCount'].every((k) => this[k as keyof Range] === range[k as keyof Range])
+      ['row', 'col', 'rowCount', 'colCount'].every(
+        (k) => this[k as keyof Range] === range[k as keyof Range],
+      )
     );
   }
   /** Restituisce l’intersezione, espandendo gli interi assi secondo le dimensioni passate, oppure null se non si sovrappongono. */
-  getIntersect(range: Range, maxRowCount: number, maxColumnCount: number): Range | null {
+  getIntersect(
+    range: Range,
+    maxRowCount: number,
+    maxColumnCount: number,
+  ): Range | null {
     const a = this.normalized(maxRowCount, maxColumnCount),
       b = range.normalized(maxRowCount, maxColumnCount);
     const r = Math.max(a.row, b.row),
@@ -36,7 +44,12 @@ export class Range {
       cc = Math.min(a.col + a.colCount, b.col + b.colCount) - c;
     return rc > 0 && cc > 0 ? new Range(r, c, rc, cc) : null;
   }
-  intersect(row: number, col: number, rowCount: number, colCount: number): boolean {
+  intersect(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ): boolean {
     return !!this.getIntersect(
       new Range(row, col, rowCount, colCount),
       Number.MAX_SAFE_INTEGER,
@@ -59,8 +72,12 @@ export class Range {
     return new Range(
       r,
       c,
-      r === -1 ? -1 : Math.max(this.row + this.rowCount, range.row + range.rowCount) - r,
-      c === -1 ? -1 : Math.max(this.col + this.colCount, range.col + range.colCount) - c,
+      r === -1
+        ? -1
+        : Math.max(this.row + this.rowCount, range.row + range.rowCount) - r,
+      c === -1
+        ? -1
+        : Math.max(this.col + this.colCount, range.col + range.colCount) - c,
     );
   }
   normalized(rows: number, columns: number): Range {

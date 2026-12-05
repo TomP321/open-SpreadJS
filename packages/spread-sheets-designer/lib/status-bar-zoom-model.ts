@@ -15,14 +15,22 @@ export function zoomSliderX(value: number): number {
   // (`(k−248)/12 + 57`, so 3.71 → 113.016 … 4 → 119). Measured lag of the trial's own render is
   // ≤ 0.014 px — the old integer rounding was up to 2 px off near the track ends (TASK 158's
   // recorded residual, closed here).
-  const q = Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value)) * 100) / 100;
+  const q =
+    Math.round(Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, value)) * 100) / 100;
   const k = q * 248;
   let left: number;
   switch (true) {
-    case q <= 0.27: left = (k - 65) / 3; break;
-    case q <= 1: left = (k - 65) / 3 - 2; break;
-    case q <= 3.7: left = (k - 248) / 12 + 59; break;
-    default: left = (k - 248) / 12 + 57;
+    case q <= 0.27:
+      left = (k - 65) / 3;
+      break;
+    case q <= 1:
+      left = (k - 65) / 3 - 2;
+      break;
+    case q <= 3.7:
+      left = (k - 248) / 12 + 59;
+      break;
+    default:
+      left = (k - 248) / 12 + 57;
   }
   return Math.max(-1, Math.min(119, left));
 }
@@ -37,14 +45,25 @@ export function zoomSliderX(value: number): number {
  * rounded to 12 significant digits (`0.322580645161`, `3.90322580645`), so the result is
  * formatted the same way.
  */
-export function zoomSliderValueAt(clientX: number, trackLeft: number, trackWidth: number): number {
+export function zoomSliderValueAt(
+  clientX: number,
+  trackLeft: number,
+  trackWidth: number,
+): number {
   const px = Math.round(((clientX - trackLeft) / trackWidth) * 125);
   let grid: number;
   switch (true) {
-    case px < 5: grid = 62; break;
-    case px <= 58: grid = 65 + 3 * px; break;
-    case px <= 62: grid = 248; break;
-    default: grid = Math.min(992, 248 + 12 * (px - 63));
+    case px < 5:
+      grid = 62;
+      break;
+    case px <= 58:
+      grid = 65 + 3 * px;
+      break;
+    case px <= 62:
+      grid = 248;
+      break;
+    default:
+      grid = Math.min(992, 248 + 12 * (px - 63));
   }
   return parseFloat((grid / 248).toPrecision(12));
 }

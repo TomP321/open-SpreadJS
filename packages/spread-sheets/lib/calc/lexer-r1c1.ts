@@ -5,5 +5,7 @@ import { scanRcCell } from './lexer-rc-cell.ts';
 import { scanRcAxis } from './lexer-rc-axis.ts';
 
 export function scanR1C1(this: LexerState): Token | undefined {
-  return scanRcRange.call(this) ?? scanRcCell.call(this) ?? scanRcAxis.call(this);
+  return (
+    scanRcRange.call(this) ?? scanRcCell.call(this) ?? scanRcAxis.call(this)
+  );
 }

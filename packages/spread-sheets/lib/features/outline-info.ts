@@ -37,4 +37,12 @@ export class OutlineInfo {
   }
 }
 
-instanceProperties(OutlineInfo, 'children', 'parent', 'model', 'start', 'end', 'level');
+instanceProperties(
+  OutlineInfo,
+  'children',
+  'parent',
+  'model',
+  'start',
+  'end',
+  'level',
+);

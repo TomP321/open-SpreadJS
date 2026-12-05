@@ -30,7 +30,11 @@ export function regressionWithArgs(
   return my - slope * mx;
 }
 
-export function regression(args: Args, ctx: EvalContext, mode: 'slope' | 'intercept'): Value {
+export function regression(
+  args: Args,
+  ctx: EvalContext,
+  mode: 'slope' | 'intercept',
+): Value {
   const result = regressionWithArgs(args, ctx, 0, 1, mode);
   return isError(result) ? result : numeric(result);
 }

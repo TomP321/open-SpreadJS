@@ -3,16 +3,32 @@ import { type EventInfo, type ModelEvent } from '../events.ts';
 import { CommandManager } from '../commands.ts';
 import { ltext } from '../localization.ts';
 import { instanceProperties } from '../not-implemented.ts';
-import { registerControl, unregisterControl, findControl as findRegistered } from './controls.ts';
+import {
+  registerControl,
+  unregisterControl,
+  findControl as findRegistered,
+} from './controls.ts';
 import { type FormulaEditorOptions } from './formula-panel-types.ts';
 import { Commands } from './formula-panel-commands.ts';
-import { formulaEditorAttach, formulaEditorDetachEvents, formulaEditorRefresh, formulaEditorReadCell, formulaEditorCommitToActiveCell } from './formula-panel-binding.ts';
+import {
+  formulaEditorAttach,
+  formulaEditorDetachEvents,
+  formulaEditorRefresh,
+  formulaEditorReadCell,
+  formulaEditorCommitToActiveCell,
+} from './formula-panel-binding.ts';
 import { formulaEditorFormat } from './formula-panel-format.ts';
 import { formulaEditorToggleReferences } from './formula-panel-toggle.ts';
-import { formulaEditorOpenHints, formulaEditorCloseHints, formulaEditorShowHintsLive, formulaEditorExitEdit } from './formula-panel-hints.ts';
+import {
+  formulaEditorOpenHints,
+  formulaEditorCloseHints,
+  formulaEditorShowHintsLive,
+  formulaEditorExitEdit,
+} from './formula-panel-hints.ts';
 
 function hostElement(host: HTMLElement | string): HTMLElement {
-  const element = typeof host === 'string' ? document.getElementById(host) : host;
+  const element =
+    typeof host === 'string' ? document.getElementById(host) : host;
   if (!element) throw new Error('Control host not found');
   return element;
 }
@@ -23,7 +39,9 @@ function hostElement(host: HTMLElement | string): HTMLElement {
  * @returns {FormulaEditor | undefined} - L'editor o undefined se sull'host non è registrato un FormulaEditor.
  * @throws se l'id di tipo stringa non corrisponde a un elemento.
  */
-export function findControl(host: HTMLElement | string): FormulaEditor | undefined {
+export function findControl(
+  host: HTMLElement | string,
+): FormulaEditor | undefined {
   const control = findRegistered(host);
   return control instanceof FormulaEditor ? control : undefined;
 }
@@ -54,7 +72,10 @@ export class FormulaEditor {
     // ActiveCell is only reassigned after SelectionChanged fires, so follow the
     // event's new selection top-left (falls back to the active cell).
     // EventInfo is intentionally open; SelectionChanged supplies this structural range payload.
-    const selection = (info.newSelections as { row: number; column?: number; col?: number }[] | undefined)?.[0];
+    const selection = (
+      info.newSelections as
+        { row: number; column?: number; col?: number }[] | undefined
+    )?.[0];
     const col = selection?.column ?? selection?.col;
     if (selection && col !== undefined) this.readCell(selection.row, col);
     else this.refresh();
@@ -72,7 +93,10 @@ export class FormulaEditor {
     input.className = 'sheetsmith-formula-panel-input';
     input.spellcheck = false;
     input.setAttribute('role', 'textbox');
-    input.setAttribute('aria-label', ltext('controls.formulaPanel', 'Formula panel'));
+    input.setAttribute(
+      'aria-label',
+      ltext('controls.formulaPanel', 'Formula panel'),
+    );
     input.addEventListener('input', () => this.showHintsLive());
     panel.appendChild(input);
     this.host.appendChild(panel);

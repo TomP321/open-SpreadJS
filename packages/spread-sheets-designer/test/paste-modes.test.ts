@@ -29,9 +29,20 @@ function setup(): { designer: any; sheet: any } {
   plain.backColor = '#00ff00';
   plain.formatter = '0';
   for (let col = 4; col < 10; col++) sheet.setStyle(0, col, plain);
-  (sheet as any)._clipboardSource = () => ({ sheetName: sheet.name(), row: 0, col: 0, rowCount: 1, colCount: 3 });
+  (sheet as any)._clipboardSource = () => ({
+    sheetName: sheet.name(),
+    row: 0,
+    col: 0,
+    rowCount: 1,
+    colCount: 3,
+  });
   (sheet as any)._clipboardMode = () => 'copy';
-  const designer = { gc: GC, getWorkbook: () => workbook, spreadsheet: workbook, invalidate: () => undefined };
+  const designer = {
+    gc: GC,
+    getWorkbook: () => workbook,
+    spreadsheet: workbook,
+    invalidate: () => undefined,
+  };
   return { designer, sheet };
 }
 
@@ -44,14 +55,22 @@ const at = (sheet: any, col: number) => ({
   border: sheet.getActualStyle(0, col)?.borderLeft ? 'line' : 'none',
 });
 
-const select = (sheet: any, col: number): void => { sheet.setSelection(0, col, 1, 1); sheet.setActiveCell(0, col); };
+const select = (sheet: any, col: number): void => {
+  sheet.setSelection(0, col, 1, 1);
+  sheet.setActiveCell(0, col);
+};
 
 describe('context-menu paste modes', () => {
   it('pasteAll copies values, formulas and formatting', () => {
     const { designer, sheet } = setup();
     select(sheet, 4);
     pasteClipboard(designer, 'all');
-    expect(at(sheet, 4)).toMatchObject({ value: 3, weight: 'bold', back: '#ffff00', formatter: '0.00' });
+    expect(at(sheet, 4)).toMatchObject({
+      value: 3,
+      weight: 'bold',
+      back: '#ffff00',
+      formatter: '0.00',
+    });
     expect(at(sheet, 5).value).toBe(4);
     expect(at(sheet, 6).formula).toBe('A1+B1');
   });
@@ -69,21 +88,34 @@ describe('context-menu paste modes', () => {
     const { designer, sheet } = setup();
     select(sheet, 4);
     pasteClipboard(designer, 'values');
-    expect(at(sheet, 6)).toMatchObject({ value: 7, formula: null, back: '#00ff00' });
+    expect(at(sheet, 6)).toMatchObject({
+      value: 7,
+      formula: null,
+      back: '#00ff00',
+    });
   });
 
   it('pasteFormatting writes only the style', () => {
     const { designer, sheet } = setup();
     select(sheet, 4);
     pasteClipboard(designer, 'formatting');
-    expect(at(sheet, 4)).toMatchObject({ value: null, formula: null, weight: 'bold', back: '#ffff00' });
+    expect(at(sheet, 4)).toMatchObject({
+      value: null,
+      formula: null,
+      weight: 'bold',
+      back: '#ffff00',
+    });
   });
 
   it('values+formatting writes both, like the trial', () => {
     const { designer, sheet } = setup();
     select(sheet, 4);
     pasteClipboard(designer, 'values-format');
-    expect(at(sheet, 4)).toMatchObject({ value: 3, weight: 'bold', formatter: '0.00' });
+    expect(at(sheet, 4)).toMatchObject({
+      value: 3,
+      weight: 'bold',
+      formatter: '0.00',
+    });
   });
 
   it('formulas+formatting pastes formulas and formatting only', () => {
@@ -98,7 +130,12 @@ describe('context-menu paste modes', () => {
     const { designer, sheet } = setup();
     select(sheet, 4);
     pasteClipboard(designer, 'values-numberformat');
-    expect(at(sheet, 4)).toMatchObject({ value: 3, weight: 'normal', back: '#00ff00', formatter: '0.00' });
+    expect(at(sheet, 4)).toMatchObject({
+      value: 3,
+      weight: 'normal',
+      back: '#00ff00',
+      formatter: '0.00',
+    });
   });
 
   it('all-except-borders leaves the target border untouched', () => {
@@ -170,11 +207,19 @@ describe('Paste Options tile over a larger selection (TASK 106)', () => {
     sheet.setActiveCell(2, 4);
     sheet.setSelection(2, 4, 2, 6); // setActiveCell first: it would collapse a block selection
     pasteClipboard(designer, 'values');
-    for (let row = 2; row < 4; row++) for (let col = 4; col < 10; col++) {
-      expect(sheet.getValue(row, col), `r${row}c${col}`).toBe([3, 4, 7][(col - 4) % 3]);
-      expect(sheet.getFormula(row, col), `formula r${row}c${col}`).toBeNull(); // values only
-    }
-    expect(sheet.getSelections().at(-1)).toMatchObject({ row: 2, col: 4, rowCount: 2, colCount: 6 });
+    for (let row = 2; row < 4; row++)
+      for (let col = 4; col < 10; col++) {
+        expect(sheet.getValue(row, col), `r${row}c${col}`).toBe(
+          [3, 4, 7][(col - 4) % 3],
+        );
+        expect(sheet.getFormula(row, col), `formula r${row}c${col}`).toBeNull(); // values only
+      }
+    expect(sheet.getSelections().at(-1)).toMatchObject({
+      row: 2,
+      col: 4,
+      rowCount: 2,
+      colCount: 6,
+    });
   });
 
   it('a non-multiple selection pastes the block once, like the trial', () => {
@@ -182,7 +227,15 @@ describe('Paste Options tile over a larger selection (TASK 106)', () => {
     sheet.setActiveCell(2, 4);
     sheet.setSelection(2, 4, 2, 5); // 5 is not a multiple of the 3-column block
     pasteClipboard(designer, 'values');
-    expect([sheet.getValue(2, 4), sheet.getValue(2, 5), sheet.getValue(2, 6)]).toEqual([3, 4, 7]);
-    expect([sheet.getValue(2, 7), sheet.getValue(2, 8), sheet.getValue(2, 9)]).toEqual([null, null, null]);
+    expect([
+      sheet.getValue(2, 4),
+      sheet.getValue(2, 5),
+      sheet.getValue(2, 6),
+    ]).toEqual([3, 4, 7]);
+    expect([
+      sheet.getValue(2, 7),
+      sheet.getValue(2, 8),
+      sheet.getValue(2, 9),
+    ]).toEqual([null, null, null]);
   });
 });

@@ -1,11 +1,19 @@
 import type { PivotTableTheme } from '../pivot/theme.ts';
 import { builtInPivotTheme } from '../pivot/theme-statics.ts';
-import { type SlicerStyle, type TimelineStyle, SlicerStyles, TimelineStyles } from '../features/slicers/styles.ts';
+import {
+  type SlicerStyle,
+  type TimelineStyle,
+  SlicerStyles,
+  TimelineStyles,
+} from '../features/slicers/styles.ts';
 import type { Workbook } from '../workbook.ts';
 import { workbookState } from './state.ts';
 
 /** Finds the built-in slicer/timeline style whose registered name matches (case-insensitive). */
-function findBuiltInSlicerStyle<T extends SlicerStyle>(catalogue: unknown, name: string): T | undefined {
+function findBuiltInSlicerStyle<T extends SlicerStyle>(
+  catalogue: unknown,
+  name: string,
+): T | undefined {
   // Style factories are installed dynamically as named catalogue members.
   const holder = catalogue as Record<string, unknown>;
   const key = String(name).toLowerCase();
@@ -14,14 +22,23 @@ function findBuiltInSlicerStyle<T extends SlicerStyle>(catalogue: unknown, name:
     if (typeof factory !== 'function' || entry === 'constructor') continue;
     // Known catalogue factories return the style subtype chosen by the caller.
     const style = (factory as () => T).call(catalogue);
-    if (style && String(style.name?.() ?? '').toLowerCase() === key) return style;
+    if (style && String(style.name?.() ?? '').toLowerCase() === key)
+      return style;
   }
   return undefined;
 }
 
-export function resolvedDefaultThemes(this: Workbook): { pivot?: PivotTableTheme; slicer?: SlicerStyle; timeline?: TimelineStyle } {
+export function resolvedDefaultThemes(this: Workbook): {
+  pivot?: PivotTableTheme;
+  slicer?: SlicerStyle;
+  timeline?: TimelineStyle;
+} {
   const state = workbookState(this);
-  const out: { pivot?: PivotTableTheme; slicer?: SlicerStyle; timeline?: TimelineStyle } = {};
+  const out: {
+    pivot?: PivotTableTheme;
+    slicer?: SlicerStyle;
+    timeline?: TimelineStyle;
+  } = {};
   const stored = state._defaultThemes.pivot;
   if (typeof stored === 'string') {
     // TASK 93: the gallery's Set As Default stores a theme name; resolve both
@@ -32,12 +49,18 @@ export function resolvedDefaultThemes(this: Workbook): { pivot?: PivotTableTheme
   } else if (stored) out.pivot = stored;
   const storedSlicer = state._defaultThemes.slicer;
   if (typeof storedSlicer === 'string') {
-    const style = findBuiltInSlicerStyle<SlicerStyle>(SlicerStyles, storedSlicer);
+    const style = findBuiltInSlicerStyle<SlicerStyle>(
+      SlicerStyles,
+      storedSlicer,
+    );
     if (style) out.slicer = style;
   } else if (storedSlicer) out.slicer = storedSlicer;
   const storedTimeline = state._defaultThemes.timeline;
   if (typeof storedTimeline === 'string') {
-    const style = findBuiltInSlicerStyle<TimelineStyle>(TimelineStyles, storedTimeline);
+    const style = findBuiltInSlicerStyle<TimelineStyle>(
+      TimelineStyles,
+      storedTimeline,
+    );
     if (style) out.timeline = style;
   } else if (storedTimeline) out.timeline = storedTimeline;
   return out;

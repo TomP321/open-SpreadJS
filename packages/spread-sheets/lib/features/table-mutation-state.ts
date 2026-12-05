@@ -3,9 +3,25 @@ import type { Table } from './table-model.ts';
 interface TableMutationMembers {
   _rangeError(name: 'col' | 'row'): Error;
   _paramIndex(value: unknown, name: 'col' | 'row'): number;
-  _checkMoveConflict(axis: 'row' | 'col', sourceStart: number, sourceEnd: number, delta: number, crossStart: number, crossEnd: number): void;
+  _checkMoveConflict(
+    axis: 'row' | 'col',
+    sourceStart: number,
+    sourceEnd: number,
+    delta: number,
+    crossStart: number,
+    crossEnd: number,
+  ): void;
   _nextColumnId(): number;
-  _blankColumnName(insertAt: number, offsetInBlock: number, originalColCount: number, originalHeaders: string[], originalBlankIndices: Set<number>, leftNeighborName: string | undefined, leftIsBlank: boolean, usedNames: Set<string>): string;
+  _blankColumnName(
+    insertAt: number,
+    offsetInBlock: number,
+    originalColCount: number,
+    originalHeaders: string[],
+    originalBlankIndices: Set<number>,
+    leftNeighborName: string | undefined,
+    leftIsBlank: boolean,
+    usedNames: Set<string>,
+  ): string;
   _shiftDirtyRows(index: number, amount: number, remove: boolean): void;
 }
 

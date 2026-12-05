@@ -25,9 +25,21 @@
  * official one.
  */
 import { type TrueTypeFont } from './truetype.ts';
-import { type PdfFontFaces, registerFont, clearFontRegistry } from './font-registry.ts';
-import { builtinFallbackFont, resolveFallbackFont, clearFontFallback } from './font-fallback.ts';
-export { type PdfFontData, type PdfFontFaces, fontFamilies } from './font-registry.ts';
+import {
+  type PdfFontFaces,
+  registerFont,
+  clearFontRegistry,
+} from './font-registry.ts';
+import {
+  builtinFallbackFont,
+  resolveFallbackFont,
+  clearFontFallback,
+} from './font-fallback.ts';
+export {
+  type PdfFontData,
+  type PdfFontFaces,
+  fontFamilies,
+} from './font-registry.ts';
 export { type PdfFontFallback } from './font-fallback.ts';
 export { decodeBase64Font } from './font-data.ts';
 
@@ -76,8 +88,18 @@ const BUILTIN_FALLBACK_FONT = PDFFontsManager.fallbackFont;
  * Resolve the embedded font for a CSS font-family list (Task 17 step 3):
  * registered family -> fallbackFont -> null (the caller uses base-14).
  */
-export function resolveEmbeddedFont(familyList: string, bold: boolean, italic: boolean): TrueTypeFont | null {
-  return resolveFallbackFont(PDFFontsManager, BUILTIN_FALLBACK_FONT, familyList, bold, italic);
+export function resolveEmbeddedFont(
+  familyList: string,
+  bold: boolean,
+  italic: boolean,
+): TrueTypeFont | null {
+  return resolveFallbackFont(
+    PDFFontsManager,
+    BUILTIN_FALLBACK_FONT,
+    familyList,
+    bold,
+    italic,
+  );
 }
 
 /** Clear all module-level state — unit tests only. */

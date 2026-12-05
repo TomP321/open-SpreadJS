@@ -1,5 +1,5 @@
-import type { Designer } from "../designer.ts";
-import { designerPrivateState } from "./private-state.ts";
+import type { Designer } from '../designer.ts';
+import { designerPrivateState } from './private-state.ts';
 
 export function designerInvalidate(designer: Designer): void {
   const state = designerPrivateState(designer);

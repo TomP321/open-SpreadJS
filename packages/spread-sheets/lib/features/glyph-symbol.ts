@@ -1,7 +1,13 @@
 import type { Palette } from './glyph-palette.ts';
 import { paintCircle } from './glyph-light.ts';
 
-export function symbolPath(ctx: CanvasRenderingContext2D, kind: 'cross' | 'bang' | 'check', cx: number, cy: number, size: number): void {
+export function symbolPath(
+  ctx: CanvasRenderingContext2D,
+  kind: 'cross' | 'bang' | 'check',
+  cx: number,
+  cy: number,
+  size: number,
+): void {
   ctx.beginPath();
   if (kind === 'cross') {
     ctx.moveTo(cx - size * 0.2, cy - size * 0.2);

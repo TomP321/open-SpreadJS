@@ -14,7 +14,10 @@ import { separator } from './render-band-separator.ts';
  * slanted separators. The band is canvas-drawn; the trial's scrollbars around it are DOM-only
  * and fully transparent (drawn as nothing).
  */
-export function drawTableSheetBand(renderer: WorkbookRenderer, ctx: CanvasRenderingContext2D): void {
+export function drawTableSheetBand(
+  renderer: WorkbookRenderer,
+  ctx: CanvasRenderingContext2D,
+): void {
   const width = Number.parseFloat(renderer.tabs.style.width);
   const h = 18;
   ctx.clearRect(0, 0, width, h);
@@ -39,7 +42,10 @@ export function drawTableSheetBand(renderer: WorkbookRenderer, ctx: CanvasRender
     ctx.fill();
   };
   ctx.fillRect(4, 5, 1, 9);
-  triLeft(7, 11); triLeft(25, 29); triRight(42, 46); triRight(60, 64);
+  triLeft(7, 11);
+  triLeft(25, 29);
+  triRight(42, 46);
+  triRight(60, 64);
   ctx.fillRect(67, 5, 1, 9);
   // Body: continuous gradient across the remaining band, light tail behind the tick zone.
   const grad = ctx.createLinearGradient(72, 0, Math.max(73, width - 8), 0);
@@ -57,12 +63,22 @@ export function drawTableSheetBand(renderer: WorkbookRenderer, ctx: CanvasRender
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   // Nav buttons reuse the classic prev/next hit indices (first->prev, last->next).
-  renderer.tabHits.push({ x: 0, width: 18, index: -2 }, { x: 18, width: 18, index: -2 });
-  renderer.tabHits.push({ x: 36, width: 18, index: -3 }, { x: 54, width: 18, index: -3 });
+  renderer.tabHits.push(
+    { x: 0, width: 18, index: -2 },
+    { x: 18, width: 18, index: -2 },
+  );
+  renderer.tabHits.push(
+    { x: 36, width: 18, index: -3 },
+    { x: 54, width: 18, index: -3 },
+  );
   ctx.font = 'bold 11pt Calibri';
   let x = 72;
   renderer.tabSlotRects = [];
-  for (let i = renderer.workbook.startSheetIndex(); i < renderer.workbook.sheets.length; i++) {
+  for (
+    let i = renderer.workbook.startSheetIndex();
+    i < renderer.workbook.sheets.length;
+    i++
+  ) {
     const sheet = renderer.workbook.sheets[i];
     if (!sheet.visible()) continue;
     const cellWidth = Math.round(ctx.measureText(sheet.name()).width) + 30;

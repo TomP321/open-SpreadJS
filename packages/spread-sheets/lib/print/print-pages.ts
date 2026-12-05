@@ -11,14 +11,19 @@ export interface PrintSheetPages {
   pages: PageModel[];
 }
 
-export function collectPrintPages(workbook: Workbook, sheetIndexes: number[]): PrintSheetPages[] {
+export function collectPrintPages(
+  workbook: Workbook,
+  sheetIndexes: number[],
+): PrintSheetPages[] {
   const result: PrintSheetPages[] = [];
   for (const index of sheetIndexes) {
     const sheet = workbook.getSheet(index);
     if (!sheet) continue;
     const models = sheetPrintModels(sheet);
     const pageRange = String(sheet.printInfo().pageRange() ?? '');
-    const keep = pageRange.trim() ? new Set(parsePageRange(pageRange, models.length)) : null;
+    const keep = pageRange.trim()
+      ? new Set(parsePageRange(pageRange, models.length))
+      : null;
     const pages = keep ? models.filter((_, i) => keep.has(i + 1)) : models;
     result.push({ sheetIndex: index, sheet, pages });
   }
@@ -37,13 +42,19 @@ export function sheetPrintModels(sheet: Worksheet): PageModel[] {
     return paginator._models();
   };
   // These optional hooks belong to the ReportSheet subtype, not the base Worksheet contract.
-  const report = sheet as Worksheet & { _printPageIndices?: () => number[] | undefined; currentPage?: (value?: number) => number };
+  const report = sheet as Worksheet & {
+    _printPageIndices?: () => number[] | undefined;
+    currentPage?: (value?: number) => number;
+  };
   const indexes = report._printPageIndices?.();
   if (!indexes?.length) return paginate();
   const restore = report.currentPage?.();
   const models: PageModel[] = [];
   try {
-    for (const page of indexes) { report.currentPage?.(page); models.push(...paginate()); }
+    for (const page of indexes) {
+      report.currentPage?.(page);
+      models.push(...paginate());
+    }
   } finally {
     if (restore !== undefined) report.currentPage?.(restore);
   }

@@ -4,18 +4,28 @@
  * would overflow; clamp the flipped top to the grid-host top so tall menus stay visible.
  */
 import { describe, expect, it } from 'vitest';
-import { FLIP_RIGHT_OFFSET, placeMenu, placeSubmenu } from '../lib/menu-placement.ts';
+import {
+  FLIP_RIGHT_OFFSET,
+  placeMenu,
+  placeSubmenu,
+} from '../lib/menu-placement.ts';
 
 const bounds = { innerWidth: 1280, innerHeight: 720, minTop: 179 };
 
 describe('placeMenu', () => {
   it('opens at the pointer when the menu fits below and right', () => {
-    expect(placeMenu(300, 200, 248, 300, bounds)).toEqual({ left: 300, top: 200 });
+    expect(placeMenu(300, 200, 248, 300, bounds)).toEqual({
+      left: 300,
+      top: 200,
+    });
   });
 
   it('flips above the pointer when the menu does not fit below', () => {
     // Tab menu at (125, 683) with h=262: bottom lands on the pointer (matches the trial).
-    expect(placeMenu(125, 683, 190, 262, bounds)).toEqual({ left: 125, top: 421 });
+    expect(placeMenu(125, 683, 190, 262, bounds)).toEqual({
+      left: 125,
+      top: 421,
+    });
   });
 
   it('clamps the flipped top to minTop so tall menus are never clipped (supervisor case)', () => {
@@ -28,12 +38,16 @@ describe('placeMenu', () => {
 
   it('flips the menu left of the pointer when it does not fit on the right', () => {
     // Official: flipped menus keep their right edge FLIP_RIGHT_OFFSET past the pointer.
-    expect(placeMenu(1100, 300, 248, 522, bounds).left).toBe(1100 - 248 + FLIP_RIGHT_OFFSET);
+    expect(placeMenu(1100, 300, 248, 522, bounds).left).toBe(
+      1100 - 248 + FLIP_RIGHT_OFFSET,
+    );
     expect(placeMenu(1032, 300, 248, 522, bounds).left).toBe(1032); // exactly fits: no flip
   });
 
   it('keeps a flipped menu inside the window', () => {
-    expect(placeMenu(1260, 300, 248, 300, bounds).left).toBe(bounds.innerWidth - 248);
+    expect(placeMenu(1260, 300, 248, 300, bounds).left).toBe(
+      bounds.innerWidth - 248,
+    );
   });
 
   it('never returns a negative left', () => {
@@ -43,7 +57,10 @@ describe('placeMenu', () => {
 
 describe('placeSubmenu', () => {
   it('opens right of the item, aligned to its top, when it fits', () => {
-    expect(placeSubmenu(381, 309, 199, 54, bounds)).toEqual({ flipLeft: false, top: 309 });
+    expect(placeSubmenu(381, 309, 199, 54, bounds)).toEqual({
+      flipLeft: false,
+      top: 309,
+    });
   });
 
   it('flips to the left of the item when the submenu does not fit on the right', () => {
@@ -52,7 +69,9 @@ describe('placeSubmenu', () => {
   });
 
   it('shifts a submenu up so it fits, and clamps to minTop', () => {
-    expect(placeSubmenu(381, 650, 190, 80, bounds).top).toBe(bounds.innerHeight - 80);
+    expect(placeSubmenu(381, 650, 190, 80, bounds).top).toBe(
+      bounds.innerHeight - 80,
+    );
     // A submenu taller than the host (720-179=541) cannot be fully shifted up: clamp to the host top.
     expect(placeSubmenu(381, 690, 190, 600, bounds).top).toBe(bounds.minTop);
   });

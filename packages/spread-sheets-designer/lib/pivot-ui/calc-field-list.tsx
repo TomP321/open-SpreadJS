@@ -8,7 +8,18 @@ export interface CalcFieldListProps {
   label: string;
 }
 
-export const CalcFieldList: FC<CalcFieldListProps> = ({ items, selected, onSelect, label }) =>
-  <PivotOptionList label={label} options={items.map((name, index) => ({
-    label: name, selected: index === selected, onSelect: () => onSelect(index),
-  }))} />;
+export const CalcFieldList: FC<CalcFieldListProps> = ({
+  items,
+  selected,
+  onSelect,
+  label,
+}) => (
+  <PivotOptionList
+    label={label}
+    options={items.map((name, index) => ({
+      label: name,
+      selected: index === selected,
+      onSelect: () => onSelect(index),
+    }))}
+  />
+);

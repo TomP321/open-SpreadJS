@@ -26,7 +26,11 @@ sheet.resumePaint();
 
 // The trial stores the `BC_*` result as a `SparklineExValue`-shaped record flagged `isBarcode`
 // (TASK 46 probe bc46p); report the pieces so the official twin can be compared key by key.
-const value = sheet.getValue(1, 1) as { name?: string; typeName?: string; value?: Record<string, unknown> } | null;
+const value = sheet.getValue(1, 1) as {
+  name?: string;
+  typeName?: string;
+  value?: Record<string, unknown>;
+} | null;
 window.__RESULT__ = {
   sheetName: sheet.name(),
   formulaText: sheet.getFormula(1, 1),

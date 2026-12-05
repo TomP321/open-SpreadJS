@@ -13,7 +13,16 @@ function makeDesigner(): any {
     getCommand: () => undefined,
     getActiveSheet: () => workbook.getActiveSheet(),
     invalidate: () => undefined,
-    host: { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1000, bottom: 800, width: 1000, height: 800 }) },
+    host: {
+      getBoundingClientRect: () => ({
+        left: 0,
+        top: 0,
+        right: 1000,
+        bottom: 800,
+        width: 1000,
+        height: 800,
+      }),
+    },
     options: {},
   };
 }
@@ -43,7 +52,9 @@ describe('cellsFormat Lock/Unlock visibility (TASK 51)', () => {
     expect(computeCommandState(d, 'cellFormatProtectSheet').visible).toBe(true);
     expect(computeCommandState(d, 'unProtectSheet').visible).toBe(false);
     sheet.options.isProtected = true;
-    expect(computeCommandState(d, 'cellFormatProtectSheet').visible).toBe(false);
+    expect(computeCommandState(d, 'cellFormatProtectSheet').visible).toBe(
+      false,
+    );
     expect(computeCommandState(d, 'unProtectSheet').visible).toBe(true);
   });
 });

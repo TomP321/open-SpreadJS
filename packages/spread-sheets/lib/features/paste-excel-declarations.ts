@@ -4,7 +4,11 @@ import { toRgb } from './paste-excel-color.ts';
 import { unescapeFormat, MSO_NAMED_FORMATS } from './paste-excel-format.ts';
 
 /** Apply one `a:b;c:d` declaration list onto a style object. */
-export function applyDeclarations(style: DraftStyle, declarations: string, flavor = false): void {
+export function applyDeclarations(
+  style: DraftStyle,
+  declarations: string,
+  flavor = false,
+): void {
   for (const part of declarations.split(';')) {
     const at = part.indexOf(':');
     if (at < 1) continue;
@@ -23,37 +27,75 @@ export function applyDeclarations(style: DraftStyle, declarations: string, flavo
         let rest = ` ${value.trim()} `;
         if (/\bitalic\b|\boblique\b/i.test(rest)) style.fontStyle = 'italic';
         rest = rest.replace(/\b(italic|oblique)\b/gi, ' ');
-        if (/\bbold\b|\bbolder\b|\b[789]00\b/i.test(rest)) style.fontWeight = '700';
-        else if (/\bnormal\b|\b[1-6]00\b/.test(rest)) style.fontWeight = undefined;
+        if (/\bbold\b|\bbolder\b|\b[789]00\b/i.test(rest))
+          style.fontWeight = '700';
+        else if (/\bnormal\b|\b[1-6]00\b/.test(rest))
+          style.fontWeight = undefined;
         rest = rest.replace(/\b(bold|bolder|normal|[1-9]00)\b/g, ' ');
         const size = /(-?[\d.]+(?:pt|px))/i.exec(rest);
-        if (size) { style.sizePx = toPx(size[1]); rest = rest.replace(size[1], ' '); }
+        if (size) {
+          style.sizePx = toPx(size[1]);
+          rest = rest.replace(size[1], ' ');
+        }
         const family = rest.replace(/\s+/g, ' ').trim();
         if (family) style.family = family;
         break;
       }
-      case 'font-family': style.family = value.replaceAll(/^['"]+|['"]+$/g, ''); break;
-      case 'font-size': style.sizePx = toPx(value); break;
-      case 'font-weight': if (/^(bold|700|800|900)$/i.test(value)) style.fontWeight = '700'; else if (/^(normal|100|200|300|400|500|600)$/i.test(value)) style.fontWeight = undefined; break;
-      case 'font-style': style.fontStyle = /italic|oblique/i.test(value) ? 'italic' : undefined; break;
-      case 'text-decoration': if (/underline/i.test(value)) style.textDecoration = 1; break;
-      case 'color': style.foreColor = toRgb(value); break;
-      case 'background': case 'background-color': style.backColor = toRgb(value); break;
+      case 'font-family':
+        style.family = value.replaceAll(/^['"]+|['"]+$/g, '');
+        break;
+      case 'font-size':
+        style.sizePx = toPx(value);
+        break;
+      case 'font-weight':
+        if (/^(bold|700|800|900)$/i.test(value)) style.fontWeight = '700';
+        else if (/^(normal|100|200|300|400|500|600)$/i.test(value))
+          style.fontWeight = undefined;
+        break;
+      case 'font-style':
+        style.fontStyle = /italic|oblique/i.test(value) ? 'italic' : undefined;
+        break;
+      case 'text-decoration':
+        if (/underline/i.test(value)) style.textDecoration = 1;
+        break;
+      case 'color':
+        style.foreColor = toRgb(value);
+        break;
+      case 'background':
+      case 'background-color':
+        style.backColor = toRgb(value);
+        break;
       case 'text-align':
         switch (true) {
-          case /^left$/i.test(value): style.hAlign = 0; break;
-          case /^center$/i.test(value): style.hAlign = 1; break;
-          case /^right$/i.test(value): style.hAlign = 2; break;
-          case /^justify$/i.test(value): style.hAlign = 6; break;
-          default: style.hAlign = undefined;
+          case /^left$/i.test(value):
+            style.hAlign = 0;
+            break;
+          case /^center$/i.test(value):
+            style.hAlign = 1;
+            break;
+          case /^right$/i.test(value):
+            style.hAlign = 2;
+            break;
+          case /^justify$/i.test(value):
+            style.hAlign = 6;
+            break;
+          default:
+            style.hAlign = undefined;
         }
         break;
       case 'vertical-align':
         switch (true) {
-          case /^top$/i.test(value): style.vAlign = 0; break;
-          case /^(middle|center|absmiddle)$/i.test(value): style.vAlign = 1; break;
-          case /^bottom$/i.test(value): style.vAlign = 2; break;
-          default: style.vAlign = undefined;
+          case /^top$/i.test(value):
+            style.vAlign = 0;
+            break;
+          case /^(middle|center|absmiddle)$/i.test(value):
+            style.vAlign = 1;
+            break;
+          case /^bottom$/i.test(value):
+            style.vAlign = 2;
+            break;
+          default:
+            style.vAlign = undefined;
         }
         break;
       case 'white-space':
@@ -65,7 +107,8 @@ export function applyDeclarations(style: DraftStyle, declarations: string, flavo
         if (/nowrap/i.test(value)) style.wordWrap = flavor ? undefined : false;
         else if (/normal|pre|break/i.test(value)) style.wordWrap = true;
         break;
-      default: break;
+      default:
+        break;
     }
   }
 }

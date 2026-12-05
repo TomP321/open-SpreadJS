@@ -19,19 +19,33 @@ export interface CmapFormat12Group {
 
 export function parseFormat4(view: FontView, base: number): CmapFormat4 | null {
   const segCount = view.u16(base + 6) / 2;
-  if (!Number.isInteger(segCount) || segCount <= 0 || segCount > 0x8000) return null;
+  if (!Number.isInteger(segCount) || segCount <= 0 || segCount > 0x8000)
+    return null;
   const end = new Uint16Array(segCount);
   const start = new Uint16Array(segCount);
   const delta = new Int16Array(segCount);
   const rangeOffset = new Uint16Array(segCount);
   for (let i = 0; i < segCount; i++) end[i] = view.u16(base + 14 + i * 2);
-  for (let i = 0; i < segCount; i++) start[i] = view.u16(base + 16 + segCount * 2 + i * 2);
-  for (let i = 0; i < segCount; i++) delta[i] = view.i16(base + 16 + segCount * 4 + i * 2);
-  for (let i = 0; i < segCount; i++) rangeOffset[i] = view.u16(base + 16 + segCount * 6 + i * 2);
-  return { end, start, delta, rangeOffset, glyphIdBase: base + 16 + segCount * 8 };
+  for (let i = 0; i < segCount; i++)
+    start[i] = view.u16(base + 16 + segCount * 2 + i * 2);
+  for (let i = 0; i < segCount; i++)
+    delta[i] = view.i16(base + 16 + segCount * 4 + i * 2);
+  for (let i = 0; i < segCount; i++)
+    rangeOffset[i] = view.u16(base + 16 + segCount * 6 + i * 2);
+  return {
+    end,
+    start,
+    delta,
+    rangeOffset,
+    glyphIdBase: base + 16 + segCount * 8,
+  };
 }
 
-export function lookupFormat4(table: CmapFormat4, view: FontView, code: number): number {
+export function lookupFormat4(
+  table: CmapFormat4,
+  view: FontView,
+  code: number,
+): number {
   // Binary search the first segment whose endCode is >= code (the last segment
   // always ends at 0xFFFF, so a BMP code point is never out of range).
   let low = 0;
@@ -51,7 +65,10 @@ export function lookupFormat4(table: CmapFormat4, view: FontView, code: number):
   return glyph === 0 ? 0 : (glyph + table.delta[segment]!) & 0xffff;
 }
 
-export function lookupFormat12(groups: CmapFormat12Group[], code: number): number {
+export function lookupFormat12(
+  groups: CmapFormat12Group[],
+  code: number,
+): number {
   let low = 0;
   let high = groups.length - 1;
   while (low <= high) {

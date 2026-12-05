@@ -11,7 +11,10 @@ import { columnLabels } from './region.ts';
  * public sort-info shapes: values use IValueSortInfo, the color rows use
  * ICellColorSortInfo/IFontColorSortInfo (order 'top' = "On Top").
  */
-export type LevelSortInfo = GC.Spread.Sheets.IValueSortInfo | GC.Spread.Sheets.ICellColorSortInfo | GC.Spread.Sheets.IFontColorSortInfo;
+export type LevelSortInfo =
+  | GC.Spread.Sheets.IValueSortInfo
+  | GC.Spread.Sheets.ICellColorSortInfo
+  | GC.Spread.Sheets.IFontColorSortInfo;
 
 export function levelSortInfo(level: SortLevel): LevelSortInfo {
   const index = Number(level.column);
@@ -31,7 +34,9 @@ export function levelSortInfo(level: SortLevel): LevelSortInfo {
 export function sortInfosFor(data: SortData): LevelSortInfo[] {
   const byRows = data.byRows !== false;
   const keyCount = byRows ? data.region.colCount : data.region.rowCount;
-  const levels = (data.levels ?? []).filter((level) => level && level.column >= 0 && level.column < keyCount);
+  const levels = (data.levels ?? []).filter(
+    (level) => level && level.column >= 0 && level.column < keyCount,
+  );
   return levels.map(levelSortInfo);
 }
 
@@ -49,7 +54,10 @@ export function applySortToSheet(sheet: Worksheet, data: SortData): void {
   if (byRows ? rowCount < 2 : colCount < 2) return;
   // The dialog levels name a column (or row) of the region; sortRange takes SHEET indexes.
   const base = byRows ? col : row;
-  const sheetInfos = infos.map((info) => ({ ...info, index: base + info.index }));
+  const sheetInfos = infos.map((info) => ({
+    ...info,
+    index: base + info.index,
+  }));
   sheet.sortRange(row, col, rowCount, colCount, byRows, sheetInfos);
   /* TASK 149 (ex/sort-by-q1-az/sort-by-q2-za/sort-sorton-cellcolor-ok, official): the trial records
    * the SORTED range in `sortState` but keeps the condition column/row indexes ABSOLUTE (sheet
@@ -60,7 +68,14 @@ export function applySortToSheet(sheet: Worksheet, data: SortData): void {
     if (clone.fontColor === '') clone.fontColor = null;
     return clone;
   });
-  internals(sheet).sortStateValue = { row, col, rowCount, colCount, byRow: byRows, sortConditions: stateConditions };
+  internals(sheet).sortStateValue = {
+    row,
+    col,
+    rowCount,
+    colCount,
+    byRow: byRows,
+    sortConditions: stateConditions,
+  };
 }
 
 /**
@@ -68,8 +83,16 @@ export function applySortToSheet(sheet: Worksheet, data: SortData): void {
  * top to bottom, the sheet's row numbers when sorting left to right — the
  * orientation decides which line the trial lets you sort by.
  */
-export function sortKeyLabels(sheet: Worksheet, region: Bounds, hasHeaders: boolean, byRows: boolean): string[] {
+export function sortKeyLabels(
+  sheet: Worksheet,
+  region: Bounds,
+  hasHeaders: boolean,
+  byRows: boolean,
+): string[] {
   if (byRows) return columnLabels(sheet, region, hasHeaders);
   const first = region.row + (hasHeaders ? 1 : 0);
-  return Array.from({ length: region.rowCount - (hasHeaders ? 1 : 0) }, (_, index) => `Row${first + index + 1}`);
+  return Array.from(
+    { length: region.rowCount - (hasHeaders ? 1 : 0) },
+    (_, index) => `Row${first + index + 1}`,
+  );
 }

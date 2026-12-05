@@ -10,9 +10,17 @@ export function activeTable(d: Designer): Table | null {
   for (const table of sheet.tables.all()) {
     const range = table.range();
     if (range.rowCount <= 0 || range.colCount <= 0) continue;
-    if (row >= range.row && row < range.row + range.rowCount && col >= range.col && col < range.col + range.colCount) return table;
+    if (
+      row >= range.row &&
+      row < range.row + range.rowCount &&
+      col >= range.col &&
+      col < range.col + range.colCount
+    )
+      return table;
   }
   return null;
 }
 
-export function hasActiveTable(d: Designer): boolean { return activeTable(d) !== null; }
+export function hasActiveTable(d: Designer): boolean {
+  return activeTable(d) !== null;
+}

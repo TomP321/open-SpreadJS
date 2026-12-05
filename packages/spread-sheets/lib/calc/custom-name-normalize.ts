@@ -11,7 +11,11 @@ import { parseFormula, astToText } from './parser.ts';
  * resolved to the real sheet's spelling (typed `foo!a1` with a sheet `Foo` is stored `Foo!A1`;
  * trial probe `.probe/f159/nm.mjs`), a qualifier that matches no sheet keeps its typed spelling.
  */
-export function normalizeNameFormula(formula: string, r1c1 = false, sheetNames?: () => string[]): string {
+export function normalizeNameFormula(
+  formula: string,
+  r1c1 = false,
+  sheetNames?: () => string[],
+): string {
   const language = getActiveCalcLanguagePackage() ?? undefined;
   try {
     const ast = parseFormula(formula, { r1c1, language });
@@ -23,21 +27,33 @@ export function normalizeNameFormula(formula: string, r1c1 = false, sheetNames?:
 }
 
 /** Rewrites every sheet qualifier of the tree (in place) to the spelling of the matching real sheet. */
-function resolveSheetSpelling(node: unknown, names: string[], seen: WeakSet<object> = new WeakSet()): void {
+function resolveSheetSpelling(
+  node: unknown,
+  names: string[],
+  seen: WeakSet<object> = new WeakSet(),
+): void {
   if (!node || typeof node !== 'object' || seen.has(node)) return;
   seen.add(node); // the parsed tree can hold cyclic engine caches
   // Traverse dynamic AST fields, including engine caches not declared on AstNode.
   const record = node as Record<string, unknown>;
   const kind = record.kind;
-  if ((kind === 'ref' || kind === 'name') && typeof record.sheet === 'string' && !record.external) {
+  if (
+    (kind === 'ref' || kind === 'name') &&
+    typeof record.sheet === 'string' &&
+    !record.external
+  ) {
     const requestedSheetName = record.sheet.toLowerCase();
-    const matchingSheetName = names.find((name) => name.toLowerCase() === requestedSheetName);
+    const matchingSheetName = names.find(
+      (name) => name.toLowerCase() === requestedSheetName,
+    );
     if (matchingSheetName !== undefined) record.sheet = matchingSheetName;
   }
   for (const key of Object.keys(record)) {
     if (key === '_cache') continue;
     const child = record[key];
-    if (Array.isArray(child)) for (const item of child) resolveSheetSpelling(item, names, seen);
-    else if (child && typeof child === 'object') resolveSheetSpelling(child, names, seen);
+    if (Array.isArray(child))
+      for (const item of child) resolveSheetSpelling(item, names, seen);
+    else if (child && typeof child === 'object')
+      resolveSheetSpelling(child, names, seen);
   }
 }

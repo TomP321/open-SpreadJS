@@ -33,7 +33,10 @@ export type {
   UnionNode,
 } from './ast.ts';
 export { Parser, parseFormula } from './parser-grammar.ts';
-export { normalizeFormulaText, localizeFormulaText } from './parser-localization.ts';
+export {
+  normalizeFormulaText,
+  localizeFormulaText,
+} from './parser-localization.ts';
 export { astToText } from './parser-render.ts';
 export { collectRefs, containsFunction } from './parser-traversal.ts';
 export { translateRefs } from './parser-translate-refs.ts';

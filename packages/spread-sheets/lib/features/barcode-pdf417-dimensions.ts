@@ -1,11 +1,19 @@
 /** Codeword value used by the left/right row indicator of a row (ISO 15438 7.9.4). */
-export function rowIndicators(row: number, rows: number, cols: number, level: number): { left: number; right: number } {
+export function rowIndicators(
+  row: number,
+  rows: number,
+  cols: number,
+  level: number,
+): { left: number; right: number } {
   const q = Math.floor(row / 3) * 30;
   switch (row % 3) {
     case 0:
       return { left: q + Math.floor((rows - 1) / 3), right: q + (cols - 1) };
     case 1:
-      return { left: q + level * 3 + ((rows - 1) % 3), right: q + Math.floor((rows - 1) / 3) };
+      return {
+        left: q + level * 3 + ((rows - 1) % 3),
+        right: q + Math.floor((rows - 1) / 3),
+      };
     default:
       return { left: q + (cols - 1), right: q + level * 3 + ((rows - 1) % 3) };
   }
@@ -18,11 +26,15 @@ export const patternBits = (pattern: number, count: number): number[] => {
 };
 
 /** Choose columns/rows: keep every row count in 3..90 and aim at the classic ~3:1 aspect. */
-export function pickDimensions(total: number, ecCount: number): { cols: number; rows: number; pad: number } {
+export function pickDimensions(
+  total: number,
+  ecCount: number,
+): { cols: number; rows: number; pad: number } {
   // Like the official, choose the narrowest column count that fits the payload
   // with as little padding as possible (e.g. 4 data codewords + level-2 EC give
   // 4 columns x 2 rows); no forced minimum row count.
-  let best: { cols: number; rows: number; pad: number; score: number } | null = null;
+  let best: { cols: number; rows: number; pad: number; score: number } | null =
+    null;
   for (let cols = 1; cols <= 30; cols++) {
     const need = total + ecCount + 1; // +1 for the length codeword
     const rows = Math.ceil(need / cols);

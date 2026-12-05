@@ -20,9 +20,21 @@ export function isFillObject(backColor: unknown): boolean {
 /** Paint an object backColor over the rect; the caller keeps its clip/rect choices.
  * `ax`/`ay` are the cell origin the pattern waves anchor to when the rect itself is a
  * bleed box (the caller expands fills by a pixel to swallow gridlines). */
-export function paintFillObject(ctx: CanvasRenderingContext2D, back: Record<string, unknown>, x: number, y: number, w: number, h: number, resolve: ColorFn, ax = x, ay = y): void {
+export function paintFillObject(
+  ctx: CanvasRenderingContext2D,
+  back: Record<string, unknown>,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  resolve: ColorFn,
+  ax = x,
+  ay = y,
+): void {
   // The open fill object contains gradient-stop records; the painter handles their optional fields.
-  const stops = Array.isArray(back.stops) ? (back.stops as GradientStop[]) : undefined;
+  const stops = Array.isArray(back.stops)
+    ? (back.stops as GradientStop[])
+    : undefined;
   if (stops && stops.length) {
     paintGradient(ctx, back, stops, x, y, w, h, resolve);
     return;
@@ -33,5 +45,8 @@ export function paintFillObject(ctx: CanvasRenderingContext2D, back: Record<stri
   }
   // Unknown object shape: paint the base color if any (the trial falls back the same).
   const base = back.backgroundColor ?? back.color;
-  if (typeof base === 'string') { ctx.fillStyle = resolve(base); ctx.fillRect(x, y, w, h); }
+  if (typeof base === 'string') {
+    ctx.fillStyle = resolve(base);
+    ctx.fillRect(x, y, w, h);
+  }
 }

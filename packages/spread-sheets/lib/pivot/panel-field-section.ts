@@ -13,12 +13,16 @@ export const panelFieldSection = {
      * these elements). */
     const fieldRows = el('ul', 'gc-panel-all-field-rows');
     fieldsList.append(fieldRows);
-    fieldsList.addEventListener('dragover', event => { if (this.dragging && this.dragging.from !== -1) event.preventDefault(); });
-    fieldsList.addEventListener('drop', event => {
+    fieldsList.addEventListener('dragover', (event) => {
+      if (this.dragging && this.dragging.from !== -1) event.preventDefault();
+    });
+    fieldsList.addEventListener('drop', (event) => {
       if (!this.dragging || this.dragging.from === -1) return;
       event.preventDefault();
       // -1 is the runtime remove-field sentinel outside the public area enum.
-      this.change(() => this.pivot?.updateField(this.dragging!.name, -1 as never));
+      this.change(() =>
+        this.pivot?.updateField(this.dragging!.name, -1 as never),
+      );
       this.dragging = null;
     });
     const input = document.createElement('input');
@@ -30,11 +34,17 @@ export const panelFieldSection = {
       this.search = input.value;
       this.refreshFieldList(section, fields);
     });
-    box.append(input, el('span', 'gc-panel-search-icon'), el('span', 'gc-panel-search-clear'));
+    box.append(
+      input,
+      el('span', 'gc-panel-search-icon'),
+      el('span', 'gc-panel-search-clear'),
+    );
     section.append(box);
     for (const field of fields) fieldRows.append(this.fieldItem(field));
     section.append(fieldsList);
-    section.append(textNode(panelText('noMatches'), 'gc-panel-all-field-no-matches'));
+    section.append(
+      textNode(panelText('noMatches'), 'gc-panel-all-field-no-matches'),
+    );
     this.refreshFieldList(section, fields);
     return section;
   },
@@ -56,14 +66,30 @@ export const panelFieldSection = {
     check.addEventListener('change', () => {
       if (check.checked) this.placeField(field.sourceName, field.dataType);
       // The runtime accepts -1 to remove the field despite the declared enum.
-      else this.change(() => this.pivot?.updateField(field.sourceName, -1 as never));
+      else
+        this.change(() =>
+          this.pivot?.updateField(field.sourceName, -1 as never),
+        );
     });
-    item.append(check, gap(), labelSpan(field.treeName, field.area !== -1 ? 'gc-panel-all-field-checked' : 'gc-panel-all-field-unchecked'), gap(), el('span', 'gc-panel-field-dropdown'));
-    item.addEventListener('dragstart', event => {
+    item.append(
+      check,
+      gap(),
+      labelSpan(
+        field.treeName,
+        field.area !== -1
+          ? 'gc-panel-all-field-checked'
+          : 'gc-panel-all-field-unchecked',
+      ),
+      gap(),
+      el('span', 'gc-panel-field-dropdown'),
+    );
+    item.addEventListener('dragstart', (event) => {
       this.dragging = { name: field.sourceName, from: -1 };
       event.dataTransfer?.setData('text/plain', field.sourceName);
     });
-    item.addEventListener('dragend', () => { this.dragging = null; });
+    item.addEventListener('dragend', () => {
+      this.dragging = null;
+    });
     return item;
   },
 
@@ -76,12 +102,16 @@ export const panelFieldSection = {
       // The list is populated above with the HTML elements produced by fieldItem.
       const item = list.children[index] as HTMLElement | undefined;
       if (!item) return;
-      const matches = !needle
-        || field.displayName.toLowerCase().includes(needle) || field.sourceName.toLowerCase().includes(needle);
+      const matches =
+        !needle ||
+        field.displayName.toLowerCase().includes(needle) ||
+        field.sourceName.toLowerCase().includes(needle);
       item.style.display = matches ? '' : 'none';
       if (matches) visible++;
     });
-    const none = section.querySelector<HTMLElement>('.gc-panel-all-field-no-matches');
+    const none = section.querySelector<HTMLElement>(
+      '.gc-panel-all-field-no-matches',
+    );
     if (none) none.style.display = visible ? 'none' : '';
   },
 } satisfies ThisType<PanelState>;

@@ -1,11 +1,15 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { CommandNames } from "../names-generated.ts";
-import { showPivotGrouping } from "./grouping-dialog.ts";
-import { withPivot, reapply } from "./pivot-mutation.ts";
-import { pivotActiveFieldName } from "./active-field.ts";
-import { activePivot } from "./active-pivot.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import { CommandNames } from '../names-generated.ts';
+import { showPivotGrouping } from './grouping-dialog.ts';
+import { withPivot, reapply } from './pivot-mutation.ts';
+import { pivotActiveFieldName } from './active-field.ts';
+import { activePivot } from './active-pivot.ts';
 
-export function executePivotGrouping(d: Designer, name: string, value: unknown): boolean | undefined {
+export function executePivotGrouping(
+  d: Designer,
+  name: string,
+  value: unknown,
+): boolean | undefined {
   switch (name) {
     case CommandNames.PivotTableGroupSelection:
     case CommandNames.PivotTableGroupField:
@@ -26,7 +30,11 @@ export function executePivotGrouping(d: Designer, name: string, value: unknown):
       // Editing the ribbon name box renames the active pivot (trial parity).
       const next = typeof value === 'string' ? value.trim() : '';
       const pivot = activePivot(d);
-      if (pivot && next && next !== pivot.name()) withPivot(d, (item) => { item.name(next); void item.refresh(); });
+      if (pivot && next && next !== pivot.name())
+        withPivot(d, (item) => {
+          item.name(next);
+          void item.refresh();
+        });
       return true;
     }
     default:

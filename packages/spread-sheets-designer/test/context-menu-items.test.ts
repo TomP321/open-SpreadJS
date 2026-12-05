@@ -1,6 +1,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it, vi } from 'vitest';
-import { buildContextItems, tableAt, type ContextMenuState } from '../lib/context-menu-items.ts';
+import {
+  buildContextItems,
+  tableAt,
+  type ContextMenuState,
+} from '../lib/context-menu-items.ts';
 import { resolveText } from '../lib/resolve.ts';
 import { englishResources } from '../lib/resources.ts';
 
@@ -31,7 +35,12 @@ function fakeSheet(over: Record<string, unknown> = {}): any {
   };
 }
 
-const fakeTable = (row: number, col: number, rowCount: number, colCount: number): any => ({
+const fakeTable = (
+  row: number,
+  col: number,
+  rowCount: number,
+  colCount: number,
+): any => ({
   name: () => 'Sales',
   range: () => ({ row, col, rowCount, colCount }),
 });
@@ -73,22 +82,46 @@ function fakeDesigner(sheet: any): any {
   };
 }
 
-const labels = (items: { label: string }[]): string[] => items.map((item) => r(item.label));
-const entry = (items: any[], label: string): any => items.find((item) => r(item.label) === label);
+const labels = (items: { label: string }[]): string[] =>
+  items.map((item) => r(item.label));
+const entry = (items: any[], label: string): any =>
+  items.find((item) => r(item.label) === label);
 
-const state = (kind: ContextMenuState['kind'], row = 8, col = 7, objectName?: string): ContextMenuState => ({ kind, row, col, objectName });
+const state = (
+  kind: ContextMenuState['kind'],
+  row = 8,
+  col = 7,
+  objectName?: string,
+): ContextMenuState => ({ kind, row, col, objectName });
 
 describe('cell context', () => {
   it('matches the trial entries for a plain cell (no clipboard, no table)', () => {
     const d = fakeDesigner(fakeSheet());
     expect(labels(buildContextItems(d, state('cell')))).toEqual([
-      'Cut', 'Copy', 'Paste Options:', 'Insert...', 'Delete...', 'Clear Contents', 'Filter', 'Sort',
-      'New Threaded Comment', 'Insert Comment', 'Format Cells...', 'Transform Cells...', 'Link...', 'Rich text...',
-      'Define Name...', 'Tag...', 'Default Value...', 'Create Cell Template...',
+      'Cut',
+      'Copy',
+      'Paste Options:',
+      'Insert...',
+      'Delete...',
+      'Clear Contents',
+      'Filter',
+      'Sort',
+      'New Threaded Comment',
+      'Insert Comment',
+      'Format Cells...',
+      'Transform Cells...',
+      'Link...',
+      'Rich text...',
+      'Define Name...',
+      'Tag...',
+      'Default Value...',
+      'Create Cell Template...',
     ]);
     const items = buildContextItems(d, state('cell'));
     expect(entry(items, 'Paste Options:').pasteRow).toHaveLength(6);
-    expect(entry(items, 'Sort').submenu?.map((sub: any) => r(sub.label))).toEqual(['Sort A to Z', 'Sort Z to A', 'Custom Sort...']);
+    expect(
+      entry(items, 'Sort').submenu?.map((sub: any) => r(sub.label)),
+    ).toEqual(['Sort A to Z', 'Sort Z to A', 'Custom Sort...']);
     expect(entry(items, 'Insert...').submenu).toBeUndefined();
   });
 
@@ -96,15 +129,36 @@ describe('cell context', () => {
     const sheet = fakeSheet({ tables: { all: () => [fakeTable(0, 0, 4, 5)] } });
     const items = buildContextItems(fakeDesigner(sheet), state('cell', 2, 1));
     expect(labels(items)).toEqual([
-      'Cut', 'Copy', 'Paste Options:', 'Insert', 'Delete', 'Clear Contents', 'Filter', 'Sort', 'Table',
-      'New Threaded Comment', 'Insert Comment', 'Format Cells...', 'Link...', 'Rich text...',
-      'Define Name...', 'Tag...', 'Default Value...', 'Create Cell Template...',
+      'Cut',
+      'Copy',
+      'Paste Options:',
+      'Insert',
+      'Delete',
+      'Clear Contents',
+      'Filter',
+      'Sort',
+      'Table',
+      'New Threaded Comment',
+      'Insert Comment',
+      'Format Cells...',
+      'Link...',
+      'Rich text...',
+      'Define Name...',
+      'Tag...',
+      'Default Value...',
+      'Create Cell Template...',
     ]);
     expect(entry(items, 'Transform Cells...')).toBeUndefined();
     // Single cell B2 (not touching the right/bottom table edge): only Left + Above.
-    expect(entry(items, 'Insert').submenu?.map((sub: any) => r(sub.label))).toEqual(['Table Columns to the Left', 'Table Rows Above']);
-    expect(entry(items, 'Delete').submenu?.map((sub: any) => r(sub.label))).toEqual(['Table Columns', 'Table Rows']);
-    expect(entry(items, 'Table').submenu?.map((sub: any) => r(sub.label))).toEqual(['Totals Row', 'Convert to Range', 'Convert to Data Table']);
+    expect(
+      entry(items, 'Insert').submenu?.map((sub: any) => r(sub.label)),
+    ).toEqual(['Table Columns to the Left', 'Table Rows Above']);
+    expect(
+      entry(items, 'Delete').submenu?.map((sub: any) => r(sub.label)),
+    ).toEqual(['Table Columns', 'Table Rows']);
+    expect(
+      entry(items, 'Table').submenu?.map((sub: any) => r(sub.label)),
+    ).toEqual(['Totals Row', 'Convert to Range', 'Convert to Data Table']);
   });
 
   it('reveals the right/bottom table inserts when the selection touches those edges', () => {
@@ -113,30 +167,75 @@ describe('cell context', () => {
       getSelections: () => [{ row: 2, col: 3, rowCount: 1, colCount: 2 }], // ends at the last table column
     });
     const items = buildContextItems(fakeDesigner(sheet), state('cell', 2, 3));
-    expect(entry(items, 'Insert').submenu?.map((sub: any) => r(sub.label))).toEqual(['Table Columns to the Left', 'Table Columns to the Right', 'Table Rows Above']);
+    expect(
+      entry(items, 'Insert').submenu?.map((sub: any) => r(sub.label)),
+    ).toEqual([
+      'Table Columns to the Left',
+      'Table Columns to the Right',
+      'Table Rows Above',
+    ]);
   });
 
   it('switches to the clipboard variant after a copy', () => {
     const sheet = fakeSheet({ _clipboardMode: () => 'copy' });
     const items = buildContextItems(fakeDesigner(sheet), state('cell'));
     expect(labels(items)).toEqual([
-      'Cut', 'Copy', 'Paste Options:', 'Paste Special...', 'Delete...', 'Clear Contents', 'Insert Copied Cells...', 'Filter', 'Sort',
-      'New Threaded Comment', 'Insert Comment', 'Format Cells...', 'Transform Cells...', 'Link...', 'Rich text...',
-      'Define Name...', 'Tag...', 'Default Value...', 'Create Cell Template...',
+      'Cut',
+      'Copy',
+      'Paste Options:',
+      'Paste Special...',
+      'Delete...',
+      'Clear Contents',
+      'Insert Copied Cells...',
+      'Filter',
+      'Sort',
+      'New Threaded Comment',
+      'Insert Comment',
+      'Format Cells...',
+      'Transform Cells...',
+      'Link...',
+      'Rich text...',
+      'Define Name...',
+      'Tag...',
+      'Default Value...',
+      'Create Cell Template...',
     ]);
-    expect(entry(items, 'Insert Copied Cells...').submenu?.map((sub: any) => r(sub.label))).toEqual(['Shift Cells Right', 'Shift Cells Down']);
+    expect(
+      entry(items, 'Insert Copied Cells...').submenu?.map((sub: any) =>
+        r(sub.label),
+      ),
+    ).toEqual(['Shift Cells Right', 'Shift Cells Down']);
   });
 
   it('keeps the plain in-table menu (no Insert Copied Cells) after a copy inside a table', () => {
     // Trial probe (`.probe/t6/t3-truth2.json` → iccMenuInTable): with a clipboard pending, a
     // right-click inside a table shows the normal in-table menu plus the paste row — the trial
     // suppresses `Insert Copied Cells...` there.
-    const sheet = fakeSheet({ _clipboardMode: () => 'copy', tables: { all: () => [fakeTable(0, 0, 4, 5)] } });
+    const sheet = fakeSheet({
+      _clipboardMode: () => 'copy',
+      tables: { all: () => [fakeTable(0, 0, 4, 5)] },
+    });
     const items = buildContextItems(fakeDesigner(sheet), state('cell', 2, 1));
     expect(labels(items)).toEqual([
-      'Cut', 'Copy', 'Paste Options:', 'Paste Special...', 'Insert', 'Delete', 'Clear Contents', 'Filter', 'Sort', 'Table',
-      'New Threaded Comment', 'Insert Comment', 'Format Cells...', 'Link...', 'Rich text...',
-      'Define Name...', 'Tag...', 'Default Value...', 'Create Cell Template...',
+      'Cut',
+      'Copy',
+      'Paste Options:',
+      'Paste Special...',
+      'Insert',
+      'Delete',
+      'Clear Contents',
+      'Filter',
+      'Sort',
+      'Table',
+      'New Threaded Comment',
+      'Insert Comment',
+      'Format Cells...',
+      'Link...',
+      'Rich text...',
+      'Define Name...',
+      'Tag...',
+      'Default Value...',
+      'Create Cell Template...',
     ]);
     expect(entry(items, 'Insert Copied Cells...')).toBeUndefined();
     expect(entry(items, 'Transform Cells...')).toBeUndefined();
@@ -147,7 +246,9 @@ describe('cell context', () => {
     const d = fakeDesigner(sheet);
     d.showConvertTableDialog = vi.fn();
     const items = buildContextItems(d, state('cell', 2, 1));
-    entry(items, 'Table').submenu!.find((sub: any) => r(sub.label) === 'Convert to Range')!.action!();
+    entry(items, 'Table').submenu!.find(
+      (sub: any) => r(sub.label) === 'Convert to Range',
+    )!.action!();
     expect(d.showConvertTableDialog).toHaveBeenCalledWith('Sales');
   });
 
@@ -155,7 +256,11 @@ describe('cell context', () => {
     const sheet = fakeSheet({ _clipboardMode: () => 'cut' });
     const items = buildContextItems(fakeDesigner(sheet), state('cell'));
     expect(entry(items, 'Paste Special...')).toBeUndefined();
-    expect(entry(items, 'Insert Cut Cells...').submenu?.map((sub: any) => r(sub.label))).toEqual(['Shift Cells Right', 'Shift Cells Down']);
+    expect(
+      entry(items, 'Insert Cut Cells...').submenu?.map((sub: any) =>
+        r(sub.label),
+      ),
+    ).toEqual(['Shift Cells Right', 'Shift Cells Down']);
   });
 });
 
@@ -163,51 +268,134 @@ describe('header, corner, chart and shape contexts', () => {
   it('matches the trial row-header list', () => {
     // Trial lists re-measured live 2026-11-17 (TASK 51 .probe/t51): Transform Cells... is
     // present on the header menus even with an empty clipboard.
-    const items = buildContextItems(fakeDesigner(fakeSheet()), state('row', 3, -1));
-    expect(labels(items)).toEqual(['Cut', 'Copy', 'Paste Options:', 'Insert', 'Delete', 'Clear Contents', 'Format Cells...', 'Transform Cells...', 'Tag...', 'Row Height...', 'Hide', 'Unhide', 'Headers...']);
+    const items = buildContextItems(
+      fakeDesigner(fakeSheet()),
+      state('row', 3, -1),
+    );
+    expect(labels(items)).toEqual([
+      'Cut',
+      'Copy',
+      'Paste Options:',
+      'Insert',
+      'Delete',
+      'Clear Contents',
+      'Format Cells...',
+      'Transform Cells...',
+      'Tag...',
+      'Row Height...',
+      'Hide',
+      'Unhide',
+      'Headers...',
+    ]);
   });
 
   it('matches the trial column-header list (adds Outline Column)', () => {
-    const items = buildContextItems(fakeDesigner(fakeSheet()), state('col', -1, 2));
+    const items = buildContextItems(
+      fakeDesigner(fakeSheet()),
+      state('col', -1, 2),
+    );
     // Trial column-header menu (live 2026-11-17): "Transform Cells..." shows unless the column
     // lies inside a table (where the menu matches the table-cell menu, like the pass2 crop).
-    expect(labels(items)).toEqual(['Cut', 'Copy', 'Paste Options:', 'Insert', 'Delete', 'Clear Contents', 'Format Cells...', 'Transform Cells...', 'Tag...', 'Column Width...', 'Hide', 'Unhide', 'Headers...', 'Outline Column...']);
+    expect(labels(items)).toEqual([
+      'Cut',
+      'Copy',
+      'Paste Options:',
+      'Insert',
+      'Delete',
+      'Clear Contents',
+      'Format Cells...',
+      'Transform Cells...',
+      'Tag...',
+      'Column Width...',
+      'Hide',
+      'Unhide',
+      'Headers...',
+      'Outline Column...',
+    ]);
   });
 
   it('matches the trial corner list and hides Remove Hyperlinks when nothing is linked', () => {
-    const items = buildContextItems(fakeDesigner(fakeSheet()), state('corner', -1, -1));
+    const items = buildContextItems(
+      fakeDesigner(fakeSheet()),
+      state('corner', -1, -1),
+    );
     // Trial corner menu (measured live TASK 51): no Table entry, Transform Cells... after Format Cells...
-    expect(labels(items)).toEqual(['Cut', 'Copy', 'Paste Options:', 'Clear Contents', 'Filter', 'Sort', 'Format Cells...', 'Transform Cells...', 'Define Name...', 'Tag...']);
-    const linked = fakeSheet({ getHyperlink: (_r: number, c: number) => (c === 2 ? { url: 'x' } : null) });
-    expect(labels(buildContextItems(fakeDesigner(linked), state('corner', -1, -1)))).toContain('Remove Hyperlinks');
+    expect(labels(items)).toEqual([
+      'Cut',
+      'Copy',
+      'Paste Options:',
+      'Clear Contents',
+      'Filter',
+      'Sort',
+      'Format Cells...',
+      'Transform Cells...',
+      'Define Name...',
+      'Tag...',
+    ]);
+    const linked = fakeSheet({
+      getHyperlink: (_r: number, c: number) => (c === 2 ? { url: 'x' } : null),
+    });
+    expect(
+      labels(buildContextItems(fakeDesigner(linked), state('corner', -1, -1))),
+    ).toContain('Remove Hyperlinks');
     // With a table present the trial swaps "Transform Cells..." for the Table submenu (m2-corner.png).
-    const tabled = fakeSheet({ tables: { all: () => [fakeTable(0, 0, 4, 5)] } });
-    const tableCorner = buildContextItems(fakeDesigner(tabled), state('corner', -1, -1));
+    const tabled = fakeSheet({
+      tables: { all: () => [fakeTable(0, 0, 4, 5)] },
+    });
+    const tableCorner = buildContextItems(
+      fakeDesigner(tabled),
+      state('corner', -1, -1),
+    );
     expect(labels(tableCorner)).not.toContain('Transform Cells...');
-    expect(entry(tableCorner, 'Table')?.submenu?.map((sub: any) => r(sub.label))).toEqual(['Totals Row', 'Convert to Range', 'Convert to Data Table']);
+    expect(
+      entry(tableCorner, 'Table')?.submenu?.map((sub: any) => r(sub.label)),
+    ).toEqual(['Totals Row', 'Convert to Range', 'Convert to Data Table']);
   });
 
   it('matches the trial chart list with group/z-order submenus', () => {
-    const items = buildContextItems(fakeDesigner(fakeSheet()), state('chart', 0, 0, 'Chart1'));
+    const items = buildContextItems(
+      fakeDesigner(fakeSheet()),
+      state('chart', 0, 0, 'Chart1'),
+    );
     // The trial names this row per hit zone (Format Chart Area / Plot Area / Data Series);
     // the stable default label the gate verifies is "Format Chart Area...".
-    expect(labels(items)).toEqual(['Cut', 'Copy', 'Reset to Match Style', 'Change Chart Type...', 'Select Data...', 'Move Chart...', 'Format Chart Area...', 'Group', 'Bring Forward', 'Send Backward', 'Save as Picture']);
-    expect(entry(items, 'Bring Forward').submenu?.map((sub: any) => r(sub.label))).toEqual(['Bring Forward', 'Bring To Front']);
-    expect(entry(items, 'Group').submenu?.every((sub: any) => sub.disabled)).toBe(true);
+    expect(labels(items)).toEqual([
+      'Cut',
+      'Copy',
+      'Reset to Match Style',
+      'Change Chart Type...',
+      'Select Data...',
+      'Move Chart...',
+      'Format Chart Area...',
+      'Group',
+      'Bring Forward',
+      'Send Backward',
+      'Save as Picture',
+    ]);
+    expect(
+      entry(items, 'Bring Forward').submenu?.map((sub: any) => r(sub.label)),
+    ).toEqual(['Bring Forward', 'Bring To Front']);
+    expect(
+      entry(items, 'Group').submenu?.every((sub: any) => sub.disabled),
+    ).toBe(true);
   });
 });
 
 describe('tableAt', () => {
   it('finds the table containing a cell and none outside', () => {
     const table = fakeTable(0, 0, 4, 5);
-    expect(tableAt({ tables: { all: () => [table] } }, 2, 2)?.table).toBe(table);
+    expect(tableAt({ tables: { all: () => [table] } }, 2, 2)?.table).toBe(
+      table,
+    );
     expect(tableAt({ tables: { all: () => [table] } }, 6, 2)).toBeNull();
   });
 });
 
 describe('header context menu keeps a multi row/column selection (TASK 106)', () => {
   it('Insert/Delete/Hide on a row header keep a 3-row selection (act on all 3 rows)', () => {
-    const sheet = fakeSheet({ getSelections: () => [{ row: 1, col: -1, rowCount: 3, colCount: -1 }] });
+    const sheet = fakeSheet({
+      getSelections: () => [{ row: 1, col: -1, rowCount: 3, colCount: -1 }],
+    });
     const d = fakeDesigner(sheet);
     const items = buildContextItems(d, state('row', 2, -1));
     for (const label of ['Insert', 'Delete', 'Hide']) {
@@ -223,7 +411,9 @@ describe('header context menu keeps a multi row/column selection (TASK 106)', ()
   });
 
   it('Insert/Delete/Hide on a column header keep a multi-column selection', () => {
-    const sheet = fakeSheet({ getSelections: () => [{ row: -1, col: 2, rowCount: -1, colCount: 3 }] });
+    const sheet = fakeSheet({
+      getSelections: () => [{ row: -1, col: 2, rowCount: -1, colCount: 3 }],
+    });
     const d = fakeDesigner(sheet);
     const items = buildContextItems(d, state('col', -1, 3));
     for (const label of ['Insert', 'Delete', 'Hide']) {
@@ -234,7 +424,9 @@ describe('header context menu keeps a multi row/column selection (TASK 106)', ()
   });
 
   it('still focuses the single header when the selection does not cover it (cell selection)', () => {
-    const sheet = fakeSheet({ getSelections: () => [{ row: 5, col: 5, rowCount: 1, colCount: 1 }] });
+    const sheet = fakeSheet({
+      getSelections: () => [{ row: 5, col: 5, rowCount: 1, colCount: 1 }],
+    });
     const d = fakeDesigner(sheet);
     const items = buildContextItems(d, state('row', 2, -1));
     entry(items, 'Insert').action();
@@ -244,10 +436,16 @@ describe('header context menu keeps a multi row/column selection (TASK 106)', ()
 
 describe('cell context menu and the Paste Options row (TASK 106)', () => {
   const block = [{ row: 3, col: 9, rowCount: 1, colCount: 4 }]; // J4:M4
-  const pasteButton = (items: any[], id: string): any => entry(items, 'Paste Options:').pasteRow.find((button: any) => button.id === id);
+  const pasteButton = (items: any[], id: string): any =>
+    entry(items, 'Paste Options:').pasteRow.find(
+      (button: any) => button.id === id,
+    );
 
   it('a Paste Options button inside a multi-cell selection keeps the selection (trial)', () => {
-    const sheet = fakeSheet({ _clipboardMode: () => 'copy', getSelections: () => block });
+    const sheet = fakeSheet({
+      _clipboardMode: () => 'copy',
+      getSelections: () => block,
+    });
     const d = fakeDesigner(sheet);
     const items = buildContextItems(d, state('cell', 3, 11)); // right-click L4, inside J4:M4
     pasteButton(items, 'pasteValues').action();
@@ -257,7 +455,10 @@ describe('cell context menu and the Paste Options row (TASK 106)', () => {
   });
 
   it('a Paste Options button outside the selection still re-anchors to the clicked cell', () => {
-    const sheet = fakeSheet({ _clipboardMode: () => 'copy', getSelections: () => block });
+    const sheet = fakeSheet({
+      _clipboardMode: () => 'copy',
+      getSelections: () => block,
+    });
     const d = fakeDesigner(sheet);
     const items = buildContextItems(d, state('cell', 6, 6));
     pasteButton(items, 'pasteAll').action();

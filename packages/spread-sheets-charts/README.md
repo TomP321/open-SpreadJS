@@ -48,9 +48,19 @@ const { Workbook, Charts } = GC.Spread.Sheets;
 const workbook = new Workbook();
 try {
   const sheet = workbook.getActiveSheet();
-  sheet.setArray(0, 0, [['Region', 'Units'], ['North', 1200], ['South', 900]]);
+  sheet.setArray(0, 0, [
+    ['Region', 'Units'],
+    ['North', 1200],
+    ['South', 900],
+  ]);
   const chart = sheet.charts.add(
-    'Sales', Charts.ChartType.columnClustered, 140, 10, 260, 140, 'A1:B3',
+    'Sales',
+    Charts.ChartType.columnClustered,
+    140,
+    10,
+    260,
+    140,
+    'A1:B3',
   );
   console.log(chart.name()); // Sales
   console.log(sheet.charts.get('Sales') === chart); // true
@@ -81,14 +91,14 @@ L’add-on non esporta componenti React propri.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `Charts.ChartType` | Sceglie il tipo di grafico | Es. `columnClustered`, `line` |
-| `sheet.charts.add(name, type, x, y, width, height, dataRange)` | Crea un grafico | Coordinate e dimensioni in pixel, intervallo A1 |
-| `sheet.charts.get(name)` | Cerca per nome | `null` se assente |
-| `sheet.charts.all()` | Elenca i grafici del foglio | Restituisce un array |
-| `sheet.charts.remove(name)` | Rimuove il grafico | Nessun effetto se assente |
-| `sheet.charts.clear()` | Rimuove tutti i grafici | Del foglio corrente |
+| Export / API                                                   | Che cosa fa                 | Note                                            |
+| -------------------------------------------------------------- | --------------------------- | ----------------------------------------------- |
+| `Charts.ChartType`                                             | Sceglie il tipo di grafico  | Es. `columnClustered`, `line`                   |
+| `sheet.charts.add(name, type, x, y, width, height, dataRange)` | Crea un grafico             | Coordinate e dimensioni in pixel, intervallo A1 |
+| `sheet.charts.get(name)`                                       | Cerca per nome              | `null` se assente                               |
+| `sheet.charts.all()`                                           | Elenca i grafici del foglio | Restituisce un array                            |
+| `sheet.charts.remove(name)`                                    | Rimuove il grafico          | Nessun effetto se assente                       |
+| `sheet.charts.clear()`                                         | Rimuove tutti i grafici     | Del foglio corrente                             |
 
 ## Migrazione dagli import precedenti
 
@@ -114,12 +124,12 @@ import '@sheetsmith/spread-sheets-charts';
 Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
 installato: i nomi dei file sono quelli del componente di riferimento.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.sheets.charts.esm.js` | ESM |
-| `dist/<file-prefix>.sheets.charts.cjs` | CommonJS |
-| `dist/<file-prefix>.sheets.charts.min.js` | Script tag (compatibile AMD/CommonJS) |
-| `dist/<file-prefix>.sheets.charts.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| Percorso                                           | Formato                               |
+| -------------------------------------------------- | ------------------------------------- |
+| `dist/<file-prefix>.sheets.charts.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.sheets.charts.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.sheets.charts.min.js`          | Script tag (compatibile AMD/CommonJS) |
+| `dist/<file-prefix>.sheets.charts.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
 
 Per gli script tag, carica prima il core, poi l’add-on (adatta i percorsi
 agli alias installati):

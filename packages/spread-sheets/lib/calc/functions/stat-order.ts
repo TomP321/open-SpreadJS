@@ -12,7 +12,11 @@ import {
 import { Args, EvalContext } from '../evaluate.ts';
 import { numbers, NUMBER_MODES } from './common.ts';
 
-export function percentile(values: number[], p: number, exclusive: boolean): number | CalcError {
+export function percentile(
+  values: number[],
+  p: number,
+  exclusive: boolean,
+): number | CalcError {
   const sorted = [...values].sort((a, b) => a - b);
   if (!sorted.length) return error(ErrorCode.num);
   if (p < 0 || p > 1) return error(ErrorCode.num);
@@ -22,16 +26,26 @@ export function percentile(values: number[], p: number, exclusive: boolean): num
     const lower = Math.floor(rank);
     const upper = Math.ceil(rank);
     if (lower === upper) return sorted[lower - 1]!;
-    return normalizeNumber(sorted[lower - 1]! + (rank - lower) * (sorted[upper - 1]! - sorted[lower - 1]!));
+    return normalizeNumber(
+      sorted[lower - 1]! +
+        (rank - lower) * (sorted[upper - 1]! - sorted[lower - 1]!),
+    );
   }
   const rank = p * (sorted.length - 1);
   const lower = Math.floor(rank);
   const upper = Math.ceil(rank);
   if (lower === upper) return sorted[lower]!;
-  return normalizeNumber(sorted[lower]! + (rank - lower) * (sorted[upper]! - sorted[lower]!));
+  return normalizeNumber(
+    sorted[lower]! + (rank - lower) * (sorted[upper]! - sorted[lower]!),
+  );
 }
 
-function rankOf(values: number[], target: number, ascending: boolean, average: boolean): number | CalcError {
+function rankOf(
+  values: number[],
+  target: number,
+  ascending: boolean,
+  average: boolean,
+): number | CalcError {
   const sorted = [...values].sort((a, b) => (ascending ? a - b : b - a));
   const first = sorted.indexOf(target);
   if (first < 0) return error(ErrorCode.na);
@@ -65,7 +79,11 @@ function numericScalar(value: unknown): number | undefined {
   return undefined;
 }
 
-export function rankArgs(args: Args, ctx: EvalContext, average: boolean): Value {
+export function rankArgs(
+  args: Args,
+  ctx: EvalContext,
+  average: boolean,
+): Value {
   /* TASK 155 item 9 (probes `.probe/t155/e-trial.json` `rank_semantics`, `d-trial.json`
    * `rank_follow`, `a-before.json` `rank_text`): the trial coerces a TEXT target too —
    * `RANK("5",A1:A10)` = 4 while `RANK("abc",…)` = #VALUE!. Inside the reference a numeric TEXT
@@ -76,7 +94,13 @@ export function rankArgs(args: Args, ctx: EvalContext, average: boolean): Value 
   if (rawTarget === null || rawTarget === undefined) return error(ErrorCode.na); // `RANK(D1,…)` with an empty D1
   const target = numericScalar(rawTarget);
   if (target === undefined) return error(ErrorCode.value);
-  const values = numbers(args, ctx, { ...NUMBER_MODES.average, refText: 'zero' }, 1, 2);
+  const values = numbers(
+    args,
+    ctx,
+    { ...NUMBER_MODES.average, refText: 'zero' },
+    1,
+    2,
+  );
   const order = args.isMissing(2) ? 0 : Math.trunc(args.number(2));
   const result = rankOf(values, target, order !== 0, average);
   return isError(result) ? result : result;

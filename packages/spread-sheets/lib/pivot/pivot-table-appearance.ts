@@ -1,6 +1,10 @@
 import { PivotTableLayoutType } from './types.ts';
 import { PivotTableTheme } from './theme.ts';
-import { getBuiltInTheme, resolveTheme, themeKeyOf } from './pivot-table-style-utils.ts';
+import {
+  getBuiltInTheme,
+  resolveTheme,
+  themeKeyOf,
+} from './pivot-table-style-utils.ts';
 import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotAppearanceMethods = {
   layoutType(type?: PivotTableLayoutType): PivotTableLayoutType {
@@ -10,7 +14,8 @@ export const pivotAppearanceMethods = {
     return this.layout;
   },
   theme(theme?: string | PivotTableTheme): void | PivotTableTheme {
-    if (theme === undefined) return this.themeObject ?? getBuiltInTheme(this.themeKey);
+    if (theme === undefined)
+      return this.themeObject ?? getBuiltInTheme(this.themeKey);
     const resolved = resolveTheme(theme, this.sheet);
     if (resolved) {
       this.themeObject = resolved;

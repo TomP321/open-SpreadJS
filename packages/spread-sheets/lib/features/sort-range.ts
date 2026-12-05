@@ -8,7 +8,7 @@ import { sortSource } from './sort-source.ts';
 import { permuteSortedCells } from './sort-permute.ts';
 
 /**
-* Sorts a rectangle of cells in the data model. Cell values, styles, tags,
+ * Sorts a rectangle of cells in the data model. Cell values, styles, tags,
  * validators and hyperlinks move with their cell; formulas move too and their
  * relative references shift by the same delta (19.2.5 trial probe, TASK 78).
  * Whole-row/column sizes are unchanged. The operation reports one batched
@@ -28,10 +28,13 @@ export function sortRange(
     sheet.getRowCount(),
     sheet.getColumnCount(),
   );
-  if (range.rowCount <= 0 || range.colCount <= 0 || !sortInfo?.length) return false;
+  if (range.rowCount <= 0 || range.colCount <= 0 || !sortInfo?.length)
+    return false;
   // TASK 132 (trial `t132-d3`): `sortRange` on a data-bound TABLE's range is a no-op
   // (the trial reports success but reorders nothing).
-  const hitTable = sheet.tables._hasAny() ? sheet.tables.find(range.row, range.col) : undefined;
+  const hitTable = sheet.tables._hasAny()
+    ? sheet.tables.find(range.row, range.col)
+    : undefined;
   if (hitTable && hitTable.boundRecords()) return true;
   // byRows=true reorders rows using the values of the columns named by
   // sortInfo.index; byRows=false reorders columns using the rows.

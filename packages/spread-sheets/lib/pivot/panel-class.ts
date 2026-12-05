@@ -18,7 +18,9 @@ export class PivotPanel {
   static findControl(host: HTMLElement | string): PivotPanel {
     let element: HTMLElement | null = null;
     if (typeof host === 'string')
-      element = document.getElementById(host) ?? document.querySelector<HTMLElement>(host);
+      element =
+        document.getElementById(host) ??
+        document.querySelector<HTMLElement>(host);
     else element = host;
     const panel = element ? PivotPanel.byHost.get(element) : undefined;
     // The public signature is non-nullable; an unregistered host still yields undefined.
@@ -29,7 +31,8 @@ export class PivotPanel {
   private pivot: PivotTable | null;
   private host: HTMLElement;
   private root: HTMLElement | null = null;
-  private visibility = PanelSection.fields + PanelSection.area + PanelSection.viewList;
+  private visibility =
+    PanelSection.fields + PanelSection.area + PanelSection.viewList;
   private layout = PanelLayout.stack;
   private deferred = false;
   private dirty = false;
@@ -45,7 +48,9 @@ export class PivotPanel {
   }
 
   /** @internal trial surface: the panel keeps its host element. */
-  name(): string { return this.nameValue; }
+  name(): string {
+    return this.nameValue;
+  }
 
   /** Passa dal layout stack al layout flow e viceversa senza ricostruire il pannello; gli altri codici vengono ignorati. */
   panelLayout(value?: number): number | void {
@@ -55,7 +60,10 @@ export class PivotPanel {
     // Only the CSS class switches; no re-render (the trial keeps the DOM).
     const panel = this.root?.querySelector<HTMLElement>('.gc-panel');
     panel?.classList.toggle('gc-panel-flow', this.layout === PanelLayout.flow);
-    panel?.classList.toggle('gc-panel-stack', this.layout === PanelLayout.stack);
+    panel?.classList.toggle(
+      'gc-panel-stack',
+      this.layout === PanelLayout.stack,
+    );
   }
 
   /** Legge o sostituisce la maschera di bit delle sezioni visibili; quando la imposti, ricostruisce il pannello. */
@@ -94,16 +102,28 @@ export class PivotPanel {
   }
 
   /** @internal the panel's outermost element (null after detach). */
-  _element(): HTMLElement | null { return this.root; }
+  _element(): HTMLElement | null {
+    return this.root;
+  }
 
   declare private fields: () => PanelField[];
   declare private render: () => void;
   declare private fieldsSection: (fields: PanelField[]) => HTMLElement;
   declare private fieldItem: (field: PanelField) => HTMLElement;
-  declare private refreshFieldList: (section: HTMLElement, fields: PanelField[]) => void;
+  declare private refreshFieldList: (
+    section: HTMLElement,
+    fields: PanelField[],
+  ) => void;
   declare private areasSection: (fields: PanelField[]) => HTMLElement;
-  declare private areaItem: (field: PanelField, areaType: number) => HTMLElement;
-  declare private placeField: (sourceName: string, dataType: PivotDataType, area?: number) => void;
+  declare private areaItem: (
+    field: PanelField,
+    areaType: number,
+  ) => HTMLElement;
+  declare private placeField: (
+    sourceName: string,
+    dataType: PivotDataType,
+    area?: number,
+  ) => void;
   declare private viewsSection: () => HTMLElement;
   declare private change: (run: () => void) => void;
   declare private releaseHolds: () => void;

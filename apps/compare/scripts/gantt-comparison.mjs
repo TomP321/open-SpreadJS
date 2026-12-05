@@ -11,8 +11,20 @@ process.chdir(root);
 mkdirSync('.probe', { recursive: true });
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= resolve('.playwright-browsers');
 const { chromium } = await import('@playwright/test');
-const server = spawn(resolve(root, 'node_modules/.bin/vite'), ['apps/compare', '--host', '127.0.0.1', '--port', '58242', '--strictPort',
-  '--config', 'apps/compare/vite.config.ts'], { cwd: root, stdio: 'ignore' });
+const server = spawn(
+  resolve(root, 'node_modules/.bin/vite'),
+  [
+    'apps/compare',
+    '--host',
+    '127.0.0.1',
+    '--port',
+    '58242',
+    '--strictPort',
+    '--config',
+    'apps/compare/vite.config.ts',
+  ],
+  { cwd: root, stdio: 'ignore' },
+);
 const browser = await chromium.launch({ headless: true });
 
 /**
@@ -491,41 +503,81 @@ const CASES_SOURCE = `
 `;
 
 try {
-  const page = await browser.newPage({ viewport: { width: 900, height: 600 }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({
+    viewport: { width: 900, height: 600 },
+    deviceScaleFactor: 1,
+  });
   let loaded = false;
   for (let i = 0; i < 50 && !loaded; i++) {
-    try { await page.goto('http://127.0.0.1:58242/gantt-comparison.html'); loaded = true; }
-    catch { await new Promise(done => setTimeout(done, 100)); }
+    try {
+      await page.goto('http://127.0.0.1:58242/gantt-comparison.html');
+      loaded = true;
+    } catch {
+      await new Promise((done) => setTimeout(done, 100));
+    }
   }
   if (!loaded) throw new Error('Comparison server did not start');
   await page.waitForFunction(() => !!window.ganttLibraries);
   const results = {};
   const screenshots = {};
   for (const kind of ['official', 'ours']) {
-    results[kind] = await page.evaluate(kind => {
+    results[kind] = await page.evaluate((kind) => {
       const GC = window.ganttLibraries[kind];
-      document.body.innerHTML = '<div id="host" style="width:800px;height:500px"></div>';
+      document.body.innerHTML =
+        '<div id="host" style="width:800px;height:500px"></div>';
       try {
-        const spread = new GC.Spread.Sheets.Workbook(document.getElementById('host'), { sheetCount: 0 });
-        const sheet = spread.addSheetTab(0, 'Gantt', GC.Spread.Sheets.SheetType.ganttSheet);
+        const spread = new GC.Spread.Sheets.Workbook(
+          document.getElementById('host'),
+          { sheetCount: 0 },
+        );
+        const sheet = spread.addSheetTab(
+          0,
+          'Gantt',
+          GC.Spread.Sheets.SheetType.ganttSheet,
+        );
         const project = sheet.project;
         const gantt = GC.Spread.Sheets.GanttSheet;
         project.calendar = gantt.Calendar.standard.copyTo('Project calendar');
-        project.calendar.customWorkWeeks.push(new gantt.CustomWorkWeek(
-          Array.from({ length: 7 }, () => []), new Date(2025, 0, 10), new Date(2025, 0, 10)));
+        project.calendar.customWorkWeeks.push(
+          new gantt.CustomWorkWeek(
+            Array.from({ length: 7 }, () => []),
+            new Date(2025, 0, 10),
+            new Date(2025, 0, 10),
+          ),
+        );
         project.startDate = new Date(2025, 0, 6, 8);
-        project.addTasks(Array.from({ length: 10 }, (_, i) => ({ name: `Task ${i + 1}`,
-          duration: i === 9 ? '0d' : `${i % 3 + 1}d`, ...(i === 8 ? { mode: 'Manual' } : {}) })));
+        project.addTasks(
+          Array.from({ length: 10 }, (_, i) => ({
+            name: `Task ${i + 1}`,
+            duration: i === 9 ? '0d' : `${(i % 3) + 1}d`,
+            ...(i === 8 ? { mode: 'Manual' } : {}),
+          })),
+        );
         project.indentTasks([2, 3]);
-        project.addDependency([{ fromTaskNumber: 3, toTaskNumber: 4, type: 'FS' },
-          { fromTaskNumber: 4, toTaskNumber: 5, type: 'SS' }]);
+        project.addDependency([
+          { fromTaskNumber: 3, toTaskNumber: 4, type: 'FS' },
+          { fromTaskNumber: 4, toTaskNumber: 5, type: 'SS' },
+        ]);
         project.getTask(4).predecessors = '3FS+1d';
         project.getTask(5).predecessors = '4SS+1d';
         project.getTask(4).duration = '3d';
-        const tiers = [gantt.TimescaleUnit.days, gantt.TimescaleUnit.weeks, gantt.TimescaleUnit.months];
+        const tiers = [
+          gantt.TimescaleUnit.days,
+          gantt.TimescaleUnit.weeks,
+          gantt.TimescaleUnit.months,
+        ];
         for (const unit of tiers) project.timescale.middleTier.unit = unit;
-        return { tasks: project.tasks.map(t => ({ name: t.name, start: t.start, finish: t.finish, duration: t.duration })) };
-      } catch (error) { return { error: String(error) }; }
+        return {
+          tasks: project.tasks.map((t) => ({
+            name: t.name,
+            start: t.start,
+            finish: t.finish,
+            duration: t.duration,
+          })),
+        };
+      } catch (error) {
+        return { error: String(error) };
+      }
     }, kind);
     await page.waitForTimeout(250);
     screenshots[kind] = PNG.sync.read(await page.screenshot());
@@ -533,206 +585,404 @@ try {
   }
   const models = {};
   for (const kind of ['official', 'ours']) {
-    models[kind] = await page.evaluate(kind => {
+    models[kind] = await page.evaluate((kind) => {
       const gantt = window.ganttLibraries[kind].Spread.Sheets.GanttSheet;
-      const names = ['chain', 'mixed', 'negative', 'nested', 'manual', 'calendar', 'edit', 'completion',
-        'linkedFS', 'linkedSS', 'linkedFF', 'linkedSF', 'linkedMix', 'reverse', 'empty', 'manualBoth', 'zeroCompletion',
-        'lagUnits', 'negLagFlushed', 'mixedFlushed', 'deferResume', 'multiPred', 'midShift', 'manualSided',
-        'displayedSummary', 'satWeek', 'overlapWeeks', 'hoursChain', 'milestoneEdge', 'ancestorIndent',
-        'cycleString', 'badGrammar', 'manualSummary', 'stringPair'];
-      return Object.fromEntries(names.map(name => {
-        try {
-          const slot = (h1, m1, h2, m2) => ({ start: { hour: h1, minute: m1 }, end: { hour: h2, minute: m2 } });
-          const project = new gantt.Project('Model');
-          project.startDate = new Date(2025, 0, 6, 8);
-          if (name === 'calendar') {
-            project.calendar = gantt.Calendar.standard.copyTo('Holiday');
-            project.calendar.customWorkWeeks.push(new gantt.CustomWorkWeek(
-              Array.from({ length: 7 }, () => []), new Date(2025, 0, 7), new Date(2025, 0, 7)));
+      const names = [
+        'chain',
+        'mixed',
+        'negative',
+        'nested',
+        'manual',
+        'calendar',
+        'edit',
+        'completion',
+        'linkedFS',
+        'linkedSS',
+        'linkedFF',
+        'linkedSF',
+        'linkedMix',
+        'reverse',
+        'empty',
+        'manualBoth',
+        'zeroCompletion',
+        'lagUnits',
+        'negLagFlushed',
+        'mixedFlushed',
+        'deferResume',
+        'multiPred',
+        'midShift',
+        'manualSided',
+        'displayedSummary',
+        'satWeek',
+        'overlapWeeks',
+        'hoursChain',
+        'milestoneEdge',
+        'ancestorIndent',
+        'cycleString',
+        'badGrammar',
+        'manualSummary',
+        'stringPair',
+      ];
+      return Object.fromEntries(
+        names.map((name) => {
+          try {
+            const slot = (h1, m1, h2, m2) => ({
+              start: { hour: h1, minute: m1 },
+              end: { hour: h2, minute: m2 },
+            });
+            const project = new gantt.Project('Model');
+            project.startDate = new Date(2025, 0, 6, 8);
+            if (name === 'calendar') {
+              project.calendar = gantt.Calendar.standard.copyTo('Holiday');
+              project.calendar.customWorkWeeks.push(
+                new gantt.CustomWorkWeek(
+                  Array.from({ length: 7 }, () => []),
+                  new Date(2025, 0, 7),
+                  new Date(2025, 0, 7),
+                ),
+              );
+            }
+            if (name === 'midShift')
+              project.startDate = new Date(2025, 0, 6, 12, 30);
+            const count = name === 'chain' ? 10 : 4;
+            project.addTasks(
+              Array.from({ length: count }, (_, i) => ({
+                name: `Task ${i + 1}`,
+                duration:
+                  name === 'calendar' ||
+                  ((name === 'mixed' || name.startsWith('linked')) &&
+                    i === 0) ||
+                  (name === 'reverse' && i === 2)
+                    ? '3d'
+                    : '1d',
+                ...(name === 'manual' && i === 1
+                  ? { mode: 'Manual', start: new Date(2025, 0, 8, 8) }
+                  : {}),
+              })),
+            );
+            if (name === 'manualBoth') {
+              project.removeTasks([1, 2, 3, 4]);
+              project.addTasks({
+                mode: 'Manual',
+                start: new Date(2025, 0, 6, 8),
+                finish: new Date(2025, 0, 8, 17),
+              });
+            }
+            if (name === 'nested') {
+              project.indentTasks([2, 3, 4]);
+              project.indentTasks([3, 4]);
+            }
+            if (name === 'chain')
+              for (let i = 2; i <= count; i++)
+                project.getTask(i).predecessors = `${i - 1}FS+1d`;
+            if (name === 'mixed' || name === 'mixedFlushed')
+              ['1SS', '2FF', '3SF'].forEach((value, i) => {
+                project.getTask(i + 2).predecessors = value;
+              });
+            if (name === 'negative' || name === 'negLagFlushed')
+              project.getTask(2).predecessors = '1FS-4h';
+            if (name.startsWith('linked') && name !== 'linkedMix') {
+              project.addDependency({
+                fromTaskNumber: 1,
+                toTaskNumber: 2,
+                type: name.slice(6),
+              });
+            }
+            if (name === 'linkedMix')
+              project.addDependency([
+                { fromTaskNumber: 1, toTaskNumber: 2, type: 'SS' },
+                { fromTaskNumber: 2, toTaskNumber: 3, type: 'FF' },
+                { fromTaskNumber: 3, toTaskNumber: 4, type: 'SF' },
+                { fromTaskNumber: 1, toTaskNumber: 4, type: 'FS' },
+              ]);
+            if (name === 'reverse')
+              project.addDependency({
+                fromTaskNumber: 3,
+                toTaskNumber: 1,
+                type: 'FS',
+              });
+            if (name === 'empty') project.removeTasks([1, 2, 3, 4]);
+            if (name === 'edit') {
+              project.getTask(2).predecessors = '1FS';
+              project.getTask(1).duration = '3d';
+            }
+            if (name === 'completion') {
+              project.indentTasks([2, 3]);
+              project.getTask(2).complete = 1;
+              project.getTask(2).duration = '3d';
+            }
+            if (name === 'zeroCompletion') {
+              project.indentTasks([2, 3]);
+              project.getTask(2).complete = 1;
+              project.getTask(2).duration = '0d';
+              project.getTask(3).duration = '0d';
+            }
+            if (name === 'lagUnits') {
+              project.getTask(2).predecessors = '1FS+30min';
+              project.getTask(3).predecessors = '2SS+2h';
+              project.getTask(4).predecessors = '3FF-1w';
+            }
+            if (name === 'deferResume') {
+              project.getTask(2).predecessors = '1FS';
+              project.getTask(3).predecessors = '2SS';
+            }
+            if (
+              name === 'deferResume' ||
+              name === 'mixedFlushed' ||
+              name === 'negLagFlushed' ||
+              name === 'lagUnits'
+            )
+              project.resumeSchedule();
+            if (name === 'multiPred') {
+              project.addDependency([
+                { fromTaskNumber: 1, toTaskNumber: 4, type: 'FS' },
+                { fromTaskNumber: 2, toTaskNumber: 4, type: 'SS' },
+                { fromTaskNumber: 3, toTaskNumber: 4, type: 'FF' },
+              ]);
+            }
+            if (name === 'midShift')
+              project.addDependency([
+                { fromTaskNumber: 1, toTaskNumber: 2, type: 'SS' },
+                { fromTaskNumber: 2, toTaskNumber: 3, type: 'FF' },
+                { fromTaskNumber: 1, toTaskNumber: 4, type: 'SF' },
+              ]);
+            if (name === 'manualSided') {
+              project.addTasks([
+                { name: 'S', mode: 'Manual', start: new Date(2025, 0, 8, 8) },
+                { name: 'F', mode: 'Manual', finish: new Date(2025, 0, 9, 17) },
+                { name: 'D', mode: 'Manual', duration: '2d' },
+                {
+                  name: 'SD',
+                  mode: 'Manual',
+                  start: new Date(2025, 0, 10, 8),
+                  duration: '1d',
+                },
+              ]);
+            }
+            if (name === 'displayedSummary') {
+              project.addTasks({
+                name: 'MS',
+                mode: 'Manual',
+                start: new Date(2025, 0, 8, 8),
+              });
+              project.indentTasks([2, 3, 4, 5]);
+            }
+            if (name === 'satWeek') {
+              project.calendar = gantt.Calendar.standard.copyTo('Sat');
+              const days = Array.from({ length: 7 }, (_, i) =>
+                i === 0
+                  ? []
+                  : i === 6
+                    ? [slot(8, 0, 12, 0)]
+                    : [slot(8, 0, 12, 0), slot(13, 0, 17, 0)],
+              );
+              project.calendar.defaultWorkWeek = new gantt.WorkWeek(days);
+              project.removeTasks([1, 2, 3, 4]);
+              project.addTasks([
+                { name: 'Long', duration: '5d' },
+                { name: 'Short', duration: '1d' },
+              ]);
+            }
+            if (name === 'overlapWeeks') {
+              project.calendar = gantt.Calendar.standard.copyTo('Overlap');
+              const full = Array.from({ length: 7 }, (_, i) =>
+                i === 0 ? [] : [slot(8, 0, 12, 0), slot(13, 0, 17, 0)],
+              );
+              const short = Array.from({ length: 7 }, (_, i) =>
+                i === 0 || i === 3
+                  ? []
+                  : [slot(8, 0, 12, 0), slot(13, 0, 17, 0)],
+              );
+              project.calendar.customWorkWeeks.push(
+                new gantt.CustomWorkWeek(
+                  full,
+                  new Date(2025, 0, 7),
+                  new Date(2025, 0, 9),
+                ),
+              );
+              project.calendar.customWorkWeeks.push(
+                new gantt.CustomWorkWeek(
+                  short,
+                  new Date(2025, 0, 9),
+                  new Date(2025, 0, 10),
+                ),
+              );
+              project.removeTasks([1, 2, 3, 4]);
+              project.addTasks({ name: 'Span', duration: '4d' });
+            }
+            if (name === 'hoursChain' || name === 'milestoneEdge') {
+              project.removeTasks([1, 2, 3, 4]);
+              project.addTasks(
+                name === 'hoursChain'
+                  ? [{ duration: '4h' }, { duration: '4h' }]
+                  : [{ duration: '2d' }, { duration: '0d' }],
+              );
+              project.addDependency({
+                fromTaskNumber: 1,
+                toTaskNumber: 2,
+                type: 'FS',
+              });
+            }
+            if (name === 'ancestorIndent') {
+              project.getTask(3).predecessors = '1FS';
+              project.indentTasks([2, 3]);
+            }
+            if (name === 'cycleString') {
+              project.getTask(2).predecessors = '1FS';
+              project.getTask(1).predecessors = '2FS';
+            }
+            if (name === 'badGrammar')
+              project.getTask(2).predecessors = '1FS 1FS';
+            if (name === 'manualSummary') {
+              project.indentTasks([2, 3, 4]);
+              project.getTask(1).mode = 'Manual';
+              project.getTask(1).finish = new Date(2025, 0, 20, 17);
+              project.getTask(2).duration = '3d';
+            }
+            if (name === 'stringPair') {
+              project.getTask(4).predecessors = '1FS+1d,2SS';
+              project.addDependency({
+                fromTaskNumber: 3,
+                toTaskNumber: 4,
+                type: 'FF',
+              });
+            }
+            if (name === 'ancestorIndent' || name === 'stringPair')
+              project.resumeSchedule();
+            return [
+              name,
+              project.tasks.map((task) => ({
+                start: task.start,
+                finish: task.finish,
+                duration: task.duration,
+                summary: task.isSummary,
+                complete: task.complete,
+                through: task.completeThrough,
+                pred: task.predecessors,
+              })),
+            ];
+          } catch (error) {
+            return [name, { error: String(error) }];
           }
-          if (name === 'midShift') project.startDate = new Date(2025, 0, 6, 12, 30);
-          const count = name === 'chain' ? 10 : 4;
-          project.addTasks(Array.from({ length: count }, (_, i) => ({ name: `Task ${i + 1}`, duration: name === 'calendar' ||
-            ((name === 'mixed' || name.startsWith('linked')) && i === 0) || (name === 'reverse' && i === 2) ? '3d' : '1d',
-            ...(name === 'manual' && i === 1 ? { mode: 'Manual', start: new Date(2025, 0, 8, 8) } : {}) })));
-          if (name === 'manualBoth') {
-            project.removeTasks([1, 2, 3, 4]);
-            project.addTasks({ mode: 'Manual', start: new Date(2025, 0, 6, 8), finish: new Date(2025, 0, 8, 17) });
-          }
-          if (name === 'nested') { project.indentTasks([2, 3, 4]); project.indentTasks([3, 4]); }
-          if (name === 'chain') for (let i = 2; i <= count; i++) project.getTask(i).predecessors = `${i - 1}FS+1d`;
-          if (name === 'mixed' || name === 'mixedFlushed') ['1SS', '2FF', '3SF'].forEach((value, i) => { project.getTask(i + 2).predecessors = value; });
-          if (name === 'negative' || name === 'negLagFlushed') project.getTask(2).predecessors = '1FS-4h';
-          if (name.startsWith('linked') && name !== 'linkedMix') {
-            project.addDependency({ fromTaskNumber: 1, toTaskNumber: 2, type: name.slice(6) });
-          }
-          if (name === 'linkedMix') project.addDependency([
-            { fromTaskNumber: 1, toTaskNumber: 2, type: 'SS' },
-            { fromTaskNumber: 2, toTaskNumber: 3, type: 'FF' },
-            { fromTaskNumber: 3, toTaskNumber: 4, type: 'SF' },
-            { fromTaskNumber: 1, toTaskNumber: 4, type: 'FS' },
-          ]);
-          if (name === 'reverse') project.addDependency({ fromTaskNumber: 3, toTaskNumber: 1, type: 'FS' });
-          if (name === 'empty') project.removeTasks([1, 2, 3, 4]);
-          if (name === 'edit') { project.getTask(2).predecessors = '1FS'; project.getTask(1).duration = '3d'; }
-          if (name === 'completion') {
-            project.indentTasks([2, 3]);
-            project.getTask(2).complete = 1;
-            project.getTask(2).duration = '3d';
-          }
-          if (name === 'zeroCompletion') {
-            project.indentTasks([2, 3]);
-            project.getTask(2).complete = 1;
-            project.getTask(2).duration = '0d';
-            project.getTask(3).duration = '0d';
-          }
-          if (name === 'lagUnits') {
-            project.getTask(2).predecessors = '1FS+30min';
-            project.getTask(3).predecessors = '2SS+2h';
-            project.getTask(4).predecessors = '3FF-1w';
-          }
-          if (name === 'deferResume') {
-            project.getTask(2).predecessors = '1FS';
-            project.getTask(3).predecessors = '2SS';
-          }
-          if (name === 'deferResume' || name === 'mixedFlushed' || name === 'negLagFlushed' ||
-            name === 'lagUnits') project.resumeSchedule();
-          if (name === 'multiPred') {
-            project.addDependency([
-              { fromTaskNumber: 1, toTaskNumber: 4, type: 'FS' },
-              { fromTaskNumber: 2, toTaskNumber: 4, type: 'SS' },
-              { fromTaskNumber: 3, toTaskNumber: 4, type: 'FF' },
-            ]);
-          }
-          if (name === 'midShift') project.addDependency([
-            { fromTaskNumber: 1, toTaskNumber: 2, type: 'SS' },
-            { fromTaskNumber: 2, toTaskNumber: 3, type: 'FF' },
-            { fromTaskNumber: 1, toTaskNumber: 4, type: 'SF' },
-          ]);
-          if (name === 'manualSided') {
-            project.addTasks([
-              { name: 'S', mode: 'Manual', start: new Date(2025, 0, 8, 8) },
-              { name: 'F', mode: 'Manual', finish: new Date(2025, 0, 9, 17) },
-              { name: 'D', mode: 'Manual', duration: '2d' },
-              { name: 'SD', mode: 'Manual', start: new Date(2025, 0, 10, 8), duration: '1d' },
-            ]);
-          }
-          if (name === 'displayedSummary') {
-            project.addTasks({ name: 'MS', mode: 'Manual', start: new Date(2025, 0, 8, 8) });
-            project.indentTasks([2, 3, 4, 5]);
-          }
-          if (name === 'satWeek') {
-            project.calendar = gantt.Calendar.standard.copyTo('Sat');
-            const days = Array.from({ length: 7 }, (_, i) => i === 0 ? [] :
-              (i === 6 ? [slot(8, 0, 12, 0)] : [slot(8, 0, 12, 0), slot(13, 0, 17, 0)]));
-            project.calendar.defaultWorkWeek = new gantt.WorkWeek(days);
-            project.removeTasks([1, 2, 3, 4]);
-            project.addTasks([{ name: 'Long', duration: '5d' }, { name: 'Short', duration: '1d' }]);
-          }
-          if (name === 'overlapWeeks') {
-            project.calendar = gantt.Calendar.standard.copyTo('Overlap');
-            const full = Array.from({ length: 7 }, (_, i) => i === 0 ? [] : [slot(8, 0, 12, 0), slot(13, 0, 17, 0)]);
-            const short = Array.from({ length: 7 }, (_, i) => i === 0 || i === 3 ? [] : [slot(8, 0, 12, 0), slot(13, 0, 17, 0)]);
-            project.calendar.customWorkWeeks.push(new gantt.CustomWorkWeek(full, new Date(2025, 0, 7), new Date(2025, 0, 9)));
-            project.calendar.customWorkWeeks.push(new gantt.CustomWorkWeek(short, new Date(2025, 0, 9), new Date(2025, 0, 10)));
-            project.removeTasks([1, 2, 3, 4]);
-            project.addTasks({ name: 'Span', duration: '4d' });
-          }
-          if (name === 'hoursChain' || name === 'milestoneEdge') {
-            project.removeTasks([1, 2, 3, 4]);
-            project.addTasks(name === 'hoursChain'
-              ? [{ duration: '4h' }, { duration: '4h' }]
-              : [{ duration: '2d' }, { duration: '0d' }]);
-            project.addDependency({ fromTaskNumber: 1, toTaskNumber: 2, type: 'FS' });
-          }
-          if (name === 'ancestorIndent') {
-            project.getTask(3).predecessors = '1FS';
-            project.indentTasks([2, 3]);
-          }
-          if (name === 'cycleString') {
-            project.getTask(2).predecessors = '1FS';
-            project.getTask(1).predecessors = '2FS';
-          }
-          if (name === 'badGrammar') project.getTask(2).predecessors = '1FS 1FS';
-          if (name === 'manualSummary') {
-            project.indentTasks([2, 3, 4]);
-            project.getTask(1).mode = 'Manual';
-            project.getTask(1).finish = new Date(2025, 0, 20, 17);
-            project.getTask(2).duration = '3d';
-          }
-          if (name === 'stringPair') {
-            project.getTask(4).predecessors = '1FS+1d,2SS';
-            project.addDependency({ fromTaskNumber: 3, toTaskNumber: 4, type: 'FF' });
-          }
-          if (name === 'ancestorIndent' || name === 'stringPair') project.resumeSchedule();
-          return [name, project.tasks.map(task => ({ start: task.start, finish: task.finish,
-            duration: task.duration, summary: task.isSummary, complete: task.complete,
-            through: task.completeThrough, pred: task.predecessors }))];
-        } catch (error) { return [name, { error: String(error) }]; }
-      }));
+        }),
+      );
     }, kind);
   }
-  const modelMatches = Object.fromEntries(Object.keys(models.official).map(name => {
-    const official = models.official[name], ours = models.ours[name];
-    if (!Array.isArray(official) || !Array.isArray(ours)) {
-      return [name, JSON.stringify(official) === JSON.stringify(ours) ? { matched: 1, total: 1 } : { official, ours }];
-    }
-    let matched = 0, total = 0;
-    for (let i = 0; i < official.length; i++) for (const field of Object.keys(official[i])) {
-      total++;
-      if (JSON.stringify(official[i][field]) === JSON.stringify(ours[i]?.[field])) matched++;
-    }
-    return [name, { matched, total }];
-  }));
+  const modelMatches = Object.fromEntries(
+    Object.keys(models.official).map((name) => {
+      const official = models.official[name],
+        ours = models.ours[name];
+      if (!Array.isArray(official) || !Array.isArray(ours)) {
+        return [
+          name,
+          JSON.stringify(official) === JSON.stringify(ours)
+            ? { matched: 1, total: 1 }
+            : { official, ours },
+        ];
+      }
+      let matched = 0,
+        total = 0;
+      for (let i = 0; i < official.length; i++)
+        for (const field of Object.keys(official[i])) {
+          total++;
+          if (
+            JSON.stringify(official[i][field]) ===
+            JSON.stringify(ours[i]?.[field])
+          )
+            matched++;
+        }
+      return [name, { matched, total }];
+    }),
+  );
   // Case-by-case comparison of the TASK 32d scheduling scenarios. Every case returns one string
   // built from the public API; a case counts as matched when the two strings are identical.
   const cases = {};
   for (const kind of ['official', 'ours']) {
-    cases[kind] = await page.evaluate(({ kind, source }) => {
-      const gantt = window.ganttLibraries[kind].Spread.Sheets.GanttSheet;
-      const built = new Function('gantt', source)(gantt);
-      const out = {};
-      for (const name of Object.keys(built)) {
-        try { out[name] = String(built[name]()); } catch (error) { out[name] = `CASE-ERROR ${String(error)}`; }
-      }
-      return out;
-    }, { kind, source: CASES_SOURCE });
+    cases[kind] = await page.evaluate(
+      ({ kind, source }) => {
+        const gantt = window.ganttLibraries[kind].Spread.Sheets.GanttSheet;
+        const built = new Function('gantt', source)(gantt);
+        const out = {};
+        for (const name of Object.keys(built)) {
+          try {
+            out[name] = String(built[name]());
+          } catch (error) {
+            out[name] = `CASE-ERROR ${String(error)}`;
+          }
+        }
+        return out;
+      },
+      { kind, source: CASES_SOURCE },
+    );
   }
   const caseMatches = {};
   const caseDiffs = {};
   for (const name of Object.keys(cases.official)) {
     const group = name.split(':')[0];
-    const entry = caseMatches[group] ?? (caseMatches[group] = { matched: 0, total: 0, failed: [] });
+    const entry =
+      caseMatches[group] ??
+      (caseMatches[group] = { matched: 0, total: 0, failed: [] });
     entry.total++;
     if (cases.official[name] === cases.ours[name]) entry.matched++;
     else (entry.failed ??= []).push(name);
     if (cases.official[name] !== cases.ours[name])
-      caseDiffs[name] = { official: cases.official[name], ours: cases.ours[name] };
+      caseDiffs[name] = {
+        official: cases.official[name],
+        ours: cases.ours[name],
+      };
   }
   let screenshotDiffPercent = null;
   if (!results.official.error && !results.ours.error) {
     const a = screenshots.official;
     const b = screenshots.ours;
     const diff = new PNG({ width: a.width, height: b.height });
-    screenshotDiffPercent = 100 * pixelmatch(a.data, b.data, diff.data, a.width, a.height) / (a.width * a.height);
+    screenshotDiffPercent =
+      (100 * pixelmatch(a.data, b.data, diff.data, a.width, a.height)) /
+      (a.width * a.height);
   }
-  const modelTotals = Object.values(modelMatches).reduce((sum, entry) => sum + (entry.total ?? 1), 0);
-  const modelMatched = Object.values(modelMatches).reduce((sum, entry) => sum + (entry.matched ?? 0), 0);
-  const caseTotals = Object.values(caseMatches).reduce((sum, entry) => sum + entry.total, 0);
-  const caseMatched = Object.values(caseMatches).reduce((sum, entry) => sum + entry.matched, 0);
+  const modelTotals = Object.values(modelMatches).reduce(
+    (sum, entry) => sum + (entry.total ?? 1),
+    0,
+  );
+  const modelMatched = Object.values(modelMatches).reduce(
+    (sum, entry) => sum + (entry.matched ?? 0),
+    0,
+  );
+  const caseTotals = Object.values(caseMatches).reduce(
+    (sum, entry) => sum + entry.total,
+    0,
+  );
+  const caseMatched = Object.values(caseMatches).reduce(
+    (sum, entry) => sum + entry.matched,
+    0,
+  );
   // TASK 36b item 4: screenshot the four GanttSheet view scenarios in both libraries and
   // report the pixel diff percentage of each (full canvas, no masking).
   let viewScenarios = null;
   try {
-    viewScenarios = await runGanttViewScenarios(browser, 'http://127.0.0.1:58242');
-  } catch (error) { viewScenarios = { error: String(error) }; }
-  console.log(JSON.stringify({
-    results, screenshotDiffPercent, modelMatches,
-    modelSummary: { matched: modelMatched, total: modelTotals },
-    caseMatches, caseSummary: { matched: caseMatched, total: caseTotals },
-    viewScenarios,
-    caseDiffs,
-  }, null, 2));
+    viewScenarios = await runGanttViewScenarios(
+      browser,
+      'http://127.0.0.1:58242',
+    );
+  } catch (error) {
+    viewScenarios = { error: String(error) };
+  }
+  console.log(
+    JSON.stringify(
+      {
+        results,
+        screenshotDiffPercent,
+        modelMatches,
+        modelSummary: { matched: modelMatched, total: modelTotals },
+        caseMatches,
+        caseSummary: { matched: caseMatched, total: caseTotals },
+        viewScenarios,
+        caseDiffs,
+      },
+      null,
+      2,
+    ),
+  );
 } finally {
   await browser.close();
   server.kill();

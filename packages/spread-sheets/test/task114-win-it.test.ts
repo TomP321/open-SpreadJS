@@ -22,13 +22,20 @@ proto.setPointerCapture ??= () => {};
 proto.releasePointerCapture ??= () => {};
 proto.hasPointerCapture ??= () => false;
 
-const realPlatform = Object.getOwnPropertyDescriptor(Navigator.prototype, 'platform');
+const realPlatform = Object.getOwnPropertyDescriptor(
+  Navigator.prototype,
+  'platform',
+);
 function setPlatform(value: string): void {
-  Object.defineProperty(navigator, 'platform', { configurable: true, get: () => value });
+  Object.defineProperty(navigator, 'platform', {
+    configurable: true,
+    get: () => value,
+  });
 }
 afterEach(() => {
   delete (navigator as unknown as Record<string, unknown>).platform;
-  if (realPlatform) Object.defineProperty(Navigator.prototype, 'platform', realPlatform);
+  if (realPlatform)
+    Object.defineProperty(Navigator.prototype, 'platform', realPlatform);
   CultureManager.culture('en-us');
   GC.Spread.CalcEngine.LanguagePackages.languagePackages('');
 });
@@ -36,32 +43,67 @@ afterEach(() => {
 function host() {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
   const view = workbook._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   view.layout();
   view.computeSlots();
   return {
-    workbook, sheet, view,
+    workbook,
+    sheet,
+    view,
     editor: view.editor,
     active: () => [sheet.getActiveRowIndex(), sheet.getActiveColumnIndex()],
   };
 }
 type View = ReturnType<typeof host>;
 
-interface KeyOptions { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; code?: string; target?: EventTarget }
+interface KeyOptions {
+  shiftKey?: boolean;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  code?: string;
+  target?: EventTarget;
+}
 
 /** Dispatch the real browser event trio for a keystroke: keydown -> (keypress when the
  *  key produces a character) -> keyup. `keyCode`/`which` are pinned like the browser does,
  *  because the chord lookup reads `keyCode` (physical key), not `key` (typed character). */
-function key(h: View, k: string, opts: KeyOptions = {}): { keydown: KeyboardEvent; keypress?: KeyboardEvent } {
-  const special: Record<string, number> = { Enter: 13, Tab: 9, Escape: 27, Backspace: 8, ' ': 32, Decimal: 110 };
+function key(
+  h: View,
+  k: string,
+  opts: KeyOptions = {},
+): { keydown: KeyboardEvent; keypress?: KeyboardEvent } {
+  const special: Record<string, number> = {
+    Enter: 13,
+    Tab: 9,
+    Escape: 27,
+    Backspace: 8,
+    ' ': 32,
+    Decimal: 110,
+  };
   const code = special[k] ?? k.toUpperCase().charCodeAt(0);
   const target = (opts.target ?? h.view.root) as EventTarget;
   const fire = (type: string): KeyboardEvent => {
-    const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, key: k, code: opts.code ?? k, shiftKey: !!opts.shiftKey, ctrlKey: !!opts.ctrlKey, metaKey: !!opts.metaKey, altKey: !!opts.altKey });
+    const event = new KeyboardEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      key: k,
+      code: opts.code ?? k,
+      shiftKey: !!opts.shiftKey,
+      ctrlKey: !!opts.ctrlKey,
+      metaKey: !!opts.metaKey,
+      altKey: !!opts.altKey,
+    });
     Object.defineProperty(event, 'keyCode', { get: () => code });
     Object.defineProperty(event, 'which', { get: () => code });
     target.dispatchEvent(event);
@@ -72,7 +114,10 @@ function key(h: View, k: string, opts: KeyOptions = {}): { keydown: KeyboardEven
   // A real browser fires keypress only for character-producing keys: never for Enter/Tab/
   // arrows, and never for the second key of a dead-key composition (those tests fire the
   // composition events by hand instead).
-  const keypress = k.length === 1 && (!opts.ctrlKey || opts.altKey) ? fire('keypress') : undefined;
+  const keypress =
+    k.length === 1 && (!opts.ctrlKey || opts.altKey)
+      ? fire('keypress')
+      : undefined;
   emulateInsertion(h, keypress, k);
   fire('keyup');
   return { keydown, keypress };
@@ -80,18 +125,48 @@ function key(h: View, k: string, opts: KeyOptions = {}): { keydown: KeyboardEven
 
 /** jsdom performs no native text insertion: when the product lets a character keypress
  *  through (editing branch, AltGr while editing), mirror what the browser would insert. */
-function emulateInsertion(h: View, keypress: KeyboardEvent | undefined, k: string): void {
-  if (!keypress || keypress.defaultPrevented || k.length !== 1 || !h.sheet.isEditing()) return;
+function emulateInsertion(
+  h: View,
+  keypress: KeyboardEvent | undefined,
+  k: string,
+): void {
+  if (
+    !keypress ||
+    keypress.defaultPrevented ||
+    k.length !== 1 ||
+    !h.sheet.isEditing()
+  )
+    return;
   const editor = h.view.editor;
-  editor.setRangeText(k, editor.selectionStart ?? editor.value.length, editor.selectionEnd ?? editor.value.length, 'end');
+  editor.setRangeText(
+    k,
+    editor.selectionStart ?? editor.value.length,
+    editor.selectionEnd ?? editor.value.length,
+    'end',
+  );
   editor.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
 /** The Windows AltGr form of `char` typed on the physical key `keyCode` (e.g. '€' keyE 69). */
-function altGr(h: View, char: string, keyCode: number, code: string, opts: KeyOptions = {}): { keydown: KeyboardEvent; keypress?: KeyboardEvent } {
+function altGr(
+  h: View,
+  char: string,
+  keyCode: number,
+  code: string,
+  opts: KeyOptions = {},
+): { keydown: KeyboardEvent; keypress?: KeyboardEvent } {
   const target = (opts.target ?? h.view.root) as EventTarget;
   const fire = (type: string): KeyboardEvent => {
-    const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, key: char, code, ctrlKey: true, altKey: true, shiftKey: !!opts.shiftKey, metaKey: !!opts.metaKey });
+    const event = new KeyboardEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      key: char,
+      code,
+      ctrlKey: true,
+      altKey: true,
+      shiftKey: !!opts.shiftKey,
+      metaKey: !!opts.metaKey,
+    });
     Object.defineProperty(event, 'keyCode', { get: () => keyCode });
     Object.defineProperty(event, 'which', { get: () => keyCode });
     target.dispatchEvent(event);
@@ -107,12 +182,12 @@ function altGr(h: View, char: string, keyCode: number, code: string, opts: KeyOp
 
 describe('item 1: AltGr on the Italian keyboard (Windows) never fires a Ctrl chord', () => {
   const combos: [string, number, string][] = [
-    ['@', 222, 'Quote'],        // AltGr+ò
-    ['#', 192, 'Backquote'],    // AltGr+à
-    ['€', 69, 'KeyE'],          // AltGr+E
-    ['[', 219, 'BracketLeft'],  // AltGr+[
+    ['@', 222, 'Quote'], // AltGr+ò
+    ['#', 192, 'Backquote'], // AltGr+à
+    ['€', 69, 'KeyE'], // AltGr+E
+    ['[', 219, 'BracketLeft'], // AltGr+[
     [']', 221, 'BracketRight'], // AltGr+]
-    ['{', 219, 'BracketLeft'],  // AltGr+Shift+[
+    ['{', 219, 'BracketLeft'], // AltGr+Shift+[
     ['}', 221, 'BracketRight'], // AltGr+Shift+]
   ];
   for (const [char, keyCode, code] of combos) {
@@ -123,8 +198,20 @@ describe('item 1: AltGr on the Italian keyboard (Windows) never fires a Ctrl cho
       let chordFired = '';
       // Register Ctrl chords exactly like the app does for Ctrl+E / Ctrl+D fill / Ctrl+Q,
       // on the physical keys the AltGr combos sit on (69=E ...). None may fire.
-      h.workbook.commandManager().register('task114Probe', { execute: () => { chordFired = 'probe'; return true; } }, 69, true);
-      const events = altGr(h, char, keyCode, code, { shiftKey: char === '{' || char === '}' });
+      h.workbook.commandManager().register(
+        'task114Probe',
+        {
+          execute: () => {
+            chordFired = 'probe';
+            return true;
+          },
+        },
+        69,
+        true,
+      );
+      const events = altGr(h, char, keyCode, code, {
+        shiftKey: char === '{' || char === '}',
+      });
       expect(events.keypress).toBeDefined();
       expect(h.sheet.isEditing()).toBe(true);
       expect(h.editor.value).toBe(char);
@@ -139,9 +226,24 @@ describe('item 1: AltGr on the Italian keyboard (Windows) never fires a Ctrl cho
       const h = host();
       let fired = false;
       const kc = keyCodeOf(char);
-      h.workbook.commandManager().register('task114Probe', { execute: () => { fired = true; return true; } }, kc, true);
+      h.workbook.commandManager().register(
+        'task114Probe',
+        {
+          execute: () => {
+            fired = true;
+            return true;
+          },
+        },
+        kc,
+        true,
+      );
       // Ctrl alone on the physical key (no altKey): the chord must run.
-      const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: '@', code });
+      const event = new KeyboardEvent('keydown', {
+        bubbles: true,
+        cancelable: true,
+        key: '@',
+        code,
+      });
       Object.defineProperty(event, 'keyCode', { get: () => kc });
       Object.defineProperty(event, 'which', { get: () => kc });
       Object.defineProperty(event, 'ctrlKey', { get: () => true });
@@ -153,10 +255,22 @@ describe('item 1: AltGr on the Italian keyboard (Windows) never fires a Ctrl cho
       const h = host();
       h.sheet.setActiveCell(0, 0);
       let chordFired = '';
-      h.workbook.commandManager().register('task114Probe', { execute: () => { chordFired = 'probe'; return true; } }, 69, true);
+      h.workbook.commandManager().register(
+        'task114Probe',
+        {
+          execute: () => {
+            chordFired = 'probe';
+            return true;
+          },
+        },
+        69,
+        true,
+      );
       key(h, 'x');
       expect(h.editor.value).toBe('x');
-      const events = altGr(h, char, keyCodeOf(char) || 69, 'KeyE', { target: h.editor });
+      const events = altGr(h, char, keyCodeOf(char) || 69, 'KeyE', {
+        target: h.editor,
+      });
       // The keystroke must stay un-prevented so the browser inserts the character itself...
       expect(events.keydown.defaultPrevented).toBe(false);
       expect(events.keypress!.defaultPrevented).toBe(false);
@@ -169,7 +283,11 @@ describe('item 1: AltGr on the Italian keyboard (Windows) never fires a Ctrl cho
   }
 
   function keyCodeOf(char: string): number {
-    return { '@': 222, '#': 192, '€': 69, '[': 219, ']': 221, '{': 219, '}': 221 }[char] ?? 69;
+    return (
+      { '@': 222, '#': 192, '€': 69, '[': 219, ']': 221, '{': 219, '}': 221 }[
+        char
+      ] ?? 69
+    );
   }
 });
 
@@ -197,16 +315,32 @@ describe('item 2: accented letters and dead keys/IME', () => {
     const sink = h.view.interaction.keyboardSink;
     // A dead accent's keydown produces NO keypress/insert in a real browser (that is exactly
     // what the old keydown-immediately-starts-editing path got wrong): dispatch it raw.
-    const dead = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: '´', code: 'IntlBackslash' });
+    const dead = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key: '´',
+      code: 'IntlBackslash',
+    });
     Object.defineProperty(dead, 'keyCode', { get: () => 192 });
     h.view.root.dispatchEvent(dead);
     expect(h.sheet.isEditing()).toBe(false);
-    const down = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'e', code: 'KeyE' });
+    const down = new KeyboardEvent('keydown', {
+      bubbles: true,
+      cancelable: true,
+      key: 'e',
+      code: 'KeyE',
+    });
     Object.defineProperty(down, 'isComposing', { get: () => true });
     sink.dispatchEvent(down);
-    sink.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
-    sink.dispatchEvent(new CompositionEvent('compositionupdate', { bubbles: true, data: '´' }));
-    sink.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'é' }));
+    sink.dispatchEvent(
+      new CompositionEvent('compositionstart', { bubbles: true, data: '' }),
+    );
+    sink.dispatchEvent(
+      new CompositionEvent('compositionupdate', { bubbles: true, data: '´' }),
+    );
+    sink.dispatchEvent(
+      new CompositionEvent('compositionend', { bubbles: true, data: 'é' }),
+    );
     expect(h.sheet.isEditing()).toBe(true);
     expect(h.editor.value).toBe('é');
     key(h, 'Enter');
@@ -218,8 +352,12 @@ describe('item 2: accented letters and dead keys/IME', () => {
     const h = host();
     h.sheet.setActiveCell(4, 4);
     const sink = h.view.interaction.keyboardSink;
-    sink.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
-    sink.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'café' }));
+    sink.dispatchEvent(
+      new CompositionEvent('compositionstart', { bubbles: true, data: '' }),
+    );
+    sink.dispatchEvent(
+      new CompositionEvent('compositionend', { bubbles: true, data: 'café' }),
+    );
     expect(h.editor.value).toBe('café');
     key(h, 'Enter');
     expect(h.sheet.getValue(4, 4)).toBe('café');
@@ -229,8 +367,12 @@ describe('item 2: accented letters and dead keys/IME', () => {
     setPlatform('Win32');
     const h = host();
     const sink = h.view.interaction.keyboardSink;
-    sink.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true, data: '' }));
-    sink.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: '' }));
+    sink.dispatchEvent(
+      new CompositionEvent('compositionstart', { bubbles: true, data: '' }),
+    );
+    sink.dispatchEvent(
+      new CompositionEvent('compositionend', { bubbles: true, data: '' }),
+    );
     expect(h.sheet.isEditing()).toBe(false);
   });
 });
@@ -321,9 +463,13 @@ describe('item 3: decimal separator with the it-IT culture', () => {
     // the number 3.5 (a `2,3` field is 23 under en-US group-stripping, never a date).
     CultureManager.culture('en-us');
     expect(new GeneralFormatter('General').parse('3.5')).toBe(3.5);
-    expect(new GeneralFormatter('General').parse('2,3')).not.toBeInstanceOf(Date);
+    expect(new GeneralFormatter('General').parse('2,3')).not.toBeInstanceOf(
+      Date,
+    );
     expect(new GeneralFormatter('General').parse('2.3')).toBe(2.3);
-    expect(new GeneralFormatter('General').parse('11/25')).toEqual(new Date(new Date().getFullYear(), 10, 25));
+    expect(new GeneralFormatter('General').parse('11/25')).toEqual(
+      new Date(new Date().getFullYear(), 10, 25),
+    );
   });
 
   it('the General date text is culture-correct: en M/d/yyyy, it dd/mm/yyyy, ja yyyy-MM-dd', () => {
@@ -348,7 +494,9 @@ describe('item 4: formulas with the Italian language package', () => {
 
   beforeEach(() => {
     // The core ships and registers the Italian package (TASK 89); activate it like apps do.
-    expect(GC.Spread.CalcEngine.LanguagePackages.languagePackages('it')).toBe('it');
+    expect(GC.Spread.CalcEngine.LanguagePackages.languagePackages('it')).toBe(
+      'it',
+    );
   });
 
   it('typing =SOMMA(A1;A2) computes 3 and the stored/displayed text stays Italian', () => {
@@ -410,8 +558,13 @@ describe('item 4: formulas with the Italian language package', () => {
     const inter = h.view.interaction;
     inter._copySelection(false); // the internal keyboard-copy path
     s.setActiveCell(5, 0);
-    const clip = (inter as unknown as { clipboard: { values: unknown[][] } }).clipboard;
-    inter.pasteValues(clip.values.map((row: unknown[]) => row.map((v: unknown) => String(v ?? ''))));
+    const clip = (inter as unknown as { clipboard: { values: unknown[][] } })
+      .clipboard;
+    inter.pasteValues(
+      clip.values.map((row: unknown[]) =>
+        row.map((v: unknown) => String(v ?? '')),
+      ),
+    );
     expect(s.getFormula(5, 0)).toBe('SOMMA(A4;A5)'); // bar stays Italian
     expect(String(s.getValue(5, 0))).toBe('0'); // no #NAME? from the localized re-parse
   });

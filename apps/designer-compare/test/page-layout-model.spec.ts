@@ -10,7 +10,8 @@ import { boot } from './helpers';
 
 /** Canonicalise an object so key insertion order never affects the comparison. */
 function canonical(value: unknown): string {
-  if (value === null || typeof value !== 'object') return JSON.stringify(value) ?? 'null';
+  if (value === null || typeof value !== 'object')
+    return JSON.stringify(value) ?? 'null';
   if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
   const keys = Object.keys(value as Record<string, unknown>).sort();
   return `{${keys.map((key) => `${JSON.stringify(key)}:${canonical((value as Record<string, unknown>)[key])}`).join(',')}}`;
@@ -35,16 +36,28 @@ async function snapshot(page: Page): Promise<Snapshot> {
     const json = sheet.toJSON();
     const theme = sheet.currentTheme();
     const breakFlags = (axis: 'rows' | 'columns') =>
-      (json[axis] ?? []).map((entry: any, index: number) => (entry && entry.pageBreak !== undefined ? `${index}:${!!entry.pageBreak}` : null)).filter(Boolean).join('|');
+      (json[axis] ?? [])
+        .map((entry: any, index: number) =>
+          entry && entry.pageBreak !== undefined
+            ? `${index}:${!!entry.pageBreak}`
+            : null,
+        )
+        .filter(Boolean)
+        .join('|');
     return {
-      printInfo: p.toJSON ? p.toJSON() : json.printInfo ?? null,
+      printInfo: p.toJSON ? p.toJSON() : (json.printInfo ?? null),
       names: json.names ?? null,
       printLineVisible: !!sheet.isPrintLineVisible(),
       rowBreak3: !!sheet.getRowPageBreak(3),
       colBreak3: !!sheet.getColumnPageBreak(3),
       rowBreakFlags: breakFlags('rows'),
       colBreakFlags: breakFlags('columns'),
-      theme: { name: theme.name(), color: theme.colors().name(), font: theme.font().name(), json: json.theme ?? null },
+      theme: {
+        name: theme.name(),
+        color: theme.colors().name(),
+        font: theme.font().name(),
+        json: json.theme ?? null,
+      },
       active: [sheet.getActiveRowIndex(), sheet.getActiveColumnIndex()],
     };
   });
@@ -61,13 +74,18 @@ async function clickRibbon(page: Page, label: string): Promise<void> {
   // aria-disabled="true" (menus open on hover anyway), which blocks
   // Playwright's actionability wait. A forced click still dispatches the real
   // mouse event at the element centre.
-  const button = page.locator('.gc-designer-ribbon-list-hover-item, .gc-designer-ribbon-button').filter({ hasText: new RegExp(`^${label}$`) }).first();
+  const button = page
+    .locator('.gc-designer-ribbon-list-hover-item, .gc-designer-ribbon-button')
+    .filter({ hasText: new RegExp(`^${label}$`) })
+    .first();
   await button.click({ force: true, timeout: 10_000 });
   await page.waitForTimeout(150);
 }
 
 async function clickMenuItem(page: Page, text: string): Promise<void> {
-  const item = page.locator('.gc-designer-ribbon-list-item-container', { hasText: text }).first();
+  const item = page
+    .locator('.gc-designer-ribbon-list-item-container', { hasText: text })
+    .first();
   await item.click({ timeout: 8000 });
   await page.waitForTimeout(200);
 }
@@ -77,16 +95,24 @@ async function clickMenuItem(page: Page, text: string): Promise<void> {
  * presets into one canvas table row, so there fall back to a positional click
  * on the middle of the canvas gallery's stacked rows (still a real mouse click).
  */
-async function clickMarginPreset(page: Page, label: 'Normal' | 'Wide' | 'Narrow'): Promise<void> {
-  const item = page.locator('.gc-designer-ribbon-list-item-container').filter({ hasText: new RegExp(`^${label}$`) }).first();
-  if (await item.count() > 0) {
+async function clickMarginPreset(
+  page: Page,
+  label: 'Normal' | 'Wide' | 'Narrow',
+): Promise<void> {
+  const item = page
+    .locator('.gc-designer-ribbon-list-item-container')
+    .filter({ hasText: new RegExp(`^${label}$`) })
+    .first();
+  if ((await item.count()) > 0) {
     await item.click({ timeout: 8000 });
     await page.waitForTimeout(200);
     return;
   }
   const index = { Normal: 0, Wide: 1, Narrow: 2 }[label];
   const point = await page.evaluate((row) => {
-    for (const tr of document.querySelectorAll('.gc-designer-component-spread-template-container tr')) {
+    for (const tr of document.querySelectorAll(
+      '.gc-designer-component-spread-template-container tr',
+    )) {
       const r = tr.getBoundingClientRect();
       if (r.height > 100 && r.width > 100 && tr.querySelector('canvas'))
         return { x: r.x + r.width / 2, y: r.y + r.height * ((row + 0.5) / 3) };
@@ -100,12 +126,23 @@ async function clickMarginPreset(page: Page, label: 'Normal' | 'Wide' | 'Narrow'
 
 /** Clicks a gallery row by its value on both DOMs (trial rows use data-value/role=option). */
 async function clickGalleryEntry(page: Page, name: string): Promise<void> {
-  await page.locator(`[data-value="${name}"], [title="${name}"], [aria-label="${name}"]`).first().click({ timeout: 8000 });
+  await page
+    .locator(
+      `[data-value="${name}"], [title="${name}"], [aria-label="${name}"]`,
+    )
+    .first()
+    .click({ timeout: 8000 });
   await page.waitForTimeout(250);
 }
 
 async function clickTab(page: Page, label: string): Promise<void> {
-  await page.locator('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab', { hasText: label }).first().click();
+  await page
+    .locator(
+      '.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab',
+      { hasText: label },
+    )
+    .first()
+    .click();
   await page.waitForTimeout(200);
 }
 
@@ -120,15 +157,23 @@ async function clickCheckBox(page: Page, index: number): Promise<void> {
  * list into one canvas table, so there click the row centre measured from a
  * live probe (A4 sits at 78.25% of the canvas column height).
  */
-async function clickPaperPreset(page: Page, label: string, canvasFraction: number): Promise<void> {
-  const item = page.locator('.gc-designer-ribbon-list-item-container', { hasText: label }).first();
-  if (await item.count() > 0) {
+async function clickPaperPreset(
+  page: Page,
+  label: string,
+  canvasFraction: number,
+): Promise<void> {
+  const item = page
+    .locator('.gc-designer-ribbon-list-item-container', { hasText: label })
+    .first();
+  if ((await item.count()) > 0) {
     await item.click({ timeout: 8000 });
     await page.waitForTimeout(200);
     return;
   }
   const point = await page.evaluate((f) => {
-    for (const tr of document.querySelectorAll('.gc-designer-component-spread-template-container tr')) {
+    for (const tr of document.querySelectorAll(
+      '.gc-designer-component-spread-template-container tr',
+    )) {
       const r = tr.getBoundingClientRect();
       if (r.height > 100 && r.width > 100 && tr.querySelector('canvas'))
         return { x: r.x + r.width / 2, y: r.y + r.height * f };
@@ -140,12 +185,22 @@ async function clickPaperPreset(page: Page, label: string, canvasFraction: numbe
   await page.waitForTimeout(200);
 }
 
-async function bootBoth(browser: Browser): Promise<{ official: Page; ours: Page }> {
-  return { official: await bootSide(browser, 'official'), ours: await bootSide(browser, 'ours') };
+async function bootBoth(
+  browser: Browser,
+): Promise<{ official: Page; ours: Page }> {
+  return {
+    official: await bootSide(browser, 'official'),
+    ours: await bootSide(browser, 'ours'),
+  };
 }
 
-async function bootSide(browser: Browser, side: 'official' | 'ours'): Promise<Page> {
-  const context = await browser.newContext({ viewport: { width: 1440, height: 800 } });
+async function bootSide(
+  browser: Browser,
+  side: 'official' | 'ours',
+): Promise<Page> {
+  const context = await browser.newContext({
+    viewport: { width: 1440, height: 800 },
+  });
   const page = await context.newPage();
   await boot(page, side);
   return page;
@@ -158,13 +213,25 @@ async function closeAll(...pages: Page[]): Promise<void> {
 test.describe('Page Layout ribbon drives the model like the trial', () => {
   // TASK 9: on a fresh workbook printInfo headers are inherit (0) — the trial shows
   // Headings > Print CHECKED there; ours must match without waiting for a write.
-  test('fresh workbook: Sheet Options > Headings > Print is checked on both sides', async ({ browser }) => {
+  test('fresh workbook: Sheet Options > Headings > Print is checked on both sides', async ({
+    browser,
+  }) => {
     const { official, ours } = await bootBoth(browser);
     try {
       const states: (string | null)[] = [];
       for (const page of [official, ours]) {
         await clickTab(page, 'Page Layout');
-        states.push(await page.locator('.gc-designer-ribbon-check-box').nth(5).evaluate((element) => element.getAttribute('aria-checked') ?? element.querySelector('input')?.getAttribute('aria-checked') ?? null));
+        states.push(
+          await page
+            .locator('.gc-designer-ribbon-check-box')
+            .nth(5)
+            .evaluate(
+              (element) =>
+                element.getAttribute('aria-checked') ??
+                element.querySelector('input')?.getAttribute('aria-checked') ??
+                null,
+            ),
+        );
       }
       expect(states[0], 'official Headings > Print').toBe('true');
       expect(states[1], 'ours Headings > Print').toBe(states[0]);
@@ -173,7 +240,9 @@ test.describe('Page Layout ribbon drives the model like the trial', () => {
     }
   });
 
-  test('print setup values land in printInfo and persist identically on both sides', async ({ browser }) => {
+  test('print setup values land in printInfo and persist identically on both sides', async ({
+    browser,
+  }) => {
     const { official, ours } = await bootBoth(browser);
     const sides = [official, ours];
     try {
@@ -196,12 +265,17 @@ test.describe('Page Layout ribbon drives the model like the trial', () => {
 
       // Print area: both sides persist it through the Print_Area defined name.
       for (const page of sides)
-        await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().setSelection(3, 3, 2, 2));
+        await page.evaluate(() =>
+          (window as any).__designerCompare.spread
+            .getActiveSheet()
+            .setSelection(3, 3, 2, 2),
+        );
       for (const page of sides) {
         await clickRibbon(page, 'Print Area');
         await clickMenuItem(page, 'Set Print Area');
       }
-      let snapOfficial = await snapshot(official), snapOurs = await snapshot(ours);
+      let snapOfficial = await snapshot(official),
+        snapOurs = await snapshot(ours);
       expect(snapOurs).toEqual(snapOfficial);
       expect(snapOurs.names).toContain('Print_Area');
 
@@ -258,7 +332,9 @@ test.describe('Page Layout ribbon drives the model like the trial', () => {
     }
   });
 
-  test('Print Titles opens Page Setup on the Sheet tab on both sides', async ({ browser }) => {
+  test('Print Titles opens Page Setup on the Sheet tab on both sides', async ({
+    browser,
+  }) => {
     const { official, ours } = await bootBoth(browser);
     const sides = [official, ours];
     try {
@@ -270,14 +346,33 @@ test.describe('Page Layout ribbon drives the model like the trial', () => {
         const dialog = await page.evaluate(() => {
           const el = document.querySelector('.gc-designer-dialog');
           if (!el) return null;
-          const norm = (s: string | null | undefined) => (s ?? '').replace(/\s+/g, ' ').trim();
-          const tabs = [...el.querySelectorAll('.gc-designer-tabstrip-item, [role=tab]')].map((t) => norm(t.textContent));
-          const title = norm(el.querySelector('.gc-dialog-title, .gc-designer-dialog-title')?.textContent);
+          const norm = (s: string | null | undefined) =>
+            (s ?? '').replace(/\s+/g, ' ').trim();
+          const tabs = [
+            ...el.querySelectorAll('.gc-designer-tabstrip-item, [role=tab]'),
+          ].map((t) => norm(t.textContent));
+          const title = norm(
+            el.querySelector('.gc-dialog-title, .gc-designer-dialog-title')
+              ?.textContent,
+          );
           const body = norm(el.textContent);
-          return { title, tabs, hasRows: body.includes('Rows to repeat at top'), hasColumns: body.includes('Columns to repeat at left') };
+          return {
+            title,
+            tabs,
+            hasRows: body.includes('Rows to repeat at top'),
+            hasColumns: body.includes('Columns to repeat at left'),
+          };
         });
-        expect(dialog, 'Page Setup dialog opens from Print Titles').not.toBeNull();
-        expect(dialog!.tabs).toEqual(['Page', 'Margins', 'Header/Footer', 'Sheet']);
+        expect(
+          dialog,
+          'Page Setup dialog opens from Print Titles',
+        ).not.toBeNull();
+        expect(dialog!.tabs).toEqual([
+          'Page',
+          'Margins',
+          'Header/Footer',
+          'Sheet',
+        ]);
         expect(dialog!.hasRows).toBe(true);
         expect(dialog!.hasColumns).toBe(true);
         await page.keyboard.press('Escape');
@@ -287,7 +382,9 @@ test.describe('Page Layout ribbon drives the model like the trial', () => {
     }
   });
 
-  test('Themes gallery applies the colour scheme like the trial', async ({ browser }) => {
+  test('Themes gallery applies the colour scheme like the trial', async ({
+    browser,
+  }) => {
     const { official, ours } = await bootBoth(browser);
     const sides = [official, ours];
     try {
@@ -312,7 +409,9 @@ test.describe('Page Layout ribbon drives the model like the trial', () => {
     }
   });
 
-  test('Colors and Fonts galleries patch the current theme like the trial', async ({ browser }) => {
+  test('Colors and Fonts galleries patch the current theme like the trial', async ({
+    browser,
+  }) => {
     const { official, ours } = await bootBoth(browser);
     const sides = [official, ours];
     try {

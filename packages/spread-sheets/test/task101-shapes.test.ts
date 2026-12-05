@@ -14,19 +14,28 @@ import { Shape, ShapeBase, ShapeStyle } from '../lib/features/shapes.ts';
 import { GroupShape } from '../lib/features/shapes.ts';
 import type { Worksheet } from '../lib/model.ts';
 
-
 // jsdom has no canvas backend: record the paint calls and hand back a PNG URL (probe shape).
 function recordingContext(): CanvasRenderingContext2D {
-  const anything: unknown = new Proxy(function () {} as unknown as Record<string | symbol, unknown>, {
-    get: (target, key) => (key === 'canvas' ? {} : anything),
-    apply: () => anything,
-    set: () => true,
-  });
+  const anything: unknown = new Proxy(
+    function () {} as unknown as Record<string | symbol, unknown>,
+    {
+      get: (target, key) => (key === 'canvas' ? {} : anything),
+      apply: () => anything,
+      set: () => true,
+    },
+  );
   return anything as CanvasRenderingContext2D;
 }
-Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value() { return recordingContext(); }, configurable: true });
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value() {
+    return recordingContext();
+  },
+  configurable: true,
+});
 Object.defineProperty(HTMLCanvasElement.prototype, 'toDataURL', {
-  value(this: HTMLCanvasElement) { return `data:image/png;base64,PROBE-${this.width}x${this.height}`; },
+  value(this: HTMLCanvasElement) {
+    return `data:image/png;base64,PROBE-${this.width}x${this.height}`;
+  },
   configurable: true,
 });
 
@@ -40,14 +49,23 @@ const add = (name = 's1') => sheet.shapes.add(name, 1, 10, 20, 100, 50);
 
 describe('ShapeBase (declared members)', () => {
   const flags: [string, boolean][] = [
-    ['allowMove', true], ['allowResize', true], ['dynamicMove', true], ['dynamicSize', true],
-    ['isLocked', true], ['isSelected', false], ['isVisible', true],
-    ['canPrint', true], ['allowRotate', true], ['showHandle', true],
+    ['allowMove', true],
+    ['allowResize', true],
+    ['dynamicMove', true],
+    ['dynamicSize', true],
+    ['isLocked', true],
+    ['isSelected', false],
+    ['isVisible', true],
+    ['canPrint', true],
+    ['allowRotate', true],
+    ['showHandle', true],
   ];
   for (const [flag, initial] of flags) {
     it(`${flag}(): default ${initial}, settable and chainable`, () => {
       const shape = add();
-      const accessor = (shape as unknown as Record<string, (value?: boolean) => unknown>)[flag];
+      const accessor = (
+        shape as unknown as Record<string, (value?: boolean) => unknown>
+      )[flag];
       expect(accessor.call(shape)).toBe(initial);
       expect(accessor.call(shape, !initial)).toBe(shape);
       expect(accessor.call(shape)).toBe(!initial);
@@ -56,16 +74,34 @@ describe('ShapeBase (declared members)', () => {
   for (const key of ['x', 'y', 'width', 'height']) {
     it(`${key}(): reports the placement and accepts a new number`, () => {
       const shape = add();
-      const accessor = (shape as unknown as Record<string, (value?: number) => unknown>)[key];
+      const accessor = (
+        shape as unknown as Record<string, (value?: number) => unknown>
+      )[key];
       expect(Number(accessor.call(shape))).toBeGreaterThanOrEqual(0);
-      accessor.call(shape, key === 'x' ? 33 : key === 'y' ? 44 : key === 'width' ? 120 : 60);
-      expect(Number(accessor.call(shape))).toBe(key === 'x' ? 33 : key === 'y' ? 44 : key === 'width' ? 120 : 60);
+      accessor.call(
+        shape,
+        key === 'x' ? 33 : key === 'y' ? 44 : key === 'width' ? 120 : 60,
+      );
+      expect(Number(accessor.call(shape))).toBe(
+        key === 'x' ? 33 : key === 'y' ? 44 : key === 'width' ? 120 : 60,
+      );
     });
   }
-  for (const key of ['startRow', 'startColumn', 'startRowOffset', 'startColumnOffset', 'endRow', 'endColumn', 'endRowOffset', 'endColumnOffset']) {
+  for (const key of [
+    'startRow',
+    'startColumn',
+    'startRowOffset',
+    'startColumnOffset',
+    'endRow',
+    'endColumn',
+    'endRowOffset',
+    'endColumnOffset',
+  ]) {
     it(`${key}(): anchor reads numbers and anchor writes retarget the shape`, () => {
       const shape = add();
-      const accessor = (shape as unknown as Record<string, (value?: number) => unknown>)[key];
+      const accessor = (
+        shape as unknown as Record<string, (value?: number) => unknown>
+      )[key];
       expect(typeof accessor.call(shape)).toBe('number');
       accessor.call(shape, 3);
       expect(accessor.call(shape)).toBe(3);
@@ -98,7 +134,9 @@ describe('ShapeBase (declared members)', () => {
   it('hyperlink(): null when unset, the setter answers nothing', () => {
     const shape = add();
     expect(shape.hyperlink()).toBeNull();
-    expect(shape.hyperlink({ url: 'https://example.com', tooltip: 'docs' })).toBeUndefined();
+    expect(
+      shape.hyperlink({ url: 'https://example.com', tooltip: 'docs' }),
+    ).toBeUndefined();
     expect(shape.hyperlink()).toMatchObject({ url: 'https://example.com' });
   });
   it('toImageSrc(): renders offscreen and answers a PNG data URL', () => {
@@ -108,7 +146,8 @@ describe('ShapeBase (declared members)', () => {
     await expect(add().toImageSrcAsync()).resolves.toMatch(/^data:image\/png/);
   });
   it('the seven FloatingObject flags are own members of ShapeBase.prototype (no fallback copies)', () => {
-    for (const [flag] of flags) expect(Object.hasOwn(ShapeBase.prototype, flag), flag).toBe(true);
+    for (const [flag] of flags)
+      expect(Object.hasOwn(ShapeBase.prototype, flag), flag).toBe(true);
   });
 });
 
@@ -220,10 +259,16 @@ describe('camera / connector / form-control / picture shapes (declared members)'
     expect(connector.endConnector()).toMatchObject({ id: 'b2' });
   });
   it('ConnectorShape.adjustments(): own member delegating to the shared base', () => {
-    expect(Array.isArray(sheet.shapes.addConnector('con', 0, 0, 50, 50).adjustments())).toBe(true);
+    expect(
+      Array.isArray(
+        sheet.shapes.addConnector('con', 0, 0, 50, 50).adjustments(),
+      ),
+    ).toBe(true);
   });
   it('ConnectorShape.style(): own member returning the ShapeStyle bag', () => {
-    expect(sheet.shapes.addConnector('con', 0, 0, 50, 50).style()).toBeInstanceOf(ShapeStyle);
+    expect(
+      sheet.shapes.addConnector('con', 0, 0, 50, 50).style(),
+    ).toBeInstanceOf(ShapeStyle);
   });
   it('ConnectorShape.getFormula(): own member reading the stored connector formula', () => {
     const connector = sheet.shapes.addConnector('con', 0, 0, 50, 50);
@@ -231,10 +276,14 @@ describe('camera / connector / form-control / picture shapes (declared members)'
     expect(connector.getFormula('x')).toBe('=15');
   });
   it('ConnectorShape.setFormula(): own member storing the connector formula', () => {
-    expect(sheet.shapes.addConnector('con', 0, 0, 50, 50).setFormula('x', '=15')).toBeUndefined();
+    expect(
+      sheet.shapes.addConnector('con', 0, 0, 50, 50).setFormula('x', '=15'),
+    ).toBeUndefined();
   });
   it('FormControlShape.formControlType(): the trial object type', () => {
-    expect(sheet.shapes.addFormControl('cb', 'checkBox').formControlType()).toBe('CheckBox');
+    expect(
+      sheet.shapes.addFormControl('cb', 'checkBox').formControlType(),
+    ).toBe('CheckBox');
   });
   it('FormControlShape.enabled(): true by default, settable', () => {
     const box = sheet.shapes.addFormControl('cb', 'checkBox');
@@ -293,8 +342,16 @@ describe('ShapeCollection (declared members)', () => {
     sheet.shapes.addConnector('con');
     sheet.shapes.addFormControl('cb', 'checkBox');
     sheet.shapes.addPictureShape('pic', 'data:,x');
-    const kinds = sheet.shapes.all().map((s) => s.constructor.name).sort();
-    expect(kinds).toEqual(['CameraShape', 'ConnectorShape', 'FormControlShape', 'PictureShape']);
+    const kinds = sheet.shapes
+      .all()
+      .map((s) => s.constructor.name)
+      .sort();
+    expect(kinds).toEqual([
+      'CameraShape',
+      'ConnectorShape',
+      'FormControlShape',
+      'PictureShape',
+    ]);
   });
   it('get(): answers a shape by name and undefined for an unknown one', () => {
     sheet.shapes.add('a', 1, 0, 0, 10, 10);
@@ -325,7 +382,12 @@ describe('ShapeCollection (declared members)', () => {
     sheet.shapes.add('b', 1, 20, 20, 10, 10);
     const group = sheet.shapes.group(['a', 'b']);
     expect(group).toBeInstanceOf(GroupShape);
-    expect(group.all().map((s) => s.name()).sort()).toEqual(['a', 'b']);
+    expect(
+      group
+        .all()
+        .map((s) => s.name())
+        .sort(),
+    ).toEqual(['a', 'b']);
   });
   it('ungroup(): members return to the top level', () => {
     sheet.shapes.add('a', 1, 0, 0, 10, 10);
@@ -384,6 +446,7 @@ describe('GroupShape (declared members)', () => {
   it('setFormula(): stores the formula on every member', () => {
     const group = grouped();
     expect(group.setFormula('x', '=15')).toBeUndefined();
-    for (const member of group.all()) expect(member.getFormula('x')).toBe('=15');
+    for (const member of group.all())
+      expect(member.getFormula('x')).toBe('=15');
   });
 });

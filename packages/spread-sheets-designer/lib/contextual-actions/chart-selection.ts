@@ -5,11 +5,17 @@ import type { DesignerApi as Designer } from '../designer-api.ts';
 import { repaint } from './shared.ts';
 
 /** Charts whose selection flag is set (the trial's `CanFormatChart`). */
-export function selectedCharts(d: Designer): Array<GC.Spread.Sheets.Charts.Chart> {
-  return chartsOf(activeSheet(d)).all().filter((chart) => chart.isSelected?.() === true);
+export function selectedCharts(
+  d: Designer,
+): Array<GC.Spread.Sheets.Charts.Chart> {
+  return chartsOf(activeSheet(d))
+    .all()
+    .filter((chart) => chart.isSelected?.() === true);
 }
 
-export function hasSelectedChart(d: Designer): boolean { return selectedCharts(d).length > 0; }
+export function hasSelectedChart(d: Designer): boolean {
+  return selectedCharts(d).length > 0;
+}
 /**
  * True while a floating object (chart, shape, picture or other floating object)
  * carries the selection. The trial moves the "current selection" from the cell to
@@ -26,7 +32,10 @@ export function hasSelectedObject(d: Designer): boolean {
   const floating = sheet.floatingObjects?.all?.() ?? [];
   return floating.some((item) => item.isSelected?.() === true);
 }
-export function eachSelectedChart(d: Designer, run: (chart: GC.Spread.Sheets.Charts.Chart) => void): void {
+export function eachSelectedChart(
+  d: Designer,
+  run: (chart: GC.Spread.Sheets.Charts.Chart) => void,
+): void {
   for (const chart of selectedCharts(d)) {
     run(chart);
     internals(activeSheet(d))._view()?.schedule?.();

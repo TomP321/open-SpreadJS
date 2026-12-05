@@ -1,11 +1,20 @@
-import { PdfDict, PdfName, PdfRef, deflate, type PdfWriter } from './pdf-writer.ts';
+import {
+  PdfDict,
+  PdfName,
+  PdfRef,
+  deflate,
+  type PdfWriter,
+} from './pdf-writer.ts';
 import { EmbeddedTrueTypeFont } from './pdf-embedded.ts';
 import type { TrueTypeFont } from './truetype.ts';
 import type { NamedRef, PendingStream } from './pdf-resource-types.ts';
 import { shadingDictionary } from './pdf-shading-dict.ts';
 import { reserveImageStreams } from './pdf-image-streams.ts';
 import { resourceDictionary } from './pdf-resource-dict.ts';
-import { baseFontDictionary, opacityDictionary } from './pdf-resource-simple-dicts.ts';
+import {
+  baseFontDictionary,
+  opacityDictionary,
+} from './pdf-resource-simple-dicts.ts';
 
 /** Interned `/Resources` of a document: fonts, extended states, shadings, images. */
 export class PdfResourcePool {
@@ -42,7 +51,12 @@ export class PdfResourcePool {
   embeddedFont(font: TrueTypeFont): EmbeddedTrueTypeFont {
     let entry = this.embedded.get(font);
     if (!entry) {
-      entry = new EmbeddedTrueTypeFont(font, `F${++this.fontCount}`, this.writer, this);
+      entry = new EmbeddedTrueTypeFont(
+        font,
+        `F${++this.fontCount}`,
+        this.writer,
+        this,
+      );
       this.embedded.set(font, entry);
     }
     return entry;
@@ -66,7 +80,10 @@ export class PdfResourcePool {
     return new PdfName(entry.name);
   }
 
-  axialShading(coords: number[], stops: { offset: number; rgb: number[] }[]): PdfName | null {
+  axialShading(
+    coords: number[],
+    stops: { offset: number; rgb: number[] }[],
+  ): PdfName | null {
     const sorted = [...stops].sort((a, b) => a.offset - b.offset);
     if (!sorted.length) return null;
     const key = JSON.stringify({ coords, sorted });
@@ -85,9 +102,22 @@ export class PdfResourcePool {
   }
 
   /** Reserve an image XObject; its (compressed) body is written by `flush()`. */
-  addImage(source: object | null, rgb: Uint8Array, alpha: Uint8Array | null, width: number, height: number): PdfName {
+  addImage(
+    source: object | null,
+    rgb: Uint8Array,
+    alpha: Uint8Array | null,
+    width: number,
+    height: number,
+  ): PdfName {
     const name = `Im${++this.imageCount}`;
-    const object = reserveImageStreams(this.writer, this.pending, rgb, alpha, width, height);
+    const object = reserveImageStreams(
+      this.writer,
+      this.pending,
+      rgb,
+      alpha,
+      width,
+      height,
+    );
     const entry: NamedRef = { name, ref: new PdfRef(object) };
     this.images.set(name, entry);
     if (source) this.imageOfSource.set(source, entry);
@@ -106,6 +136,12 @@ export class PdfResourcePool {
   }
 
   resources(): PdfDict {
-    return resourceDictionary(this.fonts, this.embedded, this.images, this.states, this.shadings);
+    return resourceDictionary(
+      this.fonts,
+      this.embedded,
+      this.images,
+      this.states,
+      this.shadings,
+    );
   }
 }

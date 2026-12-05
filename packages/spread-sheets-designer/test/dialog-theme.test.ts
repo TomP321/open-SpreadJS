@@ -17,15 +17,51 @@ interface ThemedFrameProps {
   onCancel: () => void;
 }
 
-const ThemedFrame: FC<ThemedFrameProps> = ({ kind, consumerTheme, onCancel }) => {
+const ThemedFrame: FC<ThemedFrameProps> = ({
+  kind,
+  consumerTheme,
+  onCancel,
+}) => {
   const dialogRef = useRef<HTMLDivElement>(null);
-  const common = { name: 'themeTest', title: 'Theme test', dialogRef, onCancel, onKeyDown: () => {} };
-  const drag = { onPointerDown: () => {}, onPointerMove: () => {}, onPointerUp: () => {}, closeLabel: 'Close', footer: null };
+  const common = {
+    name: 'themeTest',
+    title: 'Theme test',
+    dialogRef,
+    onCancel,
+    onKeyDown: () => {},
+  };
+  const drag = {
+    onPointerDown: () => {},
+    onPointerMove: () => {},
+    onPointerUp: () => {},
+    closeLabel: 'Close',
+    footer: null,
+  };
   let frame;
   switch (kind) {
-    case 'standard': frame = createElement(StandardDialogFrame, { ...common, ...drag }, 'Content'); break;
-    case 'modeless': frame = createElement(ModelessDialogFrame, { ...common, ...drag }, 'Content'); break;
-    case 'sheet': frame = createElement(SheetDialogFrame, { ...common, resources: {}, buttons: [], onButtonClick: () => {}, children: 'Content' }); break;
+    case 'standard':
+      frame = createElement(
+        StandardDialogFrame,
+        { ...common, ...drag },
+        'Content',
+      );
+      break;
+    case 'modeless':
+      frame = createElement(
+        ModelessDialogFrame,
+        { ...common, ...drag },
+        'Content',
+      );
+      break;
+    case 'sheet':
+      frame = createElement(SheetDialogFrame, {
+        ...common,
+        resources: {},
+        buttons: [],
+        onButtonClick: () => {},
+        children: 'Content',
+      });
+      break;
   }
   return createElement(ConfigProvider, { theme: consumerTheme }, frame);
 };
@@ -47,31 +83,71 @@ describe('consumer-themed dialog frames', () => {
     host.remove();
   });
 
-  it.each<FrameKind>(['standard', 'modeless', 'sheet'])('%s uses local consumer tokens and updates without replacing content', (kind) => {
-    const onCancel = vi.fn();
-    const render = (consumerTheme: ThemeConfig) => act(() => {
-      root.render(createElement(ThemedFrame, { kind, consumerTheme, onCancel }));
-    });
-    render({ token: { colorPrimary: '#2457ab', colorBgElevated: '#fafafa', fontSize: 17, fontFamily: 'serif', margin: 20 } });
-    const surface = host.querySelector<HTMLElement>('.gc-dialog-token-surface')!;
-    expect(surface).not.toBeNull();
-    expect(surface.style.getPropertyValue('--sjs-color-brand-background')).toBe('#2457ab');
-    expect(surface.style.getPropertyValue('--sjs-color-background')).toBe('#fafafa');
-    expect(surface.style.fontSize).toBe('17px');
-    expect(surface.style.fontFamily).toBe('serif');
-    const frame = host.querySelector<HTMLElement>(kind === 'standard' ? '.gc-designer-modal' : kind === 'modeless' ? '.gc-designer-modeless' : '.gc-designer-sheet-dialog')!;
-    expect(frame.style.maxWidth).toBe('calc(100vw - 40px)');
+  it.each<FrameKind>(['standard', 'modeless', 'sheet'])(
+    '%s uses local consumer tokens and updates without replacing content',
+    (kind) => {
+      const onCancel = vi.fn();
+      const render = (consumerTheme: ThemeConfig) =>
+        act(() => {
+          root.render(
+            createElement(ThemedFrame, { kind, consumerTheme, onCancel }),
+          );
+        });
+      render({
+        token: {
+          colorPrimary: '#2457ab',
+          colorBgElevated: '#fafafa',
+          fontSize: 17,
+          fontFamily: 'serif',
+          margin: 20,
+        },
+      });
+      const surface = host.querySelector<HTMLElement>(
+        '.gc-dialog-token-surface',
+      )!;
+      expect(surface).not.toBeNull();
+      expect(
+        surface.style.getPropertyValue('--sjs-color-brand-background'),
+      ).toBe('#2457ab');
+      expect(surface.style.getPropertyValue('--sjs-color-background')).toBe(
+        '#fafafa',
+      );
+      expect(surface.style.fontSize).toBe('17px');
+      expect(surface.style.fontFamily).toBe('serif');
+      const frame = host.querySelector<HTMLElement>(
+        kind === 'standard'
+          ? '.gc-designer-modal'
+          : kind === 'modeless'
+            ? '.gc-designer-modeless'
+            : '.gc-designer-sheet-dialog',
+      )!;
+      expect(frame.style.maxWidth).toBe('calc(100vw - 40px)');
 
-    render({ algorithm: theme.darkAlgorithm, token: { colorPrimary: '#bc7424', colorBgElevated: '#212121', fontSize: 19, margin: 12 } });
-    expect(host.querySelector('.gc-dialog-token-surface')).toBe(surface);
-    expect(surface.style.getPropertyValue('--sjs-color-background')).toBe('#212121');
-    expect(surface.style.fontSize).toBe('19px');
-    expect(frame.style.maxWidth).toBe('calc(100vw - 24px)');
-    expect(host.style.getPropertyValue('--sjs-color-background')).toBe('#ffffff');
-    expect(host.dataset.theme).toBe('dark');
-    const close = frame.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
-    expect(close).not.toBeNull();
-    act(() => close.click());
-    expect(onCancel).toHaveBeenCalledOnce();
-  });
+      render({
+        algorithm: theme.darkAlgorithm,
+        token: {
+          colorPrimary: '#bc7424',
+          colorBgElevated: '#212121',
+          fontSize: 19,
+          margin: 12,
+        },
+      });
+      expect(host.querySelector('.gc-dialog-token-surface')).toBe(surface);
+      expect(surface.style.getPropertyValue('--sjs-color-background')).toBe(
+        '#212121',
+      );
+      expect(surface.style.fontSize).toBe('19px');
+      expect(frame.style.maxWidth).toBe('calc(100vw - 24px)');
+      expect(host.style.getPropertyValue('--sjs-color-background')).toBe(
+        '#ffffff',
+      );
+      expect(host.dataset.theme).toBe('dark');
+      const close = frame.querySelector<HTMLButtonElement>(
+        'button[aria-label="Close"]',
+      )!;
+      expect(close).not.toBeNull();
+      act(() => close.click());
+      expect(onCancel).toHaveBeenCalledOnce();
+    },
+  );
 });

@@ -22,7 +22,11 @@ import { Backstage } from './backstage.tsx';
 import { PivotItemMenu } from './pivot-panel.tsx';
 import { CommandPalette } from './command-palette.tsx';
 import { FormulaEditorPanel } from './formula-editor-panel.tsx';
-import { designerKeyChord, designerOutlineChord, designerRibbonAccessKey } from './app-helpers.ts';
+import {
+  designerKeyChord,
+  designerOutlineChord,
+  designerRibbonAccessKey,
+} from './app-helpers.ts';
 
 interface DesignerAppProps {
   designer: Designer;
@@ -43,19 +47,31 @@ const DesignerShell: FC = () => {
   // has focus, so only our own dialog inputs keep the keystroke). The chord table
   // itself lives in `designerKeyChord` (unit-tested in task111-shortcuts).
   const releaseKeyboard = useRef<(() => void) | null>(null);
-  const bindShell = useCallback((element: HTMLDivElement | null): void => {
-    releaseKeyboard.current?.();
-    releaseKeyboard.current = null;
-    if (!element) return;
-    const handleKey = (event: KeyboardEvent): void => { designerKeyChord(designer, event); };
-    // TASK 121: F10 (ribbon access key) must be seen BEFORE the core grid swallows it;
-    // some embedders deliver F10 only as a keypress, so listen to both in capture phase.
-    const handleCapture = (event: KeyboardEvent): void => { if (!designerOutlineChord(designer, event)) designerRibbonAccessKey(designer, event); };
-    document.addEventListener('keydown', handleKey);
-    document.addEventListener('keydown', handleCapture, true);
-    document.addEventListener('keypress', handleCapture, true);
-    releaseKeyboard.current = () => { document.removeEventListener('keydown', handleKey); document.removeEventListener('keydown', handleCapture, true); document.removeEventListener('keypress', handleCapture, true); };
-  }, [designer]);
+  const bindShell = useCallback(
+    (element: HTMLDivElement | null): void => {
+      releaseKeyboard.current?.();
+      releaseKeyboard.current = null;
+      if (!element) return;
+      const handleKey = (event: KeyboardEvent): void => {
+        designerKeyChord(designer, event);
+      };
+      // TASK 121: F10 (ribbon access key) must be seen BEFORE the core grid swallows it;
+      // some embedders deliver F10 only as a keypress, so listen to both in capture phase.
+      const handleCapture = (event: KeyboardEvent): void => {
+        if (!designerOutlineChord(designer, event))
+          designerRibbonAccessKey(designer, event);
+      };
+      document.addEventListener('keydown', handleKey);
+      document.addEventListener('keydown', handleCapture, true);
+      document.addEventListener('keypress', handleCapture, true);
+      releaseKeyboard.current = () => {
+        document.removeEventListener('keydown', handleKey);
+        document.removeEventListener('keydown', handleCapture, true);
+        document.removeEventListener('keypress', handleCapture, true);
+      };
+    },
+    [designer],
+  );
   return (
     <DesignerShellSurface shellRef={bindShell}>
       <Ribbon />
@@ -70,7 +86,13 @@ const DesignerShell: FC = () => {
       {designer.openMenu && <RibbonMenu />}
       {designer.contextMenu && <DesignerContextMenu />}
       <PivotItemMenu />
-      {designer.stackedDialogs.map((entry) => <DialogHost key={`${entry.name}:${entry.nonce}`} designer={designer} entry={entry} />)}
+      {designer.stackedDialogs.map((entry) => (
+        <DialogHost
+          key={`${entry.name}:${entry.nonce}`}
+          designer={designer}
+          entry={entry}
+        />
+      ))}
       {designer.messageBox && <MessageBoxHost designer={designer} />}
       {designer.saveFileDialog && <SaveFileHost designer={designer} />}
       {designer.commandPaletteOpen && <CommandPalette />}

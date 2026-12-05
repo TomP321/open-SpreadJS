@@ -30,7 +30,12 @@ export function setFont(style: Style, value: unknown): void {
     // only the empty/absent spellings clear.
     const isGarbageString = typeof value === 'string' && Boolean(value.trim());
     if (!isGarbageString)
-      for (const key of ['fontStyle', 'fontWeight', 'fontSize', 'fontFamily'] as const)
+      for (const key of [
+        'fontStyle',
+        'fontWeight',
+        'fontSize',
+        'fontFamily',
+      ] as const)
         if (Object.hasOwn(style, key)) style[key] = undefined;
     fonts.set(style, { value });
     return;
@@ -39,9 +44,14 @@ export function setFont(style: Style, value: unknown): void {
   // TASK 79: a shorthand only clears parts the style actually carries (own properties), so a
   // plain `font = '12px Arial'` leaves the shape at the members it sets instead of materialising
   // undefined slots per style (the 100k-styles benchmark).
-  const assign: Record<string, unknown> = { fontSize: parts.fontSize, fontFamily: parts.fontFamily };
-  if (parts.fontStyle !== undefined || Object.hasOwn(style, 'fontStyle')) assign.fontStyle = parts.fontStyle;
-  if (parts.fontWeight !== undefined || Object.hasOwn(style, 'fontWeight')) assign.fontWeight = parts.fontWeight;
+  const assign: Record<string, unknown> = {
+    fontSize: parts.fontSize,
+    fontFamily: parts.fontFamily,
+  };
+  if (parts.fontStyle !== undefined || Object.hasOwn(style, 'fontStyle'))
+    assign.fontStyle = parts.fontStyle;
+  if (parts.fontWeight !== undefined || Object.hasOwn(style, 'fontWeight'))
+    assign.fontWeight = parts.fontWeight;
   Object.assign(style, assign);
   const snapshot = fontPartsSnapshot(style);
   // Only values the four parts cannot represent keep their original string (`12px/1.4 Arial`);
@@ -50,7 +60,12 @@ export function setFont(style: Style, value: unknown): void {
   if (!residual) fonts.delete(style);
   else fonts.set(style, { value, parts: snapshot });
 }
-const FONT_MEMBERS = ['fontStyle', 'fontWeight', 'fontSize', 'fontFamily'] as const;
+const FONT_MEMBERS = [
+  'fontStyle',
+  'fontWeight',
+  'fontSize',
+  'fontFamily',
+] as const;
 
 export function getFont(style: Style): unknown {
   const cached = fonts.get(style);
@@ -58,7 +73,8 @@ export function getFont(style: Style): unknown {
     // A value the parser cannot express (`undefined`, `''`, a CSS-wide keyword, a non-string) is
     // reported unchanged; a parsed one only as long as the members still say the same thing.
     if (!cached.parts) return cached.value;
-    if (FONT_MEMBERS.every((key) => style[key] === cached.parts![key])) return cached.value;
+    if (FONT_MEMBERS.every((key) => style[key] === cached.parts![key]))
+      return cached.value;
   }
   return composeFont(style);
 }

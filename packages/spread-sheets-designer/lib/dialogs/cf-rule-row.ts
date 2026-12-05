@@ -1,5 +1,3 @@
-
-
 /** One rule row of the manager (`sheet.conditionalFormats.getRules()`). */
 export interface RuleRow {
   index: number;

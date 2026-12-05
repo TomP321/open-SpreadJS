@@ -1,6 +1,11 @@
 import { define, type DefinedFunction } from './common.ts';
 import { error, ErrorCode, normalizeNumber } from '../values.ts';
-import { incompleteBeta, betaInv, chiSquareCdf, chiSquareInv } from './special.ts';
+import {
+  incompleteBeta,
+  betaInv,
+  chiSquareCdf,
+  chiSquareInv,
+} from './special.ts';
 
 export const STAT_EXTRA_LEGACY_BETA_CHI_FUNCTIONS: DefinedFunction[] = [
   define('BETADIST', 3, 5, (args) => {
@@ -20,7 +25,8 @@ export const STAT_EXTRA_LEGACY_BETA_CHI_FUNCTIONS: DefinedFunction[] = [
     const beta = args.number(2);
     const lower = args.isMissing(3) ? 0 : args.number(3);
     const upper = args.isMissing(4) ? 1 : args.number(4);
-    if (p <= 0 || p >= 1 || alpha <= 0 || beta <= 0) return error(ErrorCode.num);
+    if (p <= 0 || p >= 1 || alpha <= 0 || beta <= 0)
+      return error(ErrorCode.num);
     return normalizeNumber(lower + (upper - lower) * betaInv(p, alpha, beta));
   }),
   define('CHIDIST', 2, 2, (args) => {

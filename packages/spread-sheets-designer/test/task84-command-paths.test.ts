@@ -13,7 +13,11 @@
  */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
-import { executeDesignerBuiltin, executeDesignerCommand, executeDesignerSpecial } from '../lib/designer-commands.ts';
+import {
+  executeDesignerBuiltin,
+  executeDesignerCommand,
+  executeDesignerSpecial,
+} from '../lib/designer-commands.ts';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import { builtinCommandSpecs } from '../lib/commands/index.ts';
 
@@ -31,12 +35,15 @@ function makeDesigner(workbook: GC.Spread.Sheets.Workbook): any {
       if (!name) return builtinCommandSpecs;
       const command = builtinCommandSpecs[name];
       if (command && !command.execute) {
-        command.execute = (context: any, property?: string, value?: unknown) => context.executeBuiltin(name, property, value);
+        command.execute = (context: any, property?: string, value?: unknown) =>
+          context.executeBuiltin(name, property, value);
       }
       return command;
     },
-    executeBuiltin: (name: string, property?: string, value?: unknown) => executeDesignerBuiltin(d, name, property, value),
-    executeSpecial: (name: string, value: unknown, property?: string) => executeDesignerSpecial(d, name, value, property),
+    executeBuiltin: (name: string, property?: string, value?: unknown) =>
+      executeDesignerBuiltin(d, name, property, value),
+    executeSpecial: (name: string, value: unknown, property?: string) =>
+      executeDesignerSpecial(d, name, value, property),
     runUndoable: (name: string, args: any) => applyBuiltin(d, name, args ?? {}),
     showMessageBox: () => undefined,
     showRemoveDuplicates: () => d.dialogs.push('removeDuplicatesTemplate'),
@@ -52,7 +59,13 @@ describe('TASK 84 command paths', () => {
   beforeEach(() => {
     workbook = new GC.Spread.Sheets.Workbook();
     sheet = workbook.getActiveSheet();
-    sheet.setArray(0, 0, [['Name', 'Count'], ['A', 1], ['A', 1], ['B', 2], ['Outside', 3]]);
+    sheet.setArray(0, 0, [
+      ['Name', 'Count'],
+      ['A', 1],
+      ['A', 1],
+      ['B', 2],
+      ['Outside', 3],
+    ]);
     sheet.setValue(2, 3, 'Keep');
     sheet.setSelection(1, 1, 1, 1);
     sheet.setActiveCell(1, 1);
@@ -65,9 +78,15 @@ describe('TASK 84 command paths', () => {
   it('R1: every removeDuplicates execute opens the dialog and leaves the data alone', () => {
     const before = JSON.stringify(sheet.getArray(0, 0, 5, 4));
     expect(executeDesignerCommand(d, 'removeDuplicates')).toBe(true); // bare (trial path)
-    expect(executeDesignerCommand(d, 'removeDuplicates', 'removeDuplicates')).toBe(true); // ribbon
+    expect(
+      executeDesignerCommand(d, 'removeDuplicates', 'removeDuplicates'),
+    ).toBe(true); // ribbon
     d.executeBuiltin('removeDuplicates');
-    expect(d.dialogs).toEqual(['removeDuplicatesTemplate', 'removeDuplicatesTemplate', 'removeDuplicatesTemplate']);
+    expect(d.dialogs).toEqual([
+      'removeDuplicatesTemplate',
+      'removeDuplicatesTemplate',
+      'removeDuplicatesTemplate',
+    ]);
     expect(JSON.stringify(sheet.getArray(0, 0, 5, 4))).toBe(before);
   });
 

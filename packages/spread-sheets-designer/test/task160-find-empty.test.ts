@@ -14,7 +14,10 @@
 import { describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
 import { FindReplaceController } from '../lib/find.ts';
-import { FIND_REPLACE_TEMPLATE, registerBuiltinTemplates } from '../lib/dialogs/templates.ts';
+import {
+  FIND_REPLACE_TEMPLATE,
+  registerBuiltinTemplates,
+} from '../lib/dialogs/templates.ts';
 import { getTemplate } from '../lib/designer-registry.ts';
 
 type Box = { text: string; title: string; icon: number };
@@ -30,14 +33,21 @@ function makeDesigner() {
     getWorkbook: () => workbook,
     resources: {},
     invalidate: () => undefined,
-    showMessageBox: (text: string, title: string, icon: number) => { boxes.push({ text, title, icon }); },
+    showMessageBox: (text: string, title: string, icon: number) => {
+      boxes.push({ text, title, icon });
+    },
   };
   return { designer, boxes, sheet, workbook };
 }
 
-const options = (searchText: string, replaceText = '') => ({
-  searchText, replaceText, within: 'sheet', lookIn: 'formulas', searchOrder: 'rows',
-}) as never;
+const options = (searchText: string, replaceText = '') =>
+  ({
+    searchText,
+    replaceText,
+    within: 'sheet',
+    lookIn: 'formulas',
+    searchOrder: 'rows',
+  }) as never;
 
 describe('Find/Replace empty-input behaviour matches the trial (TASK 160)', () => {
   it('Find All with an empty search answers NO box and leaves the dialog state untouched', () => {
@@ -54,7 +64,10 @@ describe('Find/Replace empty-input behaviour matches the trial (TASK 160)', () =
     expect(controller.findNext(options(''))).toBe(false);
     expect(boxes.length).toBe(1);
     expect(boxes[0].text).toContain('cannot find');
-    expect(boxes[0].icon, 'trial icon: yellow warning triangle (type 2), not the info circle').toBe(2);
+    expect(
+      boxes[0].icon,
+      'trial icon: yellow warning triangle (type 2), not the info circle',
+    ).toBe(2);
   });
 
   it('Find All with no matches answers the cannot-find box (warning icon) like the trial', () => {
@@ -75,7 +88,10 @@ describe('Find/Replace empty-input behaviour matches the trial (TASK 160)', () =
     expect(boxes[0].icon, 'cannot-find box warning icon').toBe(2);
     expect(controller.replaceAll(options('Region', 'Rgn'))).toBe(1);
     expect(boxes[1].text).toContain('All done');
-    expect(boxes[1].icon, 'trial Replace-All box uses the same warning triangle').toBe(2);
+    expect(
+      boxes[1].icon,
+      'trial Replace-All box uses the same warning triangle',
+    ).toBe(2);
   });
 
   it('Replace Next with no match answers the cannot-find box (warning icon)', () => {
@@ -92,19 +108,45 @@ describe('Find/Replace empty-input behaviour matches the trial (TASK 160)', () =
     registerBuiltinTemplates(designer);
     const template = getTemplate(FIND_REPLACE_TEMPLATE);
     const buttons = template?.buttons ?? [];
-    const byName = (caption: string) => buttons.find((b) => String(b.text).includes(caption.toLowerCase()) || /replaceAll|replaceNext/.test(String(b.className ?? '')) && String(b.text) === caption);
+    const byName = (caption: string) =>
+      buttons.find(
+        (b) =>
+          String(b.text).includes(caption.toLowerCase()) ||
+          (/replaceAll|replaceNext/.test(String(b.className ?? '')) &&
+            String(b.text) === caption),
+      );
     const replaceAll = buttons.find((b) => /replaceAll/.test(String(b.text)));
-    const replaceNext = buttons.find((b) => /replace/.test(String(b.text)) && b !== replaceAll && /replaceNext/.test(String(b.text)));
+    const replaceNext = buttons.find(
+      (b) =>
+        /replace/.test(String(b.text)) &&
+        b !== replaceAll &&
+        /replaceNext/.test(String(b.text)),
+    );
     void byName;
     expect(replaceAll, 'replaceAll button').toBeTruthy();
     expect(replaceNext, 'replaceNext button').toBeTruthy();
-    expect(replaceAll!.disabledWhen?.({ searchText: '' }), 'empty search disables Replace All').toBe(true);
-    expect(replaceAll!.disabledWhen?.({ searchText: '   ' }), 'whitespace-only counts as empty').toBe(true);
+    expect(
+      replaceAll!.disabledWhen?.({ searchText: '' }),
+      'empty search disables Replace All',
+    ).toBe(true);
+    expect(
+      replaceAll!.disabledWhen?.({ searchText: '   ' }),
+      'whitespace-only counts as empty',
+    ).toBe(true);
     expect(replaceAll!.disabledWhen?.({ searchText: 'x' })).toBe(false);
-    expect(replaceNext!.disabledWhen?.({ searchText: '' }), 'empty search disables Replace').toBe(true);
+    expect(
+      replaceNext!.disabledWhen?.({ searchText: '' }),
+      'empty search disables Replace',
+    ).toBe(true);
     const findNext = buttons.find((b) => /findnext/.test(String(b.text)));
     const findAll = buttons.find((b) => /findall/.test(String(b.text)));
-    expect(findNext?.disabledWhen?.({ searchText: '' }) ?? false, 'Find Next stays enabled when empty (trial)').toBe(false);
-    expect(findAll?.disabledWhen?.({ searchText: '' }) ?? false, 'Find All stays enabled when empty (trial)').toBe(false);
+    expect(
+      findNext?.disabledWhen?.({ searchText: '' }) ?? false,
+      'Find Next stays enabled when empty (trial)',
+    ).toBe(false);
+    expect(
+      findAll?.disabledWhen?.({ searchText: '' }) ?? false,
+      'Find All stays enabled when empty (trial)',
+    ).toBe(false);
   });
 });

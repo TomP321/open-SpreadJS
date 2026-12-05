@@ -11,7 +11,12 @@ export { drawPivotDecorations } from './decorations.ts';
 let bound = false;
 
 /** Wrap `WorkbookRenderer.prototype.paint` with the pivot decoration pass. */
-export function bindPivotHooks(WorkbookRendererCtor: { prototype: { paint(): void; drawFilterButtons(ctx: CanvasRenderingContext2D): void } }): void {
+export function bindPivotHooks(WorkbookRendererCtor: {
+  prototype: {
+    paint(): void;
+    drawFilterButtons(ctx: CanvasRenderingContext2D): void;
+  };
+}): void {
   if (bound) return;
   bound = true;
   const prototype = WorkbookRendererCtor.prototype;

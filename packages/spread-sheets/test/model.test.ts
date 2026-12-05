@@ -5,7 +5,10 @@ const { Workbook, Worksheet, SheetArea, ValueType } = Spread.Sheets;
 describe('M0 model', () => {
   it('exposes the same namespace through named and default imports', () => {
     expect(GC.Spread).toBe(Spread);
-    expect(Spread.Sheets.productInfo).toEqual({ name: 'Sheetsmith', version: '0.1.1' });
+    expect(Spread.Sheets.productInfo).toEqual({
+      name: 'Sheetsmith',
+      version: '0.1.1',
+    });
     Spread.Sheets.LicenseKey = 'test';
     expect(GC.Spread.Sheets.LicenseKey).toBe('test');
     Spread.Sheets.LicenseKey = '';
@@ -19,9 +22,15 @@ describe('M0 model', () => {
     expect(first.getSheet(12)).toBeUndefined();
     first.getActiveSheet().setValue(0, 0, 42);
     expect(second.getActiveSheet().getValue(0, 0)).toBeNull();
-    expect(new Workbook(undefined, { sheetCount: 0 }).getActiveSheet()).toBeUndefined();
-    expect(() => new Workbook(undefined, { sheetCount: -1 })).toThrow(RangeError);
-    expect(() => new Workbook(undefined, { sheetCount: 0.5 })).toThrow(RangeError);
+    expect(
+      new Workbook(undefined, { sheetCount: 0 }).getActiveSheet(),
+    ).toBeUndefined();
+    expect(() => new Workbook(undefined, { sheetCount: -1 })).toThrow(
+      RangeError,
+    );
+    expect(() => new Workbook(undefined, { sheetCount: 0.5 })).toThrow(
+      RangeError,
+    );
   });
   it('gets and sets worksheet names', () => {
     const sheet = new Worksheet('Initial');
@@ -64,9 +73,15 @@ describe('M0 model', () => {
       expect(() => sheet.getValue(0, value)).not.toThrow();
       expect(sheet.getValue(0, value)).toBeNull();
     }
-    expect(() => (sheet.setValue as (...args: unknown[]) => void)(0, 0, 'v', 'bad')).toThrow(TypeError);
-    expect(() => (sheet.getValue as (...args: unknown[]) => unknown)(0, 0, 'bad')).toThrow(TypeError);
-    expect(sheet.getValue(0, 0, SheetArea.viewport, ValueType.richText)).toBeNull();
+    expect(() =>
+      (sheet.setValue as (...args: unknown[]) => void)(0, 0, 'v', 'bad'),
+    ).toThrow(TypeError);
+    expect(() =>
+      (sheet.getValue as (...args: unknown[]) => unknown)(0, 0, 'bad'),
+    ).toThrow(TypeError);
+    expect(
+      sheet.getValue(0, 0, SheetArea.viewport, ValueType.richText),
+    ).toBeNull();
   });
   it('destroys idempotently and answers reads the way the reference does', () => {
     const workbook = new Workbook();
@@ -84,6 +99,8 @@ describe('M0 model', () => {
     expect(() => sheet.autoFitRow(0)).toThrow('NotImplemented');
     expect(() => sheet.autoFitColumn(0)).toThrow('NotImplemented');
     expect(new GC.Spread.Sheets.Style()).toBeInstanceOf(GC.Spread.Sheets.Style);
-    expect(new Workbook(undefined, { allowUndo: true }).options.allowUndo).toBe(true);
+    expect(new Workbook(undefined, { allowUndo: true }).options.allowUndo).toBe(
+      true,
+    );
   });
 });

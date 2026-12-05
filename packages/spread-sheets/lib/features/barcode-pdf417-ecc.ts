@@ -21,11 +21,13 @@ export function pdf417ErrorCorrection(data: number[], level: number): number[] {
   const e = new Array<number>(k).fill(0);
   for (const value of data) {
     const t1 = (value + e[k - 1]) % 929;
-    for (let j = k - 1; j >= 1; j--) e[j] = (e[j - 1] + t1 * (929 - gen[j])) % 929;
+    for (let j = k - 1; j >= 1; j--)
+      e[j] = (e[j - 1] + t1 * (929 - gen[j])) % 929;
     e[0] = (t1 * (929 - gen[0])) % 929;
   }
   return e.map((v) => (v === 0 ? 0 : 929 - v)).reverse();
 }
 
 /** Error-correction codeword count per level: 2^(level+1), levels 0..8. */
-export const pdf417EcCodewordCount = (level: number): number => 1 << (Math.max(0, Math.min(8, level | 0)) + 1);
+export const pdf417EcCodewordCount = (level: number): number =>
+  1 << (Math.max(0, Math.min(8, level | 0)) + 1);

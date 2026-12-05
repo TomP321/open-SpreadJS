@@ -32,7 +32,7 @@ export interface IBindingComponentBaseOption extends IComponentBaseOption {
  */
 export interface IComponentDialogButtonOption {
   text: string;
-  buttonType?: "Ok" | "Cancel";
+  buttonType?: 'Ok' | 'Cancel';
   click?: (context?: unknown) => unknown;
   closeAfterClick?: boolean;
   className?: string;

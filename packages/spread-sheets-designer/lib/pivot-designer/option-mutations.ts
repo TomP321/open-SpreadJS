@@ -1,7 +1,12 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { withPivot, pivotOptions, pivotCommandView, reapply } from "./pivot-mutation.ts";
-import type { PivotTable } from "./types.ts";
-import { pivotActiveFieldName } from "./active-field.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import {
+  withPivot,
+  pivotOptions,
+  pivotCommandView,
+  reapply,
+} from './pivot-mutation.ts';
+import type { PivotTable } from './types.ts';
+import { pivotActiveFieldName } from './active-field.ts';
 
 /* ------------------------------------------------ option/model primitives --- */
 export function applyOption(d: Designer, key: string, value: unknown): boolean {
@@ -19,7 +24,10 @@ export function toggleOption(d: Designer, key: string): boolean {
   });
 }
 
-export function applyOption2(d: Designer, run: (pivot: PivotTable) => void): boolean {
+export function applyOption2(
+  d: Designer,
+  run: (pivot: PivotTable) => void,
+): boolean {
   return withPivot(d, run);
 }
 
@@ -36,7 +44,11 @@ export function applySubtotalType(d: Designer, subtotal: number): boolean {
   });
 }
 
-export function applyDimensionSubtotals(d: Designer, show: boolean, position: number | undefined): boolean {
+export function applyDimensionSubtotals(
+  d: Designer,
+  show: boolean,
+  position: number | undefined,
+): boolean {
   return withPivot(d, (pivot) => {
     const field = pivotActiveFieldName(d);
     if (!field) return;

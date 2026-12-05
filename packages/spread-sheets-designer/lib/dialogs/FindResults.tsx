@@ -9,7 +9,15 @@ interface FindResultsProps {
 
 export const FindResults: FC<FindResultsProps> = ({ data }) => {
   // The template's result data uses the search controller's row shape.
-  const results = Array.isArray(data.results) ? data.results as FindResultRow[] : [];
+  const results = Array.isArray(data.results)
+    ? (data.results as FindResultRow[])
+    : [];
   if (!results.length) return <Flex className="gc-find-results-empty" />;
-  return <FindResultsTable rows={results} includeBook className="gc-find-results-list" />;
+  return (
+    <FindResultsTable
+      rows={results}
+      includeBook
+      className="gc-find-results-list"
+    />
+  );
 };

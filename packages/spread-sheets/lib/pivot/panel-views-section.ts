@@ -17,7 +17,7 @@ export const panelViewsSection = {
     const names = this.pivot?.views.all() ?? [];
     combo.value = names.length ? String(names[names.length - 1]!.name) : '';
     combo.addEventListener('click', () => {
-      const next = names.map(view => view.name);
+      const next = names.map((view) => view.name);
       const index = next.indexOf(combo.value);
       combo.value = next.length ? next[(index + 1) % next.length]! : '';
     });
@@ -29,7 +29,10 @@ export const panelViewsSection = {
     add.title = ptext('addView', 'Add a new view');
     add.addEventListener('click', () => {
       const name = combo.value.trim();
-      if (name) { this.pivot?.views.add({ name, config: this.pivot.serialize() }); this.render(); }
+      if (name) {
+        this.pivot?.views.add({ name, config: this.pivot.serialize() });
+        this.render();
+      }
     });
     const apply = document.createElement('input');
     apply.type = 'button';
@@ -38,7 +41,10 @@ export const panelViewsSection = {
     apply.title = ptext('applyView', 'Apply the view');
     apply.addEventListener('click', () => {
       const name = combo.value.trim();
-      if (name && this.pivot?.views.get(name)) { this.pivot.views.apply(name); this.render(); }
+      if (name && this.pivot?.views.get(name)) {
+        this.pivot.views.apply(name);
+        this.render();
+      }
     });
     // The trial paints Apply (check) left of Add (plus).
     content.append(collapse, apply, add);

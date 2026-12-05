@@ -10,7 +10,8 @@ export const TABLE_INTERNAL_OUTLINE_FUNCTIONS: DefinedFunction[] = [
     const b = argValue(args, 1);
     if (isError(a)) return a;
     if (isReference(a)) return error(ErrorCode.value);
-    if (typeof a === 'number' && (a === 0 || (typeof b === 'number' && b < 0))) return error(ErrorCode.num);
+    if (typeof a === 'number' && (a === 0 || (typeof b === 'number' && b < 0)))
+      return error(ErrorCode.num);
     return error(ErrorCode.value);
   }),
   define('PARENT', 2, 2, (args) => {
@@ -18,7 +19,8 @@ export const TABLE_INTERNAL_OUTLINE_FUNCTIONS: DefinedFunction[] = [
     const b = argValue(args, 1);
     if (isError(a)) return a;
     if (isReference(a)) return error(ErrorCode.value);
-    if (typeof a === 'number' && (a === 0 || (typeof b === 'number' && b < 0))) return error(ErrorCode.num);
+    if (typeof a === 'number' && (a === 0 || (typeof b === 'number' && b < 0)))
+      return error(ErrorCode.num);
     return error(ErrorCode.value);
   }),
   define('ONLYCHILDREN', 1, 1, (args) => {
@@ -32,14 +34,30 @@ export const TABLE_INTERNAL_OUTLINE_FUNCTIONS: DefinedFunction[] = [
     if (isError(first)) return first;
     if (first instanceof ReferenceValue) {
       const areas = first.areas;
-      if (areas.length === 1 && areas[0]!.c1 === areas[0]!.c2 && !args.isMissing(1)) return error(ErrorCode.na);
+      if (
+        areas.length === 1 &&
+        areas[0]!.c1 === areas[0]!.c2 &&
+        !args.isMissing(1)
+      )
+        return error(ErrorCode.na);
       return error(ErrorCode.value);
     }
     if (typeof first === 'number') {
-      const others = [1, 2].map((index) => (args.isMissing(index) ? 1 : argValue(args, index)));
+      const others = [1, 2].map((index) =>
+        args.isMissing(index) ? 1 : argValue(args, index),
+      );
       if (others.some((value) => isError(value))) return error(ErrorCode.value);
       const all = [first, ...others];
-      if (all.every((value) => typeof value === 'number' && Number.isInteger(value) && value >= 1 && value < 1e9)) return 1;
+      if (
+        all.every(
+          (value) =>
+            typeof value === 'number' &&
+            Number.isInteger(value) &&
+            value >= 1 &&
+            value < 1e9,
+        )
+      )
+        return 1;
       return error(ErrorCode.value);
     }
     return error(ErrorCode.value);

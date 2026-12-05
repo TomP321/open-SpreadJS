@@ -17,18 +17,39 @@ function stubCanvas2d(): void {
         if (typeof prop === 'symbol') return undefined;
         if (prop in t) return t[prop as string];
         if (prop === 'measureText') {
-          return (text: unknown) => ({ width: String(text).length * 7, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2, fontBoundingBoxAscent: 14, fontBoundingBoxDescent: 3 });
+          return (text: unknown) => ({
+            width: String(text).length * 7,
+            actualBoundingBoxAscent: 8,
+            actualBoundingBoxDescent: 2,
+            fontBoundingBoxAscent: 14,
+            fontBoundingBoxDescent: 3,
+          });
         }
-        if (prop === 'createLinearGradient' || prop === 'createRadialGradient' || prop === 'createPattern') {
+        if (
+          prop === 'createLinearGradient' ||
+          prop === 'createRadialGradient' ||
+          prop === 'createPattern'
+        ) {
           return () => ({ addColorStop: () => undefined });
         }
-        if (prop === 'getImageData') return () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 });
+        if (prop === 'getImageData')
+          return () => ({
+            data: new Uint8ClampedArray(4),
+            width: 1,
+            height: 1,
+          });
         return () => undefined;
       },
-      set: (t, prop, value) => { t[prop as string] = value; return true; },
+      set: (t, prop, value) => {
+        t[prop as string] = value;
+        return true;
+      },
     }) as unknown as CanvasRenderingContext2D;
   };
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, id?: string) {
+  HTMLCanvasElement.prototype.getContext = function (
+    this: HTMLCanvasElement,
+    id?: string,
+  ) {
     return id === '2d' ? makeContext(this) : null;
   } as HTMLCanvasElement['getContext'];
 }
@@ -56,9 +77,12 @@ function openCard(row = 1, col = 1): Harness {
   sheet.setActiveCell(row, col);
   const ui = sheet._view()!.interaction.commentUi;
   ui.openThread();
-  const card = (): HTMLElement => host.querySelector<HTMLElement>('.os-thread-card')!;
-  const input = (): HTMLElement => card().querySelector<HTMLElement>('[contenteditable]')!;
-  const post = (): HTMLButtonElement => card().querySelector<HTMLButtonElement>('.os-thread-post')!;
+  const card = (): HTMLElement =>
+    host.querySelector<HTMLElement>('.os-thread-card')!;
+  const input = (): HTMLElement =>
+    card().querySelector<HTMLElement>('[contenteditable]')!;
+  const post = (): HTMLButtonElement =>
+    card().querySelector<HTMLButtonElement>('.os-thread-post')!;
   const type = (text: string): void => {
     for (const char of text) {
       input().appendChild(document.createTextNode(char));
@@ -68,7 +92,10 @@ function openCard(row = 1, col = 1): Harness {
   return { wb, sheet, ui, host, card, input, post, type };
 }
 
-afterEach(() => { document.body.innerHTML = ''; document.querySelectorAll('style[id]').forEach((s) => s.remove()); });
+afterEach(() => {
+  document.body.innerHTML = '';
+  document.querySelectorAll('style[id]').forEach((s) => s.remove());
+});
 
 describe('threaded comment card editor', () => {
   it('shows the placeholder as a CSS-only visual, not as editor text', () => {
@@ -77,7 +104,8 @@ describe('threaded comment card editor', () => {
     expect(h.input().children.length).toBe(0); // no placeholder span inside the input
     expect(h.input().dataset.placeholder).toBe('@mention or comment');
     expect(h.input().hasAttribute('data-os-empty')).toBe(true);
-    const css = document.getElementById('gc-os-comment-editor-styles')?.textContent ?? '';
+    const css =
+      document.getElementById('gc-os-comment-editor-styles')?.textContent ?? '';
     expect(css).toContain('.editor-input[data-os-empty]::before');
     expect(css).toContain('content: attr(data-placeholder)');
     h.wb.destroy();
@@ -88,10 +116,19 @@ describe('threaded comment card editor', () => {
     document.body.append(host);
     const wb = new Workbook(host);
     const sheet = wb.getActiveSheet();
-    sheet.threadedComments.add(1, 1)!.add({ message: [{ type: GC.Spread.Sheets.ThreadedComments.ContentType.text, value: 'first' }] });
+    sheet.threadedComments.add(1, 1)!.add({
+      message: [
+        {
+          type: GC.Spread.Sheets.ThreadedComments.ContentType.text,
+          value: 'first',
+        },
+      ],
+    });
     sheet.setActiveCell(1, 1);
     sheet._view()!.interaction.commentUi.openThread();
-    const input = host.querySelector<HTMLElement>('.os-thread-card [contenteditable]')!;
+    const input = host.querySelector<HTMLElement>(
+      '.os-thread-card [contenteditable]',
+    )!;
     expect(input.dataset.placeholder).toBe('@mention or reply');
     expect(input.textContent).toBe('');
     wb.destroy();
@@ -127,7 +164,9 @@ describe('threaded comment card editor', () => {
   it('posts nothing (and stays open) when Post or Enter is used on an empty input', () => {
     const h = openCard();
     h.post().click(); // disabled: browsers suppress the click; jsdom must too
-    h.input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    h.input().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
     // TASK 107 (trial probe): an empty Post creates NO reply; the sheet keeps only the empty
     // thread the New Threaded Comment button itself creates (`all().length === 0`).
     expect(h.sheet.threadedComments.size()).toBe(1);
@@ -139,10 +178,14 @@ describe('threaded comment card editor', () => {
   it('posts exactly the typed text with no placeholder leaking into the thread', () => {
     const h = openCard();
     h.type('keep me');
-    h.input().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    h.input().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+    );
     const thread = h.sheet.threadedComments.get(1, 1);
     expect(thread).toBeTruthy();
-    const text = (thread!.get(0)!.message as { value?: string }[]).map((b) => b.value ?? '').join('');
+    const text = (thread!.get(0)!.message as { value?: string }[])
+      .map((b) => b.value ?? '')
+      .join('');
     expect(text).toBe('keep me');
     h.wb.destroy();
   });
@@ -163,7 +206,9 @@ describe('threaded comment card editor', () => {
     const h = openCard();
     expect(h.ui.consumes(h.input())).toBe(true);
     // A key typed in the card bubbles to the host like any DOM event would.
-    h.input().dispatchEvent(new KeyboardEvent('keydown', { key: 'a', bubbles: true }));
+    h.input().dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'a', bubbles: true }),
+    );
     expect(h.sheet.getValue(1, 1)).toBeNull(); // no "type-to-edit" on the grid
     expect(h.sheet.isEditing()).toBe(false);
     h.wb.destroy();
@@ -186,7 +231,16 @@ describe('threaded comment card editor', () => {
 });
 
 describe('classic comment connector line (TASK 92 item 3)', () => {
-  function classic(row: number, col: number, text = 'Hello'): { wb: InstanceType<typeof Workbook>; sheet: ReturnType<InstanceType<typeof Workbook>['getActiveSheet']>; host: HTMLElement; ui: CommentUi } {
+  function classic(
+    row: number,
+    col: number,
+    text = 'Hello',
+  ): {
+    wb: InstanceType<typeof Workbook>;
+    sheet: ReturnType<InstanceType<typeof Workbook>['getActiveSheet']>;
+    host: HTMLElement;
+    ui: CommentUi;
+  } {
     const host = document.createElement('div');
     host.style.width = '640px';
     host.style.height = '480px';
@@ -196,14 +250,24 @@ describe('classic comment connector line (TASK 92 item 3)', () => {
     sheet.comments.add(row, col, text);
     const view = sheet._view()!;
     // jsdom has no layout: give the renderer a measured viewport so cell rects are real.
-    Object.defineProperty(view.root, 'clientWidth', { value: 640, configurable: true });
-    Object.defineProperty(view.root, 'clientHeight', { value: 480, configurable: true });
+    Object.defineProperty(view.root, 'clientWidth', {
+      value: 640,
+      configurable: true,
+    });
+    Object.defineProperty(view.root, 'clientHeight', {
+      value: 480,
+      configurable: true,
+    });
     view.paint();
     const ui = view.interaction.commentUi;
     return { wb, sheet, host, ui };
   }
-  const svg = (host: HTMLElement): SVGSVGElement | null => host.querySelector('.gc-comment-layoutPanel svg.os-comment-connector');
-  const boxHost = (host: HTMLElement): HTMLElement => host.querySelector<HTMLElement>('.gc-comment-layoutPanel .gc-spread-host-container')!;
+  const svg = (host: HTMLElement): SVGSVGElement | null =>
+    host.querySelector('.gc-comment-layoutPanel svg.os-comment-connector');
+  const boxHost = (host: HTMLElement): HTMLElement =>
+    host.querySelector<HTMLElement>(
+      '.gc-comment-layoutPanel .gc-spread-host-container',
+    )!;
 
   it('draws the connector (line + arrowhead) from the shown box corner to the cell corner', () => {
     const { wb, host, ui } = classic(1, 1);
@@ -213,7 +277,11 @@ describe('classic comment connector line (TASK 92 item 3)', () => {
     // Line starts exactly at the comment box's top-left corner (trial: m4-comments probe).
     const box = boxHost(host);
     const d = paths[0].getAttribute('d')!;
-    expect(d.startsWith(`M${parseFloat(box.style.left).toFixed(1)} ${parseFloat(box.style.top).toFixed(1)}`)).toBe(true);
+    expect(
+      d.startsWith(
+        `M${parseFloat(box.style.left).toFixed(1)} ${parseFloat(box.style.top).toFixed(1)}`,
+      ),
+    ).toBe(true);
     expect(paths[0].getAttribute('stroke')).toBe('#000000');
     expect(paths[0].getAttribute('stroke-width')).toBe('1');
     // Arrowhead: a closed filled triangle at the other (cell) end, pointing down-left.
@@ -235,9 +303,19 @@ describe('classic comment connector line (TASK 92 item 3)', () => {
     // The connector runs from that box corner down to the cell's top-right corner.
     const paths = svg(host)!.querySelectorAll('path');
     const d = paths[0].getAttribute('d')!;
-    expect(d.startsWith(`M${parseFloat(box.style.left).toFixed(1)} ${parseFloat(box.style.top).toFixed(1)}`)).toBe(true);
+    expect(
+      d.startsWith(
+        `M${parseFloat(box.style.left).toFixed(1)} ${parseFloat(box.style.top).toFixed(1)}`,
+      ),
+    ).toBe(true);
     // Arrowhead tip at the cell's top-right corner (the trial's line-canvas corner ink).
-    expect(paths[1].getAttribute('d')!.startsWith(`M${(rect.x + rect.width - 1).toFixed(1)} ${(rect.y + 2).toFixed(1)}`)).toBe(true);
+    expect(
+      paths[1]
+        .getAttribute('d')!
+        .startsWith(
+          `M${(rect.x + rect.width - 1).toFixed(1)} ${(rect.y + 2).toFixed(1)}`,
+        ),
+    ).toBe(true);
     wb.destroy();
   });
 
@@ -285,13 +363,20 @@ describe('TASK 107: New Threaded Comment creates the empty thread right away', (
     const thread = sheet.threadedComments.all()[0];
     expect([thread.row(), thread.col()]).toEqual([2, 2]);
     expect(thread.all().length).toBe(0);
-    const cancel = host.querySelector<HTMLButtonElement>('.os-thread-card button[title=Cancel]');
+    const cancel = host.querySelector<HTMLButtonElement>(
+      '.os-thread-card button[title=Cancel]',
+    );
     expect(cancel).toBeTruthy();
     cancel!.click();
     expect(sheet.threadedComments.all().length).toBe(1);
     sheet.setActiveCell(3, 3);
     ui.openThread();
-    expect(sheet.threadedComments.all().map((t) => [t.row(), t.col()])).toEqual([[2, 2], [3, 3]]);
+    expect(sheet.threadedComments.all().map((t) => [t.row(), t.col()])).toEqual(
+      [
+        [2, 2],
+        [3, 3],
+      ],
+    );
     wb.destroy();
   });
 });

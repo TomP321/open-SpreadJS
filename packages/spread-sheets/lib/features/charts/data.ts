@@ -16,11 +16,15 @@ function readRect(sheet: Worksheet, rect: Rect): unknown[] {
    * to another sheet keeps plotting the original source, like the trial). */
   // The structural sheet host does not guarantee the optional workbook lookup.
   const source = rect.sheet
-    ? (sheet.parent as { getSheetFromName?: (name: string) => Worksheet | null } | undefined)?.getSheetFromName?.(rect.sheet) ?? sheet
+    ? ((
+        sheet.parent as
+          { getSheetFromName?: (name: string) => Worksheet | null } | undefined
+      )?.getSheetFromName?.(rect.sheet) ?? sheet)
     : sheet;
   const out: unknown[] = [];
   for (let r = 0; r < rect.rowCount; r++)
-    for (let c = 0; c < rect.colCount; c++) out.push(source.getValue(rect.row + r, rect.col + c));
+    for (let c = 0; c < rect.colCount; c++)
+      out.push(source.getValue(rect.row + r, rect.col + c));
   return out;
 }
 
@@ -31,8 +35,10 @@ function textOf(value: unknown): string {
 }
 
 function numberOf(value: unknown, displayBlanksAs: number): number | null {
-  if (value === null || value === undefined || value === '') return displayBlanksAs === 2 ? 0 : null;
-  const numericValue = value instanceof Date ? value.getTime() / 86400000 + 25569 : Number(value);
+  if (value === null || value === undefined || value === '')
+    return displayBlanksAs === 2 ? 0 : null;
+  const numericValue =
+    value instanceof Date ? value.getTime() / 86400000 + 25569 : Number(value);
   if (Number.isFinite(numericValue)) return numericValue;
   return displayBlanksAs === 2 ? 0 : null;
 }
@@ -46,17 +52,25 @@ export function resolveRefText(sheet: Worksheet, formula: unknown): string {
 }
 
 /** Resolve a reference into a value list (numbers for value refs). */
-export function resolveRefValues(sheet: Worksheet, formula: unknown, displayBlanksAs: number): (number | null)[] {
+export function resolveRefValues(
+  sheet: Worksheet,
+  formula: unknown,
+  displayBlanksAs: number,
+): (number | null)[] {
   const rects = parseRanges(formula);
   const out: (number | null)[] = [];
   for (const rect of rects) {
-    for (const value of readRect(sheet, rect)) out.push(numberOf(value, displayBlanksAs));
+    for (const value of readRect(sheet, rect))
+      out.push(numberOf(value, displayBlanksAs));
   }
   return out;
 }
 
 /** Resolve a reference into category texts. */
-export function resolveRefCategories(sheet: Worksheet, formula: unknown): (string | number)[] {
+export function resolveRefCategories(
+  sheet: Worksheet,
+  formula: unknown,
+): (string | number)[] {
   const rects = parseRanges(formula);
   const out: (string | number)[] = [];
   for (const rect of rects) {
@@ -75,8 +89,12 @@ export interface ChartDataSet {
 }
 
 /** Read every series of the model into plain arrays (for painting). */
-export function readSeriesData(sheet: Worksheet, entries: { name: string; category: string; value: string }[], displayBlanksAs: number): ChartDataSet {
-  const series: SeriesData[] = entries.map(entry => ({
+export function readSeriesData(
+  sheet: Worksheet,
+  entries: { name: string; category: string; value: string }[],
+  displayBlanksAs: number,
+): ChartDataSet {
+  const series: SeriesData[] = entries.map((entry) => ({
     name: resolveRefText(sheet, entry.name),
     categories: resolveRefCategories(sheet, entry.category),
     values: resolveRefValues(sheet, entry.value, displayBlanksAs),

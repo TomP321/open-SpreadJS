@@ -27,7 +27,11 @@
 import { registerFileParser, getPartialValues } from './io-partial-values.ts';
 
 export { registerFileParser, getPartialValues } from './io-partial-values.ts';
-export type { ExternalReferenceLike, PartialValuesMap, IoFileParser } from './io-reference-types.ts';
+export type {
+  ExternalReferenceLike,
+  PartialValuesMap,
+  IoFileParser,
+} from './io-reference-types.ts';
 
 export const IO_FILE_PARSER_HOOK = Symbol.for('@sheetsmith/io-file-parser');
 
@@ -41,7 +45,11 @@ const maxDigitWidths = new Map<string, number | undefined>();
  * @param {number | undefined} [maxDigitWidth] - Larghezza massima delle cifre da memorizzare.
  * @remarks Parziale: la cache non viene consultata durante l’adattamento automatico o il rendering.
  */
-export function registerMaxDigitWidth(fontFamily: string, fontSize?: number, maxDigitWidth?: number): void {
+export function registerMaxDigitWidth(
+  fontFamily: string,
+  fontSize?: number,
+  maxDigitWidth?: number,
+): void {
   maxDigitWidths.set(`${fontFamily}|${fontSize ?? ''}`, maxDigitWidth);
 }
 

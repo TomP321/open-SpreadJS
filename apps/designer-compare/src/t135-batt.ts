@@ -12,51 +12,51 @@
 // and reports the first JSON path per difference.
 
 export const TABS = [
-  "home",
-  "insert",
-  "formulas",
-  "data",
-  "view",
-  "settings",
-  "pageLayout",
+  'home',
+  'insert',
+  'formulas',
+  'data',
+  'view',
+  'settings',
+  'pageLayout',
 ] as const;
 
 const delay = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 const side = (): string =>
-  location.search.indexOf("side=official") >= 0 ? "official" : "ours";
+  location.search.indexOf('side=official') >= 0 ? 'official' : 'ours';
 const G = (): any => (window as any).GC;
 const D = (): any => G().Spread.Sheets.Designer;
 const dsn = (): any => (window as any).__designerCompare.designer;
-const key = (s: string, tab: string) => "t135-" + s + "-" + tab;
+const key = (s: string, tab: string) => 't135-' + s + '-' + tab;
 
 /* ---------- normalisation ---------- */
 
 const VOLATILE_KEYS = new Set([
-  "id",
-  "uuid",
-  "guid",
-  "timestamp",
-  "createdTime",
-  "modifiedTime",
-  "lastModified",
-  "editLength",
-  "undoEditLength",
-  "redoEditLength",
-  "fingerprint",
+  'id',
+  'uuid',
+  'guid',
+  'timestamp',
+  'createdTime',
+  'modifiedTime',
+  'lastModified',
+  'editLength',
+  'undoEditLength',
+  'redoEditLength',
+  'fingerprint',
 ]);
 
 function norm(v: any, depth = 0, ids?: Map<string, string>): any {
   if (v === null || v === undefined) return null;
-  if (typeof v === "function") return "fn";
-  if (typeof v === "number") return isFinite(v) ? v : String(v);
-  if (typeof v === "string")
-    return v.length > 120 ? v.slice(0, 60) + "…len" + v.length : v;
-  if (typeof v === "boolean") return v;
-  if (v instanceof Date) return "DATE:" + v.toISOString();
-  if (depth > 24) return "deep";
+  if (typeof v === 'function') return 'fn';
+  if (typeof v === 'number') return isFinite(v) ? v : String(v);
+  if (typeof v === 'string')
+    return v.length > 120 ? v.slice(0, 60) + '…len' + v.length : v;
+  if (typeof v === 'boolean') return v;
+  if (v instanceof Date) return 'DATE:' + v.toISOString();
+  if (depth > 24) return 'deep';
   if (Array.isArray(v)) {
     const arr = v.slice(0, 20).map((x) => norm(x, depth + 1, ids));
-    if (v.length > 20) arr.push("…len" + v.length);
+    if (v.length > 20) arr.push('…len' + v.length);
     return arr;
   }
   const out: any = {};
@@ -70,7 +70,7 @@ function norm(v: any, depth = 0, ids?: Map<string, string>): any {
     const k = String(value);
     let got = map.get(k);
     if (!got) {
-      got = "ax" + map.size;
+      got = 'ax' + map.size;
       map.set(k, got);
     }
     return got;
@@ -81,7 +81,7 @@ function norm(v: any, depth = 0, ids?: Map<string, string>): any {
   // behaviour difference.
   for (const k of Object.keys(v).sort()) {
     if (VOLATILE_KEYS.has(k)) continue;
-    if (k === "axId" || k === "crossAx") {
+    if (k === 'axId' || k === 'crossAx') {
       out[k] = axisId(v[k]);
       continue;
     }
@@ -96,15 +96,15 @@ function makeWorkbook(): any {
   const S = G().Spread.Sheets;
   const wb = new S.Workbook();
   const sh = wb.getActiveSheet();
-  sh.name("Data");
+  sh.name('Data');
   sh.setArray(0, 0, [
-    ["Region", "Q1", "Q2"],
-    ["North", 120, 135],
-    ["South", 90, 105],
-    ["East", 75, 80],
-    ["West", 110, 115],
+    ['Region', 'Q1', 'Q2'],
+    ['North', 120, 135],
+    ['South', 90, 105],
+    ['East', 75, 80],
+    ['West', 110, 115],
   ]);
-  sh.setFormula(5, 0, "=SUM(B2:B5)");
+  sh.setFormula(5, 0, '=SUM(B2:B5)');
   sh.setColumnWidth(0, 110);
   sh.setActiveCell(0, 0);
   sh.setSelection(0, 0, 5, 3, S.SheetArea.user);
@@ -126,7 +126,8 @@ async function reset(baseJson: any, first: boolean): Promise<any> {
   // the visible state wrong while the JSON looks reset (battery v6: protectSheet).
   const fresh = (json: any) => {
     const c = JSON.parse(JSON.stringify(json));
-    for (const k of ["editLength", "undoEditLength", "redoEditLength"]) delete c[k];
+    for (const k of ['editLength', 'undoEditLength', 'redoEditLength'])
+      delete c[k];
     return c;
   };
   const wb = dsn().getWorkbook();
@@ -137,13 +138,13 @@ async function reset(baseJson: any, first: boolean): Promise<any> {
     } else {
       wb.fromJSON(fresh(baseJson));
     }
-    wb.changeUndoType("none");
+    wb.changeUndoType('none');
     try {
       wb.undo();
     } catch {
       /* undoStack may be absent on this build */
     }
-    wb.changeUndoType("undo");
+    wb.changeUndoType('undo');
   } catch (e: any) {
     err = String(e && e.message).slice(0, 120);
   }
@@ -153,7 +154,8 @@ async function reset(baseJson: any, first: boolean): Promise<any> {
   // nonzero start would make every command's *_len_after_absolute pseudo-path differ.
   try {
     const j: any = wb.toJSON();
-    for (const k of ["editLength", "undoEditLength", "redoEditLength"]) delete j[k];
+    for (const k of ['editLength', 'undoEditLength', 'redoEditLength'])
+      delete j[k];
     wb.fromJSON(j);
   } catch {
     /* keep going: the counters stay as they are */
@@ -203,7 +205,7 @@ function snapshot(): any {
   try {
     out.json = norm(wb.toJSON());
   } catch (e: any) {
-    out.json = "ERR " + String(e && e.message);
+    out.json = 'ERR ' + String(e && e.message);
   }
   try {
     out.active = sh ? sh.name() : null;
@@ -218,7 +220,7 @@ function snapshot(): any {
       s.colCount,
     ]);
   } catch (e: any) {
-    out.sel = "ERR " + String(e && e.message);
+    out.sel = 'ERR ' + String(e && e.message);
   }
   try {
     out.activeCell = [sh.getActiveRowIndex(), sh.getActiveColumnIndex()];
@@ -238,7 +240,7 @@ function capVal(v: any): any {
     s = '"unserializable"';
   }
   if (s === undefined) return '"undefined"';
-  return s.length > 160 ? s.slice(0, 140) + "…L" + s.length : s;
+  return s.length > 160 ? s.slice(0, 140) + '…L' + s.length : s;
 }
 
 function flattenDiff(
@@ -248,8 +250,8 @@ function flattenDiff(
   out: any[][],
 ): void {
   if (out.length > 150) {
-    if (out[out.length - 1][0][0] !== "@overflow")
-      out.push([["@overflow"], String(out.length), ""]);
+    if (out[out.length - 1][0][0] !== '@overflow')
+      out.push([['@overflow'], String(out.length), '']);
     return;
   }
   const sa = JSON.stringify(a),
@@ -258,8 +260,8 @@ function flattenDiff(
   if (
     a &&
     b &&
-    typeof a === "object" &&
-    typeof b === "object" &&
+    typeof a === 'object' &&
+    typeof b === 'object' &&
     Array.isArray(a) === Array.isArray(b)
   ) {
     const keys: (string | number)[] = Array.isArray(a)
@@ -271,7 +273,7 @@ function flattenDiff(
   out.push([
     tokens,
     b === undefined ? '"(missing)"' : capVal(b),
-    b === undefined ? "missAfter" : a === undefined ? "missBase" : "",
+    b === undefined ? 'missAfter' : a === undefined ? 'missBase' : '',
   ]);
 }
 
@@ -281,7 +283,7 @@ function getIn(
 ): { found: boolean; value: any } {
   let cur = obj;
   for (const t of tokens) {
-    if (cur === null || cur === undefined || typeof cur !== "object")
+    if (cur === null || cur === undefined || typeof cur !== 'object')
       return { found: false, value: undefined };
     if (!(t in cur)) return { found: false, value: undefined };
     cur = cur[t];
@@ -290,10 +292,10 @@ function getIn(
 }
 
 function cleanCls(s: string): string {
-  return (s || "")
+  return (s || '')
     .toString()
-    .replace(/[0-9a-f]{6,}/gi, "H")
-    .replace(/\s+/g, " ")
+    .replace(/[0-9a-f]{6,}/gi, 'H')
+    .replace(/\s+/g, ' ')
     .trim()
     .slice(0, 90);
 }
@@ -309,20 +311,23 @@ function overlayState(): any {
   // as dialogs gave every side a phantom dialogCount>=1 on a clean sheet (battery v6:
   // all 255 home commands preOverlays 0->1), which then cascaded into 100+ pseudo-diffs
   // through dismissOverlays. An overlay is OPEN iff a real dialog node or a menu is present.
-  const modalRoots = Array.from(document.querySelectorAll("#ui-modal-root")).filter(
-    (e: any) => e.children.length > 0,
-  );
+  const modalRoots = Array.from(
+    document.querySelectorAll('#ui-modal-root'),
+  ).filter((e: any) => e.children.length > 0);
   const dialogs = Array.from(
     document.querySelectorAll(
-      ".gc-designer-dialog, .gc-designer-message-box, .gcv-dialog",
+      '.gc-designer-dialog, .gc-designer-message-box, .gcv-dialog',
     ),
   )
     .filter(vis)
     .map((e: any) => ({
       cls: cleanCls(e.className),
       title: (
-        (e.querySelector(".gc-dialog-title, .gc-designer-dialog-title, .gcv-title-bar") || {})
-          .textContent || ""
+        (
+          e.querySelector(
+            '.gc-dialog-title, .gc-designer-dialog-title, .gcv-title-bar',
+          ) || {}
+        ).textContent || ''
       )
         .trim()
         .slice(0, 40),
@@ -335,7 +340,8 @@ function overlayState(): any {
   const overlayCount = dialogs.length + menus.length;
   // dialogCount/menuCount must stay in the record so a real dialog (openWorkbook,
   // about, …) is still compared; a bare container wrapper never counts as a dialog.
-  const dialogCount = Math.min(dialogs.length, modalRoots.length) || (dialogs.length ? 1 : 0);
+  const dialogCount =
+    Math.min(dialogs.length, modalRoots.length) || (dialogs.length ? 1 : 0);
   return {
     dialogCount,
     dialogs: dialogs.slice(0, 3),
@@ -347,8 +353,8 @@ function overlayState(): any {
 
 const escapeKey = () =>
   document.dispatchEvent(
-    new KeyboardEvent("keydown", {
-      key: "Escape",
+    new KeyboardEvent('keydown', {
+      key: 'Escape',
       keyCode: 27,
       which: 27,
       bubbles: true,
@@ -375,11 +381,11 @@ async function dismissOverlays(): Promise<void> {
     for (const el of nodes) {
       const btn =
         el.querySelector(
-          ".gc-designer-dialog-close-button, .gc-designer-dialog-close-icon, .gcv-title-bar-menu-icon",
+          '.gc-designer-dialog-close-button, .gc-designer-dialog-close-icon, .gcv-title-bar-menu-icon',
         ) ||
         (el.matches(".gcv-menu, [gC-ui-menu], [ui-role='menu']") ? el : null);
       if (!btn) continue;
-      ["mousedown", "mouseup", "click"].forEach((t) =>
+      ['mousedown', 'mouseup', 'click'].forEach((t) =>
         btn.dispatchEvent(
           new MouseEvent(t, { bubbles: true, cancelable: true, view: window }),
         ),
@@ -393,7 +399,7 @@ async function dismissOverlays(): Promise<void> {
 function normState(raw: any): any {
   if (raw === null || raw === undefined)
     return { value: null, enabled: true, checked: false, visible: true };
-  if (typeof raw !== "object")
+  if (typeof raw !== 'object')
     return { value: null, enabled: true, checked: !!raw, visible: true };
   const r = raw as any;
   return {
@@ -413,11 +419,11 @@ function cmdState(name: string): any {
   } catch {
     return { noState: true };
   }
-  if (!cmd || typeof cmd.getState !== "function") return { noState: true };
+  if (!cmd || typeof cmd.getState !== 'function') return { noState: true };
   try {
     return normState(cmd.getState(dsn()));
   } catch (e: any) {
-    return "ERR " + String(e && e.message).slice(0, 100);
+    return 'ERR ' + String(e && e.message).slice(0, 100);
   }
 }
 
@@ -432,20 +438,20 @@ export function listCommands(tab: string): string[] {
   const out: string[] = [];
   const seen = new Set<string>();
   const push = (n?: string) => {
-    if (n && n !== "separator" && !seen.has(n)) {
+    if (n && n !== 'separator' && !seen.has(n)) {
       seen.add(n);
       out.push(n);
     }
   };
   const walk = (n: any) => {
     if (!n) return;
-    if (typeof n === "string") {
+    if (typeof n === 'string') {
       push(n);
       return;
     }
-    if (typeof n !== "object") return;
-    if (n.type === "separator" || n.visible === false) return;
-    if (typeof n.command === "string") push(n.command);
+    if (typeof n !== 'object') return;
+    if (n.type === 'separator' || n.visible === false) return;
+    if (typeof n.command === 'string') push(n.command);
     if (Array.isArray(n.commands)) n.commands.forEach(walk);
     if (Array.isArray(n.children)) n.children.forEach(walk);
     if (n.commandGroup) walk(n.commandGroup);
@@ -467,8 +473,8 @@ async function execOne(baseJson: any, name: string): Promise<any> {
   rec.has = !!cmd;
   if (!cmd) return rec;
   rec.type = cmd.type === undefined ? null : String(cmd.type);
-  rec.hasExec = typeof cmd.execute === "function";
-  rec.hasGetState = typeof cmd.getState === "function";
+  rec.hasExec = typeof cmd.execute === 'function';
+  rec.hasGetState = typeof cmd.getState === 'function';
   rec.preState = cmdState(name);
   rec.preOverlays = overlayState();
   if (!rec.hasExec) return rec;
@@ -476,7 +482,7 @@ async function execOne(baseJson: any, name: string): Promise<any> {
   try {
     rec.canExec = cmd.canExecute ? cmd.canExecute(d, name) : null;
   } catch (e: any) {
-    rec.canExec = "ERR " + String(e && e.message).slice(0, 100);
+    rec.canExec = 'ERR ' + String(e && e.message).slice(0, 100);
   }
   try {
     cmd.execute(d, name, {}, undefined);
@@ -491,15 +497,21 @@ async function execOne(baseJson: any, name: string): Promise<any> {
   // `window` only — never stored in the compared record, so compare() is unaffected.
   try {
     const w = ((window as any).__T135_FULL = (window as any).__T135_FULL || {});
-    w[name] = { json: snap.json, err: rec.err, dialogs: (rec.postOverlays && rec.postOverlays.dialogs) || [] };
-  } catch { /* ignore */ }
+    w[name] = {
+      json: snap.json,
+      err: rec.err,
+      dialogs: (rec.postOverlays && rec.postOverlays.dialogs) || [],
+    };
+  } catch {
+    /* ignore */
+  }
   // `diff` is built by flattenDiff and flows into rec.after.diff (used by the compare);
   // it is not read here.
   const diff: any[][] = [];
   try {
     flattenDiff(baseJson, snap.json, [], diff);
   } catch (e: any) {
-    diff.push([["jsonErr"], String(e && e.message)]);
+    diff.push([['jsonErr'], String(e && e.message)]);
   }
   void diff;
   rec.after = {
@@ -513,7 +525,7 @@ async function execOne(baseJson: any, name: string): Promise<any> {
   // commands whose `checked` flipped) — like a user toggling it back; the captured
   // postState/after above is the command's real effect either way.
   if (
-    rec.type === "checkbox" &&
+    rec.type === 'checkbox' &&
     rec.preState &&
     rec.postState &&
     !rec.preState.noState &&
@@ -545,7 +557,7 @@ export async function runChunk(
   names.sort();
   const k = key(side(), tab);
   const w: any = ((window as any).__T135 = (window as any).__T135 || {});
-  let out: any = w[k] || JSON.parse(localStorage.getItem(k) || "null");
+  let out: any = w[k] || JSON.parse(localStorage.getItem(k) || 'null');
   if (!out) {
     await reset(null, true);
     const base = snapshot();
@@ -578,7 +590,7 @@ export async function runChunk(
     done: Object.keys(out.results).length,
     total: names.length,
     remaining: names.slice(offset + slice.length).length,
-    bytes: (localStorage.getItem(k) || "").length,
+    bytes: (localStorage.getItem(k) || '').length,
   };
 }
 
@@ -591,7 +603,7 @@ export async function runSubset(tab: string, list: string[]): Promise<any> {
   const wanted = names.filter((n: string) => list.indexOf(n) >= 0);
   const k = key(side(), tab);
   const w: any = ((window as any).__T135 = (window as any).__T135 || {});
-  let out: any = w[k] || JSON.parse(localStorage.getItem(k) || "null");
+  let out: any = w[k] || JSON.parse(localStorage.getItem(k) || 'null');
   if (!out || !out.baseJson) {
     await reset(null, true);
     const base = snapshot();
@@ -642,7 +654,7 @@ function saveBest(k: string, out: any): void {
   for (const c of Object.keys(slim.results)) {
     const r = slim.results[c];
     if (r.after && Array.isArray(r.after.diff))
-      r.after.diff = r.after.diff.map((e: any[]) => [e[0], "", e[2] || ""]);
+      r.after.diff = r.after.diff.map((e: any[]) => [e[0], '', e[2] || '']);
   }
   try {
     localStorage.setItem(k, JSON.stringify(slim));
@@ -665,26 +677,26 @@ function effective(
   tokens: (string | number)[],
 ): { found: boolean; ser: string } {
   const hit = (diff || []).find(
-    (e) => e[0].join("\u0001") === tokens.join("\u0001"),
+    (e) => e[0].join('\u0001') === tokens.join('\u0001'),
   );
   if (hit)
     return {
-      found: hit[2] !== "missAfter",
-      ser: hit[2] === "missAfter" ? "(missing)" : String(hit[1]),
+      found: hit[2] !== 'missAfter',
+      ser: hit[2] === 'missAfter' ? '(missing)' : String(hit[1]),
     };
-  if (!baseJson || typeof baseJson !== "object")
-    return { found: false, ser: "(no-base)" };
+  if (!baseJson || typeof baseJson !== 'object')
+    return { found: false, ser: '(no-base)' };
   const g = getIn(baseJson, tokens);
   return {
     found: g.found,
-    ser: g.found ? JSON.stringify(g.value) : "(missing)",
+    ser: g.found ? JSON.stringify(g.value) : '(missing)',
   };
 }
 
 function collectTokens(r: any): (string | number)[][] {
   const set = new Map<string, (string | number)[]>();
   for (const e of (r && r.after && r.after.diff) || [])
-    set.set(e[0].join("\u0001"), e[0]);
+    set.set(e[0].join('\u0001'), e[0]);
   return Array.from(set.values());
 }
 
@@ -708,15 +720,15 @@ function cmdRecord(r: any): any {
       : { ...rest.after.json };
     if (!Array.isArray(jj))
       for (const k of [
-        "editLength",
-        "undoEditLength",
-        "redoEditLength",
-        "undoRedoStacks",
+        'editLength',
+        'undoEditLength',
+        'redoEditLength',
+        'undoRedoStacks',
       ])
         delete jj[k];
     rest.after.json = jj;
   }
-  for (const k of ["preOverlays", "postOverlays"]) {
+  for (const k of ['preOverlays', 'postOverlays']) {
     if (rest[k])
       rest[k] = {
         dialogCount: rest[k].dialogCount,
@@ -735,46 +747,46 @@ function diffPaths(a: any, b: any, path: string, hits: string[]): void {
   if (
     a &&
     b &&
-    typeof a === "object" &&
-    typeof b === "object" &&
+    typeof a === 'object' &&
+    typeof b === 'object' &&
     !Array.isArray(a) &&
     !Array.isArray(b)
   ) {
     const keys = Array.from(new Set([...Object.keys(a), ...Object.keys(b)]));
     for (const k of keys) {
       if (hits.length >= 4) return;
-      diffPaths(a[k], b[k], path + "." + k, hits);
+      diffPaths(a[k], b[k], path + '.' + k, hits);
     }
     return;
   }
   if (Array.isArray(a) && Array.isArray(b)) {
     const n = Math.max(a.length, b.length);
     for (let i = 0; i < n && hits.length < 4; i++)
-      diffPaths(a[i], b[i], path + "[" + i + "]", hits);
+      diffPaths(a[i], b[i], path + '[' + i + ']', hits);
     return;
   }
   hits.push(
     path +
-      ": official=" +
+      ': official=' +
       String(sa).slice(0, 110) +
-      " ours=" +
+      ' ours=' +
       String(sb).slice(0, 110),
   );
 }
 
 export function compare(tab: string): any {
-  const A = JSON.parse(localStorage.getItem(key("official", tab)) || "null");
-  const B = JSON.parse(localStorage.getItem(key("ours", tab)) || "null");
+  const A = JSON.parse(localStorage.getItem(key('official', tab)) || 'null');
+  const B = JSON.parse(localStorage.getItem(key('ours', tab)) || 'null');
   if (!A || !B)
     return {
       tab,
-      error: "missing run: " + (!A ? "official " : "") + (!B ? "ours" : ""),
+      error: 'missing run: ' + (!A ? 'official ' : '') + (!B ? 'ours' : ''),
     };
   if (!A.baseJson || !B.baseJson)
     return {
       tab,
       error:
-        "storage was slimmed (values dropped) — re-run this tab in isolation",
+        'storage was slimmed (values dropped) — re-run this tab in isolation',
     };
   const onlyOfficial = A.commands.filter(
     (c: string) => B.commands.indexOf(c) < 0,
@@ -786,7 +798,7 @@ export function compare(tab: string): any {
     const a = A.results[c],
       b = B.results[c];
     if (!b) {
-      rows.push({ cmd: c, status: "not-run-ours" });
+      rows.push({ cmd: c, status: 'not-run-ours' });
       continue;
     }
     const hits: string[] = [];
@@ -795,7 +807,7 @@ export function compare(tab: string): any {
     const toks = [...collectTokens(a), ...collectTokens(b)];
     const seen = new Set<string>();
     for (const t of toks) {
-      const j = t.join("\u0001");
+      const j = t.join('\u0001');
       if (seen.has(j)) continue;
       seen.add(j);
       const ea = effective(A.baseJson, a.after && a.after.diff, t);
@@ -806,17 +818,17 @@ export function compare(tab: string): any {
       if (ea.ser === eb.ser) continue;
       hits.push(
         c +
-          ":wb." +
-          t.join(".") +
-          ": official=" +
+          ':wb.' +
+          t.join('.') +
+          ': official=' +
           ea.ser.slice(0, 110) +
-          " ours=" +
+          ' ours=' +
           eb.ser.slice(0, 110),
       );
       if (hits.length >= 6) break;
     }
     if (!hits.length) same++;
-    else rows.push({ cmd: c, status: "differs", paths: hits.slice(0, 6) });
+    else rows.push({ cmd: c, status: 'differs', paths: hits.slice(0, 6) });
   }
   return {
     tab,
@@ -848,25 +860,25 @@ export function report(): any {
 }
 
 export function full(tab: string, cmd: string): any {
-  const A = JSON.parse(localStorage.getItem(key("official", tab)) || "null");
-  const B = JSON.parse(localStorage.getItem(key("ours", tab)) || "null");
+  const A = JSON.parse(localStorage.getItem(key('official', tab)) || 'null');
+  const B = JSON.parse(localStorage.getItem(key('ours', tab)) || 'null');
   return { official: A && A.results[cmd], ours: B && B.results[cmd] };
 }
 
 export function baseDiff(tab: string): any {
-  const A = JSON.parse(localStorage.getItem(key("official", tab)) || "null");
-  const B = JSON.parse(localStorage.getItem(key("ours", tab)) || "null");
-  if (!A || !B) return "missing";
+  const A = JSON.parse(localStorage.getItem(key('official', tab)) || 'null');
+  const B = JSON.parse(localStorage.getItem(key('ours', tab)) || 'null');
+  if (!A || !B) return 'missing';
   const hits: string[] = [];
-  if (A.baseJson && B.baseJson) diffPaths(A.baseJson, B.baseJson, "base", hits);
-  diffPaths(A.baseSnap, B.baseSnap, "baseSnap", hits);
+  if (A.baseJson && B.baseJson) diffPaths(A.baseJson, B.baseJson, 'base', hits);
+  diffPaths(A.baseSnap, B.baseSnap, 'baseSnap', hits);
   return hits.slice(0, 12);
 }
 
 export function clear(tab?: string): void {
   for (const t of TABS) {
     if (tab && t !== tab) continue;
-    localStorage.removeItem(key("official", t));
-    localStorage.removeItem(key("ours", t));
+    localStorage.removeItem(key('official', t));
+    localStorage.removeItem(key('ours', t));
   }
 }

@@ -3,7 +3,12 @@ import { resolveSlicerColor } from './styles.ts';
 import type { SlicerStyle } from './styles.ts';
 import { canvasFont } from './paint.ts';
 
-interface Resolved { back: unknown; fore: string; font: string; border: string }
+interface Resolved {
+  back: unknown;
+  fore: string;
+  font: string;
+  border: string;
+}
 
 export function parts(style: SlicerStyle, key: string, zoom: number): Resolved {
   const json = style.info?.(key)?.toJSON?.() ?? {};
@@ -20,8 +25,17 @@ export function parts(style: SlicerStyle, key: string, zoom: number): Resolved {
 function resolveBack(value: unknown): unknown {
   if (value && typeof value === 'object') {
     // Preserve the raw gradient shape and its optional stop list.
-    const grad = value as { degree?: number; stops?: { position: number; color: string }[] };
-    return { ...grad, stops: (grad.stops ?? []).map(stop => ({ ...stop, color: resolveSlicerColor(stop.color) })) };
+    const grad = value as {
+      degree?: number;
+      stops?: { position: number; color: string }[];
+    };
+    return {
+      ...grad,
+      stops: (grad.stops ?? []).map((stop) => ({
+        ...stop,
+        color: resolveSlicerColor(stop.color),
+      })),
+    };
   }
   return value;
 }

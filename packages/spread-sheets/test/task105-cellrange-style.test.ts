@@ -8,7 +8,8 @@
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 
-const { Workbook, Range, Rect, Point, LineBorder, Style, Theme } = GC.Spread.Sheets;
+const { Workbook, Range, Rect, Point, LineBorder, Style, Theme } =
+  GC.Spread.Sheets;
 
 const cell = () => {
   const sheet = new Workbook().getActiveSheet();
@@ -18,7 +19,9 @@ const cell = () => {
 describe('CellRange data properties (stubs entry burned)', () => {
   it('row/col/rowCount/colCount/sheet/sheetArea describe the addressed block', () => {
     const { sheet, r } = cell();
-    expect([r.row, r.col, r.rowCount, r.colCount, r.sheetArea]).toEqual([0, 0, 2, 2, 3]);
+    expect([r.row, r.col, r.rowCount, r.colCount, r.sheetArea]).toEqual([
+      0, 0, 2, 2, 3,
+    ]);
     expect(r.sheet).toBe(sheet);
   });
 });
@@ -124,7 +127,9 @@ describe('CellRange chained style accessors (stubs entry burned)', () => {
   it('textDecoration sets and gets the decoration flag', () => {
     const { r } = cell();
     r.textDecoration(GC.Spread.Sheets.TextDecorationType.underline);
-    expect(r.textDecoration()).toBe(GC.Spread.Sheets.TextDecorationType.underline);
+    expect(r.textDecoration()).toBe(
+      GC.Spread.Sheets.TextDecorationType.underline,
+    );
   });
   it('locked toggles the protection lock', () => {
     const { sheet, r } = cell();
@@ -258,7 +263,10 @@ describe('CellRange content accessors (stubs entry burned)', () => {
     r.value(1);
     r.formula('=1+1');
     r.clear(GC.Spread.Sheets.StorageType.data);
-    expect([sheet.getValue(0, 0), sheet.getFormula(0, 0)]).toEqual([null, null]);
+    expect([sheet.getValue(0, 0), sheet.getFormula(0, 0)]).toEqual([
+      null,
+      null,
+    ]);
   });
   it('mask applies an input mask read back as a string', () => {
     const { r } = cell();
@@ -267,7 +275,8 @@ describe('CellRange content accessors (stubs entry burned)', () => {
   });
   it('validator installs a data validator read back by isValid', () => {
     const { sheet, r } = cell();
-    const validator = GC.Spread.Sheets.DataValidation.createListValidator('A,B');
+    const validator =
+      GC.Spread.Sheets.DataValidation.createListValidator('A,B');
     r.validator(validator);
     expect(r.validator()).toBe(validator);
     sheet.setValue(0, 0, 'B');
@@ -365,27 +374,60 @@ describe('CellRange content accessors (stubs entry burned)', () => {
 
 describe('Style data fields and clone (stubs entry burned)', () => {
   const fields = [
-    ['allowEditInCell', false], ['applyAlignment', true], ['applyBorder', false], ['applyFill', true],
-    ['applyFont', false], ['applyNumberFormat', true], ['applyProtection', false], ['backColor', '#010101'],
-    ['backgroundImage', 'style-bg.png'], ['cellPadding', '2px'], ['diagonalDown', true], ['diagonalUp', false],
-    ['font', 'bold 12px Arial'], ['fontFamily', 'Arial'], ['fontSize', '12px'], ['fontStyle', 'italic'],
-    ['fontWeight', 'bold'], ['foreColor', '#020202'], ['formatter', '0.00'], ['hAlign', 1], ['hidden', true],
-    ['imeMode', 2], ['isVerticalText', true], ['locked', false], ['mask', '000'], ['name', 'stylename'],
-    ['parentName', 'parentname'], ['showEllipsis', true], ['shrinkToFit', true], ['tabStop', false],
-    ['textDecoration', 2], ['textDirection', 1], ['textIndent', 3], ['textOrientation', 2], ['themeFont', 'Heading'],
-    ['watermark', 'hold'], ['wordWrap', true], ['quotePrefix', true],
+    ['allowEditInCell', false],
+    ['applyAlignment', true],
+    ['applyBorder', false],
+    ['applyFill', true],
+    ['applyFont', false],
+    ['applyNumberFormat', true],
+    ['applyProtection', false],
+    ['backColor', '#010101'],
+    ['backgroundImage', 'style-bg.png'],
+    ['cellPadding', '2px'],
+    ['diagonalDown', true],
+    ['diagonalUp', false],
+    ['font', 'bold 12px Arial'],
+    ['fontFamily', 'Arial'],
+    ['fontSize', '12px'],
+    ['fontStyle', 'italic'],
+    ['fontWeight', 'bold'],
+    ['foreColor', '#020202'],
+    ['formatter', '0.00'],
+    ['hAlign', 1],
+    ['hidden', true],
+    ['imeMode', 2],
+    ['isVerticalText', true],
+    ['locked', false],
+    ['mask', '000'],
+    ['name', 'stylename'],
+    ['parentName', 'parentname'],
+    ['showEllipsis', true],
+    ['shrinkToFit', true],
+    ['tabStop', false],
+    ['textDecoration', 2],
+    ['textDirection', 1],
+    ['textIndent', 3],
+    ['textOrientation', 2],
+    ['themeFont', 'Heading'],
+    ['watermark', 'hold'],
+    ['wordWrap', true],
+    ['quotePrefix', true],
   ] as const;
   for (const [name, value] of fields) {
     it(`Style.${name} is a plain data field on the instance`, () => {
       const style = new Style();
       (style as unknown as Record<string, unknown>)[name] = value;
-      expect((style as unknown as Record<string, unknown>)[name]).toEqual(value);
+      expect((style as unknown as Record<string, unknown>)[name]).toEqual(
+        value,
+      );
     });
   }
   it('Style.backgroundImageLayout stores the layout descriptor', () => {
     const style = new Style();
     style.backgroundImageLayout = { layout: 'repeat' } as never;
-    expect((style.backgroundImageLayout as { layout: string }).layout).toBe('repeat');
+    expect((style.backgroundImageLayout as { layout: string }).layout).toBe(
+      'repeat',
+    );
   });
   it('Style.labelOptions stores the label options object', () => {
     const style = new Style();
@@ -409,8 +451,10 @@ describe('Style data fields and clone (stubs entry burned)', () => {
     style.borderLeft = new LineBorder('#ccc', 3);
     style.borderRight = new LineBorder('#ddd', 4);
     expect([
-      (style.borderTop as InstanceType<typeof LineBorder>).color, (style.borderBottom as InstanceType<typeof LineBorder>).style,
-      (style.borderLeft as InstanceType<typeof LineBorder>).color, (style.borderRight as InstanceType<typeof LineBorder>).style,
+      (style.borderTop as InstanceType<typeof LineBorder>).color,
+      (style.borderBottom as InstanceType<typeof LineBorder>).style,
+      (style.borderLeft as InstanceType<typeof LineBorder>).color,
+      (style.borderRight as InstanceType<typeof LineBorder>).style,
     ]).toEqual(['#aaa', 2, '#ccc', 4]);
   });
   it('Style.borderRadius stores the radius descriptor', () => {
@@ -439,7 +483,9 @@ describe('Style data fields and clone (stubs entry burned)', () => {
 describe('primitives: Range / Rect / Point / LineBorder (stubs entries burned)', () => {
   it('Range exposes its four data fields', () => {
     const range = new Range(1, 2, 3, 4);
-    expect([range.row, range.col, range.rowCount, range.colCount]).toEqual([1, 2, 3, 4]);
+    expect([range.row, range.col, range.rowCount, range.colCount]).toEqual([
+      1, 2, 3, 4,
+    ]);
   });
   it('Range.contains answers whether a point lies inside', () => {
     const range = new Range(0, 0, 2, 2);
@@ -447,18 +493,32 @@ describe('primitives: Range / Rect / Point / LineBorder (stubs entries burned)',
   });
   it('Range.containsRange answers whole-range containment', () => {
     const outer = new Range(0, 0, 4, 4);
-    expect([outer.containsRange(new Range(1, 1, 1, 1)), outer.containsRange(new Range(3, 3, 2, 2))]).toEqual([true, false]);
+    expect([
+      outer.containsRange(new Range(1, 1, 1, 1)),
+      outer.containsRange(new Range(3, 3, 2, 2)),
+    ]).toEqual([true, false]);
   });
   it('Range.equals answers structural equality', () => {
-    expect([new Range(1, 1, 1, 1).equals(new Range(1, 1, 1, 1)), new Range(1, 1, 1, 1).equals(new Range(1, 1, 1, 2))]).toEqual([true, false]);
+    expect([
+      new Range(1, 1, 1, 1).equals(new Range(1, 1, 1, 1)),
+      new Range(1, 1, 1, 1).equals(new Range(1, 1, 1, 2)),
+    ]).toEqual([true, false]);
   });
   it('Range.getIntersect answers the overlapping sub-range', () => {
     const a = new Range(0, 0, 3, 3);
-    expect(a.getIntersect(new Range(2, 2, 3, 3), 3, 3)).toMatchObject({ row: 2, col: 2, rowCount: 1, colCount: 1 });
+    expect(a.getIntersect(new Range(2, 2, 3, 3), 3, 3)).toMatchObject({
+      row: 2,
+      col: 2,
+      rowCount: 1,
+      colCount: 1,
+    });
   });
   it('Range.intersect(x, y, rowCount, colCount) answers shared-area containment', () => {
     const a = new Range(0, 0, 3, 3);
-    expect([a.intersect(2, 2, 3, 3), a.intersect(9, 9, 1, 1)]).toEqual([true, false]);
+    expect([a.intersect(2, 2, 3, 3), a.intersect(9, 9, 1, 1)]).toEqual([
+      true,
+      false,
+    ]);
   });
   it('Range.offset returns a shifted copy without mutating the receiver', () => {
     const a = new Range(1, 1, 2, 2);
@@ -480,16 +540,27 @@ describe('primitives: Range / Rect / Point / LineBorder (stubs entries burned)',
   });
   it('Rect.getIntersectRect answers the overlapping rectangle or null', () => {
     const a = new Rect(0, 0, 10, 10);
-    expect(a.getIntersectRect(new Rect(5, 5, 10, 10))).toMatchObject({ x: 5, y: 5, width: 5, height: 5 });
+    expect(a.getIntersectRect(new Rect(5, 5, 10, 10))).toMatchObject({
+      x: 5,
+      y: 5,
+      width: 5,
+      height: 5,
+    });
     expect(a.getIntersectRect(new Rect(50, 50, 2, 2))).toBeNull();
   });
   it('Rect.intersect(x, y, width, height) answers whether area is shared', () => {
     const a = new Rect(0, 0, 10, 10);
-    expect([a.intersect(5, 3, 4, 4), a.intersect(11, 2, 4, 4)]).toEqual([true, false]);
+    expect([a.intersect(5, 3, 4, 4), a.intersect(11, 2, 4, 4)]).toEqual([
+      true,
+      false,
+    ]);
   });
   it('Rect.intersectRect(rect) is the rectangle-argument form of the overlap test', () => {
     const a = new Rect(0, 0, 10, 10);
-    expect([a.intersectRect(new Rect(5, 5, 10, 10)), a.intersectRect(new Rect(50, 50, 1, 1))]).toEqual([true, false]);
+    expect([
+      a.intersectRect(new Rect(5, 5, 10, 10)),
+      a.intersectRect(new Rect(50, 50, 1, 1)),
+    ]).toEqual([true, false]);
   });
   it('Point.clone copies the coordinates (with x/y as data fields)', () => {
     const p = new Point(3, 4);
@@ -515,11 +586,16 @@ describe('NameInfo (GC.Spread.Sheets.NameInfo, stub entry burned)', () => {
     wb.addCustomName('INFONAME', '$A$1:$B$2', 1, 2, 'note here', true);
     return { wb, info: wb.getCustomName('INFONAME') };
   };
-  it('getName answers the registered name', () => expect(named().info.getName()).toBe('INFONAME'));
-  it('getRow answers the base row of the name', () => expect(named().info.getRow()).toBe(1));
-  it('getColumn answers the base column of the name', () => expect(named().info.getColumn()).toBe(2));
-  it('getComment answers the registered comment', () => expect(named().info.getComment()).toBe('note here'));
-  it('isReadOnly answers the read-only flag passed to addCustomName', () => expect(named().info.isReadOnly()).toBe(true));
+  it('getName answers the registered name', () =>
+    expect(named().info.getName()).toBe('INFONAME'));
+  it('getRow answers the base row of the name', () =>
+    expect(named().info.getRow()).toBe(1));
+  it('getColumn answers the base column of the name', () =>
+    expect(named().info.getColumn()).toBe(2));
+  it('getComment answers the registered comment', () =>
+    expect(named().info.getComment()).toBe('note here'));
+  it('isReadOnly answers the read-only flag passed to addCustomName', () =>
+    expect(named().info.isReadOnly()).toBe(true));
   it('isReadOnly(value) sets the flag and answers it back (trial)', () => {
     const { info } = named();
     expect(info.isReadOnly(false)).toBe(false);
@@ -534,17 +610,31 @@ describe('NameInfo (GC.Spread.Sheets.NameInfo, stub entry burned)', () => {
   it('getExpression materializes constant names as number expressions (trial type 2)', () => {
     const wb = new Workbook();
     wb.addCustomName('CONSTNAME', '=12', 0, 0, '');
-    expect((wb.getCustomName('CONSTNAME').getExpression() as { type: number; value: number }).type).toBe(GC.Spread.CalcEngine.ExpressionType.number);
+    expect(
+      (
+        wb.getCustomName('CONSTNAME').getExpression() as {
+          type: number;
+          value: number;
+        }
+      ).type,
+    ).toBe(GC.Spread.CalcEngine.ExpressionType.number);
   });
   it('getExpression materializes operator names as operator expressions (trial type 9)', () => {
     const wb = new Workbook();
     wb.addCustomName('OPNAME', '=7+8', 0, 0, '');
-    expect((wb.getCustomName('OPNAME').getExpression() as { type: number }).type).toBe(GC.Spread.CalcEngine.ExpressionType.operator);
+    expect(
+      (wb.getCustomName('OPNAME').getExpression() as { type: number }).type,
+    ).toBe(GC.Spread.CalcEngine.ExpressionType.operator);
   });
   it('set re-assigns name, formula, base and comment, and the new name evaluates (trial NameInfo.set)', () => {
     const { wb, info } = named();
     info.set('NEWNAME', '=9+9', 4, 5, 'new comment');
-    expect([info.getName(), info.getComment(), info.getRow(), info.getColumn()]).toEqual(['NEWNAME', 'new comment', 4, 5]);
+    expect([
+      info.getName(),
+      info.getComment(),
+      info.getRow(),
+      info.getColumn(),
+    ]).toEqual(['NEWNAME', 'new comment', 4, 5]);
     expect(wb.getCustomName('NEWNAME')).toBe(info);
     const sheet = wb.getActiveSheet();
     sheet.setFormula(9, 9, '=NEWNAME');

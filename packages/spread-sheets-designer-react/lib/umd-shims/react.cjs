@@ -6,5 +6,8 @@ var root;
 if (typeof globalThis !== 'undefined') root = globalThis;
 else if (typeof window !== 'undefined') root = window;
 else root = {};
-if (!root.React) throw new Error('Sheetsmith Designer React UMD: the page must load the React UMD build (window.React) before this script.');
+if (!root.React)
+  throw new Error(
+    'Sheetsmith Designer React UMD: the page must load the React UMD build (window.React) before this script.',
+  );
 module.exports = root.React;

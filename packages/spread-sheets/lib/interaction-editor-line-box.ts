@@ -5,7 +5,8 @@ export const interactionEditorLineBoxMethods = {
     let m = this.lineBoxMeter;
     if (!m) {
       m = this.lineBoxMeter = document.createElement('span');
-      m.style.cssText = 'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;line-height:normal;';
+      m.style.cssText =
+        'position:absolute;left:-9999px;top:0;visibility:hidden;white-space:pre;line-height:normal;';
       m.textContent = 'X';
       this.view.root.append(m);
     }

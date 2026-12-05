@@ -9,7 +9,9 @@ export const commentManagerJsonMethods = {
     const result: Record<string, JsonRecord> = {};
     for (const comment of this.all()) {
       if (!comment._isMaterialized()) continue;
-      const byRow = result[String(comment.rowIndex())] ?? (result[String(comment.rowIndex())] = {});
+      const byRow =
+        result[String(comment.rowIndex())] ??
+        (result[String(comment.rowIndex())] = {});
       byRow[String(comment.colIndex())] = comment._toSheetRecord();
     }
     return result;
@@ -21,7 +23,8 @@ export const commentManagerJsonMethods = {
       for (const [colKey, raw] of Object.entries((byCol as JsonRecord) ?? {})) {
         // Sheet record decoding handles the open serialized payload.
         const commentRecord = raw as JsonRecord;
-        const row = Number(rowKey), col = Number(colKey);
+        const row = Number(rowKey),
+          col = Number(colKey);
         const existing = this.get(row, col);
         if (existing) existing._fromSheetRecord(commentRecord);
         else {
@@ -40,5 +43,5 @@ export const commentManagerJsonMethods = {
       foreColor: comment.foreColor() as string,
       font: comment._font(),
     });
-  }
+  },
 } satisfies ThisType<CommentManagerState>;

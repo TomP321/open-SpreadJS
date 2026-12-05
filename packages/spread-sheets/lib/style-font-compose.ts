@@ -8,7 +8,9 @@ export function composeFontParts(parts: FontParts): string | undefined {
     parts.fontStyle,
     parts.fontWeight,
     parts.fontSize,
-    parts.fontFamily === undefined ? undefined : quoteFontFamily(String(parts.fontFamily)),
+    parts.fontFamily === undefined
+      ? undefined
+      : quoteFontFamily(String(parts.fontFamily)),
   ].filter(Boolean);
   return composed.length ? composed.join(' ') : undefined;
 }
@@ -18,5 +20,10 @@ export function composeFont(style: Style): string | undefined {
   return composeFontParts(fontPartsSnapshot(style));
 }
 export function fontPartsSnapshot(style: Style): FontParts {
-  return { fontStyle: style.fontStyle as string, fontWeight: style.fontWeight as string, fontSize: style.fontSize as string, fontFamily: style.fontFamily as string };
+  return {
+    fontStyle: style.fontStyle as string,
+    fontWeight: style.fontWeight as string,
+    fontSize: style.fontSize as string,
+    fontFamily: style.fontFamily as string,
+  };
 }

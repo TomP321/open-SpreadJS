@@ -1,8 +1,19 @@
 import { Args, EvalContext } from '../evaluate.ts';
-import { Value, isError, ReferenceValue, error, ErrorCode, CalcArray } from '../values.ts';
+import {
+  Value,
+  isError,
+  ReferenceValue,
+  error,
+  ErrorCode,
+  CalcArray,
+} from '../values.ts';
 import { define, type DefinedFunction } from './common.ts';
 
-function referenceStart(args: Args, ctx: EvalContext, axis: 'row' | 'col'): Value {
+function referenceStart(
+  args: Args,
+  ctx: EvalContext,
+  axis: 'row' | 'col',
+): Value {
   if (args.isMissing(0)) return axis === 'row' ? ctx.row + 1 : ctx.col + 1;
   const value = args.value(0);
   if (isError(value)) return value;
@@ -11,14 +22,19 @@ function referenceStart(args: Args, ctx: EvalContext, axis: 'row' | 'col'): Valu
   return axis === 'row' ? area.r1 + 1 : area.c1 + 1;
 }
 
-function referenceSize(args: Args, ctx: EvalContext, axis: 'rows' | 'cols'): Value {
+function referenceSize(
+  args: Args,
+  ctx: EvalContext,
+  axis: 'rows' | 'cols',
+): Value {
   const value = args.value(0);
   if (isError(value)) return value;
   if (value instanceof ReferenceValue) {
     const area = value.areas[0]!;
     return axis === 'rows' ? area.r2 - area.r1 + 1 : area.c2 - area.c1 + 1;
   }
-  if (value instanceof CalcArray) return axis === 'rows' ? value.rowCount : value.colCount;
+  if (value instanceof CalcArray)
+    return axis === 'rows' ? value.rowCount : value.colCount;
   return 1;
 }
 
@@ -32,13 +48,18 @@ export const LOGICAL_REFERENCE_FUNCTIONS: DefinedFunction[] = [
     const value = args.value(0);
     if (isError(value)) return value;
     let sheet = ctx.sheet;
-    if (value instanceof ReferenceValue && value.areas.length) sheet = value.areas[0]!.sheet;
+    if (value instanceof ReferenceValue && value.areas.length)
+      sheet = value.areas[0]!.sheet;
     else if (typeof value === 'string') {
       const found = ctx.host.sheetFromName(value);
       // TASK 124 (measured): SHEET("foo") with an unknown name answers #N/A.
       if (!found) return error(ErrorCode.na);
       sheet = found;
-    } else if (typeof value === 'number' || typeof value === 'boolean' || value === null) {
+    } else if (
+      typeof value === 'number' ||
+      typeof value === 'boolean' ||
+      value === null
+    ) {
       // TASK 124 (measured): SHEET(1) -> #VALUE! (only references/names are accepted).
       return error(ErrorCode.value);
     }
@@ -54,7 +75,12 @@ export const LOGICAL_REFERENCE_FUNCTIONS: DefinedFunction[] = [
       return found ? ctx.host.sheetCount() : error(ErrorCode.value);
     }
     // TASK 124 (measured): SHEETS(1) / SHEETS(0) -> #N/A (numbers are not valid arguments).
-    if (typeof value === 'number' || typeof value === 'boolean' || value === null || isError(value))
+    if (
+      typeof value === 'number' ||
+      typeof value === 'boolean' ||
+      value === null ||
+      isError(value)
+    )
       return error(ErrorCode.na);
     return ctx.host.sheetCount();
   }),

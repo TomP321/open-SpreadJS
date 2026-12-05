@@ -9,8 +9,11 @@ import type { ColorRGBA } from './theme-types.ts';
  */
 export function hslTint(color: ColorRGBA, percent: number): ColorRGBA {
   const t = Math.max(-1, Math.min(1, Number(percent) / 100 || 0));
-  const r = color.r / 255, g = color.g / 255, b = color.b / 255;
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
+  const r = color.r / 255,
+    g = color.g / 255,
+    b = color.b / 255;
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b);
   const l = (max + min) / 2;
   const d = max - min;
   const s = d === 0 ? 0 : l > 0.5 ? d / (2 - max - min) : d / (max + min);

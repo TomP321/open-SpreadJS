@@ -9,7 +9,9 @@ const AnyThemes = TableThemes as unknown as Record<string, string>;
 function sheetWithValues(rows: unknown[][]): InstanceType<typeof Worksheet> {
   const workbook = new Workbook();
   const sheet = workbook.getActiveSheet();
-  rows.forEach((row, r) => row.forEach((value, c) => sheet.setValue(r, c, value)));
+  rows.forEach((row, r) =>
+    row.forEach((value, c) => sheet.setValue(r, c, value)),
+  );
   return sheet;
 }
 
@@ -17,9 +19,18 @@ describe('tables', () => {
   it('resolves imported untinted and tinted table colours from each sheet palette', () => {
     const first = sheetWithValues([['Header'], [1], [2]]);
     const second = sheetWithValues([['Header'], [1], [2]]);
-    first._ioThemeColors = {'Accent 1':'#5b9bd5','Accent 1 80':'#deebf7','Accent 1 20':'#9dc3e6'};
-    second._ioThemeColors = {'Accent 1':'#112233','Accent 1 80':'#ddeeff','Accent 1 20':'#445566'};
-    for (const s of [first, second]) s.tables.add('T', 0, 0, 3, 1, AnyThemes.medium2);
+    first._ioThemeColors = {
+      'Accent 1': '#5b9bd5',
+      'Accent 1 80': '#deebf7',
+      'Accent 1 20': '#9dc3e6',
+    };
+    second._ioThemeColors = {
+      'Accent 1': '#112233',
+      'Accent 1 80': '#ddeeff',
+      'Accent 1 20': '#445566',
+    };
+    for (const s of [first, second])
+      s.tables.add('T', 0, 0, 3, 1, AnyThemes.medium2);
     expect(first.getActualStyle(0, 0).backColor).toBe('#5b9bd5');
     expect(second.getActualStyle(0, 0).backColor).toBe('#112233');
     expect(second.getActualStyle(1, 0).backColor).toBe('#ddeeff');
@@ -31,10 +42,17 @@ describe('tables', () => {
       ['A', 1],
       ['B', 2],
     ]);
-    const table = sheet.tables.add('T', 0, 0, 3, 2, AnyThemes.medium2, { showFooter: false });
+    const table = sheet.tables.add('T', 0, 0, 3, 2, AnyThemes.medium2, {
+      showFooter: false,
+    });
     expect(sheet.tables.all()).toHaveLength(1);
     expect(table.name()).toBe('T');
-    expect(table.range()).toMatchObject({ row: 0, col: 0, rowCount: 3, colCount: 2 });
+    expect(table.range()).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 3,
+      colCount: 2,
+    });
     expect(table.getColumnName(0)).toBe('Name');
     expect(table.getColumnName(1)).toBe('Qty');
     const json = table.toJSON();
@@ -57,19 +75,27 @@ describe('tables', () => {
     expect(table.getColumnFormula(1)).toBe('[Item]');
     expect(sheet.getFormula(1, 1)).toBeNull();
     expect(table.toJSON().columns).toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: 'Total', footerFormula: '[Item]' })]),
+      expect.arrayContaining([
+        expect.objectContaining({ name: 'Total', footerFormula: '[Item]' }),
+      ]),
     );
   });
 
   it('auto-expands when editing below the table', () => {
-    const sheet = sheetWithValues([
-      ['A'],
-      [1],
-    ]);
-    const table = sheet.tables.add('T', 0, 0, 2, 1, AnyThemes.light1 as unknown as string);
+    const sheet = sheetWithValues([['A'], [1]]);
+    const table = sheet.tables.add(
+      'T',
+      0,
+      0,
+      2,
+      1,
+      AnyThemes.light1 as unknown as string,
+    );
     sheet.setActiveCell(2, 0);
     sheet.setValue(2, 0, 9);
-    (sheet as unknown as { _autoExpandTables(r: number, c: number): void })._autoExpandTables(2, 0);
+    (
+      sheet as unknown as { _autoExpandTables(r: number, c: number): void }
+    )._autoExpandTables(2, 0);
     expect(table.range().rowCount).toBe(3);
     expect(sheet.getValue(2, 0)).toBe(9);
   });
@@ -86,18 +112,26 @@ describe('tables', () => {
     // The earlier "hidden from enumeration" expectation (probe
     // f40b-professional-full) was wrong for this configuration.
     type ThemeView = { toJSON(): { name: string } & Record<string, unknown> };
-    const rawProfessional = (TableThemes as unknown as Record<string, ThemeView | undefined>).professional1;
+    const rawProfessional = (
+      TableThemes as unknown as Record<string, ThemeView | undefined>
+    ).professional1;
     expect(rawProfessional).toBeDefined();
     const professional = rawProfessional as ThemeView;
     expect(professional.toJSON().name).toBe('professional1');
-    expect(Object.prototype.propertyIsEnumerable.call(TableThemes, 'professional1')).toBe(true);
+    expect(
+      Object.prototype.propertyIsEnumerable.call(TableThemes, 'professional1'),
+    ).toBe(true);
     expect(professional.toJSON().headerRowStyle).toBeTruthy();
     const keys = Object.keys(TableThemes as unknown as object);
     expect(keys.length).toBe(84);
     expect(keys[60]).toBe('professional1');
     expect(keys[83]).toBe('professional24');
-    expect((TableThemes as unknown as Record<string, unknown>).professional25).toBeUndefined();
-    const tokens = (TableThemes as unknown as { medium2: { toJSON(): { name: string } } }).medium2.toJSON();
+    expect(
+      (TableThemes as unknown as Record<string, unknown>).professional25,
+    ).toBeUndefined();
+    const tokens = (
+      TableThemes as unknown as { medium2: { toJSON(): { name: string } } }
+    ).medium2.toJSON();
     expect(tokens.name).toBe('Medium2');
     expect(JSON.stringify(tokens)).toContain('Accent 1 20');
   });
@@ -111,22 +145,33 @@ describe('tables', () => {
     ]);
     sheet.tables.add('T', 0, 0, 4, 2, AnyThemes.medium2);
     expect(sheet.getActualStyle(1, 0).backColor).toBeTruthy();
-    expect(sheet.getActualStyle(1, 0).backColor).not.toBe(sheet.getActualStyle(2, 0).backColor);
+    expect(sheet.getActualStyle(1, 0).backColor).not.toBe(
+      sheet.getActualStyle(2, 0).backColor,
+    );
     expect(sheet.getActualStyle(0, 0).font).toBeTruthy();
   });
 
   it('removes tables and exposes columns', () => {
-    const sheet = sheetWithValues([['A', 'B'], [1, 2]]);
+    const sheet = sheetWithValues([
+      ['A', 'B'],
+      [1, 2],
+    ]);
     const table = sheet.tables.add('T', 0, 0, 2, 2, AnyThemes.light1);
     table.setColumnName(1, 'Renamed');
     expect(table.getColumnName(1)).toBe('Renamed');
     sheet.tables.remove('T', 0);
     expect(sheet.tables.all()).toHaveLength(0);
-    expect((sheet.getCellType(1, 0) as { typeName: string }).typeName).toBe('1');
+    expect((sheet.getCellType(1, 0) as { typeName: string }).typeName).toBe(
+      '1',
+    );
   });
 
   it('keeps values and styles when removing with the keepAll option (Convert to Range)', () => {
-    const sheet = sheetWithValues([['H1', 'H2'], ['a', 1], ['b', 2]]);
+    const sheet = sheetWithValues([
+      ['H1', 'H2'],
+      ['a', 1],
+      ['b', 2],
+    ]);
     const style = new Style();
     style.backColor = '#ff0000';
     sheet.setStyle(1, 0, style);
@@ -139,7 +184,12 @@ describe('tables', () => {
   });
 
   it('evaluates unqualified [Column] structured references from inside the table', () => {
-    const sheet = sheetWithValues([['Region', 'Q1', 'Q4'], ['N', 120, 165], ['S', 90, 125], ['E', 75, 100]]);
+    const sheet = sheetWithValues([
+      ['Region', 'Q1', 'Q4'],
+      ['N', 120, 165],
+      ['S', 90, 125],
+      ['E', 75, 100],
+    ]);
     sheet.tables.add('Sales', 0, 0, 4, 3, AnyThemes.light1);
     sheet.setFormula(4, 2, '=SUBTOTAL(109,[Q4])');
     expect(sheet.getValue(4, 2)).toBe(390);
@@ -155,7 +205,8 @@ describe('band row/column shifts (Designer table commands)', () => {
       ['East', 75, 80, 90, 100, 345],
       ['West', 110, 115, 105, 130, 460],
     ]);
-    for (let r = 1; r < 5; r++) sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
+    for (let r = 1; r < 5; r++)
+      sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
     sheet.setFormula(0, 7, '=SUM(F2:F4)');
     return sheet;
   };
@@ -220,7 +271,15 @@ describe('filters', () => {
     // TASK 139 (battery `g1.filter_api`, official `Condition(1 /* numberCondition */,
     // {compareType: 0, expected: 'odd'})` hides EVERY row): the trial's numberCondition compares
     // NUMBERS, so a text cell never matches it; the value-matching filter is a cellValueCondition.
-    expect(filter.addFilterItem(0, new SS.ConditionalFormatting.Condition(SS.ConditionalFormatting.ConditionType.cellValueCondition, { compareType: 0, expected: 'Beta' }))).toBeUndefined();
+    expect(
+      filter.addFilterItem(
+        0,
+        new SS.ConditionalFormatting.Condition(
+          SS.ConditionalFormatting.ConditionType.cellValueCondition,
+          { compareType: 0, expected: 'Beta' },
+        ),
+      ),
+    ).toBeUndefined();
     filter.filter(0);
     expect(filter.isRowFilteredOut(1)).toBe(true);
     expect(filter.isRowFilteredOut(2)).toBe(false);
@@ -232,9 +291,19 @@ describe('filters', () => {
     // The numberCondition half of the probe: a separate filter over the same text column.
     const strict = new SS.Filter.HideRowFilter(new Range(0, 0, 4, 1));
     sheet.rowFilter(strict);
-    strict.addFilterItem(0, new SS.ConditionalFormatting.Condition(1, { compareType: 0, expected: 'Beta' }));
+    strict.addFilterItem(
+      0,
+      new SS.ConditionalFormatting.Condition(1, {
+        compareType: 0,
+        expected: 'Beta',
+      }),
+    );
     strict.filter(0);
-    expect([1, 2, 3].map((r) => strict.isRowFilteredOut(r))).toEqual([true, true, true]);
+    expect([1, 2, 3].map((r) => strict.isRowFilteredOut(r))).toEqual([
+      true,
+      true,
+      true,
+    ]);
   });
 
   it('sorts values and styles but keeps formulas in place', () => {
@@ -247,7 +316,11 @@ describe('filters', () => {
     sheet.rowFilter(filter);
     sheet.sortRange(1, 0, 3, 1, true, [{ index: 0, ascending: true }]);
     expect([0, 1, 2].map((r) => sheet.getValue(1 + r, 0))).toEqual([1, 2, 3]);
-    expect([1, 2, 3].map((r) => sheet.getFormula(r, 1))).toEqual(['A2', 'A3', 'A4']);
+    expect([1, 2, 3].map((r) => sheet.getFormula(r, 1))).toEqual([
+      'A2',
+      'A3',
+      'A4',
+    ]);
     expect(sheet.getCell(3, 0).backColor()).toBe('red');
   });
 
@@ -256,22 +329,49 @@ describe('filters', () => {
   // original relative order, so the quick sort is a stable single-key sort and
   // NOT a cascade over the following columns.
   it('keeps equal keys in their original relative order (stable sort)', () => {
-    const sheet = sheetWithValues([['A', 'B'], ['b', 50], ['a', 40], ['b', 30], ['a', 20], ['b', 10]]);
+    const sheet = sheetWithValues([
+      ['A', 'B'],
+      ['b', 50],
+      ['a', 40],
+      ['b', 30],
+      ['a', 20],
+      ['b', 10],
+    ]);
     sheet.sortRange(1, 0, 5, 2, true, [{ index: 0, ascending: true }]);
-    expect([0, 1, 2, 3, 4].map((r) => [sheet.getValue(1 + r, 0), sheet.getValue(1 + r, 1)])).toEqual([
-      ['a', 40], ['a', 20], ['b', 50], ['b', 30], ['b', 10],
+    expect(
+      [0, 1, 2, 3, 4].map((r) => [
+        sheet.getValue(1 + r, 0),
+        sheet.getValue(1 + r, 1),
+      ]),
+    ).toEqual([
+      ['a', 40],
+      ['a', 20],
+      ['b', 50],
+      ['b', 30],
+      ['b', 10],
     ]);
   });
 
   it('round-trips row filter JSON', () => {
     const sheet = sheetWithValues([['A'], [1], [2], [3]]);
     const filter = new SS.Filter.HideRowFilter(new Range(0, 0, 4, 1));
-    filter.addFilterItem(0, new SS.ConditionalFormatting.Condition(1, { compareType: 0, expected: 2 }));
+    filter.addFilterItem(
+      0,
+      new SS.ConditionalFormatting.Condition(1, {
+        compareType: 0,
+        expected: 2,
+      }),
+    );
     sheet.rowFilter(filter);
     const json = filter.toJSON();
     const copy = new SS.Filter.HideRowFilter();
     copy.fromJSON(JSON.parse(JSON.stringify(json)));
-    expect(copy.range).toMatchObject({ row: 0, col: 0, rowCount: 4, colCount: 1 });
+    expect(copy.range).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 4,
+      colCount: 1,
+    });
     expect(copy.getFilterItems(0)).toHaveLength(1);
   });
 });
@@ -281,8 +381,12 @@ describe('conditional formatting', () => {
     const sheet = sheetWithValues([[1], [5], [10]]);
     const style = new Style();
     style.backColor = 'yellow';
-    const low = sheet.conditionalFormats.addCellValueRule(0, 1, null, style, [new Range(0, 0, 3, 1)]);
-    const high = sheet.conditionalFormats.addCellValueRule(0, 8, null, style, [new Range(0, 0, 3, 1)]);
+    const low = sheet.conditionalFormats.addCellValueRule(0, 1, null, style, [
+      new Range(0, 0, 3, 1),
+    ]);
+    const high = sheet.conditionalFormats.addCellValueRule(0, 8, null, style, [
+      new Range(0, 0, 3, 1),
+    ]);
     expect(low.priority()).toBe(2);
     expect(high.priority()).toBe(1);
     expect(sheet.conditionalFormats.getRule(0)?.priority()).toBe(2);
@@ -294,7 +398,9 @@ describe('conditional formatting', () => {
     const sheet = sheetWithValues([[1], [2]]);
     const style = new Style();
     style.backColor = 'red';
-    sheet.conditionalFormats.addCellValueRule(0, 1, null, style, [new Range(0, 0, 2, 1)]);
+    sheet.conditionalFormats.addCellValueRule(0, 1, null, style, [
+      new Range(0, 0, 2, 1),
+    ]);
     expect(sheet.conditionalFormats.getRules().length).toBe(1);
     sheet.conditionalFormats.removeRuleByRange(0, 0, 1, 1);
     expect(sheet.conditionalFormats.getRules().length).toBe(1);
@@ -317,22 +423,42 @@ describe('conditional formatting', () => {
       [new Range(0, 0, 5, 1)],
     );
     const cf = sheet.conditionalFormats as unknown as {
-      _visualFor(r: number, c: number, v: unknown): { backColor?: string; bar?: { fraction: number } };
+      _visualFor(
+        r: number,
+        c: number,
+        v: unknown,
+      ): { backColor?: string; bar?: { fraction: number } };
     };
     expect(cf._visualFor(2, 0, 15).backColor).toMatch(/^rgba\(/);
     expect(scale.toJSON().ranges).toHaveLength(1);
 
-    const bar = sheet.conditionalFormats.addDataBarRule(0, 5, 0, 25, '#638ec6', [new Range(0, 0, 5, 1)]);
+    const bar = sheet.conditionalFormats.addDataBarRule(
+      0,
+      5,
+      0,
+      25,
+      '#638ec6',
+      [new Range(0, 0, 5, 1)],
+    );
     expect(cf._visualFor(1, 0, 10).bar?.fraction).toBeCloseTo(0.25);
     expect(cf._visualFor(4, 0, 25).bar?.fraction).toBe(1);
-    expect(bar.toJSON()).toMatchObject({ ruleType: expect.any(Number), ranges: [expect.objectContaining({ row: 0, col: 0 })] });
+    expect(bar.toJSON()).toMatchObject({
+      ruleType: expect.any(Number),
+      ranges: [expect.objectContaining({ row: 0, col: 0 })],
+    });
   });
 
   it('chooses icon set indices', () => {
     const sheet = sheetWithValues([[10], [50], [90]]);
-    const rule = sheet.conditionalFormats.addIconSetRule(0, [new Range(0, 0, 3, 1)]);
+    const rule = sheet.conditionalFormats.addIconSetRule(0, [
+      new Range(0, 0, 3, 1),
+    ]);
     const cf = sheet.conditionalFormats as unknown as {
-      _visualFor(r: number, c: number, v: unknown): { icon?: { iconIndex: number } };
+      _visualFor(
+        r: number,
+        c: number,
+        v: unknown,
+      ): { icon?: { iconIndex: number } };
     };
     expect(cf._visualFor(0, 0, 10).icon?.iconIndex).toBe(0);
     expect(cf._visualFor(2, 0, 90).icon?.iconIndex).toBe(2);
@@ -366,7 +492,10 @@ describe('data validation', () => {
   it('validates dates and times', () => {
     const sheet = new Workbook().getActiveSheet();
     const date = SS.DataValidation.createDateValidator(3, new Date(2020, 0, 1));
-    const time = SS.DataValidation.createTimeValidator(3, new Date(2020, 0, 1, 12));
+    const time = SS.DataValidation.createTimeValidator(
+      3,
+      new Date(2020, 0, 1, 12),
+    );
     sheet.setDataValidator(0, 0, date);
     sheet.setDataValidator(1, 0, time);
     expect(sheet.isValid(0, 0, new Date(2020, 5, 1))).toBe(true);
@@ -419,7 +548,9 @@ describe('cell types', () => {
     custom.typeName = 'custom-type';
     expect(custom.typeName).toBe('custom-type');
     expect(custom.paint).toBeTypeOf('function');
-    expect(custom.getHitInfo(0, 0, new Style(), { x: 0, y: 0, width: 0, height: 0 })).toBeNull();
+    expect(
+      custom.getHitInfo(0, 0, new Style(), { x: 0, y: 0, width: 0, height: 0 }),
+    ).toBeNull();
   });
 
   it('stores cell types per cell and serialises them', () => {
@@ -430,7 +561,9 @@ describe('cell types', () => {
     expect(sheet.getCellType(0, 0)).toBe(checkbox);
     expect(JSON.stringify(sheet.toJSON())).toContain('cellType');
     sheet.setCellType(0, 0, null);
-    expect((sheet.getCellType(0, 0) as { typeName: string }).typeName).toBe('1');
+    expect((sheet.getCellType(0, 0) as { typeName: string }).typeName).toBe(
+      '1',
+    );
   });
 });
 
@@ -465,7 +598,10 @@ describe('hyperlinks', () => {
     const sheet = new Worksheet('Links');
     sheet.setValue(0, 0, 'Example');
     sheet.setHyperlink(0, 0, { url: 'https://example.com', tooltip: 'go' });
-    expect(sheet.getHyperlink(0, 0)).toMatchObject({ url: 'https://example.com', tooltip: 'go' });
+    expect(sheet.getHyperlink(0, 0)).toMatchObject({
+      url: 'https://example.com',
+      tooltip: 'go',
+    });
     expect(JSON.stringify(sheet.toJSON())).toContain('example.com');
     sheet.setHyperlink(0, 0, null);
     expect(sheet.getHyperlink(0, 0)).toBeNull();
@@ -481,7 +617,10 @@ describe('outlines', () => {
     expect(sheet.rowOutlines.getLevel(2)).toBe(0);
     expect(sheet.rowOutlines.getMaxLevel()).toBe(0);
     expect(sheet.rowOutlines.isCollapsed(7)).toBe(true);
-    const json = sheet.rowOutlines.toJSON() as { items: unknown[]; itemsData: unknown[] };
+    const json = sheet.rowOutlines.toJSON() as {
+      items: unknown[];
+      itemsData: unknown[];
+    };
     expect(json.items[9]).toMatchObject({ level: -1, collapsed: true });
     expect(json.itemsData.length).toBeGreaterThan(0);
     sheet.rowOutlines.ungroupRange(2, 3);
@@ -492,7 +631,9 @@ describe('outlines', () => {
     const sheet = new Worksheet('O');
     sheet.columnOutlines.group(1, 2);
     expect(sheet.columnOutlines.getLevel(1)).toBe(0);
-    expect((sheet.toJSON().columnOutlines as { items: unknown[] }).items[1]).toMatchObject({ level: 0 });
+    expect(
+      (sheet.toJSON().columnOutlines as { items: unknown[] }).items[1],
+    ).toMatchObject({ level: 0 });
   });
 });
 
@@ -527,19 +668,43 @@ describe('M4 events', () => {
     // `CellChanged('comment')` with NO `CommentRemoving` (UI-only). Same strength: the exact
     // sequence (including the absence of 'removing') is asserted.
     const comments: string[] = [];
-    sheet.bind(SS.Events.CommentChanged, (_s: unknown, e: { propertyName?: string }) => comments.push('changed:' + String(e?.propertyName)));
+    sheet.bind(
+      SS.Events.CommentChanged,
+      (_s: unknown, e: { propertyName?: string }) =>
+        comments.push('changed:' + String(e?.propertyName)),
+    );
     sheet.bind(SS.Events.CommentRemoving, () => comments.push('removing'));
     sheet.bind(SS.Events.CommentRemoved, () => comments.push('removed'));
-    sheet.bind(SS.Events.CellChanged, (_s: unknown, e: { propertyName?: string }) => { if (e?.propertyName === 'comment') comments.push('cell:comment'); });
+    sheet.bind(
+      SS.Events.CellChanged,
+      (_s: unknown, e: { propertyName?: string }) => {
+        if (e?.propertyName === 'comment') comments.push('cell:comment');
+      },
+    );
     const comment = sheet.comments.add(0, 0, 'x');
     comment.text('y');
     sheet.comments.remove(0, 0);
-    expect(comments).toEqual(['cell:comment', 'changed:text', 'removed', 'cell:comment']);
+    expect(comments).toEqual([
+      'cell:comment',
+      'changed:text',
+      'removed',
+      'cell:comment',
+    ]);
 
     let validationError = 0;
     sheet.bind(SS.Events.ValidationError, () => validationError++);
-    sheet.setDataValidator(1, 0, SS.DataValidation.createNumberValidator(6, 1, 10));
-    workbook.commandManager().execute({ cmd: 'editCell', sheetName: sheet.name(), row: 1, col: 0, newValue: 99 });
+    sheet.setDataValidator(
+      1,
+      0,
+      SS.DataValidation.createNumberValidator(6, 1, 10),
+    );
+    workbook.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: sheet.name(),
+      row: 1,
+      col: 0,
+      newValue: 99,
+    });
     expect(validationError).toBe(1);
   });
 
@@ -562,7 +727,13 @@ describe('M4 events', () => {
     const table = sheet.tables.add('Auto', 5, 0, 2, 1, AnyThemes.light1);
     let rowsChanged = 0;
     sheet.bind(SS.Events.TableRowsChanged, () => rowsChanged++);
-    workbook.commandManager().execute({ cmd: 'editCell', sheetName: sheet.name(), row: 7, col: 0, newValue: 2 });
+    workbook.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: sheet.name(),
+      row: 7,
+      col: 0,
+      newValue: 2,
+    });
     expect(table.range().rowCount).toBe(3);
     expect(rowsChanged).toBe(1);
   });

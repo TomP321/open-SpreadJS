@@ -15,7 +15,11 @@ function decimals(text: string): number {
 }
 
 /** Grouped-number pattern: `#,##0`, with `.00` whenever the text has decimals (trial-measured). */
-function groupedFormat(text: string, percent: boolean, currency: boolean): string {
+function groupedFormat(
+  text: string,
+  percent: boolean,
+  currency: boolean,
+): string {
   if (percent) return '0.00%';
   if (currency) return '$#,##0.00;[Red]($#,##0.00)';
   return decimals(text) > 0 ? '#,##0.00' : '#,##0';
@@ -29,23 +33,41 @@ export function detectPastedText(text: string): PastedValue | undefined {
   const value = text.trim();
   if (!value) return undefined;
   // A leading + or - makes it a formula for the trial (measured: `-42.5` stores formula `-42.5`).
-  if (/^[+-](?=[\d.])/.test(value) && PLAIN.test(value.replace(/\s/g, ''))) return { value: Number(value), formula: value };
-  if (SCIENTIFIC.test(value)) return { value: Number(value), formatter: '0.00E+00' };
+  if (/^[+-](?=[\d.])/.test(value) && PLAIN.test(value.replace(/\s/g, '')))
+    return { value: Number(value), formula: value };
+  if (SCIENTIFIC.test(value))
+    return { value: Number(value), formatter: '0.00E+00' };
   const negative = PARENTHESIZED.exec(value);
-  if (negative) return { value: -Number(negative[1].replace(/,/g, '')), formatter: groupedFormat(negative[1], false, false) };
+  if (negative)
+    return {
+      value: -Number(negative[1].replace(/,/g, '')),
+      formatter: groupedFormat(negative[1], false, false),
+    };
   if (CURRENCY.test(value)) {
     const sign = value.startsWith('-') ? -1 : 1;
-    return { value: sign * Number(value.replace(/[+-]?\$/, '').replace(/,/g, '')), formatter: groupedFormat(value, false, true) };
+    return {
+      value: sign * Number(value.replace(/[+-]?\$/, '').replace(/,/g, '')),
+      formatter: groupedFormat(value, false, true),
+    };
   }
   if (PERCENT.test(value)) {
     const number = Number(value.replace(/%$/, ''));
-    if (Number.isFinite(number)) return { value: number / 100, formatter: groupedFormat(value, true, false) };
+    if (Number.isFinite(number))
+      return {
+        value: number / 100,
+        formatter: groupedFormat(value, true, false),
+      };
   }
   if (GROUPED.test(value)) {
     const percent = value.endsWith('%');
     const number = Number(value.replace(/[$,%]/g, ''));
     if (!Number.isFinite(number)) return undefined;
-    return percent ? { value: number / 100, formatter: groupedFormat(value, true, false) } : { value: number, formatter: groupedFormat(value, false, value.startsWith('$')) };
+    return percent
+      ? { value: number / 100, formatter: groupedFormat(value, true, false) }
+      : {
+          value: number,
+          formatter: groupedFormat(value, false, value.startsWith('$')),
+        };
   }
   if (PLAIN.test(value) && !/[eE%]$/.test(value)) {
     const number = Number(value);

@@ -10,7 +10,10 @@ export function styleFromTheme(style?: ThemeStyleJSON): Style | undefined {
     if (raw === undefined || raw === null) continue;
     if (key.startsWith('border') && typeof raw === 'object') {
       const border = asRecord(raw);
-      result[key] = new LineBorder(String(border.color ?? 'black'), Number(border.style ?? 0));
+      result[key] = new LineBorder(
+        String(border.color ?? 'black'),
+        Number(border.style ?? 0),
+      );
     } else result[key] = clone(raw);
   }
   return result;
@@ -26,7 +29,10 @@ export function styleFromProps(value: unknown): Style {
   for (const [key, raw] of Object.entries(value as JsonRecord)) {
     if (raw && typeof raw === 'object' && key.startsWith('border')) {
       const border = asRecord(raw);
-      style[key] = new LineBorder(String(border.color ?? 'black'), Number(border.style ?? 0));
+      style[key] = new LineBorder(
+        String(border.color ?? 'black'),
+        Number(border.style ?? 0),
+      );
     } else style[key] = raw;
   }
   return style;

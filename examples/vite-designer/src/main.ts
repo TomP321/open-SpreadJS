@@ -17,7 +17,12 @@ const sheet = workbook.getActiveSheet();
 sheet.name('Forecast');
 sheet.setValue(0, 0, 'Quarter');
 sheet.setValue(0, 1, 'Revenue');
-const data: Array<[string, number]> = [['Q1', 12400], ['Q2', 15900], ['Q3', 14350], ['Q4', 18100]];
+const data: Array<[string, number]> = [
+  ['Q1', 12400],
+  ['Q2', 15900],
+  ['Q3', 14350],
+  ['Q4', 18100],
+];
 data.forEach(([q, r], i) => {
   sheet.setValue(i + 1, 0, q);
   sheet.setValue(i + 1, 1, r);

@@ -17,6 +17,9 @@ export interface IPivotArea {
   references?: IPivotReference[];
 }
 
-export interface IPivotStyle { pivotArea?: IPivotArea; style?: Style }
+export interface IPivotStyle {
+  pivotArea?: IPivotArea;
+  style?: Style;
+}
 
 export type IPivotAreasCollection = { [pivotTableName: string]: IPivotArea[] };

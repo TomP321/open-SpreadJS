@@ -1,9 +1,28 @@
-import { SLICER_HEADER_HEIGHT, SLICER_ITEM_GAP, SLICER_LIST_TOP, SLICER_LIST_TOP_NO_HEADER, SLICER_ITEM_RIGHT, SLICER_ITEM_LEFT } from './types.ts';
+import {
+  SLICER_HEADER_HEIGHT,
+  SLICER_ITEM_GAP,
+  SLICER_LIST_TOP,
+  SLICER_LIST_TOP_NO_HEADER,
+  SLICER_ITEM_RIGHT,
+  SLICER_ITEM_LEFT,
+} from './types.ts';
 
-export interface ItemRect { x: number; y: number; width: number; height: number }
+export interface ItemRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
-export interface ScrollbarRect { x: number; y: number; width: number; height: number;
-  thumbY: number; thumbHeight: number; buttonHeight: number }
+export interface ScrollbarRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  thumbY: number;
+  thumbHeight: number;
+  buttonHeight: number;
+}
 
 export interface SlicerLayout {
   headerHeight: number;
@@ -40,29 +59,48 @@ const SCROLLBAR_BUTTON_HEIGHT = 17;
  * Row-major fill (left→right then down). When the items overflow, a 19px
  * scrollbar appears on the right and the item boxes shrink by that amount.
  */
-export function slicerLayout(width: number, height: number, itemHeight: number, columnCount: number,
-  count: number, showHeader = true): SlicerLayout {
+export function slicerLayout(
+  width: number,
+  height: number,
+  itemHeight: number,
+  columnCount: number,
+  count: number,
+  showHeader = true,
+): SlicerLayout {
   const headerHeight = SLICER_HEADER_HEIGHT;
   const rowPitch = itemHeight + SLICER_ITEM_GAP;
   const listTop = showHeader ? SLICER_LIST_TOP : SLICER_LIST_TOP_NO_HEADER;
   const boxHeight = itemHeight + ITEM_BOX_EXTRA;
-  const rowTop = (row: number): number => (row === 0 ? listTop : listTop - 1 + row * rowPitch);
-  const boxHeightOf = (row: number): number => (row === 0 ? itemHeight + ITEM_BOX_FIRST_EXTRA : boxHeight);
+  const rowTop = (row: number): number =>
+    row === 0 ? listTop : listTop - 1 + row * rowPitch;
+  const boxHeightOf = (row: number): number =>
+    row === 0 ? itemHeight + ITEM_BOX_FIRST_EXTRA : boxHeight;
   let rows = 0;
-  while (rows < 4096 && rowTop(rows) + boxHeightOf(rows) - 1 <= height - 1) rows++;
+  while (rows < 4096 && rowTop(rows) + boxHeightOf(rows) - 1 <= height - 1)
+    rows++;
   rows = Math.max(1, rows);
   const columns = Math.max(1, columnCount);
   const capacity = rows * columns;
   const withBar = count > capacity;
   const rightInset = withBar ? SCROLLBAR_INSET : SLICER_ITEM_RIGHT;
-  const usable = Math.max(1, width - SLICER_ITEM_LEFT - rightInset - (columns - 1) * COLUMN_GAP);
+  const usable = Math.max(
+    1,
+    width - SLICER_ITEM_LEFT - rightInset - (columns - 1) * COLUMN_GAP,
+  );
   const columnWidth = usable / columns;
   const barBottom = height - 12;
   const rail = barBottom - listTop + 1 - 2 * SCROLLBAR_BUTTON_HEIGHT;
-  const thumbHeight = Math.max(14, Math.ceil(rail * capacity / (count + 1)));
+  const thumbHeight = Math.max(14, Math.ceil((rail * capacity) / (count + 1)));
   const scrollbar: ScrollbarRect | null = withBar
-    ? { x: width - SCROLLBAR_WIDTH - 11, y: listTop, width: SCROLLBAR_WIDTH, height: barBottom - listTop + 1,
-      thumbY: listTop + SCROLLBAR_BUTTON_HEIGHT, thumbHeight, buttonHeight: SCROLLBAR_BUTTON_HEIGHT }
+    ? {
+        x: width - SCROLLBAR_WIDTH - 11,
+        y: listTop,
+        width: SCROLLBAR_WIDTH,
+        height: barBottom - listTop + 1,
+        thumbY: listTop + SCROLLBAR_BUTTON_HEIGHT,
+        thumbHeight,
+        buttonHeight: SCROLLBAR_BUTTON_HEIGHT,
+      }
     : null;
   const button = (index: number): ItemRect => {
     const column = index % columns;
@@ -70,15 +108,33 @@ export function slicerLayout(width: number, height: number, itemHeight: number, 
     // Trial column grid (pixel scan): each column starts at floor(left + i*(w+gap))
     // and ends just before the next cumulative boundary, so a .5-wide column gives
     // widths 79/80 (not 80/80 with a rounded start).
-    const x = Math.floor(SLICER_ITEM_LEFT + column * (columnWidth + COLUMN_GAP));
-    const end = Math.floor(SLICER_ITEM_LEFT + (column + 1) * columnWidth + column * COLUMN_GAP);
+    const x = Math.floor(
+      SLICER_ITEM_LEFT + column * (columnWidth + COLUMN_GAP),
+    );
+    const end = Math.floor(
+      SLICER_ITEM_LEFT + (column + 1) * columnWidth + column * COLUMN_GAP,
+    );
     return { x, y: rowTop(row), width: end - x, height: boxHeightOf(row) };
   };
-  return { headerHeight, rowPitch, boxHeight, rows, columns, capacity, scrollbar, button };
+  return {
+    headerHeight,
+    rowPitch,
+    boxHeight,
+    rows,
+    columns,
+    capacity,
+    scrollbar,
+    button,
+  };
 }
 
 /** Thumb offset for a scrolled list (trial keeps the thumb proportional). */
-export function scrollbarThumbOffset(bar: ScrollbarRect, first: number, count: number, capacity: number): number {
+export function scrollbarThumbOffset(
+  bar: ScrollbarRect,
+  first: number,
+  count: number,
+  capacity: number,
+): number {
   const rail = bar.height - 2 * bar.buttonHeight - bar.thumbHeight;
   const maxFirst = Math.max(1, count - capacity);
   return Math.round(rail * Math.max(0, Math.min(1, first / maxFirst)));

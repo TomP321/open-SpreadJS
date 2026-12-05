@@ -4,7 +4,8 @@ import { matchAt } from './lexer-match.ts';
 import { MAX_ROW, columnIndex } from './lexer-address.ts';
 
 const ROW_RANGE_RE = /\$?(\d+):\$?(\d+)(?![A-Za-z0-9_(])/y;
-const COL_RANGE_RE = /(\$?)([A-Za-z]{1,3}):(\$?)([A-Za-z]{1,3})(?![A-Za-z0-9_(])/y;
+const COL_RANGE_RE =
+  /(\$?)([A-Za-z]{1,3}):(\$?)([A-Za-z]{1,3})(?![A-Za-z0-9_(])/y;
 
 export function scanRowRange(this: LexerState): Token | undefined {
   if (this.options.r1c1) return undefined;
@@ -21,7 +22,12 @@ export function scanRowRange(this: LexerState): Token | undefined {
     start: this.pos,
     end: this.pos,
     wsBefore: false,
-    value: { r1: Math.min(r1, r2) - 1, r2: Math.max(r1, r2) - 1, abs1: match[0].startsWith('$'), abs2: match[0].includes(':$') },
+    value: {
+      r1: Math.min(r1, r2) - 1,
+      r2: Math.max(r1, r2) - 1,
+      abs1: match[0].startsWith('$'),
+      abs2: match[0].includes(':$'),
+    },
   };
 }
 

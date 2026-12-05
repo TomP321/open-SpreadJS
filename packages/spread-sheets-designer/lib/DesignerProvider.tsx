@@ -23,6 +23,11 @@ export interface DesignerProviderProps {
  * @example
  * <DesignerProvider designer={designer}><DesignerActions /></DesignerProvider>
  */
-export const DesignerProvider: FC<DesignerProviderProps> = ({ designer, children }) => (
-  <DesignerContext.Provider value={designer}>{children}</DesignerContext.Provider>
+export const DesignerProvider: FC<DesignerProviderProps> = ({
+  designer,
+  children,
+}) => (
+  <DesignerContext.Provider value={designer}>
+    {children}
+  </DesignerContext.Provider>
 );

@@ -23,10 +23,25 @@ function makeDesigner(workbook: GC.Spread.Sheets.Workbook): any {
     gc: GC,
     getWorkbook: () => workbook,
     invalidate: () => undefined,
-    opened: [] as { name: string; data: any; ok: (data: any) => void; err?: (error: unknown) => void; valid?: (data: any) => boolean }[],
+    opened: [] as {
+      name: string;
+      data: any;
+      ok: (data: any) => void;
+      err?: (error: unknown) => void;
+      valid?: (data: any) => boolean;
+    }[],
     messages: [] as { text: string; title: string }[],
-    showMessageBox: (text: string, title: string) => { d.messages.push({ text: String(text), title: String(title) }); return 1; },
-    showDialog: (name: string, data: any, ok: (data: any) => void, err?: (error: unknown) => void, valid?: (data: any) => boolean) => {
+    showMessageBox: (text: string, title: string) => {
+      d.messages.push({ text: String(text), title: String(title) });
+      return 1;
+    },
+    showDialog: (
+      name: string,
+      data: any,
+      ok: (data: any) => void,
+      err?: (error: unknown) => void,
+      valid?: (data: any) => boolean,
+    ) => {
       d.opened.push({ name, data, ok, err, valid });
     },
   };
@@ -40,7 +55,10 @@ function closeGoalDialog(d: any, values: Record<string, unknown>): void {
   dialog.ok(values);
 }
 
-function makeSheet(): { wb: GC.Spread.Sheets.Workbook; sheet: GC.Spread.Sheets.Worksheet } {
+function makeSheet(): {
+  wb: GC.Spread.Sheets.Workbook;
+  sheet: GC.Spread.Sheets.Worksheet;
+} {
   const wb = new GC.Spread.Sheets.Workbook();
   const sheet = wb.getActiveSheet();
   sheet.setValue(1, 0, 5); // A2
@@ -55,11 +73,19 @@ describe('Designer Goal Seek (TASK 108)', () => {
     const d = makeDesigner(wb);
     sheet.setActiveCell(30, 3); // active cell is NOT A5: the old handler solved the wrong cell
     showGoalSeek(d);
-    closeGoalDialog(d, { formulaCell: '$A$5', goal: '1000', changingCell: 'A2', maxIterations: 200, tolerance: 0.001 });
+    closeGoalDialog(d, {
+      formulaCell: '$A$5',
+      goal: '1000',
+      changingCell: 'A2',
+      maxIterations: 200,
+      tolerance: 0.001,
+    });
     await new Promise((resolve) => setTimeout(resolve, 0)); // the solver resolves through a microtask
     const status = d.opened.shift()!;
     expect(status.name).toBe('GoalSeekStatusDialogTemplate');
-    expect(status.data.goalSeekMessage).toBe('Goal Seeking with Cell $A$5 found a solution.');
+    expect(status.data.goalSeekMessage).toBe(
+      'Goal Seeking with Cell $A$5 found a solution.',
+    );
     expect(status.data.goalSeekTarget).toBe('1000');
     expect(Number(sheet.getValue(1, 0))).toBeCloseTo(993, 6); // 1000 - 7
     expect(status.data.goalSeekCurrent).toBe(String(sheet.getValue(4, 0)));
@@ -69,8 +95,16 @@ describe('Designer Goal Seek (TASK 108)', () => {
     const { wb, sheet } = makeSheet();
     const d = makeDesigner(wb);
     showGoalSeek(d);
-    closeGoalDialog(d, { formulaCell: '$A$2', goal: '9', changingCell: 'A2', maxIterations: 200, tolerance: 0.001 });
-    expect(d.messages).toEqual([{ text: 'Cell must contain a formula.', title: 'Goal Seek' }]);
+    closeGoalDialog(d, {
+      formulaCell: '$A$2',
+      goal: '9',
+      changingCell: 'A2',
+      maxIterations: 200,
+      tolerance: 0.001,
+    });
+    expect(d.messages).toEqual([
+      { text: 'Cell must contain a formula.', title: 'Goal Seek' },
+    ]);
     expect(d.opened).toHaveLength(0); // no status dialog; the Goal Seek dialog stays open
     expect(Number(sheet.getValue(1, 0))).toBe(5); // untouched
   });
@@ -80,15 +114,44 @@ describe('Designer Goal Seek (TASK 108)', () => {
     const d = makeDesigner(wb);
     // The dialog stays open on a validation failure; each attempt re-opens it in the harness.
     showGoalSeek(d);
-    closeGoalDialog(d, { formulaCell: '$A$5', goal: '', changingCell: 'A2', maxIterations: 200, tolerance: 0.001 });
-    expect(d.messages).toEqual([{ text: 'Your entry cannot be used. An integer or decimal number may be required.', title: 'Goal Seek' }]);
+    closeGoalDialog(d, {
+      formulaCell: '$A$5',
+      goal: '',
+      changingCell: 'A2',
+      maxIterations: 200,
+      tolerance: 0.001,
+    });
+    expect(d.messages).toEqual([
+      {
+        text: 'Your entry cannot be used. An integer or decimal number may be required.',
+        title: 'Goal Seek',
+      },
+    ]);
     expect(d.opened).toHaveLength(0);
     showGoalSeek(d);
-    closeGoalDialog(d, { formulaCell: '$A$5', goal: 'xyz', changingCell: 'A2', maxIterations: 200, tolerance: 0.001 });
-    expect(d.messages[1]).toEqual({ text: 'Your entry cannot be used. An integer or decimal number may be required.', title: 'Goal Seek' });
+    closeGoalDialog(d, {
+      formulaCell: '$A$5',
+      goal: 'xyz',
+      changingCell: 'A2',
+      maxIterations: 200,
+      tolerance: 0.001,
+    });
+    expect(d.messages[1]).toEqual({
+      text: 'Your entry cannot be used. An integer or decimal number may be required.',
+      title: 'Goal Seek',
+    });
     showGoalSeek(d);
-    closeGoalDialog(d, { formulaCell: '$A$5', goal: '9', changingCell: '', maxIterations: 200, tolerance: 0.001 });
-    expect(d.messages[2]).toEqual({ text: "Reference isn't valid.", title: 'Goal Seek' });
+    closeGoalDialog(d, {
+      formulaCell: '$A$5',
+      goal: '9',
+      changingCell: '',
+      maxIterations: 200,
+      tolerance: 0.001,
+    });
+    expect(d.messages[2]).toEqual({
+      text: "Reference isn't valid.",
+      title: 'Goal Seek',
+    });
     expect(d.opened).toHaveLength(0); // nothing ran
     expect(Number(sheet.getValue(1, 0))).toBe(5); // A2 untouched
   });
@@ -98,11 +161,19 @@ describe('Designer Goal Seek (TASK 108)', () => {
     sheet.setFormula(7, 7, 'SUM($C$20:$C$21)'); // H8 ignores H9
     const d = makeDesigner(wb);
     showGoalSeek(d);
-    closeGoalDialog(d, { formulaCell: '$H$8', goal: '1000', changingCell: 'H9', maxIterations: 30, tolerance: 0.001 });
+    closeGoalDialog(d, {
+      formulaCell: '$H$8',
+      goal: '1000',
+      changingCell: 'H9',
+      maxIterations: 30,
+      tolerance: 0.001,
+    });
     await new Promise((resolve) => setTimeout(resolve, 0));
     const status = d.opened.shift()!;
     expect(status.name).toBe('GoalSeekStatusDialogTemplate');
-    expect(status.data.goalSeekMessage).toBe('Goal Seeking with Cell $H$8 may not have found a solution.');
+    expect(status.data.goalSeekMessage).toBe(
+      'Goal Seeking with Cell $H$8 may not have found a solution.',
+    );
     status.ok({});
     expect(Number(sheet.getValue(8, 7))).toBe(0); // H9 restored (was empty)
   });
@@ -113,7 +184,18 @@ describe('CalcEngine.goalSeek (TASK 108)', () => {
     const { sheet } = makeSheet();
     // The contract's IGoalSeekOptions marks every member required, but our goalSeek defaults
     // them (200 / 0.001); the assertion keeps the DEFAULT path under test.
-    const ok = GC.Spread.Sheets.CalcEngine.goalSeek!(sheet, 1, 0, sheet, 4, 0, 1000, {} as NonNullable<Parameters<NonNullable<typeof GC.Spread.Sheets.CalcEngine.goalSeek>>[7]>);
+    const ok = GC.Spread.Sheets.CalcEngine.goalSeek!(
+      sheet,
+      1,
+      0,
+      sheet,
+      4,
+      0,
+      1000,
+      {} as NonNullable<
+        Parameters<NonNullable<typeof GC.Spread.Sheets.CalcEngine.goalSeek>>[7]
+      >,
+    );
     expect(ok).toBe(true);
     expect(Number(sheet.getValue(1, 0))).toBeCloseTo(993, 6);
   });
@@ -124,17 +206,46 @@ describe('CalcEngine.goalSeek (TASK 108)', () => {
     sheet.setFormula(5, 5, 'SUM($C$1:$C$2)');
     sheet.setValue(9, 9, 1);
     const iterations: number[] = [];
-    const ok = GC.Spread.Sheets.CalcEngine.goalSeek!(sheet, 9, 9, sheet, 5, 5, 1000, {
-      maximumIterations: 200,
-      callback: (info: any) => { iterations.push(info.currentIteration); return false; },
-    } as NonNullable<Parameters<NonNullable<typeof GC.Spread.Sheets.CalcEngine.goalSeek>>[7]>);
+    const ok = GC.Spread.Sheets.CalcEngine.goalSeek!(
+      sheet,
+      9,
+      9,
+      sheet,
+      5,
+      5,
+      1000,
+      {
+        maximumIterations: 200,
+        callback: (info: any) => {
+          iterations.push(info.currentIteration);
+          return false;
+        },
+      } as NonNullable<
+        Parameters<NonNullable<typeof GC.Spread.Sheets.CalcEngine.goalSeek>>[7]
+      >,
+    );
     expect(ok).toBe(false);
     expect(iterations).toHaveLength(200); // the trial keeps iterating until the maximum
   });
 
   it('reports success immediately when the goal is already met', () => {
     const { sheet } = makeSheet();
-    expect(GC.Spread.Sheets.CalcEngine.goalSeek!(sheet, 1, 0, sheet, 4, 0, 12, {} as NonNullable<Parameters<NonNullable<typeof GC.Spread.Sheets.CalcEngine.goalSeek>>[7]>)).toBe(true);
+    expect(
+      GC.Spread.Sheets.CalcEngine.goalSeek!(
+        sheet,
+        1,
+        0,
+        sheet,
+        4,
+        0,
+        12,
+        {} as NonNullable<
+          Parameters<
+            NonNullable<typeof GC.Spread.Sheets.CalcEngine.goalSeek>
+          >[7]
+        >,
+      ),
+    ).toBe(true);
     expect(Number(sheet.getValue(1, 0))).toBe(5); // not moved
   });
 });

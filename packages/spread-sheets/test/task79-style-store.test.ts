@@ -78,7 +78,13 @@ describe('TASK 79 Style font storage', () => {
     expect(st.font).toBe('bold 9px Verdana');
     expect(st.fontSize).toBe('9px');
     expect(st.fontFamily).toBe('Verdana');
-    expect(st.toJSON()).toEqual({ backColor: 'x', font: 'bold 9px Verdana', fontWeight: 'bold', fontSize: '9px', fontFamily: 'Verdana' });
+    expect(st.toJSON()).toEqual({
+      backColor: 'x',
+      font: 'bold 9px Verdana',
+      fontWeight: 'bold',
+      fontSize: '9px',
+      fontFamily: 'Verdana',
+    });
   });
   it('clone() carries the font through, including a value the parser normalises', () => {
     const canonical = new Style();
@@ -143,7 +149,13 @@ describe('TASK 79 cell style records', () => {
     s.addNamedStyle(named);
     s.setStyleName(2, 2, 'T79Named');
     const viaName = s.getStyle(2, 2)!;
-    expect(viaName.toJSON()).toEqual({ font: 'italic 10px Consolas', name: 'T79Named', fontStyle: 'italic', fontSize: '10px', fontFamily: 'Consolas' });
+    expect(viaName.toJSON()).toEqual({
+      font: 'italic 10px Consolas',
+      name: 'T79Named',
+      fontStyle: 'italic',
+      fontSize: '10px',
+      fontFamily: 'Consolas',
+    });
     expect(s.getActualStyle(2, 2).font).toBe('italic 10px Consolas');
     // a non-canonical shorthand order is recomposed by both sides (TASK 90 trial probe)
     const odd = new Style();
@@ -193,8 +205,12 @@ describe('TASK 79 cell style records', () => {
     // TASK 90 (`.probe/t90/family-r1.json`): the trial quotes a multi-word family in the composed
     // shorthand and stores it quoted in `fontFamily` (`10.5pt Times New Roman` ->
     // `10.5pt 'Times New Roman'`), and ours now produces the same value for the same input.
-    expect(wb2.getNamedStyle('T79RoundTrip')?.font).toBe("10.5pt 'Times New Roman'");
-    expect(wb2.getNamedStyle('T79RoundTrip')?.toJSON()?.font).toBe("10.5pt 'Times New Roman'");
+    expect(wb2.getNamedStyle('T79RoundTrip')?.font).toBe(
+      "10.5pt 'Times New Roman'",
+    );
+    expect(wb2.getNamedStyle('T79RoundTrip')?.toJSON()?.font).toBe(
+      "10.5pt 'Times New Roman'",
+    );
     // styleToJSON fills the parsed parts from the shorthand (official fixture shape)
     const out = (wb2.toJSON().namedStyles as Record<string, unknown>[])[0];
     expect(out.fontSize).toBe('10.5pt');
@@ -211,7 +227,17 @@ describe('TASK 79 cell style records', () => {
     s.setStyle(2, 1, before);
     // `dragDrop` (move) round-trips the cell record through the transaction
     // snapshot's clone() — the exact path the memory work touches.
-    expect(cm.execute({ cmd: 'dragDrop', sheetName: s.name(), fromRow: 2, fromColumn: 1, toRow: 5, toColumn: 1, copy: false })).toBe(true);
+    expect(
+      cm.execute({
+        cmd: 'dragDrop',
+        sheetName: s.name(),
+        fromRow: 2,
+        fromColumn: 1,
+        toRow: 5,
+        toColumn: 1,
+        copy: false,
+      }),
+    ).toBe(true);
     expect(s.getStyle(5, 1)?.font).toBe('italic bold 12px Arial');
     expect(s.getStyle(2, 1)).toBeNull();
     um.undo();
@@ -243,6 +269,9 @@ describe('TASK 79 cell style records', () => {
     colStyle.backColor = 'lime';
     s.setStyle(-1, 6, colStyle);
     expect(s.getStyle(-1, 6)).toBe(colStyle);
-    expect(s.getActualStyle(4, 6)).toMatchObject({ backColor: 'lime', font: '11px Calibri' });
+    expect(s.getActualStyle(4, 6)).toMatchObject({
+      backColor: 'lime',
+      font: '11px Calibri',
+    });
   });
 });

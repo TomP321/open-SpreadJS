@@ -17,7 +17,17 @@ export class GanttGridlines {
 }
 // TASK 102: `statusDate` is a declared data property with no default line (the trial draws it
 // only after the project has a status date): prototype accessor, instance stores the value.
-instanceProperties(GanttGridlines, 'statusDate', 'bottomTierColumn', 'currentDate', 'ganttRows', 'middleTierColumn', 'projectFinish', 'projectStart', 'topTierColumn');
+instanceProperties(
+  GanttGridlines,
+  'statusDate',
+  'bottomTierColumn',
+  'currentDate',
+  'ganttRows',
+  'middleTierColumn',
+  'projectFinish',
+  'projectStart',
+  'topTierColumn',
+);
 /** Sfondo dei fine settimana. @remarks Il renderer usa color e drawMode; pattern è un metadato e le settimane lavorative personalizzate non modificano lo sfondo. */
 export class NonWorkingTimeStyle {
   color = '#F7F7F7';
@@ -34,12 +44,20 @@ export class TaskbarLayout {
   roundBarsToWholeDays = true;
   tipDateFormat = 'yyyy/mm/dd hh:mm';
 }
-instanceProperties(TaskbarLayout, 'barHeight', 'barTextDateFormat', 'linkLineMode', 'roundBarsToWholeDays', 'tipDateFormat');
+instanceProperties(
+  TaskbarLayout,
+  'barHeight',
+  'barTextDateFormat',
+  'linkLineMode',
+  'roundBarsToWholeDays',
+  'tipDateFormat',
+);
 /** Impostazioni di una fascia di etichette del calendario: raggruppamento delle tacche, allineamento delle etichette e formattazione del testo. */
 export class TimescaleTier {
   count = 1;
   /** Formato della data o callback; solo i formati stringa vengono mantenuti nel JSON. La callback attualmente riceve null per il progetto. */
-  declare formatter: string | ((date: Date, project: unknown) => string) | undefined;
+  declare formatter:
+    string | ((date: Date, project: unknown) => string) | undefined;
   labelAlign: 'Left' | 'Center' | 'Right' = 'Left';
   showTickLines = true;
   /** Unità delle tacche del calendario; ore e minuti usano comunque i confini delle colonne dei giorni. */
@@ -48,4 +66,11 @@ export class TimescaleTier {
 // TASK 102: `formatter`/`unit` are declared data properties; a standalone tier starts without
 // either (the owning Timescale assigns `unit`), so both live behind the standard lazy
 // prototype accessor and instances store whatever value they are given.
-instanceProperties(TimescaleTier, 'formatter', 'unit', 'count', 'labelAlign', 'showTickLines');
+instanceProperties(
+  TimescaleTier,
+  'formatter',
+  'unit',
+  'count',
+  'labelAlign',
+  'showTickLines',
+);

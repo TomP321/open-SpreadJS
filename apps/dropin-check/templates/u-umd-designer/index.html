@@ -3,8 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <title>Designer through script tags / window.GC</title>
-    <link rel="stylesheet" href="./node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
-    <link rel="stylesheet" href="./node_modules/@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css" />
+    <link
+      rel="stylesheet"
+      href="./node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css"
+    />
+    <link
+      rel="stylesheet"
+      href="./node_modules/@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css"
+    />
   </head>
   <body>
     <div id="designer-host" style="width: 1200px; height: 720px"></div>
@@ -29,15 +35,32 @@
         sheet.setValue(2, 1, 900);
         sheet.setValue(3, 0, 'Total');
         sheet.setFormula(3, 1, '=SUM(B2:B3)');
-        sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 420, 60, 420, 260, 'A1:B3');
+        sheet.charts.add(
+          'UnitsChart',
+          GC.Spread.Sheets.Charts.ChartType.columnClustered,
+          420,
+          60,
+          420,
+          260,
+          'A1:B3',
+        );
         sheet.resumePaint();
         window.__RESULT__ = {
-          designerInstalled: typeof GC.Spread.Sheets.Designer === 'object' && typeof GC.Spread.Sheets.Designer.Designer === 'function',
-          commandCount: Object.keys(GC.Spread.Sheets.Designer.getCommand() || {}).length,
+          designerInstalled:
+            typeof GC.Spread.Sheets.Designer === 'object' &&
+            typeof GC.Spread.Sheets.Designer.Designer === 'function',
+          commandCount: Object.keys(
+            GC.Spread.Sheets.Designer.getCommand() || {},
+          ).length,
           sheetName: sheet.name(),
           formulaValue: sheet.getValue(3, 1),
           chartCount: sheet.charts.all().length,
-          resourceBoldLabel: (GC.Spread.Sheets.Designer.getResources && GC.Spread.Sheets.Designer.getResources().ribbon.home.bold) || (GC.Spread.Sheets.DesignerResources && GC.Spread.Sheets.DesignerResources.ribbon.home.bold) || null
+          resourceBoldLabel:
+            (GC.Spread.Sheets.Designer.getResources &&
+              GC.Spread.Sheets.Designer.getResources().ribbon.home.bold) ||
+            (GC.Spread.Sheets.DesignerResources &&
+              GC.Spread.Sheets.DesignerResources.ribbon.home.bold) ||
+            null,
         };
         window.__READY__ = true;
       })();

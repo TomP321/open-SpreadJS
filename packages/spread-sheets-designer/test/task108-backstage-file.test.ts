@@ -18,7 +18,14 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  downloadBlob, exportWorkbook, importWorkbook, newWorkbook, openFile, openSpreadJsFile, saveFile, saveWorkbookFile,
+  downloadBlob,
+  exportWorkbook,
+  importWorkbook,
+  newWorkbook,
+  openFile,
+  openSpreadJsFile,
+  saveFile,
+  saveWorkbookFile,
 } from '../lib/designer-file.ts';
 
 interface FakeWb {
@@ -46,15 +53,35 @@ beforeEach(() => {
   if (!Blob.prototype.text) {
     Object.defineProperty(Blob.prototype, 'text', {
       configurable: true,
-      value(this: Blob) { return new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(reader.error); reader.readAsText(this); }); },
+      value(this: Blob) {
+        return new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsText(this);
+        });
+      },
     });
   }
   downloads = [];
-  createObjectURL = vi.fn((blob: Blob) => { downloads.push({ name: '', blob }); return 'blob:test'; });
-  Object.defineProperty(URL, 'createObjectURL', { value: createObjectURL, configurable: true, writable: true });
-  Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true, writable: true });
+  createObjectURL = vi.fn((blob: Blob) => {
+    downloads.push({ name: '', blob });
+    return 'blob:test';
+  });
+  Object.defineProperty(URL, 'createObjectURL', {
+    value: createObjectURL,
+    configurable: true,
+    writable: true,
+  });
+  Object.defineProperty(URL, 'revokeObjectURL', {
+    value: vi.fn(),
+    configurable: true,
+    writable: true,
+  });
   // Record the download name from the temporary anchor instead of navigating.
-  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
     const last = downloads[downloads.length - 1];
     if (last && !last.name) last.name = this.download;
   } as any);
@@ -64,7 +91,12 @@ beforeEach(() => {
     getSheetCount: vi.fn(() => 1),
     getSheet: vi.fn(() => sheetStub),
   };
-  sheetStub = { getRowCount: () => 200, getColumnCount: () => 20, clear: vi.fn(), setActiveCell: vi.fn() };
+  sheetStub = {
+    getRowCount: () => 200,
+    getColumnCount: () => 20,
+    clear: vi.fn(),
+    setActiveCell: vi.fn(),
+  };
   d = {
     getWorkbook: () => wb,
     fileMenuOpen: true,
@@ -83,7 +115,9 @@ afterEach(() => {
 function nextPick(file: File): void {
   // Patch click() on file inputs: when the backstage calls input.click(),
   // answer with the chosen file through onchange (jsdom shows no dialog).
-  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
+    this: HTMLInputElement,
+  ) {
     if (this.type !== 'file') return;
     Object.defineProperty(this, 'files', { value: [file], configurable: true });
     this.onchange?.call(this, new Event('change'));
@@ -96,13 +130,27 @@ function jsonFile(name: string, data: unknown): File {
 
 describe('backstage Open', () => {
   it('routes .sjs through the IO add-in with the mapped options', async () => {
-    const open = vi.fn((_file: unknown, success: () => void, _error: unknown, options: Record<string, unknown>) => {
-      expect(options).toMatchObject({ includeStyles: true, includeFormulas: true });
-      success();
-    });
+    const open = vi.fn(
+      (
+        _file: unknown,
+        success: () => void,
+        _error: unknown,
+        options: Record<string, unknown>,
+      ) => {
+        expect(options).toMatchObject({
+          includeStyles: true,
+          includeFormulas: true,
+        });
+        success();
+      },
+    );
     wb.open = open;
     nextPick(new File(['sjs'], 'book.sjs'));
-    await openSpreadJsFile(d, { includeStyles: true, includeFormulas: true, fullCalculation: true });
+    await openSpreadJsFile(d, {
+      includeStyles: true,
+      includeFormulas: true,
+      fullCalculation: true,
+    });
     expect(open).toHaveBeenCalledOnce();
     expect((open.mock.calls[0] as any)[3]).toMatchObject({ fullRecalc: true });
     expect(d.fileMenuOpen).toBe(false);
@@ -114,15 +162,31 @@ describe('backstage Open', () => {
     expect(d.fileMenuOpen).toBe(false);
   });
   it('reports the add-in error through the Open message box', async () => {
-    wb.open = (_file: unknown, _success: unknown, error: (e: unknown) => void) => error({ errorCode: 1, errorMessage: 'Incorrect file format.' });
+    wb.open = (
+      _file: unknown,
+      _success: unknown,
+      error: (e: unknown) => void,
+    ) => error({ errorCode: 1, errorMessage: 'Incorrect file format.' });
     nextPick(new File(['nope'], 'book.sjs'));
     await openSpreadJsFile(d);
     expect(d.showMessageBox).toHaveBeenCalledTimes(1);
-    expect(String(d.showMessageBox.mock.calls[0][0])).toContain('Incorrect file format.');
+    expect(String(d.showMessageBox.mock.calls[0][0])).toContain(
+      'Incorrect file format.',
+    );
     expect(d.fileMenuOpen).toBe(true);
   });
   it('generic openFile routes .xlsx to the Excel import path', async () => {
-    const imp = vi.fn((_file: unknown, _success: unknown, _error: unknown, options: Record<string, unknown>) => { expect(options.fileType).toBe(0); (_success as () => void)(); });
+    const imp = vi.fn(
+      (
+        _file: unknown,
+        _success: unknown,
+        _error: unknown,
+        options: Record<string, unknown>,
+      ) => {
+        expect(options.fileType).toBe(0);
+        (_success as () => void)();
+      },
+    );
     wb.import = imp;
     nextPick(new File(['binary'], 'book.xlsx'));
     // openFile opens the picker without awaiting: the click mock re-enters with the file.
@@ -134,13 +198,31 @@ describe('backstage Open', () => {
 
 describe('backstage Import', () => {
   it('maps Excel import flags (password, full recalc, incremental load)', async () => {
-    const imp = vi.fn((_file: unknown, _success: unknown, _error: unknown, options: Record<string, unknown>) => {
-      expect(options).toMatchObject({ fileType: 0, password: 'pw', fullRecalc: true, incrementalLoad: true, includeStyles: true, includeFormulas: true });
-      (_success as () => void)();
-    });
+    const imp = vi.fn(
+      (
+        _file: unknown,
+        _success: unknown,
+        _error: unknown,
+        options: Record<string, unknown>,
+      ) => {
+        expect(options).toMatchObject({
+          fileType: 0,
+          password: 'pw',
+          fullRecalc: true,
+          incrementalLoad: true,
+          includeStyles: true,
+          includeFormulas: true,
+        });
+        (_success as () => void)();
+      },
+    );
     wb.import = imp;
     nextPick(new File(['x'], 'book.xlsx'));
-    await importWorkbook(d, 'excel', { password: 'pw', fullCalculation: true, incrementalLoad: true });
+    await importWorkbook(d, 'excel', {
+      password: 'pw',
+      fullCalculation: true,
+      incrementalLoad: true,
+    });
     expect(imp).toHaveBeenCalledOnce();
   });
   it('maps CSV and JSON imports to their file types', async () => {
@@ -163,29 +245,69 @@ describe('backstage Import', () => {
 
 describe('backstage Export', () => {
   it('exports xlsx through the add-in and downloads <name>.xlsx', async () => {
-    wb.export = (_success: (blob: Blob) => void, _error: unknown, options: Record<string, unknown>) => {
-      expect(options).toMatchObject({ fileType: 0, includeStyles: true, saveAsView: true });
+    wb.export = (
+      _success: (blob: Blob) => void,
+      _error: unknown,
+      options: Record<string, unknown>,
+    ) => {
+      expect(options).toMatchObject({
+        fileType: 0,
+        includeStyles: true,
+        saveAsView: true,
+      });
       _success(new Blob(['zip'], { type: 'application/octet-stream' }));
     };
     await exportWorkbook(d, 'excel', { saveAsView: true });
     expect(downloads[0]?.name).toBe('export.xlsx');
   });
   it('maps the CSV fields to the add-in csv options', async () => {
-    wb.export = (_success: (blob: Blob) => void, _error: unknown, options: Record<string, unknown>) => {
-      expect(options).toMatchObject({ fileType: 2, range: { row: 1, column: 2, rowCount: 3, colCount: 4 }, columnDelimiter: ';' });
+    wb.export = (
+      _success: (blob: Blob) => void,
+      _error: unknown,
+      options: Record<string, unknown>,
+    ) => {
+      expect(options).toMatchObject({
+        fileType: 2,
+        range: { row: 1, column: 2, rowCount: 3, colCount: 4 },
+        columnDelimiter: ';',
+      });
       _success(new Blob(['x'], { type: 'text/plain' }));
     };
-    await exportWorkbook(d, 'csv', { row: '1', column: '2', rowCount: '3', columnCount: '4', columnDelimiter: ';' });
+    await exportWorkbook(d, 'csv', {
+      row: '1',
+      column: '2',
+      rowCount: '3',
+      columnCount: '4',
+      columnDelimiter: ';',
+    });
     expect(downloads[0]?.name).toBe('export.csv');
   });
   it('exports PDF through savePDF with the document info and sheet chooser', async () => {
-    const pdf = vi.fn((success: (blob: Blob) => void, _error: unknown, options: Record<string, unknown>, sheetIndex: number | undefined) => {
-      expect(options).toMatchObject({ title: 'T', author: 'A', subject: 'S', keywords: 'K' });
-      expect(sheetIndex).toBe(1);
-      success(new Blob(['%PDF'], { type: 'application/pdf' }));
-    });
+    const pdf = vi.fn(
+      (
+        success: (blob: Blob) => void,
+        _error: unknown,
+        options: Record<string, unknown>,
+        sheetIndex: number | undefined,
+      ) => {
+        expect(options).toMatchObject({
+          title: 'T',
+          author: 'A',
+          subject: 'S',
+          keywords: 'K',
+        });
+        expect(sheetIndex).toBe(1);
+        success(new Blob(['%PDF'], { type: 'application/pdf' }));
+      },
+    );
     wb.savePDF = pdf;
-    await exportWorkbook(d, 'pdf', { title: 'T', author: 'A', subject: 'S', keywords: 'K', sheet: '1' });
+    await exportWorkbook(d, 'pdf', {
+      title: 'T',
+      author: 'A',
+      subject: 'S',
+      keywords: 'K',
+      sheet: '1',
+    });
     expect(downloads[0]?.name).toBe('export.pdf');
     pdf.mockClear();
     await exportWorkbook(d, 'pdf', { sheet: 'all' });
@@ -203,8 +325,16 @@ describe('backstage Export', () => {
 
 describe('backstage Save', () => {
   it('saves .sjs through the add-in with the flag mapping', async () => {
-    wb.save = (success: (blob: Blob) => void, _error: unknown, options: Record<string, unknown>) => {
-      expect(options).toMatchObject({ includeStyles: true, includeFormulas: true, saveR1C1Formula: true });
+    wb.save = (
+      success: (blob: Blob) => void,
+      _error: unknown,
+      options: Record<string, unknown>,
+    ) => {
+      expect(options).toMatchObject({
+        includeStyles: true,
+        includeFormulas: true,
+        saveR1C1Formula: true,
+      });
       success(new Blob(['sjs'], { type: 'application/zip' }));
     };
     await saveWorkbookFile(d, 'My Book', { saveR1C1Formula: true });
@@ -224,10 +354,22 @@ describe('backstage Save', () => {
 
 describe('backstage New + download plumbing', () => {
   it('New resets to ONE fresh default sheet named "Sheet1" (TASK 159 trial probe) and closes the backstage', () => {
-    const fresh = { getRowCount: () => 200, getColumnCount: () => 20, clear: vi.fn(), setActiveCell: vi.fn(), name: vi.fn() };
+    const fresh = {
+      getRowCount: () => 200,
+      getColumnCount: () => 20,
+      clear: vi.fn(),
+      setActiveCell: vi.fn(),
+      name: vi.fn(),
+    };
     const sheets: any[] = [sheetStub];
-    wb.addSheet = vi.fn((i: number) => { sheets.splice(i, 0, fresh); return wb; });
-    wb.removeSheet = vi.fn((i: number) => { sheets.splice(i, 1); return wb; });
+    wb.addSheet = vi.fn((i: number) => {
+      sheets.splice(i, 0, fresh);
+      return wb;
+    });
+    wb.removeSheet = vi.fn((i: number) => {
+      sheets.splice(i, 1);
+      return wb;
+    });
     wb.getSheetCount = vi.fn(() => sheets.length);
     wb.getSheet = vi.fn((i: number) => sheets[i]);
     newWorkbook(d);

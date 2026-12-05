@@ -5,7 +5,11 @@ import { roundPivotValue } from './pivot-table-aggregate-utils.ts';
 import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotCalcItemValueMethods = {
   /** Evaluates `Field[Item]`-style calculated-item formulas in a context. */
-  evalCalcItem(pairs: readonly (readonly [string, string])[], level: number, valueModel: PivotFieldModel): number | null {
+  evalCalcItem(
+    pairs: readonly (readonly [string, string])[],
+    level: number,
+    valueModel: PivotFieldModel,
+  ): number | null {
     const [sourceName, item] = pairs[level]!;
     const model = this.fieldFor(sourceName);
     const info = model?.calcItems?.get(String(item));
@@ -16,7 +20,14 @@ export const pivotCalcItemValueMethods = {
         const source = target?.sourceName ?? name;
         if (!this.cache.fieldIndex.has(source)) return null;
         // The fallback is a partial measure descriptor; the aggregation path reads only its supplied fields.
-        return this.rawAggregate(pairs, this.valueModelNamed(source) ?? { sourceName: source, subtotal: valueModel.subtotal } as PivotFieldModel);
+        return this.rawAggregate(
+          pairs,
+          this.valueModelNamed(source) ??
+            ({
+              sourceName: source,
+              subtotal: valueModel.subtotal,
+            } as PivotFieldModel),
+        );
       },
       item: (field, refItem): CalcValue => {
         const target = this.fieldFor(field);
@@ -26,6 +37,8 @@ export const pivotCalcItemValueMethods = {
         return this.cellValueFor(base, valueModel);
       },
     });
-    return typeof value === 'number' && Number.isFinite(value) ? roundPivotValue(value) : null;
+    return typeof value === 'number' && Number.isFinite(value)
+      ? roundPivotValue(value)
+      : null;
   },
 } satisfies ThisType<PivotTableState>;

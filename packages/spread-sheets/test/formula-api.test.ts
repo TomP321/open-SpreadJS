@@ -10,15 +10,31 @@ import { GC } from '../lib/main.ts';
 
 const { Workbook, Worksheet } = GC.Spread.Sheets;
 
-type CellsInfo = { row: number; col: number; rowCount: number; colCount: number; sheetName: string };
+type CellsInfo = {
+  row: number;
+  col: number;
+  rowCount: number;
+  colCount: number;
+  sheetName: string;
+};
 
 describe('Worksheet.getPrecedents', () => {
-  const rows = (list: CellsInfo[]): unknown[] => list.map((item) => [item.row, item.col, item.rowCount, item.colCount, item.sheetName]);
+  const rows = (list: CellsInfo[]): unknown[] =>
+    list.map((item) => [
+      item.row,
+      item.col,
+      item.rowCount,
+      item.colCount,
+      item.sheetName,
+    ]);
 
   it('lists the ranges a formula reads in source order', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2], [3, 4]]);
+    sheet.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     sheet.setFormula(4, 4, '=A1+B2');
     wb.calculate();
     expect(sheet.getPrecedents(4, 4)).toEqual([
@@ -26,61 +42,103 @@ describe('Worksheet.getPrecedents', () => {
       { row: 1, col: 1, rowCount: 1, colCount: 1, sheetName: 'Sheet1' },
     ]);
     // Trial: identical keys and key order.
-    expect(Object.keys(sheet.getPrecedents(4, 4)[0]!)).toEqual(['row', 'col', 'rowCount', 'colCount', 'sheetName']);
+    expect(Object.keys(sheet.getPrecedents(4, 4)[0]!)).toEqual([
+      'row',
+      'col',
+      'rowCount',
+      'colCount',
+      'sheetName',
+    ]);
   });
 
   it('deduplicates repeated references and keeps overlapping ranges separate', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2], [3, 4]]);
+    sheet.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     sheet.setFormula(3, 0, '=A1+A1+B1');
     sheet.setFormula(4, 0, '=SUM(A1:A3)+SUM(A1:A3)');
     sheet.setFormula(5, 0, '=SUM(A1:A3)+SUM(A3:A5)');
     wb.calculate();
-    expect(rows(sheet.getPrecedents(3, 0))).toEqual([[0, 0, 1, 1, 'Sheet1'], [0, 1, 1, 1, 'Sheet1']]);
+    expect(rows(sheet.getPrecedents(3, 0))).toEqual([
+      [0, 0, 1, 1, 'Sheet1'],
+      [0, 1, 1, 1, 'Sheet1'],
+    ]);
     expect(rows(sheet.getPrecedents(4, 0))).toEqual([[0, 0, 3, 1, 'Sheet1']]);
-    expect(rows(sheet.getPrecedents(5, 0))).toEqual([[0, 0, 3, 1, 'Sheet1'], [2, 0, 3, 1, 'Sheet1']]);
+    expect(rows(sheet.getPrecedents(5, 0))).toEqual([
+      [0, 0, 3, 1, 'Sheet1'],
+      [2, 0, 3, 1, 'Sheet1'],
+    ]);
   });
 
   it('reports whole columns and whole rows with the -1 extent', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2], [3, 4]]);
+    sheet.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     sheet.setFormula(9, 0, '=SUM(A:A)');
     sheet.setFormula(9, 1, '=SUM(1:1)');
     sheet.setFormula(9, 2, '=SUM(A:A)+SUM(B:B)');
     wb.calculate();
     expect(rows(sheet.getPrecedents(9, 0))).toEqual([[-1, 0, -1, 1, 'Sheet1']]);
     expect(rows(sheet.getPrecedents(9, 1))).toEqual([[0, -1, 1, -1, 'Sheet1']]);
-    expect(rows(sheet.getPrecedents(9, 2))).toEqual([[-1, 0, -1, 1, 'Sheet1'], [-1, 1, -1, 1, 'Sheet1']]);
+    expect(rows(sheet.getPrecedents(9, 2))).toEqual([
+      [-1, 0, -1, 1, 'Sheet1'],
+      [-1, 1, -1, 1, 'Sheet1'],
+    ]);
   });
 
   it('collects union parts, both sides of an intersection, and absolute references', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+    sheet.setArray(0, 0, [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8, 9],
+    ]);
     sheet.setFormula(9, 3, '=SUM(A1,B2)');
     sheet.setFormula(9, 4, '=SUM($A$1:$A$3)');
     sheet.setFormula(9, 5, '=SUM((A1:A2,B2:C3))');
     sheet.setFormula(9, 6, '=SUM(A1:C3 A2:B3)');
     wb.calculate();
-    expect(rows(sheet.getPrecedents(9, 3))).toEqual([[0, 0, 1, 1, 'Sheet1'], [1, 1, 1, 1, 'Sheet1']]);
+    expect(rows(sheet.getPrecedents(9, 3))).toEqual([
+      [0, 0, 1, 1, 'Sheet1'],
+      [1, 1, 1, 1, 'Sheet1'],
+    ]);
     expect(rows(sheet.getPrecedents(9, 4))).toEqual([[0, 0, 3, 1, 'Sheet1']]);
-    expect(rows(sheet.getPrecedents(9, 5))).toEqual([[0, 0, 2, 1, 'Sheet1'], [1, 1, 2, 2, 'Sheet1']]);
-    expect(rows(sheet.getPrecedents(9, 6))).toEqual([[0, 0, 3, 3, 'Sheet1'], [1, 0, 2, 2, 'Sheet1']]);
+    expect(rows(sheet.getPrecedents(9, 5))).toEqual([
+      [0, 0, 2, 1, 'Sheet1'],
+      [1, 1, 2, 2, 'Sheet1'],
+    ]);
+    expect(rows(sheet.getPrecedents(9, 6))).toEqual([
+      [0, 0, 3, 3, 'Sheet1'],
+      [1, 0, 2, 2, 'Sheet1'],
+    ]);
   });
 
   it('follows references in every function argument but not INDIRECT', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+    sheet.setArray(0, 0, [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8, 9],
+    ]);
     sheet.setFormula(9, 7, '=IF(A1,A2,A3)');
     sheet.setFormula(9, 0, '=INDIRECT("B2")');
     sheet.setFormula(9, 2, '=OFFSET(A1,2,2)');
     sheet.setFormula(9, 3, '=INDEX(A1:C3,2,2)');
     sheet.setFormula(9, 9, '=SUM({1,2}+A1)');
     wb.calculate();
-    expect(rows(sheet.getPrecedents(9, 7))).toEqual([[0, 0, 1, 1, 'Sheet1'], [1, 0, 1, 1, 'Sheet1'], [2, 0, 1, 1, 'Sheet1']]);
+    expect(rows(sheet.getPrecedents(9, 7))).toEqual([
+      [0, 0, 1, 1, 'Sheet1'],
+      [1, 0, 1, 1, 'Sheet1'],
+      [2, 0, 1, 1, 'Sheet1'],
+    ]);
     expect(rows(sheet.getPrecedents(9, 0))).toEqual([]);
     expect(rows(sheet.getPrecedents(9, 2))).toEqual([[0, 0, 1, 1, 'Sheet1']]);
     expect(rows(sheet.getPrecedents(9, 3))).toEqual([[0, 0, 3, 3, 'Sheet1']]);
@@ -93,12 +151,19 @@ describe('Worksheet.getPrecedents', () => {
     wb.addSheet(1, new Worksheet('PM2'));
     wb.addSheet(2, new Worksheet('Other'));
     wb.getSheet(2).setFormula(0, 0, '=PM2!A1');
-    sheet.setArray(0, 0, [[1, 2], [3, 4]]);
+    sheet.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     wb.getSheet(1).setFormula(0, 0, '=Sheet1!B2*2');
     sheet.setFormula(1, 0, '=Other!A1+SUM(Sheet1!A1:B2)');
     wb.calculate();
-    expect(rows(wb.getSheet(2).getPrecedents(0, 0))).toEqual([[0, 0, 1, 1, 'PM2']]);
-    expect(rows(wb.getSheet(1).getPrecedents(0, 0))).toEqual([[1, 1, 1, 1, 'Sheet1']]);
+    expect(rows(wb.getSheet(2).getPrecedents(0, 0))).toEqual([
+      [0, 0, 1, 1, 'PM2'],
+    ]);
+    expect(rows(wb.getSheet(1).getPrecedents(0, 0))).toEqual([
+      [1, 1, 1, 1, 'Sheet1'],
+    ]);
     expect(rows(sheet.getPrecedents(1, 0))).toEqual([
       [0, 0, 1, 1, 'Other'],
       [0, 0, 2, 2, 'Sheet1'],
@@ -124,7 +189,11 @@ describe('Worksheet.getPrecedents', () => {
     // while the same range inside a function, a union or an IF argument is.
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2, 3], [4, 5, 6], [7, 8, 9]]);
+    sheet.setArray(0, 0, [
+      [1, 2, 3],
+      [4, 5, 6],
+      [7, 8, 9],
+    ]);
     const at = (text: string, row: number): unknown[] => {
       sheet.setFormula(row, 0, text);
       wb.calculate();
@@ -162,12 +231,22 @@ describe('Worksheet.getPrecedents', () => {
 });
 
 describe('Worksheet.getDependents', () => {
-  const rows = (list: CellsInfo[]): unknown[] => list.map((item) => [item.row, item.col, item.rowCount, item.colCount, item.sheetName]);
+  const rows = (list: CellsInfo[]): unknown[] =>
+    list.map((item) => [
+      item.row,
+      item.col,
+      item.rowCount,
+      item.colCount,
+      item.sheetName,
+    ]);
 
   it('lists direct references first, then range references in registration order', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2], [3, 4]]);
+    sheet.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     sheet.setFormula(9, 0, '=SUM(A1:B2)');
     sheet.setFormula(9, 1, '=A1*2');
     sheet.setFormula(9, 2, '=A1+B1');
@@ -187,15 +266,28 @@ describe('Worksheet.getDependents', () => {
   it('drops a dependent when its formula is removed', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2], [3, 4]]);
+    sheet.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     sheet.setFormula(9, 0, '=SUM(A1:B2)');
     sheet.setFormula(9, 1, '=A1*2');
     wb.calculate();
-    expect(rows(sheet.getDependents(0, 0))).toEqual([[9, 1, 1, 1, 'Sheet1'], [9, 0, 1, 1, 'Sheet1']]);
+    expect(rows(sheet.getDependents(0, 0))).toEqual([
+      [9, 1, 1, 1, 'Sheet1'],
+      [9, 0, 1, 1, 'Sheet1'],
+    ]);
     // TASK 137 (TASK 134 fact `A.clear_default4`, probe `c_5arg`): a `clear` WITHOUT the storage
     // mask clears NOTHING on the official trial, so the formula removal must pass the mask
     // explicitly to actually drop the formula (and with it the dependent edge).
-    sheet.clear(9, 1, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
+    sheet.clear(
+      9,
+      1,
+      1,
+      1,
+      GC.Spread.Sheets.SheetArea.viewport,
+      GC.Spread.Sheets.StorageType.data,
+    );
     expect(rows(sheet.getDependents(0, 0))).toEqual([[9, 0, 1, 1, 'Sheet1']]);
   });
 
@@ -213,7 +305,10 @@ describe('Worksheet.getDependents', () => {
   it('treats -1 as the whole column or whole row the formula reads', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2], [3, 4]]);
+    sheet.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     sheet.setFormula(9, 0, '=SUM(A1:B2)');
     sheet.setFormula(9, 1, '=A1*2');
     sheet.setFormula(9, 2, '=SUM(A:A)');
@@ -236,7 +331,10 @@ describe('Worksheet.getDependents', () => {
     // absolute names keep their fixed range and are listed for the cells inside it.
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2], [3, 4]]);
+    sheet.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     sheet.addCustomName('MYNAMESUP', 'A1:B2', 0, 0);
     sheet.addCustomName('MYABSNAME', '$A$1:$B$2', 0, 0);
     sheet.addCustomName('MYABSCELL', '$A$1', 0, 0);
@@ -259,13 +357,22 @@ describe('Worksheet.getDependents', () => {
     expect(rows(sheet.getPrecedents(9, 5))).toEqual([[9, 5, 2, 2, 'Sheet1']]);
     expect(rows(sheet.getPrecedents(9, 3))).toEqual([[0, 0, 2, 2, 'Sheet1']]);
     expect(rows(sheet.getPrecedents(9, 4))).toEqual([[0, 0, 1, 1, 'Sheet1']]);
-    expect([sheet.getValue(9, 0), sheet.getValue(9, 1), sheet.getValue(9, 3), sheet.getValue(9, 4), sheet.getValue(9, 5)]).toEqual([
-      10, 2, 10, 2, 0,
-    ]);
+    expect([
+      sheet.getValue(9, 0),
+      sheet.getValue(9, 1),
+      sheet.getValue(9, 3),
+      sheet.getValue(9, 4),
+      sheet.getValue(9, 5),
+    ]).toEqual([10, 2, 10, 2, 0]);
     // Recalculation runs through the name too: A1 is the value the absolute names
     // resolve to, while the relative-name user keeps its own block.
     sheet.setValue(0, 0, 10);
-    expect([sheet.getValue(9, 1), sheet.getValue(9, 3), sheet.getValue(9, 4), sheet.getValue(9, 5)]).toEqual([20, 19, 20, 0]);
+    expect([
+      sheet.getValue(9, 1),
+      sheet.getValue(9, 3),
+      sheet.getValue(9, 4),
+      sheet.getValue(9, 5),
+    ]).toEqual([20, 19, 20, 0]);
     // A cell that reaches A1 both directly and through a name is listed once
     // (trial item `dep-name-mixed`: `=A1+SUM(MYNAMESUP)` at row 9 column 2).
     sheet.setFormula(9, 6, '=A1+SUM(MYNAMESUP)');
@@ -296,10 +403,18 @@ describe('Worksheet.getFormulaInformation', () => {
   it('reports the stored formula with the trial key order', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [[1, 2], [3, 4]]);
+    sheet.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     sheet.setFormula(5, 0, '=SUM(A1:B2)*2');
     const info = sheet.getFormulaInformation(5, 0) as Record<string, unknown>;
-    expect(Object.keys(info)).toEqual(['hasFormula', 'isArrayFormula', 'formula', 'formulaWithCulture']);
+    expect(Object.keys(info)).toEqual([
+      'hasFormula',
+      'isArrayFormula',
+      'formula',
+      'formulaWithCulture',
+    ]);
     expect(info.hasFormula).toBe(true);
     expect(info.isArrayFormula).toBe(false);
     expect(info.formula).toBe('SUM(A1:B2)*2');
@@ -325,7 +440,14 @@ describe('Worksheet.getFormulaInformation', () => {
     // TASK 137 (TASK 134 fact `A.clear_default4`): `clear` without a storage mask clears NOTHING
     // on the official trial; clearing the formula needs the explicit data mask. The trial then
     // answers an empty object for the cleared cell.
-    sheet.clear(2, 2, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
+    sheet.clear(
+      2,
+      2,
+      1,
+      1,
+      GC.Spread.Sheets.SheetArea.viewport,
+      GC.Spread.Sheets.StorageType.data,
+    );
     expect(sheet.getFormulaInformation(2, 2)).toEqual({});
   });
 });
@@ -333,15 +455,24 @@ describe('Worksheet.getFormulaInformation', () => {
 describe('Workbook custom function scope', () => {
   class Adder extends GC.Spread.CalcEngine.Functions.Function {
     constructor() {
-      super('MYADD', 0, 4, { description: 'add', parameters: [{ name: 'a', repeatable: true }] });
+      super('MYADD', 0, 4, {
+        description: 'add',
+        parameters: [{ name: 'a', repeatable: true }],
+      });
     }
     evaluate(...args: unknown[]): number {
-      return args.reduce<number>((total, value) => total + (Number(value) || 0), 0);
+      return args.reduce<number>(
+        (total, value) => total + (Number(value) || 0),
+        0,
+      );
     }
   }
   class Doubler extends GC.Spread.CalcEngine.Functions.Function {
     constructor() {
-      super('SHEETFN', 1, 1, { description: 'double', parameters: [{ name: 'x' }] });
+      super('SHEETFN', 1, 1, {
+        description: 'double',
+        parameters: [{ name: 'x' }],
+      });
     }
     evaluate(x: unknown): number {
       return Number(x) * 2;
@@ -357,7 +488,9 @@ describe('Workbook custom function scope', () => {
     expect(sheet.getValue(0, 0)).toBe(6);
     expect(sheet.getFormula(0, 0)).toBe('MYADD(1,2,3)');
     expect(sheet.getText(0, 0)).toBe('6');
-    const registered = wb.getCustomFunction('MYADD') as InstanceType<typeof GC.Spread.CalcEngine.Functions.Function>;
+    const registered = wb.getCustomFunction('MYADD') as InstanceType<
+      typeof GC.Spread.CalcEngine.Functions.Function
+    >;
     expect(registered.name).toBe('MYADD');
     expect(registered.minArgs).toBe(0);
     expect(registered.maxArgs).toBe(4);
@@ -381,7 +514,9 @@ describe('Workbook custom function scope', () => {
     expect(sheet.getValue(1, 0)).toBe(2);
     wb.removeCustomFunction('SHEETFN');
     expect(sheet.getCustomFunction('SHEETFN')).toBeDefined();
-    expect((wb.getCustomFunction('SHEETFN') as object | undefined)).toBeUndefined();
+    expect(
+      wb.getCustomFunction('SHEETFN') as object | undefined,
+    ).toBeUndefined();
   });
 
   it('clears only the scope it was called on and new formulas then answer #NAME?', () => {
@@ -396,7 +531,7 @@ describe('Workbook custom function scope', () => {
     expect(sheet.getValue(1, 0)).toBe(4);
     sheet.clearCustomFunctions();
     expect(sheet.getCustomFunction('SHEETFN')).toBeUndefined();
-    expect((wb.getCustomFunction('MYADD') as object)).toBeDefined();
+    expect(wb.getCustomFunction('MYADD') as object).toBeDefined();
     sheet.setFormula(2, 0, '=SHEETFN(3)');
     wb.calculate();
     expect((sheet.getValue(2, 0) as { error?: string }).error).toBe('#NAME?');
@@ -409,7 +544,9 @@ describe('Workbook custom function scope', () => {
     wb.addSheet(1, new Worksheet('OtherSheet'));
     wb.getSheet(1).setFormula(0, 0, '=SHEETFN(10)');
     wb.calculate();
-    expect((wb.getSheet(1).getValue(0, 0) as { error?: string }).error).toBe('#NAME?');
+    expect((wb.getSheet(1).getValue(0, 0) as { error?: string }).error).toBe(
+      '#NAME?',
+    );
   });
 
   it('prefers the sheet-scope function over the workbook one and ignores case', () => {
@@ -463,21 +600,39 @@ describe('Workbook custom function scope', () => {
     wb.calculate();
     expect(sheet.getValue(2, 0)).toBe(4);
     // Trial: no custom-function data is ever written to the sheet JSON.
-    expect(Object.keys(sheet.toJSON()).some((key) => /function/i.test(key))).toBe(false);
+    expect(
+      Object.keys(sheet.toJSON()).some((key) => /function/i.test(key)),
+    ).toBe(false);
   });
 
   it('rejects a registration that is not a function object, like the trial', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
     expect(() =>
-      (wb.addCustomFunction as (a: unknown, b?: unknown, c?: unknown, d?: unknown) => void)('LEGFNX', (x: unknown) => Number(x) * 3, 1, 1),
+      (
+        wb.addCustomFunction as (
+          a: unknown,
+          b?: unknown,
+          c?: unknown,
+          d?: unknown,
+        ) => void
+      )('LEGFNX', (x: unknown) => Number(x) * 3, 1, 1),
     ).toThrow('invalid custom function');
-    expect(() => (sheet.addCustomFunction as (fn: unknown) => void)('NAMEONLY')).toThrow('invalid custom function');
+    expect(() =>
+      (sheet.addCustomFunction as (fn: unknown) => void)('NAMEONLY'),
+    ).toThrow('invalid custom function');
   });
 });
 
 describe('Workbook.getCircularReference', () => {
-  const rows = (list: CellsInfo[]): unknown[] => list.map((item) => [item.row, item.col, item.rowCount, item.colCount, item.sheetName]);
+  const rows = (list: CellsInfo[]): unknown[] =>
+    list.map((item) => [
+      item.row,
+      item.col,
+      item.rowCount,
+      item.colCount,
+      item.sheetName,
+    ]);
 
   it('lists every cell of a cycle in sheet, row and column order', () => {
     const wb = new Workbook();
@@ -485,7 +640,10 @@ describe('Workbook.getCircularReference', () => {
     sheet.setFormula(0, 0, '=B1');
     sheet.setFormula(0, 1, '=A1');
     wb.calculate();
-    expect(rows(wb.getCircularReference())).toEqual([[0, 0, 1, 1, 'Sheet1'], [0, 1, 1, 1, 'Sheet1']]);
+    expect(rows(wb.getCircularReference())).toEqual([
+      [0, 0, 1, 1, 'Sheet1'],
+      [0, 1, 1, 1, 'Sheet1'],
+    ]);
     expect(sheet.getValue(0, 0)).toBe(0);
     expect(sheet.getText(0, 0)).toBe('0');
   });
@@ -502,12 +660,18 @@ describe('Workbook.getCircularReference', () => {
       [0, 1, 1, 1, 'Sheet1'],
       [0, 2, 1, 1, 'Sheet1'],
     ]);
-    expect([sheet.getValue(0, 0), sheet.getValue(0, 1), sheet.getValue(0, 2)]).toEqual([0, 0, 0]);
+    expect([
+      sheet.getValue(0, 0),
+      sheet.getValue(0, 1),
+      sheet.getValue(0, 2),
+    ]).toEqual([0, 0, 0]);
     const other = new Workbook();
     const cell = other.getActiveSheet();
     cell.setFormula(1, 1, '=B2');
     other.calculate();
-    expect(rows(other.getCircularReference())).toEqual([[1, 1, 1, 1, 'Sheet1']]);
+    expect(rows(other.getCircularReference())).toEqual([
+      [1, 1, 1, 1, 'Sheet1'],
+    ]);
     expect(cell.getValue(1, 1)).toBe(0);
     other.destroy();
   });
@@ -526,7 +690,14 @@ describe('Workbook.getCircularReference', () => {
     // TASK 137 (TASK 134 fact `A.clear_default4`): a `clear` without the storage mask does not
     // remove anything on the official trial; the formula (and with it the cycle) needs the
     // explicit data mask to be broken.
-    sheet.clear(0, 0, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
+    sheet.clear(
+      0,
+      0,
+      1,
+      1,
+      GC.Spread.Sheets.SheetArea.viewport,
+      GC.Spread.Sheets.StorageType.data,
+    );
     wb.calculate();
     expect(wb.getCircularReference()).toEqual([]);
   });
@@ -572,7 +743,14 @@ describe('Workbook iterative circular calculation', () => {
     wb.options.iterativeCalculationMaximumIterations = 1;
     // TASK 137 (TASK 134 fact `A.clear_default4`): `clear` without a storage mask clears nothing
     // on the official trial — pass the data mask to really drop the cycle and restart from 0.
-    sheet.clear(1, 1, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
+    sheet.clear(
+      1,
+      1,
+      1,
+      1,
+      GC.Spread.Sheets.SheetArea.viewport,
+      GC.Spread.Sheets.StorageType.data,
+    );
     sheet.setFormula(1, 1, '=B2+1');
     wb.calculate();
     expect(sheet.getValue(1, 1)).toBe(2);
@@ -582,7 +760,14 @@ describe('Workbook iterative circular calculation', () => {
     expect(sheet.getValue(1, 1)).toBe(16);
     wb.options.iterativeCalculationMaximumIterations = 1000;
     wb.options.iterativeCalculationMaximumChange = 0.001;
-    sheet.clear(1, 1, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
+    sheet.clear(
+      1,
+      1,
+      1,
+      1,
+      GC.Spread.Sheets.SheetArea.viewport,
+      GC.Spread.Sheets.StorageType.data,
+    );
     sheet.setFormula(1, 1, '=B2+0.5');
     wb.calculate();
     expect(sheet.getValue(1, 1)).toBe(1000);
@@ -598,7 +783,15 @@ describe('Workbook iterative circular calculation', () => {
     wb.calculate();
     expect([sheet.getValue(0, 0), sheet.getValue(0, 1)]).toEqual([3999, 4000]);
     expect(
-      wb.getCircularReference().map((item) => [item.row, item.col, item.rowCount, item.colCount, item.sheetName]),
+      wb
+        .getCircularReference()
+        .map((item) => [
+          item.row,
+          item.col,
+          item.rowCount,
+          item.colCount,
+          item.sheetName,
+        ]),
     ).toEqual([
       [0, 0, 1, 1, 'Sheet1'],
       [0, 1, 1, 1, 'Sheet1'],
@@ -615,7 +808,9 @@ describe('Workbook.waitForAllCalculations', () => {
     sheet.setFormula(2, 0, '=A1+A2');
     await expect(wb.waitForAllCalculations()).resolves.toBeUndefined();
     expect(sheet.getValue(2, 0)).toBe(5);
-    await expect(wb.waitForAllCalculations().then(() => wb.waitForAllCalculations())).resolves.toBeUndefined();
+    await expect(
+      wb.waitForAllCalculations().then(() => wb.waitForAllCalculations()),
+    ).resolves.toBeUndefined();
     expect(sheet.getValue(2, 0)).toBe(5);
     wb.destroy();
   });
@@ -627,11 +822,18 @@ describe('Workbook external workbook references', () => {
     const sheet = wb.getActiveSheet();
     sheet.setFormula(0, 0, '=SUM([Book1.xlsx]Sheet1!A1:B2)+1');
     wb.calculate();
-    expect(JSON.stringify(sheet.getValue(0, 0))).toBe('{"_calcError":"#REF!","_code":23}');
+    expect(JSON.stringify(sheet.getValue(0, 0))).toBe(
+      '{"_calcError":"#REF!","_code":23}',
+    );
     expect(sheet.getText(0, 0)).toBe('#REF!');
     // Trial: the formula text is kept exactly as written.
     expect(sheet.getFormula(0, 0)).toBe('SUM([Book1.xlsx]Sheet1!A1:B2)+1');
-    wb.updateExternalReference('Book1.xlsx', { Sheet1: [[1, 2], [3, 4]] });
+    wb.updateExternalReference('Book1.xlsx', {
+      Sheet1: [
+        [1, 2],
+        [3, 4],
+      ],
+    });
     wb.calculate();
     expect(sheet.getValue(0, 0)).toBe(11);
     expect(sheet.getText(0, 0)).toBe('11');
@@ -640,7 +842,11 @@ describe('Workbook external workbook references', () => {
   it('lists the referenced workbooks and, with the detail flag, who reads what', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setFormula(9, 8, '=SUM([Book1.xlsx]Sheet1!A1:B2)+[Book2.xlsx]Sheet2!A1');
+    sheet.setFormula(
+      9,
+      8,
+      '=SUM([Book1.xlsx]Sheet1!A1:B2)+[Book2.xlsx]Sheet2!A1',
+    );
     wb.calculate();
     expect(wb.getExternalReferences()).toEqual([
       { name: 'Book1.xlsx', filePath: '' },
@@ -650,23 +856,60 @@ describe('Workbook external workbook references', () => {
       {
         name: 'Book1.xlsx',
         filePath: '',
-        items: [{ target: { row: 9, col: 8, sheetName: 'Sheet1' }, source: { row: 0, col: 0, rowCount: 2, colCount: 2, sheetName: 'Sheet1' } }],
+        items: [
+          {
+            target: { row: 9, col: 8, sheetName: 'Sheet1' },
+            source: {
+              row: 0,
+              col: 0,
+              rowCount: 2,
+              colCount: 2,
+              sheetName: 'Sheet1',
+            },
+          },
+        ],
       },
       {
         name: 'Book2.xlsx',
         filePath: '',
-        items: [{ target: { row: 9, col: 8, sheetName: 'Sheet1' }, source: { row: 0, col: 0, rowCount: 1, colCount: 1, sheetName: 'Sheet2' } }],
+        items: [
+          {
+            target: { row: 9, col: 8, sheetName: 'Sheet1' },
+            source: {
+              row: 0,
+              col: 0,
+              rowCount: 1,
+              colCount: 1,
+              sheetName: 'Sheet2',
+            },
+          },
+        ],
       },
     ]);
     // Trial: an external reference is also listed as a precedent of its cell.
     expect(sheet.getPrecedents(9, 8)).toEqual([
-      { row: 0, col: 0, rowCount: 2, colCount: 2, sheetName: '[Book1.xlsx]Sheet1' },
-      { row: 0, col: 0, rowCount: 1, colCount: 1, sheetName: '[Book2.xlsx]Sheet2' },
+      {
+        row: 0,
+        col: 0,
+        rowCount: 2,
+        colCount: 2,
+        sheetName: '[Book1.xlsx]Sheet1',
+      },
+      {
+        row: 0,
+        col: 0,
+        rowCount: 1,
+        colCount: 1,
+        sheetName: '[Book2.xlsx]Sheet2',
+      },
     ]);
     // Trial: the reference stays listed after the formula is cleared.
     sheet.clear(9, 8, 1, 1);
     wb.calculate();
-    expect(wb.getExternalReferences()).toEqual([{ name: 'Book1.xlsx', filePath: '' }, { name: 'Book2.xlsx', filePath: '' }]);
+    expect(wb.getExternalReferences()).toEqual([
+      { name: 'Book1.xlsx', filePath: '' },
+      { name: 'Book2.xlsx', filePath: '' },
+    ]);
   });
 
   it('replaces sheet values with a payload and keeps the others with isMergeUpdate', () => {
@@ -675,7 +918,12 @@ describe('Workbook external workbook references', () => {
     sheet.setFormula(0, 0, '=SUM([Book1.xlsx]Sheet1!A1:B2)');
     sheet.setFormula(1, 0, '=[Book1.xlsx]Sheet1!C1');
     wb.calculate();
-    wb.updateExternalReference('Book1.xlsx', { Sheet1: [[1, 2], [3, 4]] });
+    wb.updateExternalReference('Book1.xlsx', {
+      Sheet1: [
+        [1, 2],
+        [3, 4],
+      ],
+    });
     wb.calculate();
     expect([sheet.getValue(0, 0), sheet.getValue(1, 0)]).toEqual([10, 0]);
     // Trial: a sparse payload replaces the sheet's values.
@@ -683,17 +931,28 @@ describe('Workbook external workbook references', () => {
     wb.calculate();
     expect([sheet.getValue(0, 0), sheet.getValue(1, 0)]).toEqual([9, 0]);
     // Trial: a merge update keeps the values the payload does not mention.
-    wb.updateExternalReference('Book1.xlsx', { Sheet1: { 1: { 1: 100 } } }, undefined, true);
+    wb.updateExternalReference(
+      'Book1.xlsx',
+      { Sheet1: { 1: { 1: 100 } } },
+      undefined,
+      true,
+    );
     wb.calculate();
     expect([sheet.getValue(0, 0), sheet.getValue(1, 0)]).toEqual([109, 0]);
     // Trial: a path that does not match the reference changes nothing.
-    wb.updateExternalReference('Book1.xlsx', { Sheet1: { 0: { 0: 500 } } }, 'C:/files/Book1.xlsx');
+    wb.updateExternalReference(
+      'Book1.xlsx',
+      { Sheet1: { 0: { 0: 500 } } },
+      'C:/files/Book1.xlsx',
+    );
     wb.calculate();
     expect([sheet.getValue(0, 0), sheet.getValue(1, 0)]).toEqual([109, 0]);
     // Updating a workbook nothing refers to is accepted and changes nothing.
     wb.updateExternalReference({ 'Book3.xlsx': { Sheet1: [[7]] } });
     wb.calculate();
-    expect(wb.getExternalReferences()).toEqual([{ name: 'Book1.xlsx', filePath: '' }]);
+    expect(wb.getExternalReferences()).toEqual([
+      { name: 'Book1.xlsx', filePath: '' },
+    ]);
   });
 
   it('writes and reads the values back through the workbook JSON', () => {
@@ -705,7 +964,12 @@ describe('Workbook external workbook references', () => {
     expect(JSON.stringify(wb.toJSON().externalReference)).toBe(
       '{"1":{"option":{"name":"Book1.xlsx","path":""},"sheetNames":["Sheet1"],"data":{"Sheet1":{"isNew":true}}}}',
     );
-    wb.updateExternalReference('Book1.xlsx', { Sheet1: [[1, 2], [3, 4]] });
+    wb.updateExternalReference('Book1.xlsx', {
+      Sheet1: [
+        [1, 2],
+        [3, 4],
+      ],
+    });
     wb.calculate();
     expect(JSON.stringify(wb.toJSON().externalReference)).toBe(
       '{"1":{"option":{"name":"Book1.xlsx","path":""},"sheetNames":["Sheet1"],"data":{"Sheet1":{"0":{"0":1,"1":2},"1":{"0":3,"1":4}}}}}',
@@ -713,9 +977,15 @@ describe('Workbook external workbook references', () => {
     const restored = new Workbook();
     return restored.fromJSON(wb.toJSON()).then(() => {
       expect(restored.getActiveSheet().getValue(0, 0)).toBe(10);
-      expect(restored.getActiveSheet().getFormula(0, 0)).toBe('SUM([Book1.xlsx]Sheet1!A1:B2)');
-      expect(restored.getExternalReferences()).toEqual([{ name: 'Book1.xlsx', filePath: '' }]);
-      expect(JSON.stringify(restored.toJSON().externalReference)).toBe(JSON.stringify(wb.toJSON().externalReference));
+      expect(restored.getActiveSheet().getFormula(0, 0)).toBe(
+        'SUM([Book1.xlsx]Sheet1!A1:B2)',
+      );
+      expect(restored.getExternalReferences()).toEqual([
+        { name: 'Book1.xlsx', filePath: '' },
+      ]);
+      expect(JSON.stringify(restored.toJSON().externalReference)).toBe(
+        JSON.stringify(wb.toJSON().externalReference),
+      );
       restored.destroy();
     });
   });
@@ -732,11 +1002,23 @@ describe('Workbook external workbook references', () => {
     sheet.setFormula(0, 0, '=SUM([Book1.xlsx]Sheet1!A1:B2)');
     sheet.setFormula(1, 0, '=[Book1.xlsx]Sheet1!C1');
     wb.calculate();
-    expect(JSON.stringify(sheet.getValue(0, 0))).toBe('{"_calcError":"#REF!","_code":23}');
-    wb.updateExternalReference('Book1.xlsx', { Sheet1: [[1, 2], [3, 4]] });
+    expect(JSON.stringify(sheet.getValue(0, 0))).toBe(
+      '{"_calcError":"#REF!","_code":23}',
+    );
+    wb.updateExternalReference('Book1.xlsx', {
+      Sheet1: [
+        [1, 2],
+        [3, 4],
+      ],
+    });
     expect([sheet.getValue(0, 0), sheet.getValue(1, 0)]).toEqual([10, 0]);
     wb.suspendCalcService();
-    wb.updateExternalReference('Book1.xlsx', { Sheet1: [[7, 7], [7, 7]] });
+    wb.updateExternalReference('Book1.xlsx', {
+      Sheet1: [
+        [7, 7],
+        [7, 7],
+      ],
+    });
     expect(sheet.getValue(0, 0)).toBe(10);
     wb.resumeCalcService();
     expect(sheet.getValue(0, 0)).toBe(28);
@@ -757,23 +1039,120 @@ describe('Custom name validation', () => {
   // has an empty expression, or collides case-insensitively with a name it
   // already holds. Workbook scope enforces the same rules.
   const ACCEPTED = [
-    'A', 'AB', 'ABC', 'ABCD', 'ABS', 'ABSOLUTE', 'MYA', 'REL', 'N', 'A0', 'A1B', 'A1B1', 'A1_', 'A_1', 'B1A', 'C1C',
-    'C1R1', 'R1C1X', 'R2C3D4', 'NAME1', 'MYNAME1', 'MYNAME2', 'MY2NAME', 'MYNAME_', 'UNDER_NAME', 'MY.NAME',
-    'MY.NAME.', 'MY?NAME', 'MYNAME?', 'XFE1', 'XFF1', 'YGA1', 'ZZZ1', 'AAAA1', 'AAAB1',
-    'MYNAME12345678901234567890', 'TRUE', 'FALSE', 'SUM', 'IF', 'PI', 'NULL',
+    'A',
+    'AB',
+    'ABC',
+    'ABCD',
+    'ABS',
+    'ABSOLUTE',
+    'MYA',
+    'REL',
+    'N',
+    'A0',
+    'A1B',
+    'A1B1',
+    'A1_',
+    'A_1',
+    'B1A',
+    'C1C',
+    'C1R1',
+    'R1C1X',
+    'R2C3D4',
+    'NAME1',
+    'MYNAME1',
+    'MYNAME2',
+    'MY2NAME',
+    'MYNAME_',
+    'UNDER_NAME',
+    'MY.NAME',
+    'MY.NAME.',
+    'MY?NAME',
+    'MYNAME?',
+    'XFE1',
+    'XFF1',
+    'YGA1',
+    'ZZZ1',
+    'AAAA1',
+    'AAAB1',
+    'MYNAME12345678901234567890',
+    'TRUE',
+    'FALSE',
+    'SUM',
+    'IF',
+    'PI',
+    'NULL',
   ];
   const REJECTED = [
-    '', '1', '12', '12.5', '1E1', '1A', '1bad', ' MYNAME2', 'MYNAME2 ', 'a b', 'A:B', '1:1', '$X', 'MYNAME!', 'MYNAME-1',
-    'MYNAME:1', 'MYNAME[1]', 'MY#NAME', 'MY(NAME', 'MY)NAME', 'MY*NAME', 'MY+NAME', 'MY,NAME', 'MY-NAME', 'MY/NAME',
-    'MY:NAME', 'MY;NAME', 'MY=NAME', '[MyName]', 'TABLE1[[#all]]', 'N1', 'n1', 'C1', 'Z9', 'z9', 'a1', 'AA1', 'ABS1',
-    'abs1', 'AM1', 'MA1', 'MY1', 'MYA1', 'MYA2', 'WB1', 'XFD1', 'xfd1', 'RO2', 'RC', 'RC1', 'R1', 'R1C', 'R1C1', 'Z9999999',
-    'A1048576', 'A1048577', 'Z1048576', 'Z1048577', 'AA1048577', 'XFD1048576',
+    '',
+    '1',
+    '12',
+    '12.5',
+    '1E1',
+    '1A',
+    '1bad',
+    ' MYNAME2',
+    'MYNAME2 ',
+    'a b',
+    'A:B',
+    '1:1',
+    '$X',
+    'MYNAME!',
+    'MYNAME-1',
+    'MYNAME:1',
+    'MYNAME[1]',
+    'MY#NAME',
+    'MY(NAME',
+    'MY)NAME',
+    'MY*NAME',
+    'MY+NAME',
+    'MY,NAME',
+    'MY-NAME',
+    'MY/NAME',
+    'MY:NAME',
+    'MY;NAME',
+    'MY=NAME',
+    '[MyName]',
+    'TABLE1[[#all]]',
+    'N1',
+    'n1',
+    'C1',
+    'Z9',
+    'z9',
+    'a1',
+    'AA1',
+    'ABS1',
+    'abs1',
+    'AM1',
+    'MA1',
+    'MY1',
+    'MYA1',
+    'MYA2',
+    'WB1',
+    'XFD1',
+    'xfd1',
+    'RO2',
+    'RC',
+    'RC1',
+    'R1',
+    'R1C',
+    'R1C1',
+    'Z9999999',
+    'A1048576',
+    'A1048577',
+    'Z1048576',
+    'Z1048577',
+    'AA1048577',
+    'XFD1048576',
   ];
 
   it('accepts the names the trial accepts', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    for (const name of ACCEPTED) expect(() => sheet.addCustomName(name, 'A1:B2', 0, 0), name).not.toThrow();
+    for (const name of ACCEPTED)
+      expect(
+        () => sheet.addCustomName(name, 'A1:B2', 0, 0),
+        name,
+      ).not.toThrow();
     expect(sheet.getCustomNames().length).toBe(ACCEPTED.length);
     // `\` is part of the trial's accepted set (`MY\NAME`); the name round-trips
     // through the sheet JSON with its original spelling.
@@ -787,12 +1166,19 @@ describe('Custom name validation', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
     for (const name of REJECTED) {
-      expect(() => sheet.addCustomName(name, 'A1:B2', 0, 0), JSON.stringify(name)).toThrow('invalid custom name');
+      expect(
+        () => sheet.addCustomName(name, 'A1:B2', 0, 0),
+        JSON.stringify(name),
+      ).toThrow('invalid custom name');
     }
     expect(sheet.getCustomNames()).toEqual([]);
     // A name with no expression is rejected as well (trial item `name-rules`).
-    expect(() => sheet.addCustomName('EMPTYNAME', '', 0, 0)).toThrow('invalid custom name');
-    expect(() => sheet.addCustomName('EMPTYNAME', '=', 0, 0)).toThrow('invalid custom name');
+    expect(() => sheet.addCustomName('EMPTYNAME', '', 0, 0)).toThrow(
+      'invalid custom name',
+    );
+    expect(() => sheet.addCustomName('EMPTYNAME', '=', 0, 0)).toThrow(
+      'invalid custom name',
+    );
     // An expression the trial cannot build is rejected at the same call.
     expect(() => sheet.addCustomName('BADFORM', '1+(', 0, 0)).toThrow();
     wb.destroy();
@@ -802,10 +1188,18 @@ describe('Custom name validation', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
     sheet.addCustomName('MYA', 'A1', 0, 0);
-    expect(() => sheet.addCustomName('MYA', 'B2', 0, 0)).toThrow('invalid custom name');
-    expect(() => sheet.addCustomName('mya', 'C3', 0, 0)).toThrow('invalid custom name');
-    expect(sheet.getCustomNames().map((info) => info.getName())).toEqual(['MYA']);
-    expect(sheet.getCustomName('MYA').getExpression()).toBeInstanceOf(GC.Spread.CalcEngine.Expression);
+    expect(() => sheet.addCustomName('MYA', 'B2', 0, 0)).toThrow(
+      'invalid custom name',
+    );
+    expect(() => sheet.addCustomName('mya', 'C3', 0, 0)).toThrow(
+      'invalid custom name',
+    );
+    expect(sheet.getCustomNames().map((info) => info.getName())).toEqual([
+      'MYA',
+    ]);
+    expect(sheet.getCustomName('MYA').getExpression()).toBeInstanceOf(
+      GC.Spread.CalcEngine.Expression,
+    );
     // Removing a name nothing has does not throw (trial item `dep-name-mixed`).
     expect(() => sheet.removeCustomName('NOTTHERE')).not.toThrow();
     wb.destroy();
@@ -813,19 +1207,30 @@ describe('Custom name validation', () => {
 
   it('validates the workbook scope like the sheet scope', () => {
     const wb = new Workbook();
-    expect(() => wb.addCustomName('N1', 'A1:B2', 0, 0)).toThrow('invalid custom name');
+    expect(() => wb.addCustomName('N1', 'A1:B2', 0, 0)).toThrow(
+      'invalid custom name',
+    );
     expect(() => wb.addCustomName('WBNAME', 'A1:B2', 0, 0)).not.toThrow();
-    expect(() => wb.addCustomName('wbname', 'A1:B2', 0, 0)).toThrow('invalid custom name');
-    expect(wb.getCustomNames().map((info) => info.getName())).toEqual(['WBNAME']);
+    expect(() => wb.addCustomName('wbname', 'A1:B2', 0, 0)).toThrow(
+      'invalid custom name',
+    );
+    expect(wb.getCustomNames().map((info) => info.getName())).toEqual([
+      'WBNAME',
+    ]);
     // A sheet-scope name does not reach another sheet (trial item `name-rules`).
     const sheet = wb.getActiveSheet();
     sheet.addCustomName('SHARED', 'A1:B2', 0, 0);
     const other = new Worksheet('WBNamesOther');
     wb.addSheet(1, other);
-    other.setArray(0, 0, [[1, 2], [3, 4]]);
+    other.setArray(0, 0, [
+      [1, 2],
+      [3, 4],
+    ]);
     other.setFormula(0, 0, '=SUM(SHARED)');
     wb.calculate();
-    expect(JSON.stringify(other.getValue(0, 0))).toBe('{"_calcError":"#NAME?","_code":29}');
+    expect(JSON.stringify(other.getValue(0, 0))).toBe(
+      '{"_calcError":"#NAME?","_code":29}',
+    );
     wb.destroy();
   });
 });

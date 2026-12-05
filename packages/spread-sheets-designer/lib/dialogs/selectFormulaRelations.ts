@@ -3,7 +3,12 @@ import type { SheetSelectionResult } from './special-selection-ranges.ts';
 import type { Bounds } from '../data-engine.ts';
 import type { GoToSpecialData } from './go-to-special-data.ts';
 
-export function selectFormulaRelations(sheet: Worksheet, data: GoToSpecialData, activeRow: number, activeCol: number): SheetSelectionResult | null {
+export function selectFormulaRelations(
+  sheet: Worksheet,
+  data: GoToSpecialData,
+  activeRow: number,
+  activeCol: number,
+): SheetSelectionResult | null {
   const read = data.option === 'precedents' ? 'getPrecedents' : 'getDependents';
   const get = sheet[read];
   if (!get) return null;
@@ -19,7 +24,12 @@ export function selectFormulaRelations(sheet: Worksheet, data: GoToSpecialData, 
         const key = `${info.row}:${info.col}`;
         if (seen.has(key)) continue;
         seen.add(key);
-        result.push({ row: info.row, col: info.col, rowCount: info.rowCount ?? 1, colCount: info.colCount ?? 1 });
+        result.push({
+          row: info.row,
+          col: info.col,
+          rowCount: info.rowCount ?? 1,
+          colCount: info.colCount ?? 1,
+        });
         next.push({ row: info.row, col: info.col });
       }
     }

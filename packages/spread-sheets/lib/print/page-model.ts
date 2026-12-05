@@ -39,23 +39,51 @@ export class SheetPageInfo {
       height: rowPage.contentSize + rowPage.headerSize,
     };
   }
-  sheetIndex(): number { return this._page.sheetIndex; }
+  sheetIndex(): number {
+    return this._page.sheetIndex;
+  }
   /** Numero di pagina visualizzato, tenendo conto di firstPageNumber. */
-  pageNumber(): number { return this._page.pageNumber; }
-  columnPageIndex(): number { return this._page.columnPageIndex; }
-  rowPageIndex(): number { return this._page.rowPageIndex; }
+  pageNumber(): number {
+    return this._page.pageNumber;
+  }
+  columnPageIndex(): number {
+    return this._page.columnPageIndex;
+  }
+  rowPageIndex(): number {
+    return this._page.rowPageIndex;
+  }
   /** Posizione della pagina nel foglio, a partire da 1, indipendente da firstPageNumber. */
-  pageNumberInSheet(): number { return this._page.pageNumberInSheet; }
-  columnPageIndexInSheet(): number { return this._page.columnPageIndexInSheet; }
-  rowPageIndexInSheet(): number { return this._page.rowPageIndexInSheet; }
+  pageNumberInSheet(): number {
+    return this._page.pageNumberInSheet;
+  }
+  columnPageIndexInSheet(): number {
+    return this._page.columnPageIndexInSheet;
+  }
+  rowPageIndexInSheet(): number {
+    return this._page.rowPageIndexInSheet;
+  }
   /** Descrizione indipendente della fascia di colonne con estremi inclusivi e indici da zero. */
-  columnPage(): AxisPageModel { return { ...this._page.columnPage }; }
+  columnPage(): AxisPageModel {
+    return { ...this._page.columnPage };
+  }
   /** Descrizione indipendente della fascia di righe con estremi inclusivi e indici da zero. */
-  rowPage(): AxisPageModel { return { ...this._page.rowPage }; }
-  paperSize(): { width: number; height: number } { return { ...this._page.paperSize }; }
-  pageImageableArea(): { x: number; y: number; width: number; height: number } { return { ...this._page.pageImageableArea }; }
-  workbookName(): string { return this._page.workbookName; }
-  worksheetName(): string { return this._page.worksheetName; }
+  rowPage(): AxisPageModel {
+    return { ...this._page.rowPage };
+  }
+  paperSize(): { width: number; height: number } {
+    return { ...this._page.paperSize };
+  }
+  pageImageableArea(): { x: number; y: number; width: number; height: number } {
+    return { ...this._page.pageImageableArea };
+  }
+  workbookName(): string {
+    return this._page.workbookName;
+  }
+  worksheetName(): string {
+    return this._page.worksheetName;
+  }
   /** @internal */
-  _model(): PageModel { return this._page; }
+  _model(): PageModel {
+    return this._page;
+  }
 }

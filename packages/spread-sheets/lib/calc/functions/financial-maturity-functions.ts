@@ -1,5 +1,12 @@
 import { define, type DefinedFunction } from './common.ts';
-import { dateArg, basisArg, isErr, validSerial, roundDate, numericResult } from './financial-bond-arguments.ts';
+import {
+  dateArg,
+  basisArg,
+  isErr,
+  validSerial,
+  roundDate,
+  numericResult,
+} from './financial-bond-arguments.ts';
 import { error, ErrorCode } from '../values.ts';
 import { basisDays, yearBasis } from './financial-bond-calendar.ts';
 
@@ -13,7 +20,12 @@ export const FINANCIAL_MATURITY_FUNCTIONS: DefinedFunction[] = [
     if (isErr(maturity)) return maturity;
     if (isErr(issue)) return issue;
     if (isErr(basis)) return basis;
-    if (!validSerial(settlement) || !validSerial(maturity) || !validSerial(issue)) return error(ErrorCode.num);
+    if (
+      !validSerial(settlement) ||
+      !validSerial(maturity) ||
+      !validSerial(issue)
+    )
+      return error(ErrorCode.num);
     const settlementDate = roundDate(settlement);
     const maturityDate = roundDate(maturity);
     const issueDate = roundDate(issue);
@@ -23,8 +35,17 @@ export const FINANCIAL_MATURITY_FUNCTIONS: DefinedFunction[] = [
     // or settlement is not before maturity.
     const daysIssueToSettlement = basisDays(issueDate, settlementDate, basis);
     const daysIssueToMaturity = basisDays(issueDate, maturityDate, basis);
-    const daysSettlementToMaturity = basisDays(settlementDate, maturityDate, basis);
-    if (daysIssueToSettlement < 0 || daysSettlementToMaturity <= 0 || daysIssueToMaturity < 0) return error(ErrorCode.num);
+    const daysSettlementToMaturity = basisDays(
+      settlementDate,
+      maturityDate,
+      basis,
+    );
+    if (
+      daysIssueToSettlement < 0 ||
+      daysSettlementToMaturity <= 0 ||
+      daysIssueToMaturity < 0
+    )
+      return error(ErrorCode.num);
     const b = yearBasis(basis, issueDate, maturityDate);
     const value =
       (100 + (rate * 100 * daysIssueToMaturity) / b) /
@@ -41,7 +62,12 @@ export const FINANCIAL_MATURITY_FUNCTIONS: DefinedFunction[] = [
     if (isErr(maturity)) return maturity;
     if (isErr(issue)) return issue;
     if (isErr(basis)) return basis;
-    if (!validSerial(settlement) || !validSerial(maturity) || !validSerial(issue)) return error(ErrorCode.num);
+    if (
+      !validSerial(settlement) ||
+      !validSerial(maturity) ||
+      !validSerial(issue)
+    )
+      return error(ErrorCode.num);
     const settlementDate = roundDate(settlement);
     const maturityDate = roundDate(maturity);
     const issueDate = roundDate(issue);
@@ -55,7 +81,8 @@ export const FINANCIAL_MATURITY_FUNCTIONS: DefinedFunction[] = [
     const dsm = basisDays(settlementDate, maturityDate, basis);
     if (dsm <= 0) return error(ErrorCode.num);
     const value =
-      ((100 + (rate * 100 * dim) / b) / (price + (rate * 100 * a) / b) - 1) * (b / dsm);
+      ((100 + (rate * 100 * dim) / b) / (price + (rate * 100 * a) / b) - 1) *
+      (b / dsm);
     return numericResult(value);
   }),
 ];

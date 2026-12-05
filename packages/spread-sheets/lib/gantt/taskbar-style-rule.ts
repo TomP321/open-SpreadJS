@@ -22,7 +22,9 @@ export class TaskbarStyleRule {
   constructor(name?: string) {
     if (name !== undefined) this.name = name;
   }
-  match(_task: Task | TaskbarRuleTask): boolean { return false; }
+  match(_task: Task | TaskbarRuleTask): boolean {
+    return false;
+  }
   getFromDate(task: Task | TaskbarRuleTask): Date | undefined {
     return task.startDisplayed ?? task.start ?? undefined;
   }
@@ -32,12 +34,20 @@ export class TaskbarStyleRule {
   /** Sostituisce solo lo stile; non ripristina name, typeName o il comportamento personalizzato. */
   fromJSON(styleSetting: unknown): void {
     // The JSON setter accepts partial style settings without normalizing or validating the stored style.
-    const value = styleSetting as { style?: Record<string, unknown> } | null | undefined;
+    const value = styleSetting as
+      { style?: Record<string, unknown> } | null | undefined;
     this.style = value?.style;
   }
-  toJSON(): { name: string; style?: Record<string, unknown>; typeName?: string } {
-    return { name: this.name, ...(this.style === undefined ? {} : { style: this.style }),
-      ...(this.typeName === undefined ? {} : { typeName: this.typeName }) };
+  toJSON(): {
+    name: string;
+    style?: Record<string, unknown>;
+    typeName?: string;
+  } {
+    return {
+      name: this.name,
+      ...(this.style === undefined ? {} : { style: this.style }),
+      ...(this.typeName === undefined ? {} : { typeName: this.typeName }),
+    };
   }
 }
 instanceProperties(TaskbarStyleRule, 'name', 'style', 'typeName');

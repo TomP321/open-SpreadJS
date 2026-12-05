@@ -16,10 +16,21 @@ import { GC } from '@mescius/spread-sheets';
 import { ValidationCriteria } from '../lib/dialogs/DialogHost.tsx';
 import { englishResources } from '../lib/resources.ts';
 
-const designer: any = { gc: GC, resources: englishResources, getWorkbook: () => null, invalidate: () => undefined };
+const designer: any = {
+  gc: GC,
+  resources: englishResources,
+  getWorkbook: () => null,
+  invalidate: () => undefined,
+};
 
 function text(data: Record<string, unknown>): string {
-  const html = renderToStaticMarkup(React.createElement(ValidationCriteria, { designer, data, update: () => undefined } as any));
+  const html = renderToStaticMarkup(
+    React.createElement(ValidationCriteria, {
+      designer,
+      data,
+      update: () => undefined,
+    } as any),
+  );
   return html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 }
 
@@ -28,7 +39,9 @@ describe('TASK 156 DV Settings DOM order (trial innerText parity)', () => {
     const t = text({ validationType: 'List', operator: 6 });
     expect(t.indexOf('Ignore Blank')).toBeGreaterThan(t.indexOf('Data:'));
     expect(t.indexOf('In-cell dropdown')).toBeLessThan(t.indexOf('Source:'));
-    expect(t.indexOf('Ignore Blank')).toBeLessThan(t.indexOf('In-cell dropdown'));
+    expect(t.indexOf('Ignore Blank')).toBeLessThan(
+      t.indexOf('In-cell dropdown'),
+    );
   });
   it('Whole number and Text length: Ignore Blank precedes Minimum/Maximum', () => {
     for (const kind of ['Whole number', 'Decimal', 'Text length']) {
@@ -39,9 +52,13 @@ describe('TASK 156 DV Settings DOM order (trial innerText parity)', () => {
   });
   it('Date uses Start/End Date after the checkbox; Custom shows Formula', () => {
     const date = text({ validationType: 'Date', operator: 6 });
-    expect(date.indexOf('Ignore Blank')).toBeLessThan(date.indexOf('Start Date:'));
+    expect(date.indexOf('Ignore Blank')).toBeLessThan(
+      date.indexOf('Start Date:'),
+    );
     const custom = text({ validationType: 'Custom', operator: 6 });
     expect(custom).toContain('Formula:');
-    expect(custom.indexOf('Ignore Blank')).toBeLessThan(custom.indexOf('Formula:'));
+    expect(custom.indexOf('Ignore Blank')).toBeLessThan(
+      custom.indexOf('Formula:'),
+    );
   });
 });

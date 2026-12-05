@@ -17,12 +17,22 @@ export function useFormulaBarName(displayName: string) {
   };
   const handleNameCommit = (): void => {
     // TASK 147/159/161: navigate or define a name, restoring the last valid text on invalid input.
-    const plainReference = !!parseNameBoxEntry(designer, nameValue) || (() => {
-      const target = resolveReference(designer, nameValue);
-      return !!target && !target.name;
-    })();
+    const plainReference =
+      !!parseNameBoxEntry(designer, nameValue) ||
+      (() => {
+        const target = resolveReference(designer, nameValue);
+        return !!target && !target.name;
+      })();
     if (!designer.commitReference(nameValue)) {
-      designer.showMessageBox(messageText(designer, 'nameBoxInvalid', 'You must enter a valid reference you want to go to, or type a valid name for the selection.'), messageText(designer, 'designerDialogTitle', 'SpreadJS Designer'), 3);
+      designer.showMessageBox(
+        messageText(
+          designer,
+          'nameBoxInvalid',
+          'You must enter a valid reference you want to go to, or type a valid name for the selection.',
+        ),
+        messageText(designer, 'designerDialogTitle', 'SpreadJS Designer'),
+        3,
+      );
       setNameValue(committedName.current);
     } else if (nameValue !== '') {
       if (plainReference) {

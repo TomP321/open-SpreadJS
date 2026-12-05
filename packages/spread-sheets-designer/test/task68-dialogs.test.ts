@@ -16,15 +16,36 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
-import { executeDesignerCommand, executeDesignerSpecial } from '../lib/designer-commands.ts';
-import { applyBuiltin } from '../lib/commands/actions.ts';
-import { showInsertCellsDialog, showDeleteCellsDialog } from '../lib/designer-dialogs.ts';
-import { showDefaultDimensionDialog, showDimensionDialog, showProtectSheet } from '../lib/designer-sheet-dialogs.ts';
 import {
-  showGoalSeek, showInsertSlicerDialog, showInsertTable, showNewName, showSubtotal, showTextToColumns,
+  executeDesignerCommand,
+  executeDesignerSpecial,
+} from '../lib/designer-commands.ts';
+import { applyBuiltin } from '../lib/commands/actions.ts';
+import {
+  showInsertCellsDialog,
+  showDeleteCellsDialog,
+} from '../lib/designer-dialogs.ts';
+import {
+  showDefaultDimensionDialog,
+  showDimensionDialog,
+  showProtectSheet,
+} from '../lib/designer-sheet-dialogs.ts';
+import {
+  showGoalSeek,
+  showInsertSlicerDialog,
+  showInsertTable,
+  showNewName,
+  showSubtotal,
+  showTextToColumns,
 } from '../lib/designer-data-dialogs.ts';
-import { showBarcodeDialog, showChartCommandDialog } from '../lib/designer-shapes.ts';
-import { addCellState, showManageCellStatesDialog } from '../lib/designer-custom-styles.ts';
+import {
+  showBarcodeDialog,
+  showChartCommandDialog,
+} from '../lib/designer-shapes.ts';
+import {
+  addCellState,
+  showManageCellStatesDialog,
+} from '../lib/designer-custom-styles.ts';
 import { showPageSetup } from '../lib/designer-print.ts';
 
 function makeSheet(workbook: GC.Spread.Sheets.Workbook) {
@@ -36,14 +57,23 @@ function makeSheet(workbook: GC.Spread.Sheets.Workbook) {
     ['East', 75, 80, 90, 100, null],
     ['West', 110, 115, 105, 130, null],
   ];
-  rows.forEach((row, r) => row.forEach((value, c) => { if (value !== null) sheet.setValue(r, c, value); }));
-  for (let r = 1; r <= 4; r++) sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
+  rows.forEach((row, r) =>
+    row.forEach((value, c) => {
+      if (value !== null) sheet.setValue(r, c, value);
+    }),
+  );
+  for (let r = 1; r <= 4; r++)
+    sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
   workbook.calculate();
   sheet.setActiveCell(1, 1);
   return sheet;
 }
 
-interface Opened { name: string; data: any; ok: (data: any) => void }
+interface Opened {
+  name: string;
+  data: any;
+  ok: (data: any) => void;
+}
 
 function makeDesigner(workbook: GC.Spread.Sheets.Workbook) {
   const opened: Opened[] = [];
@@ -61,12 +91,18 @@ function makeDesigner(workbook: GC.Spread.Sheets.Workbook) {
     opened,
     boxes,
     getCommand: () => undefined,
-    executeSpecial: (name: string, value: unknown) => executeDesignerSpecial(d, name, value),
+    executeSpecial: (name: string, value: unknown) =>
+      executeDesignerSpecial(d, name, value),
     runUndoable: (_name: string, _args: any) => undefined,
     print: () => undefined,
     showCameraDialog: () => undefined,
     showSparklineDialog: () => undefined,
-    showDialog: (name: string, data: any, success: (data: any) => void, error?: (error: unknown) => void) => {
+    showDialog: (
+      name: string,
+      data: any,
+      success: (data: any) => void,
+      error?: (error: unknown) => void,
+    ) => {
       const record: Opened = { name, data, ok: success };
       opened.push(record);
       d.dialog = { name, data, success, error: error ?? (() => undefined) };
@@ -79,20 +115,40 @@ function makeDesigner(workbook: GC.Spread.Sheets.Workbook) {
       d.dialog = null;
       if (!dialog) return;
       if (submit) {
-        try { dialog.success?.(dialog.data); } catch (error) { dialog.error?.(error); }
+        try {
+          dialog.success?.(dialog.data);
+        } catch (error) {
+          dialog.error?.(error);
+        }
       } else dialog.error?.(new Error('Cancelled'));
     },
-    showMessageBox: (text: string, title: string) => { boxes.push({ text, title }); },
-    executeCommand: (name: string, property?: string, value?: unknown) => executeDesignerCommand(d, name, property, value),
+    showMessageBox: (text: string, title: string) => {
+      boxes.push({ text, title });
+    },
+    executeCommand: (name: string, property?: string, value?: unknown) =>
+      executeDesignerCommand(d, name, property, value),
   };
   /* Real openers so the routing test observes the actual template names. */
   const real: Record<string, (...args: any[]) => void> = {
-    showInsertCellsDialog, showDeleteCellsDialog, showDimensionDialog, showDefaultDimensionDialog,
-    showProtectSheet, showPageSetup, showInsertTable, showGoalSeek, showSubtotal, showTextToColumns,
-    showManageCellStatesDialog, showInsertSlicerDialog, showBarcodeDialog, showChartCommandDialog, addCellState,
+    showInsertCellsDialog,
+    showDeleteCellsDialog,
+    showDimensionDialog,
+    showDefaultDimensionDialog,
+    showProtectSheet,
+    showPageSetup,
+    showInsertTable,
+    showGoalSeek,
+    showSubtotal,
+    showTextToColumns,
+    showManageCellStatesDialog,
+    showInsertSlicerDialog,
+    showBarcodeDialog,
+    showChartCommandDialog,
+    addCellState,
     showNewName,
   };
-  for (const [key, fn] of Object.entries(real)) d[key] = (...args: any[]) => fn(d, ...args);
+  for (const [key, fn] of Object.entries(real))
+    d[key] = (...args: any[]) => fn(d, ...args);
   return d;
 }
 
@@ -132,7 +188,10 @@ describe('TASK 68 executeCommand routing (official commandMap names)', () => {
       const wide = command === 'subtotal';
       sheet.setSelection(0, 0, wide ? 5 : 1, wide ? 2 : 1);
       expect(d.executeCommand(command), command).toBe(true);
-      expect(d.opened.map((o: Opened) => o.name), command).toContain(template);
+      expect(
+        d.opened.map((o: Opened) => o.name),
+        command,
+      ).toContain(template);
     }
   });
 
@@ -143,7 +202,9 @@ describe('TASK 68 executeCommand routing (official commandMap names)', () => {
     d.executeCommand('selectData');
     expect(d.opened).toHaveLength(0);
     d.executeCommand('moveChartDialog');
-    expect(d.opened.map((o: Opened) => o.name)).toContain('moveChartDialogTemplate');
+    expect(d.opened.map((o: Opened) => o.name)).toContain(
+      'moveChartDialogTemplate',
+    );
   });
 
   it('still returns false for unknown names (no accidental routing)', () => {
@@ -155,7 +216,12 @@ describe('TASK 68 executeCommand routing (official commandMap names)', () => {
 describe('TASK 68 no error box on Cancel', () => {
   it('closing a dialog does not show an "Error: Cancelled" message box', () => {
     const { d, sheet } = makeAll();
-    for (const command of ['insertTable', 'goalSeek', 'subtotal', 'textToColumn']) {
+    for (const command of [
+      'insertTable',
+      'goalSeek',
+      'subtotal',
+      'textToColumn',
+    ]) {
       d.opened.length = 0;
       d.boxes.length = 0;
       // TASK 158: the Subtotal guard needs a multi-row selection (see the case above); every
@@ -204,7 +270,9 @@ describe('TASK 68 dialog defaults', () => {
     const record = d.opened[0]!;
     expect(record.data.barcodeType).toBe('');
     let inserted = false;
-    d.runUndoable = (name: string) => { if (name === 'applyBarcode') inserted = true; };
+    d.runUndoable = (name: string) => {
+      if (name === 'applyBarcode') inserted = true;
+    };
     record.ok({ ...record.data });
     expect(inserted).toBe(false);
     record.ok({ ...record.data, barcodeType: 'QRCODE', value: 'hi' });
@@ -219,9 +287,13 @@ describe('TASK 68 Standard Height / Standard Width', () => {
     expect(d.opened[0]!.name).toBe('defaultRowHeightDialogTemplate');
     expect(d.opened[0]!.data.size).toBe(sheet.getRowHeight(0));
     const applied: [string, any][] = [];
-    d.runUndoable = (name: string, args: any) => { applied.push([name, args]); };
+    d.runUndoable = (name: string, args: any) => {
+      applied.push([name, args]);
+    };
     d.opened[0]!.ok({ size: 30 });
-    expect(applied).toEqual([['setDefaultDimensionSize', { axis: 'row', value: 30 }]]);
+    expect(applied).toEqual([
+      ['setDefaultDimensionSize', { axis: 'row', value: 30 }],
+    ]);
     // The action itself: setRowHeight(-1) changes the default for rows without an explicit height.
     applyBuiltin(d, 'setDefaultDimensionSize', { axis: 'row', value: 30 });
     expect((sheet as any).getDefaultRowHeight()).toBe(30);

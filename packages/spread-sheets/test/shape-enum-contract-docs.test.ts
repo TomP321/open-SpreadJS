@@ -23,13 +23,23 @@ it('publishes shape enum docs only in the intended namespace, without changing e
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(26);
   expect(documented.match(/\/\*\*/g)).toHaveLength(26);
-  expect(documented).toContain('le immagini flottanti usano contain per center');
-  expect(documented).toContain('il rendering delle forme usa un unico tratteggio per qualsiasi codice diverso da zero');
-  expect(documented).toContain('enum ImageLayout { center = 1 } enum HorizontalAlign { center = 1 }');
-  expect(documented).toContain('declare namespace Other { enum TextDirection {} }');
+  expect(documented).toContain(
+    'le immagini flottanti usano contain per center',
+  );
+  expect(documented).toContain(
+    'il rendering delle forme usa un unico tratteggio per qualsiasi codice diverso da zero',
+  );
+  expect(documented).toContain(
+    'enum ImageLayout { center = 1 } enum HorizontalAlign { center = 1 }',
+  );
+  expect(documented).toContain(
+    'declare namespace Other { enum TextDirection {} }',
+  );
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

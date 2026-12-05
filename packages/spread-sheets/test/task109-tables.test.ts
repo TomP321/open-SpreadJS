@@ -14,8 +14,13 @@ function makeSheet(): { sheet: any; layoutCalls: number[] } {
   const workbook = new GC.Spread.Sheets.Workbook();
   const sheet = workbook.getActiveSheet() as any;
   const layoutCalls: number[] = [];
-  sheet.batch.onInvalidate = (layout: boolean) => { layoutCalls.push(layout ? 1 : 0); };
-  sheet.setValue(0, 0, 'Q'); sheet.setValue(0, 1, 'Region'); sheet.setValue(1, 0, 5); sheet.setValue(1, 1, 7);
+  sheet.batch.onInvalidate = (layout: boolean) => {
+    layoutCalls.push(layout ? 1 : 0);
+  };
+  sheet.setValue(0, 0, 'Q');
+  sheet.setValue(0, 1, 'Region');
+  sheet.setValue(1, 0, 5);
+  sheet.setValue(1, 1, 7);
   return { sheet, layoutCalls };
 }
 
@@ -35,7 +40,9 @@ describe('TASK 109 table changes invalidate the resolved-style cache', () => {
     expect(sheet.getActualStyle(1, 1).backColor).toBeUndefined();
     table.bandRows(true);
     expect(sheet.getActualStyle(1, 1).backColor).toBe('#dce7f1');
-    expect(layoutCalls.filter((layout) => layout === 1).length).toBeGreaterThanOrEqual(3);
+    expect(
+      layoutCalls.filter((layout) => layout === 1).length,
+    ).toBeGreaterThanOrEqual(3);
   });
 
   it('tables.remove invalidates too, so the pre-conversion styles come back', () => {

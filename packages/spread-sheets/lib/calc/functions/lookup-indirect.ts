@@ -12,7 +12,9 @@ export function indirectReference(args: Args, ctx: EvalContext): Value {
   let sheet = ctx.sheet;
   let address = trimmed;
   if (sheetMatch) {
-    const name = sheetMatch[1] ? sheetMatch[1].replace(/''/g, "'") : sheetMatch[2]!;
+    const name = sheetMatch[1]
+      ? sheetMatch[1].replace(/''/g, "'")
+      : sheetMatch[2]!;
     const found = ctx.host.sheetFromName(name.trim());
     if (!found) return error(ErrorCode.ref);
     sheet = found;
@@ -53,11 +55,22 @@ export function indirectReference(args: Args, ctx: EvalContext): Value {
   return referenceFromArea({ sheet, r1, c1, r2, c2 });
 }
 
-function convertR1C1(text: string, row: number, col: number): string | undefined {
+function convertR1C1(
+  text: string,
+  row: number,
+  col: number,
+): string | undefined {
   const normalized = text.toUpperCase();
-  const cell = /^R(\[(-?\d+)\]|(\d+))?C(\[(-?\d+)\]|(\d+))?(?::R(\[(-?\d+)\]|(\d+))?C(\[(-?\d+)\]|(\d+))?)?$/.exec(normalized);
+  const cell =
+    /^R(\[(-?\d+)\]|(\d+))?C(\[(-?\d+)\]|(\d+))?(?::R(\[(-?\d+)\]|(\d+))?C(\[(-?\d+)\]|(\d+))?)?$/.exec(
+      normalized,
+    );
   if (!cell) return undefined;
-  const parse = (bracket: string | undefined, absolute: string | undefined, base: number) => {
+  const parse = (
+    bracket: string | undefined,
+    absolute: string | undefined,
+    base: number,
+  ) => {
     if (absolute !== undefined) return Number(absolute) - 1;
     return base + (bracket !== undefined ? Number(bracket.slice(1, -1)) : 0);
   };

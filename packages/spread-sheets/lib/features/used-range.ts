@@ -16,30 +16,65 @@ import { union, type Box } from './used-range-union.ts';
 
 const USED = GC.Spread.Sheets.UsedRangeType;
 const SheetArea = GC.Spread.Sheets.SheetArea;
-const AREAS = [SheetArea.viewport, SheetArea.rowHeader, SheetArea.colHeader, SheetArea.corner];
+const AREAS = [
+  SheetArea.viewport,
+  SheetArea.rowHeader,
+  SheetArea.colHeader,
+  SheetArea.corner,
+];
 
-export function usedRange(sheet: Worksheet, type: number | undefined): Range | null {
+export function usedRange(
+  sheet: Worksheet,
+  type: number | undefined,
+): Range | null {
   if (type === undefined) return null;
-  const all = (type >>> 0) === (USED.all >>> 0);
+  const all = type >>> 0 === USED.all >>> 0;
   const has = (kind: number) => all || (type & kind) === kind;
   const boxes: Box[] = [];
   for (const area of AREAS) {
     const data = sheet.area(area);
-    if (has(USED.data) || has(USED.formula) || has(USED.style) || has(USED.tag) || has(USED.dataValidation))
+    if (
+      has(USED.data) ||
+      has(USED.formula) ||
+      has(USED.style) ||
+      has(USED.tag) ||
+      has(USED.dataValidation)
+    )
       for (const [row, col, cell] of data.cells.entries()) {
         const included =
-          (has(USED.data) && (cell.value !== undefined && cell.value !== null || cell.formula || cell.defaultValue !== undefined)) ||
+          (has(USED.data) &&
+            ((cell.value !== undefined && cell.value !== null) ||
+              cell.formula ||
+              cell.defaultValue !== undefined)) ||
           (has(USED.formula) && cell.formula) ||
-          (has(USED.style) && cell.style && (typeof cell.style === 'string' || Object.keys(cell.style).length || (cell.style instanceof Style && getFont(cell.style) !== undefined))) ||
+          (has(USED.style) &&
+            cell.style &&
+            (typeof cell.style === 'string' ||
+              Object.keys(cell.style).length ||
+              (cell.style instanceof Style &&
+                getFont(cell.style) !== undefined))) ||
           (has(USED.tag) && cell.tag !== undefined) ||
           (has(USED.dataValidation) && cell.validator);
         if (included) boxes.push({ row, col, rowCount: 1, colCount: 1 });
       }
-    if (has(USED.span)) for (const span of data.spans) boxes.push({ row: span.row, col: span.col, rowCount: span.rowCount, colCount: span.colCount });
-    if (has(USED.rowStyle)) for (const row of data.rowStyles.keys()) boxes.push({ row, col: 0, rowCount: 1, colCount: -1 });
-    if (has(USED.colStyle)) for (const col of data.colStyles.keys()) boxes.push({ row: 0, col, rowCount: -1, colCount: 1 });
+    if (has(USED.span))
+      for (const span of data.spans)
+        boxes.push({
+          row: span.row,
+          col: span.col,
+          rowCount: span.rowCount,
+          colCount: span.colCount,
+        });
+    if (has(USED.rowStyle))
+      for (const row of data.rowStyles.keys())
+        boxes.push({ row, col: 0, rowCount: 1, colCount: -1 });
+    if (has(USED.colStyle))
+      for (const col of data.colStyles.keys())
+        boxes.push({ row: 0, col, rowCount: -1, colCount: 1 });
   }
-  if (has(USED.comment)) for (const [row, col] of sheet.comments.positions()) boxes.push({ row, col, rowCount: 1, colCount: 1 });
+  if (has(USED.comment))
+    for (const [row, col] of sheet.comments.positions())
+      boxes.push({ row, col, rowCount: 1, colCount: 1 });
   if (has(USED.axis)) {
     // The trial reports the whole grouped run (summary and detail rows) and
     // keeps the `-1` extent on the crossed axis.

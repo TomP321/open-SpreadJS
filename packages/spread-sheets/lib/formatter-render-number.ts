@@ -1,14 +1,23 @@
 import * as SSF from 'ssf';
 import { splitSections } from './formatter-sections.ts';
-import { sectionScaleDivisor, sectionKeepsNativeScale } from './formatter-scale.ts';
+import {
+  sectionScaleDivisor,
+  sectionKeepsNativeScale,
+} from './formatter-scale.ts';
 import { fractionText } from './formatter-fraction.ts';
 import { officialNumberSection } from './formatter-number-section.ts';
 import { looseNumberText } from './formatter-loose-number.ts';
 
-export function renderNumberSection(format: string, section: string, raw: number): string {
+export function renderNumberSection(
+  format: string,
+  section: string,
+  raw: number,
+): string {
   let text: string;
   const sections = splitSections(format);
-  const conditional = sections.slice(0, 2).some((s) => /\[(?:[<>]=?|=|<>)/.test(s));
+  const conditional = sections
+    .slice(0, 2)
+    .some((s) => /\[(?:[<>]=?|=|<>)/.test(s));
   /* TASK 155 item 5 (probes `.probe/t155/d-trial.json`/`f-trial.json`, trial `formats2`/
    * `scaling_rewrite`): a bare comma touching the section's last placeholder scales the
    * value down (`#,##0,"K"` 1234 -> "1K", `#,##0.0,"K"` 1234567 -> "1,234.6K", `#,"K"` ->
@@ -19,7 +28,8 @@ export function renderNumberSection(format: string, section: string, raw: number
    * "-1,234.50" on +1234.5): a literal minus at the head of a section is TEXT, not the sign
    * marker — the trial shows it for BOTH signs and adds the value's own sign; SSF does
    * exactly that when it receives the signed value. */
-  const headDash = /^\s*(?:\[[^\]]*\]\s*)*-/.test(section) && /[#0]/.test(section);
+  const headDash =
+    /^\s*(?:\[[^\]]*\]\s*)*-/.test(section) && /[#0]/.test(section);
   /* TASK 155 item 5 (probes `.probe/t155/{e,f,g,h,i,j,k,l}-trial.json`, trial `fractions`/
    * `fractions2`/`fraction_matrix`/`frac_probe`/`frac_tiny`/`frac_bounds`/`frac_cut`/
    * `frac_pad`): the `?/?` fraction family follows the trial's own rendering — candidate
@@ -33,18 +43,26 @@ export function renderNumberSection(format: string, section: string, raw: number
    * for a fraction render. */
   const negativeSection = sections.length >= 2 && raw < 0 && !conditional;
   const fractionRender = fractionText(section, raw, !negativeSection);
-  const numericFormat = officialNumberSection(section.replace(/\[(?:<=|>=|<>|<|>|=)-?[\d.]+\]/g, ''), Math.abs(raw));
+  const numericFormat = officialNumberSection(
+    section.replace(/\[(?:<=|>=|<>|<|>|=)-?[\d.]+\]/g, ''),
+    Math.abs(raw),
+  );
   // SSF's own scaling only applies when the section code still ENDS with the scale commas;
   // every rewritten form receives the pre-scaled value.
-  const engineValue = divisor === 1 || sectionKeepsNativeScale(numericFormat) ? raw : raw / divisor;
+  const engineValue =
+    divisor === 1 || sectionKeepsNativeScale(numericFormat)
+      ? raw
+      : raw / divisor;
   try {
-    text = fractionRender !== null
-      ? fractionRender
-      : SSF.format(numericFormat, Math.abs(engineValue));
+    text =
+      fractionRender !== null
+        ? fractionRender
+        : SSF.format(numericFormat, Math.abs(engineValue));
   } catch {
     // TASK 116: group placeholders SSF rejects are rendered with the trial's rule.
     const loose = looseNumberText(numericFormat, engineValue);
-    if (loose === null) throw new Error(`unsupported format |${numericFormat}|`);
+    if (loose === null)
+      throw new Error(`unsupported format |${numericFormat}|`);
     text = loose;
   }
   /* TASK 155 item 5 (probe `.probe/t155/so4.json` `condition_sections`): the sign is a
@@ -56,15 +74,21 @@ export function renderNumberSection(format: string, section: string, raw: number
    * `#,##0.00;[Red]-#,##0.00` -> "-1,234.50" (TASK 116), `-5` with `[>1000]0;[<0]0` -> "5". */
   const sectionIndex = sections.indexOf(section);
   const selectedConditional = /\[(?:<=|>=|<>|<|>|=)-?[\d.]+\]/.test(section);
-  const negativeSlot = raw < 0 && sectionIndex === 1 && (selectedConditional || !conditional);
-  if (fractionRender === null && engineValue < 0 && !negativeSlot
-    && (headDash || !/^-/.test(text)))
+  const negativeSlot =
+    raw < 0 && sectionIndex === 1 && (selectedConditional || !conditional);
+  if (
+    fractionRender === null &&
+    engineValue < 0 &&
+    !negativeSlot &&
+    (headDash || !/^-/.test(text))
+  )
     text = '-' + text;
   const exponent = section.match(/[eE][+-](0+)/)?.[1].length;
   if (exponent)
     text = text.replace(
       /([eE][+-]?)(\d+)/,
-      (_match, prefix: string, digits: string) => prefix + digits.padStart(exponent, '0'),
+      (_match, prefix: string, digits: string) =>
+        prefix + digits.padStart(exponent, '0'),
     );
   return text;
 }

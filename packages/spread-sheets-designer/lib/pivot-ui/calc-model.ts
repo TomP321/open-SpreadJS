@@ -4,9 +4,13 @@ export function formulaReference(name: string): string {
 }
 
 export function stringList(value: unknown): string[] {
-  return Array.isArray(value) ? value.filter((item): item is string => typeof item === 'string') : [];
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === 'string')
+    : [];
 }
 
 export function appendReference(formula: string, name: string): string {
-  return formula ? `${formula} ${formulaReference(name)}` : `=${formulaReference(name)}`;
+  return formula
+    ? `${formula} ${formulaReference(name)}`
+    : `=${formulaReference(name)}`;
 }

@@ -7,30 +7,62 @@ import type { IconName } from './comment-ui-icons.ts';
 import { iconSvg } from './comment-ui-icons.ts';
 
 export const commentPostMethods = {
-  post(row: number, col: number, input: HTMLElement, thread?: ThreadedComment): void {
+  post(
+    row: number,
+    col: number,
+    input: HTMLElement,
+    thread?: ThreadedComment,
+  ): void {
     const sheet = this.sheet;
     if (!sheet) return;
     const fullText = (input.textContent ?? '').replace(/\u00a0/g, ' ');
-    const editingIndex = input.dataset.editing !== undefined ? Number(input.dataset.editing) : undefined;
+    const editingIndex =
+      input.dataset.editing !== undefined
+        ? Number(input.dataset.editing)
+        : undefined;
     if (!fullText.trim()) return;
     const message = typedTextToBlocks(fullText);
     let target = thread ?? sheet.threadedComments.get(row, col);
     if (!target) target = sheet.threadedComments.add(row, col) ?? undefined;
     if (target) {
-      if (editingIndex !== undefined && target.get(editingIndex)) target.set(editingIndex, { message, createdAt: new Date(), authorId: target.get(editingIndex)?.authorId ?? UserManager.current() ?? '' });
-      else target.add({ message, createdAt: new Date(), authorId: UserManager.current() ?? '' });
+      if (editingIndex !== undefined && target.get(editingIndex))
+        target.set(editingIndex, {
+          message,
+          createdAt: new Date(),
+          authorId:
+            target.get(editingIndex)?.authorId ?? UserManager.current() ?? '',
+        });
+      else
+        target.add({
+          message,
+          createdAt: new Date(),
+          authorId: UserManager.current() ?? '',
+        });
       if (target.resolved()) target.resolved(false);
     }
     this.pendingNewThread = false;
     this.showCard(row, col, false);
-    void row; void col;
+    void row;
+    void col;
   },
 
-  svgButton(name: IconName, title: string, onClick: (event: MouseEvent) => void): HTMLElement {
+  svgButton(
+    name: IconName,
+    title: string,
+    onClick: (event: MouseEvent) => void,
+  ): HTMLElement {
     const button = el('button', 'os-thread-icon', {
-      border: 'none', background: 'transparent', cursor: 'pointer', color: '#5b5b5b',
-      width: '18px', height: '18px', padding: '0',
-      display: 'flex', alignItems: 'center', justifyContent: 'center', flex: '0 0 auto',
+      border: 'none',
+      background: 'transparent',
+      cursor: 'pointer',
+      color: '#5b5b5b',
+      width: '18px',
+      height: '18px',
+      padding: '0',
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      flex: '0 0 auto',
     });
     button.title = title;
     button.append(iconSvg(name, 16, '#5b5b5b'));
@@ -41,7 +73,10 @@ export const commentPostMethods = {
 
   hasCardFocus(): boolean {
     if (!this.card) return false;
-    const active = this.view.root.getRootNode() instanceof Document ? document.activeElement : null;
+    const active =
+      this.view.root.getRootNode() instanceof Document
+        ? document.activeElement
+        : null;
     return !!(active && this.card.contains(active));
   },
 
@@ -59,9 +94,14 @@ export const commentPostMethods = {
     let left = pos.x + pos.w + 4;
     let top = pos.y - 6;
     const cardHeight = this.card.offsetHeight || 110;
-    if (left + 265 > this.view.viewportX + this.view.viewWidth) left = Math.max(this.view.viewportX, pos.x - 265);
-    if (top + cardHeight > this.view.viewportY + this.view.viewHeight) top = Math.max(this.view.viewportY, this.view.viewportY + this.view.viewHeight - cardHeight - 4);
+    if (left + 265 > this.view.viewportX + this.view.viewWidth)
+      left = Math.max(this.view.viewportX, pos.x - 265);
+    if (top + cardHeight > this.view.viewportY + this.view.viewHeight)
+      top = Math.max(
+        this.view.viewportY,
+        this.view.viewportY + this.view.viewHeight - cardHeight - 4,
+      );
     this.card.style.left = `${left}px`;
     this.card.style.top = `${top}px`;
-  }
+  },
 } satisfies ThisType<CommentUiState>;

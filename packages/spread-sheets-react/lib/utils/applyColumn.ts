@@ -3,12 +3,29 @@ import { GC } from '@mescius/spread-sheets';
 import type { ColumnProp } from '../props.ts';
 import { invoke, unsupported, type RecordValue } from './runtime.ts';
 
-export function applyColumn(sheet: GC.Spread.Sheets.Worksheet, index: number, props: ColumnProp, previous: ColumnProp): void {
-  for (const key of new Set([...Object.keys(previous), ...Object.keys(props)])) {
+export function applyColumn(
+  sheet: GC.Spread.Sheets.Worksheet,
+  index: number,
+  props: ColumnProp,
+  previous: ColumnProp,
+): void {
+  for (const key of new Set([
+    ...Object.keys(previous),
+    ...Object.keys(props),
+  ])) {
     // Enumerare le chiavi effettive a runtime rileva anche le prop di colonna non supportate.
     const nextValue = (props as RecordValue)[key];
     if (Object.is(nextValue, (previous as RecordValue)[key])) continue;
-    const columnDefaults: RecordValue = { width: sheet.defaults.colWidth, visible: true, resizable: true, style: null, headerStyle: null, headerText: null, formatter: 'General', cellType: null };
+    const columnDefaults: RecordValue = {
+      width: sheet.defaults.colWidth,
+      visible: true,
+      resizable: true,
+      style: null,
+      headerStyle: null,
+      headerText: null,
+      formatter: 'General',
+      cellType: null,
+    };
     const value = nextValue ?? columnDefaults[key];
     // L’accesso dinamico perde l’associazione tra chiave della prop e tipo del valore.
     // Ogni ramo si basa su ColumnProp e sui relativi default.
@@ -29,7 +46,12 @@ export function applyColumn(sheet: GC.Spread.Sheets.Worksheet, index: number, pr
         break;
       case 'headerStyle':
         // Lo stile dell’intestazione usa la stessa firma di compatibilità e il reset a null.
-        sheet.setStyle(0, index, value as GC.Spread.Sheets.Style, GC.Spread.Sheets.SheetArea.colHeader);
+        sheet.setStyle(
+          0,
+          index,
+          value as GC.Spread.Sheets.Style,
+          GC.Spread.Sheets.SheetArea.colHeader,
+        );
         break;
       case 'headerText':
         sheet.setValue(0, index, value, GC.Spread.Sheets.SheetArea.colHeader);
@@ -39,7 +61,8 @@ export function applyColumn(sheet: GC.Spread.Sheets.Worksheet, index: number, pr
         invoke(sheet.getRange(-1, index, -1, 1), key, value);
         break;
       case 'children':
-        if (React.Children.count(value as React.ReactNode)) unsupported('Column.children');
+        if (React.Children.count(value as React.ReactNode))
+          unsupported('Column.children');
         break;
       case 'dataField':
       case 'autoFit':

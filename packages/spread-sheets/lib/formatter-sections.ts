@@ -38,12 +38,17 @@ function matchesCondition(value: number, op: string, rhs: number): boolean {
 
 export function sectionFor(format: string, value: unknown): string | null {
   const sections = splitSections(format);
-  if (typeof value === 'string') return sections[3] ?? (sections.length === 1 ? sections[0] : '@');
+  if (typeof value === 'string')
+    return sections[3] ?? (sections.length === 1 ? sections[0] : '@');
   const num = value instanceof Date ? dateToSerial(value) : Number(value);
   if (sections.slice(0, 2).some((s) => /\[(?:[<>]=?|=|<>)/.test(s))) {
     for (const section of sections.slice(0, 3)) {
       const condition = section.match(/\[(<=|>=|<>|<|>|=)(-?[\d.]+)\]/);
-      if (!condition || matchesCondition(num, condition[1], Number(condition[2]))) return section;
+      if (
+        !condition ||
+        matchesCondition(num, condition[1], Number(condition[2]))
+      )
+        return section;
     }
     /* TASK 155 item 5 (probe `.probe/t155/so4.json` `condition_sections`): when NO conditional
      * section matches, a one-section code still applies its only section (`6` with `[=5]"five"`
@@ -55,4 +60,5 @@ export function sectionFor(format: string, value: unknown): string | null {
   if (num < 0) return sections[Math.min(1, sections.length - 1)];
   return sections[num === 0 && sections.length > 2 ? 2 : 0];
 }
-export const colors = /\[(Black|Blue|Cyan|Green|Magenta|Red|White|Yellow|Color\d+)\]/i;
+export const colors =
+  /\[(Black|Blue|Cyan|Green|Magenta|Red|White|Yellow|Color\d+)\]/i;

@@ -11,7 +11,9 @@ export interface WorkbookInternals {
   _cellTemplates?: Record<string, unknown>;
 }
 
-export function workbookInternals(workbook: Workbook): WorkbookInternals & Workbook {
+export function workbookInternals(
+  workbook: Workbook,
+): WorkbookInternals & Workbook {
   return extendView<WorkbookInternals, Workbook>(workbook);
 }
 
@@ -22,12 +24,17 @@ export function workbookInternals(workbook: Workbook): WorkbookInternals & Workb
  * while the circles are shown, TASK 75 probe) and the workbook default `font` (the cleared
  * cell style materialises it).
  */
-export function workbookOptionsRecord(workbook: Workbook): Record<string, unknown> {
+export function workbookOptionsRecord(
+  workbook: Workbook,
+): Record<string, unknown> {
   return recordView(workbook.options);
 }
 
 /** The workbook default font string, when it carries one (cleared-style record, TASK 75). */
-export function workbookDefaultFont(workbook: Workbook | undefined): string | undefined {
-  const font = workbook === undefined ? undefined : workbookOptionsRecord(workbook).font;
+export function workbookDefaultFont(
+  workbook: Workbook | undefined,
+): string | undefined {
+  const font =
+    workbook === undefined ? undefined : workbookOptionsRecord(workbook).font;
   return typeof font === 'string' ? font : undefined;
 }

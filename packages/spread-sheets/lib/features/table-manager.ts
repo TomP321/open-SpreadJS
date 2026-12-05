@@ -19,14 +19,17 @@ import { tableManagerState } from './table-manager-state.ts';
 export class TableManager {
   tables: Table[] = [];
   constructor(private sheet: Worksheet) {}
-  _hasAny(): boolean { return this.tables.length > 0; }
+  _hasAny(): boolean {
+    return this.tables.length > 0;
+  }
   /**
    * The theme a table gets when no style is passed: the trial builds it from
    * `Workbook.defaultTableTheme()`, falling back to the medium2 built-in.
    */
   _workbookTheme(): TableTheme | undefined {
     // WorkbookHost does not expose the optional concrete workbook theme API.
-    const parent = this.sheet.parent as { defaultTableTheme?: () => TableTheme | null | undefined } | undefined;
+    const parent = this.sheet.parent as
+      { defaultTableTheme?: () => TableTheme | null | undefined } | undefined;
     return parent?.defaultTableTheme?.() ?? undefined;
   }
   /**
@@ -36,7 +39,8 @@ export class TableManager {
    */
   _themeName(name: string): TableTheme | undefined {
     // WorkbookHost does not expose the optional concrete workbook theme manager.
-    const parent = this.sheet.parent as { customTableThemes?: CustomTableThemeManager } | undefined;
+    const parent = this.sheet.parent as
+      { customTableThemes?: CustomTableThemeManager } | undefined;
     return themeByName(name) ?? parent?.customTableThemes?.get(name);
   }
   /** Crea una tabella da un rettangolo del foglio (compresi intestazione e piè di tabella); rifiuta nomi duplicati, sovrapposizioni ed estremi fuori dai limiti. */
@@ -49,7 +53,16 @@ export class TableManager {
     style?: string | TableTheme,
     options?: TableOptions,
   ): Table {
-    return managerAdd(tableManagerState(this), name, row, column, rowCount, columnCount, style, options);
+    return managerAdd(
+      tableManagerState(this),
+      name,
+      row,
+      column,
+      rowCount,
+      columnCount,
+      style,
+      options,
+    );
   }
   /** Crea una tabella associata in tempo reale a un array, con colonne dedotte dal primo record; i valori non vengono copiati nello storage delle celle. */
   addFromDataSource(
@@ -60,7 +73,15 @@ export class TableManager {
     style?: TableTheme,
     options?: TableOptions,
   ): Table {
-    return managerAddFromDataSource(this, name, row, column, dataSource, style, options);
+    return managerAddFromDataSource(
+      this,
+      name,
+      row,
+      column,
+      dataSource,
+      style,
+      options,
+    );
   }
   nextName(): string {
     let index = this.tables.length + 1;
@@ -73,14 +94,25 @@ export class TableManager {
   }
   /** Cerca la tabella che comprende una coordinata assoluta del foglio a partire da 0, comprese intestazione e piè di tabella. */
   find(row: number, column: number): Table | null {
-    return this.tables.find((table) => {
-      const range = table.range();
-      return row >= range.row && row < range.row + range.rowCount && column >= range.col && column < range.col + range.colCount;
-    }) ?? null;
+    return (
+      this.tables.find((table) => {
+        const range = table.range();
+        return (
+          row >= range.row &&
+          row < range.row + range.rowCount &&
+          column >= range.col &&
+          column < range.col + range.colCount
+        );
+      }) ?? null
+    );
   }
   /** Cerca una tabella senza distinguere maiuscole e minuscole. */
   findByName(name: string): Table | null {
-    return this.tables.find((table) => String(table.name()).toLowerCase() === name.toLowerCase()) ?? null;
+    return (
+      this.tables.find(
+        (table) => String(table.name()).toLowerCase() === name.toLowerCase(),
+      ) ?? null
+    );
   }
   /** Rimuove l'associazione della tabella; i flag conservano dati e/o stili diretti delle celle. Senza keepData, cancella i valori ed emette CellChanged nell'intervallo. */
   remove(table: Table | string, options: number): Table | null {
@@ -95,9 +127,13 @@ export class TableManager {
     managerMove(tableManagerState(this), table, row, column);
   }
   /** @remarks Parziale: restituisce la tabella (o il risultato della ricerca per nome); non esegue la conversione in tabella dati. */
-  convertFromDataTable(table: Table | string): Table { return typeof table === 'string' ? this.findByName(table)! : table; }
+  convertFromDataTable(table: Table | string): Table {
+    return typeof table === 'string' ? this.findByName(table)! : table;
+  }
   /** @remarks Parziale: restituisce la tabella (o il risultato della ricerca per nome); non esegue la conversione in tabella dati. */
-  convertToDataTable(table: Table | string): Table { return typeof table === 'string' ? this.findByName(table)! : table; }
+  convertToDataTable(table: Table | string): Table {
+    return typeof table === 'string' ? this.findByName(table)! : table;
+  }
   _fromJSON(json: unknown): void {
     const records: unknown[] = Array.isArray(json) ? json : [];
     for (const raw of records) {
@@ -110,7 +146,14 @@ export class TableManager {
   _clear(): void {
     this.tables = [];
   }
-  _shift(axis: 'row' | 'col', index: number, amount: number, remove: boolean, resize = false): void {
-    for (const table of this.tables) table._shift(axis, index, amount, remove, resize);
+  _shift(
+    axis: 'row' | 'col',
+    index: number,
+    amount: number,
+    remove: boolean,
+    resize = false,
+  ): void {
+    for (const table of this.tables)
+      table._shift(axis, index, amount, remove, resize);
   }
 }

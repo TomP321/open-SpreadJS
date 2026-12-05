@@ -18,7 +18,11 @@
 import type { DesignerApi as Designer, DockPane } from './designer-api.ts';
 
 /** Open/close a dock pane slot and move activation (open: newest visible; close: previous pane). */
-export function setDockPane(designer: Designer, pane: DockPane, open: boolean): void {
+export function setDockPane(
+  designer: Designer,
+  pane: DockPane,
+  open: boolean,
+): void {
   const panes = (designer._dockPanes ??= []);
   const paneIndex = panes.indexOf(pane);
   if (open) {
@@ -26,7 +30,8 @@ export function setDockPane(designer: Designer, pane: DockPane, open: boolean): 
     designer._dockActive = pane;
   } else {
     if (paneIndex >= 0) panes.splice(paneIndex, 1);
-    if (designer._dockActive === pane) designer._dockActive = panes[panes.length - 1] ?? null;
+    if (designer._dockActive === pane)
+      designer._dockActive = panes[panes.length - 1] ?? null;
   }
   if (pane === 'threaded') designer._showComments = open;
   if (pane === 'selection') designer._selectionPaneOpen = open;
@@ -36,12 +41,18 @@ export function setDockPane(designer: Designer, pane: DockPane, open: boolean): 
 
 /** True when `pane` is the visible pane of the dock stack. */
 export function dockPaneVisible(designer: Designer, pane: DockPane): boolean {
-  return designer._dockActive === pane && (designer._dockPanes?.includes(pane) ?? false);
+  return (
+    designer._dockActive === pane &&
+    (designer._dockPanes?.includes(pane) ?? false)
+  );
 }
 
 /** Show an already open pane (the tab-rail click). */
 export function activateDockPane(designer: Designer, pane: DockPane): void {
-  if ((designer._dockPanes?.includes(pane) ?? false) && designer._dockActive !== pane) {
+  if (
+    (designer._dockPanes?.includes(pane) ?? false) &&
+    designer._dockActive !== pane
+  ) {
     designer._dockActive = pane;
     designer.invalidate();
   }

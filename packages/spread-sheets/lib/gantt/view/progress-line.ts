@@ -26,8 +26,9 @@ export function drawProgressLine(
 ): void {
   const { x, width } = options;
   const dayBegin = startOfDay(reference);
-  const lineX = geometry.columnPos(geometry.columnIndex(reference))
-    + ((reference.getTime() - dayBegin.getTime()) / 86400000) * geometry.dayWidth;
+  const lineX =
+    geometry.columnPos(geometry.columnIndex(reference)) +
+    ((reference.getTime() - dayBegin.getTime()) / 86400000) * geometry.dayWidth;
   if (lineX < x - 1 || lineX > x + width + 1) return;
   const color = line.lineStyle.lineColor;
 
@@ -51,7 +52,11 @@ export function drawProgressLine(
     if (complete <= 0) continue;
     const left = geometry.dateToX(span.start);
     const right = Math.max(left, geometry.dateToX(span.finish));
-    const py = options.rowsTop + row * options.rowHeight - (options.scrollY ?? 0) + options.rowHeight / 2;
+    const py =
+      options.rowsTop +
+      row * options.rowHeight -
+      (options.scrollY ?? 0) +
+      options.rowHeight / 2;
     if (py < bodyTop || py > rowsEnd) continue;
     points.push({ x: left + (right - left + 1) * complete, y: py });
   }
@@ -81,12 +86,26 @@ export function drawProgressLine(
     }
     ctx.stroke();
     const pointColor = line.pointStyle?.color || color;
-    for (const p of points) drawProgressPoint(ctx, p.x, p.y, line.pointStyle?.shape, pointColor, options.rowHeight);
+    for (const p of points)
+      drawProgressPoint(
+        ctx,
+        p.x,
+        p.y,
+        line.pointStyle?.shape,
+        pointColor,
+        options.rowHeight,
+      );
   }
 
   if (line.dateLabelStyle?.display) {
-    const text = formatTierDate(reference, line.dateLabelStyle.format || 'yyyy/MM/dd HH:mm',
-      { projectStart: options.projectStart, projectFinish: options.projectFinish });
+    const text = formatTierDate(
+      reference,
+      line.dateLabelStyle.format || 'yyyy/MM/dd HH:mm',
+      {
+        projectStart: options.projectStart,
+        projectFinish: options.projectFinish,
+      },
+    );
     ctx.font = line.dateLabelStyle.font || GANTT_TIER_FONT;
     ctx.fillStyle = color;
     ctx.textAlign = 'left';

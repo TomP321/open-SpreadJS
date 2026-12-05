@@ -1,44 +1,44 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { activeSheet } from "../commands/actions.ts";
-import { setDockPane } from "../dock-panes.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import { activeSheet } from '../commands/actions.ts';
+import { setDockPane } from '../dock-panes.ts';
 
 export function executeViewAndDimensions(d: Designer, name: string): boolean {
   switch (name) {
-    case "zoom":
+    case 'zoom':
       d.showZoom();
       return true;
-    case "rowHeight":
-    case "cellFormatRowHeight":
-      d.showDimensionDialog("row");
+    case 'rowHeight':
+    case 'cellFormatRowHeight':
+      d.showDimensionDialog('row');
       return true;
-    case "columnWidth":
-    case "cellFormatColumnWidth":
-      d.showDimensionDialog("column");
+    case 'columnWidth':
+    case 'cellFormatColumnWidth':
+      d.showDimensionDialog('column');
       return true;
-    case "zoomDefault":
+    case 'zoomDefault':
       activeSheet(d).zoom(1);
       d.invalidate();
       return true;
-    case "zoomSelection":
+    case 'zoomSelection':
       d.zoomToSelection();
       d.invalidate();
       return true;
-    case "focusCell":
-    case "focusCellMenuItem":
+    case 'focusCell':
+    case 'focusCellMenuItem':
       d.toggleFocusCell();
       return true;
-    case "focusCellShowAutoHighlight":
+    case 'focusCellShowAutoHighlight':
       d._focusAutoHighlight = !d._focusAutoHighlight;
       d.invalidate();
       return true;
-    case "selectionPaneButton":
-      setDockPane(d, "selection", !d._selectionPaneOpen);
+    case 'selectionPaneButton':
+      setDockPane(d, 'selection', !d._selectionPaneOpen);
       return true;
-    case "commandPaletteButton":
+    case 'commandPaletteButton':
       d._commandPaletteOpen = !d._commandPaletteOpen;
       d.invalidate();
       return true;
-    case "showFormulaEditorPanel":
+    case 'showFormulaEditorPanel':
       d._formulaEditorOpen = !d._formulaEditorOpen;
       d.invalidate();
       return true;

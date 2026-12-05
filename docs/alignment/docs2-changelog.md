@@ -1,6 +1,7 @@
 # [Unreleased] — docs2
 
 ### Added
+
 - `@sheetsmith/spread-sheets-react`: ship the consumer skill at `skills/spread-sheets-react/SKILL.md` (previously absent), including tested TSX usage, peer setup, provider lifecycle and event failure modes. No public API changes or migration required.
 - `@sheetsmith/spread-sheets-designer-react`: ship the consumer skill at `skills/spread-sheets-designer-react/SKILL.md` (previously absent), including checked TSX examples, peer aliases, host and provider lifecycle, construction-only options and failure modes. No public API changes or migration required.
 - `@sheetsmith/spread-sheets-io`: ship the consumer skill at `skills/spread-sheets-io/SKILL.md` (previously absent), with checked TypeScript round-trip examples, peer alias setup, callback-based file operations, format selection and limitations. No public API changes or migration required.
@@ -26,6 +27,7 @@
 - `@sheetsmith/spread-sheets-tablesheet`: ship the consumer skill at `skills/spread-sheets-tablesheet/SKILL.md` (previously absent), including checked TypeScript examples, core-peer alias setup, data view binding, tab types, sorting, filtering, visible row counts and failure modes. No public API changes or migration required.
 
 ### Changed
+
 - `@sheetsmith/spread-sheets-react`: document the peer installation (including the core alias), positional Column markers, workbook lifecycle, provider/context and typed events, with migration examples for class refs. The minimum example now uses `<Column width={120} />` instead of the invalid documented `<Column index={0} width={120} />`. Public interfaces and runtime behavior are unchanged; no new migration is required.
 - `@sheetsmith/spread-sheets-designer-react`: document installation with the Designer and core peer aliases, host sizing, construction-only workbook options, the context lifecycle and migration from React class refs. The README example now uses `<Designer styleInfo={{ height: 480 }} />` instead of a host with percentage height and no defined parent size. Public interfaces and runtime behavior are unchanged; no new migration is required.
 - `@sheetsmith/spread-sheets-io`: document the side-effect-only entry, peer alias setup, callback timing, working TypeScript XLSX round trip, and bounded support for SJS, encrypted XLSX and Excel template/macro-enabled content types. Before/after: the incomplete illustrative import/export snippet is replaced with a typed Blob-to-File round trip; the side-effect import under the reference `spread-sheets-io` package name and the Workbook methods are unchanged. No new migration or runtime change.

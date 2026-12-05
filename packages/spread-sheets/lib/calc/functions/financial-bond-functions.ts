@@ -1,7 +1,17 @@
 import { define, type DefinedFunction } from './common.ts';
-import { dateArg, basisArg, isErr, validSerial, numericResult } from './financial-bond-arguments.ts';
+import {
+  dateArg,
+  basisArg,
+  isErr,
+  validSerial,
+  numericResult,
+} from './financial-bond-arguments.ts';
 import { error, ErrorCode } from '../values.ts';
-import { priceValue, yieldValue, durationValue } from './financial-bond-values.ts';
+import {
+  priceValue,
+  yieldValue,
+  durationValue,
+} from './financial-bond-values.ts';
 
 export const FINANCIAL_BOND_FUNCTIONS: DefinedFunction[] = [
   define('PRICE', 6, 7, (args) => {
@@ -11,7 +21,8 @@ export const FINANCIAL_BOND_FUNCTIONS: DefinedFunction[] = [
     if (isErr(settlement)) return settlement;
     if (isErr(maturity)) return maturity;
     if (isErr(basis)) return basis;
-    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+    if (!validSerial(settlement) || !validSerial(maturity))
+      return error(ErrorCode.num);
     const value = priceValue(
       settlement,
       maturity,
@@ -30,7 +41,8 @@ export const FINANCIAL_BOND_FUNCTIONS: DefinedFunction[] = [
     if (isErr(settlement)) return settlement;
     if (isErr(maturity)) return maturity;
     if (isErr(basis)) return basis;
-    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+    if (!validSerial(settlement) || !validSerial(maturity))
+      return error(ErrorCode.num);
     const value = yieldValue(
       settlement,
       maturity,
@@ -49,7 +61,8 @@ export const FINANCIAL_BOND_FUNCTIONS: DefinedFunction[] = [
     if (isErr(settlement)) return settlement;
     if (isErr(maturity)) return maturity;
     if (isErr(basis)) return basis;
-    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+    if (!validSerial(settlement) || !validSerial(maturity))
+      return error(ErrorCode.num);
     const value = durationValue(
       settlement,
       maturity,
@@ -67,7 +80,8 @@ export const FINANCIAL_BOND_FUNCTIONS: DefinedFunction[] = [
     if (isErr(settlement)) return settlement;
     if (isErr(maturity)) return maturity;
     if (isErr(basis)) return basis;
-    if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
+    if (!validSerial(settlement) || !validSerial(maturity))
+      return error(ErrorCode.num);
     const value = durationValue(
       settlement,
       maturity,

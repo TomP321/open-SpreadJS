@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import { GC, Spread } from '../lib/main.ts';
 import type { Worksheet } from '../lib/worksheet.ts';
-import { evaluateCalcFormula, calcFormulaFieldNames, parseCalcFormula } from '../lib/pivot/calc.ts';
+import {
+  evaluateCalcFormula,
+  calcFormulaFieldNames,
+  parseCalcFormula,
+} from '../lib/pivot/calc.ts';
 import type { CalcValue } from '../lib/pivot/calc.ts';
 
 const { Workbook } = Spread.Sheets;
 type SheetT = Worksheet;
-const Pivot = GC.Spread.Pivot as unknown as typeof import('../lib/pivot/types.ts');
+const Pivot = GC.Spread
+  .Pivot as unknown as typeof import('../lib/pivot/types.ts');
 
 /* Same fixture as the TASK 41 pivot tests (the trial docs sample). */
 const SALES = [
@@ -44,18 +49,30 @@ function build(fixture: unknown[][] = SALES, table = 'sourceData') {
 }
 
 const add = (sheet: SheetT, name = 'pivot1', source = 'sourceData') =>
-  sheet.pivotTables.add(name, source as never, 1, 1, Pivot.PivotTableLayoutType.compact, 'Medium2');
+  sheet.pivotTables.add(
+    name,
+    source as never,
+    1,
+    1,
+    Pivot.PivotTableLayoutType.compact,
+    'Medium2',
+  );
 
 /** Read the pivot content rectangle as plain values. */
 function grid(sheet: SheetT, name = 'pivot1'): (string | number | null)[][] {
   const pt = sheet.pivotTables.get(name);
-  const range = pt.getRange().content as unknown as { row: number; col: number; rowCount: number; colCount: number };
+  const range = pt.getRange().content as unknown as {
+    row: number;
+    col: number;
+    rowCount: number;
+    colCount: number;
+  };
   const out: (string | number | null)[][] = [];
   for (let r = 0; r < range.rowCount; r++) {
     const row: (string | number | null)[] = [];
     for (let c = 0; c < range.colCount; c++) {
       const value = sheet.getValue(range.row + r, range.col + c);
-      row.push(value == null ? null : value as string | number);
+      row.push(value == null ? null : (value as string | number));
     }
     out.push(row);
   }
@@ -88,18 +105,22 @@ describe('pivot calc formula parser', () => {
       item: () => null,
     });
     expect(value).toBe('big');
-    expect(evaluateCalcFormula('=ROUND(Amount/4,2)', {
-      field: () => 7,
-      item: () => null,
-    })).toBe(1.75);
+    expect(
+      evaluateCalcFormula('=ROUND(Amount/4,2)', {
+        field: () => 7,
+        item: () => null,
+      }),
+    ).toBe(1.75);
   });
 
   it('returns null for division by zero through ctx.error', () => {
-    expect(evaluateCalcFormula('=Amount/0', {
-      field: () => 5,
-      item: () => null,
-      error: () => '#DIV/0!',
-    })).toBe('#DIV/0!');
+    expect(
+      evaluateCalcFormula('=Amount/0', {
+        field: () => 5,
+        item: () => null,
+        error: () => '#DIV/0!',
+      }),
+    ).toBe('#DIV/0!');
   });
 });
 
@@ -110,8 +131,10 @@ describe('pivot calculated fields', () => {
     pt.add('Buyer', 'Buyer', 1);
     pt.add('Amount', 'Sum of Amount', 3, 8);
     pt.addCalcField('Ratio', '=Amount/2');
-    expect(pt.getCalcFields()).toEqual([{ fieldName: 'Ratio', formula: '=Amount/2' }]);
-    const ratioField = pt.getSourceFields().find(f => f.name === 'Ratio');
+    expect(pt.getCalcFields()).toEqual([
+      { fieldName: 'Ratio', formula: '=Amount/2' },
+    ]);
+    const ratioField = pt.getSourceFields().find((f) => f.name === 'Ratio');
     expect(ratioField?.fieldType).toBe(0 /* isCalcField */);
     pt.add('Ratio', 'Sum of Ratio', 3, 8);
     const rows = grid(sheet);
@@ -127,7 +150,7 @@ describe('pivot calculated fields', () => {
     const pt = add(sheet);
     pt.addCalcField('Half', '=Sum of Amount/2');
     expect(pt.getCalcFields()).toEqual([]);
-    expect(pt.getSourceFields().some(f => f.name === 'Half')).toBe(false);
+    expect(pt.getSourceFields().some((f) => f.name === 'Half')).toBe(false);
   });
 
   it('removes a calc field and its values', () => {
@@ -140,7 +163,7 @@ describe('pivot calculated fields', () => {
     expect(grid(sheet)[1]).toEqual(['Dad', 388, 194]);
     pt.removeCalcField('Ratio');
     expect(pt.getCalcFields()).toEqual([]);
-    expect(grid(sheet).map(row => row.length)).toEqual([2, 2, 2, 2, 2]);
+    expect(grid(sheet).map((row) => row.length)).toEqual([2, 2, 2, 2, 2]);
   });
 
   it('supports calc fields referencing other calc fields', () => {
@@ -163,11 +186,21 @@ describe('pivot calculated items', () => {
     pt.add('Buyer', 'Buyer', 1);
     pt.add('Amount', 'Sum of Amount', 3, 8);
     pt.addCalcItem('Buyer', 'Both', '=Buyer[Mom]+Buyer[Dad]');
-    expect(pt.getCalcItems()).toEqual([{
-      sourceName: 'Buyer', calcItemName: 'Both', formula: '=Buyer[Mom]+Buyer[Dad]', priority: 1,
-    }]);
+    expect(pt.getCalcItems()).toEqual([
+      {
+        sourceName: 'Buyer',
+        calcItemName: 'Both',
+        formula: '=Buyer[Mom]+Buyer[Dad]',
+        priority: 1,
+      },
+    ]);
     expect(pt.getCalcItems('Buyer')).toHaveLength(1);
-    expect(pt.getItemsByField('Buyer')).toEqual(['Mom', 'Dad', 'Kelly', 'Both']);
+    expect(pt.getItemsByField('Buyer')).toEqual([
+      'Mom',
+      'Dad',
+      'Kelly',
+      'Both',
+    ]);
     expect(grid(sheet)).toEqual([
       ['Row Labels', 'Sum of Amount'],
       ['Both', 827],
@@ -203,7 +236,10 @@ describe('pivot calculated items', () => {
     pt.add('Amount', 'Sum of Amount', 3, 8);
     pt.addCalcItem('Buyer', 'Both', '=Buyer[Mom]+Buyer[Dad]');
     pt.updateCalcItem('Buyer', 'Both', '=Buyer[Mom]*2', 2);
-    expect(pt.getCalcItems('Buyer')[0]).toMatchObject({ formula: '=Buyer[Mom]*2', priority: 1 });
+    expect(pt.getCalcItems('Buyer')[0]).toMatchObject({
+      formula: '=Buyer[Mom]*2',
+      priority: 1,
+    });
     expect(grid(sheet)).toEqual([
       ['Row Labels', 'Sum of Amount'],
       ['Both', 878],
@@ -214,7 +250,13 @@ describe('pivot calculated items', () => {
     ]);
     pt.removeCalcItem('Buyer', 'Both');
     expect(pt.getCalcItems()).toEqual([]);
-    expect(grid(sheet).map(row => row[0])).toEqual(['Row Labels', 'Dad', 'Kelly', 'Mom', 'Grand Total']);
+    expect(grid(sheet).map((row) => row[0])).toEqual([
+      'Row Labels',
+      'Dad',
+      'Kelly',
+      'Mom',
+      'Grand Total',
+    ]);
   });
 });
 
@@ -226,11 +268,19 @@ describe('pivot grouping', () => {
     const pt = add(sheet, 'gp', 'sales');
     pt.group({ originFieldName: 'Date', dateGroups: [{ by: 6 /* years */ }] });
     expect(pt.getSourceFields()).toEqual([
-      { name: 'Date' }, { name: 'Buyer' }, { name: 'Amount' }, { name: 'Years (Date)', fieldType: 1 },
+      { name: 'Date' },
+      { name: 'Buyer' },
+      { name: 'Amount' },
+      { name: 'Years (Date)', fieldType: 1 },
     ]);
     pt.add('Years (Date)', 'Years (Date)', 1);
     pt.add('Amount', 'Amount', 3, 8);
-    expect(pt.getItemsByField('Years (Date)')).toEqual(['<1/5/2022', '2022', '2023', '>12/30/2023']);
+    expect(pt.getItemsByField('Years (Date)')).toEqual([
+      '<1/5/2022',
+      '2022',
+      '2023',
+      '>12/30/2023',
+    ]);
     expect(grid(sheet, 'gp')).toEqual([
       ['Row Labels', 'Amount'],
       ['2022', 450],
@@ -246,8 +296,17 @@ describe('pivot grouping', () => {
   it('groups dates by quarters and months hiding empty buckets', () => {
     const { sheet } = dateBuild();
     const pt = add(sheet, 'gp', 'sales');
-    pt.group({ originFieldName: 'Date', dateGroups: [{ by: 5 /* quarters */ }, { by: 4 /* months */ }] });
-    expect(pt.getSourceFields().map(f => f.name)).toEqual(['Date', 'Buyer', 'Amount', 'Months (Date)', 'Quarters (Date)']);
+    pt.group({
+      originFieldName: 'Date',
+      dateGroups: [{ by: 5 /* quarters */ }, { by: 4 /* months */ }],
+    });
+    expect(pt.getSourceFields().map((f) => f.name)).toEqual([
+      'Date',
+      'Buyer',
+      'Amount',
+      'Months (Date)',
+      'Quarters (Date)',
+    ]);
     pt.add('Quarters (Date)', 'Quarters (Date)', 1);
     pt.add('Months (Date)', 'Months (Date)', 1);
     pt.add('Amount', 'Amount', 3, 8);
@@ -272,7 +331,10 @@ describe('pivot grouping', () => {
   it('stacks years, quarters and months with per-level subtotals (trial multiGrid)', () => {
     const { sheet } = dateBuild();
     const pt = add(sheet, 'ga', 'sales');
-    pt.group({ originFieldName: 'Date', dateGroups: [{ by: 6 }, { by: 5 }, { by: 4 }] });
+    pt.group({
+      originFieldName: 'Date',
+      dateGroups: [{ by: 6 }, { by: 5 }, { by: 4 }],
+    });
     pt.add('Years (Date)', 'Years (Date)', 1);
     pt.add('Quarters (Date)', 'Quarters (Date)', 1);
     pt.add('Months (Date)', 'Months (Date)', 1);
@@ -317,14 +379,33 @@ describe('pivot grouping', () => {
   });
 
   it('groups numbers by step with boundary groups', () => {
-    const fixture = [['Product', 'Qty'], ['A', 10], ['B', 55], ['C', 120], ['D', 160], ['E', 240], ['F', 400], ['G', 80]];
+    const fixture = [
+      ['Product', 'Qty'],
+      ['A', 10],
+      ['B', 55],
+      ['C', 120],
+      ['D', 160],
+      ['E', 240],
+      ['F', 400],
+      ['G', 80],
+    ];
     const { sheet } = build(fixture, 'nums');
     const pt = add(sheet, 'gn', 'nums');
-    pt.group({ originFieldName: 'Qty', numberGroup: { start: 0, end: 499, by: 250 } });
-    expect(pt.getSourceFields().find(f => f.name === 'Qty')?.fieldType).toBe(1 /* isGroupField */);
+    pt.group({
+      originFieldName: 'Qty',
+      numberGroup: { start: 0, end: 499, by: 250 },
+    });
+    expect(pt.getSourceFields().find((f) => f.name === 'Qty')?.fieldType).toBe(
+      1 /* isGroupField */,
+    );
     pt.add('Qty', 'Qty', 1);
     pt.add('Qty', 'Sum of Qty', 3, 8);
-    expect(pt.getItemsByField('Qty')).toEqual(['<0', '0-249', '250-499', '>500']);
+    expect(pt.getItemsByField('Qty')).toEqual([
+      '<0',
+      '0-249',
+      '250-499',
+      '>500',
+    ]);
     expect(grid(sheet, 'gn')).toEqual([
       ['Row Labels', 'Sum of Qty'],
       ['0-249', 665],
@@ -332,18 +413,57 @@ describe('pivot grouping', () => {
       ['Grand Total', 1065],
     ]);
     // the cache keeps the raw numeric entities under the fieldGroup
-    const cache = (sheet.parent as unknown as { toJSON(): { pivotCaches: Record<string, { fields: { name: string; fieldGroup?: unknown; entities?: { value: unknown }[] }[] }> } }).toJSON().pivotCaches;
-    const qtyField = Object.values(cache).flatMap(c => c.fields).find(f => f.name === 'Qty')!;
-    expect(qtyField.fieldGroup).toMatchObject({ startNum: 0, endNum: 499, groupInterval: 250, hasRangeGroup: true, base: 1 });
+    const cache = (
+      sheet.parent as unknown as {
+        toJSON(): {
+          pivotCaches: Record<
+            string,
+            {
+              fields: {
+                name: string;
+                fieldGroup?: unknown;
+                entities?: { value: unknown }[];
+              }[];
+            }
+          >;
+        };
+      }
+    ).toJSON().pivotCaches;
+    const qtyField = Object.values(cache)
+      .flatMap((c) => c.fields)
+      .find((f) => f.name === 'Qty')!;
+    expect(qtyField.fieldGroup).toMatchObject({
+      startNum: 0,
+      endNum: 499,
+      groupInterval: 250,
+      hasRangeGroup: true,
+      base: 1,
+    });
     expect(qtyField.entities).toEqual([]);
   });
 
   it('text-groups items and gives ungrouped items their own group', () => {
-    const fixture = [['Buyer', 'Amount'], ['Mom', 100], ['Dad', 150], ['Kelly', 200], ['Tim', 250]];
+    const fixture = [
+      ['Buyer', 'Amount'],
+      ['Mom', 100],
+      ['Dad', 150],
+      ['Kelly', 200],
+      ['Tim', 250],
+    ];
     const { sheet } = build(fixture, 'tx');
     const pt = add(sheet, 'gt', 'tx');
-    pt.group({ originFieldName: 'Buyer', textGroup: { fieldName: 'Group', groupItems: { parent: ['Mom', 'Dad'], children: ['Kelly'] } } });
-    expect(pt.getSourceFields().map(f => f.name)).toEqual(['Buyer', 'Amount', 'Group']);
+    pt.group({
+      originFieldName: 'Buyer',
+      textGroup: {
+        fieldName: 'Group',
+        groupItems: { parent: ['Mom', 'Dad'], children: ['Kelly'] },
+      },
+    });
+    expect(pt.getSourceFields().map((f) => f.name)).toEqual([
+      'Buyer',
+      'Amount',
+      'Group',
+    ]);
     pt.add('Group', 'Group', 1);
     pt.add('Buyer', 'Buyer', 1);
     pt.add('Amount', 'Amount', 3, 8);
@@ -370,7 +490,11 @@ describe('pivot grouping', () => {
     pt.add('Years (Date)', 'Years (Date)', 1);
     pt.add('Amount', 'Amount', 3, 8);
     pt.ungroup('Date');
-    expect(pt.getSourceFields().map(f => f.name)).toEqual(['Date', 'Buyer', 'Amount']);
+    expect(pt.getSourceFields().map((f) => f.name)).toEqual([
+      'Date',
+      'Buyer',
+      'Amount',
+    ]);
     expect(pt.getFieldsByArea(1)).toEqual([]);
   });
 });
@@ -386,8 +510,10 @@ describe('pivot views', () => {
     pt.layoutType(Pivot.PivotTableLayoutType.tabular);
     expect(views.add({ name: 'v2', config: pt.serialize() })).toBe(true);
     expect(views.add({ name: 'v1', config: pt.serialize() })).toBe(false);
-    expect(views.all().map(v => v.name)).toEqual(['v1', 'v2']);
-    expect(views.get('v1')?.config.layoutType).toBe(Pivot.PivotTableLayoutType.compact);
+    expect(views.all().map((v) => v.name)).toEqual(['v1', 'v2']);
+    expect(views.get('v1')?.config.layoutType).toBe(
+      Pivot.PivotTableLayoutType.compact,
+    );
     expect(views.save('v3')).toBe(true);
     expect(pt.layoutType()).toBe(Pivot.PivotTableLayoutType.tabular);
     views.apply('v1');
@@ -400,13 +526,22 @@ describe('pivot views', () => {
       ['Grand Total', 1048],
     ]);
     views.remove('v1');
-    expect(views.all().map(v => v.name)).toEqual(['v2', 'v3']);
+    expect(views.all().map((v) => v.name)).toEqual(['v2', 'v3']);
     views.apply('nope'); // like the trial: no-op
     views.remove('nope'); // no error
     // views land in the sheet JSON
-    const json = (sheet.parent as unknown as { toJSON(): Record<string, unknown> }).toJSON() as unknown as { sheets: Record<string, { pivotTables?: { name: string; views?: { name: string }[] }[] }> };
-    const entry = Object.values(json.sheets).flatMap(s => s.pivotTables ?? []).find(t => t.name === 'pivot1')!;
-    expect(entry.views!.map(v => v.name)).toEqual(['v2', 'v3']);
+    const json = (
+      sheet.parent as unknown as { toJSON(): Record<string, unknown> }
+    ).toJSON() as unknown as {
+      sheets: Record<
+        string,
+        { pivotTables?: { name: string; views?: { name: string }[] }[] }
+      >;
+    };
+    const entry = Object.values(json.sheets)
+      .flatMap((s) => s.pivotTables ?? [])
+      .find((t) => t.name === 'pivot1')!;
+    expect(entry.views!.map((v) => v.name)).toEqual(['v2', 'v3']);
   });
 });
 
@@ -451,8 +586,16 @@ describe('GETPIVOTDATA (TASK 42 item 3)', () => {
     pt.add('Buyer', 'Buyer', 1);
     pt.add('Type', 'Type', 2);
     pt.add('Amount', 'Amount', 3, 8);
-    sheet.setFormula(5, 5, '=GETPIVOTDATA("Amount", B2, "Buyer", "Mom", "Type", "Fuel")');
-    sheet.setFormula(5, 6, '=GETPIVOTDATA("Amount", B2, "Type", "Fuel", "Buyer", "Mom")');
+    sheet.setFormula(
+      5,
+      5,
+      '=GETPIVOTDATA("Amount", B2, "Buyer", "Mom", "Type", "Fuel")',
+    );
+    sheet.setFormula(
+      5,
+      6,
+      '=GETPIVOTDATA("Amount", B2, "Type", "Fuel", "Buyer", "Mom")',
+    );
     sheet.setFormula(5, 7, '=GETPIVOTDATA("Amount", B2, "Buyer", "Mom")');
     sheet.setFormula(5, 8, '=GETPIVOTDATA("Amount", B2, "Type", "Food")');
     sheet.setFormula(5, 9, '=GETPIVOTDATA("Amount", B2, "Buyer", "(all)")');
@@ -468,12 +611,23 @@ describe('GETPIVOTDATA (TASK 42 item 3)', () => {
     const pt = add(sheet);
     pt.add('Buyer', 'Buyer', 1);
     pt.add('Amount', 'Amount', 3, 8);
-    const content = pt.getRange().content as unknown as { row: number; col: number };
-    sheet.setFormula(5, 5, `=GETPIVOTDATA("Amount", ${indexToColumn(content.col + 1)}${content.row + 2}, "Buyer", "Kelly")`);
+    const content = pt.getRange().content as unknown as {
+      row: number;
+      col: number;
+    };
+    sheet.setFormula(
+      5,
+      5,
+      `=GETPIVOTDATA("Amount", ${indexToColumn(content.col + 1)}${content.row + 2}, "Buyer", "Kelly")`,
+    );
     expect(sheet.getValue(5, 5)).toBe(221);
     const node = pt.getNodeInfo(content.row + 1, content.col + 1)!; // Dad row
     pt.setNodeValue(node, 400);
-    sheet.setFormula(5, 6, `=GETPIVOTDATA("Amount", ${indexToColumn(content.col + 1)}${content.row + 2})`);
+    sheet.setFormula(
+      5,
+      6,
+      `=GETPIVOTDATA("Amount", ${indexToColumn(content.col + 1)}${content.row + 2})`,
+    );
     expect(sheet.getValue(5, 6)).toBe(400); // overwrite respected through the implicit cell
   });
 
@@ -487,6 +641,7 @@ describe('GETPIVOTDATA (TASK 42 item 3)', () => {
 
 function indexToColumn(index: number): string {
   let name = '';
-  for (let i = index; i >= 0; i = Math.floor(i / 26) - 1) name = String.fromCharCode(65 + (i % 26)) + name;
+  for (let i = index; i >= 0; i = Math.floor(i / 26) - 1)
+    name = String.fromCharCode(65 + (i % 26)) + name;
   return name;
 }

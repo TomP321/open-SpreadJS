@@ -26,10 +26,12 @@ export const LOGICAL_ERROR_FUNCTIONS: DefinedFunction[] = [
     2,
     (args, ctx) => {
       const value = args.value(0);
-      if (isError(value) && value.error === ErrorCode.na) return safeScalar(args, 1, ctx);
+      if (isError(value) && value.error === ErrorCode.na)
+        return safeScalar(args, 1, ctx);
       if (value instanceof ReferenceValue) {
         const scalar = scalarOf(ctx, value);
-        if (isError(scalar) && scalar.error === ErrorCode.na) return safeScalar(args, 1, ctx);
+        if (isError(scalar) && scalar.error === ErrorCode.na)
+          return safeScalar(args, 1, ctx);
         return scalar;
       }
       return value;

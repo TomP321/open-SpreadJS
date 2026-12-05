@@ -17,11 +17,22 @@ export interface SparklineExObject {
   _name?: string;
   createFunction(): CalcFunctionObject | null;
   name(): string | undefined;
-  paint(context: CanvasRenderingContext2D, value: unknown, x: number, y: number, width: number, height: number): void;
+  paint(
+    context: CanvasRenderingContext2D,
+    value: unknown,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): void;
   toJSON(): JsonRecord;
   fromJSON(settings: object): void;
   /** Engine evaluation of this class's built-in formula function. */
   evaluateFormula(args: Args, ctx: EvalContext): SparklineExValue | Value;
 }
 
-export type SparklineExConstructor = { new(): SparklineExObject; prototype: SparklineExObject; sparklineFunctionName?: string } & Record<string, unknown>;
+export type SparklineExConstructor = {
+  new (): SparklineExObject;
+  prototype: SparklineExObject;
+  sparklineFunctionName?: string;
+} & Record<string, unknown>;

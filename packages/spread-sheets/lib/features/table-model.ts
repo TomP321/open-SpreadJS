@@ -1,20 +1,64 @@
-import { _attach, _resize, _shift, _styleFor, fromJSON, toJSON } from './table-ops.ts';
+import {
+  _attach,
+  _resize,
+  _shift,
+  _styleFor,
+  fromJSON,
+  toJSON,
+} from './table-ops.ts';
 import { Style, Range } from '../primitives.ts';
 import { type Worksheet } from '../worksheet.ts';
 import { HideRowFilter } from './filters.ts';
 import { type JsonRecord } from '../serialization.ts';
-import { TableColumn, TableTheme, TableThemes, themeByName } from './table-style.ts';
+import {
+  TableColumn,
+  TableTheme,
+  TableThemes,
+  themeByName,
+} from './table-style.ts';
 import { TableSlicerData } from './slicers/table-data.ts';
 import { isValidTableName } from './table-name.ts';
 import { tableMutationState } from './table-mutation-state.ts';
-import { tableGrowRowCount, tableGrowColCount, tableGrow } from './table-growth.ts';
-import { tableShowHeader, tableShowFooter, tableFilterButtonVisible, tableWriteFooterValues } from './table-header-footer.ts';
-import { tableResetColumns, tableSetHeaderColumn, tableSyncNamesFromHeader } from './table-column-names.ts';
-import { tableSetColumnFormula, tableSetColumnDataFormula, tableWriteDataFormulas } from './table-formulas.ts';
-import { tableGetDirtyRows, tableShiftDirtyRows, tableClearPendingChanges } from './table-dirty-rows.ts';
-import { tableBoundRecords, tableBindingValue, tableSetBindingValue } from './table-binding-values.ts';
-import { tableRefreshBinding, tableBind, tableBindColumns } from './table-binding-refresh.ts';
-import { tableParamIndex, tableCheckMoveConflict } from './table-mutation-validation.ts';
+import {
+  tableGrowRowCount,
+  tableGrowColCount,
+  tableGrow,
+} from './table-growth.ts';
+import {
+  tableShowHeader,
+  tableShowFooter,
+  tableFilterButtonVisible,
+  tableWriteFooterValues,
+} from './table-header-footer.ts';
+import {
+  tableResetColumns,
+  tableSetHeaderColumn,
+  tableSyncNamesFromHeader,
+} from './table-column-names.ts';
+import {
+  tableSetColumnFormula,
+  tableSetColumnDataFormula,
+  tableWriteDataFormulas,
+} from './table-formulas.ts';
+import {
+  tableGetDirtyRows,
+  tableShiftDirtyRows,
+  tableClearPendingChanges,
+} from './table-dirty-rows.ts';
+import {
+  tableBoundRecords,
+  tableBindingValue,
+  tableSetBindingValue,
+} from './table-binding-values.ts';
+import {
+  tableRefreshBinding,
+  tableBind,
+  tableBindColumns,
+} from './table-binding-refresh.ts';
+import {
+  tableParamIndex,
+  tableCheckMoveConflict,
+} from './table-mutation-validation.ts';
 import { tableBlankColumnName } from './table-blank-column-name.ts';
 import { tableInsertColumns } from './table-insert-columns.ts';
 import { tableDeleteColumns } from './table-delete-columns.ts';
@@ -43,7 +87,16 @@ export class Table {
   col = 0;
   rowCount = 1;
   colCount = 1;
-  options: Required<TableOptions> & { bandRows: boolean; bandColumns: boolean; highlightFirstColumn: boolean; highlightLastColumn: boolean; allowAutoExpand: boolean; autoGenerateColumns: boolean; bindingPath: string; expandBoundRows: boolean } = {
+  options: Required<TableOptions> & {
+    bandRows: boolean;
+    bandColumns: boolean;
+    highlightFirstColumn: boolean;
+    highlightLastColumn: boolean;
+    allowAutoExpand: boolean;
+    autoGenerateColumns: boolean;
+    bindingPath: string;
+    expandBoundRows: boolean;
+  } = {
     showHeader: true,
     showFooter: false,
     useFooterDropDownList: false,
@@ -82,14 +135,20 @@ export class Table {
     this.rowCount = rowCount ?? 1;
     this.colCount = colCount ?? 1;
     if (options)
-      for (const key of ['showHeader', 'showFooter', 'useFooterDropDownList', 'showResizeHandle'] as const)
+      for (const key of [
+        'showHeader',
+        'showFooter',
+        'useFooterDropDownList',
+        'showResizeHandle',
+      ] as const)
         if (options[key] !== undefined) this.options[key] = options[key]!;
     if (this.options.showHeader) {
       this.row += 1;
       this.rowCount = Math.max(0, this.rowCount - 1);
     }
     if (this.options.showFooter) this.rowCount = Math.max(0, this.rowCount - 1);
-    const selectedTheme = typeof style === 'string' ? themeByName(style) : style;
+    const selectedTheme =
+      typeof style === 'string' ? themeByName(style) : style;
     // Built-in themes are installed dynamically; keep lazy fallback to the catalog.
     this.tableStyle = selectedTheme ?? (TableThemes.medium2 as TableTheme);
     this.filter = new HideRowFilter();
@@ -113,9 +172,16 @@ export class Table {
   }
   name(value?: string): unknown {
     if (value === undefined) return this.tableName;
-    if (!isValidTableName(value)) throw new Error('The table name is not valid.');
-    if (this.sheet && this.sheet.tables.findByName(value) && this.sheet.tables.findByName(value) !== this)
-      throw new Error('The current worksheet already exists in a table with the same name.');
+    if (!isValidTableName(value))
+      throw new Error('The table name is not valid.');
+    if (
+      this.sheet &&
+      this.sheet.tables.findByName(value) &&
+      this.sheet.tables.findByName(value) !== this
+    )
+      throw new Error(
+        'The current worksheet already exists in a table with the same name.',
+      );
     this.tableName = value;
     this.sheet?._tablesChanged();
     return this;
@@ -126,7 +192,9 @@ export class Table {
     return new Range(
       start,
       this.col,
-      this.rowCount + (this.options.showHeader ? 1 : 0) + (this.options.showFooter ? 1 : 0),
+      this.rowCount +
+        (this.options.showHeader ? 1 : 0) +
+        (this.options.showFooter ? 1 : 0),
       this.colCount,
     );
   }
@@ -235,7 +303,10 @@ export class Table {
       const copy = new TableTheme(this.tableStyle.toJSON());
       return copy;
     }
-    this.tableStyle = typeof value === 'string' ? themeByName(value) ?? this.tableStyle : value;
+    this.tableStyle =
+      typeof value === 'string'
+        ? (themeByName(value) ?? this.tableStyle)
+        : value;
     this.sheet?.invalidateLayout();
     return this;
   }
@@ -244,7 +315,10 @@ export class Table {
     return name ? String(name).toLowerCase() : undefined;
   }
   /** Un indice relativo di colonna legge o imposta un pulsante; un solo booleano imposta tutti i pulsanti. Senza argomenti verifica se è visibile almeno un pulsante dell'intestazione. */
-  filterButtonVisible(tableColumnIndex?: number | boolean, value?: boolean): unknown {
+  filterButtonVisible(
+    tableColumnIndex?: number | boolean,
+    value?: boolean,
+  ): unknown {
     return tableFilterButtonVisible(this, tableColumnIndex, value);
   }
   rowFilter(): HideRowFilter {
@@ -259,7 +333,12 @@ export class Table {
     const column = this.columns[tableColumnIndex];
     if (column) {
       column.name(name);
-      if (this.options.showHeader) this.sheet?.setValue(this.headerIndex(), this.col + tableColumnIndex, name);
+      if (this.options.showHeader)
+        this.sheet?.setValue(
+          this.headerIndex(),
+          this.col + tableColumnIndex,
+          name,
+        );
       this.sheet?._tablesChanged();
     }
     return this;
@@ -298,7 +377,8 @@ export class Table {
   }
   /** Legge o sostituisce il record dello stile di layout di una colonna (indice a partire da 0). */
   columnLayoutStyle(tableColumnIndex: number, value?: JsonRecord): unknown {
-    if (value === undefined) return this.layoutStyles.get(tableColumnIndex) ?? {};
+    if (value === undefined)
+      return this.layoutStyles.get(tableColumnIndex) ?? {};
     this.layoutStyles.set(tableColumnIndex, value);
     return this;
   }
@@ -324,7 +404,12 @@ export class Table {
   _isBoundDataCell(row: number, col: number): boolean {
     if (!this.sheet || !this.boundRecords()) return false;
     const data = this.dataRange();
-    return data.col <= col && col < data.col + data.colCount && data.row <= row && row < data.row + data.rowCount;
+    return (
+      data.col <= col &&
+      col < data.col + data.colCount &&
+      data.row <= row &&
+      row < data.row + data.rowCount
+    );
   }
   /**
    * TASK 132 (trial `t132-f40ba-live`): writing a header cell renames the column; a
@@ -340,7 +425,13 @@ export class Table {
    */
   headerColumnAt(row: number, col: number): TableColumn | undefined {
     const header = this.headerIndex();
-    if (header < 0 || row !== header || col < this.col || col >= this.col + this.colCount) return undefined;
+    if (
+      header < 0 ||
+      row !== header ||
+      col < this.col ||
+      col >= this.col + this.colCount
+    )
+      return undefined;
     return this.columns[col - this.col];
   }
   /** Record associati modificati, con indici relativi alle righe dati a partire da 0, copia superficiale del record originale ed elemento corrente. */
@@ -348,7 +439,11 @@ export class Table {
     return tableGetDirtyRows(this);
   }
   /** Shift the dirty-record keys when data rows are inserted/removed. */
-  private _shiftDirtyRows(index: number, amount: number, remove: boolean): void {
+  private _shiftDirtyRows(
+    index: number,
+    amount: number,
+    remove: boolean,
+  ): void {
     tableShiftDirtyRows(this, index, amount, remove);
   }
   /** Azzera le copie di stato della tabella e le voci dirty del foglio nell'intervallo dati; non ripristina i valori. */
@@ -367,7 +462,9 @@ export class Table {
     return this._slicerData;
   }
   /** Aggiorna dimensioni e intervallo del filtro in base ai record attualmente associati. */
-  adjustTableRangeForBind(): void { this._refreshBinding(); }
+  adjustTableRangeForBind(): void {
+    this._refreshBinding();
+  }
   boundRecords(): Record<string, unknown>[] | null {
     return tableBoundRecords(this);
   }
@@ -381,7 +478,11 @@ export class Table {
     tableSetBindingValue(this, row, col, value);
   }
   /** Associa un array di record direttamente o tramite un percorso della sorgente. Le associazioni delle colonne sono conservate per una nuova sorgente solo con autoGenerateColumns disattivato. */
-  bind(columns: TableColumn[], path?: string, dataSource?: object | string): this {
+  bind(
+    columns: TableColumn[],
+    path?: string,
+    dataSource?: object | string,
+  ): this {
     return tableBind(this, columns, path, dataSource);
   }
   /** Sostituisce le associazioni per ID di colonna, conservando le colonne non menzionate; aggiunge gli ID senza corrispondenza. */
@@ -409,7 +510,11 @@ export class Table {
   }
 
   private _rangeError(name: 'col' | 'row'): Error {
-    return new Error(name === 'col' ? 'The param col out of data range of table.' : 'The param row out of data range of table.');
+    return new Error(
+      name === 'col'
+        ? 'The param col out of data range of table.'
+        : 'The param row out of data range of table.',
+    );
   }
 
   /**
@@ -418,13 +523,33 @@ export class Table {
    * occupied source cell whose destination lands in another table's band is
    * refused.
    */
-  private _checkMoveConflict(axis: 'row' | 'col', sourceStart: number, sourceEnd: number, delta: number, crossStart: number, crossEnd: number): void {
-    tableCheckMoveConflict(this, axis, sourceStart, sourceEnd, delta, crossStart, crossEnd);
+  private _checkMoveConflict(
+    axis: 'row' | 'col',
+    sourceStart: number,
+    sourceEnd: number,
+    delta: number,
+    crossStart: number,
+    crossEnd: number,
+  ): void {
+    tableCheckMoveConflict(
+      this,
+      axis,
+      sourceStart,
+      sourceEnd,
+      delta,
+      crossStart,
+      crossEnd,
+    );
   }
 
   private _nextColumnId(): number {
     // The fluent getter returns unknown; Math.max performs the original numeric coercion.
-    return this.columns.reduce((max, column) => Math.max(max, column.id() as number), 0) + 1;
+    return (
+      this.columns.reduce(
+        (max, column) => Math.max(max, column.id() as number),
+        0,
+      ) + 1
+    );
   }
 
   /**
@@ -451,7 +576,16 @@ export class Table {
     leftIsBlank: boolean,
     usedNames: Set<string>,
   ): string {
-    return tableBlankColumnName(insertAt, offsetInBlock, originalColCount, originalHeaders, originalBlankIndices, leftNeighborName, leftIsBlank, usedNames);
+    return tableBlankColumnName(
+      insertAt,
+      offsetInBlock,
+      originalColCount,
+      originalHeaders,
+      originalBlankIndices,
+      leftNeighborName,
+      leftIsBlank,
+      usedNames,
+    );
   }
 
   /**
@@ -501,7 +635,13 @@ export class Table {
     if (this.sheet) this.writeHeaderValues();
   }
   /** Internal: shifts table bounds after a row/column structural change. */
-  _shift(axis: 'row' | 'col', index: number, amount: number, remove: boolean, resize = false): void {
+  _shift(
+    axis: 'row' | 'col',
+    index: number,
+    amount: number,
+    remove: boolean,
+    resize = false,
+  ): void {
     _shift(this, axis, index, amount, remove, resize);
   }
 

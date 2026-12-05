@@ -1,7 +1,12 @@
 export class SparklineExValue {
   readonly typeName = 'SparklineExValue';
-  constructor(public name: string, public value: Record<string, unknown>) {}
-  toString(): string { return ''; }
+  constructor(
+    public name: string,
+    public value: Record<string, unknown>,
+  ) {}
+  toString(): string {
+    return '';
+  }
 }
 
 export class BarcodeExValue {
@@ -11,12 +16,19 @@ export class BarcodeExValue {
    * renderer can branch on it.
    */
   readonly typeName = 'SparklineExValue';
-  constructor(public name: string, public value: Record<string, unknown>) {}
-  toString(): string { return ''; }
+  constructor(
+    public name: string,
+    public value: Record<string, unknown>,
+  ) {}
+  toString(): string {
+    return '';
+  }
 }
 
 export class ImageExValue {
   readonly typeName = 'ImageExValue';
   constructor(public value: Record<string, unknown>) {}
-  toString(): string { return ''; }
+  toString(): string {
+    return '';
+  }
 }

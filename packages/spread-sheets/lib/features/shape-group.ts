@@ -7,12 +7,35 @@ import { ModelShape } from './shape-model.ts';
 import { Shape } from './shape-handle.ts';
 import { type TopShape } from './shape-top-level.ts';
 import { ShapeCollection } from './shape-collection.ts';
-import { groupShapeAdd, groupShapeRemove, groupShapeFind, groupShapeZIndex, groupShapeRotate, groupShapeBounds, groupShapeExtreme, groupShapeSide } from './shape-group-members.ts';
-import { groupShapeSnapshotFromMembers, groupShapeRatios } from './shape-group-snapshot.ts';
-import { groupShapeIncludeMember, groupShapeApplyLayout, groupShapeSetMappedBox } from './shape-group-layout.ts';
-import { groupShapeMoveMembers, groupShapeShift, groupShapeSyncBoxAnchors } from './shape-group-move.ts';
+import {
+  groupShapeAdd,
+  groupShapeRemove,
+  groupShapeFind,
+  groupShapeZIndex,
+  groupShapeRotate,
+  groupShapeBounds,
+  groupShapeExtreme,
+  groupShapeSide,
+} from './shape-group-members.ts';
+import {
+  groupShapeSnapshotFromMembers,
+  groupShapeRatios,
+} from './shape-group-snapshot.ts';
+import {
+  groupShapeIncludeMember,
+  groupShapeApplyLayout,
+  groupShapeSetMappedBox,
+} from './shape-group-layout.ts';
+import {
+  groupShapeMoveMembers,
+  groupShapeShift,
+  groupShapeSyncBoxAnchors,
+} from './shape-group-move.ts';
 import { groupShapePaintTo } from './shape-group-paint.ts';
-import { groupShapeToJSON, groupShapeApplyGroupJSON } from './shape-group-json.ts';
+import {
+  groupShapeToJSON,
+  groupShapeApplyGroupJSON,
+} from './shape-group-json.ts';
 
 /**
  * Oggetto grafico che contiene forme, inclusi gruppi annidati.
@@ -46,7 +69,8 @@ export class GroupShape extends ShapeBase {
   groupId(value?: string | null): string | null | this {
     // The no-argument name accessor returns the stored name rather than the receiver.
     if (value === undefined) return this.name() as string;
-    if (typeof value === 'string' && value && value !== this.name()) this.name(value);
+    if (typeof value === 'string' && value && value !== this.name())
+      this.name(value);
     return this;
   }
 
@@ -58,20 +82,27 @@ export class GroupShape extends ShapeBase {
     if (next && next !== old) {
       super.name(next);
       this.collection?._renameGroup(old, next, this);
-      for (const member of this.members) if (!(member instanceof GroupShape)) member.groupId(next);
+      for (const member of this.members)
+        if (!(member instanceof GroupShape)) member.groupId(next);
       this._sheet?._view()?.schedule();
     }
     return this;
   }
 
   /** Internal: the collection that owns this handle (membership changes go through it). */
-  _own(collection: ShapeCollection): void { this.collection = collection; }
+  _own(collection: ShapeCollection): void {
+    this.collection = collection;
+  }
 
   /** Restituisce una copia superficiale degli elementi diretti, inclusi gli oggetti dei gruppi annidati. */
   // The public member list reports Shape[] even when it contains specialized handles or groups.
-  all(): Shape[] { return [...this.members] as Shape[]; }
+  all(): Shape[] {
+    return [...this.members] as Shape[];
+  }
   /** Internal union view of the members (nested groups included). */
-  _memberList(): TopShape[] { return this.members; }
+  _memberList(): TopShape[] {
+    return this.members;
+  }
 
   /** Add a shape (or nested group) to this group; a top-level member leaves the collection's top level. */
   add(shape: ModelShape | GroupShape): void {
@@ -98,7 +129,11 @@ export class GroupShape extends ShapeBase {
     const index = this.members.indexOf(member);
     if (index >= 0) this.members.splice(index, 1);
     this._entries.delete(member);
-    if (!(member instanceof GroupShape) && String(member.groupId() ?? '') === String(this.name())) member.groupId(null);
+    if (
+      !(member instanceof GroupShape) &&
+      String(member.groupId() ?? '') === String(this.name())
+    )
+      member.groupId(null);
   }
 
   /** Find a member by name; nested members are found too (trial: `get()` answers a grouped member). */
@@ -108,7 +143,10 @@ export class GroupShape extends ShapeBase {
 
   /** Internal: keeps the collection's membership index and the repaint in step with a change. */
   _changed(): void {
-    this.collection?._groupChanged(String(this.name()), this.members.map(item => String(item.name())));
+    this.collection?._groupChanged(
+      String(this.name()),
+      this.members.map((item) => String(item.name())),
+    );
     this._sheet?._view()?.schedule();
   }
 
@@ -127,16 +165,27 @@ export class GroupShape extends ShapeBase {
     return this;
   }
   /** Legge la formula del primo elemento per la proprietà della geometria richiesta. */
-  getFormula(path: string): string | undefined { return this.members[0]?.getFormula(path); }
+  getFormula(path: string): string | undefined {
+    return this.members[0]?.getFormula(path);
+  }
   /** Applica la formula della geometria a ogni elemento, non al rettangolo del gruppo stesso. */
-  setFormula(path: string, formula: string): void { for (const item of this.members) item.setFormula(path, formula); }
+  setFormula(path: string, formula: string): void {
+    for (const item of this.members) item.setFormula(path, formula);
+  }
   /** Shape-kind probes the drawing pipeline asks of every `all()` entry; a group is none of them. */
-  isCamera(): boolean { return false; }
-  isPicture(): boolean { return false; }
-  isFormControl(): boolean { return false; }
+  isCamera(): boolean {
+    return false;
+  }
+  isPicture(): boolean {
+    return false;
+  }
+  isFormControl(): boolean {
+    return false;
+  }
 
   /** Bounding box of the members, in sheet pixels (`undefined` for an empty group). */
-  bounds(): { x: number; y: number; width: number; height: number } | undefined {
+  bounds():
+    { x: number; y: number; width: number; height: number } | undefined {
     return groupShapeBounds(this);
   }
 
@@ -144,7 +193,10 @@ export class GroupShape extends ShapeBase {
   private extreme(pick: 'start' | 'end'): TopShape | undefined {
     return groupShapeExtreme(this, pick);
   }
-  private side(pick: 'start' | 'end', name: 'Row' | 'Column' | 'RowOffset' | 'ColumnOffset'): number | undefined {
+  private side(
+    pick: 'start' | 'end',
+    name: 'Row' | 'Column' | 'RowOffset' | 'ColumnOffset',
+  ): number | undefined {
     return groupShapeSide(this, pick, name);
   }
 
@@ -161,17 +213,35 @@ export class GroupShape extends ShapeBase {
    */
   private _box = { x: -1, y: -1, width: -1, height: -1 };
   /** Layout snapshot (`chOff`/`chExt`): member boxes relative to the grouping-time span origin. */
-  private _entries = new Map<TopShape, { dx: number; dy: number; w: number; h: number }>();
+  private _entries = new Map<
+    TopShape,
+    { dx: number; dy: number; w: number; h: number }
+  >();
   private _layoutW = 0;
   private _layoutH = 0;
 
   /** Member's own frame (a group member answers its group box). */
-  private static memberBox(item: TopShape): { x: number; y: number; w: number; h: number } {
-    return { x: Number(item.x()), y: Number(item.y()), w: Number(item.width()), h: Number(item.height()) };
+  private static memberBox(item: TopShape): {
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+  } {
+    return {
+      x: Number(item.x()),
+      y: Number(item.y()),
+      w: Number(item.width()),
+      h: Number(item.height()),
+    };
   }
 
   /** Rebuild the frame + layout snapshot from the members' current geometry (`group()` creation). */
-  _snapshotFromMembers(loaded?: { x: number; y: number; width: number; height: number }): void {
+  _snapshotFromMembers(loaded?: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }): void {
     groupShapeSnapshotFromMembers(this, loaded);
   }
 
@@ -216,7 +286,11 @@ export class GroupShape extends ShapeBase {
   }
   /** Group geometry MOVES (x/y: frame plus members translate together, trial probe) or RESIZES
    * (width/height: the frame takes the value and the snapshot layout re-derives every member). */
-  private moveMembers(value: number | string, current: number, kind: 'x' | 'y' | 'width' | 'height'): this {
+  private moveMembers(
+    value: number | string,
+    current: number,
+    kind: 'x' | 'y' | 'width' | 'height',
+  ): this {
     return groupShapeMoveMembers(this, value, current, kind);
   }
   /** Translate the whole group (used by nested group moves and group-wide shifts). */
@@ -228,17 +302,53 @@ export class GroupShape extends ShapeBase {
     groupShapeSyncBoxAnchors(this);
   }
 
-  override startRow(value?: number): unknown { return value === undefined ? (this.side('start', 'Row') ?? super.startRow()) : super.startRow(value); }
-  override startColumn(value?: number): unknown { return value === undefined ? (this.side('start', 'Column') ?? super.startColumn()) : super.startColumn(value); }
-  override endRow(value?: number): unknown { return value === undefined ? (this.side('end', 'Row') ?? super.endRow()) : super.endRow(value); }
-  override endColumn(value?: number): unknown { return value === undefined ? (this.side('end', 'Column') ?? super.endColumn()) : super.endColumn(value); }
-  override startRowOffset(value?: number): unknown { return value === undefined ? (this.side('start', 'RowOffset') ?? super.startRowOffset()) : super.startRowOffset(value); }
-  override startColumnOffset(value?: number): unknown { return value === undefined ? (this.side('start', 'ColumnOffset') ?? super.startColumnOffset()) : super.startColumnOffset(value); }
-  override endRowOffset(value?: number): unknown { return value === undefined ? (this.side('end', 'RowOffset') ?? super.endRowOffset()) : super.endRowOffset(value); }
-  override endColumnOffset(value?: number): unknown { return value === undefined ? (this.side('end', 'ColumnOffset') ?? super.endColumnOffset()) : super.endColumnOffset(value); }
+  override startRow(value?: number): unknown {
+    return value === undefined
+      ? (this.side('start', 'Row') ?? super.startRow())
+      : super.startRow(value);
+  }
+  override startColumn(value?: number): unknown {
+    return value === undefined
+      ? (this.side('start', 'Column') ?? super.startColumn())
+      : super.startColumn(value);
+  }
+  override endRow(value?: number): unknown {
+    return value === undefined
+      ? (this.side('end', 'Row') ?? super.endRow())
+      : super.endRow(value);
+  }
+  override endColumn(value?: number): unknown {
+    return value === undefined
+      ? (this.side('end', 'Column') ?? super.endColumn())
+      : super.endColumn(value);
+  }
+  override startRowOffset(value?: number): unknown {
+    return value === undefined
+      ? (this.side('start', 'RowOffset') ?? super.startRowOffset())
+      : super.startRowOffset(value);
+  }
+  override startColumnOffset(value?: number): unknown {
+    return value === undefined
+      ? (this.side('start', 'ColumnOffset') ?? super.startColumnOffset())
+      : super.startColumnOffset(value);
+  }
+  override endRowOffset(value?: number): unknown {
+    return value === undefined
+      ? (this.side('end', 'RowOffset') ?? super.endRowOffset())
+      : super.endRowOffset(value);
+  }
+  override endColumnOffset(value?: number): unknown {
+    return value === undefined
+      ? (this.side('end', 'ColumnOffset') ?? super.endColumnOffset())
+      : super.endColumnOffset(value);
+  }
 
   /** Render: a bounding-box host element carrying one canvas with every member painted inside it. */
-  override _render(view: WorkbookRenderer, layer: HTMLElement, zIndex: number): void {
+  override _render(
+    view: WorkbookRenderer,
+    layer: HTMLElement,
+    zIndex: number,
+  ): void {
     if (!this.members.length) {
       for (const host of this.getHost()) host.style.display = 'none';
       return;
@@ -250,7 +360,8 @@ export class GroupShape extends ShapeBase {
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
       this.canvas.className = 'sheetsmith-shape-canvas';
-      this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+      this.canvas.style.cssText =
+        'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
       host.querySelector('.sheetsmith-floating-content')?.append(this.canvas);
     }
     const dpr = window.devicePixelRatio ?? 1;
@@ -258,17 +369,32 @@ export class GroupShape extends ShapeBase {
     if (box.width <= 0 || box.height <= 0) return;
     const w = Math.max(2, Math.round(box.width * view.zoom));
     const h = Math.max(2, Math.round(box.height * view.zoom));
-    if (this.canvas.width !== w * dpr || this.canvas.height !== h * dpr) { this.canvas.width = w * dpr; this.canvas.height = h * dpr; }
+    if (this.canvas.width !== w * dpr || this.canvas.height !== h * dpr) {
+      this.canvas.width = w * dpr;
+      this.canvas.height = h * dpr;
+    }
     const ctx = this.canvas.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, w, h);
     this.paintTo(ctx, w, h);
-    attachRotationHandle(host, () => Number(this.rotation()), (value) => { this.rotation(value); }, !!this.isSelected(), !!this.allowRotate());
+    attachRotationHandle(
+      host,
+      () => Number(this.rotation()),
+      (value) => {
+        this.rotation(value);
+      },
+      !!this.isSelected(),
+      !!this.allowRotate(),
+    );
   }
 
   /** Snapshot of the whole group: every member painted at its place inside the frame. */
-  protected override paintTo(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  protected override paintTo(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+  ): void {
     groupShapePaintTo(this, ctx, width, height);
   }
 

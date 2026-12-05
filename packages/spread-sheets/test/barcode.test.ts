@@ -1,12 +1,47 @@
 /* Barcode encoders: real symbology vectors plus the deterministic fallbacks. */
 import { describe, expect, it } from 'vitest';
-import { encodeEAN13, encodeEAN8, encodeQR, moduleStringToRuns, fallbackLinearModules, barcodeLayout, barcodeLabel, drawBarcode, barcodeShowsLabel, type BarcodePaintSpec } from '../lib/features/barcode.ts';
+import {
+  encodeEAN13,
+  encodeEAN8,
+  encodeQR,
+  moduleStringToRuns,
+  fallbackLinearModules,
+  barcodeLayout,
+  barcodeLabel,
+  drawBarcode,
+  barcodeShowsLabel,
+  type BarcodePaintSpec,
+} from '../lib/features/barcode.ts';
 import { barcodeSpec } from '../lib/calc/functions/barcodes.ts';
 import type { Args } from '../lib/calc/evaluate.ts';
-import { encodeCODE39, code39CheckDigit, encodeCODABAR, codabarLabel, encodeCODE93, encodeCODE128, encodeGS1128 } from '../lib/features/barcode-linear.ts';
-import { encodeDataMatrix, dmReadCodewords, padCodewords, randomize253State, randomize255State } from '../lib/features/barcode-datamatrix.ts';
-import { encodePDF417, pdf417HighLevel, pdf417Generator, pdf417ErrorCorrection, pdf417EcCodewordCount } from '../lib/features/barcode-pdf417.ts';
-import { PDF417_PATTERNS, PDF417_START, PDF417_STOP } from '../lib/features/barcode-pdf417-tables.ts';
+import {
+  encodeCODE39,
+  code39CheckDigit,
+  encodeCODABAR,
+  codabarLabel,
+  encodeCODE93,
+  encodeCODE128,
+  encodeGS1128,
+} from '../lib/features/barcode-linear.ts';
+import {
+  encodeDataMatrix,
+  dmReadCodewords,
+  padCodewords,
+  randomize253State,
+  randomize255State,
+} from '../lib/features/barcode-datamatrix.ts';
+import {
+  encodePDF417,
+  pdf417HighLevel,
+  pdf417Generator,
+  pdf417ErrorCorrection,
+  pdf417EcCodewordCount,
+} from '../lib/features/barcode-pdf417.ts';
+import {
+  PDF417_PATTERNS,
+  PDF417_START,
+  PDF417_STOP,
+} from '../lib/features/barcode-pdf417-tables.ts';
 
 describe('EAN encoders (public standard)', () => {
   it('produces the 95-module EAN-13 pattern with guards', () => {
@@ -35,12 +70,24 @@ describe('EAN encoders (public standard)', () => {
   // Exact module strings verified with a local barcode reader (zxing-cpp) on
   // rendered images; they match the published EAN-13/EAN-8 examples.
   it('reproduces the reference module strings exactly', () => {
-    expect(encodeEAN13('5901234123457')).toBe('10100010110100111011001100100110111101001110101010110011011011001000010101110010011101000100101');
-    expect(encodeEAN13('4006381333931')).toBe('10100011010100111010111101111010001001011001101010100001010000101000010111010010000101100110101');
-    expect(encodeEAN13('9780306406157')).toBe('10101110110001001010011101111010100111010111101010101110011100101010000110011010011101000100101');
-    expect(encodeEAN13('0012345678905')).toBe('10100011010011001001001101111010100011011000101010101000010001001001000111010011100101001110101');
-    expect(encodeEAN8('96385074')).toBe('1010001011010111101111010110111010101001110111001010001001011100101');
-    expect(encodeEAN8('73513537')).toBe('1010111011011110101100010011001010101000010100111010000101000100101');
+    expect(encodeEAN13('5901234123457')).toBe(
+      '10100010110100111011001100100110111101001110101010110011011011001000010101110010011101000100101',
+    );
+    expect(encodeEAN13('4006381333931')).toBe(
+      '10100011010100111010111101111010001001011001101010100001010000101000010111010010000101100110101',
+    );
+    expect(encodeEAN13('9780306406157')).toBe(
+      '10101110110001001010011101111010100111010111101010101110011100101010000110011010011101000100101',
+    );
+    expect(encodeEAN13('0012345678905')).toBe(
+      '10100011010011001001001101111010100011011000101010101000010001001001000111010011100101001110101',
+    );
+    expect(encodeEAN8('96385074')).toBe(
+      '1010001011010111101111010110111010101001110111001010001001011100101',
+    );
+    expect(encodeEAN8('73513537')).toBe(
+      '1010111011011110101100010011001010101000010100111010000101000100101',
+    );
   });
 
   it('keeps the first 12/7 digits and recomputes the GS1 mod-10 check digit', () => {
@@ -48,24 +95,51 @@ describe('EAN encoders (public standard)', () => {
     expect(encodeEAN13('4006381333939')!.length).toBe(95);
     expect(encodeEAN8('96385079')).toBe(encodeEAN8('96385074')); // 9638507 + check 4
     // EAN check examples from the GS1 general specification.
-    expect(barcodeLabel({ symbology: 'EAN13', data: '400638133393' })).toBe('4006381333931');
-    expect(barcodeLabel({ symbology: 'EAN13', data: '978030640615' })).toBe('9780306406157');
-    expect(barcodeLabel({ symbology: 'EAN13', data: '5901234123459' })).toBe('5901234123457');
-    expect(barcodeLabel({ symbology: 'EAN8', data: '7351353' })).toBe('73513537');
-    expect(barcodeLabel({ symbology: 'EAN8', data: '96385079' })).toBe('96385074');
+    expect(barcodeLabel({ symbology: 'EAN13', data: '400638133393' })).toBe(
+      '4006381333931',
+    );
+    expect(barcodeLabel({ symbology: 'EAN13', data: '978030640615' })).toBe(
+      '9780306406157',
+    );
+    expect(barcodeLabel({ symbology: 'EAN13', data: '5901234123459' })).toBe(
+      '5901234123457',
+    );
+    expect(barcodeLabel({ symbology: 'EAN8', data: '7351353' })).toBe(
+      '73513537',
+    );
+    expect(barcodeLabel({ symbology: 'EAN8', data: '96385079' })).toBe(
+      '96385074',
+    );
   });
 
   it('uses the digit-1 parity set L/G on the left and set R on the right', () => {
     // Digit 1 selects the parity (GS1 table); the right half is the L complement.
     const m = encodeEAN13('0012345678905')!; // parity LLLLLL, check 5
-    expect(m.slice(3, 45)).toBe(['0', '1', '2', '3', '4', '5'].map((d) => EAN_L_REF[Number(d)]).join(''));
-    expect(m.slice(50, 92)).toBe(['6', '7', '8', '9', '0', '5'].map((d) => EAN_R_REF[Number(d)]).join(''));
+    expect(m.slice(3, 45)).toBe(
+      ['0', '1', '2', '3', '4', '5'].map((d) => EAN_L_REF[Number(d)]).join(''),
+    );
+    expect(m.slice(50, 92)).toBe(
+      ['6', '7', '8', '9', '0', '5'].map((d) => EAN_R_REF[Number(d)]).join(''),
+    );
   });
 });
 
 // Reference L / R sets used only by the parity assertion above.
-const EAN_L_REF = ['0001101', '0011001', '0010011', '0111101', '0100011', '0110001', '0101111', '0111011', '0110111', '0001011'];
-const EAN_R_REF = EAN_L_REF.map((p) => [...p].map((c) => (c === '0' ? '1' : '0')).join(''));
+const EAN_L_REF = [
+  '0001101',
+  '0011001',
+  '0010011',
+  '0111101',
+  '0100011',
+  '0110001',
+  '0101111',
+  '0111011',
+  '0110111',
+  '0001011',
+];
+const EAN_R_REF = EAN_L_REF.map((p) =>
+  [...p].map((c) => (c === '0' ? '1' : '0')).join(''),
+);
 
 describe('QR encoder (byte mode, versions 1-10)', () => {
   it('builds the correct module grid with finder patterns', () => {
@@ -95,7 +169,10 @@ describe('QR encoder (byte mode, versions 1-10)', () => {
     expect(JSON.stringify(a!.modules)).toBe(JSON.stringify(b!.modules));
     expect(a!.version).toBeGreaterThan(1);
     expect(a!.modules.length).toBe(4 * a!.version + 17);
-    const low = encodeQR('1234567890123456789012345678901234567890123456789012345678901234567890', 'H');
+    const low = encodeQR(
+      '1234567890123456789012345678901234567890123456789012345678901234567890',
+      'H',
+    );
     expect(low!.version).toBeGreaterThan(1);
   });
 
@@ -127,7 +204,9 @@ describe('deterministic fallback codes', () => {
 describe('Code 39 (two of five wide elements)', () => {
   it('encodes A between two * delimiters', () => {
     // '*' : bars 3+4 wide, space 1 wide            A : bars 1+5, space 3
-    expect(encodeCODE39('A')).toBe('100010111011101' + '0' + '111010100010111' + '0' + '100010111011101');
+    expect(encodeCODE39('A')).toBe(
+      '100010111011101' + '0' + '111010100010111' + '0' + '100010111011101',
+    );
     expect(encodeCODE39('A')!.length).toBe(47); // 3 symbols * 15 modules + 2 gaps
   });
 
@@ -145,7 +224,9 @@ describe('Code 39 (two of five wide elements)', () => {
 describe('Codabar (AIM BC3 widths)', () => {
   it('wraps the payload in A delimiters', () => {
     // A : bar 2 wide, spaces 2+3 wide   1 : bar 3 wide, space 3 wide
-    expect(encodeCODABAR('1')).toBe('1011100010001' + '0' + '10101110001' + '0' + '1011100010001');
+    expect(encodeCODABAR('1')).toBe(
+      '1011100010001' + '0' + '10101110001' + '0' + '1011100010001',
+    );
     expect(codabarLabel('12345')).toBe('A12345A');
     expect(codabarLabel('A12B')).toBe('A12B'); // existing delimiters kept
   });
@@ -213,7 +294,11 @@ describe('Data Matrix ECC 200', () => {
     expect(encodeDataMatrix('Hello World! 12345678')!.length).toBe(18); // 16x16 (13 chars + 4 digit-pair codewords)
     expect(encodeDataMatrix('x'.repeat(400))!.length).toBe(80); // 4x4 regions of 18 + separators
     // multi-region: 2x2 regions of 14, one RS block (62 data + 36 EC)
-    expect(encodeDataMatrix('The quick brown fox jumps over the lazy dog 0123456789')!.length).toBe(32);
+    expect(
+      encodeDataMatrix(
+        'The quick brown fox jumps over the lazy dog 0123456789',
+      )!.length,
+    ).toBe(32);
   });
 
   it('draws the L finder: solid left/bottom, alternating top/right', () => {
@@ -224,7 +309,8 @@ describe('Data Matrix ECC 200', () => {
       expect(g[n - 1][i]).toBe(1); // bottom solid
       expect(g[0][i]).toBe(i % 2 === 0 ? 1 : 0); // top clock
     }
-    for (let i = 1; i < n - 1; i++) expect(g[i][n - 1]).toBe((i - 1) % 2 === 0 ? 1 : 0); // right clock
+    for (let i = 1; i < n - 1; i++)
+      expect(g[i][n - 1]).toBe((i - 1) % 2 === 0 ? 1 : 0); // right clock
   });
 
   it('round-trips codewords through the module placement', () => {
@@ -274,7 +360,9 @@ describe('Data Matrix ECC 200', () => {
 describe('PDF417', () => {
   it('numeric compaction follows the ISO example', () => {
     // 000213298174000 -> "1" prefixed base-900 = 1,624,434,632,282,200
-    expect(pdf417HighLevel('000213298174000')).toEqual([902, 1, 624, 434, 632, 282, 200, 900]);
+    expect(pdf417HighLevel('000213298174000')).toEqual([
+      902, 1, 624, 434, 632, 282, 200, 900,
+    ]);
   });
 
   it('text compaction pairs base-30 submode values', () => {
@@ -311,7 +399,12 @@ describe('PDF417', () => {
     }
     // Recover every codeword by exact table lookup and re-check the stream.
     const reverse = new Map<string, { value: number; cluster: number }>();
-    for (let c = 0; c < 3; c++) for (let v = 0; v < 929; v++) reverse.set(PDF417_PATTERNS[c][v].toString(2).padStart(17, '0'), { value: v, cluster: c });
+    for (let c = 0; c < 3; c++)
+      for (let v = 0; v < 929; v++)
+        reverse.set(PDF417_PATTERNS[c][v].toString(2).padStart(17, '0'), {
+          value: v,
+          cluster: c,
+        });
     const stream: number[] = [];
     for (let row = 0; row < grid.length; row++) {
       const bits = rowBits(row).slice(17, -18);
@@ -323,7 +416,8 @@ describe('PDF417', () => {
       }
     }
     const payload = pdf417HighLevel('PDF417 test 12345');
-    const pad = grid.length * cols - (payload.length + 1 + pdf417EcCodewordCount(2));
+    const pad =
+      grid.length * cols - (payload.length + 1 + pdf417EcCodewordCount(2));
     expect(stream[0]).toBe(payload.length + pad + 1); // k counts itself
     expect(stream.slice(1, 1 + payload.length)).toEqual(payload);
     const data = stream.slice(0, 1 + payload.length + pad);
@@ -342,7 +436,11 @@ describe('PDF417', () => {
  * in a 124x100 merged cell the CODE128 bars span x=10..112, y=1..84 with the
  * label centred under the bars; DataMatrix sits 12 px in from the left; PDF417
  * fills the cell with a 3 px inset. Nothing is painted outside the cell. */
-const linearPaintSpec: BarcodePaintSpec = { symbology: 'CODE128', data: 'ABC-1234', showLabel: true };
+const linearPaintSpec: BarcodePaintSpec = {
+  symbology: 'CODE128',
+  data: 'ABC-1234',
+  showLabel: true,
+};
 
 describe('fit-to-cell barcode layout', () => {
   it('scales the linear module from the cell width and centres the bars', () => {
@@ -372,12 +470,24 @@ describe('fit-to-cell barcode layout', () => {
   });
 
   it('insets matrix codes like the official', () => {
-    const dm = barcodeLayout({ symbology: 'DATAMATRIX', data: 'Hello 42' }, 0, 0, 124, 100)!;
+    const dm = barcodeLayout(
+      { symbology: 'DATAMATRIX', data: 'Hello 42' },
+      0,
+      0,
+      124,
+      100,
+    )!;
     expect(dm.x).toBe(12); // left aligned with the official 12 px margin
     expect(dm.width).toBeCloseTo(dm.height, 6); // square, never stretched
     expect(dm.x + dm.width).toBeLessThan(124);
     expect(dm.y + dm.height).toBeLessThan(100);
-    const pdf = barcodeLayout({ symbology: 'PDF417', data: 'Hello 42' }, 0, 0, 124, 100)!;
+    const pdf = barcodeLayout(
+      { symbology: 'PDF417', data: 'Hello 42' },
+      0,
+      0,
+      124,
+      100,
+    )!;
     expect(pdf.x).toBeCloseTo(3, 1);
     expect(pdf.x + pdf.width).toBeLessThanOrEqual(121.5);
     expect(pdf.y + pdf.height).toBeLessThanOrEqual(97.5);
@@ -390,13 +500,24 @@ describe('fit-to-cell barcode layout', () => {
     let saves = 0;
     let restores = 0;
     const ctx = {
-      save: (): void => { saves++; },
-      restore: (): void => { restores++; },
+      save: (): void => {
+        saves++;
+      },
+      restore: (): void => {
+        restores++;
+      },
       beginPath: (): void => undefined,
       clip: (): void => undefined,
-      rect: (...a: number[]): void => { clip = a; },
-      fillRect: (...a: number[]): void => { rects.push(a); },
-      fillText: (t: string, x: number, y: number): void => { texts.push([x, y]); void t; },
+      rect: (...a: number[]): void => {
+        clip = a;
+      },
+      fillRect: (...a: number[]): void => {
+        rects.push(a);
+      },
+      fillText: (t: string, x: number, y: number): void => {
+        texts.push([x, y]);
+        void t;
+      },
       fillStyle: '',
       font: '',
       textAlign: '',
@@ -426,13 +547,31 @@ const fakeArgs = (values: unknown[]): Args =>
 
 describe('BC_ formula label defaults', () => {
   it('shows the label for linear symbologies and hides it for matrix ones', () => {
-    expect(barcodeShowsLabel(barcodeSpec('CODE128', fakeArgs(['ABC-1234'])))).toBe(true);
-    expect(barcodeShowsLabel(barcodeSpec('CODE39', fakeArgs(['ABC'])))).toBe(true);
-    expect(barcodeShowsLabel(barcodeSpec('DATAMATRIX', fakeArgs(['ABC'])))).toBe(false);
-    expect(barcodeShowsLabel(barcodeSpec('PDF417', fakeArgs(['ABC'])))).toBe(false);
-    expect(barcodeShowsLabel(barcodeSpec('QRCODE', fakeArgs(['ABC'])))).toBe(false);
+    expect(
+      barcodeShowsLabel(barcodeSpec('CODE128', fakeArgs(['ABC-1234']))),
+    ).toBe(true);
+    expect(barcodeShowsLabel(barcodeSpec('CODE39', fakeArgs(['ABC'])))).toBe(
+      true,
+    );
+    expect(
+      barcodeShowsLabel(barcodeSpec('DATAMATRIX', fakeArgs(['ABC']))),
+    ).toBe(false);
+    expect(barcodeShowsLabel(barcodeSpec('PDF417', fakeArgs(['ABC'])))).toBe(
+      false,
+    );
+    expect(barcodeShowsLabel(barcodeSpec('QRCODE', fakeArgs(['ABC'])))).toBe(
+      false,
+    );
     // An explicit showLabel argument still wins.
-    expect(barcodeShowsLabel(barcodeSpec('CODE128', fakeArgs(['ABC', '', '', false])))).toBe(false);
-    expect(barcodeShowsLabel(barcodeSpec('EAN13', fakeArgs(['96385074', '', '', true])))).toBe(true);
+    expect(
+      barcodeShowsLabel(
+        barcodeSpec('CODE128', fakeArgs(['ABC', '', '', false])),
+      ),
+    ).toBe(false);
+    expect(
+      barcodeShowsLabel(
+        barcodeSpec('EAN13', fakeArgs(['96385074', '', '', true])),
+      ),
+    ).toBe(true);
   });
 });

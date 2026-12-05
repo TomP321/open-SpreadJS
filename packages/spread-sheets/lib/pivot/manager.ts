@@ -5,7 +5,11 @@
 import type { Range } from '../primitives.ts';
 import type { PivotTable, PivotSheet } from './pivot-table.ts';
 import type { PivotTableTheme } from './theme.ts';
-import type { IPivotAreasCollection, IPivotTableOption, PivotSource } from './types.ts';
+import type {
+  IPivotAreasCollection,
+  IPivotTableOption,
+  PivotSource,
+} from './types.ts';
 import type { PivotTableLayoutType } from './types.ts';
 import type { ManagerState } from './manager-state.ts';
 import { addPivotTable } from './manager-add.ts';
@@ -22,7 +26,9 @@ export { nextCacheId } from './manager-cache-id.ts';
 export class PivotTableManager {
   private tables: PivotTable[] = [];
   private customSortList: string[] = [];
-  constructor(private sheet: PivotSheet & object) { /* registered per worksheet */ }
+  constructor(private sheet: PivotSheet & object) {
+    /* registered per worksheet */
+  }
 
   /** @internal */
   _attach(table: PivotTable): void {
@@ -37,14 +43,19 @@ export class PivotTableManager {
 
   /** @internal */
   _rename(oldName: string, newName: string): void {
-    void oldName; void newName;
+    void oldName;
+    void newName;
   }
 
   /** @internal Whether the sheet has any pivot table (serialization fast path). */
-  _hasAny(): boolean { return this.tables.length > 0; }
+  _hasAny(): boolean {
+    return this.tables.length > 0;
+  }
 
   /** @internal */
-  _list(): PivotTable[] { return this.tables.slice(); }
+  _list(): PivotTable[] {
+    return this.tables.slice();
+  }
 
   /** Crea un report alle coordinate del foglio con indici a partire da zero; lancia un errore per nomi duplicati nel gestore. */
   add(
@@ -57,10 +68,21 @@ export class PivotTableManager {
     options?: IPivotTableOption,
   ): PivotTable {
     // The extracted operation uses the manager's private state without changing its public type.
-    return addPivotTable.call(this as unknown as ManagerState, name, sourceData, row, col, layout, theme, options);
+    return addPivotTable.call(
+      this as unknown as ManagerState,
+      name,
+      sourceData,
+      row,
+      col,
+      layout,
+      theme,
+      options,
+    );
   }
 
-  all(): PivotTable[] { return this.tables.slice(); }
+  all(): PivotTable[] {
+    return this.tables.slice();
+  }
 
   /** Cerca senza distinzione tra maiuscole e minuscole; restituisce undefined se il nome non esiste, nonostante il tipo di ritorno dichiarato. */
   get(name: string): PivotTable {
@@ -78,22 +100,31 @@ export class PivotTableManager {
     const table = this.findByName(name);
     if (!table) return;
     table._dispose();
-    this.tables = this.tables.filter(item => item !== table);
+    this.tables = this.tables.filter((item) => item !== table);
   }
 
   /**
    * @internal Rebuild one pivot from a `sheet.toJSON().pivotTables[i]` entry
    * plus its workbook `pivotCaches` record (trial JSON shapes, item 4).
    */
-  _restore(entry: Record<string, unknown>, cache: Record<string, unknown> | undefined): PivotTable | undefined {
+  _restore(
+    entry: Record<string, unknown>,
+    cache: Record<string, unknown> | undefined,
+  ): PivotTable | undefined {
     // Restore shares the same private state view as construction.
-    return restorePivotTable.call(this as unknown as ManagerState, entry, cache);
+    return restorePivotTable.call(
+      this as unknown as ManagerState,
+      entry,
+      cache,
+    );
   }
 
   /** Legge o sostituisce l'elenco di ordinamento personalizzato del gestore; il getter restituisce una copia. */
   customList(customList?: string[]): string[] | void {
     if (customList === undefined) return this.customSortList.slice();
-    this.customSortList = Array.isArray(customList) ? customList.map(String) : [];
+    this.customSortList = Array.isArray(customList)
+      ? customList.map(String)
+      : [];
   }
 
   /** Restituisce le aree pivot che intersecano l'intervallo del foglio, indicizzate per nome del report. */
@@ -103,6 +134,8 @@ export class PivotTableManager {
 
   private findByName(name: string): PivotTable | undefined {
     const wanted = String(name).toLowerCase();
-    return this.tables.find(table => String(table.name()).toLowerCase() === wanted);
+    return this.tables.find(
+      (table) => String(table.name()).toLowerCase() === wanted,
+    );
   }
 }

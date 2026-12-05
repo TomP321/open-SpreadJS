@@ -9,7 +9,7 @@
  * under it-IT the cells said `1.234,50` while the axis said `1,234.50`. The labels now run
  * through the core `GeneralFormatter`, so the axis, the labels and the grid agree.
  */
- 
+
 import { afterEach, describe, expect, it } from 'vitest';
 import { CultureManager } from '../lib/culture.ts';
 import { formatAxisNumber, formatValue } from '../lib/features/charts/scale.ts';

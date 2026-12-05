@@ -8,7 +8,10 @@ const SS = GC.Spread.Sheets;
 
 it('announces cut and reset actions and the supported paste option during a clipboard move', () => {
   const host = document.createElement('div');
-  Object.defineProperties(host, { clientWidth: { value: 640 }, clientHeight: { value: 480 } });
+  Object.defineProperties(host, {
+    clientWidth: { value: 640 },
+    clientHeight: { value: 480 },
+  });
   document.body.append(host);
   const workbook = new SS.Workbook(host);
   try {
@@ -17,8 +20,12 @@ it('announces cut and reset actions and the supported paste option during a clip
     if (!interaction) throw new Error('The workbook renderer was not attached');
     const actions: unknown[] = [];
     const pasteOptions: unknown[] = [];
-    sheet.bind(SS.Events.ClipboardChanging, (_event, info) => actions.push(info.action));
-    sheet.bind(SS.Events.ClipboardPasting, (_event, info) => pasteOptions.push(info.pasteOption));
+    sheet.bind(SS.Events.ClipboardChanging, (_event, info) =>
+      actions.push(info.action),
+    );
+    sheet.bind(SS.Events.ClipboardPasting, (_event, info) =>
+      pasteOptions.push(info.pasteOption),
+    );
     sheet.setValue(0, 0, 'move me');
     sheet.setSelection(0, 0, 1, 1);
     interaction._copySelection(false);
@@ -26,7 +33,9 @@ it('announces cut and reset actions and the supported paste option during a clip
     sheet.setSelection(2, 1, 1, 1);
     interaction.pasteValues([['move me']]);
     expect(actions).toEqual([
-      SS.ClipboardActionType.copy, SS.ClipboardActionType.cut, SS.ClipboardActionType.reset,
+      SS.ClipboardActionType.copy,
+      SS.ClipboardActionType.cut,
+      SS.ClipboardActionType.reset,
     ]);
     expect(pasteOptions).toEqual([SS.ClipboardPasteOptions.all]);
     expect(sheet.getValue(0, 0)).toBeNull();

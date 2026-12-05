@@ -3,10 +3,15 @@ import { makeFirefoxWheel } from './interaction-make-firefox-wheel.ts';
 import { isFirefoxUserAgent, isGeckoRuntime } from './interaction-platform.ts';
 import { Events } from './events.ts';
 import { WHEEL_ITEMS } from './interaction-constants.ts';
-export function makeWheelHandler(view: WorkbookRenderer): (event: WheelEvent) => void {
+export function makeWheelHandler(
+  view: WorkbookRenderer,
+): (event: WheelEvent) => void {
   const firefoxWheel = makeFirefoxWheel(view);
   const wheelHandle = (event: WheelEvent): void => {
-    if (isFirefoxUserAgent()) { firefoxWheel(event); return; }
+    if (isFirefoxUserAgent()) {
+      firefoxWheel(event);
+      return;
+    }
     /* Gecko engine, non-Firefox UA: the trial's Chrome pipeline throws on its Chrome-only APIs and
      * the event is lost — matching that means scrolling nothing here as well (TASK 125). */
     if (isGeckoRuntime()) return;
@@ -14,10 +19,23 @@ export function makeWheelHandler(view: WorkbookRenderer): (event: WheelEvent) =>
       /* TASK 90 round 4 (`.probe/t90/zoomwheel.mjs`): the trial steps zoom by a FIXED 0.15 per
        * Ctrl+wheel event - independent of the notch size (deltaY 30, 60, 120 and 300 all give
        * 1 -> 1.15 -> 1.3 -> 1.45 ...), clamped to its 0.1..4 range. */
-      const s = view.sheet!, oldZoomFactor = s.zoom(), newZoomFactor = Math.max(0.1, Math.min(4, Math.round((oldZoomFactor + (event.deltaY > 0 ? -0.15 : 0.15)) * 100) / 100));
+      const s = view.sheet!,
+        oldZoomFactor = s.zoom(),
+        newZoomFactor = Math.max(
+          0.1,
+          Math.min(
+            4,
+            Math.round(
+              (oldZoomFactor + (event.deltaY > 0 ? -0.15 : 0.15)) * 100,
+            ) / 100,
+          ),
+        );
       const info = { sheet: s, oldZoomFactor, newZoomFactor, cancel: false };
       s._emit(Events.ViewZooming, info);
-      if (!info.cancel) { s._setZoomFactor(newZoomFactor); s._emit(Events.ViewZoomed, info); }
+      if (!info.cancel) {
+        s._setZoomFactor(newZoomFactor);
+        s._emit(Events.ViewZoomed, info);
+      }
       return;
     }
     /* TASK 90 C: the trial steps whole items per wheel event (3 rows, 3 columns), whatever the
@@ -37,8 +55,12 @@ export function makeWheelHandler(view: WorkbookRenderer): (event: WheelEvent) =>
     const notches: WheelEvent[] = (() => {
       try {
         // `getCoalescedEvents` is missing from this project's DOM lib for WheelEvent.
-        const reader: WheelEvent & { getCoalescedEvents?: () => WheelEvent[] } = event;
-        const co = typeof reader.getCoalescedEvents === 'function' ? reader.getCoalescedEvents() : [];
+        const reader: WheelEvent & { getCoalescedEvents?: () => WheelEvent[] } =
+          event;
+        const co =
+          typeof reader.getCoalescedEvents === 'function'
+            ? reader.getCoalescedEvents()
+            : [];
         return co.length > 1 ? co : [event];
       } catch {
         return [event];

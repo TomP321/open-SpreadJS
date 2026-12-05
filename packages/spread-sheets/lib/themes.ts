@@ -11,7 +11,12 @@
  * (theme colour plus a percentage tint) to a hex string.
  */
 
-export type { ColorSchemeKey, ColorRGBA, ThemeValue, ScriptTypeface } from './theme-types.ts';
+export type {
+  ColorSchemeKey,
+  ColorRGBA,
+  ThemeValue,
+  ScriptTypeface,
+} from './theme-types.ts';
 export { THEME_COLOR_NAMES } from './theme-color-keys.ts';
 export { rgbToHex, tintColor } from './theme-color-conversion.ts';
 export { resolveThemeColor, splitThemeName } from './theme-color-reference.ts';
@@ -20,4 +25,9 @@ export { ThemeFont } from './theme-font.ts';
 export { Theme } from './theme-class.ts';
 export { ThemeColors, ThemeFonts, THEME_ORDER } from './theme-gallery.ts';
 export { Themes } from './theme-table.ts';
-export { themeColorName, themeFromValue, themeFonts, themePalette } from './theme-value.ts';
+export {
+  themeColorName,
+  themeFromValue,
+  themeFonts,
+  themePalette,
+} from './theme-value.ts';

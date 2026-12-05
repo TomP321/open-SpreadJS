@@ -8,17 +8,35 @@ export const spreadClipboardTab: SettingTab = {
   layout: { column: 350 },
   rows: [
     {
-      groups: [{
-        title: sr('settings'),
-        fields: [
-          check('allowCopyPasteExcelStyle', sr('allowCopyPasteExcelStyle')),
-          check('pasteSkipInvisibleRange', sr('pasteSkipInvisibleRange')),
-        ],
-      }],
-      right: [{ fields: [check('allowExtendPasteRange', sr('allowExtendPasteRange'))] }],
+      groups: [
+        {
+          title: sr('settings'),
+          fields: [
+            check('allowCopyPasteExcelStyle', sr('allowCopyPasteExcelStyle')),
+            check('pasteSkipInvisibleRange', sr('pasteSkipInvisibleRange')),
+          ],
+        },
+      ],
+      right: [
+        {
+          fields: [check('allowExtendPasteRange', sr('allowExtendPasteRange'))],
+        },
+      ],
     },
     {
-      groups: [{ fields: [{ key: 'copyPasteHeaderOptions', kind: 'radio', label: sr('headerOptions'), options: COPY_PASTE_HEADERS, columns: 2 }] }],
+      groups: [
+        {
+          fields: [
+            {
+              key: 'copyPasteHeaderOptions',
+              kind: 'radio',
+              label: sr('headerOptions'),
+              options: COPY_PASTE_HEADERS,
+              columns: 2,
+            },
+          ],
+        },
+      ],
     },
   ],
 };

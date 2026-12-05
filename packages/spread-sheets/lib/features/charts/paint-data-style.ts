@@ -8,10 +8,16 @@ export const GRID = '#d9d9d9';
 
 export const LABEL = '#595959';
 
-export interface Rect { x: number, y: number, width: number, height: number }
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
 
 export function cssOf(colorObj: JsonRecord): string {
   // ChartSpace stores RGB channels as an array; keep the raw join without coercion or validation.
-  if (colorObj?.srgbClr?.val) return `rgb(${(colorObj.srgbClr.val as number[]).join(',')})`;
+  if (colorObj?.srgbClr?.val)
+    return `rgb(${(colorObj.srgbClr.val as number[]).join(',')})`;
   return 'rgb(91,155,213)';
 }

@@ -4,7 +4,13 @@ import { polygon, min } from './shape-path-primitives.ts';
 /** Regular polygon with `sides` vertices, first vertex at `startAngle` radians.
  *  TASK 60 item 3: the trial's gallery icons always fill their geometry box, so the
  *  generated vertices are rescaled so the extreme x/y touch the box edges. */
-export function regularPolygon(g: GeomCtx, sides: number, startAngle = -Math.PI / 2, rx = 0.5, ry = 0.5): void {
+export function regularPolygon(
+  g: GeomCtx,
+  sides: number,
+  startAngle = -Math.PI / 2,
+  rx = 0.5,
+  ry = 0.5,
+): void {
   const pts: [number, number][] = [];
   for (let i = 0; i < sides; i++) {
     const a = startAngle + (i * 2 * Math.PI) / sides;
@@ -16,9 +22,18 @@ export function regularPolygon(g: GeomCtx, sides: number, startAngle = -Math.PI 
 /** Rescale a point list so its bounding box fills the [0,1] unit box (keeps aspect if the
  *  source is already square; the trial's preset geometry always spans its adv box). */
 export function normalize(pts: [number, number][]): [number, number][] {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-  for (const [x, y] of pts) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }
-  const dx = x1 - x0 || 1, dy = y1 - y0 || 1;
+  let x0 = Infinity,
+    y0 = Infinity,
+    x1 = -Infinity,
+    y1 = -Infinity;
+  for (const [x, y] of pts) {
+    x0 = Math.min(x0, x);
+    y0 = Math.min(y0, y);
+    x1 = Math.max(x1, x);
+    y1 = Math.max(y1, y);
+  }
+  const dx = x1 - x0 || 1,
+    dy = y1 - y0 || 1;
   return pts.map(([x, y]) => [(x - x0) / dx, (y - y0) / dy]);
 }
 
@@ -39,5 +54,12 @@ export function roundedTriangle(g: GeomCtx, dir: number): void {
 }
 
 export function hexagonHorizontal(g: GeomCtx): void {
-  polygon(g, [[0.22, 0], [0.78, 0], [1, 0.5], [0.78, 1], [0.22, 1], [0, 0.5]]);
+  polygon(g, [
+    [0.22, 0],
+    [0.78, 0],
+    [1, 0.5],
+    [0.78, 1],
+    [0.22, 1],
+    [0, 0.5],
+  ]);
 }

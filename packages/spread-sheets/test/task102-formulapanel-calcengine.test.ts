@@ -8,7 +8,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
-import { Commands, FormulaEditor, findControl } from '../lib/features/formula-panel.ts';
+import {
+  Commands,
+  FormulaEditor,
+  findControl,
+} from '../lib/features/formula-panel.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;
 
@@ -16,7 +20,10 @@ function editor(options?: { tabSize?: number; formatWidthLimit?: number }) {
   const host = document.createElement('div');
   document.body.appendChild(host);
   const wb = new Workbook();
-  const panel = new FormulaEditor(host, options ?? { tabSize: 4, formatWidthLimit: 40 });
+  const panel = new FormulaEditor(
+    host,
+    options ?? { tabSize: 4, formatWidthLimit: 40 },
+  );
   panel.attach(wb);
   return { host, wb, panel };
 }
@@ -84,10 +91,18 @@ describe('FormulaEditor (GC.Spread.Sheets.FormulaPanel.FormulaEditor)', () => {
 });
 
 describe('FormulaPanel.Commands (6 declared command objects)', () => {
-  const names = ['closeHints', 'commitContentToActiveCell', 'exitEdit', 'formatDocument',
-    'showHints', 'toggleAbsoluteRelativeReferences'] as const;
+  const names = [
+    'closeHints',
+    'commitContentToActiveCell',
+    'exitEdit',
+    'formatDocument',
+    'showHints',
+    'toggleAbsoluteRelativeReferences',
+  ] as const;
   it.each(names)('%s is a command object with execute()', (name) => {
-    const command = Commands[name] as unknown as { execute(editor: unknown): void };
+    const command = Commands[name] as unknown as {
+      execute(editor: unknown): void;
+    };
     expect(typeof command.execute).toBe('function');
     const { panel } = editor();
     expect(() => command.execute(panel)).not.toThrow();
@@ -114,23 +129,43 @@ describe('FormulaPanel.findControl', () => {
   });
 });
 
-const CE = GC.Spread.Sheets.CalcEngine as unknown as Record<string, (...args: unknown[]) => unknown>;
+const CE = GC.Spread.Sheets.CalcEngine as unknown as Record<
+  string,
+  (...args: unknown[]) => unknown
+>;
 const GCE = GC.Spread.CalcEngine as unknown as {
   Expression: new (type?: number) => { type: number };
-  CalcError: { parse(value: string): { toString(): string; error: string } } & (new (error: string) => { error: string });
-  CalcArray: new (array?: unknown[][]) => { array: unknown[][]; rowCount: number; colCount: number };
+  CalcError: {
+    parse(value: string): { toString(): string; error: string };
+  } & (new (error: string) => { error: string });
+  CalcArray: new (array?: unknown[][]) => {
+    array: unknown[][];
+    rowCount: number;
+    colCount: number;
+  };
   ExcelCompatibleCalcMode: boolean;
-  AsyncEvaluateContext: new (context: unknown) => { setAsyncResult(value: unknown): void };
+  AsyncEvaluateContext: new (context: unknown) => {
+    setAsyncResult(value: unknown): void;
+  };
   Functions: {
-    Function: new (name?: string, minArgs?: number, maxArgs?: number) => Record<string, (...a: unknown[]) => unknown> & {
-      name: string; minArgs: number; maxArgs: number; typeName: string;
+    Function: new (
+      name?: string,
+      minArgs?: number,
+      maxArgs?: number,
+    ) => Record<string, (...a: unknown[]) => unknown> & {
+      name: string;
+      minArgs: number;
+      maxArgs: number;
+      typeName: string;
     };
     AsyncFunction: new () => Record<string, (...a: unknown[]) => unknown>;
     defineGlobalCustomFunction(name: string, fn: unknown): unknown;
     findGlobalFunction(name?: string): unknown;
     removeGlobalFunction(name?: string): void;
   };
-  LanguagePackages: { languagePackages(name?: string | null): string | undefined };
+  LanguagePackages: {
+    languagePackages(name?: string | null): string | undefined;
+  };
 };
 
 describe('GC.Spread.Sheets.CalcEngine functions', () => {
@@ -140,10 +175,14 @@ describe('GC.Spread.Sheets.CalcEngine functions', () => {
   });
   it('evaluateFormulaAsync resolves with the computed value', async () => {
     const sheet = new Workbook().getActiveSheet();
-    await expect(CE.evaluateFormulaAsync!(sheet, '="a"&"b"')).resolves.toBe('ab');
+    await expect(CE.evaluateFormulaAsync!(sheet, '="a"&"b"')).resolves.toBe(
+      'ab',
+    );
   });
   it('formulaToExpression builds an Expression tree for a formula', () => {
-    const expression = CE.formulaToExpression!(new Workbook(), '=1+2') as { type: number };
+    const expression = CE.formulaToExpression!(new Workbook(), '=1+2') as {
+      type: number;
+    };
     expect(expression).toBeInstanceOf(GCE.Expression);
     expect(typeof expression.type).toBe('number');
   });
@@ -154,23 +193,35 @@ describe('GC.Spread.Sheets.CalcEngine functions', () => {
   });
   it('formulaToRanges lists the ranges referenced by a formula', () => {
     const sheet = new Workbook().getActiveSheet();
-    const ranges = CE.formulaToRanges!(sheet, '=A1:B2+C5') as (Range & { sheetName?: string })[];
+    const ranges = CE.formulaToRanges!(sheet, '=A1:B2+C5') as (Range & {
+      sheetName?: string;
+    })[];
     expect(ranges.length).toBe(2);
-    expect(ranges[0]).toMatchObject({ row: 0, col: 0, rowCount: 2, colCount: 2 });
+    expect(ranges[0]).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 2,
+      colCount: 2,
+    });
     expect(ranges[0].sheetName).toBe(sheet.name());
   });
   it('rangeToFormula renders a Range as an A1 formula fragment', () => {
     expect(CE.rangeToFormula!(new Range(0, 0, 2, 2))).toBe('$A$1:$B$2');
   });
   it('rangesToFormula joins several ranges with commas', () => {
-    const text = CE.rangesToFormula!([new Range(0, 0, 1, 1), new Range(4, 4, 1, 1)]);
+    const text = CE.rangesToFormula!([
+      new Range(0, 0, 1, 1),
+      new Range(4, 4, 1, 1),
+    ]);
     expect(text).toBe('$A$1,$E$5');
   });
   it('goalSeek changes a cell until the formula reaches the desired result', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setValue(0, 0, 2);
     sheet.setFormula(1, 0, 'A1*2');
-    const ok = CE.goalSeek!(sheet, 0, 0, sheet, 1, 0, 10, { maximumIterations: 5000 });
+    const ok = CE.goalSeek!(sheet, 0, 0, sheet, 1, 0, 10, {
+      maximumIterations: 5000,
+    });
     expect(ok).toBe(true);
     expect(Math.round(Number(sheet.getValue(0, 0)) * 2)).toBe(10);
   });
@@ -178,7 +229,10 @@ describe('GC.Spread.Sheets.CalcEngine functions', () => {
 
 describe('GC.Spread.CalcEngine core types', () => {
   it('CalcArray stores a rectangular array result', () => {
-    const array = new GCE.CalcArray([[1, 2], [3, 4]]);
+    const array = new GCE.CalcArray([
+      [1, 2],
+      [3, 4],
+    ]);
     expect(array.rowCount).toBe(2);
     expect(array.colCount).toBe(2);
     expect(array.array[1]).toEqual([3, 4]);
@@ -196,8 +250,11 @@ describe('GC.Spread.CalcEngine core types', () => {
   it('AsyncEvaluateContext.setAsyncResult delivers the value to the waiting cell', () => {
     let delivered: unknown;
     const context = new GCE.AsyncEvaluateContext({});
-    (context as unknown as { _setCallback(cb: (value: unknown) => void): void })
-      ._setCallback(value => { delivered = value; });
+    (
+      context as unknown as { _setCallback(cb: (value: unknown) => void): void }
+    )._setCallback((value) => {
+      delivered = value;
+    });
     context.setAsyncResult(42);
     expect(delivered).toBe(42);
   });
@@ -263,10 +320,13 @@ describe('GC.Spread.CalcEngine.Functions.Function (16 declared members)', () => 
 });
 
 describe('GC.Spread.CalcEngine.Functions.AsyncFunction (4 declared members)', () => {
-  const fn = () => new GCE.Functions.AsyncFunction() as unknown as {
-    defaultValue(): unknown; evaluateAsync(context: unknown, args: unknown): unknown;
-    evaluateMode(): number; interval(): number;
-  };
+  const fn = () =>
+    new GCE.Functions.AsyncFunction() as unknown as {
+      defaultValue(): unknown;
+      evaluateAsync(context: unknown, args: unknown): unknown;
+      evaluateMode(): number;
+      interval(): number;
+    };
   it('defaultValue answers the value shown while the async result is pending', () => {
     expect(fn().defaultValue()).toBe(null);
   });

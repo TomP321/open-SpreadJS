@@ -8,7 +8,6 @@ function daysInMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate(); // pure arithmetic on components
 }
 
-
 export function lastDayOfMonth(year: number, month: number): number {
   return daysInMonth(year, month);
 }
@@ -22,6 +21,9 @@ export function addMonths(date: Date, months: number): Date {
   const normalizedMonth = ((targetMonth % 12) + 12) % 12;
   /* TASK 124 (measured): the trial's EDATE/EOMONTH treat February 1900 as a 29-day month
    * (the 1900 leap-year fiction), so clamped results land on 1900-03-01 = serial 61. */
-  const last = targetYear === 1900 && normalizedMonth === 1 ? 29 : lastDayOfMonth(targetYear, normalizedMonth + 1);
+  const last =
+    targetYear === 1900 && normalizedMonth === 1
+      ? 29
+      : lastDayOfMonth(targetYear, normalizedMonth + 1);
   return new Date(targetYear, normalizedMonth, Math.min(day, last));
 }

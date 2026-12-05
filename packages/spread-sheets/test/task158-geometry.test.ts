@@ -19,19 +19,30 @@ stubCanvas2d();
 
 function attached(width = 500, height = 320) {
   const host = document.createElement('div');
-  Object.defineProperties(host, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+  Object.defineProperties(host, {
+    clientWidth: { configurable: true, value: width },
+    clientHeight: { configurable: true, value: height },
+  });
   document.body.append(host);
   const wb = new Workbook(host);
   const sheet = wb.getActiveSheet();
   const view = wb._renderer();
   if (view) {
-    Object.defineProperties(view.root, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+    Object.defineProperties(view.root, {
+      clientWidth: { configurable: true, value: width },
+      clientHeight: { configurable: true, value: height },
+    });
     view.layout();
   }
   return { wb, sheet, view, host };
 }
 
-const rect = (r: { x?: number; y?: number; width?: number; height?: number }) => [r.x, r.y, r.width, r.height];
+const rect = (r: {
+  x?: number;
+  y?: number;
+  width?: number;
+  height?: number;
+}) => [r.x, r.y, r.width, r.height];
 
 describe('getCellRect matches the trial (TASK 158)', () => {
   it('answers layout-space coordinates: row header 40 px, column header 20 px', () => {
@@ -56,7 +67,12 @@ describe('getCellRect matches the trial (TASK 158)', () => {
     sheet.showRow(8, SS.VerticalPosition.top);
     expect(rect(sheet.getCellRect(8, 0))).toEqual([40, 20, 62, 20]);
     expect(rect(sheet.getCellRect(10, 0))).toEqual([40, 60, 62, 20]);
-    expect(rect(sheet.getCellRect(4, 0))).toEqual([undefined, undefined, undefined, undefined]);
+    expect(rect(sheet.getCellRect(4, 0))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
     expect(sheet.getCellRect(4, 0).x).toBeUndefined();
     void view;
   });
@@ -81,7 +97,12 @@ describe('getCellRect matches the trial (TASK 158)', () => {
     sheet.frozenRowCount(1); // growing pins the band top row right below the frozen row
     expect(rect(sheet.getCellRect(0, 0))).toEqual([40, 20, 62, 20]);
     expect(rect(sheet.getCellRect(10, 0))).toEqual([40, 40, 62, 20]);
-    expect(rect(sheet.getCellRect(1, 0))).toEqual([undefined, undefined, undefined, undefined]);
+    expect(rect(sheet.getCellRect(1, 0))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
     sheet.frozenRowCount(0); // shrinking scrolls the released row in and resets the offset
     expect(rect(sheet.getCellRect(5, 0))).toEqual([40, 120, 62, 20]);
     expect(rect(sheet.getCellRect(10, 0))).toEqual([40, 220, 62, 20]);
@@ -99,11 +120,36 @@ describe('getCellRect matches the trial (TASK 158)', () => {
 
   it('cells outside the range, or below/right of the viewport, answer all-undefined', () => {
     const { sheet } = attached();
-    expect(rect(sheet.getCellRect(-1, -1))).toEqual([undefined, undefined, undefined, undefined]);
-    expect(rect(sheet.getCellRect(999999, 0))).toEqual([undefined, undefined, undefined, undefined]);
-    expect(rect(sheet.getCellRect(0, 9999))).toEqual([undefined, undefined, undefined, undefined]);
-    expect(rect(sheet.getCellRect(50, 0))).toEqual([undefined, undefined, undefined, undefined]); // below the 320 px viewport
-    expect(rect(sheet.getCellRect(5, 20))).toEqual([undefined, undefined, undefined, undefined]); // right of the 500 px viewport
+    expect(rect(sheet.getCellRect(-1, -1))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(rect(sheet.getCellRect(999999, 0))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(rect(sheet.getCellRect(0, 9999))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(rect(sheet.getCellRect(50, 0))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]); // below the 320 px viewport
+    expect(rect(sheet.getCellRect(5, 20))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]); // right of the 500 px viewport
   });
 
   it('resolves merged cells to the whole span rectangle (trial `span` probe)', () => {
@@ -117,11 +163,28 @@ describe('getCellRect matches the trial (TASK 158)', () => {
 
   it('accepts the trial viewport-index signature: only the main viewport (1,1) answers, others are undefined', () => {
     const { sheet } = attached();
-    expect(rect(sheet.getCellRect(1, 1, 1, 1))).toEqual(rect(sheet.getCellRect(1, 1)));
-    expect(rect(sheet.getCellRect(1, 1, 0, 0))).toEqual([undefined, undefined, undefined, undefined]);
-    expect(rect(sheet.getCellRect(1, 1, SS.SheetArea.viewport))).toEqual([undefined, undefined, undefined, undefined]);
+    expect(rect(sheet.getCellRect(1, 1, 1, 1))).toEqual(
+      rect(sheet.getCellRect(1, 1)),
+    );
+    expect(rect(sheet.getCellRect(1, 1, 0, 0))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(rect(sheet.getCellRect(1, 1, SS.SheetArea.viewport))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
     sheet.frozenRowCount(3);
-    expect(rect(sheet.getCellRect(10, 5, 2, 2))).toEqual([undefined, undefined, undefined, undefined]);
+    expect(rect(sheet.getCellRect(10, 5, 2, 2))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
     sheet.frozenRowCount(0);
   });
 
@@ -130,7 +193,12 @@ describe('getCellRect matches the trial (TASK 158)', () => {
     wb.addSheet(1);
     const other = wb.getSheet(1);
     other.setValue(0, 0, 1);
-    expect(rect(other.getCellRect(0, 0))).toEqual([undefined, undefined, undefined, undefined]);
+    expect(rect(other.getCellRect(0, 0))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
     wb.setActiveSheetIndex(1);
     expect(rect(other.getCellRect(0, 0))).toEqual([40, 20, 62, 20]);
   });

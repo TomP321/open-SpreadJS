@@ -23,7 +23,12 @@ describe('TASK 159 custom-name formula canonicalization (trial parity)', () => {
       ['WB_1', 'f159!a1', "'F159'!A1", "'F159'!A1"],
       ['WB_2', 'F159!A1:B2', "'F159'!A1:B2", "'F159'!A1:B2"],
       ['WB_3', "='F159'!$A$1", "'F159'!$A$1", "'F159'!$A$1"],
-      ['WB_4', 'sum(F159!A1:A2)+sheet1!B2', "SUM('F159'!A1:A2)+sheet1!B2", "SUM('F159'!A1:A2)+sheet1!B2"],
+      [
+        'WB_4',
+        'sum(F159!A1:A2)+sheet1!B2',
+        "SUM('F159'!A1:A2)+sheet1!B2",
+        "SUM('F159'!A1:A2)+sheet1!B2",
+      ],
       ['WB_5', 'Sheet1! A1', 'Sheet1!A1', 'Sheet1!A1'],
       ['WB_6', '42', '42', '42'],
       ['WB_7', 'A1:B2', 'A1:B2', '!A1:B2'],
@@ -33,7 +38,9 @@ describe('TASK 159 custom-name formula canonicalization (trial parity)', () => {
     for (const [name, typed, stored, json] of cases) {
       wb.addCustomName(name, typed, 0, 0);
       expect(storedText(wb.getCustomName(name) as never), name).toBe(stored);
-      const entry = ((wb.toJSON().names ?? []) as { name: string; formula: string }[]).find((n) => n.name === name);
+      const entry = (
+        (wb.toJSON().names ?? []) as { name: string; formula: string }[]
+      ).find((n) => n.name === name);
       expect(entry?.formula, name).toBe(json);
     }
   });
@@ -43,7 +50,11 @@ describe('TASK 159 custom-name formula canonicalization (trial parity)', () => {
     const sheet = wb.getSheet(0);
     sheet.name('F159');
     sheet.addCustomName('SS_1', 'f159!a1', 0, 0);
-    const list = (Array.isArray(wb.toJSON().sheets) ? wb.toJSON().sheets : Object.values(wb.toJSON().sheets ?? {})) as { name?: string; names?: { name: string; formula: string }[] }[];
+    const list = (
+      Array.isArray(wb.toJSON().sheets)
+        ? wb.toJSON().sheets
+        : Object.values(wb.toJSON().sheets ?? {})
+    ) as { name?: string; names?: { name: string; formula: string }[] }[];
     const sj = list.find((x) => x.name === 'F159');
     expect(sj?.names?.[0]?.formula).toBe("'F159'!A1");
   });
@@ -59,12 +70,22 @@ describe('TASK 159 custom-name formula canonicalization (trial parity)', () => {
 
   it('a sheet qualifier takes the real sheet spelling; a non-matching one keeps its typed case (trial probe .probe/f159/nm.mjs)', () => {
     const wb = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 1 });
-    for (const n of ['Foo', 'c1', 'Total']) { wb.addSheet(wb.getSheetCount()); wb.getSheet(wb.getSheetCount() - 1).name(n); }
+    for (const n of ['Foo', 'c1', 'Total']) {
+      wb.addSheet(wb.getSheetCount());
+      wb.getSheet(wb.getSheetCount() - 1).name(n);
+    }
     // trial: foo!a1 -> Foo!A1, FOO!A1 -> Foo!A1, c1!a1 -> 'c1'!A1 (lower case kept), total!a1 -> Total!A1, sheet1!a1 -> sheet1!A1 (no such sheet: Sheet1 was renamed? kept typed)
-    const cases: [string, string, string][] = [['NX_1', 'foo!a1', 'Foo!A1'], ['NX_2', 'FOO!A1', 'Foo!A1'], ['NX_3', 'c1!a1', "'c1'!A1"], ['NX_4', 'total!a1', 'Total!A1']];
+    const cases: [string, string, string][] = [
+      ['NX_1', 'foo!a1', 'Foo!A1'],
+      ['NX_2', 'FOO!A1', 'Foo!A1'],
+      ['NX_3', 'c1!a1', "'c1'!A1"],
+      ['NX_4', 'total!a1', 'Total!A1'],
+    ];
     for (const [name, typed, expected] of cases) {
       wb.addCustomName(name, typed, 0, 0);
-      const entry = ((wb.toJSON().names ?? []) as { name: string; formula: string }[]).find((n) => n.name === name);
+      const entry = (
+        (wb.toJSON().names ?? []) as { name: string; formula: string }[]
+      ).find((n) => n.name === name);
       expect(entry?.formula, typed).toBe(expected);
     }
   });

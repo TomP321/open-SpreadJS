@@ -14,7 +14,8 @@ export interface EngineIndexOperationsMethods {
   applySpill(cell: FormulaCell, array: CalcArray): void;
 }
 
-export const engineIndexOperationsMethods: EngineIndexOperationsMethods & ThisType<CalcEngine> = {
+export const engineIndexOperationsMethods: EngineIndexOperationsMethods &
+  ThisType<CalcEngine> = {
   indexFormula(sheetId: number, row: number, col: number, key: string): void {
     indexFormula(this, sheetId, row, col, key);
   },
@@ -26,9 +27,11 @@ export const engineIndexOperationsMethods: EngineIndexOperationsMethods & ThisTy
   addCellDependency(cell: FormulaCell, dependencyKey: string): void {
     cell.cellDeps.push(dependencyKey);
     const existing = this.cellDependents.get(dependencyKey);
-    if (existing === undefined) this.cellDependents.set(dependencyKey, cell.key);
+    if (existing === undefined)
+      this.cellDependents.set(dependencyKey, cell.key);
     else if (typeof existing === 'string') {
-      if (existing !== cell.key) this.cellDependents.set(dependencyKey, new Set([existing, cell.key]));
+      if (existing !== cell.key)
+        this.cellDependents.set(dependencyKey, new Set([existing, cell.key]));
     } else existing.add(cell.key);
   },
 

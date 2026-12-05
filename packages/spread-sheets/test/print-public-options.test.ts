@@ -8,12 +8,16 @@ it('centers content on the requested axes within the printable area', () => {
   const sheet = new Workbook().getSheet(0);
   sheet.setValue(0, 0, 'Report');
   const info = sheet.printInfo();
-  info.showRowHeader(Print.PrintVisibilityType.hide).showColumnHeader(Print.PrintVisibilityType.hide);
+  info
+    .showRowHeader(Print.PrintVisibilityType.hide)
+    .showColumnHeader(Print.PrintVisibilityType.hide);
   const paginator = new Print.WorksheetPaginator(sheet);
   paginator.paginate();
   const page = paginator._models()[0];
-  const expectedX = (page.pageImageableArea.width - page.columnPage.contentSize) / 2;
-  const expectedY = (page.pageImageableArea.height - page.rowPage.contentSize) / 2;
+  const expectedX =
+    (page.pageImageableArea.width - page.columnPage.contentSize) / 2;
+  const expectedY =
+    (page.pageImageableArea.height - page.rowPage.contentSize) / 2;
   expect(expectedX).toBeGreaterThan(0);
   expect(expectedY).toBeGreaterThan(0);
   for (const [centering, x, y] of [
@@ -41,7 +45,11 @@ it('retains best-fit and useMax flags without changing the current pagination ge
   info.bestFitColumns(true).bestFitRows(true).useMax(false);
   paginator.paginate();
   expect(paginator._models()).toEqual(before);
-  expect(info.toJSON()).toMatchObject({ bestFitColumns: true, bestFitRows: true, useMax: false });
+  expect(info.toJSON()).toMatchObject({
+    bestFitColumns: true,
+    bestFitRows: true,
+    useMax: false,
+  });
 });
 
 it('collects page snapshots in workbook order, omitting hidden sheets', () => {

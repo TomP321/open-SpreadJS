@@ -14,7 +14,12 @@ describe('TASK 111: built-in Cell Styles gallery apply', () => {
   beforeEach(() => {
     workbook = new GC.Spread.Sheets.Workbook();
     sheet = workbook.getActiveSheet();
-    d = Object.assign(Object.create(Designer.prototype), { gc: GC, getWorkbook: () => workbook, invalidate: () => undefined, showDialog: () => undefined });
+    d = Object.assign(Object.create(Designer.prototype), {
+      gc: GC,
+      getWorkbook: () => workbook,
+      invalidate: () => undefined,
+      showDialog: () => undefined,
+    });
     sheet.setSelection(1, 1, 1, 1);
   });
 
@@ -32,10 +37,16 @@ describe('TASK 111: built-in Cell Styles gallery apply', () => {
   it('the Number Format tiles register the Excel accounting formats', () => {
     applyCellStyle(d, 'Comma');
     applyCellStyle(d, 'Currency');
-    expect(workbook.getNamedStyle('Comma').formatter).toBe('_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)');
+    expect(workbook.getNamedStyle('Comma').formatter).toBe(
+      '_(* #,##0.00_);_(* (#,##0.00);_(* "-"??_);_(@_)',
+    );
     expect(workbook.getNamedStyle('Comma').builtInId).toBe(3);
-    expect(workbook.getNamedStyle('Currency').formatter).toBe('_($* #,##0.00_);_($* (#,##0.00);_($* "-"??_);_(@_)');
-    expect(sheet.getActualStyle(1, 1).formatter).toBe('_($* #,##0.00_);_($* (#,##0.00);_($* "-"??_);_(@_)');
+    expect(workbook.getNamedStyle('Currency').formatter).toBe(
+      '_($* #,##0.00_);_($* (#,##0.00);_($* "-"??_);_(@_)',
+    );
+    expect(sheet.getActualStyle(1, 1).formatter).toBe(
+      '_($* #,##0.00_);_($* (#,##0.00);_($* "-"??_);_(@_)',
+    );
   });
 
   it('Data And Model + Titles carry Arial/Century fonts, themeFont and colorless box borders', () => {
@@ -96,12 +107,17 @@ describe('TASK 111: built-in Cell Styles gallery apply', () => {
     applyTable(d, 'light3');
     const table = sheet.tables.all()[0];
     expect(table.showResizeHandle()).toBe(true);
-    expect(JSON.stringify(sheet.toJSON().tables)).toContain('"showResizeHandle":true');
+    expect(JSON.stringify(sheet.toJSON().tables)).toContain(
+      '"showResizeHandle":true',
+    );
   });
 });
 
 // New Cell Style... snapshot + Format... round-trip (TASK 111).
-import { createCustomCellStyle, startNewCellStyleFormat } from '../lib/designer-dialogs.ts';
+import {
+  createCustomCellStyle,
+  startNewCellStyleFormat,
+} from '../lib/designer-dialogs.ts';
 
 describe('TASK 111: New Cell Style snapshot + Format round-trip', () => {
   let workbook: any, sheet: any, d: any;
@@ -117,10 +133,24 @@ describe('TASK 111: New Cell Style snapshot + Format round-trip', () => {
       _newCellStyleHandoff: false,
       _newCellStylePendingName: '',
       dialog: null,
-      get dialogData() { return open?.data; },
-      showDialog: (name: string, data: any, ok: any, cancel?: any) => { open = { name, data, ok, cancel }; d.dialog = { name, data }; },
-      closeDialog: (name: string) => { if (open?.name === name) { open.cancel?.(new Error('Cancelled')); open = null; d.dialog = null; } },
-      runUndoable: (cmd: string, args: any) => { void cmd; void args; },
+      get dialogData() {
+        return open?.data;
+      },
+      showDialog: (name: string, data: any, ok: any, cancel?: any) => {
+        open = { name, data, ok, cancel };
+        d.dialog = { name, data };
+      },
+      closeDialog: (name: string) => {
+        if (open?.name === name) {
+          open.cancel?.(new Error('Cancelled'));
+          open = null;
+          d.dialog = null;
+        }
+      },
+      runUndoable: (cmd: string, args: any) => {
+        void cmd;
+        void args;
+      },
       showFormatCells: () => undefined,
     });
     sheet.setSelection(1, 1, 1, 1);
@@ -134,7 +164,9 @@ describe('TASK 111: New Cell Style snapshot + Format round-trip', () => {
     expect(style.fontFamily).toBe('Calibri');
     expect(style.backColor).toBe('');
     expect(style.foreColor).toBe('#000000');
-    const json: any = (workbook.toJSON() as any).namedStyles.find((s: any) => s.name === 'Plain');
+    const json: any = (workbook.toJSON() as any).namedStyles.find(
+      (s: any) => s.name === 'Plain',
+    );
     expect('themeFont' in json).toBe(false);
     expect('imeMode' in json).toBe(false);
     expect(json.fontSize).toBe('11pt');
@@ -160,7 +192,17 @@ describe('TASK 111: New Cell Style snapshot + Format round-trip', () => {
   });
 
   it('startNewCellStyleFormat seeds the draft from the active cell and defers creation', () => {
-    sheet.getRange(1, 1).setStyle(new GC.Spread.Sheets.Style(undefined, undefined, undefined, undefined, 'bold 12pt Arial'));
+    sheet
+      .getRange(1, 1)
+      .setStyle(
+        new GC.Spread.Sheets.Style(
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          'bold 12pt Arial',
+        ),
+      );
     startNewCellStyleFormat(d);
     expect(d.newCellStyleDraft).toBeTruthy();
     expect(d._newCellStyleHandoff).toBe(true);

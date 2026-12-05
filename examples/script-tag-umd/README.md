@@ -44,13 +44,21 @@ In una tua pagina HTML, sostituisci i segnaposto nei percorsi con i nomi degli
 alias installati e carica i file in questo ordine:
 
 ```html
-<link rel="stylesheet" href="./node_modules/<spread-sheets esistente>/styles/gc.spread.sheets.css" />
-<link rel="stylesheet" href="./node_modules/<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css" />
+<link
+  rel="stylesheet"
+  href="./node_modules/<spread-sheets esistente>/styles/gc.spread.sheets.css"
+/>
+<link
+  rel="stylesheet"
+  href="./node_modules/<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css"
+/>
 <div id="sheet" style="width: 900px; height: 400px"></div>
 <script src="./node_modules/<spread-sheets esistente>/dist/gc.spread.sheets.all.min.js"></script>
 <script src="./node_modules/<spread-sheets-io esistente>/dist/gc.spread.sheets.io.min.js"></script>
 <script>
-  const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet'));
+  const workbook = new GC.Spread.Sheets.Workbook(
+    document.getElementById('sheet'),
+  );
   workbook.getActiveSheet().setValue(0, 0, 'Totale');
 </script>
 ```

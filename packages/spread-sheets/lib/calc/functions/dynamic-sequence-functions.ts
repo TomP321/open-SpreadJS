@@ -1,6 +1,12 @@
 import { define, type DefinedFunction } from './common.ts';
 import { gate } from './dynamic-coercion.ts';
-import { error, ErrorCode, ScalarValue, normalizeNumber, CalcArray } from '../values.ts';
+import {
+  error,
+  ErrorCode,
+  ScalarValue,
+  normalizeNumber,
+  CalcArray,
+} from '../values.ts';
 
 export const DYNAMIC_SEQUENCE_FUNCTIONS: DefinedFunction[] = [
   define('SEQUENCE', 1, 4, (args, ctx) => {

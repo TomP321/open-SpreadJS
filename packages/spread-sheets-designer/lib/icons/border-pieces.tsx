@@ -10,14 +10,40 @@ import { P } from './primitives.tsx';
    solid 1px blue outer frame with a solid yellow #ffca00 cross inside spanning
    the box interior (ink [3,14)). Unit-32 coords = CSS px x 2: lines at u5/17/29,
    extent u4..30, dasharray "2 2", butt caps so the phase matches the reference. */
-const bDash = (d: string): React.ReactElement =>
-  <path d={d} fill="none" stroke={P.gray} strokeWidth={2} strokeDasharray="2 2" strokeLinecap="butt" />;
-export const bEdge = (d: string, w = 2): React.ReactElement =>
-  <path d={d} fill="none" stroke={P.blue} strokeWidth={w} strokeLinecap="butt" />;
+const bDash = (d: string): React.ReactElement => (
+  <path
+    d={d}
+    fill="none"
+    stroke={P.gray}
+    strokeWidth={2}
+    strokeDasharray="2 2"
+    strokeLinecap="butt"
+  />
+);
+export const bEdge = (d: string, w = 2): React.ReactElement => (
+  <path
+    d={d}
+    fill="none"
+    stroke={P.blue}
+    strokeWidth={w}
+    strokeLinecap="butt"
+  />
+);
 /** Dashed 3x3 grid minus the rows (H) / columns (V) drawn as solid edges. */
-export const bGrid = (omitH: number[] = [], omitV: number[] = []): React.ReactElement => (
+export const bGrid = (
+  omitH: number[] = [],
+  omitV: number[] = [],
+): React.ReactElement => (
   <>
-    {[3, 15, 27].filter((c) => !omitH.includes(c)).map((c) => <React.Fragment key={`h${c}`}>{bDash(`M4 ${c}h26`)}</React.Fragment>)}
-    {[5, 17, 29].filter((c) => !omitV.includes(c)).map((c) => <React.Fragment key={`v${c}`}>{bDash(`M${c} 2v26`)}</React.Fragment>)}
+    {[3, 15, 27]
+      .filter((c) => !omitH.includes(c))
+      .map((c) => (
+        <React.Fragment key={`h${c}`}>{bDash(`M4 ${c}h26`)}</React.Fragment>
+      ))}
+    {[5, 17, 29]
+      .filter((c) => !omitV.includes(c))
+      .map((c) => (
+        <React.Fragment key={`v${c}`}>{bDash(`M${c} 2v26`)}</React.Fragment>
+      ))}
   </>
 );

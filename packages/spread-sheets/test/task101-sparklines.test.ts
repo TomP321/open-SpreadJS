@@ -7,7 +7,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
-import { Sparkline, SparklineGroup, SparklineSetting } from '../lib/features/sparklines.ts';
+import {
+  Sparkline,
+  SparklineGroup,
+  SparklineSetting,
+} from '../lib/features/sparklines.ts';
 import { SparklineEx } from '../lib/features/sparkline-ex.ts';
 
 const { Workbook, Range } = GC.Spread.Sheets;
@@ -19,17 +23,32 @@ function recordingContext(ops: string[]): CanvasRenderingContext2D {
     get: (t, p) => {
       if (typeof p !== 'string') return undefined;
       if (p in t) return t[p];
-      return (...args: unknown[]) => { void args; ops.push(p); };
+      return (...args: unknown[]) => {
+        void args;
+        ops.push(p);
+      };
     },
-    set: (t, p, v) => { t[p as string] = v; return true; },
+    set: (t, p, v) => {
+      t[p as string] = v;
+      return true;
+    },
   }) as unknown as CanvasRenderingContext2D;
 }
 
 function sparkSheet() {
   const wb = new Workbook();
   const sheet = wb.getActiveSheet();
-  sheet.setValue(0, 0, 5); sheet.setValue(1, 0, 1); sheet.setValue(2, 0, 3);
-  const spark = sheet.setSparkline(3, 1, new Range(0, 0, 3, 1), 0, 0, new SparklineSetting({ showMarkers: true }));
+  sheet.setValue(0, 0, 5);
+  sheet.setValue(1, 0, 1);
+  sheet.setValue(2, 0, 3);
+  const spark = sheet.setSparkline(
+    3,
+    1,
+    new Range(0, 0, 3, 1),
+    0,
+    0,
+    new SparklineSetting({ showMarkers: true }),
+  );
   return { wb, sheet, spark };
 }
 
@@ -48,7 +67,12 @@ describe('Sparkline (declared members)', () => {
   });
   it('data() gets the data range and data(range) chains', () => {
     const { spark } = sparkSheet();
-    expect(spark.data()).toMatchObject({ row: 0, col: 0, rowCount: 3, colCount: 1 });
+    expect(spark.data()).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 3,
+      colCount: 1,
+    });
     expect(spark.data(new Range(2, 2, 4, 1))).toBe(spark);
     expect(spark.data()).toMatchObject({ row: 2, col: 2, rowCount: 4 });
   });
@@ -88,7 +112,9 @@ describe('Sparkline (declared members)', () => {
   it('setting() reads and writes the SparklineSetting', () => {
     const { spark } = sparkSheet();
     expect(spark.setting()).toBeInstanceOf(SparklineSetting);
-    expect((spark.setting() as SparklineSetting).options.showMarkers).toBe(true);
+    expect((spark.setting() as SparklineSetting).options.showMarkers).toBe(
+      true,
+    );
     const next = new SparklineSetting({ lineWeight: 3 });
     spark.setting(next);
     expect(spark.setting()).toBe(next);
@@ -183,12 +209,16 @@ describe('SparklineGroup (declared members)', () => {
     const group = new SparklineGroup(0);
     const a = new Sparkline();
     const b = new Sparkline();
-    group.add(a); group.add(b);
+    group.add(a);
+    group.add(b);
     expect(group.remove(a)).toEqual([b]);
     expect(group.count()).toBe(1);
   });
   it('clone() copies type, setting and members', () => {
-    const group = new SparklineGroup(2, new SparklineSetting({ lineWeight: 3 }));
+    const group = new SparklineGroup(
+      2,
+      new SparklineSetting({ lineWeight: 3 }),
+    );
     group.add(new Sparkline(1, 2));
     const copy = group.clone();
     expect(copy).not.toBe(group);
@@ -199,8 +229,10 @@ describe('SparklineGroup (declared members)', () => {
   });
   it('dateAxisData() sets the axis on every member', () => {
     const group = new SparklineGroup(0);
-    const a = new Sparkline(); const b = new Sparkline();
-    group.add(a); group.add(b);
+    const a = new Sparkline();
+    const b = new Sparkline();
+    group.add(a);
+    group.add(b);
     group.dateAxisData(new Range(0, 1, 3, 1));
     expect(a.dateAxisData()).toMatchObject({ rowCount: 3 });
     expect(b.dateAxisData()).toMatchObject({ rowCount: 3 });
@@ -217,7 +249,11 @@ describe('SparklineGroup (declared members)', () => {
 describe('SparklineSetting (declared members)', () => {
   it('options carries the documented defaults plus the constructor overrides', () => {
     const setting = new SparklineSetting({ highMarkerColor: 'green' });
-    expect(setting.options).toMatchObject({ seriesColor: '#244062', displayXAxis: false, highMarkerColor: 'green' });
+    expect(setting.options).toMatchObject({
+      seriesColor: '#244062',
+      displayXAxis: false,
+      highMarkerColor: 'green',
+    });
   });
   it('clone() produces an independent copy', () => {
     const setting = new SparklineSetting({ lineWeight: 3 });
@@ -230,20 +266,60 @@ describe('SparklineSetting (declared members)', () => {
 });
 
 describe('extended sparkline classes (stub entries burned down)', () => {
-  const names = ['AreaSparkline', 'BoxPlotSparkline', 'BulletSparkline', 'CascadeSparkline', 'ColumnSparkline', 'GaugeKPISparkline', 'HBarSparkline', 'HistogramSparkline', 'ImageSparkline', 'LineSparkline', 'LollipopVariSparkline', 'MonthSparkline', 'ParetoSparkline', 'PieSparkline', 'ProgressSparkline', 'RangeBlockSparkline', 'ScatterSparkline', 'SpreadSparkline', 'StackedSparkline', 'VariSparkline', 'VBarSparkline', 'WinlossSparkline', 'YearSparkline'] as const;
+  const names = [
+    'AreaSparkline',
+    'BoxPlotSparkline',
+    'BulletSparkline',
+    'CascadeSparkline',
+    'ColumnSparkline',
+    'GaugeKPISparkline',
+    'HBarSparkline',
+    'HistogramSparkline',
+    'ImageSparkline',
+    'LineSparkline',
+    'LollipopVariSparkline',
+    'MonthSparkline',
+    'ParetoSparkline',
+    'PieSparkline',
+    'ProgressSparkline',
+    'RangeBlockSparkline',
+    'ScatterSparkline',
+    'SpreadSparkline',
+    'StackedSparkline',
+    'VariSparkline',
+    'VBarSparkline',
+    'WinlossSparkline',
+    'YearSparkline',
+  ] as const;
   for (const name of names) {
     it(`${name} constructs a SparklineEx subclass carrying ${name.toUpperCase()}`, () => {
-      const Ctor = (GC.Spread.Sheets.Sparklines as unknown as Record<string, new () => { name(): string | undefined }>)[name];
+      const Ctor = (
+        GC.Spread.Sheets.Sparklines as unknown as Record<
+          string,
+          new () => { name(): string | undefined }
+        >
+      )[name];
       const instance = new Ctor();
       expect(instance).toBeInstanceOf(SparklineEx);
       // The trial's IMAGE class carries the plain formula name `IMAGE` (no calc function).
-      expect(instance.name()).toBe(name === 'ImageSparkline' ? 'IMAGE' : name.toUpperCase());
+      expect(instance.name()).toBe(
+        name === 'ImageSparkline' ? 'IMAGE' : name.toUpperCase(),
+      );
     });
   }
   it('the declared data properties own real prototype descriptors (no fallback stubs)', () => {
     // instanceProperties() installed them; the NotImplemented fallback never ran.
-    for (const [ctor, member] of [[Sparkline, 'row'], [Sparkline, 'column'], [SparklineGroup, 'setting'], [SparklineGroup, 'sparklineType'], [SparklineSetting, 'options']] as const) {
-      const descriptor = Object.getOwnPropertyDescriptor(ctor.prototype, member)!;
+    for (const [ctor, member] of [
+      [Sparkline, 'row'],
+      [Sparkline, 'column'],
+      [SparklineGroup, 'setting'],
+      [SparklineGroup, 'sparklineType'],
+      [SparklineSetting, 'options'],
+    ] as const) {
+      const descriptor = Object.getOwnPropertyDescriptor(
+        ctor.prototype,
+        member,
+      )!;
       expect(descriptor, member).toBeDefined();
       expect(descriptor.get).toBeDefined();
       const bare = Object.create(ctor.prototype);

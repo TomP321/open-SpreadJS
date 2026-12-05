@@ -1,6 +1,18 @@
-export interface DateGroupSpec { by: number; groupInterval?: number; start?: Date; end?: Date }
-export interface NumberGroupSpec { by: number; start?: number; end?: number }
-export interface TextGroupSpec { fieldName: string; groupItems: Record<string, (string | number)[]> }
+export interface DateGroupSpec {
+  by: number;
+  groupInterval?: number;
+  start?: Date;
+  end?: Date;
+}
+export interface NumberGroupSpec {
+  by: number;
+  start?: number;
+  end?: number;
+}
+export interface TextGroupSpec {
+  fieldName: string;
+  groupItems: Record<string, (string | number)[]>;
+}
 
 export interface DerivedColumn {
   /** Item text per source row (null when the row matches no group). */

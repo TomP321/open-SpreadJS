@@ -26,19 +26,51 @@ export function plainExpression(ast: ReturnType<typeof parseFormula>): unknown {
         _node: ast,
       };
     case 'function':
-      return { type: 7, functionName: ast.name, arguments: ast.args.map(plainExpression), _args: ast.args, _name: ast.name };
+      return {
+        type: 7,
+        functionName: ast.name,
+        arguments: ast.args.map(plainExpression),
+        _args: ast.args,
+        _name: ast.name,
+      };
     case 'array':
-      return { type: 6, value: ast.rows.map((row) => row.map(plainArrayValue)) };
+      return {
+        type: 6,
+        value: ast.rows.map((row) => row.map(plainArrayValue)),
+      };
     case 'range':
-      return { type: 9, operator: ':', left: plainExpression(ast.start), right: plainExpression(ast.end) };
+      return {
+        type: 9,
+        operator: ':',
+        left: plainExpression(ast.start),
+        right: plainExpression(ast.end),
+      };
     case 'union':
-      return { type: 9, operator: ',', arguments: ast.parts.map(plainExpression) };
+      return {
+        type: 9,
+        operator: ',',
+        arguments: ast.parts.map(plainExpression),
+      };
     case 'intersect':
-      return { type: 9, operator: ' ', left: plainExpression(ast.left), right: plainExpression(ast.right) };
+      return {
+        type: 9,
+        operator: ' ',
+        left: plainExpression(ast.left),
+        right: plainExpression(ast.right),
+      };
     case 'binary':
-      return { type: 9, operator: ast.op, left: plainExpression(ast.left), right: plainExpression(ast.right) };
+      return {
+        type: 9,
+        operator: ast.op,
+        left: plainExpression(ast.left),
+        right: plainExpression(ast.right),
+      };
     case 'unary':
-      return { type: 9, operator: ast.op, argument: plainExpression(ast.operand) };
+      return {
+        type: 9,
+        operator: ast.op,
+        argument: plainExpression(ast.operand),
+      };
     case 'percent':
       return { type: 9, operator: '%', argument: plainExpression(ast.operand) };
     case 'paren':
@@ -48,7 +80,12 @@ export function plainExpression(ast: ReturnType<typeof parseFormula>): unknown {
     case 'structured':
       return { type: 13, table: ast.table, spec: ast.spec };
     case 'call':
-      return { type: 7, functionName: '(call)', callee: plainExpression(ast.callee), arguments: ast.args.map(plainExpression) };
+      return {
+        type: 7,
+        functionName: '(call)',
+        callee: plainExpression(ast.callee),
+        arguments: ast.args.map(plainExpression),
+      };
   }
 }
 

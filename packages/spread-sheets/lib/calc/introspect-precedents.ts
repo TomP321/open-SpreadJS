@@ -16,12 +16,18 @@ import { walkPrecedents } from './introspect-precedent-walk.ts';
  * areas, and whole-column/whole-row references report the `-1` extent the trial
  * uses instead of the sheet's row and column counts.
  */
-export function precedentsOf(engine: CalcEngine, sheet: Worksheet, row: number, col: number): CellsInfo[] {
+export function precedentsOf(
+  engine: CalcEngine,
+  sheet: Worksheet,
+  row: number,
+  col: number,
+): CellsInfo[] {
   const cell = formulaCellAt(engine, sheet, row, col);
   if (!cell) return [];
   const found: Collected[] = [];
   const seen = new Set<string>();
-  const nameOf = (target: Worksheet | string): string => (typeof target === 'string' ? target : target.name());
+  const nameOf = (target: Worksheet | string): string =>
+    typeof target === 'string' ? target : target.name();
   const add = (item: Collected): void => {
     let { r1, c1, r2, c2 } = item;
     if (r1 > r2) [r1, r2] = [r2, r1];
@@ -78,10 +84,18 @@ export function precedentsOf(engine: CalcEngine, sheet: Worksheet, row: number, 
   };
   const nameNode = (node: NameNode): void => {
     if (engine.isLocalVar(cell.ast, node.name)) return;
-    const context = node.sheet ? (engine.sheetFromName(node.sheet) ?? cell.sheet) : cell.sheet;
+    const context = node.sheet
+      ? (engine.sheetFromName(node.sheet) ?? cell.sheet)
+      : cell.sheet;
     const info = engine.resolveName(node.name, context);
     if (!info) return;
-    const ast = engine.isR1C1() ? info.ast : translateRefs(info.ast, cell.row - info.baseRow, cell.col - info.baseCol);
+    const ast = engine.isR1C1()
+      ? info.ast
+      : translateRefs(
+          info.ast,
+          cell.row - info.baseRow,
+          cell.col - info.baseCol,
+        );
     for (const item of collectRefs(ast)) refNode(item);
   };
   walkPrecedents(engine, cell, add, refNode, nameNode);

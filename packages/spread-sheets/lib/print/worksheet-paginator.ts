@@ -24,15 +24,29 @@ export class WorksheetPaginator {
     const parent = this._sheet.parent;
     return parent ? parent.sheets.indexOf(this._sheet) : 0;
   }
-  verticalPageCount(): number { return this._vertical; }
-  horizontalPageCount(): number { return this._horizontal; }
-  verticalZoomFactor(): number { return this._zoomV; }
-  horizontalZoomFactor(): number { return this._zoomH; }
-  pageCount(): number { return this._pages.length; }
+  verticalPageCount(): number {
+    return this._vertical;
+  }
+  horizontalPageCount(): number {
+    return this._horizontal;
+  }
+  verticalZoomFactor(): number {
+    return this._zoomV;
+  }
+  horizontalZoomFactor(): number {
+    return this._zoomH;
+  }
+  pageCount(): number {
+    return this._pages.length;
+  }
   /** Legge una pagina per posizione da zero, oppure undefined fuori dall’intervallo calcolato. */
-  getPage(index: number): SheetPageInfo | undefined { return this._pages[index]; }
+  getPage(index: number): SheetPageInfo | undefined {
+    return this._pages[index];
+  }
   /** @internal raw page models for the print document and print line. */
-  _models(): PageModel[] { return this._raw; }
+  _models(): PageModel[] {
+    return this._raw;
+  }
 
   /** Ricostruisce l’elenco delle pagine; un foglio senza contenuto stampabile non produce pagine. */
   paginate(): void {
@@ -55,7 +69,14 @@ export class WorksheetPaginator {
     this._horizontal = colSplit.starts.length;
     this._zoomV = scale / base;
     this._zoomH = scale / base;
-    appendPageModels(this._raw, sheet, () => this.sheetIndex(), pi, geometry, axes);
+    appendPageModels(
+      this._raw,
+      sheet,
+      () => this.sheetIndex(),
+      pi,
+      geometry,
+      axes,
+    );
     this._pages = this._raw.map((p) => new SheetPageInfo(p));
   }
 }

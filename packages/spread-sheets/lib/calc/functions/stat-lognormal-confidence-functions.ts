@@ -26,21 +26,24 @@ export const STAT_LOGNORMAL_CONFIDENCE_FUNCTIONS: DefinedFunction[] = [
     const alpha = args.number(0);
     const sd = args.number(1);
     const size = Math.trunc(args.number(2));
-    if (alpha <= 0 || alpha >= 1 || sd <= 0 || size < 1) return error(ErrorCode.num);
+    if (alpha <= 0 || alpha >= 1 || sd <= 0 || size < 1)
+      return error(ErrorCode.num);
     return numeric(normalInv(1 - alpha / 2) * (sd / Math.sqrt(size)));
   }),
   define('CONFIDENCE', 3, 3, (args) => {
     const alpha = args.number(0);
     const sd = args.number(1);
     const size = Math.trunc(args.number(2));
-    if (alpha <= 0 || alpha >= 1 || sd <= 0 || size < 1) return error(ErrorCode.num);
+    if (alpha <= 0 || alpha >= 1 || sd <= 0 || size < 1)
+      return error(ErrorCode.num);
     return numeric(normalInv(1 - alpha / 2) * (sd / Math.sqrt(size)));
   }),
   define('CONFIDENCE.T', 3, 3, (args) => {
     const alpha = args.number(0);
     const sd = args.number(1);
     const size = Math.trunc(args.number(2));
-    if (alpha <= 0 || alpha >= 1 || sd <= 0 || size < 2) return error(ErrorCode.num);
+    if (alpha <= 0 || alpha >= 1 || sd <= 0 || size < 2)
+      return error(ErrorCode.num);
     return numeric(tInv(1 - alpha / 2, size - 1) * (sd / Math.sqrt(size)));
   }),
 ];

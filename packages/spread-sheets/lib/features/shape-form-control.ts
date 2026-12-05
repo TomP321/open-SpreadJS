@@ -18,7 +18,9 @@ export class FormControlShape extends Shape {
     return this;
   }
   // A no-argument fluent getter returns the control value rather than the receiver.
-  formControlType(): string { return String((this.control() as ShapeControl | null)?.objectType ?? ''); }
+  formControlType(): string {
+    return String((this.control() as ShapeControl | null)?.objectType ?? '');
+  }
   /** Legge o sostituisce il record delle opzioni; il default è un oggetto vuoto. */
   options(value?: JsonRecord): JsonRecord | this {
     // A no-argument fluent getter returns the control value rather than the receiver.

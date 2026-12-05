@@ -1,5 +1,3 @@
-
-
 export interface ImportedViewExtras {
   groups?: unknown[];
   pinnedRows?: unknown[];

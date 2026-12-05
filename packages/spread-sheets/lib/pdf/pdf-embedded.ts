@@ -1,7 +1,20 @@
-import { PdfDict, PdfHexString, PdfName, PdfRef, PdfWriter } from './pdf-writer.ts';
+import {
+  PdfDict,
+  PdfHexString,
+  PdfName,
+  PdfRef,
+  PdfWriter,
+} from './pdf-writer.ts';
 import { type TrueTypeFont } from './truetype.ts';
-import { widthsArray, toUnicodeCMap, encodeGlyphs } from './pdf-embedded-glyphs.ts';
-import { type PendingObjects, writeFontObjects } from './pdf-embedded-objects.ts';
+import {
+  widthsArray,
+  toUnicodeCMap,
+  encodeGlyphs,
+} from './pdf-embedded-glyphs.ts';
+import {
+  type PendingObjects,
+  writeFontObjects,
+} from './pdf-embedded-objects.ts';
 import { embeddableProgram } from './pdf-embedded-program.ts';
 
 /** A pending-stream hook of `PdfResourcePool` (minimized to what this needs). */
@@ -26,7 +39,12 @@ export class EmbeddedTrueTypeFont {
   /** The glyph id of `?`, resolved lazily (the documented last resort). */
   private questionGlyph: number | undefined;
 
-  constructor(font: TrueTypeFont, alias: string, private readonly writer: PdfWriter, private readonly sink: EmbeddedStreamSink) {
+  constructor(
+    font: TrueTypeFont,
+    alias: string,
+    private readonly writer: PdfWriter,
+    private readonly sink: EmbeddedStreamSink,
+  ) {
     this.font = font;
     this.alias = new PdfName(alias);
     this.pending = {
@@ -51,7 +69,8 @@ export class EmbeddedTrueTypeFont {
       return glyph;
     }
     missing?.push(codePoint);
-    if (this.questionGlyph === undefined) this.questionGlyph = this.font.glyphId(0x3f);
+    if (this.questionGlyph === undefined)
+      this.questionGlyph = this.font.glyphId(0x3f);
     if (this.questionGlyph) {
       this.used.set(this.questionGlyph, 0x3f);
       return this.questionGlyph;
@@ -67,7 +86,11 @@ export class EmbeddedTrueTypeFont {
 
   /** Encode `text` as the glyph-id hex operand of a `Tj` in Identity-H. */
   encode(text: string, missing?: number[]): PdfHexString {
-    return encodeGlyphs(text, (code, omitted) => this.glyph(code, omitted), missing);
+    return encodeGlyphs(
+      text,
+      (code, omitted) => this.glyph(code, omitted),
+      missing,
+    );
   }
 
   /** The `/W` array: `[ c [ w1 w2 ... ] ... ]` over the used glyph ids. */
@@ -95,6 +118,14 @@ export class EmbeddedTrueTypeFont {
     this.finalized = true;
     const { font } = this;
     const program = this.embeddableProgram();
-    writeFontObjects(font, program, this.writer, this.sink, this.pending, () => this.widthsArray(), () => this.toUnicodeCMap());
+    writeFontObjects(
+      font,
+      program,
+      this.writer,
+      this.sink,
+      this.pending,
+      () => this.widthsArray(),
+      () => this.toUnicodeCMap(),
+    );
   }
 }

@@ -5,8 +5,10 @@ export async function bootOfficial(host: HTMLElement): Promise<any> {
   // (harness switch only; the product itself is untouched).
   const dark = new URLSearchParams(location.search).get('theme') === 'dark';
   await import('@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css');
-  if (dark) await import('@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.dark.min.css');
-  else await import('@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.light.min.css');
+  if (dark)
+    await import('@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.dark.min.css');
+  else
+    await import('@mescius/spread-sheets-designer/styles/gc.spread.sheets.designer.light.min.css');
   const core: any = await import('@mescius/spread-sheets');
   const GC = (window as any).GC ?? core?.default ?? core;
   (window as any).GC = GC;
@@ -42,23 +44,39 @@ export async function bootOfficial(host: HTMLElement): Promise<any> {
     // `dd/MM/yyyy`, `&T` follows `HH:mm`.
     const CM = GC.Spread.Common.CultureManager;
     const it = new GC.Spread.Common.CultureInfo();
-    Object.assign(it.DateTimeFormat, { shortDatePattern: 'dd/MM/yyyy', shortTimePattern: 'HH:mm', amDesignator: '', pmDesignator: '' });
+    Object.assign(it.DateTimeFormat, {
+      shortDatePattern: 'dd/MM/yyyy',
+      shortTimePattern: 'HH:mm',
+      amDesignator: '',
+      pmDesignator: '',
+    });
     Object.assign(it.NumberFormat, {
       currencySymbol: '€',
-      numberDecimalSeparator: ',', numberGroupSeparator: '.',
-      currencyDecimalSeparator: ',', currencyGroupSeparator: '.',
-      percentDecimalSeparator: ',', percentGroupSeparator: '.',
-      numberGroupSizes: [3], currencyGroupSizes: [3],
+      numberDecimalSeparator: ',',
+      numberGroupSeparator: '.',
+      currencyDecimalSeparator: ',',
+      currencyGroupSeparator: '.',
+      percentDecimalSeparator: ',',
+      percentGroupSeparator: '.',
+      numberGroupSizes: [3],
+      currencyGroupSizes: [3],
       // The trial's addCultureInfo requires these three to be pairwise
       // different ("…should be different in culture info").
-      listSeparator: ';', arrayListSeparator: '|', arrayGroupSeparator: '~',
+      listSeparator: ';',
+      arrayListSeparator: '|',
+      arrayGroupSeparator: '~',
     });
     CM.addCultureInfo('it-it', it);
     CM.culture('it-it');
   }
   const D = GC?.Spread?.Sheets?.Designer;
   if (!D?.Designer) {
-    throw new Error('official designer global not found; keys=' + Object.keys(GC?.Spread?.Sheets ?? {}).join(',') + ' window=' + !!(window as any).GC);
+    throw new Error(
+      'official designer global not found; keys=' +
+        Object.keys(GC?.Spread?.Sheets ?? {}).join(',') +
+        ' window=' +
+        !!(window as any).GC,
+    );
   }
   const designer = new D.Designer(host);
   return { GC, designer, side: 'official' };

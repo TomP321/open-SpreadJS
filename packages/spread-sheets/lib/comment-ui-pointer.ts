@@ -18,24 +18,45 @@ export const commentPointerMethods = {
     if (!sheet || row < 0 || col < 0) return;
     const thread = sheet.threadedComments.get(row, col);
     if (thread) {
-      if (!this.card || this.cardCell?.row !== row || this.cardCell?.col !== col) this.showCard(row, col);
+      if (
+        !this.card ||
+        this.cardCell?.row !== row ||
+        this.cardCell?.col !== col
+      )
+        this.showCard(row, col);
       return;
     }
-    if (this.card && !this.pointerInUi && !this.pendingNewThread && !this.hasCardFocus()) this.closeCard();
+    if (
+      this.card &&
+      !this.pointerInUi &&
+      !this.pendingNewThread &&
+      !this.hasCardFocus()
+    )
+      this.closeCard();
     const comment = sheet.comments.get(row, col);
-    if (!comment) { if (this.box?.kind === 'comment' && !this.box.textarea) this.closeBox(); return; }
+    if (!comment) {
+      if (this.box?.kind === 'comment' && !this.box.textarea) this.closeBox();
+      return;
+    }
     const state = comment.commentState();
-    if (state === 1 || state === 2) { if (this.box?.row !== row || this.box?.col !== col) this.openEditor(row, col, state); return; }
+    if (state === 1 || state === 2) {
+      if (this.box?.row !== row || this.box?.col !== col)
+        this.openEditor(row, col, state);
+      return;
+    }
     if (this.box?.kind === 'thread') return;
     if (comment.displayMode() !== 2) return;
-    if (this.box?.row !== row || this.box?.col !== col) this.showCommentBox(row, col);
+    if (this.box?.row !== row || this.box?.col !== col)
+      this.showCommentBox(row, col);
   },
 
   /** Called when the grid pointer left any comment/thread cell. */
   hoverOut(): void {
     if (this.pointerInUi) return;
-    if (this.box && this.box.kind === 'comment' && !this.box.textarea) this.closeBox();
-    if (this.card && !this.pendingNewThread && !this.hasCardFocus()) this.closeCard();
+    if (this.box && this.box.kind === 'comment' && !this.box.textarea)
+      this.closeBox();
+    if (this.card && !this.pendingNewThread && !this.hasCardFocus())
+      this.closeCard();
   },
 
   /** Show the comment box / thread card for a clicked cell. */
@@ -43,7 +64,12 @@ export const commentPointerMethods = {
     const sheet = this.sheet;
     if (!sheet || row < 0 || col < 0) return;
     if (sheet.threadedComments.get(row, col)) {
-      if (!this.card || this.cardCell?.row !== row || this.cardCell?.col !== col) this.showCard(row, col);
+      if (
+        !this.card ||
+        this.cardCell?.row !== row ||
+        this.cardCell?.col !== col
+      )
+        this.showCard(row, col);
       return;
     }
     const comment = sheet.comments.get(row, col);
@@ -52,5 +78,5 @@ export const commentPointerMethods = {
     const state = comment.commentState();
     if (state === 1 || state === 2) this.openEditor(row, col, state);
     else this.showCommentBox(row, col);
-  }
+  },
 } satisfies ThisType<CommentUiState>;

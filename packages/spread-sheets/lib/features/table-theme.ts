@@ -2,7 +2,11 @@ import type { Style } from '../primitives.ts';
 import type { JsonRecord } from '../serialization.ts';
 import type { ThemeJSON } from './table-theme-data.ts';
 import { installTableThemeAccessors } from './table-theme-keys.ts';
-import { loadTheme, resolveTableTheme, setThemeValue } from './table-theme-state.ts';
+import {
+  loadTheme,
+  resolveTableTheme,
+  setThemeValue,
+} from './table-theme-state.ts';
 
 /**
  * Raccolta nominata di stili per le aree di una tabella (intestazione, piè di tabella, intera tabella,

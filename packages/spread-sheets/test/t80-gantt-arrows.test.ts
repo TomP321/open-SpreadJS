@@ -6,23 +6,40 @@
  */
 import { describe, expect, it } from 'vitest';
 import {
-  GANTT_ARROW_COLOR, GANTT_ARROW_COLOR_SF, arrowRoute, barGeometry, drawArrowPath, drawDependencyArrows,
+  GANTT_ARROW_COLOR,
+  GANTT_ARROW_COLOR_SF,
+  arrowRoute,
+  barGeometry,
+  drawArrowPath,
+  drawDependencyArrows,
 } from '../lib/gantt/view/arrows.ts';
 import { TaskDependency } from '../lib/gantt/dependency.ts';
 import type { Task } from '../lib/gantt/project.ts';
 import type { GanttArrow } from '../lib/gantt/view/arrows.ts';
 
-interface Call { name: string; args: unknown[] }
+interface Call {
+  name: string;
+  args: unknown[];
+}
 let log: Call[] = [];
 function recordingContext(): CanvasRenderingContext2D {
   const stored: Record<string, unknown> = {};
-  return new Proxy({}, {
-    get: (_t, k: string) => {
-      if (k in stored) return stored[k];
-      return (...args: unknown[]) => { log.push({ name: k, args }); };
+  return new Proxy(
+    {},
+    {
+      get: (_t, k: string) => {
+        if (k in stored) return stored[k];
+        return (...args: unknown[]) => {
+          log.push({ name: k, args });
+        };
+      },
+      set: (_t, k: string, v) => {
+        stored[k] = v;
+        log.push({ name: 'set:' + k, args: [v] });
+        return true;
+      },
     },
-    set: (_t, k: string, v) => { stored[k] = v; log.push({ name: 'set:' + k, args: [v] }); return true; },
-  }) as unknown as CanvasRenderingContext2D;
+  ) as unknown as CanvasRenderingContext2D;
 }
 
 const DAY = 86_400_000;
@@ -30,16 +47,33 @@ const BASE_YEAR = 2024;
 // Wall-clock dates (TASK 92 fix: the previous UTC-aligned construction made
 // the day-boundary snapping depend on the machine time zone).
 const day = (n: number) => new Date(BASE_YEAR, 0, 1 + n);
-const dateToX = (d: Date) => Math.round(((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(BASE_YEAR, 0, 1)) / DAY) * 50);
+const dateToX = (d: Date) =>
+  Math.round(
+    ((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) -
+      Date.UTC(BASE_YEAR, 0, 1)) /
+      DAY) *
+      50,
+  );
 
 function leaf(fromDay: number, toDay: number): Task {
   return {
-    taskNumber: 1, isSummary: false, isMilestone: false, mode: 'Auto',
-    start: day(fromDay), finish: day(toDay), _childList: () => [],
+    taskNumber: 1,
+    isSummary: false,
+    isMilestone: false,
+    mode: 'Auto',
+    start: day(fromDay),
+    finish: day(toDay),
+    _childList: () => [],
   } as unknown as Task;
 }
 
-const box = (left: number, right: number, top: number, bottom: number) => ({ left, right, top, bottom, midY: (top + bottom) / 2 });
+const box = (left: number, right: number, top: number, bottom: number) => ({
+  left,
+  right,
+  top,
+  bottom,
+  midY: (top + bottom) / 2,
+});
 
 describe('barGeometry', () => {
   it('maps a leaf task to the 11 px bar at rowTop + 10 (30 px reference row)', () => {
@@ -56,11 +90,23 @@ describe('barGeometry', () => {
     expect(geo.bottom - geo.top).toBe(22);
   });
   it('uses a diamond box for milestones and a thin line for summaries', () => {
-    const milestone = { taskNumber: 2, isSummary: false, isMilestone: true, mode: 'Auto', start: day(2), finish: day(2) } as unknown as Task;
+    const milestone = {
+      taskNumber: 2,
+      isSummary: false,
+      isMilestone: true,
+      mode: 'Auto',
+      start: day(2),
+      finish: day(2),
+    } as unknown as Task;
     const geo = barGeometry(milestone, 0, 30, dateToX)!;
     expect(geo.right - geo.left).toBe(geo.bottom - geo.top); // diamond
     const summary = {
-      taskNumber: 3, isSummary: true, isMilestone: false, mode: 'Auto', start: day(0), finish: day(3),
+      taskNumber: 3,
+      isSummary: true,
+      isMilestone: false,
+      mode: 'Auto',
+      start: day(0),
+      finish: day(3),
       _childList: () => [leaf(0, 3)],
     } as unknown as Task;
     const s = barGeometry(summary, 0, 30, dateToX)!;
@@ -111,44 +157,120 @@ describe('drawArrowPath / drawDependencyArrows', () => {
     const r = arrowRoute(box(0, 50, 0, 11), box(100, 150, 30, 41), 'FS', 1, 20);
     log = [];
     drawArrowPath(recordingContext(), r.points, r.head, 1, GANTT_ARROW_COLOR);
-    expect(log.filter((c) => c.name === 'lineTo').length).toBeGreaterThanOrEqual(r.points.length);
+    expect(
+      log.filter((c) => c.name === 'lineTo').length,
+    ).toBeGreaterThanOrEqual(r.points.length);
     expect(log.some((c) => c.name === 'stroke')).toBe(true);
-    expect(log.some((c) => c.name === 'set:strokeStyle' && c.args[0] === GANTT_ARROW_COLOR)).toBe(true);
+    expect(
+      log.some(
+        (c) => c.name === 'set:strokeStyle' && c.args[0] === GANTT_ARROW_COLOR,
+      ),
+    ).toBe(true);
     expect(log.some((c) => c.name === 'set:fillStyle')).toBe(true); // the head is a filled path
     log = [];
-    drawArrowPath(recordingContext(), r.points.slice(0, 1), r.head, 1, GANTT_ARROW_COLOR);
+    drawArrowPath(
+      recordingContext(),
+      r.points.slice(0, 1),
+      r.head,
+      1,
+      GANTT_ARROW_COLOR,
+    );
     expect(log).toHaveLength(0); // fewer than two points: nothing painted
   });
   it('draws FS connectors in the under pass and SF connectors only in the over pass', () => {
-    const a = leaf(0, 4), b = leaf(6, 9);
+    const a = leaf(0, 4),
+      b = leaf(6, 9);
     const arrows: GanttArrow[] = [
-      { dependency: new TaskDependency<Task>(a, b, 'FS'), fromRow: 0, toRow: 1 },
-      { dependency: new TaskDependency<Task>(b, a, 'SF'), fromRow: 1, toRow: 0 },
+      {
+        dependency: new TaskDependency<Task>(a, b, 'FS'),
+        fromRow: 0,
+        toRow: 1,
+      },
+      {
+        dependency: new TaskDependency<Task>(b, a, 'SF'),
+        fromRow: 1,
+        toRow: 0,
+      },
     ];
-    const options = { x: 0, width: 800, bodyTop: 0, bodyBottom: 300, rowsTop: 0, rowHeight: 30, scrollY: 0, dateToX, pass: 'under' as const };
+    const options = {
+      x: 0,
+      width: 800,
+      bodyTop: 0,
+      bodyBottom: 300,
+      rowsTop: 0,
+      rowHeight: 30,
+      scrollY: 0,
+      dateToX,
+      pass: 'under' as const,
+    };
     log = [];
     drawDependencyArrows(recordingContext(), arrows, options);
     expect(log.filter((c) => c.name === 'stroke')).toHaveLength(1); // only the FS line
-    expect(log.some((c) => c.name === 'set:strokeStyle' && c.args[0] === GANTT_ARROW_COLOR)).toBe(true);
-    log = [];
-    drawDependencyArrows(recordingContext(), arrows, { ...options, pass: 'over' });
-    expect(log.filter((c) => c.name === 'stroke')).toHaveLength(1); // only the SF line
-    expect(log.some((c) => c.name === 'set:strokeStyle' && c.args[0] === GANTT_ARROW_COLOR_SF)).toBe(true);
-  });
-  it('skips connectors whose rows scrolled outside the body clip', () => {
-    const arrows: GanttArrow[] = [{ dependency: new TaskDependency<Task>(leaf(0, 4), leaf(6, 9), 'FS'), fromRow: 100, toRow: 101 }];
+    expect(
+      log.some(
+        (c) => c.name === 'set:strokeStyle' && c.args[0] === GANTT_ARROW_COLOR,
+      ),
+    ).toBe(true);
     log = [];
     drawDependencyArrows(recordingContext(), arrows, {
-      x: 0, width: 800, bodyTop: 0, bodyBottom: 300, rowsTop: 0, rowHeight: 30, scrollY: 0, dateToX, pass: 'under',
+      ...options,
+      pass: 'over',
+    });
+    expect(log.filter((c) => c.name === 'stroke')).toHaveLength(1); // only the SF line
+    expect(
+      log.some(
+        (c) =>
+          c.name === 'set:strokeStyle' && c.args[0] === GANTT_ARROW_COLOR_SF,
+      ),
+    ).toBe(true);
+  });
+  it('skips connectors whose rows scrolled outside the body clip', () => {
+    const arrows: GanttArrow[] = [
+      {
+        dependency: new TaskDependency<Task>(leaf(0, 4), leaf(6, 9), 'FS'),
+        fromRow: 100,
+        toRow: 101,
+      },
+    ];
+    log = [];
+    drawDependencyArrows(recordingContext(), arrows, {
+      x: 0,
+      width: 800,
+      bodyTop: 0,
+      bodyBottom: 300,
+      rowsTop: 0,
+      rowHeight: 30,
+      scrollY: 0,
+      dateToX,
+      pass: 'under',
     });
     expect(log.filter((c) => c.name === 'stroke')).toHaveLength(0);
   });
   it('drops tasks without dates from the routing (no geometry, no ink)', () => {
-    const noDates = { taskNumber: 1, isSummary: false, isMilestone: false, mode: 'Auto' } as unknown as Task;
-    const arrows: GanttArrow[] = [{ dependency: new TaskDependency<Task>(noDates, leaf(1, 2), 'FS'), fromRow: 0, toRow: 1 }];
+    const noDates = {
+      taskNumber: 1,
+      isSummary: false,
+      isMilestone: false,
+      mode: 'Auto',
+    } as unknown as Task;
+    const arrows: GanttArrow[] = [
+      {
+        dependency: new TaskDependency<Task>(noDates, leaf(1, 2), 'FS'),
+        fromRow: 0,
+        toRow: 1,
+      },
+    ];
     log = [];
     drawDependencyArrows(recordingContext(), arrows, {
-      x: 0, width: 800, bodyTop: 0, bodyBottom: 300, rowsTop: 0, rowHeight: 30, scrollY: 0, dateToX, pass: 'under',
+      x: 0,
+      width: 800,
+      bodyTop: 0,
+      bodyBottom: 300,
+      rowsTop: 0,
+      rowHeight: 30,
+      scrollY: 0,
+      dateToX,
+      pass: 'under',
     });
     expect(log.filter((c) => c.name === 'stroke')).toHaveLength(0);
   });

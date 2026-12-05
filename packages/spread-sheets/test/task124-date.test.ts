@@ -21,9 +21,11 @@ function norm(v: any): Rec {
   if (v === null || v === undefined) return { t: 'empty' };
   if (v instanceof Date) return { t: 'date', v: v.toISOString() };
   const ty = typeof v;
-  if (ty === 'number') return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
+  if (ty === 'number')
+    return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
   if (ty === 'boolean') return { t: 'bool', v };
-  if (ty === 'string') return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
+  if (ty === 'string')
+    return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
   if (Array.isArray(v)) return { t: 'arr', v: v.slice(0, 12).map(norm) };
   const s = String(v);
   if (s.startsWith('#')) return { t: 'err', v: s };
@@ -55,22 +57,83 @@ function eqv(a: Rec, b: Rec): boolean {
 }
 
 const CASES: { id: string; formula: string; expect: Rec }[] = [
-  { id: 'DATE#5', formula: 'DATE(0,-1,10000000000)', expect: { t: 'str', v: "/OADate(NaN)/" } },
-  { id: 'DATE#6', formula: 'DATE(DATE(2023,1,1),DATE(1900,2,28),DATE(2023,1,1))', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'DATEDIF#0', formula: 'DATEDIF(1,2,3)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DATEPART#4', formula: 'DATEPART(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
-  { id: 'DAYS#5', formula: 'DAYS(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'DAYS360#5', formula: 'DAYS360(0,-1,10000000000)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'NETWORKDAYS#5', formula: 'NETWORKDAYS(0,-1,10000000000)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'NETWORKDAYS.INTL#6', formula: 'NETWORKDAYS.INTL(0,-1,10000000000,0.5)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'NETWORKDAYS.INTL#7', formula: 'NETWORKDAYS.INTL(DATE(2023,1,1),DATE(1900,2,28),DATE(2023,1,1))', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'WEEKDAY#5', formula: 'WEEKDAY(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'WEEKDAY#6', formula: 'WEEKDAY(DATE(2023,1,1),DATE(1900,2,28))', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'WEEKNUM#5', formula: 'WEEKNUM(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'WEEKNUM#6', formula: 'WEEKNUM(DATE(2023,1,1),DATE(1900,2,28))', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'WORKDAY#5', formula: 'WORKDAY(0,-1,10000000000)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'WORKDAY.INTL#6', formula: 'WORKDAY.INTL(0,-1,10000000000,0.5)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'WORKDAY.INTL#7', formula: 'WORKDAY.INTL(DATE(2023,1,1),DATE(1900,2,28),DATE(2023,1,1))', expect: { t: 'err', v: "#NUM!" } },];
+  {
+    id: 'DATE#5',
+    formula: 'DATE(0,-1,10000000000)',
+    expect: { t: 'str', v: '/OADate(NaN)/' },
+  },
+  {
+    id: 'DATE#6',
+    formula: 'DATE(DATE(2023,1,1),DATE(1900,2,28),DATE(2023,1,1))',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'DATEDIF#0',
+    formula: 'DATEDIF(1,2,3)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DATEPART#4',
+    formula: 'DATEPART(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
+  { id: 'DAYS#5', formula: 'DAYS(0,-1)', expect: { t: 'err', v: '#NUM!' } },
+  {
+    id: 'DAYS360#5',
+    formula: 'DAYS360(0,-1,10000000000)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'NETWORKDAYS#5',
+    formula: 'NETWORKDAYS(0,-1,10000000000)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'NETWORKDAYS.INTL#6',
+    formula: 'NETWORKDAYS.INTL(0,-1,10000000000,0.5)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'NETWORKDAYS.INTL#7',
+    formula: 'NETWORKDAYS.INTL(DATE(2023,1,1),DATE(1900,2,28),DATE(2023,1,1))',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'WEEKDAY#5',
+    formula: 'WEEKDAY(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'WEEKDAY#6',
+    formula: 'WEEKDAY(DATE(2023,1,1),DATE(1900,2,28))',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'WEEKNUM#5',
+    formula: 'WEEKNUM(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'WEEKNUM#6',
+    formula: 'WEEKNUM(DATE(2023,1,1),DATE(1900,2,28))',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'WORKDAY#5',
+    formula: 'WORKDAY(0,-1,10000000000)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'WORKDAY.INTL#6',
+    formula: 'WORKDAY.INTL(0,-1,10000000000,0.5)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'WORKDAY.INTL#7',
+    formula: 'WORKDAY.INTL(DATE(2023,1,1),DATE(1900,2,28),DATE(2023,1,1))',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+];
 
 const wb = new GC.Spread.Sheets.Workbook();
 const sh = wb.getActiveSheet();

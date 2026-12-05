@@ -28,10 +28,18 @@ export const DockStack: FC = () => {
   const panes = designer._dockPanes ?? [];
   if (!panes.length && !designer.pivotFieldListMounted) return null;
   return (
-    <div className="gc-designer-dv-stack-container gc-designer-component-container gc-designer-flex-default" style={dockStyle}>
+    <div
+      className="gc-designer-dv-stack-container gc-designer-component-container gc-designer-flex-default"
+      style={dockStyle}
+    >
       {panes.length > 1 && (
-        <div className="gc-designer-dv-stack-tab-container" style={{ background: token.colorBgContainer }}>
-          {panes.map((pane) => <DockStackTab key={pane} pane={pane} />)}
+        <div
+          className="gc-designer-dv-stack-tab-container"
+          style={{ background: token.colorBgContainer }}
+        >
+          {panes.map((pane) => (
+            <DockStackTab key={pane} pane={pane} />
+          ))}
         </div>
       )}
       {designer.pivotFieldListMounted && <PivotFieldListPanel />}

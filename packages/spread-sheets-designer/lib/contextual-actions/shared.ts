@@ -17,7 +17,12 @@ export const text = (d: Designer, key: string, fallback: string): string =>
 export type Table = GC.Spread.Sheets.Tables.Table;
 export type Sheet = ReturnType<typeof activeSheet>;
 /** Range-like view of the core `Range` the table commands read. */
-export type Bounds = { row: number; col: number; rowCount: number; colCount: number };
+export type Bounds = {
+  row: number;
+  col: number;
+  rowCount: number;
+  colCount: number;
+};
 /**
  * The ACTIVE cell — the trial's contextual triggers (`TableSelected`,
  * `SparklineSelected`, `FormulaSparklineSelected`) act on the active cell, not

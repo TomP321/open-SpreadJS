@@ -1,4 +1,3 @@
-
 /**
  * Catalogo dei nomi degli eventi comuni, distinto dagli eventi del foglio e del workbook.
  * @remarks Parziale: CurrentUserChanged è esposto come costante; UserManager

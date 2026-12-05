@@ -29,13 +29,29 @@ export class ColorScheme {
     followedLink?: string,
   ) {
     this._name = String(name ?? '');
-    const given = [background1, background2, text1, text2, accent1, accent2, accent3, accent4, accent5, accent6, link, followedLink];
+    const given = [
+      background1,
+      background2,
+      text1,
+      text2,
+      accent1,
+      accent2,
+      accent3,
+      accent4,
+      accent5,
+      accent6,
+      link,
+      followedLink,
+    ];
     this._colors = {} as Record<ColorSchemeKey, ColorRGBA>;
     // TASK 105 (trial probe): a scheme built without colour arguments holds fully
     // transparent slots `{a:0,r:0,g:0,b:0}` — the trial resolves such a slot to
     // `rgba(0,0,0,0)` rather than opaque black.
     COLOR_KEYS.forEach((key, index) => {
-      this._colors[key] = given[index] !== undefined && given[index] !== null ? parseHex(String(given[index])) : { a: 0, r: 0, g: 0, b: 0 };
+      this._colors[key] =
+        given[index] !== undefined && given[index] !== null
+          ? parseHex(String(given[index]))
+          : { a: 0, r: 0, g: 0, b: 0 };
     });
   }
   name(value?: string): string | this {
@@ -57,11 +73,19 @@ export class ColorScheme {
    */
   getColor(name: string): string {
     const text = String(name ?? '').trim();
-    const match = /^(background|text|accent)\s(\d+(?:\.\d+)?)(?:\s(-?\d+(?:\.\d+)?))?$/i.exec(text);
+    const match =
+      /^(background|text|accent)\s(\d+(?:\.\d+)?)(?:\s(-?\d+(?:\.\d+)?))?$/i.exec(
+        text,
+      );
     let key: ColorSchemeKey | undefined;
     let tint = 0;
     if (match) {
-      const base = match[1]!.toLowerCase() === 'background' ? 0 : match[1]!.toLowerCase() === 'text' ? 2 : 4;
+      const base =
+        match[1]!.toLowerCase() === 'background'
+          ? 0
+          : match[1]!.toLowerCase() === 'text'
+            ? 2
+            : 4;
       key = COLOR_KEYS[base + Number.parseInt(match[2]!, 10) - 1];
       tint = match[3] !== undefined ? Number(match[3]) : 0;
     } else if (/^hyperlink$/i.test(text)) key = 'hyperlink';
@@ -86,7 +110,10 @@ export class ColorScheme {
     const alpha = Math.round((color.a / 255) * 100) / 100;
     return `rgba(${color.r},${color.g},${color.b},${alpha})`;
   }
-  private _accessor(key: ColorSchemeKey, value?: string | ColorRGBA): ColorRGBA | this {
+  private _accessor(
+    key: ColorSchemeKey,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | this {
     if (value === undefined) return this._color(key);
     this._colors[key] = toColor(value);
     return this;

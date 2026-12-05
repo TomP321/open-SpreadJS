@@ -21,9 +21,11 @@ function norm(v: any): Rec {
   if (v === null || v === undefined) return { t: 'empty' };
   if (v instanceof Date) return { t: 'date', v: v.toISOString() };
   const ty = typeof v;
-  if (ty === 'number') return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
+  if (ty === 'number')
+    return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
   if (ty === 'boolean') return { t: 'bool', v };
-  if (ty === 'string') return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
+  if (ty === 'string')
+    return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
   if (Array.isArray(v)) return { t: 'arr', v: v.slice(0, 12).map(norm) };
   const s = String(v);
   if (s.startsWith('#')) return { t: 'err', v: s };
@@ -55,36 +57,129 @@ function eqv(a: Rec, b: Rec): boolean {
 }
 
 const CASES: { id: string; formula: string; expect: Rec }[] = [
-  { id: 'ARRAYTOTEXT#0', formula: 'ARRAYTOTEXT(1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'ARRAYTOTEXT#1', formula: 'ARRAYTOTEXT("foo","bar")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'ARRAYTOTEXT#2', formula: 'ARRAYTOTEXT(A1:A3,1)', expect: { t: 'str', v: "{1;2;3}" } },
-  { id: 'ARRAYTOTEXT#3', formula: 'ARRAYTOTEXT(B1:C3,1)', expect: { t: 'str', v: "{4,\"abc\";\"5\",;TRUE,0}" } },
-  { id: 'ARRAYTOTEXT#5', formula: 'ARRAYTOTEXT(0,-1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'ASC#5', formula: 'ASC(0)', expect: { t: 'str', v: "" } },
-  { id: 'DBCS#4', formula: 'DBCS(D1)', expect: { t: 'err', v: "#DIV/0!" } },
-  { id: 'DBCS#5', formula: 'DBCS(0)', expect: { t: 'str', v: "" } },
-  { id: 'DOLLAR#5', formula: 'DOLLAR(0,-1)', expect: { t: 'str', v: "$0" } },
-  { id: 'ENCODEURL#0', formula: 'ENCODEURL()', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'FORMULATEXT#2', formula: 'FORMULATEXT(A1:A3)', expect: { t: 'err', v: "#N/A" } },
-  { id: 'FORMULATEXT#3', formula: 'FORMULATEXT(B1:C3)', expect: { t: 'err', v: "#N/A" } },
+  {
+    id: 'ARRAYTOTEXT#0',
+    formula: 'ARRAYTOTEXT(1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'ARRAYTOTEXT#1',
+    formula: 'ARRAYTOTEXT("foo","bar")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'ARRAYTOTEXT#2',
+    formula: 'ARRAYTOTEXT(A1:A3,1)',
+    expect: { t: 'str', v: '{1;2;3}' },
+  },
+  {
+    id: 'ARRAYTOTEXT#3',
+    formula: 'ARRAYTOTEXT(B1:C3,1)',
+    expect: { t: 'str', v: '{4,"abc";"5",;TRUE,0}' },
+  },
+  {
+    id: 'ARRAYTOTEXT#5',
+    formula: 'ARRAYTOTEXT(0,-1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  { id: 'ASC#5', formula: 'ASC(0)', expect: { t: 'str', v: '' } },
+  { id: 'DBCS#4', formula: 'DBCS(D1)', expect: { t: 'err', v: '#DIV/0!' } },
+  { id: 'DBCS#5', formula: 'DBCS(0)', expect: { t: 'str', v: '' } },
+  { id: 'DOLLAR#5', formula: 'DOLLAR(0,-1)', expect: { t: 'str', v: '$0' } },
+  {
+    id: 'ENCODEURL#0',
+    formula: 'ENCODEURL()',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'FORMULATEXT#2',
+    formula: 'FORMULATEXT(A1:A3)',
+    expect: { t: 'err', v: '#N/A' },
+  },
+  {
+    id: 'FORMULATEXT#3',
+    formula: 'FORMULATEXT(B1:C3)',
+    expect: { t: 'err', v: '#N/A' },
+  },
   { id: 'HYPERLINK#0', formula: 'HYPERLINK(1,2)', expect: { t: 'num', v: 2 } },
-  { id: 'HYPERLINK#2', formula: 'HYPERLINK(A1:A3,1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'HYPERLINK#3', formula: 'HYPERLINK(B1:C3,1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'HYPERLINK#4', formula: 'HYPERLINK(D1,1)', expect: { t: 'err', v: "#DIV/0!" } },
-  { id: 'HYPERLINK#5', formula: 'HYPERLINK(0,-1)', expect: { t: 'num', v: -1 } },
+  {
+    id: 'HYPERLINK#2',
+    formula: 'HYPERLINK(A1:A3,1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'HYPERLINK#3',
+    formula: 'HYPERLINK(B1:C3,1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'HYPERLINK#4',
+    formula: 'HYPERLINK(D1,1)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
+  {
+    id: 'HYPERLINK#5',
+    formula: 'HYPERLINK(0,-1)',
+    expect: { t: 'num', v: -1 },
+  },
   { id: 'N#2', formula: 'N(A1:A3)', expect: { t: 'num', v: 1 } },
   { id: 'N#3', formula: 'N(B1:C3)', expect: { t: 'num', v: 4 } },
-  { id: 'TEXTAFTER#0', formula: 'TEXTAFTER(1,2,3)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'TEXTAFTER#1', formula: 'TEXTAFTER(1,2,3,4,5,6)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'TEXTBEFORE#0', formula: 'TEXTBEFORE(1,2,3)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'TEXTBEFORE#1', formula: 'TEXTBEFORE(1,2,3,4,5,6)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'TEXTJOIN#2', formula: 'TEXTJOIN(A1:A3,1,2)', expect: { t: 'str', v: "2" } },
-  { id: 'TEXTJOIN#3', formula: 'TEXTJOIN(B1:C3,1,2)', expect: { t: 'str', v: "2" } },
-  { id: 'VALUETOTEXT#0', formula: 'VALUETOTEXT(1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'VALUETOTEXT#1', formula: 'VALUETOTEXT("foo","bar")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'VALUETOTEXT#2', formula: 'VALUETOTEXT(A1:A3,1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'VALUETOTEXT#3', formula: 'VALUETOTEXT(B1:C3,1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'VALUETOTEXT#5', formula: 'VALUETOTEXT(0,-1)', expect: { t: 'err', v: "#VALUE!" } },];
+  {
+    id: 'TEXTAFTER#0',
+    formula: 'TEXTAFTER(1,2,3)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'TEXTAFTER#1',
+    formula: 'TEXTAFTER(1,2,3,4,5,6)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'TEXTBEFORE#0',
+    formula: 'TEXTBEFORE(1,2,3)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'TEXTBEFORE#1',
+    formula: 'TEXTBEFORE(1,2,3,4,5,6)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'TEXTJOIN#2',
+    formula: 'TEXTJOIN(A1:A3,1,2)',
+    expect: { t: 'str', v: '2' },
+  },
+  {
+    id: 'TEXTJOIN#3',
+    formula: 'TEXTJOIN(B1:C3,1,2)',
+    expect: { t: 'str', v: '2' },
+  },
+  {
+    id: 'VALUETOTEXT#0',
+    formula: 'VALUETOTEXT(1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'VALUETOTEXT#1',
+    formula: 'VALUETOTEXT("foo","bar")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'VALUETOTEXT#2',
+    formula: 'VALUETOTEXT(A1:A3,1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'VALUETOTEXT#3',
+    formula: 'VALUETOTEXT(B1:C3,1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'VALUETOTEXT#5',
+    formula: 'VALUETOTEXT(0,-1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+];
 
 const wb = new GC.Spread.Sheets.Workbook();
 const sh = wb.getActiveSheet();

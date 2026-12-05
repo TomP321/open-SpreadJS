@@ -8,7 +8,7 @@ export function sheetPageInfos(sheet: Worksheet): Record<string, number>[] {
   // The trial's `pageInfo` describes the rendered sheet; a paginated report renders one page.
   const paginator = new WorksheetPaginator(sheet);
   paginator.paginate();
-  return paginator._models().map(model => ({
+  return paginator._models().map((model) => ({
     row: model.rowPage.itemStart,
     column: model.columnPage.itemStart,
     rowCount: model.rowPage.itemEnd - model.rowPage.itemStart + 1,

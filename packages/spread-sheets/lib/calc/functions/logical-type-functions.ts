@@ -1,5 +1,13 @@
 import { define, type DefinedFunction } from './common.ts';
-import { ScalarValue, ReferenceValue, CalcArray, isError, isArray, error, ErrorCode } from '../values.ts';
+import {
+  ScalarValue,
+  ReferenceValue,
+  CalcArray,
+  isError,
+  isArray,
+  error,
+  ErrorCode,
+} from '../values.ts';
 import { scalarOf, dateSerial, valueType } from './logical-scalar.ts';
 
 export const LOGICAL_TYPE_FUNCTIONS: DefinedFunction[] = [
@@ -41,7 +49,8 @@ export const LOGICAL_TYPE_FUNCTIONS: DefinedFunction[] = [
     // multi-cell reference becomes #VALUE! and answers 3; a single-cell reference resolves
     // (ERROR.TYPE(D1) -> 2).
     let value = args.value(0);
-    if (value instanceof ReferenceValue || value instanceof CalcArray) value = scalarOf(ctx, value);
+    if (value instanceof ReferenceValue || value instanceof CalcArray)
+      value = scalarOf(ctx, value);
     if (!isError(value)) return error(ErrorCode.na);
     const codes: Record<string, number> = {
       '#NULL!': 1,

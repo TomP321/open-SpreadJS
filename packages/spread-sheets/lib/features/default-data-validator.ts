@@ -4,9 +4,11 @@ import { GC } from '../generated/enums.ts';
 import { Condition } from './conditions.ts';
 import { asRecord } from '../object-access.ts';
 import { type JsonRecord } from '../serialization.ts';
-import { writeValidatorJSON, writeValidatorConditionJSON } from './validator-json-write.ts';
+import {
+  writeValidatorJSON,
+  writeValidatorConditionJSON,
+} from './validator-json-write.ts';
 import { readValidatorJSON } from './validator-json-read.ts';
-
 
 function defaultHighlight(): string {
   return JSON.stringify({ type: 0, color: 'red' });
@@ -57,16 +59,30 @@ export class DefaultDataValidator {
   /** Legge l’operatore ricavato dalla condizione o ne memorizza uno diverso nei metadati; impostarlo non ricostruisce il predicato. */
   comparisonOperator(value?: number): number | this {
     if (value === undefined) {
-      if (this.comparisonOperatorValue !== undefined) return this.comparisonOperatorValue;
+      if (this.comparisonOperatorValue !== undefined)
+        return this.comparisonOperatorValue;
       const condition = this.conditionValue;
       if (!condition) return 0;
       const ops = GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators;
       const first = condition.item1();
       const second = condition.item2();
       if (first && second)
-        return DefaultDataValidator.cmpOf(first) === 3 || DefaultDataValidator.cmpOf(second) === 3 ? ops.between : ops.notBetween;
-      if (this.typeValue === Criteria.date || this.typeValue === Criteria.time) {
-        const map: Record<number, number> = { 0: 0, 1: 1, 2: 4, 3: 5, 4: 2, 5: 3 };
+        return DefaultDataValidator.cmpOf(first) === 3 ||
+          DefaultDataValidator.cmpOf(second) === 3
+          ? ops.between
+          : ops.notBetween;
+      if (
+        this.typeValue === Criteria.date ||
+        this.typeValue === Criteria.time
+      ) {
+        const map: Record<number, number> = {
+          0: 0,
+          1: 1,
+          2: 4,
+          3: 5,
+          4: 2,
+          5: 3,
+        };
         return map[DefaultDataValidator.cmpOf(condition)] ?? 0;
       }
       return DefaultDataValidator.cmpOf(condition);
@@ -146,9 +162,16 @@ export class DefaultDataValidator {
   value1(baseRow?: number, baseColumn?: number): unknown {
     const condition = this.conditionValue;
     if (!condition) return null;
-    if (condition.item1()) return condition.item1()!.getExpected(null, baseRow ?? 0, baseColumn ?? 0);
+    if (condition.item1())
+      return condition
+        .item1()!
+        .getExpected(null, baseRow ?? 0, baseColumn ?? 0);
     const formula = condition.formula();
-    if ((this.typeValue === Criteria.custom || this.typeValue === Criteria.list) && formula)
+    if (
+      (this.typeValue === Criteria.custom ||
+        this.typeValue === Criteria.list) &&
+      formula
+    )
       return '=' + String(formula);
     return condition.getExpected(null, baseRow ?? 0, baseColumn ?? 0);
   }
@@ -175,13 +198,28 @@ export class DefaultDataValidator {
     this.highlight = defaultHighlight();
   }
   /** Ricava le opzioni dell’elenco usando un foglio di lavoro come valutatore e coordinate di base con indici da zero. */
-  getValidList(evaluator: unknown, baseRow: number, baseColumn: number): unknown[] {
-    return this.conditionValue?.getValidList(evaluator, baseRow, baseColumn) ?? [];
+  getValidList(
+    evaluator: unknown,
+    baseRow: number,
+    baseColumn: number,
+  ): unknown[] {
+    return (
+      this.conditionValue?.getValidList(evaluator, baseRow, baseColumn) ?? []
+    );
   }
   /** Verifica un valore senza scriverlo. Usa il foglio di lavoro come valutatore per le condizioni basate su formule. */
-  isValid(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): boolean {
+  isValid(
+    evaluator: unknown,
+    baseRow: number,
+    baseColumn: number,
+    actual: unknown,
+  ): boolean {
     if (this.typeValue === Criteria.anyValue) return true;
-    if (this.ignoreBlankValue && (actual === null || actual === undefined || actual === '')) return true;
+    if (
+      this.ignoreBlankValue &&
+      (actual === null || actual === undefined || actual === '')
+    )
+      return true;
     if (!this.conditionValue) return true;
     return this.conditionValue.evaluate(evaluator, baseRow, baseColumn, actual);
   }

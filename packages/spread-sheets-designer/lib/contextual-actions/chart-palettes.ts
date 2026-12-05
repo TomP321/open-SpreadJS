@@ -21,7 +21,17 @@ export const chartColorPalettes: Record<string, [number, string[]]> = {
   monochromaticPalette4: [1, ['accent 4']],
   monochromaticPalette5: [1, ['accent 5']],
   monochromaticPalette6: [1, ['accent 6']],
-  monochromaticPalette7: [0, ['text 1 11', 'text 1 44', 'text 1 25', 'text 1 1', 'text 1 70', 'text 1 40']],
+  monochromaticPalette7: [
+    0,
+    [
+      'text 1 11',
+      'text 1 44',
+      'text 1 25',
+      'text 1 1',
+      'text 1 70',
+      'text 1 40',
+    ],
+  ],
   monochromaticPalette8: [3, ['accent 1']],
   monochromaticPalette9: [3, ['accent 2']],
   monochromaticPalette10: [3, ['accent 3']],
@@ -38,12 +48,22 @@ export const chartColorPalettes: Record<string, [number, string[]]> = {
 export function paletteStripColors(d: Designer, key: string): string[] {
   const palette = chartColorPalettes[key];
   const bases = tabThemeBases(activeSheet(d));
-  const columns: Record<string, number> = { 'background 1': 0, 'text 1': 1, 'background 2': 2, 'text 2': 3 };
+  const columns: Record<string, number> = {
+    'background 1': 0,
+    'text 1': 1,
+    'background 2': 2,
+    'text 2': 3,
+  };
   const resolve = (token: string, tint = 0): string => {
-    const tinted = /^(background 1|text 1|background 2|text 2|accent \d)\s+(-?\d+)$/.exec(token);
+    const tinted =
+      /^(background 1|text 1|background 2|text 2|accent \d)\s+(-?\d+)$/.exec(
+        token,
+      );
     if (tinted) {
       const accent = /^accent (\d)$/.exec(tinted[1]);
-      const column = accent ? 4 + Number(accent[1]) - 1 : columns[tinted[1]] ?? 1;
+      const column = accent
+        ? 4 + Number(accent[1]) - 1
+        : (columns[tinted[1]] ?? 1);
       return tabSwatchColor(bases, column, Number(tinted[2]) + tint);
     }
     const accent = /^accent (\d)$/.exec(token);

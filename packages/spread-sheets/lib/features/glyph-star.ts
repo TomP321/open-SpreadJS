@@ -1,17 +1,30 @@
 import { YELLOW } from './glyph-palette.ts';
 
-function starPath(ctx: CanvasRenderingContext2D, cx: number, cy: number, outer: number, inner: number): void {
+function starPath(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  outer: number,
+  inner: number,
+): void {
   for (let i = 0; i < 10; i++) {
     const radius = i % 2 === 0 ? outer : inner;
     const angle = -Math.PI / 2 + (i * Math.PI) / 5;
     const x = cx + Math.cos(angle) * radius;
     const y = cy + Math.sin(angle) * radius;
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    if (i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
   }
   ctx.closePath();
 }
 
-export function paintStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, index: number): void {
+export function paintStar(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  index: number,
+): void {
   const outer = size * 0.47;
   const inner = size * 0.21;
   ctx.save();

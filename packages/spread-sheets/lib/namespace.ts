@@ -13,7 +13,11 @@ import { WorkbookRenderer } from './rendering.ts';
 import { Interaction } from './interaction.ts';
 import { bindSlicerHosts } from './features/slicers/install.ts';
 import { GlobalCalcEngineApi } from './calc/api.ts';
-import { DataManager, Table as DataTable, View as DataView } from './data/index.ts';
+import {
+  DataManager,
+  Table as DataTable,
+  View as DataView,
+} from './data/index.ts';
 import { PivotNamespace } from './namespace-pivot.ts';
 import { createSheetsNamespace } from './namespace-sheets.ts';
 import { installNamespaceHooks } from './namespace-hidden-hooks.ts';
@@ -28,7 +32,10 @@ export const Spread = {
   ...Enums.Spread,
   Pivot: PivotNamespace,
   // The generated enum object need not declare the optional CalcEngine namespace.
-  CalcEngine: { ...(Enums.Spread as { CalcEngine?: object }).CalcEngine, ...GlobalCalcEngineApi },
+  CalcEngine: {
+    ...(Enums.Spread as { CalcEngine?: object }).CalcEngine,
+    ...GlobalCalcEngineApi,
+  },
   Common: { CultureInfo, CultureManager, UserManager, Events: CommonEvents },
   Report: { ReportSheet, TemplateSheet },
   Formatter: { FormatterBase, GeneralFormatter },
@@ -46,16 +53,27 @@ export const Pivot = PivotNamespace;
  * @example
  * const workbook = new GC.Spread.Sheets.Workbook();
  */
-export const GC = { ...Enums, Spread, Pivot: PivotNamespace, Data: { ...Enums.Data, DataManager, Table: DataTable, View: DataView } };
+export const GC = {
+  ...Enums,
+  Spread,
+  Pivot: PivotNamespace,
+  Data: { ...Enums.Data, DataManager, Table: DataTable, View: DataView },
+};
 bindSlicerHosts(Workbook, WorkbookRenderer);
 bindPivotHooks(WorkbookRenderer);
 // Pivot installs methods by dynamic name onto the nominal Interaction prototype.
-installPivotInteraction(Interaction as unknown as { prototype: Record<string, unknown> });
+installPivotInteraction(
+  Interaction as unknown as { prototype: Record<string, unknown> },
+);
 installFallbacks(GC);
 // These methods belong to the separately loaded IO add-on. The reference core
 // exposes undefined until that add-on patches the shared Workbook constructor.
 for (const method of ['import', 'export', 'open', 'save'])
-  Object.defineProperty(Workbook.prototype, method, { value: undefined, writable: true, configurable: true });
+  Object.defineProperty(Workbook.prototype, method, {
+    value: undefined,
+    writable: true,
+    configurable: true,
+  });
 /**
  * Gestori dei dati, tabelle, viste e relativi enum. È lo stesso namespace di `GC.Data`.
  * @example

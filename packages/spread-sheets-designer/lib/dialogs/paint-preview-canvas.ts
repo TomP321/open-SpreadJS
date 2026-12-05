@@ -1,4 +1,3 @@
-
 /*
  * TASK 160 (TASK 158 recorded residual, `.probe/t158/v3-official-ttc-step2.png` re-checked
  * 2026-12-02): the trial paints the whole Text-to-Columns preview — the data grid, the format
@@ -8,7 +7,10 @@
  * dark selected header cell) and the click/drag geometry (charWidth 7.2, left inset 8) are kept
  * exactly; they move onto the canvas so DOM-text probes of the dialog compare equal.
  */
-export function paintCanvas(canvas: HTMLCanvasElement, draw: (ctx: CanvasRenderingContext2D, dpr: number) => void): void {
+export function paintCanvas(
+  canvas: HTMLCanvasElement,
+  draw: (ctx: CanvasRenderingContext2D, dpr: number) => void,
+): void {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   const dpr = window.devicePixelRatio || 1;

@@ -21,19 +21,34 @@ export class DataManager {
     return table;
   }
   /** Rimuove la voce dal registro per nome senza rimuoverne le relazioni. */
-  removeTable(name: string): void { delete this.tables[name]; }
+  removeTable(name: string): void {
+    delete this.tables[name];
+  }
   /** Associa due tabelle per uguaglianza dei campi, con alias distinti per la ricerca diretta e inversa. */
   addRelationship(
-    sourceTable: Table, sourceFieldName: string, sourceRelationshipName: string,
-    targetTable: Table, targetFieldName: string, targetRelationshipName: string,
+    sourceTable: Table,
+    sourceFieldName: string,
+    sourceRelationshipName: string,
+    targetTable: Table,
+    targetFieldName: string,
+    targetRelationshipName: string,
   ): Relationship {
-    const relationship = { sourceTable, sourceFieldName, sourceRelationshipName, targetTable, targetFieldName, targetRelationshipName };
+    const relationship = {
+      sourceTable,
+      sourceFieldName,
+      sourceRelationshipName,
+      targetTable,
+      targetFieldName,
+      targetRelationshipName,
+    };
     this.relationships.push(relationship);
     return relationship;
   }
   /** Rimuove la prima relazione il cui alias dal lato sorgente corrisponde a name. */
   removeRelationship(name: string): void {
-    const index = this.relationships.findIndex(relationship => relationship.sourceRelationshipName === name);
+    const index = this.relationships.findIndex(
+      (relationship) => relationship.sourceRelationshipName === name,
+    );
     if (index !== -1) this.relationships.splice(index, 1);
   }
 }

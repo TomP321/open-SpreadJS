@@ -8,13 +8,19 @@ export function typedTextToBlocks(text: string): IContentBlock[] {
   let rest = text;
   while (rest) {
     const at = rest.indexOf('@');
-    if (at < 0) { blocks.push({ type: ContentType.text, value: rest }); break; }
-    if (at > 0) blocks.push({ type: ContentType.text, value: rest.slice(0, at) });
+    if (at < 0) {
+      blocks.push({ type: ContentType.text, value: rest });
+      break;
+    }
+    if (at > 0)
+      blocks.push({ type: ContentType.text, value: rest.slice(0, at) });
     rest = rest.slice(at + 1);
     const match = /^(.+?)(?=$|[\s,;:!?])/.exec(rest);
     const name = match ? match[1] : rest;
     rest = rest.slice(name.length);
-    const user = knownUsers().find((u) => u.name.toLowerCase() === name.toLowerCase());
+    const user = knownUsers().find(
+      (u) => u.name.toLowerCase() === name.toLowerCase(),
+    );
     if (user) blocks.push({ type: ContentType.mention, userId: user.id });
     else blocks.push({ type: ContentType.text, value: `@${name}` });
   }

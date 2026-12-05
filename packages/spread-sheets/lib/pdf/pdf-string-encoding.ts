@@ -2,13 +2,35 @@ import { winAnsiByteFor } from './pdf-fonts.ts';
 import type { ByteSink } from './pdf-byte-sink.ts';
 
 export function writeEscaped(byte: number, out: ByteSink): void {
-  if (byte === 0x28 || byte === 0x29 || byte === 0x5c) { out.pushByte(0x5c); out.pushByte(byte); return; }
-  if (byte === 0x0a) { out.pushAscii('\\n'); return; }
-  if (byte === 0x0d) { out.pushAscii('\\r'); return; }
-  if (byte === 0x09) { out.pushAscii('\\t'); return; }
-  if (byte === 0x08) { out.pushAscii('\\b'); return; }
-  if (byte === 0x0c) { out.pushAscii('\\f'); return; }
-  if (byte < 0x20 || byte > 0x7e) { out.pushAscii('\\' + byte.toString(8).padStart(3, '0')); return; }
+  if (byte === 0x28 || byte === 0x29 || byte === 0x5c) {
+    out.pushByte(0x5c);
+    out.pushByte(byte);
+    return;
+  }
+  if (byte === 0x0a) {
+    out.pushAscii('\\n');
+    return;
+  }
+  if (byte === 0x0d) {
+    out.pushAscii('\\r');
+    return;
+  }
+  if (byte === 0x09) {
+    out.pushAscii('\\t');
+    return;
+  }
+  if (byte === 0x08) {
+    out.pushAscii('\\b');
+    return;
+  }
+  if (byte === 0x0c) {
+    out.pushAscii('\\f');
+    return;
+  }
+  if (byte < 0x20 || byte > 0x7e) {
+    out.pushAscii('\\' + byte.toString(8).padStart(3, '0'));
+    return;
+  }
   out.pushByte(byte);
 }
 

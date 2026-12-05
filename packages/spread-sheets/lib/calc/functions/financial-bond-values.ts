@@ -11,7 +11,12 @@ export function priceValue(
   frequency: number,
   basis: number,
 ): number | CalcError {
-  const schedule = couponSchedule(settlementSerial, maturitySerial, frequency, basis);
+  const schedule = couponSchedule(
+    settlementSerial,
+    maturitySerial,
+    frequency,
+    basis,
+  );
   if (isErr(schedule)) return schedule;
   const { periods, daysFromPrevious, daysInPeriod, daysToNext } = schedule;
   const basisDaysInPeriod = daysInPeriod;
@@ -39,7 +44,15 @@ export function yieldValue(
   let high = 4;
   for (let iteration = 0; iteration < 200; iteration++) {
     const mid = (low + high) / 2;
-    const computed = priceValue(settlementSerial, maturitySerial, rate, mid, redemption, frequency, basis);
+    const computed = priceValue(
+      settlementSerial,
+      maturitySerial,
+      rate,
+      mid,
+      redemption,
+      frequency,
+      basis,
+    );
     if (isErr(computed)) return NaN;
     if (computed > price) low = mid;
     else high = mid;
@@ -55,7 +68,12 @@ export function durationValue(
   frequency: number,
   basis: number,
 ): number | CalcError {
-  const schedule = couponSchedule(settlementSerial, maturitySerial, frequency, basis);
+  const schedule = couponSchedule(
+    settlementSerial,
+    maturitySerial,
+    frequency,
+    basis,
+  );
   if (isErr(schedule)) return schedule;
   const { periods, daysToNext, daysInPeriod } = schedule;
   const periodsToNext = daysToNext / daysInPeriod;

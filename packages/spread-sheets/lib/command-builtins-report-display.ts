@@ -20,7 +20,10 @@ export const reportDisplayCommands: Record<string, SweepCommand> = {
         return true;
       }
       options._previousVisible = sheet._chartPreviewVisible(row, col);
-      const visible = typeof options.visible === 'boolean' ? options.visible : !options._previousVisible;
+      const visible =
+        typeof options.visible === 'boolean'
+          ? options.visible
+          : !options._previousVisible;
       sheet._chartPreviewVisible(row, col, visible);
       return true;
     },

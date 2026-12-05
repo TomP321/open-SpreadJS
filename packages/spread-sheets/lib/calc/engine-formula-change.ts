@@ -4,10 +4,19 @@ import { getActiveCalcLanguagePackage } from './language-packages.ts';
 import type { CalcEngine } from './engine.ts';
 
 export interface EngineFormulaChangeMethods {
-  formulaChanged(sheet: Worksheet, row: number, col: number, formula: string | null, parsedAst?: AstNode, parsedR1c1?: boolean, knownUnregistered?: boolean): void;
+  formulaChanged(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+    formula: string | null,
+    parsedAst?: AstNode,
+    parsedR1c1?: boolean,
+    knownUnregistered?: boolean,
+  ): void;
 }
 
-export const engineFormulaChangeMethods: EngineFormulaChangeMethods & ThisType<CalcEngine> = {
+export const engineFormulaChangeMethods: EngineFormulaChangeMethods &
+  ThisType<CalcEngine> = {
   formulaChanged(
     sheet: Worksheet,
     row: number,
@@ -35,8 +44,10 @@ export const engineFormulaChangeMethods: EngineFormulaChangeMethods & ThisType<C
     if (formula) {
       // A leading `=` was stripped on write already; only slice when present
       // (a regex replace per registered formula shows up in bulk profiles).
-      const text = formula.charCodeAt(0) === 61 /* '=' */ ? formula.slice(1) : formula;
-      let ast: AstNode | undefined = parsedAst && parsedR1c1 === this.isR1C1() ? parsedAst : undefined;
+      const text =
+        formula.charCodeAt(0) === 61 /* '=' */ ? formula.slice(1) : formula;
+      let ast: AstNode | undefined =
+        parsedAst && parsedR1c1 === this.isR1C1() ? parsedAst : undefined;
       if (!ast) {
         try {
           /* TASK 114: compile with the ACTIVE language package as a fallback — `parseFormula`
@@ -44,7 +55,11 @@ export const engineFormulaChangeMethods: EngineFormulaChangeMethods & ThisType<C
            * formula that reaches registration still carrying localized text (an old queued
            * write, a 3rd-party store tweak) resolves `SOMMA` to `SUM` instead of producing a
            * #NAME? value. Canonical English text parses identically with or without the package. */
-          ast = this.compile(text, this.isR1C1(), getActiveCalcLanguagePackage());
+          ast = this.compile(
+            text,
+            this.isR1C1(),
+            getActiveCalcLanguagePackage(),
+          );
         } catch {
           ast = undefined;
         }

@@ -4,35 +4,80 @@ import { Range, Style } from './primitives.ts';
 import type { PastedCell } from './features/paste-excel.ts';
 import type { PasteCellsSnapshot } from './interaction-paste-snapshot.ts';
 import { detectPastedText } from './features/paste-excel.ts';
-export function preparePasteCells(this: InteractionState, s: Worksheet, range: Range, rowCount: number, colCount: number, values: string[][], allowExcelStyle: boolean, cells?: PastedCell[][]): PasteCellsSnapshot {
+export function preparePasteCells(
+  this: InteractionState,
+  s: Worksheet,
+  range: Range,
+  rowCount: number,
+  colCount: number,
+  values: string[][],
+  allowExcelStyle: boolean,
+  cells?: PastedCell[][],
+): PasteCellsSnapshot {
   // Merged cells travel with the paste (`colspan`/`rowspan`), and the trial re-creates them:
   // measured `[8,0,1,2]` for a `<td colspan=2>` header, `[13,0,2,1]` for a `<td rowspan=2>`.
-  const spans: { row: number; col: number; rowCount: number; colCount: number }[] = [];
-  for (let r = 0; r < rowCount; r++) for (let c = 0; c < colCount; c++) {
-    const span = cells?.[r]?.[c]?.span;
-    if (span) spans.push({ row: range.row + r, col: range.col + c, rowCount: Math.min(span.rowCount, rowCount - r), colCount: Math.min(span.colCount, colCount - c) });
-  }
-  const beforeSpans = s.getSpans(range).map(span => ({ row: span.row, col: span.col, rowCount: span.rowCount, colCount: span.colCount }));
-  const before: { value: unknown; formula: unknown; style: Style | null | undefined }[][] = [];
-  const next: { write: boolean; value: unknown; style: Style | null | undefined }[][] = [];
-  for (let r = 0; r < rowCount; r++) {
-    const oldRow: typeof before[number] = [], newRow: typeof next[number] = [];
+  const spans: {
+    row: number;
+    col: number;
+    rowCount: number;
+    colCount: number;
+  }[] = [];
+  for (let r = 0; r < rowCount; r++)
     for (let c = 0; c < colCount; c++) {
-      const row = range.row + r, col = range.col + c;
+      const span = cells?.[r]?.[c]?.span;
+      if (span)
+        spans.push({
+          row: range.row + r,
+          col: range.col + c,
+          rowCount: Math.min(span.rowCount, rowCount - r),
+          colCount: Math.min(span.colCount, colCount - c),
+        });
+    }
+  const beforeSpans = s.getSpans(range).map((span) => ({
+    row: span.row,
+    col: span.col,
+    rowCount: span.rowCount,
+    colCount: span.colCount,
+  }));
+  const before: {
+    value: unknown;
+    formula: unknown;
+    style: Style | null | undefined;
+  }[][] = [];
+  const next: {
+    write: boolean;
+    value: unknown;
+    style: Style | null | undefined;
+  }[][] = [];
+  for (let r = 0; r < rowCount; r++) {
+    const oldRow: (typeof before)[number] = [],
+      newRow: (typeof next)[number] = [];
+    for (let c = 0; c < colCount; c++) {
+      const row = range.row + r,
+        col = range.col + c;
       const style = s.getStyle(row, col);
-      oldRow.push({ value: s.getValue(row, col), formula: s.getFormula(row, col), style: style instanceof Style ? style : style ?? undefined });
+      oldRow.push({
+        value: s.getValue(row, col),
+        formula: s.getFormula(row, col),
+        style: style instanceof Style ? style : (style ?? undefined),
+      });
       const cell = cells?.[r]?.[c];
-      const text = cell ? cell.text ?? '' : values[r]?.[c] ?? '';
+      const text = cell ? (cell.text ?? '') : (values[r]?.[c] ?? '');
       let detected;
       if (!cell) detected = detectPastedText(text);
       else if (cell.text !== null) detected = detectPastedText(cell.text);
-      const draft: { write: boolean; value: unknown; style: Style | null | undefined } = {
+      const draft: {
+        write: boolean;
+        value: unknown;
+        style: Style | null | undefined;
+      } = {
         write: cell ? cell.text !== null : true,
         value: null,
         style: undefined,
       };
       if (draft.write) {
-        if (detected?.formula) draft.value = `=${detected.formula}`; // setFormula strips `=`; the trial stores the raw text
+        if (detected?.formula)
+          draft.value = `=${detected.formula}`; // setFormula strips `=`; the trial stores the raw text
         else if (detected) draft.value = detected.value ?? null;
         else draft.value = this.parseText(text, row, col);
       }
@@ -55,7 +100,8 @@ export function preparePasteCells(this: InteractionState, s: Worksheet, range: R
           if (spec.foreColor) replaced.foreColor = spec.foreColor;
           if (spec.backColor) replaced.backColor = spec.backColor;
           if (spec.hAlign !== undefined) replaced.hAlign = spec.hAlign;
-          if (spec.textDecoration) replaced.textDecoration = spec.textDecoration;
+          if (spec.textDecoration)
+            replaced.textDecoration = spec.textDecoration;
           replaced.vAlign = spec.vAlign ?? 1;
           // TASK 136 (battery keys ui-comment-date-copy vs ui-excel-paste): in the trial's own
           // clipboard flavour a declared `white-space` produces NO wordWrap in the record;
@@ -70,7 +116,12 @@ export function preparePasteCells(this: InteractionState, s: Worksheet, range: R
             replaced.formatter = explicitFormat;
             draft.style = replaced;
           } else {
-            draft.style = Object.assign(replaced, autoFormat ? { autoFormatter: { formatCached: autoFormat } } : { autoFormatter: {} });
+            draft.style = Object.assign(
+              replaced,
+              autoFormat
+                ? { autoFormatter: { formatCached: autoFormat } }
+                : { autoFormatter: {} },
+            );
           }
         } else {
           if (format) carried.formatter = format;
@@ -87,7 +138,8 @@ export function preparePasteCells(this: InteractionState, s: Worksheet, range: R
       }
       newRow.push(draft);
     }
-    before.push(oldRow); next.push(newRow);
+    before.push(oldRow);
+    next.push(newRow);
   }
   return { spans, beforeSpans, before, next };
 }

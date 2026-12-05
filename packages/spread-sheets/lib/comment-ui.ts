@@ -17,7 +17,13 @@ export class CommentUi {
   private layer?: HTMLElement;
   /** One SVG above the grid carrying every visible comment's connector line (TASK 92 item 3). */
   private connectorSvg?: SVGSVGElement;
-  private box?: { row: number; col: number; host: HTMLElement; textarea?: HTMLTextAreaElement; kind: 'comment' | 'thread' };
+  private box?: {
+    row: number;
+    col: number;
+    host: HTMLElement;
+    textarea?: HTMLTextAreaElement;
+    kind: 'comment' | 'thread';
+  };
   private pointerHook?: (row: number, col: number) => void;
   private card?: HTMLElement;
   private cardCell?: { row: number; col: number };
@@ -31,21 +37,57 @@ export class CommentUi {
   declare private cellPos: (row: number, col: number) => CellPos | undefined;
   declare private showCommentBox: (row: number, col: number) => void;
   declare private openEditor: (row: number, col: number, state: number) => void;
-  declare private buildCommentHost: (comment: Comment, edit?: string, onEditor?: (t: HTMLTextAreaElement) => void) => HTMLElement;
-  declare private commentAnchor: (row: number, col: number, boxWidth: number, boxHeight: number) => { left: number; top: number };
+  declare private buildCommentHost: (
+    comment: Comment,
+    edit?: string,
+    onEditor?: (t: HTMLTextAreaElement) => void,
+  ) => HTMLElement;
+  declare private commentAnchor: (
+    row: number,
+    col: number,
+    boxWidth: number,
+    boxHeight: number,
+  ) => { left: number; top: number };
   declare private closeBox: () => void;
   declare private refreshAlwaysShown: () => void;
   declare private positionBox: () => void;
-  declare private showCard: (row: number, col: number, focusEditor?: boolean) => void;
-  declare private buildNewThreadHeader: (thread: ThreadedComment) => HTMLElement;
+  declare private showCard: (
+    row: number,
+    col: number,
+    focusEditor?: boolean,
+  ) => void;
+  declare private buildNewThreadHeader: (
+    thread: ThreadedComment,
+  ) => HTMLElement;
   declare private buildResolvedHeader: (thread: ThreadedComment) => HTMLElement;
   declare private reopenCard: () => void;
-  declare private buildReply: (authorId: string, message: IContentBlock[], createdAt: Date, thread: ThreadedComment | undefined) => HTMLElement;
-  declare private showThreadMenu: (event: MouseEvent, thread: ThreadedComment) => void;
+  declare private buildReply: (
+    authorId: string,
+    message: IContentBlock[],
+    createdAt: Date,
+    thread: ThreadedComment | undefined,
+  ) => HTMLElement;
+  declare private showThreadMenu: (
+    event: MouseEvent,
+    thread: ThreadedComment,
+  ) => void;
   declare private editReply: (thread: ThreadedComment) => void;
-  declare private buildEditor: (row: number, col: number, thread?: ThreadedComment) => HTMLElement;
-  declare private post: (row: number, col: number, input: HTMLElement, thread?: ThreadedComment) => void;
-  declare private svgButton: (name: IconName, title: string, onClick: (event: MouseEvent) => void) => HTMLElement;
+  declare private buildEditor: (
+    row: number,
+    col: number,
+    thread?: ThreadedComment,
+  ) => HTMLElement;
+  declare private post: (
+    row: number,
+    col: number,
+    input: HTMLElement,
+    thread?: ThreadedComment,
+  ) => void;
+  declare private svgButton: (
+    name: IconName,
+    title: string,
+    onClick: (event: MouseEvent) => void,
+  ) => HTMLElement;
   declare private hasCardFocus: () => boolean;
   declare private closeCard: () => void;
   declare private positionCard: () => void;

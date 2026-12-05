@@ -3,9 +3,16 @@ import type { GanttChartGeometry } from './chart-geometry.ts';
 import { GANTT_COLORS } from './chart-constants.ts';
 
 export function drawChartBackground(
-  ctx: CanvasRenderingContext2D, x: number, width: number, timescale: Timescale,
-  geometry: GanttChartGeometry, bodyTop: number, bodyBottom: number, rowsEnd: number,
-  firstColumn: number, lastColumn: number,
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  width: number,
+  timescale: Timescale,
+  geometry: GanttChartGeometry,
+  bodyTop: number,
+  bodyBottom: number,
+  rowsEnd: number,
+  firstColumn: number,
+  lastColumn: number,
 ): void {
   const { dayAt, columnPos, columnX } = geometry;
   // --- body background ------------------------------------------------------
@@ -21,7 +28,8 @@ export function drawChartBackground(
       if (dow !== 0 && dow !== 6) continue;
       const left = columnX(i) + 1;
       const right = Math.round(columnPos(i + 1)) - 1;
-      if (right >= left) ctx.fillRect(left, bodyTop, right - left + 1, rowsEnd - bodyTop);
+      if (right >= left)
+        ctx.fillRect(left, bodyTop, right - left + 1, rowsEnd - bodyTop);
     }
   }
 }

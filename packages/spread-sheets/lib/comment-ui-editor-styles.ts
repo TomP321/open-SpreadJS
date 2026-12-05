@@ -1,5 +1,3 @@
-
-
 const EDITOR_STYLE_ID = 'gc-os-comment-editor-styles';
 
 /**

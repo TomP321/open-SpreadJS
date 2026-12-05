@@ -15,7 +15,15 @@ const months = [
   'December',
   '',
 ];
-const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const days = [
+  'Sunday',
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+];
 /** Impostazioni locali modificabili per formattare numeri, date e testo; ogni nuova istanza ha impostazioni indipendenti. */
 export class CultureInfo {
   /** Nomi del calendario e formati di data e ora; gli array dei giorni della settimana iniziano dalla domenica. */
@@ -48,7 +56,12 @@ export class CultureInfo {
   /** Trial runtime fields of every core culture instance (probe `culture8`). */
   instanceType = 'CultureInfo';
   TimelineDateOrder: number[] = [2, 3, 1];
-  TimelineDateSuffix: Record<string, string> = { year: '', quarter: '', month: '', date: '' };
+  TimelineDateSuffix: Record<string, string> = {
+    year: '',
+    quarter: '',
+    month: '',
+    date: '',
+  };
   id = -1;
   /** Associa gli identificativi locali dei formati numerici alle rispettive stringhe di formato. */
   LocalNumberFormat: Record<number, string> = {};

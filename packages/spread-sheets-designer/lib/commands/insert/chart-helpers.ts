@@ -13,8 +13,10 @@ export const nextChartName = (sheet: Worksheet): string => {
 
 /** The numeric `Charts.ChartType` member of a public type name. */
 export function chartTypeValue(d: Designer, typeName: string): number {
-  const enumTable: Record<string, unknown> = d.gc?.Spread?.Sheets?.Charts?.ChartType ?? {};
+  const enumTable: Record<string, unknown> =
+    d.gc?.Spread?.Sheets?.Charts?.ChartType ?? {};
   const chartType = Number(enumTable[typeName]);
-  if (!Number.isFinite(chartType)) throw new Error(`NotImplemented: chart type ${typeName}`);
+  if (!Number.isFinite(chartType))
+    throw new Error(`NotImplemented: chart type ${typeName}`);
   return chartType;
 }

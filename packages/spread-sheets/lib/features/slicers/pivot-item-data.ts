@@ -7,7 +7,10 @@ export class PivotSlicerData extends GeneralSlicerData {
   keys: string[] = [];
   private pushing = false;
 
-  constructor(private target: () => PivotSlicerTarget | undefined, private sourceField: string) {
+  constructor(
+    private target: () => PivotSlicerTarget | undefined,
+    private sourceField: string,
+  ) {
     super([], [sourceField]);
     this.refresh();
   }
@@ -15,9 +18,9 @@ export class PivotSlicerData extends GeneralSlicerData {
   /** Rebuild the item list from the pivot cache (no event, no pivot push). */
   refresh(): void {
     const items = this.target()?._slicerFieldItems(this.sourceField) ?? [];
-    this.keys = items.map(item => item.key);
+    this.keys = items.map((item) => item.key);
     this.columnNames = [this.sourceField];
-    this.data = items.map(item => [item.text]);
+    this.data = items.map((item) => [item.text]);
   }
 
   /** Trial: an item greys out when no row survives the OTHER slicers' selections. */
@@ -25,7 +28,13 @@ export class PivotSlicerData extends GeneralSlicerData {
     if (columnName !== this.sourceField) return true;
     const key = this.keys[exclusiveIndex];
     if (key === undefined) return false;
-    return this.target()?._slicerItemHasData(this.sourceField, key, this.sourceField) ?? true;
+    return (
+      this.target()?._slicerItemHasData(
+        this.sourceField,
+        key,
+        this.sourceField,
+      ) ?? true
+    );
   }
 
   protected override notifyFiltered(isPreview: boolean): void {
@@ -34,11 +43,18 @@ export class PivotSlicerData extends GeneralSlicerData {
     this.pushing = true;
     try {
       const selected = this.getSelectedIndexes(this.sourceField);
-      const keys = selected === null
-        ? null
-        : selected.map(index => this.keys[index]).filter((key): key is string => key !== undefined);
-      this.target()?._setSlicerSelection(this.sourceField, keys && keys.length === this.keys.length ? null : keys);
+      const keys =
+        selected === null
+          ? null
+          : selected
+              .map((index) => this.keys[index])
+              .filter((key): key is string => key !== undefined);
+      this.target()?._setSlicerSelection(
+        this.sourceField,
+        keys && keys.length === this.keys.length ? null : keys,
+      );
+    } finally {
+      this.pushing = false;
     }
-    finally { this.pushing = false; }
   }
 }

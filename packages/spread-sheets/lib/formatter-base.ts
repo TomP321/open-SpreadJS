@@ -33,7 +33,11 @@ export interface FormatterBaseConstructor {
   prototype: FormatterBase;
 }
 
-function FormatterBaseImpl(this: FormatterBase, format?: string, cultureName?: string): void {
+function FormatterBaseImpl(
+  this: FormatterBase,
+  format?: string,
+  cultureName?: string,
+): void {
   this.formatCached = format;
   this.cultureName = cultureName;
   this.typeName = '';
@@ -45,7 +49,8 @@ function FormatterBaseImpl(this: FormatterBase, format?: string, cultureName?: s
  * Ridefinisci format e parse per le conversioni specifiche della tua applicazione;
  * le implementazioni base restituiscono null e non formattano numeri o date.
  */
-export const FormatterBase = FormatterBaseImpl as unknown as FormatterBaseConstructor;
+export const FormatterBase =
+  FormatterBaseImpl as unknown as FormatterBaseConstructor;
 
 Object.defineProperties(FormatterBase.prototype, {
   formatString: {
@@ -61,7 +66,11 @@ Object.defineProperties(FormatterBase.prototype, {
   format: {
     configurable: true,
     writable: true,
-    value: function (this: FormatterBase, _obj: unknown, _options?: Record<string, unknown>): string | null {
+    value: function (
+      this: FormatterBase,
+      _obj: unknown,
+      _options?: Record<string, unknown>,
+    ): string | null {
       return null;
     },
   },
@@ -93,7 +102,10 @@ Object.defineProperties(FormatterBase.prototype, {
   fromJSON: {
     configurable: true,
     writable: true,
-    value: function (this: FormatterBase & Record<string, unknown>, settings: Record<string, unknown> | undefined): void {
+    value: function (
+      this: FormatterBase & Record<string, unknown>,
+      settings: Record<string, unknown> | undefined,
+    ): void {
       if (!settings) return;
       for (const [key, value] of Object.entries(settings)) this[key] = value;
     },

@@ -1,9 +1,13 @@
-import type { Designer } from "../designer.ts";
-import type { DesignerEventHandler } from "../designer-api.ts";
-import { globalEvents } from "../designer-registry.ts";
-import { designerPrivateState } from "./private-state.ts";
+import type { Designer } from '../designer.ts';
+import type { DesignerEventHandler } from '../designer-api.ts';
+import { globalEvents } from '../designer-registry.ts';
+import { designerPrivateState } from './private-state.ts';
 
-export function designerBind(designer: Designer, type: string, fn?: DesignerEventHandler): void {
+export function designerBind(
+  designer: Designer,
+  type: string,
+  fn?: DesignerEventHandler,
+): void {
   const state = designerPrivateState(designer);
   if (!fn) return;
   for (const handler of globalEvents.get(type) ?? [])
@@ -14,7 +18,11 @@ export function designerBind(designer: Designer, type: string, fn?: DesignerEven
   (state.events[type] ??= []).push(fn);
 }
 
-export function designerUnbind(designer: Designer, type: string, fn?: DesignerEventHandler): void {
+export function designerUnbind(
+  designer: Designer,
+  type: string,
+  fn?: DesignerEventHandler,
+): void {
   const state = designerPrivateState(designer);
   const set = globalEvents.get(type);
   if (!set) return;

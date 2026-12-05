@@ -10,15 +10,27 @@ import { paintSlicerCanvas } from './slicer-view-paint.ts';
  */
 function syncDynamicAnchors(slicer: Slicer): void {
   const sheet = slicer._sheet;
-  const rows = sheet?._rowLayout(), cols = sheet?._columnLayout();
+  const rows = sheet?._rowLayout(),
+    cols = sheet?._columnLayout();
   if (!rows || !cols) return;
   const a = slicer._anchors();
   const props = slicer.propsValue();
-  const left = slicer.dynamicMove() ? cols.prefixSum(a.col) + a.dx : Number(slicer.x());
-  const top = slicer.dynamicMove() ? rows.prefixSum(a.row) + a.dy : Number(slicer.y());
-  const width = slicer.dynamicSize() ? cols.prefixSum(a.endCol) + a.endDx - left : Number(slicer.width());
-  const height = slicer.dynamicSize() ? rows.prefixSum(a.endRow) + a.endDy - top : Number(slicer.height());
-  props.x = left; props.y = top; props.width = width; props.height = height;
+  const left = slicer.dynamicMove()
+    ? cols.prefixSum(a.col) + a.dx
+    : Number(slicer.x());
+  const top = slicer.dynamicMove()
+    ? rows.prefixSum(a.row) + a.dy
+    : Number(slicer.y());
+  const width = slicer.dynamicSize()
+    ? cols.prefixSum(a.endCol) + a.endDx - left
+    : Number(slicer.width());
+  const height = slicer.dynamicSize()
+    ? rows.prefixSum(a.endRow) + a.endDy - top
+    : Number(slicer.height());
+  props.x = left;
+  props.y = top;
+  props.width = width;
+  props.height = height;
 }
 
 export function renderSlicerView(slicer: Slicer, view: WorkbookRenderer): void {
@@ -40,10 +52,15 @@ export function renderSlicerView(slicer: Slicer, view: WorkbookRenderer): void {
     zIndex: '900',
   });
   ui.root.classList.toggle('selected', !!slicer.isSelected());
-  ui.root.classList.toggle('resizable', !!slicer.allowResize() && !slicer.disableResizingAndMoving());
-  const dpr = (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
+  ui.root.classList.toggle(
+    'resizable',
+    !!slicer.allowResize() && !slicer.disableResizingAndMoving(),
+  );
+  const dpr =
+    (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
   const pixelWidth = Math.max(1, Math.round(width * dpr)) + Math.round(2 * dpr);
-  const pixelHeight = Math.max(1, Math.round(height * dpr)) + Math.round(2 * dpr);
+  const pixelHeight =
+    Math.max(1, Math.round(height * dpr)) + Math.round(2 * dpr);
   if (ui.canvas.width !== pixelWidth || ui.canvas.height !== pixelHeight) {
     ui.canvas.width = pixelWidth;
     ui.canvas.height = pixelHeight;

@@ -28,10 +28,23 @@ export interface SheetState extends Worksheet {
   tableTheme: TableTheme;
   templateStyles: Map<string, Partial<Style>>;
   templateNames: Map<string, string>;
-  templateRules: Map<string, { rules: NonNullable<ReturnType<typeof ruleFromJSON>>[];
-    validators: DefaultDataValidator[]; states: { state: number; style: Partial<Style> }[] }>;
-  groupBy(groups?: { field: string; [key: string]: unknown }[]): { field: string; [key: string]: unknown }[];
-  groupColumns(): { field: string; level: number; caption: string; summary: boolean }[];
+  templateRules: Map<
+    string,
+    {
+      rules: NonNullable<ReturnType<typeof ruleFromJSON>>[];
+      validators: DefaultDataValidator[];
+      states: { state: number; style: Partial<Style> }[];
+    }
+  >;
+  groupBy(
+    groups?: { field: string; [key: string]: unknown }[],
+  ): { field: string; [key: string]: unknown }[];
+  groupColumns(): {
+    field: string;
+    level: number;
+    caption: string;
+    summary: boolean;
+  }[];
   refreshTemplateRules(): void;
   refreshView(): void;
   _hasOutlineColumn(): boolean;

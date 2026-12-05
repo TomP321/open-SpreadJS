@@ -7,9 +7,12 @@ export interface EngineHostOptionsMethods {
   allowDynamicArray(): boolean;
 }
 
-export const engineHostOptionsMethods: EngineHostOptionsMethods & ThisType<CalcEngine> = {
+export const engineHostOptionsMethods: EngineHostOptionsMethods &
+  ThisType<CalcEngine> = {
   sheetFromName(name: string): Worksheet | undefined {
-    return this.workbook.sheets.find((sheet) => sheet.name().toLowerCase() === name.toLowerCase());
+    return this.workbook.sheets.find(
+      (sheet) => sheet.name().toLowerCase() === name.toLowerCase(),
+    );
   },
 
   isR1C1(): boolean {
@@ -19,7 +22,8 @@ export const engineHostOptionsMethods: EngineHostOptionsMethods & ThisType<CalcE
   },
 
   allowDynamicArray(): boolean {
-    if (this.dynamicCache === undefined) this.dynamicCache = Boolean(this.workbook.options.allowDynamicArray);
+    if (this.dynamicCache === undefined)
+      this.dynamicCache = Boolean(this.workbook.options.allowDynamicArray);
     return this.dynamicCache;
   },
 };

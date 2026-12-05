@@ -6,7 +6,12 @@ export const interactionTouchTapMethods = {
     const now = time || performance.now();
     const prev = this.lastTap;
     this.lastTap = { x, y, time: now };
-    if (prev && now - prev.time < 350 && Math.abs(x - prev.x) < 24 && Math.abs(y - prev.y) < 24) {
+    if (
+      prev &&
+      now - prev.time < 350 &&
+      Math.abs(x - prev.x) < 24 &&
+      Math.abs(y - prev.y) < 24
+    ) {
       this.lastTap = undefined;
       if (this.editing) return; // the native dblclick path already opened the editor
       const hit = this.view.hitTest(x, y);

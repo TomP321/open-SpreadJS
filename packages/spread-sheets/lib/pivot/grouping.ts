@@ -11,7 +11,12 @@
  * like the trial JSON.
  */
 import {} from './types.ts';
-export type { DateGroupSpec, NumberGroupSpec, TextGroupSpec, DerivedColumn } from './grouping-model.ts';
+export type {
+  DateGroupSpec,
+  NumberGroupSpec,
+  TextGroupSpec,
+  DerivedColumn,
+} from './grouping-model.ts';
 export { dateGroupName } from './grouping-date-utils.ts';
 export { buildDateGroups } from './grouping-date.ts';
 export { buildNumberGroups } from './grouping-number.ts';

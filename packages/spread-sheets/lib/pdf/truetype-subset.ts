@@ -28,7 +28,19 @@
  * own ids, so the references keep resolving).
  */
 import type { TrueTypeFont } from './truetype.ts';
-import { readDirectory, readU16, readI16, readU32, type TableRef, TAG_HEAD, TAG_HHEA, TAG_HMTX, TAG_LOCA, TAG_MAXP, TAG_GLYF } from './truetype-subset-io.ts';
+import {
+  readDirectory,
+  readU16,
+  readI16,
+  readU32,
+  type TableRef,
+  TAG_HEAD,
+  TAG_HHEA,
+  TAG_HMTX,
+  TAG_LOCA,
+  TAG_MAXP,
+  TAG_GLYF,
+} from './truetype-subset-io.ts';
 import { readLoca, type GlyphRange } from './truetype-subset-glyphs.ts';
 import { selectGlyphs } from './truetype-subset-keep.ts';
 import { prepareMaxp } from './truetype-subset-maxp.ts';
@@ -42,7 +54,10 @@ export { subsetFontTag } from './truetype-subset-tag.ts';
  * stable. Returns null when the font cannot be subset (the caller then embeds
  * the whole program, exactly as before this feature existed).
  */
-export function subsetTrueTypeFont(font: TrueTypeFont, usedGlyphs: Iterable<number>): Uint8Array | null {
+export function subsetTrueTypeFont(
+  font: TrueTypeFont,
+  usedGlyphs: Iterable<number>,
+): Uint8Array | null {
   const source = font.bytes;
   let tables: Map<string, TableRef>;
   try {
@@ -50,7 +65,11 @@ export function subsetTrueTypeFont(font: TrueTypeFont, usedGlyphs: Iterable<numb
   } catch {
     return null;
   }
-  const view = new DataView(source.buffer, source.byteOffset, source.byteLength);
+  const view = new DataView(
+    source.buffer,
+    source.byteOffset,
+    source.byteLength,
+  );
   const head = tables.get(TAG_HEAD);
   const hhea = tables.get(TAG_HHEA);
   const hmtx = tables.get(TAG_HMTX);
@@ -63,7 +82,10 @@ export function subsetTrueTypeFont(font: TrueTypeFont, usedGlyphs: Iterable<numb
   const indexToLocFormat = readI16(view, head.offset + 50);
   if (indexToLocFormat !== 0 && indexToLocFormat !== 1) return null;
   const sourceMaxpVersion = readU32(view, maxp.offset);
-  const originalNumberOfHMetrics = Math.min(readU16(view, hhea.offset + 34), numGlyphs);
+  const originalNumberOfHMetrics = Math.min(
+    readU16(view, hhea.offset + 34),
+    numGlyphs,
+  );
 
   let ranges: GlyphRange[];
   try {
@@ -74,8 +96,33 @@ export function subsetTrueTypeFont(font: TrueTypeFont, usedGlyphs: Iterable<numb
   const selected = selectGlyphs(view, glyf, numGlyphs, ranges, usedGlyphs);
   if (!selected) return null;
   const { info, keep, newNumGlyphs } = selected;
-  if (originalNumberOfHMetrics < 1 || originalNumberOfHMetrics * 4 > hmtx.length) return null;
-  const buildMaxp = prepareMaxp(view, maxp, sourceMaxpVersion, numGlyphs, newNumGlyphs, keep, info);
-  const built = buildSubsetTables(source, view, tables, head, hhea, hmtx, glyf, originalNumberOfHMetrics, newNumGlyphs, keep, ranges, buildMaxp);
+  if (
+    originalNumberOfHMetrics < 1 ||
+    originalNumberOfHMetrics * 4 > hmtx.length
+  )
+    return null;
+  const buildMaxp = prepareMaxp(
+    view,
+    maxp,
+    sourceMaxpVersion,
+    numGlyphs,
+    newNumGlyphs,
+    keep,
+    info,
+  );
+  const built = buildSubsetTables(
+    source,
+    view,
+    tables,
+    head,
+    hhea,
+    hmtx,
+    glyf,
+    originalNumberOfHMetrics,
+    newNumGlyphs,
+    keep,
+    ranges,
+    buildMaxp,
+  );
   return serializeSubset(built);
 }

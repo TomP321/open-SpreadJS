@@ -21,9 +21,11 @@ function norm(v: any): Rec {
   if (v === null || v === undefined) return { t: 'empty' };
   if (v instanceof Date) return { t: 'date', v: v.toISOString() };
   const ty = typeof v;
-  if (ty === 'number') return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
+  if (ty === 'number')
+    return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
   if (ty === 'boolean') return { t: 'bool', v };
-  if (ty === 'string') return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
+  if (ty === 'string')
+    return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
   if (Array.isArray(v)) return { t: 'arr', v: v.slice(0, 12).map(norm) };
   const s = String(v);
   if (s.startsWith('#')) return { t: 'err', v: s };
@@ -55,11 +57,28 @@ function eqv(a: Rec, b: Rec): boolean {
 }
 
 const CASES: { id: string; formula: string; expect: Rec }[] = [
-  { id: 'BAHTTEXT#5', formula: 'BAHTTEXT(0)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DOLLARDE#5', formula: 'DOLLARDE(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'DOLLARFR#5', formula: 'DOLLARFR(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'EURO#4', formula: 'EURO(D1)', expect: { t: 'err', v: "#DIV/0!" } },
-  { id: 'VDB#6', formula: 'VDB(0,-1,10000000000,0.5,1)', expect: { t: 'err', v: "#NUM!" } },];
+  {
+    id: 'BAHTTEXT#5',
+    formula: 'BAHTTEXT(0)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DOLLARDE#5',
+    formula: 'DOLLARDE(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'DOLLARFR#5',
+    formula: 'DOLLARFR(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  { id: 'EURO#4', formula: 'EURO(D1)', expect: { t: 'err', v: '#DIV/0!' } },
+  {
+    id: 'VDB#6',
+    formula: 'VDB(0,-1,10000000000,0.5,1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+];
 
 const wb = new GC.Spread.Sheets.Workbook();
 const sh = wb.getActiveSheet();

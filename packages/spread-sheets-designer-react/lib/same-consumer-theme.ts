@@ -4,7 +4,13 @@ import type { DesignerConfigProviderTheme } from '@mescius/spread-sheets-designe
 // Confronta funzioni e altri oggetti non-dato per identità, non per rappresentazione serializzata.
 function equalThemeValue(previous: unknown, next: unknown): boolean {
   if (Object.is(previous, next)) return true;
-  if (!previous || !next || typeof previous !== 'object' || typeof next !== 'object') return false;
+  if (
+    !previous ||
+    !next ||
+    typeof previous !== 'object' ||
+    typeof next !== 'object'
+  )
+    return false;
 
   const prototype = Object.getPrototypeOf(previous);
   if (prototype !== Object.getPrototypeOf(next)) return false;
@@ -15,12 +21,20 @@ function equalThemeValue(previous: unknown, next: unknown): boolean {
   }
 
   const keys = Object.keys(previous);
-  return keys.length === Object.keys(next).length && keys.every(key =>
-    Object.hasOwn(next, key) && equalThemeValue(Reflect.get(previous, key), Reflect.get(next, key)),
+  return (
+    keys.length === Object.keys(next).length &&
+    keys.every(
+      (key) =>
+        Object.hasOwn(next, key) &&
+        equalThemeValue(Reflect.get(previous, key), Reflect.get(next, key)),
+    )
   );
 }
 
 /** Confronta i temi effettivi, anche quando i provider annidati ricreano personalizzazioni equivalenti. */
-export function sameConsumerTheme(previous?: DesignerConfigProviderTheme, next?: DesignerConfigProviderTheme): boolean {
+export function sameConsumerTheme(
+  previous?: DesignerConfigProviderTheme,
+  next?: DesignerConfigProviderTheme,
+): boolean {
   return equalThemeValue(previous, next);
 }

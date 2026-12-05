@@ -22,10 +22,14 @@ it('publishes nine qualified TableSheet-area docs without changing the contract'
   expect(documented).toContain('Scheda del foglio basata sui dati');
   expect(documented).toContain('Pannello DOM dei campi');
   expect(documented).toContain('Descrittori condivisi delle azioni di riga');
-  expect(documented).toContain('declare namespace GC.Data { enum RowColumnStates { updated = 256 } }');
+  expect(documented).toContain(
+    'declare namespace GC.Data { enum RowColumnStates { updated = 256 } }',
+  );
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

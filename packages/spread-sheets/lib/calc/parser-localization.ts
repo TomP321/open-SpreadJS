@@ -1,4 +1,7 @@
-import { getActiveCalcLanguagePackage, type LanguagePackage } from './language-packages.ts';
+import {
+  getActiveCalcLanguagePackage,
+  type LanguagePackage,
+} from './language-packages.ts';
 import { parseFormula } from './parser-grammar.ts';
 import { astToText } from './parser-render.ts';
 
@@ -24,14 +27,21 @@ export function normalizeFormulaText(userText: string, r1c1 = false): string {
  * Re-renders canonical (English) formula text into a package's localized display form
  * (`SUM(A1,1.5)` -> `SOMMA(A1;1,5)`). Falls back to the input text if it cannot be read.
  */
-export function localizeFormulaText(canonical: string, language: LanguagePackage | undefined, r1c1 = false): string {
+export function localizeFormulaText(
+  canonical: string,
+  language: LanguagePackage | undefined,
+  r1c1 = false,
+): string {
   if (!language) return canonical;
   const key = `${language.languageName}\u0000${r1c1 ? 'R1C1' : 'A1'}\u0000${canonical}`;
   const cached = localizationCache.get(key);
   if (cached !== undefined) return cached;
   let localized = canonical;
   try {
-    localized = astToText(parseFormula(canonical, { r1c1 }), { r1c1, language });
+    localized = astToText(parseFormula(canonical, { r1c1 }), {
+      r1c1,
+      language,
+    });
   } catch {
     // Never break a display path on text this renderer cannot read.
   }

@@ -39,8 +39,13 @@ export function splitAxis(
   return { starts, ends, contentSizes };
 }
 
-export function sumRange(layout: { getSize(i: number): number; isVisible(i: number): boolean }, start: number, end: number): number {
+export function sumRange(
+  layout: { getSize(i: number): number; isVisible(i: number): boolean },
+  start: number,
+  end: number,
+): number {
   let total = 0;
-  for (let i = start; i <= end; i++) if (layout.isVisible(i)) total += layout.getSize(i);
+  for (let i = start; i <= end; i++)
+    if (layout.isVisible(i)) total += layout.getSize(i);
   return total;
 }

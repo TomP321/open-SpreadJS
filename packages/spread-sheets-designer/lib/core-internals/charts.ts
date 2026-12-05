@@ -32,13 +32,21 @@ export interface ChartCollectionInternals {
   sendToBack(name: string): void;
 }
 
-export function chartsOf(sheet: Worksheet): ChartCollectionInternals & Worksheet['charts'] {
-  return extendView<ChartCollectionInternals, Worksheet['charts']>(sheet.charts);
+export function chartsOf(
+  sheet: Worksheet,
+): ChartCollectionInternals & Worksheet['charts'] {
+  return extendView<ChartCollectionInternals, Worksheet['charts']>(
+    sheet.charts,
+  );
 }
 
 /** One chart with the non-contract paint/serialization members (undefined in, undefined out). */
-export function chartInternals(chart: GC.Spread.Sheets.Charts.Chart | undefined): (GC.Spread.Sheets.Charts.Chart & ChartInternals) | undefined {
-  return chart === undefined ? undefined : extendView<ChartInternals, GC.Spread.Sheets.Charts.Chart>(chart);
+export function chartInternals(
+  chart: GC.Spread.Sheets.Charts.Chart | undefined,
+): (GC.Spread.Sheets.Charts.Chart & ChartInternals) | undefined {
+  return chart === undefined
+    ? undefined
+    : extendView<ChartInternals, GC.Spread.Sheets.Charts.Chart>(chart);
 }
 
 /**
@@ -49,6 +57,11 @@ export function chartInternals(chart: GC.Spread.Sheets.Charts.Chart | undefined)
 export interface ChartsNamespaceExtras {
   ChartType: Record<string, number>;
 }
-export function chartsNamespace(gc: GCRoot): ChartsNamespaceExtras & GCRoot['Spread']['Sheets']['Charts'] {
-  return extendView<ChartsNamespaceExtras, GCRoot['Spread']['Sheets']['Charts']>(gc.Spread.Sheets.Charts);
+export function chartsNamespace(
+  gc: GCRoot,
+): ChartsNamespaceExtras & GCRoot['Spread']['Sheets']['Charts'] {
+  return extendView<
+    ChartsNamespaceExtras,
+    GCRoot['Spread']['Sheets']['Charts']
+  >(gc.Spread.Sheets.Charts);
 }

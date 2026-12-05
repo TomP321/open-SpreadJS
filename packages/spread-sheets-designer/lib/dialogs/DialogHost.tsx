@@ -24,7 +24,10 @@ interface DialogHostProps {
 export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   const dialog = entry ?? designer.dialog!;
   const template = dialog.template;
-  const { data, update, rerender, publishData } = useDialogData(designer, dialog);
+  const { data, update, rerender, publishData } = useDialogData(
+    designer,
+    dialog,
+  );
   const { dialogRef, bindDialog } = useDialogKeyboard(designer, dialog.name);
   const onDialogKeyDown = dialogOptionKeyboard();
   const ctx = { designer, data, update, rerender };
@@ -41,14 +44,17 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   const frameKey = frameKeyFor(dialog.name, data, activeTab);
   const buttons = allButtons;
   /* TASK 146: the footer action, shared by the designer buttons and the sheet-dialog span buttons. */
-  const footerClick = (button: typeof buttons[number]): void => {
+  const footerClick = (button: (typeof buttons)[number]): void => {
     let close = button.closeAfterClick !== false;
     try {
       const result = button.click?.({ ...ctx, button });
       if (result === false) close = false;
-    } catch (error) { console.error(error); }
+    } catch (error) {
+      console.error(error);
+    }
     if (button.buttonType === 'Ok') designer.closeDialog(dialog.name, true);
-    else if (button.buttonType === 'Cancel') designer.closeDialog(dialog.name, false);
+    else if (button.buttonType === 'Cancel')
+      designer.closeDialog(dialog.name, false);
     else if (close) designer.invalidate();
   };
   // TASK 148 (trial DOM structure, measured on the trial): for a MODAL dialog the overlay is a
@@ -57,50 +63,99 @@ export const DialogHost: FC<DialogHostProps> = ({ designer, entry }) => {
   // all. Sheet-chrome dialogs (Paste Special) keep the nested overlay that centres them.
   // The trial does NOT close dialogs on outside clicks — the overlay just blocks them; the old
   // close-on-outside-mouseDown was our own invention and stays removed.
-  const { onHeaderPointerDown, onHeaderPointerMove, onHeaderPointerUp } = useDialogHeaderDrag(template, dialogRef);
-  const title = String(data.dialogTitle ?? resolveText(template.title ?? dialog.name, designer.resources) ?? dialog.name);
+  const { onHeaderPointerDown, onHeaderPointerMove, onHeaderPointerUp } =
+    useDialogHeaderDrag(template, dialogRef);
+  const title = String(
+    data.dialogTitle ??
+      resolveText(template.title ?? dialog.name, designer.resources) ??
+      dialog.name,
+  );
   const content = (
-    <div className="gc-dialog-content" ref={(element) => {
-      if (!element) return;
-      publishData();
-      prepareDialogTabStops(element.closest<HTMLDivElement>('[role="dialog"]'));
-    }}>
-      {dialog.name === FORMAT_CELLS_TEMPLATE
-        ? <FormatDialogContent designer={designer} data={data} update={update} />
-        : <TemplateRenderContext.Provider value={ctx}>
+    <div
+      className="gc-dialog-content"
+      ref={(element) => {
+        if (!element) return;
+        publishData();
+        prepareDialogTabStops(
+          element.closest<HTMLDivElement>('[role="dialog"]'),
+        );
+      }}
+    >
+      {dialog.name === FORMAT_CELLS_TEMPLATE ? (
+        <FormatDialogContent designer={designer} data={data} update={update} />
+      ) : (
+        <TemplateRenderContext.Provider value={ctx}>
           {template.content.map((component, index) => (
             <ComponentRenderer key={index} component={component} />
           ))}
-        </TemplateRenderContext.Provider>}
+        </TemplateRenderContext.Provider>
+      )}
     </div>
   );
   if (template.chrome === 'sheet') {
-    return <SheetDialogFrame title={title} name={dialog.name} resources={designer.resources}
-      dialogRef={dialogRef} onDialogRoot={bindDialog} onKeyDown={onDialogKeyDown}
-      onCancel={() => designer.closeDialog(dialog.name, false)}
-      buttons={template.hideFooter ? [] : buttons} onButtonClick={footerClick}>
-      {content}
-    </SheetDialogFrame>;
+    return (
+      <SheetDialogFrame
+        title={title}
+        name={dialog.name}
+        resources={designer.resources}
+        dialogRef={dialogRef}
+        onDialogRoot={bindDialog}
+        onKeyDown={onDialogKeyDown}
+        onCancel={() => designer.closeDialog(dialog.name, false)}
+        buttons={template.hideFooter ? [] : buttons}
+        onButtonClick={footerClick}
+      >
+        {content}
+      </SheetDialogFrame>
+    );
   }
-  const footer = !template.hideFooter && <DialogFooter buttons={buttons} data={data} resources={designer.resources} activeTab={activeTab} onClick={footerClick} />;
+  const footer = !template.hideFooter && (
+    <DialogFooter
+      buttons={buttons}
+      data={data}
+      resources={designer.resources}
+      activeTab={activeTab}
+      onClick={footerClick}
+    />
+  );
   if (template.modal !== false) {
-    return <StandardDialogFrame title={title} name={dialog.name} activeTab={frameKey}
-      closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
-      dialogRef={dialogRef} onDialogRoot={bindDialog} onKeyDown={onDialogKeyDown}
-      onCancel={() => designer.closeDialog(dialog.name, false)}
-      onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove}
-      onPointerUp={onHeaderPointerUp} footer={footer}>
-      {content}
-    </StandardDialogFrame>;
+    return (
+      <StandardDialogFrame
+        title={title}
+        name={dialog.name}
+        activeTab={frameKey}
+        closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
+        dialogRef={dialogRef}
+        onDialogRoot={bindDialog}
+        onKeyDown={onDialogKeyDown}
+        onCancel={() => designer.closeDialog(dialog.name, false)}
+        onPointerDown={onHeaderPointerDown}
+        onPointerMove={onHeaderPointerMove}
+        onPointerUp={onHeaderPointerUp}
+        footer={footer}
+      >
+        {content}
+      </StandardDialogFrame>
+    );
   }
-  return <ModelessDialogFrame title={title} name={dialog.name} activeTab={activeTab}
-    closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
-    dialogRef={dialogRef} onDialogRoot={bindDialog} onKeyDown={onDialogKeyDown}
-    onCancel={() => designer.closeDialog(dialog.name, false)}
-    onPointerDown={onHeaderPointerDown} onPointerMove={onHeaderPointerMove}
-    onPointerUp={onHeaderPointerUp} footer={footer}>
-    {content}
-  </ModelessDialogFrame>;
+  return (
+    <ModelessDialogFrame
+      title={title}
+      name={dialog.name}
+      activeTab={activeTab}
+      closeLabel={resolveText('${res.close}', designer.resources) || 'Close'}
+      dialogRef={dialogRef}
+      onDialogRoot={bindDialog}
+      onKeyDown={onDialogKeyDown}
+      onCancel={() => designer.closeDialog(dialog.name, false)}
+      onPointerDown={onHeaderPointerDown}
+      onPointerMove={onHeaderPointerMove}
+      onPointerUp={onHeaderPointerUp}
+      footer={footer}
+    >
+      {content}
+    </ModelessDialogFrame>
+  );
 };
 
 export { TabColorEditor } from './TabColorEditor.tsx';

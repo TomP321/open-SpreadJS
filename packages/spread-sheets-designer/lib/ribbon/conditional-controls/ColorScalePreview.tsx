@@ -10,8 +10,8 @@ export const ColorScalePreview: FC<ColorScalePreviewProps> = ({ colors }) => {
   const lerp = (a: string, b: string, t: number): string =>
     `#${p(a)
       .map((v, k) => Math.round(v + (p(b)[k] - v) * t))
-      .map((v) => v.toString(16).padStart(2, "0"))
-      .join("")}`;
+      .map((v) => v.toString(16).padStart(2, '0'))
+      .join('')}`;
   /* Trial preview (TASK 153 DPR3 crop): the FOUR rows are the scale sampled at
    * 0 / 1⁄3 / 2⁄3 / 1 and blended 45% toward white — a smooth tint running down the
    * painted column, not three flat bars with an empty last row. */
@@ -20,9 +20,7 @@ export const ColorScalePreview: FC<ColorScalePreviewProps> = ({ colors }) => {
     const seg = Math.min(last, Math.floor(t * last));
     return lerp(colors[seg], colors[seg + 1] ?? colors[seg], t * last - seg);
   };
-  const rows = [0, 1 / 3, 2 / 3, 1].map((t) =>
-    lerp(at(t), "#ffffff", 0.45),
-  );
+  const rows = [0, 1 / 3, 2 / 3, 1].map((t) => lerp(at(t), '#ffffff', 0.45));
   return (
     <svg
       className="sd-cf-preview"
@@ -30,7 +28,7 @@ export const ColorScalePreview: FC<ColorScalePreviewProps> = ({ colors }) => {
       height={24}
       viewBox="0 0 24 24"
       aria-hidden="true"
-      style={{ display: "block" }}
+      style={{ display: 'block' }}
     >
       <rect
         x={0.7}

@@ -1,4 +1,10 @@
-import type { IDataPosition, IPivotArea, IPivotStyle, IPivotTableOption, PivotSource } from './types.ts';
+import type {
+  IDataPosition,
+  IPivotArea,
+  IPivotStyle,
+  IPivotTableOption,
+  PivotSource,
+} from './types.ts';
 import type { PivotSheet } from './pivot-table-sheet.ts';
 import { DataPosition, PivotTableLayoutType } from './types.ts';
 import { PivotTableTheme } from './theme.ts';
@@ -21,7 +27,11 @@ import './pivot-table-api.ts';
  * into worksheet cells; the public API follows the v19.2.5 contract.
  */
 export type { PivotSheet, SlicerLike } from './pivot-table-sheet.ts';
-export { resolveTheme, themeKeyOf, getBuiltInTheme } from './pivot-table-style-utils.ts';
+export {
+  resolveTheme,
+  themeKeyOf,
+  getBuiltInTheme,
+} from './pivot-table-style-utils.ts';
 let cacheIdCounter = 100000000;
 
 /**
@@ -55,12 +65,22 @@ export class PivotTable {
   private overwrite = new Map<string, number>();
   private customStyles: IPivotStyle[] = [];
   /** TASK 46: pivot conditional format rules registered via addConditionalRule. */
-  private conditionalRules: { areas: IPivotArea[]; rule: ConditionRuleBase }[] = [];
-  private valuePos: IDataPosition = { positionType: DataPosition.col, positionIndex: 0, display: false };
+  private conditionalRules: { areas: IPivotArea[]; rule: ConditionRuleBase }[] =
+    [];
+  private valuePos: IDataPosition = {
+    positionType: DataPosition.col,
+    positionIndex: 0,
+    display: false,
+  };
   private layoutModel: PivotLayoutModel | undefined;
   /** Axis geometry remembered for the trial JSON (`firstDataRow` etc.). */
   private axis = {
-    headerRows: 1, labelCols: 1, valuesOuter: false, colFields: 0, valueFields: 0, contentTop: 0,
+    headerRows: 1,
+    labelCols: 1,
+    valuesOuter: false,
+    colFields: 0,
+    valueFields: 0,
+    contentTop: 0,
   };
   private written: { row: number; col: number }[] = [];
   private suspendCount = 0;
@@ -77,16 +97,25 @@ export class PivotTable {
   /** Saved pivot views (`pivotTable.views`, trial `pivotTables[].views` JSON). */
   readonly views: PivotTableViewManager;
   /** Field groups in cache order (date/text add fields, number regroups). */
-  private groups: { name: string; kind: 'date' | 'number' | 'text'; origin: string; spec: Record<string, unknown> }[] = [];
+  private groups: {
+    name: string;
+    kind: 'date' | 'number' | 'text';
+    origin: string;
+    spec: Record<string, unknown>;
+  }[] = [];
   /** Calculated value fields (`name -> formula`). */
   private calcFields = new Map<string, string>();
   /** Derived cache data from the last build (labels + `fieldGroup` JSON). */
-  private derived = new Map<string, DerivedColumn & { kind: string; origin: string }>();
-
+  private derived = new Map<
+    string,
+    DerivedColumn & { kind: string; origin: string }
+  >();
 
   constructor(
     name: string,
-    sheet?: unknown, row?: number, col?: number,
+    sheet?: unknown,
+    row?: number,
+    col?: number,
     layout?: PivotTableLayoutType,
     style?: string | PivotTableTheme,
     options?: IPivotTableOption,
@@ -108,7 +137,7 @@ export class PivotTable {
     if (this.themeObject) this.themeKey = themeKeyOf(this.themeObject);
     this.sourceInput = '';
     this.views = new PivotTableViewManager(
-      config => this.deserialize(config),
+      (config) => this.deserialize(config),
       () => this.serialize(),
     );
   }

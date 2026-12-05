@@ -16,33 +16,68 @@ export interface ColorPickerControlProps {
   disabled: boolean;
 }
 
-export const ColorPickerControl: FC<ColorPickerControlProps> = ({ name, command, state, title, disabled }) => {
+export const ColorPickerControl: FC<ColorPickerControlProps> = ({
+  name,
+  command,
+  state,
+  title,
+  disabled,
+}) => {
   const designer = useDesigner();
   const { token } = theme.useToken();
-  const color = String(state.color ?? (name === 'backColor' ? 'transparent' : '#000000'));
-  const label = command.maxWidth && command.text ? resource(designer, command.text) : '';
+  const color = String(
+    state.color ?? (name === 'backColor' ? 'transparent' : '#000000'),
+  );
+  const label =
+    command.maxWidth && command.text ? resource(designer, command.text) : '';
   const expanded = designer.openMenu?.command === name;
   return (
-    <Tooltip title={title} placement="bottom" zIndex={10001} open={expanded ? false : undefined}>
-      <Flex role="combobox" aria-label={title} aria-expanded={expanded}
-        aria-disabled={disabled || undefined} tabIndex={-1} data-command={`ribbon.${name}`}
-        style={{ flexShrink: 0, width: command.maxWidth }}>
-        <Button size="small" block type="text" aria-label={title}
-          aria-haspopup="menu" aria-expanded={expanded} disabled={disabled} tabIndex={-1}
+    <Tooltip
+      title={title}
+      placement="bottom"
+      zIndex={10001}
+      open={expanded ? false : undefined}
+    >
+      <Flex
+        role="combobox"
+        aria-label={title}
+        aria-expanded={expanded}
+        aria-disabled={disabled || undefined}
+        tabIndex={-1}
+        data-command={`ribbon.${name}`}
+        style={{ flexShrink: 0, width: command.maxWidth }}
+      >
+        <Button
+          size="small"
+          block
+          type="text"
+          aria-label={title}
+          aria-haspopup="menu"
+          aria-expanded={expanded}
+          disabled={disabled}
+          tabIndex={-1}
           className="gc-designer-color-picker-button"
           onClick={(event) => {
             // Anchor the popup to the actual control, including inside group flyouts.
-            openRibbonMenu(designer, name, event.currentTarget.getBoundingClientRect(), event.currentTarget);
-          }}>
+            openRibbonMenu(
+              designer,
+              name,
+              event.currentTarget.getBoundingClientRect(),
+              event.currentTarget,
+            );
+          }}
+        >
           <Flex align="center" gap={token.paddingXXS} style={{ minWidth: 0 }}>
             <span className="gc-designer-color-picker-glyph">
               <DesignerIcon className={command.iconClass} size={RIBBON_ICON} />
               {!label && <ColorSwatch color={color} compact />}
             </span>
-            {label && <>
-              <span className="gc-designer-ribbon-text">{label}</span>
-              <ColorSwatch color={color} />
-            </>}
+            {label && (
+              <>
+                <span className="gc-designer-ribbon-text">{label}</span>
+                <ColorSwatch color={color} />
+              </>
+            )}
           </Flex>
         </Button>
       </Flex>

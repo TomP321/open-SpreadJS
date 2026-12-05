@@ -30,7 +30,9 @@ export interface RowFilterState {
 }
 
 // Same receiver, not a copy: private state and prototype remain on RowFilterBase.
-export function rowFilterState(filter: RowFilterBase): Omit<RowFilterBase, never> & RowFilterState {
+export function rowFilterState(
+  filter: RowFilterBase,
+): Omit<RowFilterBase, never> & RowFilterState {
   // The internal view deliberately exposes only the private members used by the moved implementations.
   return filter as unknown as Omit<RowFilterBase, never> & RowFilterState;
 }

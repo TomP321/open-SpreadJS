@@ -16,19 +16,38 @@ interface PageSetupSpinnerProps {
 
 /** Numeric draft editor with explicit stepping and support for the Auto sentinel. */
 export const PageSetupSpinner: FC<PageSetupSpinnerProps> = ({
-  value, onChange, ariaLabel, className, min = 0, max = 999, disabled, step = 1, freeText,
+  value,
+  onChange,
+  ariaLabel,
+  className,
+  min = 0,
+  max = 999,
+  disabled,
+  step = 1,
+  freeText,
 }) => {
-  const externalText = disabled ? '' : freeText?.text ?? String(value);
+  const externalText = disabled ? '' : (freeText?.text ?? String(value));
   const [draft, setDraft] = useState({ externalText, text: externalText });
-  if (draft.externalText !== externalText) setDraft({ externalText, text: externalText });
+  if (draft.externalText !== externalText)
+    setDraft({ externalText, text: externalText });
   const text = draft.externalText === externalText ? draft.text : externalText;
   const setText = (next: string) => setDraft({ externalText, text: next });
-  const clamp = (number: number): number => Math.min(max, Math.max(min, step < 1 ? Math.round(number * 100) / 100 : Math.round(number)));
+  const clamp = (number: number): number =>
+    Math.min(
+      max,
+      Math.max(
+        min,
+        step < 1 ? Math.round(number * 100) / 100 : Math.round(number),
+      ),
+    );
   const commit = (): void => {
     const number = Number(text);
     if (freeText) {
-      freeText.onText(text.trim() === '' || (Number.isFinite(number) && !/[a-z]/i.test(text))
-        ? String(Number.isFinite(number) ? clamp(number) : value) : text);
+      freeText.onText(
+        text.trim() === '' || (Number.isFinite(number) && !/[a-z]/i.test(text))
+          ? String(Number.isFinite(number) ? clamp(number) : value)
+          : text,
+      );
       return;
     }
     if (text.trim() === '' || !Number.isFinite(number)) setText(String(value));
@@ -59,16 +78,38 @@ export const PageSetupSpinner: FC<PageSetupSpinnerProps> = ({
   };
   return (
     <Space.Compact className={className} size="small">
-      <Input aria-label={ariaLabel} inputMode="decimal" value={text} disabled={disabled}
-        onChange={(event) => handleChange(event.target.value)} onBlur={commit}
+      <Input
+        aria-label={ariaLabel}
+        inputMode="decimal"
+        value={text}
+        disabled={disabled}
+        onChange={(event) => handleChange(event.target.value)}
+        onBlur={commit}
         onKeyDown={(event) => {
           if (event.key === 'Enter') {
             event.preventDefault();
             commit();
           }
-        }} />
-      <Button disabled={disabled} data-dialog-default-enter onKeyDown={handleStepKey} aria-label={T('increase', 'Increase')} onClick={() => stepBy(1)}>+</Button>
-      <Button disabled={disabled} data-dialog-default-enter onKeyDown={handleStepKey} aria-label={T('decrease', 'Decrease')} onClick={() => stepBy(-1)}>−</Button>
+        }}
+      />
+      <Button
+        disabled={disabled}
+        data-dialog-default-enter
+        onKeyDown={handleStepKey}
+        aria-label={T('increase', 'Increase')}
+        onClick={() => stepBy(1)}
+      >
+        +
+      </Button>
+      <Button
+        disabled={disabled}
+        data-dialog-default-enter
+        onKeyDown={handleStepKey}
+        aria-label={T('decrease', 'Decrease')}
+        onClick={() => stepBy(-1)}
+      >
+        −
+      </Button>
     </Space.Compact>
   );
 };

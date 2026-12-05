@@ -21,7 +21,11 @@ export function newWorkbook(d: Designer): void {
     wb.addSheet(wb.getSheetCount());
     const sheet = wb.getSheet(wb.getSheetCount() - 1);
     while (wb.getSheetCount() > 1) wb.removeSheet(0);
-    try { sheet.name('Sheet1'); } catch { /* keep the auto name on a clash */ }
+    try {
+      sheet.name('Sheet1');
+    } catch {
+      /* keep the auto name on a clash */
+    }
     sheet.setActiveCell(0, 0);
   } finally {
     d._fileOperation = false;

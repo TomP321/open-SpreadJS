@@ -2,7 +2,8 @@
 import { expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 it('accepts an element or element ID and preserves host contents and classes', () => {
-  document.body.innerHTML = '<div id="sheet" class="existing"><span>owned by app</span></div>';
+  document.body.innerHTML =
+    '<div id="sheet" class="existing"><span>owned by app</span></div>';
   const element = document.getElementById('sheet')!;
   const workbook = new GC.Spread.Sheets.Workbook('sheet');
   expect(element.classList.contains('sheetsmith-host')).toBe(true);
@@ -12,7 +13,9 @@ it('accepts an element or element ID and preserves host contents and classes', (
   element.classList.add('sheetsmith-host');
   new GC.Spread.Sheets.Workbook(element).destroy();
   expect(element.classList.contains('sheetsmith-host')).toBe(true);
-  expect(() => new GC.Spread.Sheets.Workbook('missing')).toThrow('host not found');
+  expect(() => new GC.Spread.Sheets.Workbook('missing')).toThrow(
+    'host not found',
+  );
 });
 
 // Trial measurements: .probe/t53/probe-host53.json (TASK 53 item 2), section B and D.
@@ -29,7 +32,11 @@ it('marks the host the way the trial does: gc-no-user-select plus inline overflo
 
   const workbook = new GC.Spread.Sheets.Workbook(plain);
   // the trial class is added next to the application's own classes (ours stays for our stylesheet)
-  expect(Array.from(plain.classList)).toEqual(['existing', 'sheetsmith-host', 'gc-no-user-select']);
+  expect(Array.from(plain.classList)).toEqual([
+    'existing',
+    'sheetsmith-host',
+    'gc-no-user-select',
+  ]);
   // the application's inline sizes survive, the trial's overflow is appended
   expect(plain.style.width).toBe('800px');
   expect(plain.style.height).toBe('400px');

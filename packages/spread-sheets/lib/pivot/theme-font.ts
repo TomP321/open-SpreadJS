@@ -1,7 +1,20 @@
 /** Splits a CSS font shorthand into the parts the style object exposes. */
-export function parseFont(value: string): { style?: string; weight?: string; size?: string; family?: string } {
-  const out: { style?: string; weight?: string; size?: string; family?: string } = {};
-  const tokens = String(value ?? '').trim().split(/\s+/).filter(Boolean);
+export function parseFont(value: string): {
+  style?: string;
+  weight?: string;
+  size?: string;
+  family?: string;
+} {
+  const out: {
+    style?: string;
+    weight?: string;
+    size?: string;
+    family?: string;
+  } = {};
+  const tokens = String(value ?? '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
   let index = 0;
   fontParts: while (index < tokens.length) {
     const token = tokens[index]!.toLowerCase();
@@ -16,7 +29,10 @@ export function parseFont(value: string): { style?: string; weight?: string; siz
         out.weight = tokens[index];
         break;
       default:
-        if (/^[0-9.]+(px|pt|em|%)$/.test(token) || /^x-?(small|large|xx-large)$/.test(token)) {
+        if (
+          /^[0-9.]+(px|pt|em|%)$/.test(token) ||
+          /^x-?(small|large|xx-large)$/.test(token)
+        ) {
           out.size = tokens[index];
           index++;
         }

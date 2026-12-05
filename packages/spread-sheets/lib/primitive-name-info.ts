@@ -61,14 +61,27 @@ export class NameInfo {
     return this.readOnly;
   }
   /** Modifica i campi passati direttamente sull’istanza; le coordinate di base partono da zero e i campi omessi restano invariati. */
-  set(name?: string, formula?: string, baseRow?: number, baseCol?: number, comment?: string): void {
+  set(
+    name?: string,
+    formula?: string,
+    baseRow?: number,
+    baseCol?: number,
+    comment?: string,
+  ): void {
     if (name !== undefined) {
       this._onRename?.(this.n, name);
       this.n = name;
     }
     if (formula !== undefined) {
       // TASK 159 (trial probe): like `addCustomName`, `set` stores the canonical form.
-      this.text = typeof formula === 'string' ? normalizeNameFormula(formula.replace(/^=/, ''), false, this._sheetNames) : this.text;
+      this.text =
+        typeof formula === 'string'
+          ? normalizeNameFormula(
+              formula.replace(/^=/, ''),
+              false,
+              this._sheetNames,
+            )
+          : this.text;
       this.expr = formula;
     }
     if (baseRow !== undefined) this.r = baseRow;
@@ -82,7 +95,10 @@ export class NameInfo {
     // worksheet name and the empty string for a workbook name (the trial writes a bare `!` there).
     // TASK 146 battery (functions/defineName): qualifyFormulaRefs cannot render a sheet token for
     // the empty owner, so a workbook-scoped name's refs keep the trial's dangling `!` prefix here.
-    const formula = qualify === undefined || qualify === false ? this.text : qualifyNameRefs(this.text, qualify);
+    const formula =
+      qualify === undefined || qualify === false
+        ? this.text
+        : qualifyNameRefs(this.text, qualify);
     return {
       name: this.n,
       formula,

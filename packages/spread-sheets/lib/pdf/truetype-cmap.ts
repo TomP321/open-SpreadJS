@@ -1,12 +1,24 @@
 import { FontView, type TableRef } from './truetype-view.ts';
-import { parseFormat4, lookupFormat4, lookupFormat12, type CmapFormat4, type CmapFormat12Group } from './truetype-cmap-lookup.ts';
+import {
+  parseFormat4,
+  lookupFormat4,
+  lookupFormat12,
+  type CmapFormat4,
+  type CmapFormat12Group,
+} from './truetype-cmap-lookup.ts';
 
-export function readGlyphLookup(view: FontView, bytes: Uint8Array, cmap: TableRef | undefined, requireCmap: boolean): (code: number) => number {
+export function readGlyphLookup(
+  view: FontView,
+  bytes: Uint8Array,
+  cmap: TableRef | undefined,
+  requireCmap: boolean,
+): (code: number) => number {
   // cmap: keep one format 4 (BMP) and one format 12 (full Unicode) subtable.
   let format4: CmapFormat4 | null = null;
   let format12: CmapFormat12Group[] | null = null;
   const subtableCount = cmap ? view.u16(cmap.offset + 2) : 0;
-  const subtables: { platform: number; encoding: number; offset: number }[] = [];
+  const subtables: { platform: number; encoding: number; offset: number }[] =
+    [];
   const cmapBase = cmap?.offset ?? 0;
   const cmapEnd = cmap ? cmap.offset + cmap.length : 0;
   for (let i = 0; i < subtableCount; i++) {
@@ -19,8 +31,10 @@ export function readGlyphLookup(view: FontView, bytes: Uint8Array, cmap: TableRe
     });
   }
   const unicodeRank = (sub: { platform: number; encoding: number }): number => {
-    if ((sub.platform === 3 && sub.encoding === 10) || sub.platform === 0) return 3;
-    if (sub.platform === 3 && (sub.encoding === 1 || sub.encoding === 0)) return 2;
+    if ((sub.platform === 3 && sub.encoding === 10) || sub.platform === 0)
+      return 3;
+    if (sub.platform === 3 && (sub.encoding === 1 || sub.encoding === 0))
+      return 2;
     return sub.platform === 1 ? 1 : 0;
   };
   subtables.sort((a, b) => unicodeRank(b) - unicodeRank(a));
@@ -37,13 +51,18 @@ export function readGlyphLookup(view: FontView, bytes: Uint8Array, cmap: TableRe
         const entry = sub.offset + 16 + i * 12;
         if (entry + 12 > bytes.length) break;
         const startCode = view.u32(entry);
-        groups.push({ start: startCode, end: view.u32(entry + 4), glyph: view.u32(entry + 8) });
+        groups.push({
+          start: startCode,
+          end: view.u32(entry + 4),
+          glyph: view.u32(entry + 8),
+        });
       }
       format12 = groups;
     }
     if (format4 && format12) break;
   }
-  if (requireCmap && !format4 && !format12) throw new Error('the font has no usable cmap subtable (format 4 or 12)');
+  if (requireCmap && !format4 && !format12)
+    throw new Error('the font has no usable cmap subtable (format 4 or 12)');
   const glyphOf = (code: number): number => {
     if (code < 0 || code > 0x10ffff) return 0;
     if (code > 0xffff) return format12 ? lookupFormat12(format12, code) : 0;

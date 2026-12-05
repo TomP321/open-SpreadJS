@@ -37,7 +37,10 @@ export function validationContractDocs(): Map<string, string> {
     ConditionalFormatting: conditionSources,
   })) {
     for (const [name, file] of Object.entries(sources)) {
-      docs.set(`GC.Spread.Sheets.${namespace}.${name}`, originalDeclarationDoc(name, file));
+      docs.set(
+        `GC.Spread.Sheets.${namespace}.${name}`,
+        originalDeclarationDoc(name, file),
+      );
     }
   }
   return docs;

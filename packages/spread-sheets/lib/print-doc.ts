@@ -9,7 +9,10 @@ import { collectPrintPages, sheetPrintModels } from './print/print-pages.ts';
 import { collectPrintImages, loadPrintImages } from './print/print-images.ts';
 import { paintPrintPage } from './print/paint-page.ts';
 
-export type { PrintPaintStyle, PrintTargetContext } from './print/target-context.ts';
+export type {
+  PrintPaintStyle,
+  PrintTargetContext,
+} from './print/target-context.ts';
 export { colLetters } from './print/column-letters.ts';
 export { collectPrintImages, loadPrintImages };
 export type { PageImageMap } from './print/print-images.ts';

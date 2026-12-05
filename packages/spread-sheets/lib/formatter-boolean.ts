@@ -5,5 +5,7 @@ import { getActiveCalcLanguagePackage } from './calc/language-packages.ts';
  *  `trueValue`/`falseValue`; without a package it is `TRUE`/`FALSE`. */
 export function booleanText(value: boolean): string {
   const pkg = getActiveCalcLanguagePackage();
-  return (value ? pkg?.trueValue : pkg?.falseValue) ?? (value ? 'TRUE' : 'FALSE');
+  return (
+    (value ? pkg?.trueValue : pkg?.falseValue) ?? (value ? 'TRUE' : 'FALSE')
+  );
 }

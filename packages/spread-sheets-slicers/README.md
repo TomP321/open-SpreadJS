@@ -43,7 +43,12 @@ import '@sheetsmith/spread-sheets-slicers';
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
   const sheet = workbook.getActiveSheet();
-  sheet.setArray(0, 0, [['Region', 'Amount'], ['East', 10], ['West', 20], ['East', 30]]);
+  sheet.setArray(0, 0, [
+    ['Region', 'Amount'],
+    ['East', 10],
+    ['West', 20],
+    ['East', 30],
+  ]);
   const table = sheet.tables.add('Sales', 0, 0, 4, 2);
   const slicer = sheet.slicers.add('Regions', 'Sales', 'Region');
   slicer.captionName('Sales regions');
@@ -78,17 +83,17 @@ Il pacchetto non esporta componenti React o provider propri.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `sheet.slicers.add(name, targetName, itemName, style?, type?)` | Crea uno slicer per una sorgente e un campo esistenti | Default: `GC.Spread.Sheets.Slicers.SlicerType.table` |
-| `Slicers.SlicerType.pivotTable`, `pivotTimeline` | Seleziona elementi pivot o timeline di date | Target = nome pivot |
-| `slicer.sourceName()`, `captionName(value?)` | Legge il campo associato e legge/imposta la didascalia | |
-| `slicer.width(value?)`, `height(value?)` | Legge o aggiorna le dimensioni | Pixel |
-| `sheet.slicers.get(name)`, `all(targetName?, itemName?)` | Ricerca per nome o elenca per sorgente/campo | get restituisce undefined se assente |
-| `sheet.slicers.remove(name)`, `clear()` | Rimuove uno slicer o svuota la collezione | |
-| `table.getSlicerData()` | Accede al modello condiviso | Della tabella |
-| `data.getExclusiveData(columnName)` | Legge i valori distinti | Indici da zero |
-| `data.doFilter(columnName, condition)`, `doUnfilter(columnName)` | Seleziona valori o azzera il filtro | Per colonna |
+| Export / API                                                     | Che cosa fa                                            | Note                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------- |
+| `sheet.slicers.add(name, targetName, itemName, style?, type?)`   | Crea uno slicer per una sorgente e un campo esistenti  | Default: `GC.Spread.Sheets.Slicers.SlicerType.table` |
+| `Slicers.SlicerType.pivotTable`, `pivotTimeline`                 | Seleziona elementi pivot o timeline di date            | Target = nome pivot                                  |
+| `slicer.sourceName()`, `captionName(value?)`                     | Legge il campo associato e legge/imposta la didascalia |                                                      |
+| `slicer.width(value?)`, `height(value?)`                         | Legge o aggiorna le dimensioni                         | Pixel                                                |
+| `sheet.slicers.get(name)`, `all(targetName?, itemName?)`         | Ricerca per nome o elenca per sorgente/campo           | get restituisce undefined se assente                 |
+| `sheet.slicers.remove(name)`, `clear()`                          | Rimuove uno slicer o svuota la collezione              |                                                      |
+| `table.getSlicerData()`                                          | Accede al modello condiviso                            | Della tabella                                        |
+| `data.getExclusiveData(columnName)`                              | Legge i valori distinti                                | Indici da zero                                       |
+| `data.doFilter(columnName, condition)`, `doUnfilter(columnName)` | Seleziona valori o azzera il filtro                    | Per colonna                                          |
 
 ## Migrazione dagli import precedenti
 
@@ -116,12 +121,12 @@ Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
 alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
 di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.sheets.slicers.esm.js` | ESM |
-| `dist/<file-prefix>.sheets.slicers.cjs` | CommonJS |
-| `dist/<file-prefix>.sheets.slicers.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
-| `dist/<file-prefix>.sheets.slicers.min.js` | Script tag (compatibile AMD/CommonJS) |
+| Percorso                                            | Formato                               |
+| --------------------------------------------------- | ------------------------------------- |
+| `dist/<file-prefix>.sheets.slicers.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.sheets.slicers.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.sheets.slicers.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
+| `dist/<file-prefix>.sheets.slicers.min.js`          | Script tag (compatibile AMD/CommonJS) |
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>

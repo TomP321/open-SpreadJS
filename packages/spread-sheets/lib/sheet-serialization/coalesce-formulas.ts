@@ -6,7 +6,9 @@ import { canonicalPattern } from './formula-translation.ts';
  * and return the sheet's `sharedFormulas` record, or `undefined` when no
  * group has two or more members.
  */
-export function coalesceSharedFormulas(table: JsonRecord): JsonRecord | undefined {
+export function coalesceSharedFormulas(
+  table: JsonRecord,
+): JsonRecord | undefined {
   interface Group {
     text: string;
     baseRow: number;
@@ -21,7 +23,9 @@ export function coalesceSharedFormulas(table: JsonRecord): JsonRecord | undefine
     // The dataTable row and cell nodes have dynamic numeric keys in the JSON record.
     const rowNode = table[r] as JsonRecord | undefined;
     if (!rowNode) continue;
-    for (const c of Object.keys(rowNode).sort((x, y) => Number(x) - Number(y))) {
+    for (const c of Object.keys(rowNode).sort(
+      (x, y) => Number(x) - Number(y),
+    )) {
       // Every present cell is a serialized record; absent cells remain undefined.
       const node = rowNode[c] as JsonRecord | undefined;
       if (!node || typeof node.formula !== 'string' || node.arrayInfo) continue;
@@ -29,14 +33,17 @@ export function coalesceSharedFormulas(table: JsonRecord): JsonRecord | undefine
       if (pattern === null) continue;
       let group = groups.get(pattern);
       if (!group)
-        groups.set(pattern, (group = {
-          text: node.formula,
-          baseRow: Number(r),
-          baseColumn: Number(c),
-          lastRow: Number(r),
-          lastColumn: Number(c),
-          cells: [],
-        }));
+        groups.set(
+          pattern,
+          (group = {
+            text: node.formula,
+            baseRow: Number(r),
+            baseColumn: Number(c),
+            lastRow: Number(r),
+            lastColumn: Number(c),
+            cells: [],
+          }),
+        );
       group.cells.push({ row: Number(r), col: Number(c) });
       group.lastRow = Math.max(group.lastRow, Number(r));
       group.lastColumn = Math.max(group.lastColumn, Number(c));

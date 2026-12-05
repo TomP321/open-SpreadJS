@@ -1,4 +1,12 @@
-import { ScalarValue, ReferenceValue, error, ErrorCode, CalcArray, isError, Value } from '../values.ts';
+import {
+  ScalarValue,
+  ReferenceValue,
+  error,
+  ErrorCode,
+  CalcArray,
+  isError,
+  Value,
+} from '../values.ts';
 import { scalarText } from './text-arguments.ts';
 import { define, type DefinedFunction } from './common.ts';
 
@@ -30,7 +38,8 @@ export const TEXT_ARRAY_CONVERSION_FUNCTIONS: DefinedFunction[] = [
       if (area.r2 > area.r1 || area.c2 > area.c1) return error(ErrorCode.value);
       resolved = ctx.host.getCellValue(area.sheet, area.r1, area.c1);
     } else if (value instanceof CalcArray) {
-      if (value.rowCount > 1 || value.colCount > 1) return error(ErrorCode.value);
+      if (value.rowCount > 1 || value.colCount > 1)
+        return error(ErrorCode.value);
       resolved = value.at(0, 0);
     }
     if (isError(resolved)) return resolved;
@@ -61,7 +70,9 @@ export const TEXT_ARRAY_CONVERSION_FUNCTIONS: DefinedFunction[] = [
       if (area.r1 === area.r2 && area.c1 === area.c2) {
         const cell = ctx.host.getCellValue(area.sheet, area.r1, area.c1);
         if (isError(cell)) return cell;
-        return format === 1 ? `{${arrayCellText(cell)}}` : arrayCellFlatText(cell);
+        return format === 1
+          ? `{${arrayCellText(cell)}}`
+          : arrayCellFlatText(cell);
       }
     }
     const matrix = args.matrix(0);

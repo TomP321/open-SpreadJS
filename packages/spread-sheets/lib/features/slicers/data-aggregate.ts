@@ -18,25 +18,49 @@ function std(numbers: number[], population: boolean): number {
   return Math.sqrt(variance(numbers, population));
 }
 
-export function generalSlicerDataAggregateData(receiver: GeneralSlicerData, columnName: string, aggregateType: number, range?: ISlicerRangeConditional): number {
+export function generalSlicerDataAggregateData(
+  receiver: GeneralSlicerData,
+  columnName: string,
+  aggregateType: number,
+  range?: ISlicerRangeConditional,
+): number {
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as GeneralDataState;
   const index = state.getColumnIndex(columnName);
   if (index < 0) return 0;
-  const values = state.data.map(row => cellValue(row[index])).filter(value => !range || inRange(value, range));
-  const numbers = values.map(asNumber).filter((value): value is number => value !== null);
+  const values = state.data
+    .map((row) => cellValue(row[index]))
+    .filter((value) => !range || inRange(value, range));
+  const numbers = values
+    .map(asNumber)
+    .filter((value): value is number => value !== null);
   switch (aggregateType) {
-    case SlicerAggregateType.count: return numbers.length;
-    case SlicerAggregateType.counta: return values.filter(v => v !== null && v !== undefined && v !== '').length;
-    case SlicerAggregateType.sum: return numbers.reduce((a, b) => a + b, 0);
-    case SlicerAggregateType.average: return numbers.length ? numbers.reduce((a, b) => a + b, 0) / numbers.length : 0;
-    case SlicerAggregateType.max: return numbers.length ? Math.max(...numbers) : 0;
-    case SlicerAggregateType.min: return numbers.length ? Math.min(...numbers) : 0;
-    case SlicerAggregateType.product: return numbers.reduce((a, b) => a * b, 1);
-    case SlicerAggregateType.stdev: return std(numbers, false);
-    case SlicerAggregateType.stdevp: return std(numbers, true);
-    case SlicerAggregateType.vars: return variance(numbers, false);
-    case SlicerAggregateType.varp: return variance(numbers, true);
-    default: return 0;
+    case SlicerAggregateType.count:
+      return numbers.length;
+    case SlicerAggregateType.counta:
+      return values.filter((v) => v !== null && v !== undefined && v !== '')
+        .length;
+    case SlicerAggregateType.sum:
+      return numbers.reduce((a, b) => a + b, 0);
+    case SlicerAggregateType.average:
+      return numbers.length
+        ? numbers.reduce((a, b) => a + b, 0) / numbers.length
+        : 0;
+    case SlicerAggregateType.max:
+      return numbers.length ? Math.max(...numbers) : 0;
+    case SlicerAggregateType.min:
+      return numbers.length ? Math.min(...numbers) : 0;
+    case SlicerAggregateType.product:
+      return numbers.reduce((a, b) => a * b, 1);
+    case SlicerAggregateType.stdev:
+      return std(numbers, false);
+    case SlicerAggregateType.stdevp:
+      return std(numbers, true);
+    case SlicerAggregateType.vars:
+      return variance(numbers, false);
+    case SlicerAggregateType.varp:
+      return variance(numbers, true);
+    default:
+      return 0;
   }
 }

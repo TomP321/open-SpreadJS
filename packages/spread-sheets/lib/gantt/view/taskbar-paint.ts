@@ -1,13 +1,27 @@
 import type { Task } from '../project.ts';
 import { ganttBarKind } from './taskbar-kind.ts';
-import { barStart, barFinish, ceilToDay, taskBarSpan, barDateLabel } from './chart-dates.ts';
-import { GANTT_DEFAULT_ROW_HEIGHT, GANTT_COLORS, HEADER_FONT } from './chart-constants.ts';
+import {
+  barStart,
+  barFinish,
+  ceilToDay,
+  taskBarSpan,
+  barDateLabel,
+} from './chart-dates.ts';
+import {
+  GANTT_DEFAULT_ROW_HEIGHT,
+  GANTT_COLORS,
+  HEADER_FONT,
+} from './chart-constants.ts';
 
 const COLORS = {
-  task: '#8ABBED', taskProgress: '#3B87D4',
-  summary: '#545454', projectSummary: '#B6B6B6',
-  manual: '#74CCD4', manualEdge: '#2BA3AD',
-  milestone: '#636363', manualMilestone: '#2BA3AD',
+  task: '#8ABBED',
+  taskProgress: '#3B87D4',
+  summary: '#545454',
+  projectSummary: '#B6B6B6',
+  manual: '#74CCD4',
+  manualEdge: '#2BA3AD',
+  milestone: '#636363',
+  manualMilestone: '#2BA3AD',
 };
 
 /** Paints one task's bar. Trial geometry at the 30px default row: leaf bars are 11px tall at
@@ -27,13 +41,19 @@ export function drawTaskbar(
 
   if (kind === 'projectSummary' || kind === 'summary') {
     if (!span) return;
-    const color = kind === 'projectSummary' ? COLORS.projectSummary : COLORS.summary;
+    const color =
+      kind === 'projectSummary' ? COLORS.projectSummary : COLORS.summary;
     const left = dateToX(span.start);
     const right = dateToX(span.finish);
     if (right < left) return;
     const capHeight = Math.max(4, Math.round(11 * scale));
     ctx.fillStyle = color;
-    ctx.fillRect(left, barTop, right - left + 1, Math.max(1, Math.round(2 * scale)));
+    ctx.fillRect(
+      left,
+      barTop,
+      right - left + 1,
+      Math.max(1, Math.round(2 * scale)),
+    );
     ctx.fillRect(left - 1, barTop, 4, capHeight);
     ctx.fillRect(right - 2, barTop, 4, capHeight);
     return;
@@ -42,7 +62,8 @@ export function drawTaskbar(
   if (kind === 'milestone' || kind === 'manualMilestone') {
     const at = barFinish(task) ?? barStart(task);
     if (!at) return;
-    const color = kind === 'milestone' ? COLORS.milestone : COLORS.manualMilestone;
+    const color =
+      kind === 'milestone' ? COLORS.milestone : COLORS.manualMilestone;
     const cx = dateToX(ceilToDay(at)) + 0.5;
     const cy = Math.round(rowTop + 13 * scale);
     // Trial diamond: 11x11 px at the row's default height (measured ink 986-996 x 137-147).
@@ -80,6 +101,11 @@ export function drawTaskbar(
   const complete = Math.max(0, Math.min(1, task.complete ?? 0));
   if (complete > 0) {
     ctx.fillStyle = kind === 'manual' ? COLORS.manualEdge : COLORS.taskProgress;
-    ctx.fillRect(left, barTop, Math.max(1, Math.round((right - left + 1) * complete)), barHeight);
+    ctx.fillRect(
+      left,
+      barTop,
+      Math.max(1, Math.round((right - left + 1) * complete)),
+      barHeight,
+    );
   }
 }

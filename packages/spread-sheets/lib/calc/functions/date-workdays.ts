@@ -1,7 +1,12 @@
 import { daySerial } from './date-arguments.ts';
 import { isWeekend } from './date-holidays.ts';
 
-export function networkDays(start: Date, end: Date, mask: boolean[], holidays: Set<number>): number {
+export function networkDays(
+  start: Date,
+  end: Date,
+  mask: boolean[],
+  holidays: Set<number>,
+): number {
   let sign = 1;
   let from = start;
   let to = end;
@@ -20,13 +25,23 @@ export function networkDays(start: Date, end: Date, mask: boolean[], holidays: S
   return sign * count;
 }
 
-export function workday(start: Date, days: number, mask: boolean[], holidays: Set<number>): Date {
+export function workday(
+  start: Date,
+  days: number,
+  mask: boolean[],
+  holidays: Set<number>,
+): Date {
   const direction = days >= 0 ? 1 : -1;
   let remaining = Math.abs(Math.trunc(days));
-  const cursor = new Date(start.getFullYear(), start.getMonth(), start.getDate());
+  const cursor = new Date(
+    start.getFullYear(),
+    start.getMonth(),
+    start.getDate(),
+  );
   while (remaining > 0) {
     cursor.setDate(cursor.getDate() + direction);
-    if (!isWeekend(cursor, mask) && !holidays.has(daySerial(cursor))) remaining--;
+    if (!isWeekend(cursor, mask) && !holidays.has(daySerial(cursor)))
+      remaining--;
   }
   return cursor;
 }

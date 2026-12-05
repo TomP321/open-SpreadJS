@@ -2,10 +2,26 @@ import type { GlobalToken } from 'antd';
 import type { TextColumnFormat } from '../data-engine.ts';
 import { paintCanvas } from './paint-preview-canvas.ts';
 
-export function renderTextColumnPreview(fields: string[][] | null, formats: TextColumnFormat[] | undefined, selectedColumn: number | undefined, onColumnClick: ((index: number) => void) | undefined, token: GlobalToken) {
+export function renderTextColumnPreview(
+  fields: string[][] | null,
+  formats: TextColumnFormat[] | undefined,
+  selectedColumn: number | undefined,
+  onColumnClick: ((index: number) => void) | undefined,
+  token: GlobalToken,
+) {
   const grid = fields ?? [];
   const width = grid.reduce((max, row) => Math.max(max, row.length), 0);
-  const texts = (formats ? [Array.from({ length: width }, (_, index) => formatName(formats[index] ?? { format: 'General', dateType: 'MDY' }))] : []).concat(grid);
+  const texts = (
+    formats
+      ? [
+          Array.from({ length: width }, (_, index) =>
+            formatName(
+              formats[index] ?? { format: 'General', dateType: 'MDY' },
+            ),
+          ),
+        ]
+      : []
+  ).concat(grid);
   const height = texts.length * 17;
   const paintGridPreview = (canvas: HTMLCanvasElement | null): void => {
     if (!canvas) return;
@@ -13,10 +29,18 @@ export function renderTextColumnPreview(fields: string[][] | null, formats: Text
     if (!measurement) return;
     measurement.font = '12px Calibri, sans-serif';
     const columnWidths = Array.from({ length: width }, (_, column) => {
-      const textWidth = Math.max(...texts.map((row) => measurement.measureText(String(row[column] ?? '')).width), 0);
+      const textWidth = Math.max(
+        ...texts.map(
+          (row) => measurement.measureText(String(row[column] ?? '')).width,
+        ),
+        0,
+      );
       return Math.max(90, Math.ceil(textWidth) + 10);
     });
-    const total = columnWidths.reduce((sum, columnWidth) => sum + columnWidth, 0);
+    const total = columnWidths.reduce(
+      (sum, columnWidth) => sum + columnWidth,
+      0,
+    );
     canvas.style.minWidth = `${total}px`;
     paintCanvas(canvas, (ctx) => {
       const ink = getComputedStyle(canvas).color;
@@ -27,12 +51,16 @@ export function renderTextColumnPreview(fields: string[][] | null, formats: Text
         for (let column = 0; column < width; column++) {
           const cellWidth = columnWidths[column];
           if (head) {
-            ctx.fillStyle = selectedColumn === column ? token.colorPrimary : token.colorBgContainer;
+            ctx.fillStyle =
+              selectedColumn === column
+                ? token.colorPrimary
+                : token.colorBgContainer;
             ctx.fillRect(x, rowIndex * 17, cellWidth, 17);
           }
           ctx.strokeStyle = token.colorBorderSecondary;
           ctx.strokeRect(x + 0.5, rowIndex * 17 + 0.5, cellWidth - 1, 16);
-          ctx.fillStyle = head && selectedColumn === column ? token.colorTextLightSolid : ink;
+          ctx.fillStyle =
+            head && selectedColumn === column ? token.colorTextLightSolid : ink;
           ctx.textBaseline = 'top';
           ctx.save();
           ctx.beginPath();
@@ -46,9 +74,21 @@ export function renderTextColumnPreview(fields: string[][] | null, formats: Text
     });
   };
   return (
-    <div style={{ overflow: 'auto', color: token.colorText }} className="gc-t2c-grid">
-      <canvas ref={paintGridPreview} className="gc-t2c-preview-canvas" data-w="100%" data-h={height}
-        style={{ width: '100%', height, display: 'block', cursor: onColumnClick ? 'pointer' : undefined }}
+    <div
+      style={{ overflow: 'auto', color: token.colorText }}
+      className="gc-t2c-grid"
+    >
+      <canvas
+        ref={paintGridPreview}
+        className="gc-t2c-preview-canvas"
+        data-w="100%"
+        data-h={height}
+        style={{
+          width: '100%',
+          height,
+          display: 'block',
+          cursor: onColumnClick ? 'pointer' : undefined,
+        }}
         onMouseDown={(event) => {
           if (!onColumnClick) return;
           const canvas = event.currentTarget;
@@ -56,16 +96,25 @@ export function renderTextColumnPreview(fields: string[][] | null, formats: Text
           if (!ctx) return;
           ctx.font = '12px Calibri, sans-serif';
           const columnWidths = Array.from({ length: width }, (_, column) => {
-            const textWidth = Math.max(...texts.map((row) => ctx.measureText(String(row[column] ?? '')).width), 0);
+            const textWidth = Math.max(
+              ...texts.map(
+                (row) => ctx.measureText(String(row[column] ?? '')).width,
+              ),
+              0,
+            );
             return Math.max(90, Math.ceil(textWidth) + 10);
           });
           const x = event.clientX - canvas.getBoundingClientRect().left;
           let acc = 0;
           for (let column = 0; column < width; column++) {
             acc += columnWidths[column];
-            if (x < acc) { onColumnClick(column); return; }
+            if (x < acc) {
+              onColumnClick(column);
+              return;
+            }
           }
-        }} />
+        }}
+      />
     </div>
   );
 }

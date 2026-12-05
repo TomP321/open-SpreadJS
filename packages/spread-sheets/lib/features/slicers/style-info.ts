@@ -12,9 +12,18 @@ import { setSlicerStyleFont } from './style-font.ts';
 export class SlicerStyleInfo {
   private props: JsonRecord = {};
   constructor(
-    backColor?: string, foreColor?: string, font?: string,
-    borderLeft?: SlicerBorder, borderTop?: SlicerBorder, borderRight?: SlicerBorder, borderBottom?: SlicerBorder,
-    textDecoration?: unknown, fontStyle?: string, fontWeight?: string, fontSize?: string, fontFamily?: string,
+    backColor?: string,
+    foreColor?: string,
+    font?: string,
+    borderLeft?: SlicerBorder,
+    borderTop?: SlicerBorder,
+    borderRight?: SlicerBorder,
+    borderBottom?: SlicerBorder,
+    textDecoration?: unknown,
+    fontStyle?: string,
+    fontWeight?: string,
+    fontSize?: string,
+    fontFamily?: string,
   ) {
     const set = (key: string, value: unknown): void => {
       if (value === undefined) return;
@@ -39,23 +48,61 @@ export class SlicerStyleInfo {
     this.props[key] = value instanceof SlicerBorder ? value.toJSON() : value;
     return this;
   }
-  backColor(value?: string | null): string | null | this { return this.prop('backColor', value); }
-  foreColor(value?: string | null): string | null | this { return this.prop('foreColor', value); }
-  textDecoration(value?: string | null): string | null | this { return this.prop('textDecoration', value); }
-  fontStyle(value?: string | null): string | null | this { return this.prop('fontStyle', value); }
-  fontWeight(value?: string | null): string | null | this { return this.prop('fontWeight', value); }
-  fontSize(value?: string | null): string | null | this { return this.prop('fontSize', value); }
-  fontFamily(value?: string | null): string | null | this { return this.prop('fontFamily', value); }
-  borderLeft(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderLeft', value); }
-  borderTop(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderTop', value); }
-  borderRight(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderRight', value); }
-  borderBottom(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderBottom', value); }
+  backColor(value?: string | null): string | null | this {
+    return this.prop('backColor', value);
+  }
+  foreColor(value?: string | null): string | null | this {
+    return this.prop('foreColor', value);
+  }
+  textDecoration(value?: string | null): string | null | this {
+    return this.prop('textDecoration', value);
+  }
+  fontStyle(value?: string | null): string | null | this {
+    return this.prop('fontStyle', value);
+  }
+  fontWeight(value?: string | null): string | null | this {
+    return this.prop('fontWeight', value);
+  }
+  fontSize(value?: string | null): string | null | this {
+    return this.prop('fontSize', value);
+  }
+  fontFamily(value?: string | null): string | null | this {
+    return this.prop('fontFamily', value);
+  }
+  borderLeft(
+    value?: SlicerBorder | JsonRecord | null,
+  ): SlicerBorder | JsonRecord | null | this {
+    return this.prop('borderLeft', value);
+  }
+  borderTop(
+    value?: SlicerBorder | JsonRecord | null,
+  ): SlicerBorder | JsonRecord | null | this {
+    return this.prop('borderTop', value);
+  }
+  borderRight(
+    value?: SlicerBorder | JsonRecord | null,
+  ): SlicerBorder | JsonRecord | null | this {
+    return this.prop('borderRight', value);
+  }
+  borderBottom(
+    value?: SlicerBorder | JsonRecord | null,
+  ): SlicerBorder | JsonRecord | null | this {
+    return this.prop('borderBottom', value);
+  }
   /** Legge la stringa font complessiva memorizzata, se presente; altrimenti compone i singoli campi del font. */
   font(value?: string | null): string | null | this {
     if (value === undefined) {
       if (typeof this.props.font === 'string') return this.props.font;
-      const parts = [this.props.fontStyle ?? 'normal', this.props.fontWeight ?? 'normal', this.props.fontSize ?? '', this.props.fontFamily ?? ''];
-      return parts.filter(part => part !== '').join(' ').trim();
+      const parts = [
+        this.props.fontStyle ?? 'normal',
+        this.props.fontWeight ?? 'normal',
+        this.props.fontSize ?? '',
+        this.props.fontFamily ?? '',
+      ];
+      return parts
+        .filter((part) => part !== '')
+        .join(' ')
+        .trim();
     }
     this.setFont(value);
     return this;
@@ -67,7 +114,13 @@ export class SlicerStyleInfo {
   setBorders(border: SlicerBorder): void {
     for (const key of SLICER_BORDER_KEYS) this.props[key] = border.toJSON();
   }
-  toJSON(): JsonRecord { return { ...this.props }; }
-  fromJSON(json: JsonRecord): void { this.props = { ...json }; }
-  raw(): JsonRecord { return this.props; }
+  toJSON(): JsonRecord {
+    return { ...this.props };
+  }
+  fromJSON(json: JsonRecord): void {
+    this.props = { ...json };
+  }
+  raw(): JsonRecord {
+    return this.props;
+  }
 }

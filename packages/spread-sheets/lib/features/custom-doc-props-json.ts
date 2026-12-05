@@ -9,7 +9,10 @@ interface CustomDocPropsState {
   pid: number;
 }
 
-export function restoreCustomDocProps(this: CustomDocPropsState, records: unknown): void {
+export function restoreCustomDocProps(
+  this: CustomDocPropsState,
+  records: unknown,
+): void {
   this.props.clear();
   this.records.clear();
   this.pid = 1;
@@ -20,7 +23,10 @@ export function restoreCustomDocProps(this: CustomDocPropsState, records: unknow
     const child = record.propertyItemChildElement;
     // OOXML property child records contain arbitrary value types.
     const entry = Object.entries<unknown>((child ?? {}) as JsonRecord)[0];
-    this.props.set(name, { name, value: entry ? decodeVt(entry[0], entry[1]) : '' });
+    this.props.set(name, {
+      name,
+      value: entry ? decodeVt(entry[0], entry[1]) : '',
+    });
     this.records.set(name, clone(record));
     const pid = Number(record.pid ?? 0);
     if (pid > this.pid) this.pid = pid;

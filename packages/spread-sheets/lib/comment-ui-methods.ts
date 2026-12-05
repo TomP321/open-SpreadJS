@@ -47,9 +47,23 @@ declare module './comment-ui.ts' {
 }
 /** Install extracted methods once, in their original order with class descriptors. */
 export function installCommentUiMethods(prototype: object): void {
-  for (const methods of [commentLayerMethods, commentConnectorMethods, commentPointerMethods, commentEditMethods, commentThreadActions, commentBoxMethods, commentBoxLayoutMethods, commentCardMethods, commentReplyMethods, commentMenuMethods, commentEditorMethods, commentPostMethods]) {
+  for (const methods of [
+    commentLayerMethods,
+    commentConnectorMethods,
+    commentPointerMethods,
+    commentEditMethods,
+    commentThreadActions,
+    commentBoxMethods,
+    commentBoxLayoutMethods,
+    commentCardMethods,
+    commentReplyMethods,
+    commentMenuMethods,
+    commentEditorMethods,
+    commentPostMethods,
+  ]) {
     const descriptors = Object.getOwnPropertyDescriptors(methods);
-    for (const descriptor of Object.values(descriptors)) descriptor.enumerable = false;
+    for (const descriptor of Object.values(descriptors))
+      descriptor.enumerable = false;
     Object.defineProperties(prototype, descriptors);
   }
 }

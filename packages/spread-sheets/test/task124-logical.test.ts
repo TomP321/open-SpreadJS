@@ -21,9 +21,11 @@ function norm(v: any): Rec {
   if (v === null || v === undefined) return { t: 'empty' };
   if (v instanceof Date) return { t: 'date', v: v.toISOString() };
   const ty = typeof v;
-  if (ty === 'number') return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
+  if (ty === 'number')
+    return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
   if (ty === 'boolean') return { t: 'bool', v };
-  if (ty === 'string') return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
+  if (ty === 'string')
+    return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
   if (Array.isArray(v)) return { t: 'arr', v: v.slice(0, 12).map(norm) };
   const s = String(v);
   if (s.startsWith('#')) return { t: 'err', v: s };
@@ -55,13 +57,34 @@ function eqv(a: Rec, b: Rec): boolean {
 }
 
 const CASES: { id: string; formula: string; expect: Rec }[] = [
-  { id: 'ERROR.TYPE#2', formula: 'ERROR.TYPE(A1:A3)', expect: { t: 'num', v: 3 } },
-  { id: 'ERROR.TYPE#3', formula: 'ERROR.TYPE(B1:C3)', expect: { t: 'num', v: 3 } },
+  {
+    id: 'ERROR.TYPE#2',
+    formula: 'ERROR.TYPE(A1:A3)',
+    expect: { t: 'num', v: 3 },
+  },
+  {
+    id: 'ERROR.TYPE#3',
+    formula: 'ERROR.TYPE(B1:C3)',
+    expect: { t: 'num', v: 3 },
+  },
   { id: 'ERROR.TYPE#4', formula: 'ERROR.TYPE(D1)', expect: { t: 'num', v: 2 } },
-  { id: 'IFS#4', formula: 'IFS(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'ISFORMULA#0', formula: 'ISFORMULA(1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'ISFORMULA#1', formula: 'ISFORMULA("foo")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'ISFORMULA#5', formula: 'ISFORMULA(0)', expect: { t: 'err', v: "#VALUE!" } },];
+  { id: 'IFS#4', formula: 'IFS(D1,1,2)', expect: { t: 'err', v: '#VALUE!' } },
+  {
+    id: 'ISFORMULA#0',
+    formula: 'ISFORMULA(1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'ISFORMULA#1',
+    formula: 'ISFORMULA("foo")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'ISFORMULA#5',
+    formula: 'ISFORMULA(0)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+];
 
 const wb = new GC.Spread.Sheets.Workbook();
 const sh = wb.getActiveSheet();

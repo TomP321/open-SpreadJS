@@ -55,16 +55,30 @@ allo smontaggio; aggiornare normalmente le prop non richiede di ricrearlo.
 
 ```tsx
 import {
-  Column, SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets,
+  Column,
+  SpreadSheets,
+  SpreadSheetsProvider,
+  Worksheet,
+  useSpreadSheets,
   type IEventTypeObj,
 } from '@sheetsmith/spread-sheets-react';
 
 function EditAmount() {
   const workbook = useSpreadSheets();
   return (
-    <button disabled={!workbook} onClick={() => workbook?.commandManager().execute({
-      cmd: 'editCell', row: 0, col: 0, newValue: 5,
-    })}>Set amount</button>
+    <button
+      disabled={!workbook}
+      onClick={() =>
+        workbook?.commandManager().execute({
+          cmd: 'editCell',
+          row: 0,
+          col: 0,
+          newValue: 5,
+        })
+      }
+    >
+      Set amount
+    </button>
   );
 }
 
@@ -73,8 +87,12 @@ export function Spreadsheet() {
     <SpreadSheetsProvider>
       <SpreadSheets
         hostStyle={{ height: 300 }}
-        workbookInitialized={workbook => workbook.getSheet(0).setValue(0, 0, 3)}
-        valueChanged={(event: IEventTypeObj, args) => console.log(event.type, args.newValue)}
+        workbookInitialized={(workbook) =>
+          workbook.getSheet(0).setValue(0, 0, 3)
+        }
+        valueChanged={(event: IEventTypeObj, args) =>
+          console.log(event.type, args.newValue)
+        }
       >
         <Worksheet name="Data" rowCount={50}>
           <Column width={120} headerText="Amount" />
@@ -94,14 +112,18 @@ gestisce il rendering. Se ti serve soltanto la callback, ometti il provider.
 ## Failure Mode: trattare l'host come una classe React
 
 **Wrong:**
+
 ```tsx
 const wrapper = new SpreadSheets({});
 ```
 
 **Correct:**
+
 ```tsx
-<SpreadSheets hostStyle={{ height: 300 }}
-  workbookInitialized={workbook => workbook.getSheet(0).setValue(0, 0, 3)} />
+<SpreadSheets
+  hostStyle={{ height: 300 }}
+  workbookInitialized={(workbook) => workbook.getSheet(0).setValue(0, 0, 3)}
+/>
 ```
 
 I componenti sono funzionali. Usa la callback di inizializzazione o l'hook
@@ -111,6 +133,7 @@ wrapper o conservare una ref alla classe.
 ## Failure Mode: chiamare l'hook senza provider
 
 **Wrong:**
+
 ```tsx
 <>
   <SpreadSheets />
@@ -119,6 +142,7 @@ wrapper o conservare una ref alla classe.
 ```
 
 **Correct:**
+
 ```tsx
 <SpreadSheetsProvider>
   <SpreadSheets hostStyle={{ height: 300 }} />
@@ -132,13 +156,17 @@ render. Usa un provider distinto per ciascun workbook.
 ## Failure Mode: leggere i dati del modello dal primo argomento dell'evento
 
 **Wrong:**
+
 ```tsx
-<SpreadSheets valueChanged={event => console.log(event.newValue)} />
+<SpreadSheets valueChanged={(event) => console.log(event.newValue)} />
 ```
 
 **Correct:**
+
 ```tsx
-<SpreadSheets valueChanged={(event, args) => console.log(event.type, args.newValue)} />
+<SpreadSheets
+  valueChanged={(event, args) => console.log(event.type, args.newValue)}
+/>
 ```
 
 È una callback del modello, non un evento DOM React. Leggi il valore dal

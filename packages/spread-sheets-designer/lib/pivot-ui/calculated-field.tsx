@@ -1,13 +1,22 @@
 import { Button, Flex, Typography } from 'antd';
 import { type FC, useState } from 'react';
-import { applyCalcFieldAdd, applyCalcFieldDelete, applyCalcFieldModify, calcFieldEntries } from '../pivot-designer.ts';
+import {
+  applyCalcFieldAdd,
+  applyCalcFieldDelete,
+  applyCalcFieldModify,
+  calcFieldEntries,
+} from '../pivot-designer.ts';
 import { T } from '../dialogs/t.ts';
 import { CalcFieldList } from './calc-field-list.tsx';
 import { CalcInputRow } from './calc-input-row.tsx';
 import { appendReference, stringList } from './calc-model.ts';
 import type { PivotBodyProps } from './types.ts';
 
-export const CalculatedFieldBody: FC<PivotBodyProps> = ({ designer, data, update }) => {
+export const CalculatedFieldBody: FC<PivotBodyProps> = ({
+  designer,
+  data,
+  update,
+}) => {
   const [name, setName] = useState(String(data.name ?? 'Field1'));
   const [formula, setFormula] = useState(String(data.formula ?? '= 0'));
   const [created, setCreated] = useState(() => stringList(data.calcFields));
@@ -25,17 +34,41 @@ export const CalculatedFieldBody: FC<PivotBodyProps> = ({ designer, data, update
     update('formula', next);
     setFormula(next);
   };
-  return <Flex vertical gap="small">
-    <CalcInputRow label={T('name2', 'Name:')} inputLabel={T('name', 'Name')} value={name} onChange={setName}
-      action={exists ? 'Modify' : 'Add'} onAction={() => {
-        if (exists) applyCalcFieldModify(designer, name, formula);
-        else applyCalcFieldAdd(designer, name, formula);
-        refresh();
-      }} />
-    <CalcInputRow label={T('formula', 'Formula:')} inputLabel={T('formula2', 'Formula')} value={formula} onChange={setFormula}
-      action={T('delete', 'Delete')} onAction={() => { applyCalcFieldDelete(designer, name); refresh(); }} />
-    <Typography.Text>{T('fields', 'Fields:')}</Typography.Text>
-    <CalcFieldList items={fields} selected={selected} onSelect={setSelected} label={T('fields2', 'Fields')} />
-    <Button size="small" onClick={insertField}>{T('insertField', 'Insert Field')}</Button>
-  </Flex>;
+  return (
+    <Flex vertical gap="small">
+      <CalcInputRow
+        label={T('name2', 'Name:')}
+        inputLabel={T('name', 'Name')}
+        value={name}
+        onChange={setName}
+        action={exists ? 'Modify' : 'Add'}
+        onAction={() => {
+          if (exists) applyCalcFieldModify(designer, name, formula);
+          else applyCalcFieldAdd(designer, name, formula);
+          refresh();
+        }}
+      />
+      <CalcInputRow
+        label={T('formula', 'Formula:')}
+        inputLabel={T('formula2', 'Formula')}
+        value={formula}
+        onChange={setFormula}
+        action={T('delete', 'Delete')}
+        onAction={() => {
+          applyCalcFieldDelete(designer, name);
+          refresh();
+        }}
+      />
+      <Typography.Text>{T('fields', 'Fields:')}</Typography.Text>
+      <CalcFieldList
+        items={fields}
+        selected={selected}
+        onSelect={setSelected}
+        label={T('fields2', 'Fields')}
+      />
+      <Button size="small" onClick={insertField}>
+        {T('insertField', 'Insert Field')}
+      </Button>
+    </Flex>
+  );
 };

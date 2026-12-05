@@ -1,6 +1,12 @@
 import { define, type DefinedFunction } from './common.ts';
 import { serialArg, dateArg } from './date-arguments.ts';
-import { isError, error, ErrorCode, dateToSerial, normalizeNumber } from '../values.ts';
+import {
+  isError,
+  error,
+  ErrorCode,
+  dateToSerial,
+  normalizeNumber,
+} from '../values.ts';
 import { days360, datedif, yearFrac } from './date-intervals.ts';
 
 export const DATE_INTERVAL_FUNCTIONS: DefinedFunction[] = [
@@ -19,7 +25,8 @@ export const DATE_INTERVAL_FUNCTIONS: DefinedFunction[] = [
     const end = dateArg(args, 1);
     if (isError(end)) return end;
     // TASK 124 (measured): a negative date argument answers #NUM! (DAYS360(0,-1)).
-    if (dateToSerial(start) < 0 || dateToSerial(end) < 0) return error(ErrorCode.num);
+    if (dateToSerial(start) < 0 || dateToSerial(end) < 0)
+      return error(ErrorCode.num);
     const european = args.isMissing(2) ? false : args.boolean(2);
     return days360(start, end, european);
   }),

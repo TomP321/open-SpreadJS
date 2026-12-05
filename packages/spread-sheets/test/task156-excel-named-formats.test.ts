@@ -22,8 +22,10 @@ const doc = (classes: string, body: string): string =>
 
 describe('TASK 156: Excel clipboard — td element rule and named formats (trial parity)', () => {
   it('applies the td element rule font to every cell, class rules overriding it', () => {
-    const html = doc('.xl65{font-weight:700;background:yellow;} .xl66{mso-number-format:"0\\.00";}',
-      '<tr><td class=xl65>Name</td><td>Pen</td><td class=xl66>1.50</td></tr>');
+    const html = doc(
+      '.xl65{font-weight:700;background:yellow;} .xl66{mso-number-format:"0\\.00";}',
+      '<tr><td class=xl65>Name</td><td>Pen</td><td class=xl66>1.50</td></tr>',
+    );
     const grid = parseExcelHtml(html);
     expect(grid).not.toBeNull();
     const [name, pen, num] = grid![0];
@@ -38,9 +40,43 @@ describe('TASK 156: Excel clipboard — td element rule and named formats (trial
   });
 
   it('maps the nine named formats the trial maps and keeps the rest verbatim', () => {
-    const names = ['General', 'Number', 'Currency', 'Accounting', 'Date', 'Long Date', 'Medium Date', 'Short Date', 'Long Time', 'Medium Time', 'Short Time', 'Percent', 'Fixed', 'Standard', 'Scientific'];
-    const mapped = ['General', 'Number', 'Currency', 'Accounting', 'Date', 'Long Date', 'd-mmm-yy', 'm/d/yyyy', 'h:mm:ss AM/PM', 'h:mm AM/PM', 'hh:mm', '0.00%', '0.00', '#,##0.00', '0.00E+00'];
-    const classes = names.map((n, i) => `.x6${i}{mso-number-format:"${n}";}`).join('\n');
+    const names = [
+      'General',
+      'Number',
+      'Currency',
+      'Accounting',
+      'Date',
+      'Long Date',
+      'Medium Date',
+      'Short Date',
+      'Long Time',
+      'Medium Time',
+      'Short Time',
+      'Percent',
+      'Fixed',
+      'Standard',
+      'Scientific',
+    ];
+    const mapped = [
+      'General',
+      'Number',
+      'Currency',
+      'Accounting',
+      'Date',
+      'Long Date',
+      'd-mmm-yy',
+      'm/d/yyyy',
+      'h:mm:ss AM/PM',
+      'h:mm AM/PM',
+      'hh:mm',
+      '0.00%',
+      '0.00',
+      '#,##0.00',
+      '0.00E+00',
+    ];
+    const classes = names
+      .map((n, i) => `.x6${i}{mso-number-format:"${n}";}`)
+      .join('\n');
     const body = `<tr>${names.map((_, i) => `<td class="x6${i}">1234.5</td>`).join('')}</tr>`;
     const grid = parseExcelHtml(doc(classes, body));
     expect(grid![0].map((cell) => cell.style?.formatter)).toEqual(mapped);
@@ -49,10 +85,14 @@ describe('TASK 156: Excel clipboard — td element rule and named formats (trial
   it('renders an epoch-day instant under `General` like the trial (12/30/1899 15:30:00)', () => {
     const formatter = new GeneralFormatter();
     formatter.formatString('General');
-    expect(formatter.format(new Date(1899, 11, 30, 15, 30, 0))).toBe('12/30/1899 15:30:00');
+    expect(formatter.format(new Date(1899, 11, 30, 15, 30, 0))).toBe(
+      '12/30/1899 15:30:00',
+    );
     expect(formatter.format(new Date(1899, 11, 30))).toBe('12/30/1899');
     // untouched paths keep rendering through the ssf engine (TASK 114/124 expectations)
-    expect(formatter.format(new Date(2024, 0, 5, 15, 30))).toBe('1/5/2024 15:30:00');
+    expect(formatter.format(new Date(2024, 0, 5, 15, 30))).toBe(
+      '1/5/2024 15:30:00',
+    );
     expect(formatter.format(1234.5)).toBe('1234.5');
   });
 });

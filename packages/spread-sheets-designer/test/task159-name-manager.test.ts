@@ -10,11 +10,24 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
-import { confirmDeleteName, deleteName, showNameManager, showNewName } from '../lib/designer-data-dialogs.ts';
+import {
+  confirmDeleteName,
+  deleteName,
+  showNameManager,
+  showNewName,
+} from '../lib/designer-data-dialogs.ts';
 import { definedNames } from '../lib/defined-names.ts';
 
-function makeDesigner(sheetNames: string[] = ['Data']): { d: any; workbook: any; opened: any[]; boxes: any[]; repaints: number[] } {
-  const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: Math.max(1, sheetNames.length) });
+function makeDesigner(sheetNames: string[] = ['Data']): {
+  d: any;
+  workbook: any;
+  opened: any[];
+  boxes: any[];
+  repaints: number[];
+} {
+  const workbook = new GC.Spread.Sheets.Workbook(undefined, {
+    sheetCount: Math.max(1, sheetNames.length),
+  });
   sheetNames.forEach((name, i) => workbook.getSheet(i).name(name));
   const opened: any[] = [];
   const boxes: any[] = [];
@@ -27,9 +40,16 @@ function makeDesigner(sheetNames: string[] = ['Data']): { d: any; workbook: any;
     invalidateNow: () => repaints.push(1),
     dialog: null as any,
     _dialogBelow: [] as any[],
-    showDialog: (name: string, data: any, success: (data: any) => void, error?: (e: any) => void, valid?: (data: any) => boolean) => {
+    showDialog: (
+      name: string,
+      data: any,
+      success: (data: any) => void,
+      error?: (e: any) => void,
+      valid?: (data: any) => boolean,
+    ) => {
       // Mirror the real TASK 148 plumbing: the open dialog parks below a newly shown one.
-      if (d.dialog && !d._dialogBelow.includes(d.dialog)) d._dialogBelow.push(d.dialog);
+      if (d.dialog && !d._dialogBelow.includes(d.dialog))
+        d._dialogBelow.push(d.dialog);
       const record = { name, data, ok: success, error, valid };
       opened.push(record);
       d.dialog = { name, data, success, error, valid };
@@ -42,7 +62,14 @@ function makeDesigner(sheetNames: string[] = ['Data']): { d: any; workbook: any;
       d.dialog = below;
       if (!submit) below.error?.(new Error('Cancelled'));
     },
-    showMessageBox: (text: string, title: string, icon: number, success?: (result: number) => void, _err?: unknown, buttons?: number) => {
+    showMessageBox: (
+      text: string,
+      title: string,
+      icon: number,
+      success?: (result: number) => void,
+      _err?: unknown,
+      buttons?: number,
+    ) => {
       boxes.push({ text, title, icon, buttons, success });
     },
   };
@@ -74,7 +101,10 @@ describe('TASK 159 Name Manager dialog flows (trial parity)', () => {
     workbook.addCustomName('Sales', 'Data!$A$1', 0, 0);
     showNameManager(d);
     const before = opened.length;
-    deleteName(d, definedNames(workbook).find((item) => item.name === 'Sales')!.id);
+    deleteName(
+      d,
+      definedNames(workbook).find((item) => item.name === 'Sales')!.id,
+    );
     expect(opened.length).toBe(before); // no re-show
     expect(repaints.length).toBeGreaterThan(0);
     expect(d.dialog?.name).toBe('nameManagerDialogTemplate');
@@ -87,13 +117,18 @@ describe('TASK 159 Name Manager dialog flows (trial parity)', () => {
     showNewName(d);
     const newName = opened[opened.length - 1];
     expect(newName.name).toBe('newNameTemplate');
-    newName.ok({ name: 'Sales', refersTo: '=Data!$A$1', scope: 'Workbook', comment: '' });
+    newName.ok({
+      name: 'Sales',
+      refersTo: '=Data!$A$1',
+      scope: 'Workbook',
+      comment: '',
+    });
     // TASK 159 (w11 official: after_add_ok = ONE Name Manager): OK must not open another one.
     expect(opened.length).toBe(2);
     expect(workbook.getCustomName('Sales')).toBeTruthy();
   });
 
-  it('the Refer-to prefill quotes a cell-reference-like sheet name like the trial (=\'F159\'!$A$1) but not Sheet1/Data2', () => {
+  it("the Refer-to prefill quotes a cell-reference-like sheet name like the trial (='F159'!$A$1) but not Sheet1/Data2", () => {
     const { d, workbook, opened } = makeDesigner(['F159']);
     const sheet = workbook.getSheet(0);
     sheet.setActiveCell(0, 0);

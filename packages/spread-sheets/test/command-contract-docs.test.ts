@@ -21,14 +21,20 @@ it('publishes original command, enum, transaction and event documentation withou
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(9);
   expect(documented).toContain('Codici numerici dei tasti');
-  expect(documented).toContain('Avvia la registrazione delle modifiche alle celle');
+  expect(documented).toContain(
+    'Avvia la registrazione delle modifiche alle celle',
+  );
   expect(documented).toContain('Catalogo dei nomi degli eventi comuni');
   expect(documented).toContain('Nomi usati per registrare gli handler');
   expect(documented.match(/\/\*\*/g)).toHaveLength(9);
-  expect(documented).toContain('declare namespace Other { enum Key { enter = 13 } function startTransaction(): void; }');
+  expect(documented).toContain(
+    'declare namespace Other { enum Key { enter = 13 } function startTransaction(): void; }',
+  );
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

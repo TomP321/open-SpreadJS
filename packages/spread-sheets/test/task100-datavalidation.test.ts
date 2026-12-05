@@ -45,7 +45,10 @@ describe('DataValidation factories', () => {
     expect(dv.isValid(sheet(), 0, 0, new Date(2023, 11, 31))).toBe(false);
   });
   it('createTimeValidator compares cell values as times', () => {
-    const dv = DV.createTimeValidator(Ops.greaterThan, new Date(2024, 0, 1, 8, 0));
+    const dv = DV.createTimeValidator(
+      Ops.greaterThan,
+      new Date(2024, 0, 1, 8, 0),
+    );
     expect(dv.type()).toBe(DV.CriteriaType.time);
     expect(dv.isValid(sheet(), 0, 0, new Date(2024, 0, 1, 12, 0))).toBe(true);
     expect(dv.isValid(sheet(), 0, 0, new Date(2024, 0, 1, 6, 0))).toBe(false);
@@ -77,7 +80,10 @@ describe('DataValidation.DefaultDataValidator', () => {
   });
   it('condition gets and sets the backing Condition', () => {
     const dv = make();
-    const condition = new CF.Condition(CF.ConditionType.numberCondition, { compareType: Ops.equalsTo, expected: 4 });
+    const condition = new CF.Condition(CF.ConditionType.numberCondition, {
+      compareType: Ops.equalsTo,
+      expected: 4,
+    });
     dv.condition(condition);
     expect(dv.condition()).toBe(condition);
   });

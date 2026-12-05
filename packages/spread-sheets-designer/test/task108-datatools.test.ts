@@ -27,7 +27,11 @@ describe('Subtotal defaults (TASK 108)', () => {
   }
 
   it('checks only the last column of the range', () => {
-    const { designer } = designerWith([['Region', 'Q1', 'Q2'], ['East', 1, 2], ['West', 3, 4]]);
+    const { designer } = designerWith([
+      ['Region', 'Q1', 'Q2'],
+      ['East', 1, 2],
+      ['West', 3, 4],
+    ]);
     const data = subtotalDataFromSelection(designer) as any;
     expect(data.checked).toEqual([false, false, true]);
   });
@@ -35,23 +39,54 @@ describe('Subtotal defaults (TASK 108)', () => {
   it('with nothing checked inserts the summary rows but writes no formulas', () => {
     const wb = new GC.Spread.Sheets.Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, [['Region', 'Amount'], ['East', 10], ['East', 20], ['West', 30]] as any);
+    sheet.setArray(0, 0, [
+      ['Region', 'Amount'],
+      ['East', 10],
+      ['East', 20],
+      ['West', 30],
+    ] as any);
     applySubtotalToSheet(sheet, {
-      region: { row: 0, col: 0, rowCount: 4, colCount: 2 }, groupColumn: 0, fn: 'Sum',
-      columns: [], replace: true, pageBreak: false, summaryBelow: true,
+      region: { row: 0, col: 0, rowCount: 4, colCount: 2 },
+      groupColumn: 0,
+      fn: 'Sum',
+      columns: [],
+      replace: true,
+      pageBreak: false,
+      summaryBelow: true,
     } as any);
-    expect([0, 1, 2, 3, 4, 5, 6].map((r) => sheet.getValue(r, 0)))
-      .toEqual(['Region', 'East', 'East', 'East Total', 'West', 'West Total', 'Grand Total']);
-    expect([3, 5, 6].map((r) => sheet.getFormula(r, 1) || null)).toEqual([null, null, null]);
-    expect([3, 5, 6].map((r) => sheet.getValue(r, 1))).toEqual([null, null, null]);
+    expect([0, 1, 2, 3, 4, 5, 6].map((r) => sheet.getValue(r, 0))).toEqual([
+      'Region',
+      'East',
+      'East',
+      'East Total',
+      'West',
+      'West Total',
+      'Grand Total',
+    ]);
+    expect([3, 5, 6].map((r) => sheet.getFormula(r, 1) || null)).toEqual([
+      null,
+      null,
+      null,
+    ]);
+    expect([3, 5, 6].map((r) => sheet.getValue(r, 1))).toEqual([
+      null,
+      null,
+      null,
+    ]);
   });
 });
 
 describe('Insert Function category labels (TASK 108)', () => {
   it('shows the trial full names, not the short ribbon labels', () => {
-    expect(functionCategoryDisplay(resources, 'Date and Time')).toBe('Date and Time');
-    expect(functionCategoryDisplay(resources, 'Lookup and Reference')).toBe('Lookup and Reference');
-    expect(functionCategoryDisplay(resources, 'Math and Trigonometry')).toBe('Math and Trigonometry');
+    expect(functionCategoryDisplay(resources, 'Date and Time')).toBe(
+      'Date and Time',
+    );
+    expect(functionCategoryDisplay(resources, 'Lookup and Reference')).toBe(
+      'Lookup and Reference',
+    );
+    expect(functionCategoryDisplay(resources, 'Math and Trigonometry')).toBe(
+      'Math and Trigonometry',
+    );
     // The ribbon keeps its own (short) resources:
     const ribbon = (resources as any).ribbon;
     expect(ribbon.commands.formulaDateTime).toBe('Date & Time');

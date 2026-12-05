@@ -7,7 +7,10 @@ import type { SerializationOptions } from '../sheet-common.ts';
 import type { Workbook } from '../workbook.ts';
 import { workbookState } from './state.ts';
 
-export function workbookJSONBase(this: Workbook, options: SerializationOptions): JsonRecord {
+export function workbookJSONBase(
+  this: Workbook,
+  options: SerializationOptions,
+): JsonRecord {
   const state = workbookState(this);
   /* Trial (TASK 75 sweep): serialization always reflects the latest computed values —
    * pending recalc work (dirty/queued cells) is drained first. Cheap when idle. */
@@ -29,7 +32,8 @@ export function workbookJSONBase(this: Workbook, options: SerializationOptions):
     version: '19.2.5',
     name: this.name,
     docProps: this.docProps._toJSON(),
-    sheetCount: this.sheets.filter(sheet => !(sheet instanceof TableSheet)).length,
+    sheetCount: this.sheets.filter((sheet) => !(sheet instanceof TableSheet))
+      .length,
   };
   Object.assign(result, optionDifferences(this.options, workbookDefaults));
   /* TASK 75: the trial serialises the whole focusCell record (including its default
@@ -37,7 +41,10 @@ export function workbookJSONBase(this: Workbook, options: SerializationOptions):
    * colour. The record itself only exists after the Focus Cell command ran. */
   const focusCell = this.options.focusCell;
   if (focusCell && typeof focusCell === 'object' && !Array.isArray(focusCell)) {
-    const merged: JsonRecord = { ...workbookDefaults.focusCell, ...clone(focusCell) };
+    const merged: JsonRecord = {
+      ...workbookDefaults.focusCell,
+      ...clone(focusCell),
+    };
     if (merged.enabled !== false) result.focusCell = merged;
   }
   result.customList = clone(this.options.customList);

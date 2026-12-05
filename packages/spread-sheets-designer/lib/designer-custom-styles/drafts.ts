@@ -12,7 +12,10 @@ export interface TableStyleDraft {
 
 /* ---------------------------------------------------------- cell states --- */
 
-export interface CellStatesDraft { rows: CellStateRow[] | null; creating: CellStateRow | null }
+export interface CellStatesDraft {
+  rows: CellStateRow[] | null;
+  creating: CellStateRow | null;
+}
 
 /* --------------------------------------- TASK 93: New Pivot Table Style --- */
 

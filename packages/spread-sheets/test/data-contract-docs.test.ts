@@ -17,11 +17,17 @@ it('publishes the six GC.Data declaration docs without altering types or the She
   expect(documented.match(/\/\*\*/g)).toHaveLength(6);
   expect(documented).toContain('Registro delle tabelle dati per nome');
   expect(documented).toContain('Proiezione di una tabella');
-  expect(documented).toContain('hasRowState di TableSheet riconosce attualmente');
-  expect(documented).toContain('declare namespace GC.Spread.Sheets { enum RowColumnStates { invalid = 2 } class Table {} }');
+  expect(documented).toContain(
+    'hasRowState di TableSheet riconosce attualmente',
+  );
+  expect(documented).toContain(
+    'declare namespace GC.Spread.Sheets { enum RowColumnStates { invalid = 2 } class Table {} }',
+  );
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

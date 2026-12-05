@@ -14,9 +14,16 @@ interface DialogFooterProps {
 export const DialogFooter: FC<DialogFooterProps> = ({ buttons, ...props }) => {
   const { token } = theme.useToken();
   return (
-    <Flex data-dialog-footer="" gap="small" wrap justify="end"
-      style={{ padding: token.paddingXS, flexShrink: 0 }}>
-      {buttons.map((button, index) => <DialogFooterButton key={index} button={button} {...props} />)}
+    <Flex
+      data-dialog-footer=""
+      gap="small"
+      wrap
+      justify="end"
+      style={{ padding: token.paddingXS, flexShrink: 0 }}
+    >
+      {buttons.map((button, index) => (
+        <DialogFooterButton key={index} button={button} {...props} />
+      ))}
     </Flex>
   );
 };

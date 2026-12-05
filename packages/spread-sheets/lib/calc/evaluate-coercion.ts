@@ -1,6 +1,25 @@
 import { type EvalContext } from './evaluate-types.ts';
-import { Value, Missing, ScalarValue, MissingValue, ReferenceValue, error, ErrorCode, CalcArray, isLambda, parseNumberText, raise, dateToSerial, isError, raiseError, numberToText } from './values.ts';
-import { implicitIntersect, ExternalRangeArray } from './evaluate-intersection.ts';
+import {
+  Value,
+  Missing,
+  ScalarValue,
+  MissingValue,
+  ReferenceValue,
+  error,
+  ErrorCode,
+  CalcArray,
+  isLambda,
+  parseNumberText,
+  raise,
+  dateToSerial,
+  isError,
+  raiseError,
+  numberToText,
+} from './values.ts';
+import {
+  implicitIntersect,
+  ExternalRangeArray,
+} from './evaluate-intersection.ts';
 
 /** Converts any value to its scalar (non-reference, non-array) form. */
 export function scalar(ctx: EvalContext, value: Value | Missing): ScalarValue {
@@ -11,8 +30,10 @@ export function scalar(ctx: EvalContext, value: Value | Missing): ScalarValue {
   if (value instanceof ExternalRangeArray) {
     const bounds = value.bounds;
     // The intersection bounds guarantee the addressed entry in the loaded range.
-    if (bounds.r1 === bounds.r2 && bounds.c1 <= ctx.col && ctx.col <= bounds.c2) return scalar(ctx, value.array[0]![ctx.col - bounds.c1]!);
-    if (bounds.c1 === bounds.c2 && bounds.r1 <= ctx.row && ctx.row <= bounds.r2) return scalar(ctx, value.array[ctx.row - bounds.r1]![0]!);
+    if (bounds.r1 === bounds.r2 && bounds.c1 <= ctx.col && ctx.col <= bounds.c2)
+      return scalar(ctx, value.array[0]![ctx.col - bounds.c1]!);
+    if (bounds.c1 === bounds.c2 && bounds.r1 <= ctx.row && ctx.row <= bounds.r2)
+      return scalar(ctx, value.array[ctx.row - bounds.r1]![0]!);
     return error(ErrorCode.value);
   }
   if (value instanceof CalcArray) return value.at(0, 0);

@@ -16,14 +16,20 @@ export function rangesFromJSON(value: unknown): Range[] {
   return ranges.map((raw) => {
     // Range restore expects records; preserve access to raw fields without new validation.
     const json = asRecord(raw);
-    return new Range(Number(json.row), Number(json.col), Number(json.rowCount), Number(json.colCount));
+    return new Range(
+      Number(json.row),
+      Number(json.col),
+      Number(json.rowCount),
+      Number(json.colCount),
+    );
   });
 }
 
 export function styleOrUndefined(value: unknown): Style | undefined {
   if (!value) return undefined;
   if (value instanceof Style) return value;
-  if (typeof value === 'string') return Object.assign(new Style(), { parentName: value });
+  if (typeof value === 'string')
+    return Object.assign(new Style(), { parentName: value });
   // The string input was handled above; preserve the deserializer result and Style contract.
   return styleFromJSON(value) as Style;
 }

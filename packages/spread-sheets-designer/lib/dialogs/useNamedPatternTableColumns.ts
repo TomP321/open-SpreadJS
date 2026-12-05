@@ -5,7 +5,10 @@ export interface NamedPattern {
   pattern: string;
 }
 
-export const useNamedPatternTableColumns = (nameLabel: string, patternLabel: string): TableColumnsType<NamedPattern> => [
+export const useNamedPatternTableColumns = (
+  nameLabel: string,
+  patternLabel: string,
+): TableColumnsType<NamedPattern> => [
   { title: nameLabel, dataIndex: 'name', key: 'name', ellipsis: true },
   { title: patternLabel, dataIndex: 'pattern', key: 'pattern', ellipsis: true },
 ];

@@ -1,6 +1,14 @@
 import { define, type DefinedFunction } from './common.ts';
 import { gate } from './dynamic-coercion.ts';
-import { isLambda, error, ErrorCode, Value, isError, isArray, CalcArray } from '../values.ts';
+import {
+  isLambda,
+  error,
+  ErrorCode,
+  Value,
+  isError,
+  isArray,
+  CalcArray,
+} from '../values.ts';
 import { mapLambda } from './dynamic-map-functions.ts';
 
 export const DYNAMIC_MAKEARRAY_FUNCTIONS: DefinedFunction[] = [

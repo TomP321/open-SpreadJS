@@ -6,14 +6,26 @@ function toHalfWidth(text: string): string {
   let result = '';
   for (const char of text) {
     const code = char.codePointAt(0)!;
-    if (code >= 0xff01 && code <= 0xff5e) result += String.fromCharCode(code - 0xfee0);
+    if (code >= 0xff01 && code <= 0xff5e)
+      result += String.fromCharCode(code - 0xfee0);
     else if (code === 0x3000) result += ' ';
     else result += char;
   }
   return result;
 }
 
-const THAI_DIGITS = ['ศูนย์', 'หนึ่ง', 'สอง', 'สาม', 'สี่', 'ห้า', 'หก', 'เจ็ด', 'แปด', 'เก้า'];
+const THAI_DIGITS = [
+  'ศูนย์',
+  'หนึ่ง',
+  'สอง',
+  'สาม',
+  'สี่',
+  'ห้า',
+  'หก',
+  'เจ็ด',
+  'แปด',
+  'เก้า',
+];
 
 const THAI_PLACES = ['', 'สิบ', 'ร้อย', 'พัน', 'หมื่น', 'แสน'];
 

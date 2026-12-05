@@ -17,7 +17,9 @@ export interface PrintInfoInternals {
   firstPageNumber(value: number | null): unknown;
 }
 
-export function printInfoInternals(printInfo: PrintInfo): PrintInfoInternals & PrintInfo {
+export function printInfoInternals(
+  printInfo: PrintInfo,
+): PrintInfoInternals & PrintInfo {
   return extendView<PrintInfoInternals, PrintInfo>(printInfo);
 }
 

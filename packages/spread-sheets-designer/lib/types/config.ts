@@ -1,5 +1,5 @@
-import type { ICommand } from "./command.ts";
-import type { IRibbonPanel, IRibbonPanelConfig } from "./ribbon.ts";
+import type { ICommand } from './command.ts';
+import type { IRibbonPanel, IRibbonPanelConfig } from './ribbon.ts';
 
 /**
  * Descrive un pannello laterale con posizione, dimensioni CSS e nome del template UI. Non tutte le opzioni hanno un comportamento dedicato.
@@ -7,7 +7,7 @@ import type { IRibbonPanel, IRibbonPanelConfig } from "./ribbon.ts";
  * const panel: ISidePanel = { position: 'right', uiTemplate: 'customPanel' };
  */
 export interface ISidePanel {
-  position: "left" | "right" | "top" | "bottom" | "full" | "floating" | "popup";
+  position: 'left' | 'right' | 'top' | 'bottom' | 'full' | 'floating' | 'popup';
   width?: string;
   height?: string;
   minWidth?: string;

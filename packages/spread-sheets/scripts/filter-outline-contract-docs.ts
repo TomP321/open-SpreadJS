@@ -4,7 +4,7 @@ const sources = {
   'Filter.RowFilterBase': 'features/filters.ts',
   'Filter.HideRowFilter': 'features/filters.ts',
   'Filter.FilterActionType': 'generated/enums.ts',
-  'SortState': 'generated/enums.ts',
+  SortState: 'generated/enums.ts',
   'Outlines.Outline': 'features/outlines.ts',
   'Outlines.OutlineInfo': 'features/outline-info.ts',
   'Outlines.OutlineDirection': 'generated/enums.ts',

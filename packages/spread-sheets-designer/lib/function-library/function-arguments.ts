@@ -18,7 +18,9 @@ export function functionArgumentRows(name: string): string[] {
   const parameters = functionParameters(name);
   const repeating = parameters.some((parameter) => parameter.trim() === '...');
   return parameters
-    .map((parameter) => (repeating ? parameter.replace(/^\[|\]$/g, '').trim() : parameter.trim()))
+    .map((parameter) =>
+      repeating ? parameter.replace(/^\[|\]$/g, '').trim() : parameter.trim(),
+    )
     .filter((parameter) => parameter.length > 0 && parameter !== '...');
 }
 
@@ -38,7 +40,16 @@ export function functionSignature(name: string): string {
  * shown, without the `=` the trial puts in front of every field. The name and
  * the separator follow the active calc language package (TASK 89).
  */
-export function formulaFromArguments(name: string, args: (string | undefined)[]): string {
-  const values = args.map((value) => String(value ?? '').replace(/^=/, '').trim()).filter((value) => value.length > 0);
+export function formulaFromArguments(
+  name: string,
+  args: (string | undefined)[],
+): string {
+  const values = args
+    .map((value) =>
+      String(value ?? '')
+        .replace(/^=/, '')
+        .trim(),
+    )
+    .filter((value) => value.length > 0);
   return `${functionDisplayName(name)}(${values.join(functionListSeparator())})`;
 }

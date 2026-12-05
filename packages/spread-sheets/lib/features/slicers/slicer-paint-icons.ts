@@ -5,7 +5,12 @@
  * (x width-53..width-47). No hover state: the icon only highlights via the
  * amber box when multi-select is ON.
  */
-export function paintMultiIcon(ctx: CanvasRenderingContext2D, x: number, centerY: number, zoom: number): void {
+export function paintMultiIcon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  centerY: number,
+  zoom: number,
+): void {
   const rows = [centerY - 8, centerY - 3, centerY + 2];
   ctx.save();
   ctx.fillStyle = '#666666';
@@ -29,7 +34,13 @@ export function paintMultiIcon(ctx: CanvasRenderingContext2D, x: number, centerY
  * plus a light-gray X badge right of the stem; both turn red (#e75a51) while a
  * filter is on or the icon is hovered.
  */
-export function paintFunnel(ctx: CanvasRenderingContext2D, x: number, centerY: number, zoom: number, active: boolean): void {
+export function paintFunnel(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  centerY: number,
+  zoom: number,
+  active: boolean,
+): void {
   const cy = Math.round(centerY);
   const fx = Math.round(x);
   ctx.save();

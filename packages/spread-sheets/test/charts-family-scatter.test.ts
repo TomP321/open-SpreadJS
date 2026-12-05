@@ -26,13 +26,28 @@ function sheetWithFixture() {
 }
 
 function spaceOf(chart: any): any {
-  return chart.toJSON().shapeData.graphicFrame.graphic.graphicData.chart.chartSpace;
+  return chart.toJSON().shapeData.graphicFrame.graphic.graphicData.chart
+    .chartSpace;
 }
 
 function add(type: keyof typeof ChartType) {
   const { wb, sheet } = sheetWithFixture();
-  const chart = sheet.charts.add('C', (ChartType as any)[type], 200, 10, 420, 280, 'A1:D4');
-  return { wb, sheet, chart, space: spaceOf(chart), group: spaceOf(chart).chart.plotArea.chartGroups[0] };
+  const chart = sheet.charts.add(
+    'C',
+    (ChartType as any)[type],
+    200,
+    10,
+    420,
+    280,
+    'A1:D4',
+  );
+  return {
+    wb,
+    sheet,
+    chart,
+    space: spaceOf(chart),
+    group: spaceOf(chart).chart.plotArea.chartGroups[0],
+  };
 }
 
 /** Replace the per-workbook random axis ids so trees compare literally. */
@@ -40,10 +55,14 @@ function normalize(json: unknown): unknown {
   const AX = '<axId>';
   const walk = (node: unknown): void => {
     if (!node || typeof node !== 'object') return;
-    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (Array.isArray(node)) {
+      node.forEach(walk);
+      return;
+    }
     const rec = node as Record<string, unknown>;
     for (const [key, value] of Object.entries(rec)) {
-      if ((key === 'axId' || key === 'crossAx') && typeof value === 'number') rec[key] = AX;
+      if ((key === 'axId' || key === 'crossAx') && typeof value === 'number')
+        rec[key] = AX;
       if (key === 'axId' && Array.isArray(value)) rec[key] = [AX, AX];
       else if (key !== 'id') walk(value);
     }
@@ -85,18 +104,31 @@ describe('scatter variant templates (trial-observed chartSpace)', () => {
     const smooth = add('xyScatterSmooth').group.ser[0];
     expect(smooth.smooth).toBe(true);
     expect(smooth.spPr.ln).toEqual({ w: 2 });
-    expect(add('xyScatter').group.ser[0].spPr.ln).toEqual({ noFill: true, w: 2 });
+    expect(add('xyScatter').group.ser[0].spPr.ln).toEqual({
+      noFill: true,
+      w: 2,
+    });
   });
 
   it('NoMarkers variants write marker {symbol:4} without a size', () => {
-    expect(add('xyScatterSmoothNoMarkers').group.ser[0].marker).toEqual({ symbol: 4 });
-    expect(add('xyScatterLinesNoMarkers').group.ser[0].marker).toEqual({ symbol: 4 });
+    expect(add('xyScatterSmoothNoMarkers').group.ser[0].marker).toEqual({
+      symbol: 4,
+    });
+    expect(add('xyScatterLinesNoMarkers').group.ser[0].marker).toEqual({
+      symbol: 4,
+    });
   });
 
   it('series getters report smooth for every scatter variant except plain xyScatter', () => {
-    expect((add('xyScatterLines').chart.series().get(0) as any)?.smooth).toBe(false);
-    expect((add('xyScatterSmooth').chart.series().get(0) as any)?.smooth).toBe(true);
-    expect('smooth' in (add('xyScatter').chart.series().get(0) as any)).toBe(false);
+    expect((add('xyScatterLines').chart.series().get(0) as any)?.smooth).toBe(
+      false,
+    );
+    expect((add('xyScatterSmooth').chart.series().get(0) as any)?.smooth).toBe(
+      true,
+    );
+    expect('smooth' in (add('xyScatter').chart.series().get(0) as any)).toBe(
+      false,
+    );
   });
 });
 
@@ -119,20 +151,31 @@ describe('bubble template (trial-observed)', () => {
     const ser1 = group.ser[1];
     expect(ser1.tx.strRef.f).toBe('Sheet1!$A$4');
     expect(ser1.yVal.numRef.f).toBe('Sheet1!$B$4:$D$4');
-    expect(ser1.bubbleSize.numLit).toEqual({ formatCode: 'General', ptCount: 3, pt: ['1', '1', '1'] });
+    expect(ser1.bubbleSize.numLit).toEqual({
+      formatCode: 'General',
+      ptCount: 3,
+      pt: ['1', '1', '1'],
+    });
   });
 
   it('bubble series expose bubbleSizes and bubbleScale through the public getter', () => {
     const chart = add('bubble').chart;
-    expect((chart.series().get(0) as any)?.bubbleSizes).toBe('Sheet1!$B$3:$D$3');
+    expect((chart.series().get(0) as any)?.bubbleSizes).toBe(
+      'Sheet1!$B$3:$D$3',
+    );
     expect((chart.series().get(0) as any)?.bubbleScale).toBe(100);
     // The trial omits `bubbleSizes` for the literal-1 fallback series.
     expect('bubbleSizes' in (chart.series().get(1) as any)).toBe(false);
   });
 
   it('line-drawing scatter series read back the palette border color; xyScatter stays empty', () => {
-    expect((add('xyScatterLines').chart.series().get(0) as any)?.border.color).toBe('accent 1 0');
-    expect((add('xyScatterSmoothNoMarkers').chart.series().get(1) as any)?.border.color).toBe('accent 2 0');
+    expect(
+      (add('xyScatterLines').chart.series().get(0) as any)?.border.color,
+    ).toBe('accent 1 0');
+    expect(
+      (add('xyScatterSmoothNoMarkers').chart.series().get(1) as any)?.border
+        .color,
+    ).toBe('accent 2 0');
   });
 
   it('bubble axes are both numeric (axisType 3) without x-axis gridlines', () => {
@@ -174,18 +217,28 @@ describe('radar templates (trial-observed)', () => {
   });
 
   it('radar value axis lineStyle reads back an empty color (trial)', () => {
-    expect((add('radar').chart.axes() as any).primaryValue.lineStyle.color).toBe('');
+    expect(
+      (add('radar').chart.axes() as any).primaryValue.lineStyle.color,
+    ).toBe('');
   });
 });
 
 describe('series() public getters of family 2', () => {
   it('maps every family-2 chart type through ChartType', () => {
     const cases: [keyof typeof ChartType, number][] = [
-      ['xyScatterSmooth', 33], ['xyScatterSmoothNoMarkers', 34], ['xyScatterLines', 35],
-      ['xyScatterLinesNoMarkers', 36], ['bubble', 11], ['radar', 2], ['radarMarkers', 42], ['radarFilled', 43],
+      ['xyScatterSmooth', 33],
+      ['xyScatterSmoothNoMarkers', 34],
+      ['xyScatterLines', 35],
+      ['xyScatterLinesNoMarkers', 36],
+      ['bubble', 11],
+      ['radar', 2],
+      ['radarMarkers', 42],
+      ['radarFilled', 43],
     ];
     for (const [type, expected] of cases)
-      expect((add(type).chart.series().get(0) as any)?.chartType).toBe(expected);
+      expect((add(type).chart.series().get(0) as any)?.chartType).toBe(
+        expected,
+      );
   });
 });
 
@@ -222,21 +275,36 @@ describe('paint model of family 2 (trial-measured geometry)', () => {
   });
 
   it('scatter variants flag the connector line in the paint model', () => {
-    const lines = buildPaintModel(add('xyScatterLines').chart as any, add('xyScatterLines').sheet as any);
+    const lines = buildPaintModel(
+      add('xyScatterLines').chart as any,
+      add('xyScatterLines').sheet as any,
+    );
     expect(lines.groups[0].series[0].hasLine).toBe(true);
-    const plain = buildPaintModel(add('xyScatter').chart as any, add('xyScatter').sheet as any);
+    const plain = buildPaintModel(
+      add('xyScatter').chart as any,
+      add('xyScatter').sheet as any,
+    );
     expect(plain.groups[0].series[0].hasLine).toBe(false);
   });
 
   it('family-2 charts round-trip through workbook JSON', () => {
-    for (const type of ['bubble', 'radar', 'radarFilled', 'xyScatterSmooth'] as const) {
+    for (const type of [
+      'bubble',
+      'radar',
+      'radarFilled',
+      'xyScatterSmooth',
+    ] as const) {
       const { wb, chart } = add(type);
       const wb2 = new Workbook();
       wb2.fromJSON(wb.toJSON());
       const restored = wb2.getSheet(0).charts.get('C')!;
       expect(restored.chartType()).toBe((ChartType as any)[type]);
-      expect(normalize(spaceOf(restored))).toEqual(normalize(chart.toJSON()
-        .shapeData.graphicFrame.graphic.graphicData.chart.chartSpace));
+      expect(normalize(spaceOf(restored))).toEqual(
+        normalize(
+          chart.toJSON().shapeData.graphicFrame.graphic.graphicData.chart
+            .chartSpace,
+        ),
+      );
     }
   });
 });

@@ -64,7 +64,6 @@ Migrare l'intera famiglia: campo Name Box, apertura e lista dei nomi definiti, t
 
 Migrare tutte le pagine File (New, Open, Save, Import, Export, Print, Info): navigazione, checkbox/flag, scelte formato, input, selezione fogli, impostazioni di stampa e pager, azioni. Conservare stato al cambio pagina, risorse, valori/default, dialogo Save File, azioni IO, impostazioni e anteprima di stampa (canvas esistente), proprietà documento e ruoli accessibili. Separare le pagine e i controlli comuni; eliminare solo CSS esclusivo del backstage. Baseline 134 file / 1134 test; i tre CSS pubblicabili risultano già rigenerati all'avvio e saranno riportati alla baseline dopo la verifica. Nessun cambio API, configurazione o altri pacchetti.
 
-
 **Esito:** tutte le pagine migrate a Menu, Button, Radio, Checkbox, Input, Input.Password, Select, InputNumber, Flex e Typography. Conservati i ruoli della navigazione, opzioni e flag anche al cambio pagina, formati, nomi dei campi, parametri IO (incluso Save File), proprietà documento e azioni di stampa. Il canvas dell'anteprima resta del renderer; le sottoscrizioni di caricamento/repaint sono quelle preesistenti. Backstage ridotto da 659 a 43 righe, 21 nuovi moduli interni da 5–71 righe, rimosse 99 righe nette di CSS legacy esclusivo. Nessun cambio API/id/config.
 
 - Verifiche mirate: 6/6, poi 7/7 dopo la prova PDF. Typecheck iniziale 2 (tipi di min stringMode e trigger Select); primo gate 2 (inferenza dei divider e prop documento opzionale); retry 2 (attributo role non dichiarato nel tipo MenuItem); corretti esclusivamente i tipi e la costruzione tipizzata degli item che inoltrano il ruolo, senza cambiare asserzioni. Verifica finale: 135 file / 1141 test passati (prima 134 / 1134, +7), nessun test preesistente modificato.
@@ -131,7 +130,6 @@ Migrare tutti i color picker del ribbon (inclusi quelli contestuali e i popup an
 
 Migrare i tre trigger Themes, Colors, Fonts, tutte le opzioni delle tre gallery Page Layout e la gallery PivotTable Styles (tile builtin/custom, footer, menu contestuale della tile). Conservare nomi/valori, anteprime dei dati del workbook, invocazioni, id, protezione, selezione, dismiss/owner e azioni custom. Le miniature vettoriali/canvas restano disegnate dal renderer; i controlli interattivi passano a Button, Tooltip, Menu, Flex, Typography e Divider. Nessun cambio API/config. Baseline 140 file / 1169 test; CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo verifica.
 
-
 **Esito:** trigger Themes, Colors, Fonts e tre gallery Page Layout migrati a Button, Tooltip, Flex e Typography (swatch e font dei temi come dati; anteprime disposte in lista leggibile). Gallery PivotTable Styles migrata a Button, Divider, Flex, Typography e Menu Ant Design per tile, footer e azioni contestuali. Conservati owner/toggle e percorso di comando preesistente (Colors/Fonts), tutti i nomi/payload, applicazione al workbook, stato aria-checked, miniature SVG/canvas, azioni custom e dismiss contestuale. `theme-galleries.tsx` ridotto da 268 a 2 righe, sette moduli interni da 24–82 righe; `controls.tsx` da 895 a 821. Rimosse 45 righe nette di CSS esclusivo, nessun cambio API/config.
 
 - Verifiche mirate: 5/5 nuove prove montate; suite completa 141 file / 1174 test passati (prima 140 / 1169, +5). Nessun test preesistente modificato.
@@ -164,7 +162,6 @@ Migrare tutti i trigger dropdown/split (grandi, orizzontali, overflow), thumbnai
 ### Tranche 15 — ribbon: liste comandi, sottomenus e cronologia [x] (2026-12-04)
 
 Migrare i corpi generici MenuList/MenuItem (inclusi Editing, Add Chart Element, menu configurabili e righe riusate dalle gallery), le liste dropdownList e Undo/Redo a Menu Ant Design, conservando id, nomi, icone, visibilità, enablement, checked, comando/payload, hover/click e navigazione. I flyout misti (palette colore e preview Conditional Formatting) mantengono la shell ancorata del ribbon; il corpo delle gallery specializzate, Shape Size, Paste e Functions restano per tranche dedicate. Baseline 142 file / 1190 test. Nessuna modifica API/config; CSS condivisi con le gallery residue conservati, CSS esclusivo da rimuovere. I tre CSS pubblicabili sono già rigenerati all'avvio e saranno riportati alla baseline dopo verifica.
-
 
 **Esito:** migrati MenuList/MenuItem (Editing, Add Chart Element, menu configurabili e riuso delle righe nei menu misti), dropdownList e Undo/Redo a Menu Ant Design. Conservati testi risorsa, icone, separatori e titoli, visibilità/enablement/checked, id, dispatch, payload e ordine/profondità delle cronologie. I sottomenus sono Menu Ant Design dentro la superficie ancorata comune (anche ColorMenu e CF): hover/click e coordinatore di dismiss preservati, entrata/ritorno con frecce e focus. Le liste si dimensionano in base ai testi e al tema entro l'host. Il pointerdown sulle voci di cronologia resta all'interno del popup e non lo chiude prima del dispatch. Nessun cambiamento API/config. `menus.tsx` da 3205 a 2838 righe, otto moduli interni da 34–85 righe; rimossi 67 righi netti di CSS esclusivo, lasciando le regole dei menu/gallery ancora legacy.
 
@@ -232,7 +229,6 @@ Migrare tutte le 44 tile delle gallery Data Bars, Color Scales e Icon Sets e le 
 
 Migrare tutte le 21 card delle tre sezioni Named Cell Templates a Button, Tooltip, Flex e Typography Ant Design. Conservare gruppi, ordine, risorse, nomi, attributi data-command/data-value e disegni delle preview. Il codice esistente non assegna azioni alle card e il comando namedCellTemplatesListContent è un no-op esplicito: conservare tale comportamento, senza introdurre nuove azioni sul workbook; la shell mantiene dismiss e Escape. La gallery si adatta allo spazio disponibile nell'host. Baseline 148 file / 1241 test. Nessun cambio API/config o ai dialoghi; CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo le verifiche. Rimuovere soltanto gli stili esclusivi dei controlli migrati.
 
-
 **Esito:** migrate le 21 card delle sezioni Financial, Status & Scoring e Data & Interaction a Button, Tooltip, Flex e Typography. Conservati gruppi, ordine, risorse, nomi, identificatori e valori esemplificativi; le miniature restano dati del workbook. Nessun nuovo dispatch: la gallery era informativa, senza handler di selezione, e il comando list-content è già un no-op. Preservati owner/dismiss ed Escape, aggiunti tab stop nativi, wrap e scroll entro lo spazio dell'host. `menus.tsx` da 1114 a 572 righe, sei moduli interni (27–217 righe, inclusi i cataloghi di preview estratti senza ridisegnarli); rimosse 7 righe nette di CSS esclusivo. Nessun cambio API/config.
 
 - Verifiche mirate: 1 file / 4 test passati. Suite completa: 149 file / 1245 test passati (prima 148 / 1241, +4). Nessun test preesistente modificato.
@@ -266,7 +262,6 @@ Migrare rail delle schede, apertura File, collasso, caption e superficie dei pop
 ## Richieste al supervisore
 
 - STD-04 — **risolta** (risposta supervisore 12:50): rigenerare, all'integrazione, i tre CSS pubblicabili del Designer in `packages/spread-sheets-designer/styles/` con il normale script build/finalize. Il build di verifica li rigenera, ma la directory è fuori perimetro di questa traccia; le copie generate vengono riportate alla baseline prima del commit. Sorgente autorevole: `lib/styles.css`.
-
 
 - STD-05 — **risolta** (risposta supervisore 12:50, assegnato alla traccia designer): il font globale di `lib/styles.css` (`.gc-designer-container` e regole generiche button/input/select) è di competenza della traccia designer; allinearlo al provider al momento del cablaggio della shell. Il dock sovrascrive localmente la variabile esistente `--designer-font` con il token, senza cambiare il tema degli altri controlli.
 
@@ -382,7 +377,6 @@ Rimuovere i tre effect delle superfici imperative backstage/Insert: caricamento 
 
 Rimuovere i tre effect del pannello pivot: montaggio/attach del controllo imperativo, listener drop e observer di localizzazione. Ref callback con cleanup React 18/19, conservando la stessa istanza del pannello e lo stato quando nascosto o quando cambia il pivot, riattach anche al rename, target drop e menu, traduzione del DOM add-on. Il bridge del core resta invariato e fuori perimetro. Test esistenti intatti; aggiungere prova montata di lifecycle. Baseline 176 file / 1352 test. I CSS pubblicabili sono già rigenerati all'avvio: da riportare alla baseline dopo build (risposta 12:50).
 
-
 **Esito:** sostituiti i tre effect con una ref callback interna per l'attach al cambio pivot/nome e una ref stabile del wrapper per il ciclo di vita reale (React 18/19). La stessa istanza rimane montata quando il dock è nascosto o cambia il target. Estratti localizzazione e listener chevron; conservati target dell'ultimo pivot allegato per il drop, azione menu e localizzazione al mount/ricostruzione DOM. Al detach vengono rimossi listener/observer e distrutto il controllo. Nessun cambio API, config, comportamento dei comandi o eccezione nuova.
 
 - Verifica mirata iniziale: 1/1; estesa al rename e al cleanup del menu. Suite completa 177 file / 1353 test passati (prima 176 / 1352, +1 nuova prova StrictMode). Nessun test preesistente modificato.
@@ -429,7 +423,6 @@ Riaperto STD-06 per la sola funzione `useRibbonWidth` di `lib/app-helpers.ts`, a
 
 Adeguare tutti i componenti ribbon ancora dichiarati come funzioni (gruppi/pannelli, ConfigNode, CommandControl, host e contenuto menu, primitive SVG delle anteprime) a FC con props nominate. Scomporre il rendering dei gruppi collassabili e delle sezioni Paste; togliere l'inoltro del renderer statico delle gallery tra host, Paste e menu ricorsivi: il menu lo usa direttamente, mentre l'istanza Designer resta ottenuta tramite useDesigner, senza nuovi provider o cambi a store.ts. Preservare mount/smontaggio, chiavi dei gruppi, gerarchia, comandi, struttura DOM e contratto pubblico; nessuna modifica ai test esistenti. La suddivisione sistematica dei monoliti resta a STD-07, stile TS a STD-09. Baseline 179 file / 1359 test. I tre CSS pubblicabili già modificati all'avvio sono output generati, da riportare alla baseline dopo i gate secondo risposta del supervisore 12:50.
 
-
 **Esito:** convertiti i 15 componenti ribbon ancora dichiarati come funzioni a FC con props nominate; nessuna classe React nel ribbon. Estratti ClassicPanelGroup, PasteGalleryEntry e RibbonCommandFlyoutContent: conservate le chiavi dei gruppi normali/collassati, l'ordine dei figli, la priorità delle gallery colore/condizionali e il fallback alla lista ricorsiva. Eliminato il prop drilling del renderer statico e il parametro level inutilizzato. Restano useDesigner e il context del flyout di gruppo già esistenti, senza alterare lo store o i provider. Nessuna modifica del contratto pubblico, quindi nessuna voce changelog; nessun test esistente modificato.
 
 - Gate consecutivi: `npm run build -w @sheetsmith/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @sheetsmith/spread-sheets-designer` 0; `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` 0 (186,40 s; messaggi jsdom canvas non bloccanti, 179 file / 1359 test prima e dopo); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline; nessun server avviato.
@@ -439,7 +432,6 @@ Adeguare tutti i componenti ribbon ancora dichiarati come funzioni (gruppi/panne
 ### Tranche 2 — Backstage e superfici pivot [x] (2026-12-04)
 
 Consolidare l'uso del context Designer in Backstage e nelle superfici pivot: eliminare l'inoltro della funzione di localizzazione del menu File e delle istanze Designer ai sotto-controlli dei dialoghi pivot; spostare la lettura del context e del target nell'hook del pannello pivot. Condividere la derivazione delle impostazioni di stampa tra pagina e controlli. Conservare le firme dei punti d'ingresso dei dialoghi chiamati da DialogHost (altra traccia) e del renderer di anteprima montato isolatamente nei test; nessuna modifica al provider globale, al barrel pubblico, ai test esistenti o ai contratti. Baseline 179 file / 1359 test. CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo i gate (risposta supervisore 12:50).
-
 
 **Esito:** Backstage e superfici pivot erano già interamente tipizzati come FC; ora menu File e titolo leggono le risorse tramite `useFileMenuText`, senza inoltrare il localizzatore. Pagina Print e controlli condividono la stessa derivazione delle impostazioni di stampa, mantenendo la lettura solo nella pagina attiva. I dialoghi Field/Value Settings delimitano il context esistente al punto d'ingresso: ValueAs e FormatCellsOverlay usano `useDesigner`, senza prop Designer intermedie. L'hook del pannello pivot legge direttamente context e target, preservando il lifecycle. Restano le prop esplicite ai confini (DialogHost e renderer PrintPreviewPane montabile autonomamente), non di solo inoltro. Nessun cambio API, quindi nessuna voce changelog; nessun test preesistente modificato.
 
@@ -461,7 +453,6 @@ Adeguare le superfici del dock: conversione a FC dei glifi e della caption condi
 
 Separare il modello controllato del Name Box e il lifecycle di posizionamento/dismiss del menu contestuale in hook interni che leggono il context Designer; estrarre il glifo di ricerca e comporre i gruppi della palette senza inoltrare stato e callback attraverso il componente gruppo. Verificare FC e uso del context delle superfici coinvolte (editor inferiore già FC e consumer diretto). Conservare ordine di sincronizzazione, listener/ref, chiavi, DOM, comandi, focus e punti di import; nessun cambio pubblico, nessuna modifica ai test. Baseline 179 file / 1359 test. CSS pubblicabili già rigenerati all'avvio: fuori perimetro, riportarli alla baseline dopo i gate secondo risposta 12:50.
 
-
 **Esito:** estratti `useFormulaBarName` e `useContextMenuMount`, entrambi consumer diretti di `useDesigner`; mantenuti l'ordine di sync del Name Box, il ripristino del nome valido, i listener documentali, ResizeObserver e dipendenze della ref. La palette compone `PaletteResultGroup` con i figli `PaletteResultOption` (FC) senza inoltrare stato e azioni al gruppo; separato `PaletteSearchIcon`. Conservati offset, chiavi, ruolo/label, selezione, DOM e comandi. L'editor inferiore, Name Box e azioni formula erano già FC e leggono il context in proprio. Nessun cambio API, nessuna voce changelog, test esistenti intatti.
 
 - Gate consecutivi: `npm run build -w @sheetsmith/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @sheetsmith/spread-sheets-designer` 0; `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` 0 (184,69 s; messaggi jsdom canvas non bloccanti, 179 file / 1359 test prima e dopo); `npm run lint` 0; `git diff --check` 0. CSS pubblicabili riportati alla baseline, fuori perimetro; nessun server avviato.
@@ -471,7 +462,6 @@ Separare il modello controllato del Name Box e il lifecycle di posizionamento/di
 ### Tranche 5 — Insert UI, status bar e verifica finale STD-08 [x] (2026-12-04)
 
 Estrarre le opzioni delle tre gallery Insert in componenti FC che leggono direttamente il context Designer per risorse e dispatch; mantenere GalleryTile come primitiva controllata. Separare il modello della status bar dalle superfici di rendering e condividere la localizzazione tra le sue parti tramite hook interno. Conservare ordine, chiavi, anteprime, comandi, modello dei toggle, aggregati, slider e DOM; le props effettivamente controllate non sono prop drilling. Verifica finale FC/context delle aree assegnate, nessun cambio API o test esistente. Baseline 179 file / 1359 test. CSS pubblicabili già rigenerati all'avvio: riportarli alla baseline dopo i gate (risposta 12:50).
-
 
 **Esito:** estratti ShapeGalleryTile, SparklineGalleryTile e FormControlGalleryTile: ogni opzione legge il context per la propria label e il dispatch, mantenendo GalleryTile come primitiva controllata e gli stessi painter, chiavi, ordine e comandi. Il nuovo hook interno `useStatusBarModel` centralizza sottoscrizione, aggregati, modalità, toggle e righe del menu; `useStatusBarText` condivide le risorse tra barra, statistiche e zoom. Le props effettivamente consumate dai controlli (valori, callback, anteprime) rimangono esplicite. Verifica delle dichiarazioni nei 168 file TSX assegnati: nessun componente non FC o classe React residuo; i parametri Designer espliciti sono ai confini imperativi/renderer già documentati o in helper non React. Nessun cambio API, nessuna voce changelog, test esistenti intatti.
 
@@ -483,25 +473,25 @@ Estrarre le opzioni delle tre gallery Insert in componenti FC che leggono dirett
 
 Inventario (file assegnati sopra ~100 righe, conteggio wc -l; per i file divisi è riportato anche il conteggio attuale).
 
-| File (relativo a lib/) | Righe (prima → dopo) | Stato |
-|---|---:|---|
-| ribbon/menus.tsx | 546 → 12 | diviso |
-| ribbon/controls.tsx | 495 → 24 | diviso |
-| context-menu-items.ts | 494 → 71 | diviso |
-| formula-bar.tsx | 295 → 86 | diviso |
-| ribbon/chart-controls/chart-preview-glyphs.tsx | 288 → 20 | diviso |
-| ribbon/conditional-controls/IconSetPreview.tsx | 266 → 43 | diviso |
-| ribbon/named-template-controls/status-previews.tsx | 217 → 10 | diviso |
-| context-menu-registry.ts | 178 → 37 | diviso |
-| context-menu-registry-data.ts | 144 | eccezione motivata (catalogo dati) |
-| ribbon/named-template-controls/interaction-previews.tsx | 175 → 8 | diviso |
-| ribbon/style-controls/CellTypeIcon.tsx | 174 → 22 | diviso |
-| ribbon/page-controls/margins-painter.ts | 108 → 98 | diviso |
-| ribbon/label-resources.ts | 107 | eccezione motivata (mappa dati) |
-| insert-ui/sparkline-painter.ts | 101 → 94 | diviso |
-| ribbon/shell/CommandControl.tsx | 119 | eccezione motivata (dispatch unitario) |
-| ribbon/shell/MenuPopupContents.tsx | 110 → 95 | eccezione motivata (dispatch unitario; rientrato nella soglia con STD-09) |
-| styles.css | 2895 | eccezione motivata (foglio CSS condiviso) |
+| File (relativo a lib/)                                  | Righe (prima → dopo) | Stato                                                                     |
+| ------------------------------------------------------- | -------------------: | ------------------------------------------------------------------------- |
+| ribbon/menus.tsx                                        |             546 → 12 | diviso                                                                    |
+| ribbon/controls.tsx                                     |             495 → 24 | diviso                                                                    |
+| context-menu-items.ts                                   |             494 → 71 | diviso                                                                    |
+| formula-bar.tsx                                         |             295 → 86 | diviso                                                                    |
+| ribbon/chart-controls/chart-preview-glyphs.tsx          |             288 → 20 | diviso                                                                    |
+| ribbon/conditional-controls/IconSetPreview.tsx          |             266 → 43 | diviso                                                                    |
+| ribbon/named-template-controls/status-previews.tsx      |             217 → 10 | diviso                                                                    |
+| context-menu-registry.ts                                |             178 → 37 | diviso                                                                    |
+| context-menu-registry-data.ts                           |                  144 | eccezione motivata (catalogo dati)                                        |
+| ribbon/named-template-controls/interaction-previews.tsx |              175 → 8 | diviso                                                                    |
+| ribbon/style-controls/CellTypeIcon.tsx                  |             174 → 22 | diviso                                                                    |
+| ribbon/page-controls/margins-painter.ts                 |             108 → 98 | diviso                                                                    |
+| ribbon/label-resources.ts                               |                  107 | eccezione motivata (mappa dati)                                           |
+| insert-ui/sparkline-painter.ts                          |             101 → 94 | diviso                                                                    |
+| ribbon/shell/CommandControl.tsx                         |                  119 | eccezione motivata (dispatch unitario)                                    |
+| ribbon/shell/MenuPopupContents.tsx                      |             110 → 95 | eccezione motivata (dispatch unitario; rientrato nella soglia con STD-09) |
+| styles.css                                              |                 2895 | eccezione motivata (foglio CSS condiviso)                                 |
 
 ### Tranche 1 — ribbon: gruppi, dispatch dei controlli, popup e anteprime [x] (2026-12-04)
 
@@ -516,7 +506,6 @@ Suddividere le responsabilità del renderer ribbon, del popup e delle anteprime 
 ### Tranche 2 — menu contestuali, formula bar e sparkline [x] (2026-12-04)
 
 Trattare tutti i residui dell'inventario: separare i builder dei menu per area, il patching menuData, le operazioni sui tab e il catalogo della registry; isolare layout, sottoscrizioni, sincronizzazione e bridge editor della formula bar; estrarre la cornice del painter sparkline. Conservare export interni, ordine delle voci, callback, ref e DOM, coordinate e stile del disegno. Nessun cambio API, test o formattazione generale. Baseline 179 file / 1359 test; CSS pubblicabili già rigenerati all'avvio, da riportare alla baseline dopo i gate secondo risposta 12:50.
-
 
 **Esito:** divisi i quattro file residui (1068 righe originarie). Builder contestuali separati per area e responsabilità (clipboard, tab, tabelle, commenti, link, patch menuData); registry separata dal catalogo dati. Formula bar: layout/resize, testo, modello, iscrizioni workbook, bridge editor e ref di sincronizzazione estratti, mantenendo il JSX e la semantica di commit/smontaggio. Cornice plot delle miniature sparkline isolata dal dispatcher dei disegni. 4 file esistenti + 22 nuovi moduli (26 file di codice); nessuna modifica ai test, al barrel pubblico o al comportamento. Nessuna voce changelog.
 
@@ -560,13 +549,11 @@ Revisionare Backstage, menu contestuali (inclusi builder e hook di mount) e Inse
 
 Revisionare le superfici residue (64 file, 2739 righe da wc -l): pivot-ui/pannello/dialoghi, dock e selection pane, formula bar/editor e hook, command palette, status bar e commenti. AST iniziale: 20 asserzioni (inclusa una const assertion), 2 ternari annidati, 2 catene if/else oltre tre rami, zero any espliciti. Eliminare asserzioni superflue, motivare le necessarie ai confini dinamici, chiarire le diramazioni e i nomi interni preservando geometria, eventi, binding, aggregati, ordine e API. Baseline 180 file / 1361 test. Nessun test o formatter; niente modifiche ai file delle altre tracce. CSS pubblicabili già rigenerati all'avvio: da riportare alla baseline dopo i gate (risposta 12:50).
 
-
 **Esito:** revisionati 64 file (2739 → 2760 righe), modificati 26 sorgenti. AST TypeScript: asserzioni 20 → 5 (4 bridge dinamici e una const assertion, tutti commentati e registrati nelle eccezioni), ternari annidati 2 → 0, catene if/else oltre tre rami 2 → 0, zero any espliciti prima/dopo e nessun alias di tipo oggetto. La ref della formula bar accetta input e textarea con callback stabile e tipo union; gli eventi interni e l'altezza persistita usano il bridge identità esistente, senza duplicare i cast. Eliminati cast ridondanti su aree pivot e worksheet. Rami del modello zoom conservati nello stesso ordine (incluse soglie e arrotondamenti), aggregati e gestione errori invariati. Chiariti i nomi interni e degli handler. Nessuna modifica delle API pubbliche, del rendering, dei comandi o delle asserzioni dei test, nessuna voce changelog.
 
 - Gate consecutivi finali: `npm run build -w @sheetsmith/spread-sheets-designer` 0 (warning non bloccanti del bundler); `npm run typecheck -w @sheetsmith/spread-sheets-designer` 0 (anche preliminare); `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` 0 (180 file / 1361 test prima e dopo, 176,76 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `npm test -w @sheetsmith/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 9,82 s); `git diff --check` 0. CSS pubblicabili riportati alla baseline secondo risposta 12:50. Nessun server avviato.
 - Verifica finale nel perimetro: 294 file TS/TSX (11920 righe), più la sola funzione di 19 righe assegnata in app-helpers.ts. AST: zero any espliciti, ternari annidati, catene if/else oltre tre rami, alias di tipo oggetto e chiamate a useEffect/useLayoutEffect; 15 asserzioni (incluse const assertion e cast doppi), tutte motivate nei registri e commentate. Nessuna nuova eccedenza delle ~100 righe. Maggiori file (wc -l): styles.css 2895 (condiviso), context-menu-registry-data.ts 144 (catalogo), ribbon/shell/CommandControl.tsx 119 (dispatch unitario), ribbon/label-resources.ts 107 (dati), command-palette.tsx 99, ribbon/page-controls/margins-painter.ts 98, ribbon/shell/MenuPopupContents.tsx, ribbon/menu-controls/RibbonCommandMenu.tsx e insert-ui/shape-painter.ts 95.
 - STD-09 concluso; tutti gli item della seconda fase assegnati dal supervisore (STD-05, STD-06, STD-08, STD-07, STD-09) e STD-04 della prima fase sono conclusi e verificati. Le richieste al supervisore sono risolte. La checklist generale e la rigenerazione dei CSS pubblicabili restano al supervisore.
-
 
 ## Terza fase — STD-07 [x] / STD-09 [x] (risposta supervisore 17:15)
 
@@ -574,21 +561,21 @@ Base del merge `36fd074` / riapertura `e2f4615`; ramo `align/designer3`, working
 
 Inventario aggiuntivo dei sorgenti >~100 (wc -l; test e tooling esclusi, eccedenze delle precedenti tranche nella tabella storica):
 
-| File | Righe | Stato |
-|---|---:|---|
-| Designer lib/icons.tsx | 3142 → 72 | diviso (61 moduli interni, max 95 righe) |
-| Designer lib/designer.ts | 1816 → 1443 → 1448 | diviso; eccezione motivata per la classe pubblica residua |
-| Designer lib/config.ts | 1274 → 49 | diviso (28 moduli interni, max 95 righe) |
-| Designer lib/designer-data-dialogs.ts | 624 → 30 | diviso (14 moduli interni, max 97 righe) |
-| Designer lib/designer-sheet-dialogs.ts | 504 → 29 | diviso (11 moduli interni, max 86 righe) |
-| Designer lib/types.ts | 436 → 32 | diviso (12 moduli interni, max 99 righe) |
-| Designer lib/designer-dialogs.ts | 383 → 25 | diviso (9 moduli interni, max 73 righe) |
-| Designer lib/app-helpers.ts | 332 → 30 | diviso (9 moduli interni, max 73 righe) |
-| Designer lib/sparkline-dialog-specs.ts | 201 → 37 | diviso (5 moduli interni, max 56 righe) |
-| Designer lib/sheet-area.tsx | 112 → 21 | diviso (2 moduli interni, max 87 righe) |
-| Designer lib/resources.ts | 3640 | eccezione motivata (dati) |
-| Designer lib/names-generated.ts | 1464 | eccezione motivata (dati) |
-| resources-it lib/resources.ts | 3399 | eccezione motivata (stringhe) |
+| File                                   |              Righe | Stato                                                     |
+| -------------------------------------- | -----------------: | --------------------------------------------------------- |
+| Designer lib/icons.tsx                 |          3142 → 72 | diviso (61 moduli interni, max 95 righe)                  |
+| Designer lib/designer.ts               | 1816 → 1443 → 1448 | diviso; eccezione motivata per la classe pubblica residua |
+| Designer lib/config.ts                 |          1274 → 49 | diviso (28 moduli interni, max 95 righe)                  |
+| Designer lib/designer-data-dialogs.ts  |           624 → 30 | diviso (14 moduli interni, max 97 righe)                  |
+| Designer lib/designer-sheet-dialogs.ts |           504 → 29 | diviso (11 moduli interni, max 86 righe)                  |
+| Designer lib/types.ts                  |           436 → 32 | diviso (12 moduli interni, max 99 righe)                  |
+| Designer lib/designer-dialogs.ts       |           383 → 25 | diviso (9 moduli interni, max 73 righe)                   |
+| Designer lib/app-helpers.ts            |           332 → 30 | diviso (9 moduli interni, max 73 righe)                   |
+| Designer lib/sparkline-dialog-specs.ts |           201 → 37 | diviso (5 moduli interni, max 56 righe)                   |
+| Designer lib/sheet-area.tsx            |           112 → 21 | diviso (2 moduli interni, max 87 righe)                   |
+| Designer lib/resources.ts              |               3640 | eccezione motivata (dati)                                 |
+| Designer lib/names-generated.ts        |               1464 | eccezione motivata (dati)                                 |
+| resources-it lib/resources.ts          |               3399 | eccezione motivata (stringhe)                             |
 
 App (85), store (30), theme-default (25) e il codice dei due pacchetti risorse (max 28) sono già sotto soglia; restano da revisionare per STD-09. Le eccezioni dati sono vincolate dalla risposta 17:15 e B7.
 
@@ -617,7 +604,6 @@ Prima della tranche successiva correggere il gate dopo `be2bc49`: resources-it, 
 
 Trattare `lib/designer.ts` (1816 righe da wc -l). Estrarre lifecycle (host, workbook e root), gestione degli eventi e invalidazione, registro dei comandi, composizione dei dialoghi e message box, operazioni di commento/calcolo e tema in moduli interni per responsabilità. Conservare dichiarazioni, inizializzatori, overload e deleghe della classe pubblica (inclusi i membri privati e il costruttore), l'ordine delle mutazioni, il binding di `this` e i punti di import. La classe resta unica, senza mixin o cambiamenti della forma delle istanze/prototipo; l'eccedenza residua sarà motivata. Baseline 200 file / 1442 test. Nessuna modifica a test, barrel pubblico o pacchetti altrui; nessun formatter. CSS pubblicabili da riportare alla baseline se rigenerati.
 
-
 **Esito:** `designer.ts` da 1816 a 1443 righe; estratti 15 moduli interni (11–82 righe) per inizializzazione, lifecycle del workbook, configurazione, eventi, invalidazione, comandi globali, apertura/chiusura dialoghi (anche stack), message box, Save File, tema, commenti, calcolo e inserimento formula. La classe conserva i campi e i metodi originari, con deleghe e accessori diretti; nessuna classe base/mixin, nessun nuovo membro o stato allocato sulle istanze. Il bridge tipizzato di stato privato è una vista identità della stessa istanza: preserva la forma nominale e la mutabilità reentrante dei dialoghi, incluso il supporto ai test che invocano il prototipo con `call`. Confronto AST prima/dopo: tutte le 304 dichiarazioni, firme/overload e inizializzatori della classe identici, compresi i membri privati; identici anche re-export e funzioni top-level. Nessun cambio API percepibile, changelog o test.
 
 - Gate consecutivi: `npm run build -w @sheetsmith/spread-sheets-designer` 0 (warning non bloccanti bundler); `npm run typecheck -w @sheetsmith/spread-sheets-designer` 0 (anche preliminare); `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` 0 (200 file / 1442 test prima e dopo, 225,13 s; messaggi jsdom canvas non bloccanti); `npm run lint` 0; `npm test -w @sheetsmith/spread-sheets -- test/calc/performance.test.ts --maxWorkers=4` 0 (1 file / 3 test, 7,86 s); `git diff --check` 0. CSS pubblicabili invariati. Nessun server avviato.
@@ -637,7 +623,6 @@ Suddividere `config.ts` (1274 righe) e `types.ts` (436 righe) in moduli per domi
 ### Tranche 4 — helper di apertura dialoghi e specifiche sparkline [x] (2026-12-04)
 
 Suddividere i quattro moduli connessi (1712 righe da wc -l): Data/Formulas/Names, operazioni sheet e protezione, dialoghi Home/Editing e specifiche sparkline. Separare per responsabilità, preservando ogni corpo funzione, callback, ordine, binding e valore iniziale; mantenere i punti di import originali tramite re-export. Le specifiche sparkline saranno distribuite per famiglia conservando ordine e valori del catalogo. Baseline Designer 200 file / 1442 test; risorse EN 1/2 e IT 3/125 per il gate statico delle chiavi. Nessuna modifica a lib/dialogs/, test, barrel pubblico o API; nessun formatter. CSS pubblicabili fuori perimetro: riportarli alla baseline se rigenerati.
-
 
 **Esito:** suddivisi i quattro monoliti: Data/Formulas/Names in moduli per tabella, hyperlink, funzioni, nomi, Go To, serie, validazione, sorting, outline, pulizia dati, Goal Seek, slicer e zoom, con helper riferimenti condiviso; Sheet in protezione, tipi cella, focus/zoom, lifecycle, dimensioni, impostazioni, commenti/background e alert; Home/Editing in operazioni celle, paste, tag, editor, template/tabella, stile e formato; sparkline in cataloghi bar/calendar, KPI e range/variance/image, più tipi/helper e mappa comandi. I quattro punti di import originali restano disponibili. Confronto AST: 75 dichiarazioni dei tre helper identiche (salvo gli export interni necessari), 69 export originari nello stesso ordine e 11 specifiche sparkline identiche e ordinate. Nessuna modifica API, test, renderer o changelog; nessuna nuova eccezione.
 
@@ -660,7 +645,6 @@ Trattare i due ultimi file da fare nell'inventario (444 righe da wc -l): app-hel
 ### Tranche 1 — classe Designer e moduli lifecycle/deleghe [x] (2026-12-04)
 
 Revisionare `designer.ts` e i 15 moduli `designer-class/` (2018 righe da wc -l). Eliminare i cast superflui, motivare quelli imposti dal confine dinamico, rimuovere i ternari annidati e chiarire i nomi interni ove necessario. Preservare tutte le firme, i membri pubblici e privati della classe, i callback, la forma delle istanze e le transizioni del workbook/dialoghi. Baseline 200 file / 1442 test Designer. Nessun cambio ai test, ai barrel, al CSS o alle altre tracce.
-
 
 **Esito:** revisionati 16 file (2018 → 2041 righe), 9 sorgenti modificati. AST TypeScript: asserzioni 31 → 19 (inclusi doppi cast, tutte motivate nel codice e nelle eccezioni); ternari annidati 2 → 0; zero any espliciti, catene if/else oltre tre rami e alias di tipo oggetto prima/dopo. Rimossi i cast ridondanti sul context dei comandi, sul marker getState, sul binding DialogData e sullo stato privato già accessibile tramite bridge; uniformate le asserzioni sui callback senza modificarne identità o argomenti. Conservati fallback di risoluzione host e modi di calcolo; nomi interni più espliciti. Confronto AST: identiche le 304 dichiarazioni, firme, overload e inizializzatori della classe pubblica. Nessuna modifica alle API, ai test, al barrel o al rendering; nessuna voce changelog.
 
@@ -701,7 +685,6 @@ Revisionare i quattro punti di import di radice e i moduli estratti `designer-di
 ### Tranche 5 — shell, SheetArea, installazione e risorse EN/IT [x] (2026-12-04)
 
 Revisionare i residui della terza fase: app e provider/surface, app-helpers e SheetArea (moduli estratti inclusi), store/tema/controlli, entry browser e installazione, registry e helper print, risoluzione risorse, color gallery e menu placement, più il codice dei pacchetti EN/IT (31 file / 1331 righe da wc -l). I cataloghi di soli dati restano esentati; i file di logica elencati come assegnati a designer2 restano fuori perimetro. La tranche è l'ultimo gruppo coerente di STD-09, senza anticipare STD-10. Ridurre cast ridondanti, documentare i bridge necessari, chiarire nomi e condizioni preservando API, eventi, identità, registrazione delle risorse globali, fallback e rendering. Baseline Designer 200 file / 1442 test, EN 1/2, IT 3/125; nessun cambio ai test, ai cataloghi, al CSS o ai file delle altre tracce, nessun formatter.
-
 
 **Esito:** revisionati 31 file (1331 → 1364 righe), 21 sorgenti modificati. AST TypeScript: asserzioni 49 → 33, tutte residue commentate e motivate nelle eccezioni; zero any espliciti, ternari annidati, catene if/else oltre tre rami, alias di tipo oggetto e chiamate useEffect/useLayoutEffect prima/dopo. Eliminati i cast ridondanti sui tipi dei mouse event, lookup DOM, collezioni di oggetti tramite vista readonly e risorse EN/IT; riusato il bridge namespace del core per la serializzazione. Nomi degli handler della shell e delle interazioni più espliciti; conservati receiver, precedenza dei fallback, argomenti dei callback, confronto per identità, registrazione globale e tipi pubblici. Cataloghi dati immutati, incluso il loro tipo letterale readonly; nessun cambio di export, test o comportamento percepibile, nessuna voce changelog.
 

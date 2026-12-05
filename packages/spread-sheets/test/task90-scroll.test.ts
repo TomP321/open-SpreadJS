@@ -17,7 +17,10 @@ stubCanvas2d();
 function host(width = 500, height = 320, rows = 100, cols = 30) {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: width },
+    clientHeight: { configurable: true, value: height },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
   for (let r = 0; r < rows; r++) {
@@ -26,7 +29,10 @@ function host(width = 500, height = 320, rows = 100, cols = 30) {
   }
   const view = workbook._renderer()!;
   // jsdom lays nothing out, and the renderer reads its own root: give it explicit sizes so the viewport slots exist.
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: width },
+    clientHeight: { configurable: true, value: height },
+  });
   view.layout();
   view.computeSlots();
   return { workbook, sheet, view, element, root: view.root };
@@ -34,19 +40,38 @@ function host(width = 500, height = 320, rows = 100, cols = 30) {
 
 /** jsdom has no PointerEvent, so build the same shape our handlers read. */
 function pointerEvent(type: string, x: number, y: number): Event {
-  const event = new Event(type, { bubbles: true, cancelable: true }) as Event & { clientX: number; clientY: number; pointerId: number };
+  const event = new Event(type, {
+    bubbles: true,
+    cancelable: true,
+  }) as Event & { clientX: number; clientY: number; pointerId: number };
   event.clientX = x;
   event.clientY = y;
   event.pointerId = 1;
   return event;
 }
 
-function wheel(root: HTMLElement, deltaX: number, deltaY: number, shiftKey = false): void {
+function wheel(
+  root: HTMLElement,
+  deltaX: number,
+  deltaY: number,
+  shiftKey = false,
+): void {
   // the renderer attaches its wheel handler to its own root, the child of the host element
-  root.dispatchEvent(new WheelEvent('wheel', { deltaX, deltaY, shiftKey, bubbles: true, cancelable: true }));
+  root.dispatchEvent(
+    new WheelEvent('wheel', {
+      deltaX,
+      deltaY,
+      shiftKey,
+      bubbles: true,
+      cancelable: true,
+    }),
+  );
 }
 
-const state = (sheet: ReturnType<typeof host>['sheet']): [number, number] => [sheet.getViewportTopRow(1), sheet.getViewportLeftColumn(1)];
+const state = (sheet: ReturnType<typeof host>['sheet']): [number, number] => [
+  sheet.getViewportTopRow(1),
+  sheet.getViewportLeftColumn(1),
+];
 
 describe('TASK 90 wheel scrolling', () => {
   it('moves 3 rows per wheel event whatever the delta (touchpad deltas included)', () => {
@@ -94,7 +119,12 @@ describe('TASK 90 wheel scrolling', () => {
     const after = state(sheet);
     expect(after).toEqual([6, 5]);
     // the frozen block itself never moves; its viewport range is the trial's index-0 answer
-    expect([sheet.getViewportTopRow(0), sheet.getViewportBottomRow(0), sheet.getViewportLeftColumn(0), sheet.getViewportRightColumn(0)]).toEqual([0, 2, 0, 1]);
+    expect([
+      sheet.getViewportTopRow(0),
+      sheet.getViewportBottomRow(0),
+      sheet.getViewportLeftColumn(0),
+      sheet.getViewportRightColumn(0),
+    ]).toEqual([0, 2, 0, 1]);
     // scrolling back stops at the frozen line, it does not eat into the frozen block
     for (let i = 0; i < 6; i++) wheel(root, 0, -4);
     expect(state(sheet)).toEqual([3, 5]);
@@ -119,7 +149,15 @@ describe('TASK 90 wheel scrolling', () => {
   it('Ctrl+wheel steps the zoom by a fixed 0.15 per event whatever the deltaY (trial)', () => {
     // `.probe/t90/zoomwheel.mjs`: deltaY 30/60/120/300 all step 1 -> 1.15 -> 1.3 -> 1.45 -> 1.6.
     const { sheet, root } = host();
-    const ctrlWheel = (deltaY: number) => root.dispatchEvent(new WheelEvent('wheel', { deltaY, ctrlKey: true, bubbles: true, cancelable: true }));
+    const ctrlWheel = (deltaY: number) =>
+      root.dispatchEvent(
+        new WheelEvent('wheel', {
+          deltaY,
+          ctrlKey: true,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
     const seq = [1];
     for (const dy of [-120, -60, -300, -30]) {
       ctrlWheel(dy);
@@ -139,7 +177,9 @@ describe('TASK 90 wheel scrolling', () => {
     // `.probe/t90` e2e pairing: the trial paged row 3 -> 11 with a 171px scroll pane while ours
     // used the full 231px viewport (row 14). The click distance is the scrollable pane extent.
     const { sheet, view, root } = host();
-    const track = root.querySelector('.gc-vertical-scrollbar .gc-scrollbar-wrapper')!;
+    const track = root.querySelector(
+      '.gc-vertical-scrollbar .gc-scrollbar-wrapper',
+    )!;
     track.dispatchEvent(pointerEvent('pointerdown', 782, 320)); // below the thumb -> page down
     const plainExtent = view.visibleExtent(true); // 300 - 20 header? computed from the live view
     expect(plainExtent).toBeGreaterThan(0);
@@ -162,13 +202,27 @@ describe('TASK 90 wheel scrolling', () => {
 describe('TASK 90 scrollbar thumb drag', () => {
   const bars = (root: HTMLElement) => {
     const vertical = root.querySelector('.gc-vertical-scrollbar')!;
-    return { track: vertical.querySelector('.gc-scrollbar-wrapper') as HTMLElement, handle: vertical.querySelector('.gc-scroll-handle') as HTMLElement };
+    return {
+      track: vertical.querySelector('.gc-scrollbar-wrapper') as HTMLElement,
+      handle: vertical.querySelector('.gc-scroll-handle') as HTMLElement,
+    };
   };
   /* The drag mapping measures the thumb's usable travel with DOM rects (offsetHeight/offsetWidth);
    * jsdom lays nothing out, so stub them with the trial-bar geometry. */
-  const stubBar = (track: HTMLElement, handle: HTMLElement, trackLen: number, thumbLen: number): void => {
-    Object.defineProperties(track, { offsetHeight: { configurable: true, value: trackLen }, offsetWidth: { configurable: true, value: trackLen } });
-    Object.defineProperties(handle, { offsetHeight: { configurable: true, value: thumbLen }, offsetWidth: { configurable: true, value: thumbLen } });
+  const stubBar = (
+    track: HTMLElement,
+    handle: HTMLElement,
+    trackLen: number,
+    thumbLen: number,
+  ): void => {
+    Object.defineProperties(track, {
+      offsetHeight: { configurable: true, value: trackLen },
+      offsetWidth: { configurable: true, value: trackLen },
+    });
+    Object.defineProperties(handle, {
+      offsetHeight: { configurable: true, value: thumbLen },
+      offsetWidth: { configurable: true, value: thumbLen },
+    });
   };
 
   it('keeps tracking after the pointer leaves the 15px bar and stops only on release', () => {
@@ -182,7 +236,9 @@ describe('TASK 90 scrollbar thumb drag', () => {
     // x 782-797 is the bar, so every x below is outside it
     const trail: number[] = [];
     for (let i = 1; i <= 4; i++) {
-      document.dispatchEvent(pointerEvent('pointermove', 782 - 60 * i, 204 + 25 * i));
+      document.dispatchEvent(
+        pointerEvent('pointermove', 782 - 60 * i, 204 + 25 * i),
+      );
       trail.push(state(sheet)[0]);
     }
     // trial quantization: round(pointerDelta * lastItem(199) / travel(141)) whole rows, live per move
@@ -217,19 +273,27 @@ describe('TASK 90 scrollbar thumb drag', () => {
       handle.dispatchEvent(pointerEvent('pointerdown', 782, 204));
       const trail: number[] = [];
       for (let i = 1; i <= steps.length; i++) {
-        document.dispatchEvent(pointerEvent('pointermove', 782, 204 + stepPx * i));
+        document.dispatchEvent(
+          pointerEvent('pointermove', 782, 204 + stepPx * i),
+        );
         trail.push(state(sheet)[0]);
       }
-      document.dispatchEvent(pointerEvent('pointerup', 782, 204 + stepPx * steps.length));
+      document.dispatchEvent(
+        pointerEvent('pointerup', 782, 204 + stepPx * steps.length),
+      );
       return trail;
     };
     // frozen 3 rows, trial travel 221-10=211 -> topRow 22/40/59/77/96 (trial `frozen-z1`)
     sheet.frozenRowCount(3);
-    view.layout(); view.computeSlots(); view.setScroll(0, 0);
+    view.layout();
+    view.computeSlots();
+    view.setScroll(0, 0);
     stubBar(track, handle, 221, 10);
     expect(drag([1, 2, 3, 4, 5], 20)).toEqual([22, 40, 59, 77, 96]);
     sheet.frozenRowCount(0);
-    view.layout(); view.computeSlots(); view.setScroll(0, 0);
+    view.layout();
+    view.computeSlots();
+    view.setScroll(0, 0);
     // plain, trial travel 221-12=209 -> 19/38/57/76/95 (`plain-z1`)
     stubBar(track, handle, 221, 12);
     expect(drag([1, 2, 3, 4, 5], 20)).toEqual([19, 38, 57, 76, 95]);
@@ -243,7 +307,9 @@ describe('TASK 90 scrollbar thumb drag', () => {
     hHandle.dispatchEvent(pointerEvent('pointerdown', 600, 437));
     const hTrail: number[] = [];
     for (let i = 1; i <= 4; i++) {
-      document.dispatchEvent(pointerEvent('pointermove', 600 + 30 * i, 437 + 60 * i)); // drift DOWN out of the bar
+      document.dispatchEvent(
+        pointerEvent('pointermove', 600 + 30 * i, 437 + 60 * i),
+      ); // drift DOWN out of the bar
       hTrail.push(state(sheet)[1]);
     }
     document.dispatchEvent(pointerEvent('pointerup', 720, 677));
@@ -255,17 +321,20 @@ describe('TASK 90 frozen-pane viewport addressing', () => {
   it('answers the viewport index the way the trial does (leading, trailing, none)', () => {
     // trial values: .probe/t90/viewport2-r1.json, measured on the same 200x20 sheet
     const { sheet, view } = host();
-    const read = (): [number, number, number, number][] => [0, 1, 2].map((index): [number, number, number, number] => [
-      sheet.getViewportTopRow(index),
-      sheet.getViewportBottomRow(index),
-      sheet.getViewportLeftColumn(index),
-      sheet.getViewportRightColumn(index),
-    ]);
+    const read = (): [number, number, number, number][] =>
+      [0, 1, 2].map((index): [number, number, number, number] => [
+        sheet.getViewportTopRow(index),
+        sheet.getViewportBottomRow(index),
+        sheet.getViewportLeftColumn(index),
+        sheet.getViewportRightColumn(index),
+      ]);
     const settle = (): void => {
       view.layout();
       view.computeSlots();
     };
-    const frozen = (values: [number, number, number, number][]): [number, number, number, number][] => [values[0], values[2]];
+    const frozen = (
+      values: [number, number, number, number][],
+    ): [number, number, number, number][] => [values[0], values[2]];
     sheet.frozenRowCount(3);
     sheet.frozenColumnCount(2);
     settle();
@@ -274,7 +343,10 @@ describe('TASK 90 frozen-pane viewport addressing', () => {
     const leading = read();
     // index 0 = the leading block, index 2 = no trailing block at all (an empty range at the far
     // end): both are viewport-size independent and match the trial exactly
-    expect(frozen(leading)).toEqual([[0, 2, 0, 1], [200, 199, 20, 19]]);
+    expect(frozen(leading)).toEqual([
+      [0, 2, 0, 1],
+      [200, 199, 20, 19],
+    ]);
     // the scrolling viewport starts at the cell showCell put at the top-left of the scrollable area
     expect(leading[1][0]).toBe(40);
     expect(leading[1][2]).toBe(10);
@@ -284,7 +356,10 @@ describe('TASK 90 frozen-pane viewport addressing', () => {
     sheet.frozenTrailingColumnCount(2);
     settle();
     const trailing = read();
-    expect(frozen(trailing)).toEqual([[0, 2, 0, 1], [198, 199, 18, 19]]);
+    expect(frozen(trailing)).toEqual([
+      [0, 2, 0, 1],
+      [198, 199, 18, 19],
+    ]);
     // the trailing block is cut out of the scrolling viewport: exactly 2 rows and 2 columns less,
     // the trial's 45 -> 43 and 19 -> 17
     expect(leading[1][1] - trailing[1][1]).toBe(2);

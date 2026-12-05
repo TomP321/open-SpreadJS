@@ -82,13 +82,13 @@ Il pacchetto non esporta componenti React o provider propri.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `new GC.Spread.Sheets.Print.PrintInfo()` | Crea impostazioni di carta, orientamento, margini, griglia, intestazione/piè di pagina, zoom, adattamento e area di stampa | I metodi senza argomenti leggono; i setter restituiscono l’istanza |
-| `sheet.printInfo(settings)` / `sheet.printInfo()` | Applica una copia delle impostazioni o legge quelle correnti | Del foglio |
-| `sheet.setRowPageBreak(row, enabled)` / `setColumnPageBreak(column, enabled)` | Inserisce o rimuove un’interruzione manuale | Prima della riga o colonna, indice da zero |
-| `workbook.pageInfo(sheetIndex?)` | Ispeziona i rettangoli delle pagine | Ometti l’indice per i risultati di tutti i fogli; non filtra le pagine per la stampa |
-| `workbook.print(sheetIndex?)` | Avvia la stampa nel browser | Restituisce void; indice da zero, omesso = tutti i fogli visibili; indice invalido = errore sincrono |
+| Export / API                                                                  | Che cosa fa                                                                                                                | Note                                                                                                 |
+| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `new GC.Spread.Sheets.Print.PrintInfo()`                                      | Crea impostazioni di carta, orientamento, margini, griglia, intestazione/piè di pagina, zoom, adattamento e area di stampa | I metodi senza argomenti leggono; i setter restituiscono l’istanza                                   |
+| `sheet.printInfo(settings)` / `sheet.printInfo()`                             | Applica una copia delle impostazioni o legge quelle correnti                                                               | Del foglio                                                                                           |
+| `sheet.setRowPageBreak(row, enabled)` / `setColumnPageBreak(column, enabled)` | Inserisce o rimuove un’interruzione manuale                                                                                | Prima della riga o colonna, indice da zero                                                           |
+| `workbook.pageInfo(sheetIndex?)`                                              | Ispeziona i rettangoli delle pagine                                                                                        | Ometti l’indice per i risultati di tutti i fogli; non filtra le pagine per la stampa                 |
+| `workbook.print(sheetIndex?)`                                                 | Avvia la stampa nel browser                                                                                                | Restituisce void; indice da zero, omesso = tutti i fogli visibili; indice invalido = errore sincrono |
 
 ## Migrazione dagli import precedenti
 
@@ -116,12 +116,12 @@ Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
 alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
 di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.sheets.print.esm.js` | ESM |
-| `dist/<file-prefix>.sheets.print.cjs` | CommonJS |
-| `dist/<file-prefix>.sheets.print.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
-| `dist/<file-prefix>.sheets.print.min.js` | Script tag (compatibile AMD/CommonJS) |
+| Percorso                                          | Formato                               |
+| ------------------------------------------------- | ------------------------------------- |
+| `dist/<file-prefix>.sheets.print.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.sheets.print.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.sheets.print.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
+| `dist/<file-prefix>.sheets.print.min.js`          | Script tag (compatibile AMD/CommonJS) |
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>

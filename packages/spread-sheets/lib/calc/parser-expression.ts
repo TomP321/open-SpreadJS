@@ -20,7 +20,11 @@ const COLON_PRECEDENCE = 9;
 const INTERSECTION_PRECEDENCE = 8;
 const UNION_PRECEDENCE = 0.5;
 
-export function parseExpression(this: ParserState, minPrecedence: number, allowUnion: boolean): AstNode {
+export function parseExpression(
+  this: ParserState,
+  minPrecedence: number,
+  allowUnion: boolean,
+): AstNode {
   let left = this.parsePrefix();
   for (;;) {
     const token = this.peek();
@@ -83,11 +87,19 @@ export function parsePrefix(this: ParserState): AstNode {
   const token = this.peek();
   if (token.type === 'op' && (token.text === '-' || token.text === '+')) {
     this.next();
-    return { kind: 'unary', op: token.text, operand: this.parseExpression(INTERSECTION_PRECEDENCE, false) };
+    return {
+      kind: 'unary',
+      op: token.text,
+      operand: this.parseExpression(INTERSECTION_PRECEDENCE, false),
+    };
   }
   if (token.type === 'at') {
     this.next();
-    return { kind: 'unary', op: '@', operand: this.parseExpression(INTERSECTION_PRECEDENCE, false) };
+    return {
+      kind: 'unary',
+      op: '@',
+      operand: this.parseExpression(INTERSECTION_PRECEDENCE, false),
+    };
   }
   return this.parsePostfix();
 }

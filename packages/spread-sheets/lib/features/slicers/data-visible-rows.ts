@@ -3,7 +3,11 @@ import type { ColumnFilter } from './data-filter-types.ts';
 import type { GeneralSlicerData } from './general-data.ts';
 import type { GeneralDataState } from './data-model-state.ts';
 
-export function generalSlicerDataKeepColumnRows(receiver: GeneralSlicerData, columnName: string, filter: ColumnFilter | undefined): Set<number> {
+export function generalSlicerDataKeepColumnRows(
+  receiver: GeneralSlicerData,
+  columnName: string,
+  filter: ColumnFilter | undefined,
+): Set<number> {
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as GeneralDataState;
   const index = state.getColumnIndex(columnName);
@@ -14,14 +18,18 @@ export function generalSlicerDataKeepColumnRows(receiver: GeneralSlicerData, col
     const text = cellText(row[index]);
     const exclusiveIndex = state.exclusive(columnName).indexOf(text);
     let ok = true;
-    if (filter?.exclusiveRowIndexes) ok = filter.exclusiveRowIndexes.includes(exclusiveIndex);
-    if (ok && filter?.ranges?.length) ok = filter.ranges.some(range => inRange(value, range));
+    if (filter?.exclusiveRowIndexes)
+      ok = filter.exclusiveRowIndexes.includes(exclusiveIndex);
+    if (ok && filter?.ranges?.length)
+      ok = filter.ranges.some((range) => inRange(value, range));
     if (ok) kept.add(r);
   });
   return kept;
 }
 
-export function generalSlicerDataVisibleRows(receiver: GeneralSlicerData): Set<number> {
+export function generalSlicerDataVisibleRows(
+  receiver: GeneralSlicerData,
+): Set<number> {
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as GeneralDataState;
   let visible: Set<number> | null = null;
@@ -39,7 +47,10 @@ export function generalSlicerDataVisibleRows(receiver: GeneralSlicerData): Set<n
   return visible;
 }
 
-export function generalSlicerDataRowsKeptExcept(receiver: GeneralSlicerData, columnName: string): Set<number> {
+export function generalSlicerDataRowsKeptExcept(
+  receiver: GeneralSlicerData,
+  columnName: string,
+): Set<number> {
   // Internal view of the same receiver; retains private/protected state and prototype dispatch.
   const state = receiver as unknown as GeneralDataState;
   let visible: Set<number> | null = null;

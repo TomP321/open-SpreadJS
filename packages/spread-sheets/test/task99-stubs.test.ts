@@ -22,15 +22,23 @@ const SS = GC.Spread.Sheets;
 (globalThis as Record<string, unknown>).CanvasRenderingContext2D ??= class {};
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
   value() {
-    return new Proxy({}, {
-      get: (t, k: string) => {
-        if (k in t) return (t as Record<string, unknown>)[k];
-        if (k === 'measureText') return (s: unknown) => ({ width: String(s).length * 6 });
-        if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop: () => undefined });
-        return (...a: unknown[]) => void a;
+    return new Proxy(
+      {},
+      {
+        get: (t, k: string) => {
+          if (k in t) return (t as Record<string, unknown>)[k];
+          if (k === 'measureText')
+            return (s: unknown) => ({ width: String(s).length * 6 });
+          if (k === 'createLinearGradient' || k === 'createRadialGradient')
+            return () => ({ addColorStop: () => undefined });
+          return (...a: unknown[]) => void a;
+        },
+        set: (t, k: string, v) => {
+          (t as Record<string, unknown>)[k] = v;
+          return true;
+        },
       },
-      set: (t, k: string, v) => { (t as Record<string, unknown>)[k] = v; return true; },
-    });
+    );
   },
   configurable: true,
 });
@@ -39,10 +47,30 @@ type Sheet = ReturnType<InstanceType<typeof Workbook>['getActiveSheet']>;
 function openMenu(sheet: Sheet, filter: HideRowFilter, column: number) {
   let closed = 0;
   const mounted: HTMLElement[] = [];
-  const root = filterMenu(sheet, filter, column, 'Value', () => closed++, (el) => { mounted.push(el); document.body.append(el); });
+  const root = filterMenu(
+    sheet,
+    filter,
+    column,
+    'Value',
+    () => closed++,
+    (el) => {
+      mounted.push(el);
+      document.body.append(el);
+    },
+  );
   document.body.append(root);
-  const command = (label: string) => [...root.querySelectorAll<HTMLButtonElement>('button.sheetsmith-filter-command')].find((b) => b.textContent === label);
-  const sub = (label: string) => [...root.querySelectorAll<HTMLElement>('.sheetsmith-filter-submenu .sheetsmith-filter-command')].find((b) => b.textContent === label);
+  const command = (label: string) =>
+    [
+      ...root.querySelectorAll<HTMLButtonElement>(
+        'button.sheetsmith-filter-command',
+      ),
+    ].find((b) => b.textContent === label);
+  const sub = (label: string) =>
+    [
+      ...root.querySelectorAll<HTMLElement>(
+        '.sheetsmith-filter-submenu .sheetsmith-filter-command',
+      ),
+    ].find((b) => b.textContent === label);
   return { root, mounted, closed: () => closed, command, sub };
 }
 
@@ -89,23 +117,34 @@ describe('filter menu: trial condition shapes (TASK 99 black-box probes)', () =>
     const menu = openMenu(sheetState.sheet, sheetState.filter, 0);
     menu.command('Number Filters')!.dispatchEvent(new Event('pointerenter'));
     menu.sub('Above Average')!.click();
-    const json = sheetState.filter.getFilterItems(0)[0].toJSON() as Record<string, unknown>;
-    expect(json.conType).toBe(SS.ConditionalFormatting.ConditionType.averageCondition);
+    const json = sheetState.filter.getFilterItems(0)[0].toJSON() as Record<
+      string,
+      unknown
+    >;
+    expect(json.conType).toBe(
+      SS.ConditionalFormatting.ConditionType.averageCondition,
+    );
     expect(json.type).toBe(0);
     expect(json.ranges).toEqual([{ row: 1, col: 0, rowCount: 4, colCount: 1 }]);
   });
   it('dynamic date choices store {conType:6, expected:DateOccurringType}', () => {
-    const now = new Date(); now.setHours(0, 0, 0, 0);
+    const now = new Date();
+    now.setHours(0, 0, 0, 0);
     const sheetState = dataSheet([now]);
     const menu = openMenu(sheetState.sheet, sheetState.filter, 0);
     menu.command('Date Filters')!.dispatchEvent(new Event('pointerenter'));
     menu.sub('This Week')!.click();
-    expect(sheetState.filter.getFilterItems(0)[0].toJSON()).toMatchObject({ conType: 6, expected: 7 });
+    expect(sheetState.filter.getFilterItems(0)[0].toJSON()).toMatchObject({
+      conType: 6,
+      expected: 7,
+    });
     menu.root.remove();
     const second = openMenu(sheetState.sheet, sheetState.filter, 0);
     second.command('Date Filters')!.dispatchEvent(new Event('pointerenter'));
     second.sub('Year To Date')!.click();
-    expect(sheetState.sheet.rowFilter()!.getFilterItems(0)[0].toJSON()).toMatchObject({ conType: 6, expected: 0, expectTypeId: 6 });
+    expect(
+      sheetState.sheet.rowFilter()!.getFilterItems(0)[0].toJSON(),
+    ).toMatchObject({ conType: 6, expected: 0, expectTypeId: 6 });
   });
 });
 
@@ -121,8 +160,14 @@ describe('filter menu: Top 10 dialog', () => {
     const sheetState = dataSheet([1, 2, 3, 4]);
     const { dialog } = openTop10(sheetState);
     expect(dialog.textContent).toContain('Top 10 Auto Filter');
-    (dialog.querySelector('.sheetsmith-top10-count') as HTMLInputElement).value = '2';
-    (dialog.querySelector('.sheetsmith-custom-footer input') as HTMLInputElement).click();
+    (
+      dialog.querySelector('.sheetsmith-top10-count') as HTMLInputElement
+    ).value = '2';
+    (
+      dialog.querySelector(
+        '.sheetsmith-custom-footer input',
+      ) as HTMLInputElement
+    ).click();
     expect(sheetState.visible()).toEqual([false, false, true, true]);
   });
   it('Bottom 50 percent keeps the smaller half', () => {
@@ -130,9 +175,15 @@ describe('filter menu: Top 10 dialog', () => {
     const { dialog } = openTop10(sheetState);
     const selects = [...dialog.querySelectorAll<HTMLSelectElement>('select')];
     selects[0].value = '1'; // bottom
-    (dialog.querySelector('.sheetsmith-top10-count') as HTMLInputElement).value = '50';
+    (
+      dialog.querySelector('.sheetsmith-top10-count') as HTMLInputElement
+    ).value = '50';
     selects[1].value = '1'; // percent
-    (dialog.querySelector('.sheetsmith-custom-footer input') as HTMLInputElement).click();
+    (
+      dialog.querySelector(
+        '.sheetsmith-custom-footer input',
+      ) as HTMLInputElement
+    ).click();
     expect(sheetState.visible()).toEqual([true, true, false, false]);
   });
   it('stores the trial condition shape {conType:8, expected, type, isPercent, ranges}', () => {
@@ -140,9 +191,18 @@ describe('filter menu: Top 10 dialog', () => {
     const { dialog } = openTop10(sheetState);
     const selects = [...dialog.querySelectorAll<HTMLSelectElement>('select')];
     selects[1].value = '1';
-    (dialog.querySelector('.sheetsmith-custom-footer input') as HTMLInputElement).click();
-    const json = sheetState.filter.getFilterItems(0)[0].toJSON() as Record<string, unknown>;
-    expect(json.conType).toBe(SS.ConditionalFormatting.ConditionType.top10Condition);
+    (
+      dialog.querySelector(
+        '.sheetsmith-custom-footer input',
+      ) as HTMLInputElement
+    ).click();
+    const json = sheetState.filter.getFilterItems(0)[0].toJSON() as Record<
+      string,
+      unknown
+    >;
+    expect(json.conType).toBe(
+      SS.ConditionalFormatting.ConditionType.top10Condition,
+    );
     expect(json.expected).toBe(10);
     expect(json.type).toBe(0);
     expect(json.isPercent).toBe(true);
@@ -151,17 +211,33 @@ describe('filter menu: Top 10 dialog', () => {
 });
 
 describe('filter menu: dynamic date choices', () => {
-  const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
-  const shifted = (days: number) => { const d = today(); d.setDate(d.getDate() + days); return d; };
+  const today = () => {
+    const d = new Date();
+    d.setHours(0, 0, 0, 0);
+    return d;
+  };
+  const shifted = (days: number) => {
+    const d = today();
+    d.setDate(d.getDate() + days);
+    return d;
+  };
   it('this/last/next Week split on the calendar week', () => {
-    const sheetState = dataSheet([today(), shifted(-7), shifted(7 + (6 - today().getDay()) + 1)]);
+    const sheetState = dataSheet([
+      today(),
+      shifted(-7),
+      shifted(7 + (6 - today().getDay()) + 1),
+    ]);
     const menu = openMenu(sheetState.sheet, sheetState.filter, 0);
     menu.command('Date Filters')!.dispatchEvent(new Event('pointerenter'));
     menu.sub('This Week')!.click();
     expect(sheetState.visible()).toEqual([true, false, false]);
   });
   it('this Month keeps today and drops the previous month', () => {
-    const previousMonth = new Date(today().getFullYear(), today().getMonth() - 1, Math.min(15, today().getDate()));
+    const previousMonth = new Date(
+      today().getFullYear(),
+      today().getMonth() - 1,
+      Math.min(15, today().getDate()),
+    );
     const sheetState = dataSheet([today(), previousMonth]);
     const menu = openMenu(sheetState.sheet, sheetState.filter, 0);
     menu.command('Date Filters')!.dispatchEvent(new Event('pointerenter'));
@@ -170,7 +246,11 @@ describe('filter menu: dynamic date choices', () => {
   });
   it('Year To Date includes January 1 and excludes the next year', () => {
     const year = today().getFullYear();
-    const sheetState = dataSheet([new Date(year, 0, 1), new Date(year - 1, 11, 31), new Date(year + 1, 0, 1)]);
+    const sheetState = dataSheet([
+      new Date(year, 0, 1),
+      new Date(year - 1, 11, 31),
+      new Date(year + 1, 0, 1),
+    ]);
     const menu = openMenu(sheetState.sheet, sheetState.filter, 0);
     menu.command('Date Filters')!.dispatchEvent(new Event('pointerenter'));
     menu.sub('Year To Date')!.click();
@@ -178,7 +258,10 @@ describe('filter menu: dynamic date choices', () => {
   });
   it('Last Year keeps only last year dates', () => {
     const year = today().getFullYear();
-    const sheetState = dataSheet([new Date(year - 1, 5, 15), new Date(year, 5, 15)]);
+    const sheetState = dataSheet([
+      new Date(year - 1, 5, 15),
+      new Date(year, 5, 15),
+    ]);
     const menu = openMenu(sheetState.sheet, sheetState.filter, 0);
     menu.command('Date Filters')!.dispatchEvent(new Event('pointerenter'));
     menu.sub('Last Year')!.click();
@@ -191,15 +274,25 @@ describe('filter menu: dynamic date choices', () => {
     const menu = openMenu(sheetState.sheet, sheetState.filter, 0);
     menu.command('Date Filters')!.dispatchEvent(new Event('pointerenter'));
     const period = menu.sub('All Dates in Period')!;
-    expect(period.classList.contains('sheetsmith-filter-has-nested')).toBe(true);
+    expect(period.classList.contains('sheetsmith-filter-has-nested')).toBe(
+      true,
+    );
     period.dispatchEvent(new Event('pointerenter'));
-    const items = [...menu.root.querySelectorAll<HTMLElement>('.sheetsmith-filter-period-item')];
+    const items = [
+      ...menu.root.querySelectorAll<HTMLElement>(
+        '.sheetsmith-filter-period-item',
+      ),
+    ];
     const monthLabel = d.toLocaleString(undefined, { month: 'long' });
     items.find((item) => item.textContent === monthLabel)!.click();
     expect(sheetState.visible()).toEqual([true, false]);
     // The stored condition is the date-occurring condition (conType dateExCondition).
-    const stored = sheetState.filter.getFilterItems(0)[0].toJSON() as { conType: number };
-    expect(stored.conType).toBe(SS.ConditionalFormatting.ConditionType.dateExCondition);
+    const stored = sheetState.filter.getFilterItems(0)[0].toJSON() as {
+      conType: number;
+    };
+    expect(stored.conType).toBe(
+      SS.ConditionalFormatting.ConditionType.dateExCondition,
+    );
   });
 });
 
@@ -214,7 +307,9 @@ describe('context-menu paste options', () => {
     return { wb, sheet, interaction: sheet._view()!.interaction };
   }
   const styleOf = (sheet: Sheet, row: number, col: number) =>
-    sheet.getStyle(row, col, SS.SheetArea.viewport) as { backColor?: string } | null;
+    sheet.getStyle(row, col, SS.SheetArea.viewport) as {
+      backColor?: string;
+    } | null;
 
   it('pasteFormula copies the re-based formula without the formatting', () => {
     const { sheet, interaction } = attached();
@@ -296,41 +391,79 @@ describe('context-menu paste options', () => {
 describe('report-sheet command constants', () => {
   async function report() {
     const workbook = new Workbook(undefined, { sheetCount: 0 });
-    await workbook.dataManager().addTable('T', { data: [
-      { region: 'East', city: 'A', amount: 1 }, { region: 'East', city: 'B', amount: 2 },
-      { region: 'West', city: 'C', amount: 3 },
-    ] }).fetch();
-    const sheet = workbook.addSheetTab(0, 'Report', SS.SheetType.reportSheet) as ReportSheet;
+    await workbook
+      .dataManager()
+      .addTable('T', {
+        data: [
+          { region: 'East', city: 'A', amount: 1 },
+          { region: 'East', city: 'B', amount: 2 },
+          { region: 'West', city: 'C', amount: 3 },
+        ],
+      })
+      .fetch();
+    const sheet = workbook.addSheetTab(
+      0,
+      'Report',
+      SS.SheetType.reportSheet,
+    ) as ReportSheet;
     const template = sheet.getTemplate();
     template.setTemplateCell(0, 0, { type: 'Group', binding: 'T[region]' });
-    template.setTemplateCell(1, 1, { type: 'List', binding: 'T[city]', context: { vertical: 'A1' } });
+    template.setTemplateCell(1, 1, {
+      type: 'List',
+      binding: 'T[city]',
+      context: { vertical: 'A1' },
+    });
     sheet.refresh();
     return { workbook, sheet };
   }
-  const run = (workbook: InstanceType<typeof Workbook>, cmd: string, options: Record<string, unknown> = {}) =>
+  const run = (
+    workbook: InstanceType<typeof Workbook>,
+    cmd: string,
+    options: Record<string, unknown> = {},
+  ) =>
     workbook.commandManager().execute({ cmd, sheetName: 'Report', ...options });
 
   it('the nine report command constants are command objects, not NotImplemented fallbacks', () => {
-    const Commands = GC.Spread.Sheets.Commands as unknown as Record<string, { canUndo?: boolean; execute: unknown }>;
-    for (const name of ['ReportChartPreviewVisible', 'ReportCollapseButtonToggle', 'reportSheetAddRecord', 'reportSheetCollapseAll',
-      'reportSheetDeleteRecord', 'reportSheetExpandAll', 'reportSheetRegenerateReport', 'reportSheetResetCellValue', 'reportSheetSubmit'])
+    const Commands = GC.Spread.Sheets.Commands as unknown as Record<
+      string,
+      { canUndo?: boolean; execute: unknown }
+    >;
+    for (const name of [
+      'ReportChartPreviewVisible',
+      'ReportCollapseButtonToggle',
+      'reportSheetAddRecord',
+      'reportSheetCollapseAll',
+      'reportSheetDeleteRecord',
+      'reportSheetExpandAll',
+      'reportSheetRegenerateReport',
+      'reportSheetResetCellValue',
+      'reportSheetSubmit',
+    ])
       expect(typeof Commands[name]?.execute, name).toBe('function');
   });
   it('add/delete record edit the report layout and undo again', async () => {
     const { workbook, sheet } = await report();
     expect(sheet.getRange().rowCount).toBe(5);
-    expect(run(workbook, 'reportSheetAddRecord', { activeRow: 1, activeCol: 1 })).toBe(true);
+    expect(
+      run(workbook, 'reportSheetAddRecord', { activeRow: 1, activeCol: 1 }),
+    ).toBe(true);
     expect(sheet.getRange().rowCount).toBe(6);
     workbook.undoManager().undo();
     expect(sheet.getRange().rowCount).toBe(5);
-    expect(run(workbook, 'reportSheetDeleteRecord', { activeRow: 1, activeCol: 1 })).toBe(true);
+    expect(
+      run(workbook, 'reportSheetDeleteRecord', { activeRow: 1, activeCol: 1 }),
+    ).toBe(true);
     expect(sheet.getRange().rowCount).toBe(4);
     workbook.undoManager().undo();
     expect(sheet.getRange().rowCount).toBe(5);
   });
   it('collapse all / expand all hide and restore the group rows with undo', async () => {
     const { workbook, sheet } = await report();
-    expect(run(workbook, 'reportSheetCollapseAll', { selections: [new Range(0, 0, 5, 1)] })).toBe(true);
+    expect(
+      run(workbook, 'reportSheetCollapseAll', {
+        selections: [new Range(0, 0, 5, 1)],
+      }),
+    ).toBe(true);
     expect(sheet.getCollapseState(0, 0)).toBe(true);
     expect(sheet.getCollapseState(3, 0)).toBe(true);
     expect(sheet.getRowVisible(1)).toBe(false);
@@ -338,7 +471,11 @@ describe('report-sheet command constants', () => {
     expect(sheet.getCollapseState(0, 0)).toBe(false);
     expect(sheet.getRowVisible(1)).toBe(true);
     sheet.toggleCollapseState(0, 0, 'Collapsed');
-    expect(run(workbook, 'reportSheetExpandAll', { selections: [new Range(0, 0, 5, 1)] })).toBe(true);
+    expect(
+      run(workbook, 'reportSheetExpandAll', {
+        selections: [new Range(0, 0, 5, 1)],
+      }),
+    ).toBe(true);
     expect(sheet.getCollapseState(0, 0)).toBe(false);
     expect(sheet.getRowVisible(1)).toBe(true);
   });
@@ -346,7 +483,11 @@ describe('report-sheet command constants', () => {
     const { workbook, sheet } = await report();
     sheet.updateCellValue(1, 1, 'X');
     expect(sheet.getValue(1, 1)).toBe('X');
-    expect(run(workbook, 'reportSheetResetCellValue', { selections: [new Range(0, 0, 5, 2)] })).toBe(true);
+    expect(
+      run(workbook, 'reportSheetResetCellValue', {
+        selections: [new Range(0, 0, 5, 2)],
+      }),
+    ).toBe(true);
     expect(sheet.getValue(1, 1)).toBe('A');
     workbook.undoManager().undo();
     expect(sheet.getValue(1, 1)).toBe('X');
@@ -359,19 +500,34 @@ describe('report-sheet command constants', () => {
     expect(sheet.getValue(1, 1)).toBe('Y');
     expect(run(workbook, 'reportSheetRegenerateReport')).toBe(true);
     const plain = new Workbook();
-    expect(plain.commandManager().execute({ cmd: 'reportSheetSubmit', sheetName: plain.getActiveSheet().name() })).toBe(false);
+    expect(
+      plain.commandManager().execute({
+        cmd: 'reportSheetSubmit',
+        sheetName: plain.getActiveSheet().name(),
+      }),
+    ).toBe(false);
   });
   it('the collapse-button and chart-preview toggles flip per-cell state with undo', async () => {
     const { workbook, sheet } = await report();
-    expect(run(workbook, 'ReportCollapseButtonToggle', { row: 0, col: 0 })).toBe(true);
+    expect(
+      run(workbook, 'ReportCollapseButtonToggle', { row: 0, col: 0 }),
+    ).toBe(true);
     expect(sheet._collapseButtonVisible(0, 0)).toBe(false);
     workbook.undoManager().undo();
     expect(sheet._collapseButtonVisible(0, 0)).toBe(true);
-    expect(run(workbook, 'ReportChartPreviewVisible', { row: 0, col: 1 })).toBe(true);
+    expect(run(workbook, 'ReportChartPreviewVisible', { row: 0, col: 1 })).toBe(
+      true,
+    );
     expect(sheet._chartPreviewVisible(0, 1)).toBe(true);
     workbook.undoManager().undo();
     expect(sheet._chartPreviewVisible(0, 1)).toBe(false);
-    expect(run(workbook, 'ReportChartPreviewVisible', { row: 0, col: 1, visible: true })).toBe(true);
+    expect(
+      run(workbook, 'ReportChartPreviewVisible', {
+        row: 0,
+        col: 1,
+        visible: true,
+      }),
+    ).toBe(true);
     expect(sheet._chartPreviewVisible(0, 1)).toBe(true);
   });
 });

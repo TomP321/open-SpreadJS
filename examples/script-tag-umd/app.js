@@ -27,7 +27,15 @@
   style.font = 'bold 13px sans-serif';
   sheet.setStyle(4, 0, style);
   sheet.setStyle(4, 1, style);
-  sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 420, 8, 460, 280, 'A1:B4');
+  sheet.charts.add(
+    'UnitsChart',
+    GC.Spread.Sheets.Charts.ChartType.columnClustered,
+    420,
+    8,
+    460,
+    280,
+    'A1:B4',
+  );
   sheet.resumePaint();
 
   // The IO plugin (second script tag) patched Workbook.prototype.import/export.
@@ -49,18 +57,20 @@
       { fileType: GC.Spread.Sheets.FileType.excel },
     );
   });
-  document.getElementById('import').addEventListener('change', function (event) {
-    var file = event.target.files[0];
-    if (!file) return;
-    workbook.import(
-      file,
-      function () {
-        status.textContent = 'imported ' + file.name;
-      },
-      function (error) {
-        status.textContent = 'import failed: ' + error;
-      },
-      { fileType: GC.Spread.Sheets.FileType.excel },
-    );
-  });
+  document
+    .getElementById('import')
+    .addEventListener('change', function (event) {
+      var file = event.target.files[0];
+      if (!file) return;
+      workbook.import(
+        file,
+        function () {
+          status.textContent = 'imported ' + file.name;
+        },
+        function (error) {
+          status.textContent = 'import failed: ' + error;
+        },
+        { fileType: GC.Spread.Sheets.FileType.excel },
+      );
+    });
 })();

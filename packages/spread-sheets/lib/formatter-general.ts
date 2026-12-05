@@ -11,10 +11,7 @@ import { installFormatterMethods } from './formatter-methods.ts';
  * formatter.format(3); // '3.00'
  */
 export class GeneralFormatter extends FormatterBase {
-  constructor(
-    format?: string,
-    cultureName?: string,
-  ) {
+  constructor(format?: string, cultureName?: string) {
     super(format, cultureName);
   }
   /** The stored pattern; a general formatter without one behaves as `General`. */
@@ -37,16 +34,33 @@ export class GeneralFormatter extends FormatterBase {
    */
   toJSON(): Record<string, unknown> {
     const result: Record<string, unknown> = {};
-    if (this.formatCached !== undefined) result.formatCached = this.formatCached;
-    if (this.cultureName !== undefined) result.customerCultureName = this.cultureName;
+    if (this.formatCached !== undefined)
+      result.formatCached = this.formatCached;
+    if (this.cultureName !== undefined)
+      result.customerCultureName = this.cultureName;
     return result;
   }
   declare private culture: () => CultureInfo;
-  declare private localizeNumber: (text: string, culture: CultureInfo, section: string, numericGeneral?: boolean) => string;
+  declare private localizeNumber: (
+    text: string,
+    culture: CultureInfo,
+    section: string,
+    numericGeneral?: boolean,
+  ) => string;
   declare private localizeDate: (text: string, culture: CultureInfo) => string;
-  declare private content: (text: string, culture: CultureInfo) => { type: string; value: string }[];
-  declare private parseNumber: (input: string, culture: CultureInfo, editorMode?: boolean) => number | null;
-  declare private parseDate: (text: string, culture: CultureInfo) => Date | null;
+  declare private content: (
+    text: string,
+    culture: CultureInfo,
+  ) => { type: string; value: string }[];
+  declare private parseNumber: (
+    input: string,
+    culture: CultureInfo,
+    editorMode?: boolean,
+  ) => number | null;
+  declare private parseDate: (
+    text: string,
+    culture: CultureInfo,
+  ) => Date | null;
 }
 
 installFormatterMethods(GeneralFormatter.prototype);

@@ -8,7 +8,12 @@ export function days360(start: Date, end: Date, european: boolean): number {
     if (d1 === 31) d1 = 30;
     if (d2 === 31) d2 = 30;
   } else {
-    if (d1 === 31 || (d1 === lastDayOfMonth(start.getFullYear(), start.getMonth() + 1) && d1 >= 30)) d1 = 30;
+    if (
+      d1 === 31 ||
+      (d1 === lastDayOfMonth(start.getFullYear(), start.getMonth() + 1) &&
+        d1 >= 30)
+    )
+      d1 = 30;
     if (d2 === 31 && d1 >= 30) d2 = 30;
   }
   return (
@@ -18,7 +23,11 @@ export function days360(start: Date, end: Date, european: boolean): number {
   );
 }
 
-export function yearFrac(start: Date, end: Date, basis: number): number | CalcError {
+export function yearFrac(
+  start: Date,
+  end: Date,
+  basis: number,
+): number | CalcError {
   if (start > end) [start, end] = [end, start];
   if (basis === 0) return days360(start, end, false) / 360;
   if (basis === 1) {
@@ -37,12 +46,18 @@ export function yearFrac(start: Date, end: Date, basis: number): number | CalcEr
   return error(ErrorCode.num);
 }
 
-export function datedif(start: Date, end: Date, unit: string): number | CalcError {
+export function datedif(
+  start: Date,
+  end: Date,
+  unit: string,
+): number | CalcError {
   if (start > end) return error(ErrorCode.num);
   const upper = unit.toUpperCase();
   const years = end.getFullYear() - start.getFullYear();
   const months =
-    years * 12 + (end.getMonth() - start.getMonth()) + (end.getDate() >= start.getDate() ? 0 : -1);
+    years * 12 +
+    (end.getMonth() - start.getMonth()) +
+    (end.getDate() >= start.getDate() ? 0 : -1);
   const anchor = addMonths(start, months);
   switch (upper) {
     case 'Y':

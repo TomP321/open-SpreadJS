@@ -4,7 +4,10 @@ import { normalConditionRuleState } from './cf-normal-state.ts';
 import { RuleType, rangesToJSON } from './cf-base.ts';
 import { cellExpr } from './cf-cell-expression.ts';
 
-export function writeNormalRuleJSON(this: NormalConditionRule, result: JsonRecord): JsonRecord {
+export function writeNormalRuleJSON(
+  this: NormalConditionRule,
+  result: JsonRecord,
+): JsonRecord {
   const state = normalConditionRuleState(this);
   // TASK 134 battery 5 (`*.json` keys) + probe `stopIfTrue` trial order: after `style` come the
   // rule-specific keys, then `priority`/`stopIfTrue`, then `ranges` (`isPercent` last).
@@ -16,7 +19,13 @@ export function writeNormalRuleJSON(this: NormalConditionRule, result: JsonRecor
       // TASK 146 probe (.probe/t146/probe-cf-new.mjs, official New Formatting Rule OK): a
       // between/notBetween cell-value rule carries `value1`/`value2` and NO `formula` key — the
       // formula mirror lives only on single-operand rules (TASK 134 batt5 `cellStr.json`).
-      if (this.value1Specified && typeof this.value1Value !== 'number' && operator !== 6 && operator !== 7) result.formula = String(cellExpr(this.value1Value)).slice(1);
+      if (
+        this.value1Specified &&
+        typeof this.value1Value !== 'number' &&
+        operator !== 6 &&
+        operator !== 7
+      )
+        result.formula = String(cellExpr(this.value1Value)).slice(1);
       state.writePriorityStop(result);
       result.ranges = rangesToJSON(state.rangesValue);
       // TASK 149b (official probes on BOTH paths): the public API keeps the empty operand in its
@@ -24,13 +33,21 @@ export function writeNormalRuleJSON(this: NormalConditionRule, result: JsonRecor
       // while the Designer's rule dialog commits an empty Value as the BARE empty string with no
       // `formula` mirror (`value1:""`). The dialog marks its rule with `dialogEmptyOperand` (the
       // flag the official dialog's construction path carries) so both values come out right.
-      const emptyCommitted = this.dialogEmptyOperand && (this.value1Value === '' || this.value1Value === undefined || this.value1Value === null);
+      const emptyCommitted =
+        this.dialogEmptyOperand &&
+        (this.value1Value === '' ||
+          this.value1Value === undefined ||
+          this.value1Value === null);
       if (emptyCommitted) delete result.formula;
-      if (this.value1Specified) result.value1 = emptyCommitted ? '' : cellExpr(this.value1Value);
+      if (this.value1Specified)
+        result.value1 = emptyCommitted ? '' : cellExpr(this.value1Value);
       // TASK 146 probe (official dialog OK): the dialog commits an empty second bound as the bare
       // string `""` (JSON `"value2":""`); the API quotes it (TASK 149b probe: `value2:"=\"\""`).
       if (this.value2Specified && (operator === 6 || operator === 7))
-        result.value2 = this.dialogEmptyOperand && this.value2Value === '' ? '' : cellExpr(this.value2Value);
+        result.value2 =
+          this.dialogEmptyOperand && this.value2Value === ''
+            ? ''
+            : cellExpr(this.value2Value);
       break;
     }
     case RuleType.specificTextRule: {

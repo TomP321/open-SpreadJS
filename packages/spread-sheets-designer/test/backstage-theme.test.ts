@@ -8,18 +8,40 @@ import { Backstage } from '../lib/backstage.tsx';
 import { DesignerContext } from '../lib/store.ts';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: () => null,
+  configurable: true,
+});
 
-const lightTheme: ThemeConfig = { token: {
-  colorBgContainer: '#f1f2f3', colorText: '#123456', colorBorderSecondary: '#345678',
-  colorFillAlter: '#aabbcc', fontFamily: 'serif', fontSize: 18,
-  paddingSM: 13, paddingLG: 27, paddingXS: 10, controlHeightSM: 28,
-} };
-const darkTheme: ThemeConfig = { algorithm: theme.darkAlgorithm, token: {
-  colorBgContainer: '#202122', colorText: '#bcdabc', colorBorderSecondary: '#56789a',
-  colorFillAlter: '#303132', fontFamily: 'monospace', fontSize: 16,
-  paddingSM: 9, paddingLG: 19, paddingXS: 7, controlHeightSM: 24,
-} };
+const lightTheme: ThemeConfig = {
+  token: {
+    colorBgContainer: '#f1f2f3',
+    colorText: '#123456',
+    colorBorderSecondary: '#345678',
+    colorFillAlter: '#aabbcc',
+    fontFamily: 'serif',
+    fontSize: 18,
+    paddingSM: 13,
+    paddingLG: 27,
+    paddingXS: 10,
+    controlHeightSM: 28,
+  },
+};
+const darkTheme: ThemeConfig = {
+  algorithm: theme.darkAlgorithm,
+  token: {
+    colorBgContainer: '#202122',
+    colorText: '#bcdabc',
+    colorBorderSecondary: '#56789a',
+    colorFillAlter: '#303132',
+    fontFamily: 'monospace',
+    fontSize: 16,
+    paddingSM: 9,
+    paddingLG: 19,
+    paddingXS: 7,
+    controlHeightSM: 24,
+  },
+};
 
 it('inherits live consumer tokens throughout the backstage without resetting file or print settings', async () => {
   const workbook = new GC.Spread.Sheets.Workbook();
@@ -29,19 +51,37 @@ it('inherits live consumer tokens throughout the backstage without resetting fil
   host.style.setProperty('--designer-font', 'sans-serif');
   document.body.append(host);
   const root = createRoot(host);
-  const designer = { gc: GC, host, getWorkbook: () => workbook, resources: {}, invalidate: () => undefined };
+  const designer = {
+    gc: GC,
+    host,
+    getWorkbook: () => workbook,
+    resources: {},
+    invalidate: () => undefined,
+  };
   // The fixture supplies the subset of the Designer API used by the mounted pages.
-  const render = (consumerTheme: ThemeConfig) => act(() => root.render(
-    createElement(ConfigProvider, { theme: consumerTheme },
-      createElement(DesignerContext.Provider, { value: designer as never }, createElement(Backstage))),
-  ));
+  const render = (consumerTheme: ThemeConfig) =>
+    act(() =>
+      root.render(
+        createElement(
+          ConfigProvider,
+          { theme: consumerTheme },
+          createElement(
+            DesignerContext.Provider,
+            { value: designer as never },
+            createElement(Backstage),
+          ),
+        ),
+      ),
+    );
   const find = (selector: string) => host.querySelector<HTMLElement>(selector)!;
-  const page = (name: string) => act(() => {
-    const entry = [...host.querySelectorAll<HTMLElement>('[role="menuitemradio"]')]
-      .find((item) => item.textContent?.trim() === name);
-    expect(entry).toBeDefined();
-    entry!.click();
-  });
+  const page = (name: string) =>
+    act(() => {
+      const entry = [
+        ...host.querySelectorAll<HTMLElement>('[role="menuitemradio"]'),
+      ].find((item) => item.textContent?.trim() === name);
+      expect(entry).toBeDefined();
+      entry!.click();
+    });
 
   try {
     render(lightTheme);
@@ -57,12 +97,19 @@ it('inherits live consumer tokens throughout the backstage without resetting fil
     expect(content.style.padding).toBe('27px');
     // The New page shows a drawn template thumbnail; the first action icon is on the Open page.
     page('Open');
-    expect(find('[data-icon="file-menu-sjs"]').getAttribute('width')).toBe('28');
+    expect(find('[data-icon="file-menu-sjs"]').getAttribute('width')).toBe(
+      '28',
+    );
 
     page('Save');
-    const input = host.querySelector<HTMLInputElement>('input[aria-label="saveFileName"]')!;
+    const input = host.querySelector<HTMLInputElement>(
+      'input[aria-label="saveFileName"]',
+    )!;
     act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'My workbook');
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )!.set!.call(input, 'My workbook');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
     await act(async () => page('Print'));
@@ -70,7 +117,9 @@ it('inherits live consumer tokens throughout the backstage without resetting fil
     const area = find('.gc-designer-backstage-preview-area');
     expect(preview.style.background).toBe('rgb(170, 187, 204)');
     expect(area.style.padding).toBe('27px');
-    expect(find('.gc-designer-backstage-setting').style.paddingBlock).toBe('10px');
+    expect(find('.gc-designer-backstage-setting').style.paddingBlock).toBe(
+      '10px',
+    );
 
     await act(async () => render(darkTheme));
     expect(find('.gc-designer-backstage')).toBe(surface);
@@ -84,12 +133,21 @@ it('inherits live consumer tokens throughout the backstage without resetting fil
     expect(content.style.padding).toBe('19px');
     expect(preview.style.background).toBe('rgb(48, 49, 50)');
     expect(area.style.padding).toBe('19px');
-    expect(find('.gc-designer-backstage-setting').style.paddingBlock).toBe('7px');
-    expect(find('[data-icon="file-menu-print"]').getAttribute('width')).toBe('24');
-    expect(find('[role="menuitemradio"][aria-checked="true"]').textContent).toBe('Print');
+    expect(find('.gc-designer-backstage-setting').style.paddingBlock).toBe(
+      '7px',
+    );
+    expect(find('[data-icon="file-menu-print"]').getAttribute('width')).toBe(
+      '24',
+    );
+    expect(
+      find('[role="menuitemradio"][aria-checked="true"]').textContent,
+    ).toBe('Print');
 
     page('Save');
-    expect(host.querySelector<HTMLInputElement>('input[aria-label="saveFileName"]')!.value).toBe('My workbook');
+    expect(
+      host.querySelector<HTMLInputElement>('input[aria-label="saveFileName"]')!
+        .value,
+    ).toBe('My workbook');
     expect(host.style.getPropertyValue('--designer-font')).toBe('sans-serif');
   } finally {
     act(() => root.unmount());

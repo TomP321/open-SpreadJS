@@ -18,7 +18,6 @@ export interface SettingsDialogData {
   patterns?: { name: string; pattern: string }[];
 }
 
-
 interface SettingsDialogState {
   designer: DesignerApi;
   data: SettingsDialogData;
@@ -28,7 +27,9 @@ interface SettingsDialogState {
 }
 
 /** Each SettingsBody owns its own draft and actions, even with overlapping dialogs. */
-export const SettingsDialogContext = createContext<SettingsDialogState | null>(null);
+export const SettingsDialogContext = createContext<SettingsDialogState | null>(
+  null,
+);
 
 export function useSettingsDialogContext(): SettingsDialogState {
   const state = useContext(SettingsDialogContext);

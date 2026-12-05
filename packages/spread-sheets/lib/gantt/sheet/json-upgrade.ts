@@ -3,13 +3,22 @@ import { Project } from '../project.ts';
 import { GanttGridlines } from '../appearance.ts';
 import type { GanttSheet } from './index.ts';
 
-export function upgradeGanttSheet(sheet: TableSheet, section: Record<string, unknown>, prototype: GanttSheet): void {
+export function upgradeGanttSheet(
+  sheet: TableSheet,
+  section: Record<string, unknown>,
+  prototype: GanttSheet,
+): void {
   Object.setPrototypeOf(sheet, prototype);
   // `gridlines` and `_isGanttSheet` are declared data properties: their prototype
   // descriptors are the coverage stubs, and normal construction shadows them with own
   // class fields. Mirror that here with own enumerable fields so the stub never fires.
   const defineOwn = (name: string, value: unknown): void => {
-    Object.defineProperty(sheet, name, { value, writable: true, enumerable: true, configurable: true });
+    Object.defineProperty(sheet, name, {
+      value,
+      writable: true,
+      enumerable: true,
+      configurable: true,
+    });
   };
   defineOwn('_isGanttSheet', true);
   const project = new Project(sheet.name());

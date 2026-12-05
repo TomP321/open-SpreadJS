@@ -7,7 +7,10 @@ type Container = Record<string, unknown>;
  * constructor assignment) stores an own enumerable field on the instance, and
  * every later read and write goes to that field directly.
  */
-export function instanceProperties(ctor: { prototype: object }, ...names: string[]): void {
+export function instanceProperties(
+  ctor: { prototype: object },
+  ...names: string[]
+): void {
   for (const name of names) {
     if (Object.hasOwn(ctor.prototype, name)) continue;
     Object.defineProperty(ctor.prototype, name, {
@@ -17,7 +20,12 @@ export function instanceProperties(ctor: { prototype: object }, ...names: string
         return undefined;
       },
       set(this: Container, value: unknown) {
-        Object.defineProperty(this, name, { value, writable: true, enumerable: true, configurable: true });
+        Object.defineProperty(this, name, {
+          value,
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        });
       },
     });
   }
@@ -29,7 +37,10 @@ export function instanceProperties(ctor: { prototype: object }, ...names: string
  * ...): the behaviour is the base implementation, but users introspecting the class see it
  * as its own, exactly like in the reference. Names already own are left untouched.
  */
-export function ownMembers(ctor: { prototype: object }, ...names: string[]): void {
+export function ownMembers(
+  ctor: { prototype: object },
+  ...names: string[]
+): void {
   const target = ctor.prototype;
   for (const name of names) {
     if (Object.hasOwn(target, name)) continue;

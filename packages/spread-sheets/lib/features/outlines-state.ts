@@ -17,8 +17,15 @@ interface OutlineMembers {
   markerIndex(group: { start: number; end: number }): number;
   tree(): OutlineInfo;
   invalidateTree(): void;
-  collapsedNestedRows(group: { start: number; end: number }, level: number): Set<number>;
-  applySpan(group: { start: number; end: number; level: number }, expand: boolean, level: number): void;
+  collapsedNestedRows(
+    group: { start: number; end: number },
+    level: number,
+  ): Set<number>;
+  applySpan(
+    group: { start: number; end: number; level: number },
+    expand: boolean,
+    level: number,
+  ): void;
   groups(): GroupRun[];
   groupAt(index: number): GroupRun | undefined;
 }

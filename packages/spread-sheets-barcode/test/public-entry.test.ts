@@ -13,11 +13,13 @@ it('exposes only a side-effect entry and evaluates the README literal formulas',
     sheet.setFormula(0, 1, '=BC_CODE128("Abc-123")');
 
     expect(sheet.getValue(0, 0)).toMatchObject({
-      name: 'BC_QRCODE', typeName: 'SparklineExValue',
+      name: 'BC_QRCODE',
+      typeName: 'SparklineExValue',
       value: { text: 'Inventory-42', type: 'QRCode', isBarcode: true },
     });
     expect(sheet.getValue(0, 1)).toMatchObject({
-      name: 'BC_CODE128', typeName: 'SparklineExValue',
+      name: 'BC_CODE128',
+      typeName: 'SparklineExValue',
       value: { text: 'Abc-123', type: 'Code128', isBarcode: true },
     });
     expect(sheet.getText(0, 0)).toBe('');
@@ -37,20 +39,24 @@ it.each([
   ['BC_CODE49', '1234', 'Code49'],
   ['BC_PDF417', 'PDF417 test 12345', 'PDF417'],
   ['BC_DATAMATRIX', 'hello', 'DataMatrix'],
-])('evaluates %s with a literal payload through the public entry', (name, payload, type) => {
-  const workbook = new Workbook();
-  try {
-    const sheet = workbook.getActiveSheet();
-    sheet.setFormula(0, 0, `=${name}("${payload}")`);
-    expect(sheet.getValue(0, 0)).toMatchObject({
-      name, typeName: 'SparklineExValue',
-      value: { text: payload, type, isBarcode: true },
-    });
-    expect(sheet.getText(0, 0)).toBe('');
-  } finally {
-    workbook.destroy();
-  }
-});
+])(
+  'evaluates %s with a literal payload through the public entry',
+  (name, payload, type) => {
+    const workbook = new Workbook();
+    try {
+      const sheet = workbook.getActiveSheet();
+      sheet.setFormula(0, 0, `=${name}("${payload}")`);
+      expect(sheet.getValue(0, 0)).toMatchObject({
+        name,
+        typeName: 'SparklineExValue',
+        value: { text: payload, type, isBarcode: true },
+      });
+      expect(sheet.getText(0, 0)).toBe('');
+    } finally {
+      workbook.destroy();
+    }
+  },
+);
 
 it('rejects an unsupported Codabar literal payload', () => {
   const workbook = new Workbook();

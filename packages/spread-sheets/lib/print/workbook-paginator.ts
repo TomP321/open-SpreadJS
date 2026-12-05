@@ -26,12 +26,19 @@ export class WorkbookPaginator {
       const paginator = new WorksheetPaginator(sheet);
       paginator.paginate();
       this._paginators[i] = paginator;
-      for (let p = 0; p < paginator.pageCount(); p++) this._flat.push(paginator.getPage(p)!);
+      for (let p = 0; p < paginator.pageCount(); p++)
+        this._flat.push(paginator.getPage(p)!);
     }
   }
-  pageCount(): number { return this._flat.length; }
+  pageCount(): number {
+    return this._flat.length;
+  }
   /** Legge per posizione da zero nell’elenco complessivo delle pagine. */
-  getPage(index: number): SheetPageInfo | undefined { return this._flat[index]; }
+  getPage(index: number): SheetPageInfo | undefined {
+    return this._flat[index];
+  }
   /** Legge per indice del foglio nel workbook, a partire da zero; null per un foglio omesso. */
-  getSheetPaginator(index: number): WorksheetPaginator | null { return this._paginators[index] ?? null; }
+  getSheetPaginator(index: number): WorksheetPaginator | null {
+    return this._paginators[index] ?? null;
+  }
 }

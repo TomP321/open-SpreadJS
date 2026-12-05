@@ -27,5 +27,7 @@ export const TEXT_CHARACTER_FUNCTIONS: DefinedFunction[] = [
     if (!text) return error(ErrorCode.value);
     return text.codePointAt(0)!;
   }),
-  define('CLEAN', 1, 1, (args) => textArg(args, 0).replace(/[\u0000-\u001f]/g, '')),
+  define('CLEAN', 1, 1, (args) =>
+    textArg(args, 0).replace(/[\u0000-\u001f]/g, ''),
+  ),
 ];

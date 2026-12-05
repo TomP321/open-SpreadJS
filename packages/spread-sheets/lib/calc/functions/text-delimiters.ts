@@ -3,17 +3,17 @@ import { Args, EvalContext } from '../evaluate.ts';
 import { Value, error, ErrorCode } from '../values.ts';
 import { textArg } from './text-arguments.ts';
 
-function textBeforeAfter(
-  args: Args,
-  ctx: EvalContext,
-  after: boolean,
-): Value {
+function textBeforeAfter(args: Args, ctx: EvalContext, after: boolean): Value {
   // TASK 124/126 (measured, battery + oracle): the trial validates the 3rd positional
   // argument: 0 and -1 are accepted (-1 = search from the end / last occurrence —
   // TEXTAFTER("a-b-c","-",-1) -> "c", the documented oracle case), huge magnitudes bypass
   // the flag table, but plain occurrence counts like 3 answer #VALUE! (TEXTAFTER(1,2,3) ->
   // #VALUE!, TEXTAFTER(1,2,3,4,5,6) -> #VALUE!) and TEXTAFTER(0,-1,1e10,0.5) -> #N/A.
-  const flag = (index: number, allowed: number[], fallback: number): number | undefined => {
+  const flag = (
+    index: number,
+    allowed: number[],
+    fallback: number,
+  ): number | undefined => {
     if (args.isMissing(index)) return fallback;
     const value = args.value(index);
     let number: number;
@@ -37,7 +37,8 @@ function textBeforeAfter(
   if (instance === 0) return error(ErrorCode.value);
   const matchEnd = flag(5, [0, 1], 0);
   if (matchEnd === undefined) return error(ErrorCode.value);
-  const notFound = () => (args.isMissing(6) ? error(ErrorCode.na) : args.value(6));
+  const notFound = () =>
+    args.isMissing(6) ? error(ErrorCode.na) : args.value(6);
   if (delimiter === '') return notFound();
   // TASK 126: no case-insensitive flag is exercised by the measured cases (the trial's 4th
   // slot accepts 0/1 but both search case-sensitively for them), so the haystack is the text.
@@ -54,7 +55,9 @@ function textBeforeAfter(
   if (!positions.length) return notFound();
   if (searchMode === -1) positions.reverse();
   const selected =
-    instance > 0 ? positions[instance - 1] : positions[positions.length + instance];
+    instance > 0
+      ? positions[instance - 1]
+      : positions[positions.length + instance];
   if (!selected) return notFound();
   void ctx;
   if (after) {

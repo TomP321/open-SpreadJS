@@ -4,7 +4,12 @@ import { patchBackground } from '../page-layout-actions.ts';
 import { unhandledAction } from './action-handler.ts';
 import type { ExtraAction } from './action-handler.ts';
 
-export const applyPageBreakBackgroundCommands: ExtraAction = (_d, name, _args, sheet) => {
+export const applyPageBreakBackgroundCommands: ExtraAction = (
+  _d,
+  name,
+  _args,
+  sheet,
+) => {
   switch (name) {
     case 'insertPageBreak': {
       // Trial (TASK 75 r3 probe): sets both breaks at the active cell unconditionally —
@@ -28,17 +33,25 @@ export const applyPageBreakBackgroundCommands: ExtraAction = (_d, name, _args, s
     }
     // TASK 110: the trial swaps the Background button for "Delete Background" once a worksheet
     // background exists; that command clears it through the public API.
-    case 'deleteWorksheetBackground': sheet.backgroundImage(''); return;
+    case 'deleteWorksheetBackground':
+      sheet.backgroundImage('');
+      return;
     case 'worksheetBackgroundRepeat': {
       const info = internals(sheet).getBackgroundImageInfo();
-      patchBackground(sheet, { layout: info.option.layout === 'repeat' ? 'none' : 'repeat' });
+      patchBackground(sheet, {
+        layout: info.option.layout === 'repeat' ? 'none' : 'repeat',
+      });
       return;
     }
     case 'worksheetBackgroundOverContent': {
       const info = internals(sheet).getBackgroundImageInfo();
-      patchBackground(sheet, { paintOrder: info.option.paintOrder === 'over-content' ? 'normal' : 'over-content' });
+      patchBackground(sheet, {
+        paintOrder:
+          info.option.paintOrder === 'over-content' ? 'normal' : 'over-content',
+      });
       return;
     }
-    default: return unhandledAction;
+    default:
+      return unhandledAction;
   }
 };

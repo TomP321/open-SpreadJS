@@ -21,12 +21,24 @@ export function calcFormulaFieldNames(formula: string): string[] {
   const walk = (n: Node | undefined): void => {
     if (!n) return;
     switch (n.kind) {
-      case 'name': out.add(n.value); break;
-      case 'item': out.add(n.field); break;
-      case 'unary': walk(n.operand); break;
-      case 'binary': walk(n.left); walk(n.right); break;
-      case 'call': n.args.forEach(walk); break;
-      default: break;
+      case 'name':
+        out.add(n.value);
+        break;
+      case 'item':
+        out.add(n.field);
+        break;
+      case 'unary':
+        walk(n.operand);
+        break;
+      case 'binary':
+        walk(n.left);
+        walk(n.right);
+        break;
+      case 'call':
+        n.args.forEach(walk);
+        break;
+      default:
+        break;
     }
   };
   walk(node);

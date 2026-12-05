@@ -2,7 +2,8 @@
 export function parseDateText(input: string): number | undefined {
   const text = input.trim();
   if (!text) return undefined;
-  const timeMatch = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?\s*(am|pm)?$/i.exec(text);
+  const timeMatch =
+    /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d+))?)?\s*(am|pm)?$/i.exec(text);
   if (timeMatch) {
     let hours = Number(timeMatch[1]);
     const minutes = Number(timeMatch[2]);
@@ -14,10 +15,22 @@ export function parseDateText(input: string): number | undefined {
     if (minutes > 59 || seconds > 59 || hours > 23) return undefined;
     return (hours * 3600 + minutes * 60 + seconds + fraction) / 86400;
   }
-  const patterns: { regexp: RegExp; map: (match: RegExpExecArray) => [number, number, number] }[] = [
-    { regexp: /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/, map: (m) => [Number(m[1]), Number(m[2]), Number(m[3])] },
-    { regexp: /^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/, map: (m) => [normalizeYear(Number(m[3])), Number(m[1]), Number(m[2])] },
-    { regexp: /^(\d{1,2})[-/](\d{1,2})$/, map: (m) => [new Date().getFullYear(), Number(m[1]), Number(m[2])] },
+  const patterns: {
+    regexp: RegExp;
+    map: (match: RegExpExecArray) => [number, number, number];
+  }[] = [
+    {
+      regexp: /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/,
+      map: (m) => [Number(m[1]), Number(m[2]), Number(m[3])],
+    },
+    {
+      regexp: /^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/,
+      map: (m) => [normalizeYear(Number(m[3])), Number(m[1]), Number(m[2])],
+    },
+    {
+      regexp: /^(\d{1,2})[-/](\d{1,2})$/,
+      map: (m) => [new Date().getFullYear(), Number(m[1]), Number(m[2])],
+    },
   ];
   for (const pattern of patterns) {
     const match = pattern.regexp.exec(text);

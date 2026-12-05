@@ -21,7 +21,9 @@ import { GC } from '../lib/main.ts';
 const SS = GC.Spread.Sheets;
 
 type CellRec = { style?: unknown };
-type SheetJSON = { data?: { dataTable?: Record<string, Record<string, CellRec>> } };
+type SheetJSON = {
+  data?: { dataTable?: Record<string, Record<string, CellRec>> };
+};
 
 function styledWorkbook(rows: number, cols: number, variants: number) {
   const workbook = new SS.Workbook();
@@ -49,9 +51,14 @@ function styledWorkbook(rows: number, cols: number, variants: number) {
   return { wb: workbook, json: workbook.toJSON() as Record<string, unknown> };
 }
 
-const dataTable = (json: Record<string, unknown>): Record<string, Record<string, CellRec>> => {
+const dataTable = (
+  json: Record<string, unknown>,
+): Record<string, Record<string, CellRec>> => {
   const sheets = Object.values(json.sheets as Record<string, SheetJSON>);
-  return (sheets[0].data?.dataTable ?? {}) as Record<string, Record<string, CellRec>>;
+  return (sheets[0].data?.dataTable ?? {}) as Record<
+    string,
+    Record<string, CellRec>
+  >;
 };
 
 it('fromJSON of a JSON.parse-ed save tree rebuilds the model within budget and keeps cells independent (TASK 145)', () => {
@@ -137,7 +144,8 @@ it('toJSON interns equal-content style clones through the hashed fingerprint wit
       }
   const variants = new Set<string>();
   for (const row of Object.values(table))
-    for (const cell of Object.values(row)) if (cell.style) variants.add(JSON.stringify(cell.style));
+    for (const cell of Object.values(row))
+      if (cell.style) variants.add(JSON.stringify(cell.style));
   expect(styled).toBe(40000); // variants 0..2 all carry a style
   expect(identities.size).toBe(3); // three distinct contents -> three shared records
   expect(variants.size).toBe(3); // ...and the shared records carry the same text
@@ -151,7 +159,13 @@ it('fromJSON->toJSON round-trips a structurally full tree byte-identically (TASK
     activeSheetIndex: 0,
     // fixed guest identity: a fresh Workbook mints a random one, so without this the two
     // round trips would differ in that GUID alone
-    users: [{ id: '{00000000-0000-4000-8000-000000000001}', name: 'Guest', color: '#26A69A' }],
+    users: [
+      {
+        id: '{00000000-0000-4000-8000-000000000001}',
+        name: 'Guest',
+        color: '#26A69A',
+      },
+    ],
     namedPatterns: {},
     dataManager: { tables: [], relationships: [] },
     customList: [],
@@ -168,15 +182,36 @@ it('fromJSON->toJSON round-trips a structurally full tree byte-identically (TASK
         data: {
           dataTable: {
             '0': {
-              '0': { value: 1, style: { formatter: '0.00', borderLeft: { color: '#ff0000', style: 1 } } },
-              '1': { value: '2', formula: 'A1*2', style: { formatter: '0.00' } },
+              '0': {
+                value: 1,
+                style: {
+                  formatter: '0.00',
+                  borderLeft: { color: '#ff0000', style: 1 },
+                },
+              },
+              '1': {
+                value: '2',
+                formula: 'A1*2',
+                style: { formatter: '0.00' },
+              },
               '2': { value: null, style: { locked: null } },
               '3': { value: 3, style: { fontSize: 3, formatter: '3' } },
               '4': { value: 'x', style: { formatter: '3' } },
             },
-            '1': { '0': { value: 4, style: { formatter: '0.00', borderLeft: { color: '#ff0000', style: 1 } } } },
+            '1': {
+              '0': {
+                value: 4,
+                style: {
+                  formatter: '0.00',
+                  borderLeft: { color: '#ff0000', style: 1 },
+                },
+              },
+            },
           },
-          rowDataArray: [{ style: { backColor: '#eee' } }, { style: { backColor: '#eee' } }],
+          rowDataArray: [
+            { style: { backColor: '#eee' } },
+            { style: { backColor: '#eee' } },
+          ],
           defaultDataNode: { style: { formatter: '0.00' } },
         },
         rowCount: 200,

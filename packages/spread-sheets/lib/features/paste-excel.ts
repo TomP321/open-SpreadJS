@@ -30,6 +30,10 @@
  *  - `mso-number-format` from the clipboard wins over the auto-detected pattern.
  */
 
-export type { PastedCellStyle, PastedCell, PastedValue } from './paste-excel-types.ts';
+export type {
+  PastedCellStyle,
+  PastedCell,
+  PastedValue,
+} from './paste-excel-types.ts';
 export { parseExcelHtml } from './paste-excel-html.ts';
 export { detectPastedText } from './paste-excel-value.ts';

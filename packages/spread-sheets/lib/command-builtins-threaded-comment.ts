@@ -13,9 +13,13 @@ export const threadedCommentCommands: Record<string, SweepCommand> = {
     canUndo: true,
     execute(context, options, isUndo) {
       const sheet = sheetAt(context, options);
-      const row = num(options.row), col = num(options.col);
+      const row = num(options.row),
+        col = num(options.col);
       if (!sheet || row === undefined || col === undefined) return false;
-      if (isUndo === true) { sheet.threadedComments.remove(row, col); return true; }
+      if (isUndo === true) {
+        sheet.threadedComments.remove(row, col);
+        return true;
+      }
       if (sheet.threadedComments.get(row, col)) return true; // trial: the thread already exists, still answers true
       sheet.threadedComments.add(row, col);
       return true;
@@ -25,11 +29,14 @@ export const threadedCommentCommands: Record<string, SweepCommand> = {
     canUndo: true,
     execute(context, options, isUndo) {
       const sheet = sheetAt(context, options);
-      const row = num(options.row), col = num(options.col);
+      const row = num(options.row),
+        col = num(options.col);
       if (!sheet || row === undefined || col === undefined) return false;
       if (isUndo === true) {
         // Undo stores the thread’s reply records in the open options payload.
-        const replies = Array.isArray(options.replies) ? options.replies as IReply[] : undefined;
+        const replies = Array.isArray(options.replies)
+          ? (options.replies as IReply[])
+          : undefined;
         sheet.threadedComments.add(row, col, replies);
         return true;
       }

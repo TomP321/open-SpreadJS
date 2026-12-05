@@ -39,7 +39,9 @@ describe('TASK 149 Italian dialog keys (it enum)', () => {
     expect(d.showBorders).toBe('Mostra bordi');
     expect(d.blackAndWhite).toBe('Bianco e nero');
     expect(d.rowAndColumnHeadings).toBe('Intestazioni di riga e colonna');
-    expect(d.differentOddAndEvenPages).toBe('Diverso per le pagine pari e dispari');
+    expect(d.differentOddAndEvenPages).toBe(
+      'Diverso per le pagine pari e dispari',
+    );
     expect(d.differentFirstPage).toBe('Diverso per la prima pagina');
   });
   it('Format Cells Border edge buttons and corner-radius inputs', () => {
@@ -56,7 +58,11 @@ describe('TASK 149 Italian dialog keys (it enum)', () => {
   it('New Name / Go To validation messages in the messages tree (ex/new-name)', () => {
     expect(m.nameNotValid).toBe('Il nome immesso non è valido.');
     expect(m.nameNotValidOrConflict).toContain('sintassi errata');
-    expect(m.nameAlreadyExists).toBe('Il nome immesso esiste già. Immettere un nome univoco.');
-    expect(m.enterReferenceOrFormula).toBe('Immettere un riferimento o una formula.');
+    expect(m.nameAlreadyExists).toBe(
+      'Il nome immesso esiste già. Immettere un nome univoco.',
+    );
+    expect(m.enterReferenceOrFormula).toBe(
+      'Immettere un riferimento o una formula.',
+    );
   });
 });

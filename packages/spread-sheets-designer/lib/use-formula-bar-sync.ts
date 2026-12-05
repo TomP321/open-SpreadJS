@@ -1,4 +1,9 @@
-import { useRef, type RefObject, type Dispatch, type SetStateAction } from 'react';
+import {
+  useRef,
+  type RefObject,
+  type Dispatch,
+  type SetStateAction,
+} from 'react';
 import type { Worksheet } from './core-internals.ts';
 import type { useDesigner } from './store.ts';
 import { formulaBarText } from './formula-bar-text.ts';
@@ -22,8 +27,21 @@ interface FormulaBarSyncOptions {
 }
 
 export function useFormulaBarSync({
-  d, version, sheetRef, inputRef, layerRef, setFormulaValue, setEditing, setRefreshTick,
-  reference, row, col, displayName, formula, syncName, editing,
+  d,
+  version,
+  sheetRef,
+  inputRef,
+  layerRef,
+  setFormulaValue,
+  setEditing,
+  setRefreshTick,
+  reference,
+  row,
+  col,
+  displayName,
+  formula,
+  syncName,
+  editing,
 }: FormulaBarSyncOptions) {
   const insertionNonce = useRef(0);
   const pendingInsertion = useRef<string | null>(null);
@@ -34,7 +52,9 @@ export function useFormulaBarSync({
    * Designer version bump the bar re-reads the active cell unless the user is mid-edit (bar focused
    * or a cell editor open). The trial shows the NEW workbook's cell text right after the reseed. */
   const lastVersion = useRef<number | undefined>(undefined);
-  const lastRef = useRef(`${reference}:${row}:${col}:${displayName}:${formula}`);
+  const lastRef = useRef(
+    `${reference}:${row}:${col}:${displayName}:${formula}`,
+  );
   // This inner ref runs after the editor DOM has committed. Version and cell
   // guards retain the original refresh order without an effect or a remount.
   const syncBar = (element: HTMLDivElement | null): void => {
@@ -47,7 +67,13 @@ export function useFormulaBarSync({
       lastVersion.current = version;
       const sheet = sheetRef.current;
       if (document.activeElement !== inputRef.current && !sheet.isEditing?.()) {
-        setFormulaValue(formulaBarText(sheet, Math.max(0, sheet.getActiveRowIndex()), Math.max(0, sheet.getActiveColumnIndex())));
+        setFormulaValue(
+          formulaBarText(
+            sheet,
+            Math.max(0, sheet.getActiveRowIndex()),
+            Math.max(0, sheet.getActiveColumnIndex()),
+          ),
+        );
         setRefreshTick((tick) => tick + 1);
       }
     }
@@ -77,7 +103,8 @@ export function useFormulaBarSync({
         }
       });
     }
-    const input = inputRef.current, layer = layerRef.current;
+    const input = inputRef.current,
+      layer = layerRef.current;
     if (input && layer) layer.scrollLeft = input.scrollLeft;
   };
   return syncBar;

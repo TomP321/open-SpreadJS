@@ -3,8 +3,13 @@ import { getResources, setResources } from '@mescius/spread-sheets-designer';
 
 describe('Registrazione delle risorse italiane dal barrel', () => {
   it('applica il catalogo italiano conservando le risorse aggiuntive', async () => {
-    setResources({ ribbon: { home: { bold: 'Bold' } }, custom: { greeting: 'Ciao' } });
-    expect(getResources()).toMatchObject({ ribbon: { home: { bold: 'Bold' } } });
+    setResources({
+      ribbon: { home: { bold: 'Bold' } },
+      custom: { greeting: 'Ciao' },
+    });
+    expect(getResources()).toMatchObject({
+      ribbon: { home: { bold: 'Bold' } },
+    });
 
     const { resources, italianResources } = await import('../lib/main.ts');
 

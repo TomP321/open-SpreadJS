@@ -33,7 +33,8 @@ dipende solo da quante funzioni espone il backend.
 
 ```tsx
 // sbagliato
-const label = status === 'open' ? 'Aperto' : status === 'closed' ? 'Chiuso' : 'In corso';
+const label =
+  status === 'open' ? 'Aperto' : status === 'closed' ? 'Chiuso' : 'In corso';
 
 // giusto: il componente decide, il chiamante non vede la condizione
 export const ClaimStatusTag: FC<ClaimStatusTagProps> = ({ status }) => {

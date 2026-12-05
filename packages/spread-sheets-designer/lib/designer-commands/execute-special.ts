@@ -1,27 +1,30 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { executeContextualCommand, isContextualCommand } from "../contextual-actions.ts";
-import { executePivotCommand, isPivotCommand } from "../pivot-designer.ts";
-import { executeCellAndPageDialog } from "./cell-and-page-dialogs.ts";
-import { executeNameAndCellState } from "./name-and-cell-state.ts";
-import { executeInsertAndChartDialog } from "./insert-and-chart-dialogs.ts";
-import { executeFormatDialog } from "./format-dialogs.ts";
-import { executeEditingDialog } from "./editing-dialogs.ts";
-import { executeStyleGallery } from "./style-gallery.ts";
-import { executeCellType } from "./cell-types.ts";
-import { executeUndoAndTable } from "./undo-and-table.ts";
-import { executeDrawTool } from "./draw-tools.ts";
-import { executeSparklineDialog } from "./sparkline-dialogs.ts";
-import { executeDrawGallery } from "./draw-gallery.ts";
-import { executeShape } from "./shape-commands.ts";
-import { executeClipboardAndSheet } from "./clipboard-and-sheet.ts";
-import { executePanelAndName } from "./panel-and-name.ts";
-import { executeDataTool } from "./data-tools.ts";
-import { executeOutlineAndValidation } from "./outline-and-validation.ts";
-import { executeViewAndDimensions } from "./view-and-dimensions.ts";
-import { executeProtection } from "./protection.ts";
-import { executeComment } from "./comments.ts";
-import { executeThemeAndPrint } from "./theme-and-print.ts";
-import { executeSettings } from "./settings.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import {
+  executeContextualCommand,
+  isContextualCommand,
+} from '../contextual-actions.ts';
+import { executePivotCommand, isPivotCommand } from '../pivot-designer.ts';
+import { executeCellAndPageDialog } from './cell-and-page-dialogs.ts';
+import { executeNameAndCellState } from './name-and-cell-state.ts';
+import { executeInsertAndChartDialog } from './insert-and-chart-dialogs.ts';
+import { executeFormatDialog } from './format-dialogs.ts';
+import { executeEditingDialog } from './editing-dialogs.ts';
+import { executeStyleGallery } from './style-gallery.ts';
+import { executeCellType } from './cell-types.ts';
+import { executeUndoAndTable } from './undo-and-table.ts';
+import { executeDrawTool } from './draw-tools.ts';
+import { executeSparklineDialog } from './sparkline-dialogs.ts';
+import { executeDrawGallery } from './draw-gallery.ts';
+import { executeShape } from './shape-commands.ts';
+import { executeClipboardAndSheet } from './clipboard-and-sheet.ts';
+import { executePanelAndName } from './panel-and-name.ts';
+import { executeDataTool } from './data-tools.ts';
+import { executeOutlineAndValidation } from './outline-and-validation.ts';
+import { executeViewAndDimensions } from './view-and-dimensions.ts';
+import { executeProtection } from './protection.ts';
+import { executeComment } from './comments.ts';
+import { executeThemeAndPrint } from './theme-and-print.ts';
+import { executeSettings } from './settings.ts';
 
 /* TASK 75: `propertyName` distinguishes the ribbon path (the controls pass the command
  * name) from a bare `getCommand(name).execute(designer)` — several trial commands are

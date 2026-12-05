@@ -17,19 +17,24 @@ export const STAT_EXTRA_DISCRETE_FUNCTIONS: DefinedFunction[] = [
     const failures = Math.trunc(args.number(0));
     const successes = Math.trunc(args.number(1));
     const p = args.number(2);
-    if (failures < 0 || successes < 1 || p <= 0 || p > 1) return error(ErrorCode.num);
+    if (failures < 0 || successes < 1 || p <= 0 || p > 1)
+      return error(ErrorCode.num);
     const combination = combinations(failures + successes - 1, failures);
-    return normalizeNumber(combination * Math.pow(p, successes) * Math.pow(1 - p, failures));
+    return normalizeNumber(
+      combination * Math.pow(p, successes) * Math.pow(1 - p, failures),
+    );
   }),
   define('BINOM.DIST.RANGE', 3, 4, (args) => {
     const trials = Math.trunc(args.number(0));
     const p = args.number(1);
     const successes = Math.trunc(args.number(2));
     const upper = args.isMissing(3) ? successes : Math.trunc(args.number(3));
-    if (trials < 0 || p < 0 || p > 1 || successes < 0 || upper > trials) return error(ErrorCode.num);
+    if (trials < 0 || p < 0 || p > 1 || successes < 0 || upper > trials)
+      return error(ErrorCode.num);
     let sum = 0;
     for (let k = successes; k <= upper; k++)
-      sum += combinations(trials, k) * Math.pow(p, k) * Math.pow(1 - p, trials - k);
+      sum +=
+        combinations(trials, k) * Math.pow(p, k) * Math.pow(1 - p, trials - k);
     return normalizeNumber(sum);
   }),
 ];

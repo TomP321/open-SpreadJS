@@ -7,14 +7,20 @@ import { resolveText } from './resolve.ts';
 import { contextMenuEntries } from './context-menu-model.ts';
 import { contextAntItems } from './context-menu-render.tsx';
 import { useContextMenuNavigation } from './context-menu-navigation.ts';
-import { contextMenuTheme, contextSurfaceColours } from './context-menu-theme.ts';
+import {
+  contextMenuTheme,
+  contextSurfaceColours,
+} from './context-menu-theme.ts';
 import { popupFontFamily } from './designer-class/default-ui-theme.ts';
 
 const ContextMenuSurface: FC<{ menu: ContextMenuState }> = ({ menu }) => {
   const designer = useDesigner();
   const { token } = theme.useToken();
   const entries = contextMenuEntries(designer, menu);
-  const handleClose = (): void => { designer.contextMenu = null; designer.invalidate(); };
+  const handleClose = (): void => {
+    designer.contextMenu = null;
+    designer.invalidate();
+  };
   const nav = useContextMenuNavigation(entries, handleClose);
   const mountMenu = useContextMenuMount(menu, nav.handleKey);
   const items = contextAntItems(
@@ -26,7 +32,12 @@ const ContextMenuSurface: FC<{ menu: ContextMenuState }> = ({ menu }) => {
       entry.action?.();
       if (!nested) handleClose();
     },
-    (key) => nav.handleOpenChange(key === 'contextMenu.tabPosition' && nav.openKeys.includes(key) ? [] : [key]),
+    (key) =>
+      nav.handleOpenChange(
+        key === 'contextMenu.tabPosition' && nav.openKeys.includes(key)
+          ? []
+          : [key],
+      ),
     token,
   );
   const surfaceStyle: CSSProperties & { '--designer-font': string } = {
@@ -38,9 +49,12 @@ const ContextMenuSurface: FC<{ menu: ContextMenuState }> = ({ menu }) => {
     borderRadius: token.borderRadiusLG,
   };
   return (
-    <div ref={mountMenu} className="os-context-surface gc-designer-context-menu"
+    <div
+      ref={mountMenu}
+      className="os-context-surface gc-designer-context-menu"
       style={surfaceStyle}
-      onContextMenu={(event) => event.preventDefault()}>
+      onContextMenu={(event) => event.preventDefault()}
+    >
       <ConfigProvider theme={contextMenuTheme(token)}>
         <Menu
           mode="vertical"
@@ -51,7 +65,9 @@ const ContextMenuSurface: FC<{ menu: ContextMenuState }> = ({ menu }) => {
           openKeys={nav.openKeys}
           onOpenChange={nav.handleOpenChange}
           selectedKeys={nav.highlight ? [nav.highlight] : []}
-          getPopupContainer={(trigger) => trigger.closest<HTMLElement>('.os-context-surface') ?? designer.host}
+          getPopupContainer={(trigger) =>
+            trigger.closest<HTMLElement>('.os-context-surface') ?? designer.host
+          }
           style={{ borderInlineEnd: 0, borderRadius: token.borderRadiusLG }}
         />
       </ConfigProvider>
@@ -66,5 +82,7 @@ const ContextMenuSurface: FC<{ menu: ContextMenuState }> = ({ menu }) => {
 export const DesignerContextMenu: FC = () => {
   const designer = useDesigner();
   useDesignerVersion();
-  return designer.contextMenu ? <ContextMenuSurface menu={designer.contextMenu} /> : null;
+  return designer.contextMenu ? (
+    <ContextMenuSurface menu={designer.contextMenu} />
+  ) : null;
 };

@@ -5,7 +5,11 @@ export const panelDeferred = {
    *  While deferred, every change adds one suspend hold; the Update button
    *  (or switching defer off) releases them all and the pivot repaints once. */
   change(run: () => void): void {
-    if (this.deferred) { this.pivot?.suspendLayout(); this.holds++; this.dirty = true; }
+    if (this.deferred) {
+      this.pivot?.suspendLayout();
+      this.holds++;
+      this.dirty = true;
+    }
     run();
     this.render();
   },

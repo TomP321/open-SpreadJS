@@ -14,10 +14,18 @@ export interface ThemeSizeSlots {
 }
 
 export const themeSizeSlots = {
-  firstColumnStripSize(value?: number): unknown { return this._size('firstColumnStripSize', value); },
-  firstRowStripSize(value?: number): unknown { return this._size('firstRowStripSize', value); },
-  secondColumnStripSize(value?: number): unknown { return this._size('secondColumnStripSize', value); },
-  secondRowStripSize(value?: number): unknown { return this._size('secondRowStripSize', value); },
+  firstColumnStripSize(value?: number): unknown {
+    return this._size('firstColumnStripSize', value);
+  },
+  firstRowStripSize(value?: number): unknown {
+    return this._size('firstRowStripSize', value);
+  },
+  secondColumnStripSize(value?: number): unknown {
+    return this._size('secondColumnStripSize', value);
+  },
+  secondRowStripSize(value?: number): unknown {
+    return this._size('secondRowStripSize', value);
+  },
 } satisfies ThisType<PivotTableTheme>;
 
 // The type extension mirrors the accessor groups installed on the prototype.

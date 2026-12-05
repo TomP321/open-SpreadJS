@@ -22,7 +22,11 @@ interface WorkbookPrivateState {
   renderer?: WorkbookRenderer;
   host?: HTMLElement;
   defaultTheme: TableTheme | null | undefined;
-  _defaultThemes: { pivot?: PivotTableTheme | string; slicer?: SlicerStyle | string; timeline?: TimelineStyle | string };
+  _defaultThemes: {
+    pivot?: PivotTableTheme | string;
+    slicer?: SlicerStyle | string;
+    timeline?: TimelineStyle | string;
+  };
   destroyed: boolean;
   addedHostClass: boolean;
   events: EventHub;
@@ -35,7 +39,11 @@ interface WorkbookPrivateState {
   tabSheets(): SheetTab[];
   _syncSheetSelection(): void;
   _rebaseSheetNameCounter(): void;
-  _resolvedDefaultThemes(): { pivot?: PivotTableTheme; slicer?: SlicerStyle; timeline?: TimelineStyle };
+  _resolvedDefaultThemes(): {
+    pivot?: PivotTableTheme;
+    slicer?: SlicerStyle;
+    timeline?: TimelineStyle;
+  };
   _restorePivotTables(json: Record<string, unknown>): void;
 }
 

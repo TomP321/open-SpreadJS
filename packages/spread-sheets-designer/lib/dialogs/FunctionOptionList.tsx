@@ -13,8 +13,14 @@ interface FunctionOptionListProps {
 
 // Listy wraps its rows; navigate the mounted options rather than DOM siblings.
 function handleNavigation(event: KeyboardEvent<HTMLElement>): void {
-  if (!(event.target instanceof HTMLElement) || !event.target.matches('[role=option]')) return;
-  const options = Array.from(event.currentTarget.querySelectorAll<HTMLElement>('[role=option]'));
+  if (
+    !(event.target instanceof HTMLElement) ||
+    !event.target.matches('[role=option]')
+  )
+    return;
+  const options = Array.from(
+    event.currentTarget.querySelectorAll<HTMLElement>('[role=option]'),
+  );
   const index = options.indexOf(event.target);
   let next = index;
   switch (event.key) {
@@ -38,24 +44,60 @@ function handleNavigation(event: KeyboardEvent<HTMLElement>): void {
 }
 
 export const FunctionOptionList: FC<FunctionOptionListProps> = ({
-  label, names, selected, virtual = false, displayName, onSelect, onOpen,
+  label,
+  names,
+  selected,
+  virtual = false,
+  displayName,
+  onSelect,
+  onOpen,
 }) => {
   const { token } = theme.useToken();
   return (
-    <Flex vertical className="gc-fn-list" style={{ flex: `1 1 ${token.controlHeight * 8}px`, minWidth: 0 }}>
+    <Flex
+      vertical
+      className="gc-fn-list"
+      style={{ flex: `1 1 ${token.controlHeight * 8}px`, minWidth: 0 }}
+    >
       <Typography.Text>{label}</Typography.Text>
-      <Flex vertical role="listbox" aria-label={label} onKeyDown={handleNavigation}>
-        <Listy items={names.map((name) => ({ name }))} rowKey="name"
-        virtual={virtual} height={token.controlHeight * 10}
-        styles={{ item: { padding: 0 }, root: { border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadius } }}
-        itemRender={({ name }) => (
-          <Flex role="option" tabIndex={0} aria-selected={name === selected} align="center"
-            style={{ background: name === selected ? token.controlItemBgActive : undefined,
-              paddingInline: token.paddingXS, minHeight: token.controlHeight, cursor: 'pointer' }}
-            onClick={() => onSelect(name)} onDoubleClick={onOpen ? () => onOpen(name) : undefined}>
-            <Typography.Text ellipsis>{displayName(name)}</Typography.Text>
-          </Flex>
-        )} />
+      <Flex
+        vertical
+        role="listbox"
+        aria-label={label}
+        onKeyDown={handleNavigation}
+      >
+        <Listy
+          items={names.map((name) => ({ name }))}
+          rowKey="name"
+          virtual={virtual}
+          height={token.controlHeight * 10}
+          styles={{
+            item: { padding: 0 },
+            root: {
+              border: `${token.lineWidth}px solid ${token.colorBorder}`,
+              borderRadius: token.borderRadius,
+            },
+          }}
+          itemRender={({ name }) => (
+            <Flex
+              role="option"
+              tabIndex={0}
+              aria-selected={name === selected}
+              align="center"
+              style={{
+                background:
+                  name === selected ? token.controlItemBgActive : undefined,
+                paddingInline: token.paddingXS,
+                minHeight: token.controlHeight,
+                cursor: 'pointer',
+              }}
+              onClick={() => onSelect(name)}
+              onDoubleClick={onOpen ? () => onOpen(name) : undefined}
+            >
+              <Typography.Text ellipsis>{displayName(name)}</Typography.Text>
+            </Flex>
+          )}
+        />
       </Flex>
     </Flex>
   );

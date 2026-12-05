@@ -1,6 +1,15 @@
 import type { LineBorder } from '../primitives.ts';
-import { deserializeValue, serializeValue, object as asRecord, type JsonRecord } from '../serialization.ts';
-import { FONT_KEYS, setTableStyleFont, installTableStyleSlots } from './table-style-font.ts';
+import {
+  deserializeValue,
+  serializeValue,
+  object as asRecord,
+  type JsonRecord,
+} from '../serialization.ts';
+import {
+  FONT_KEYS,
+  setTableStyleFont,
+  installTableStyleSlots,
+} from './table-style-font.ts';
 
 /**
  * Valori di stile per un ruolo del tema tabella, tra cui riempimento, testo, bordi esterni/interni e font.
@@ -29,7 +38,12 @@ export class TableStyle {
     fontSize?: string,
     fontFamily?: string,
   ) {
-    Object.defineProperty(this, '_fontSlots', { value: {}, enumerable: false, writable: true, configurable: true });
+    Object.defineProperty(this, '_fontSlots', {
+      value: {},
+      enumerable: false,
+      writable: true,
+      configurable: true,
+    });
     this.backColor = backColor ?? null;
     this.foreColor = foreColor ?? null;
     this.borderLeft = borderLeft ?? null;
@@ -55,10 +69,17 @@ export class TableStyle {
       const border = record[key];
       if (border && typeof border === 'object') {
         const borderRecord = asRecord(border);
-        if (String(borderRecord.color ?? '').toLowerCase() === 'black') delete borderRecord.color;
+        if (String(borderRecord.color ?? '').toLowerCase() === 'black')
+          delete borderRecord.color;
       }
     }
-    for (const key of ['fontWeight', 'fontSize', 'fontFamily', 'fontStyle', 'font'] as const) {
+    for (const key of [
+      'fontWeight',
+      'fontSize',
+      'fontFamily',
+      'fontStyle',
+      'font',
+    ] as const) {
       const value = this._fontSlots[key];
       if (value !== undefined && value !== null) record[key] = value;
     }
@@ -67,7 +88,9 @@ export class TableStyle {
   }
   fromJSON(data: object): void {
     // TableStyle JSON is an open record, and deserialization preserves its raw slots.
-    for (const [key, value] of Object.entries(deserializeValue(data) as JsonRecord)) {
+    for (const [key, value] of Object.entries(
+      deserializeValue(data) as JsonRecord,
+    )) {
       if (FONT_KEYS.includes(key)) this._fontSlots[key] = value;
       else this[key] = value;
     }

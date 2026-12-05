@@ -39,7 +39,12 @@ function build() {
 function fakeView(sheet: SheetT) {
   return {
     sheet,
-    cellRect: (row: number, col: number) => ({ x: 40 + col * 64, y: 20 + row * 20, width: 64, height: 20 }),
+    cellRect: (row: number, col: number) => ({
+      x: 40 + col * 64,
+      y: 20 + row * 20,
+      width: 64,
+      height: 20,
+    }),
     root: document.createElement('div'),
     zoom: 1,
     width: 1000,
@@ -55,9 +60,11 @@ describe('pivot drill hit-testing', () => {
     pt.add('Buyer', 'Buyer', 1);
     pt.add('Type', 'Type', 1);
     pt.add('Amount', 'Amount', 3, 8);
-    const cells = pt._layoutCells().filter(c => c.expand !== undefined);
+    const cells = pt._layoutCells().filter((c) => c.expand !== undefined);
     expect(cells.length).toBeGreaterThan(0);
-    const dad = cells.find(c => c.drillItem === 'Dad' && c.drillField === 'Buyer');
+    const dad = cells.find(
+      (c) => c.drillItem === 'Dad' && c.drillField === 'Buyer',
+    );
     expect(dad).toBeTruthy();
     const view = fakeView(sheet);
     const anchor = pt._position();
@@ -71,7 +78,9 @@ describe('pivot drill hit-testing', () => {
     // apply like the interaction wrapper does
     pt.collapse(dad!.drillField!, dad!.drillItem!, !(dad!.collapsed ?? false));
     expect(pt.collapse('Buyer', 'Dad')).toBe(true);
-    const expanded = pt._layoutCells().find(c => c.drillItem === 'Dad' && c.expand !== undefined);
+    const expanded = pt
+      ._layoutCells()
+      .find((c) => c.drillItem === 'Dad' && c.expand !== undefined);
     expect(expanded?.collapsed).toBe(true);
     void pt.getRange();
   });
@@ -81,7 +90,9 @@ describe('pivot drill hit-testing', () => {
     const pt = sheet.pivotTables.add('p1', 'sourceData', 1, 1, 0, 'Medium2');
     pt.add('Buyer', 'Buyer', 1);
     pt.add('Amount', 'Amount', 3, 8);
-    const cell = pt._layoutCells().find(c => c.kind === 'corner' && c.filterButton);
+    const cell = pt
+      ._layoutCells()
+      .find((c) => c.kind === 'corner' && c.filterButton);
     expect(cell).toBeTruthy();
     const view = fakeView(sheet);
     const anchor = pt._position();
@@ -115,16 +126,25 @@ describe('pivot filter dropdown', () => {
     expect(panel.textContent).toContain('Value Filters');
     expect(panel.textContent).toContain('Check All');
     expect(panel.textContent).toContain('Uncheck All');
-    const boxes = [...panel.querySelectorAll('input[type=checkbox]')] as HTMLInputElement[];
-    expect(boxes.map(b => b.value)).toEqual(['Dad', 'Kelly', 'Mom']);
-    expect(boxes.every(b => b.checked)).toBe(true);
+    const boxes = [
+      ...panel.querySelectorAll('input[type=checkbox]'),
+    ] as HTMLInputElement[];
+    expect(boxes.map((b) => b.value)).toEqual(['Dad', 'Kelly', 'Mom']);
+    expect(boxes.every((b) => b.checked)).toBe(true);
     // uncheck Kelly and press OK -> label filter set
     boxes[1]!.checked = false;
     (panel.querySelector('button') as HTMLButtonElement).click(); // OK is the first button
-    expect(pt.labelFilter('Buyer')).toEqual({ textItem: { list: ['Dad', 'Mom'], isAll: false } });
+    expect(pt.labelFilter('Buyer')).toEqual({
+      textItem: { list: ['Dad', 'Mom'], isAll: false },
+    });
     const gridRows: unknown[] = [];
-    const range = pt.getRange().content as unknown as { row: number; col: number; rowCount: number };
-    for (let r = 0; r < range.rowCount; r++) gridRows.push(sheet.getValue(range.row + r, 1));
+    const range = pt.getRange().content as unknown as {
+      row: number;
+      col: number;
+      rowCount: number;
+    };
+    for (let r = 0; r < range.rowCount; r++)
+      gridRows.push(sheet.getValue(range.row + r, 1));
     expect(gridRows).not.toContain('Kelly');
   });
 
@@ -137,8 +157,13 @@ describe('pivot filter dropdown', () => {
     document.body.append(host);
     openPivotFilterDropdown(pt, 'Buyer', host, 10, 40);
     const panel = host.querySelector('.gc-pivot-filter-panel') as HTMLElement;
-    const rows = [...panel.querySelectorAll('div')]
-      .filter(d => !d.querySelector('div') && Array.from(d.children).some(sp => (sp as HTMLElement).textContent === 'Sort Z to A'));
+    const rows = [...panel.querySelectorAll('div')].filter(
+      (d) =>
+        !d.querySelector('div') &&
+        Array.from(d.children).some(
+          (sp) => (sp as HTMLElement).textContent === 'Sort Z to A',
+        ),
+    );
     expect(rows.length).toBeGreaterThan(0);
     (rows[0] as HTMLElement).click();
     expect(pt.sort('Buyer', undefined as never)).toEqual({ sortType: 1 });
@@ -157,23 +182,40 @@ describe('getRangePivotAreas (trial shapes)', () => {
 
   it('lists corner, buttons, column-labels, item labels, grand and data areas', () => {
     const { sheet, pt } = withPivot();
-    const c = pt.getRange().content as unknown as { row: number; col: number; rowCount: number; colCount: number };
-    const areas = sheet.pivotTables.getRangePivotAreas(new Range(c.row, c.col, c.rowCount, c.colCount));
+    const c = pt.getRange().content as unknown as {
+      row: number;
+      col: number;
+      rowCount: number;
+      colCount: number;
+    };
+    const areas = sheet.pivotTables.getRangePivotAreas(
+      new Range(c.row, c.col, c.rowCount, c.colCount),
+    );
     const list = areas[String(pt.name())];
     expect(list[0]).toEqual({ type: 5, labelOnly: true });
     expect(list[1]).toEqual({ type: 1, labelOnly: true, fieldName: 'Buyer' });
     expect(list[2]).toEqual({ type: 1, labelOnly: true, fieldName: 'Type' });
     expect(list).toContainEqual({ type: 7 });
-    expect(list).toContainEqual({ labelOnly: true, references: [{ fieldName: 'Type', items: ['Books', 'Food', 'Fuel', 'Sports'] }] });
+    expect(list).toContainEqual({
+      labelOnly: true,
+      references: [
+        { fieldName: 'Type', items: ['Books', 'Food', 'Fuel', 'Sports'] },
+      ],
+    });
     expect(list).toContainEqual({ labelOnly: true, grandCol: true });
-    expect(list).toContainEqual({ labelOnly: true, references: [{ fieldName: 'Buyer', items: ['Dad', 'Kelly', 'Mom'] }] });
+    expect(list).toContainEqual({
+      labelOnly: true,
+      references: [{ fieldName: 'Buyer', items: ['Dad', 'Kelly', 'Mom'] }],
+    });
     expect(list).toContainEqual({ labelOnly: true, grandRow: true });
     expect(list[list.length - 1]).toEqual({});
   });
 
   it('returns {} outside every pivot', () => {
     const { sheet } = withPivot();
-    expect(sheet.pivotTables.getRangePivotAreas(new Range(50, 5, 2, 2))).toEqual({});
+    expect(
+      sheet.pivotTables.getRangePivotAreas(new Range(50, 5, 2, 2)),
+    ).toEqual({});
   });
 });
 

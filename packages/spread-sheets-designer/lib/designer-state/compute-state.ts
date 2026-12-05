@@ -1,10 +1,15 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import type { CommandState, ICommand } from "../types.ts";
-import { internals } from "../core-internals.ts";
-import { activeSheet, commandEnabled, currentStyle, topCell } from "../commands/actions.ts";
-import { pivotCommandState } from "../pivot-designer.ts";
-import { contextualCommandState } from "../contextual-actions.ts";
-import { applyBuiltinCommandState } from "./builtin-state.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import type { CommandState, ICommand } from '../types.ts';
+import { internals } from '../core-internals.ts';
+import {
+  activeSheet,
+  commandEnabled,
+  currentStyle,
+  topCell,
+} from '../commands/actions.ts';
+import { pivotCommandState } from '../pivot-designer.ts';
+import { contextualCommandState } from '../contextual-actions.ts';
+import { applyBuiltinCommandState } from './builtin-state.ts';
 
 export function computeCommandState(
   d: Designer,
@@ -45,17 +50,28 @@ export function computeCommandState(
   const rawFormat = style.formatter;
   // The style record is unknown; formatter objects expose an optional pattern getter.
   const format =
-    rawFormat && typeof rawFormat === "object"
-      ? String((rawFormat as { formatString?: () => string }).formatString?.() ?? "").trim() || "General"
-      : String(rawFormat ?? "General");
+    rawFormat && typeof rawFormat === 'object'
+      ? String(
+          (rawFormat as { formatString?: () => string }).formatString?.() ?? '',
+        ).trim() || 'General'
+      : String(rawFormat ?? 'General');
   const span = internals(sheet).getSpan(topCell(sheet).row, topCell(sheet).col);
   const hasBackground = !!sheet.backgroundImage();
-  applyBuiltinCommandState(commandName, state, d, sheet, style, format, span, hasBackground);
-  if (["DeleteThreadedComment"].includes(commandName)) {
+  applyBuiltinCommandState(
+    commandName,
+    state,
+    d,
+    sheet,
+    style,
+    format,
+    span,
+    hasBackground,
+  );
+  if (['DeleteThreadedComment'].includes(commandName)) {
     const cell = topCell(sheet);
     state.enabled = !!sheet.threadedComments.get(cell.row, cell.col);
   }
-  if (["PreviousThreadedComment", "NextThreadedComment"].includes(commandName))
+  if (['PreviousThreadedComment', 'NextThreadedComment'].includes(commandName))
     state.enabled = sheet.threadedComments.size() > 0;
   if (state.text === undefined) {
     const text = command?.text;

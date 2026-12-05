@@ -29,7 +29,15 @@ export function toRoman(value: number): string {
   return result;
 }
 
-const ROMAN_REVERSE: Record<string, number> = { I: 1, V: 5, X: 10, L: 50, C: 100, D: 500, M: 1000 };
+const ROMAN_REVERSE: Record<string, number> = {
+  I: 1,
+  V: 5,
+  X: 10,
+  L: 50,
+  C: 100,
+  D: 500,
+  M: 1000,
+};
 
 export function fromRoman(text: string): number {
   const upper = text.toUpperCase();

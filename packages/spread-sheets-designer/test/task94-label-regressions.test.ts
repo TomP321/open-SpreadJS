@@ -45,15 +45,30 @@ function incompletePlaceholderTemplates(file: string): string[] {
     let literal = '';
     let depth = 0;
     for (let i = 0; i < body.length; i++) {
-      if (body[i] === '\\' && body[i + 1] === '$') { literal += '$'; i++; continue; }
-      if (body[i] === '$' && body[i + 1] === '{') { depth++; i++; continue; }
-      if (depth > 0) { if (body[i] === '{') depth++; else if (body[i] === '}') depth--; continue; }
+      if (body[i] === '\\' && body[i + 1] === '$') {
+        literal += '$';
+        i++;
+        continue;
+      }
+      if (body[i] === '$' && body[i + 1] === '{') {
+        depth++;
+        i++;
+        continue;
+      }
+      if (depth > 0) {
+        if (body[i] === '{') depth++;
+        else if (body[i] === '}') depth--;
+        continue;
+      }
       literal += body[i];
     }
     if (!literal.endsWith('}')) {
       // concatenated builders like `\${res.….` + key + `}` close the placeholder in a
       // later segment — legal when the rest of the line supplies the final brace.
-      const restOfLine = src.slice(end + 1, (src.indexOf('\n', end) + 1) || src.length);
+      const restOfLine = src.slice(
+        end + 1,
+        src.indexOf('\n', end) + 1 || src.length,
+      );
       if (!/\+\s*`\\?\}/.test(restOfLine)) bad.push(body);
     }
     head.lastIndex = end;
@@ -65,9 +80,15 @@ describe('TASK 94: generated ${res.…} placeholder templates stay complete', ()
   it('no template builds a truncated placeholder (missing literal closing brace)', () => {
     const offenders: string[] = [];
     for (const file of walk(new URL('../lib', import.meta.url).pathname)) {
-      for (const tpl of incompletePlaceholderTemplates(file)) offenders.push(`${file.replace(/\\/g, '/').split('/lib/')[1]}: \`${tpl}\``);
+      for (const tpl of incompletePlaceholderTemplates(file))
+        offenders.push(
+          `${file.replace(/\\/g, '/').split('/lib/')[1]}: \`${tpl}\``,
+        );
     }
-    expect(offenders, 'templates whose result is not a resolvable ${res.path} string').toEqual([]);
+    expect(
+      offenders,
+      'templates whose result is not a resolvable ${res.path} string',
+    ).toEqual([]);
   });
 });
 
@@ -86,6 +107,8 @@ describe('TASK 94: resolveText semantics (why the leak was silent)', () => {
     expect(resolveText('${res.dialogs.medium}', resources)).toBe('Medium');
     // The old broken templates produced exactly this string; the regex needs the
     // closing brace, so it passed through unchanged (truthy) and beat the `|| fallback`.
-    expect(resolveText('${res.dialogs.medium', resources)).toBe('${res.dialogs.medium');
+    expect(resolveText('${res.dialogs.medium', resources)).toBe(
+      '${res.dialogs.medium',
+    );
   });
 });

@@ -6,7 +6,10 @@
 // (tags/classes observed through the public API only — official CSS and icon
 // bitmaps are never read or copied). All glyphs are our own SVG paths.
 
-export { touchContextFor, createWorkbookTouchToolStrip } from './touch/context.ts';
+export {
+  touchContextFor,
+  createWorkbookTouchToolStrip,
+} from './touch/context.ts';
 export { TouchToolStripItem } from './touch/item.ts';
 export { TouchToolStripSeparator } from './touch/separator.ts';
 export type { TouchToolStripEntry } from './touch/entry.ts';

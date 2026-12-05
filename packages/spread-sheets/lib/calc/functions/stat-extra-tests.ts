@@ -29,7 +29,10 @@ export function tTest(args: Args, ctx: EvalContext): Value {
       const v1 = varianceOf(left).variance;
       const v2 = varianceOf(right).variance;
       df = n1 + n2 - 2;
-      statistic = (mean(left) - mean(right)) / Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / df) / Math.sqrt(1 / n1 + 1 / n2);
+      statistic =
+        (mean(left) - mean(right)) /
+        Math.sqrt(((n1 - 1) * v1 + (n2 - 1) * v2) / df) /
+        Math.sqrt(1 / n1 + 1 / n2);
       break;
     }
     case 3: {
@@ -39,7 +42,8 @@ export function tTest(args: Args, ctx: EvalContext): Value {
       df = (v1 + v2) ** 2 / (v1 ** 2 / (n1 - 1) + v2 ** 2 / (n2 - 1));
       break;
     }
-    default: return error(ErrorCode.num);
+    default:
+      return error(ErrorCode.num);
   }
   const probability = tCdfTwoTailed(statistic, df);
   return normalizeNumber(tails === 1 ? probability / 2 : probability);

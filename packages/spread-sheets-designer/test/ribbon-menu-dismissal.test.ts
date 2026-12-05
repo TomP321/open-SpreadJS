@@ -9,21 +9,36 @@
  */
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
-import { dismissRibbonMenu, type MenuDismissalHost } from '../lib/ribbon/menu-dismissal.ts';
+import {
+  dismissRibbonMenu,
+  type MenuDismissalHost,
+} from '../lib/ribbon/menu-dismissal.ts';
 import { openRibbonMenu } from '../lib/app-helpers.ts';
 
 function host(): MenuDismissalHost & { invalidations: number } {
-  const menu = { command: 'group:home:Cells', anchor: new DOMRect(0, 0, 0, 0), level: 0, nonce: 1 };
+  const menu = {
+    command: 'group:home:Cells',
+    anchor: new DOMRect(0, 0, 0, 0),
+    level: 0,
+    nonce: 1,
+  };
   return {
     openMenu: menu,
     _menuOwner: null,
     _menuToggleClosedByPress: false,
     invalidations: 0,
-    invalidate() { this.invalidations += 1; },
+    invalidate() {
+      this.invalidations += 1;
+    },
   };
 }
 
-const OPEN = { command: 'group:home:Cells', anchor: new DOMRect(0, 0, 0, 0), level: 0, nonce: 1 };
+const OPEN = {
+  command: 'group:home:Cells',
+  anchor: new DOMRect(0, 0, 0, 0),
+  level: 0,
+  nonce: 1,
+};
 
 function layout() {
   document.body.innerHTML = `
@@ -39,9 +54,15 @@ function layout() {
         <div class="gc-designer-ribbon-dropdown gc-designer-submenu"><div class="sub-item"></div></div>
       </div>
     </div>`;
-  const owner = document.querySelector<HTMLElement>('[data-command="ribbon.ribbonGroupId.cells"]')!;
-  const arrow = document.querySelector<HTMLElement>('[data-command="ribbon.ribbonGroupId.cells"] .dropdown-btn')!;
-  const comboArrow = document.querySelector<HTMLElement>('[data-command="ribbon.ribbonNumberFormat"] .arrow')!;
+  const owner = document.querySelector<HTMLElement>(
+    '[data-command="ribbon.ribbonGroupId.cells"]',
+  )!;
+  const arrow = document.querySelector<HTMLElement>(
+    '[data-command="ribbon.ribbonGroupId.cells"] .dropdown-btn',
+  )!;
+  const comboArrow = document.querySelector<HTMLElement>(
+    '[data-command="ribbon.ribbonNumberFormat"] .arrow',
+  )!;
   const grid = document.querySelector<HTMLElement>('.grid')!;
   const item = document.querySelector<HTMLElement>('.menu-item')!;
   const subItem = document.querySelector<HTMLElement>('.sub-item')!;
@@ -49,7 +70,9 @@ function layout() {
 }
 
 describe('ribbon popup dismissal (trial parity)', () => {
-  beforeEach(() => { document.body.innerHTML = ''; });
+  beforeEach(() => {
+    document.body.innerHTML = '';
+  });
 
   it('closes the popup when the press lands on the sheet grid', () => {
     const { grid, owner } = layout();
@@ -70,7 +93,12 @@ describe('ribbon popup dismissal (trial parity)', () => {
     expect(d.openMenu).toBeNull();
     expect(d._menuToggleClosedByPress).toBe(false);
     // The pressed control's own open path runs (its click follows) and its menu is the only one open.
-    openRibbonMenu(d as never, 'ribbonNumberFormat', new DOMRect(0, 0, 0, 0), comboArrow);
+    openRibbonMenu(
+      d as never,
+      'ribbonNumberFormat',
+      new DOMRect(0, 0, 0, 0),
+      comboArrow,
+    );
     expect(d.openMenu?.command).toBe('ribbonNumberFormat');
   });
 
@@ -81,7 +109,12 @@ describe('ribbon popup dismissal (trial parity)', () => {
     dismissRibbonMenu(d, d.openMenu, arrow);
     expect(d.openMenu).toBeNull();
     expect(d._menuToggleClosedByPress).toBe(true);
-    openRibbonMenu(d as never, 'group:home:Cells', new DOMRect(0, 0, 0, 0), owner);
+    openRibbonMenu(
+      d as never,
+      'group:home:Cells',
+      new DOMRect(0, 0, 0, 0),
+      owner,
+    );
     expect(d.openMenu).toBeNull();
     expect(d._menuToggleClosedByPress).toBe(false);
   });

@@ -1,8 +1,21 @@
 const NAMED_COLORS: Record<string, string> = {
-  black: '#000000', silver: '#c0c0c0', gray: '#808080', grey: '#808080', white: '#ffffff',
-  maroon: '#800000', red: '#ff0000', purple: '#800080', fuchsia: '#ff00ff', green: '#008000',
-  lime: '#00ff00', olive: '#808000', yellow: '#ffff00', navy: '#000080', blue: '#0000ff',
-  teal: '#008080', aqua: '#00ffff',
+  black: '#000000',
+  silver: '#c0c0c0',
+  gray: '#808080',
+  grey: '#808080',
+  white: '#ffffff',
+  maroon: '#800000',
+  red: '#ff0000',
+  purple: '#800080',
+  fuchsia: '#ff00ff',
+  green: '#008000',
+  lime: '#00ff00',
+  olive: '#808000',
+  yellow: '#ffff00',
+  navy: '#000080',
+  blue: '#0000ff',
+  teal: '#008080',
+  aqua: '#00ffff',
 };
 
 /**
@@ -15,13 +28,23 @@ export function toRgb(value: string): string {
   const named = NAMED_COLORS[text];
   const hex = (named ?? text).match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/);
   if (hex) {
-    const digits = hex[1].length === 3 ? hex[1].split('').map(d => d + d).join('') : hex[1];
+    const digits =
+      hex[1].length === 3
+        ? hex[1]
+            .split('')
+            .map((d) => d + d)
+            .join('')
+        : hex[1];
     return `rgb(${parseInt(digits.slice(0, 2), 16)}, ${parseInt(digits.slice(2, 4), 16)}, ${parseInt(digits.slice(4, 6), 16)})`;
   }
   const rgb = text.match(/^rgba?\(([^)]+)\)$/);
   if (rgb) {
-    const parts = rgb[1].split(',').map(part => Number(part.trim()));
-    if (parts.length >= 3 && parts.slice(0, 3).every(part => Number.isFinite(part))) return `rgb(${parts[0]}, ${parts[1]}, ${parts[2]})`;
+    const parts = rgb[1].split(',').map((part) => Number(part.trim()));
+    if (
+      parts.length >= 3 &&
+      parts.slice(0, 3).every((part) => Number.isFinite(part))
+    )
+      return `rgb(${parts[0]}, ${parts[1]}, ${parts[2]})`;
   }
   return text;
 }

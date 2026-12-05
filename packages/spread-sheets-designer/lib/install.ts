@@ -4,15 +4,30 @@
  * it is the only module that imports the Designer class as a VALUE from
  * `designer.ts` (nothing in designer.ts imports this file, so there is no cycle). */
 import {
-  FileType, MessageBoxButtons, MessageBoxIcon, MessageBoxResult, ThemeTokens,
+  FileType,
+  MessageBoxButtons,
+  MessageBoxIcon,
+  MessageBoxResult,
+  ThemeTokens,
 } from './types.ts';
 import type { ITheme } from './types.ts';
 import { CommandNames, TemplateNames } from './names-generated.ts';
 import { DefaultConfig, ToolBarModeConfig } from './config.ts';
 import { defaultTheme } from './theme-default.ts';
 import { getResources, setResources as setGlobalResources } from './resolve.ts';
-import { getActive, registerTemplate, getTemplate, showDialog, closeDialog, showMessageBox } from './designer-registry.ts';
-import { sheetsNamespace, designerCore, type GCRoot } from './core-internals.ts';
+import {
+  getActive,
+  registerTemplate,
+  getTemplate,
+  showDialog,
+  closeDialog,
+  showMessageBox,
+} from './designer-registry.ts';
+import {
+  sheetsNamespace,
+  designerCore,
+  type GCRoot,
+} from './core-internals.ts';
 import { Designer, findControl } from './designer.ts';
 
 /**
@@ -41,7 +56,8 @@ export class DesignerEventsClass {
  */
 export function installDesigner(gc?: GCRoot): GCRoot {
   const target = gc ?? designerCore();
-  if (!target?.Spread?.Sheets) throw new Error('GC.Spread.Sheets is required to install the Designer');
+  if (!target?.Spread?.Sheets)
+    throw new Error('GC.Spread.Sheets is required to install the Designer');
   // The trial's Designer embeds a core build whose serialiser is more eager; our shared core
   // switches to that behaviour while the Designer is installed (TASK 75, hidden core hook).
   sheetsNamespace(target)._setDesignerSerialization?.(true);
@@ -59,7 +75,10 @@ export function installDesigner(gc?: GCRoot): GCRoot {
     ThemeTokens,
     findControl,
     // Keep JS property-key coercion (including the "undefined" key for an omitted name).
-    getCommand: (name?: string) => getActive()?.getCommand(name) ?? DefaultConfig.commandMap?.[name as string] ?? (name ? undefined : DefaultConfig.commandMap),
+    getCommand: (name?: string) =>
+      getActive()?.getCommand(name) ??
+      DefaultConfig.commandMap?.[name as string] ??
+      (name ? undefined : DefaultConfig.commandMap),
     getResources,
     setResources: setGlobalResources,
     getTemplate,

@@ -7,7 +7,13 @@ import type { FormulaCell, RangeEntry, Change } from './engine-types.ts';
 import { installEngineMethods } from './engine-methods.ts';
 import './functions/index.ts';
 
-export type { FormulaCell, SpillInfo, RangeDep, RangeEntry, Change } from './engine-types.ts';
+export type {
+  FormulaCell,
+  SpillInfo,
+  RangeDep,
+  RangeEntry,
+  Change,
+} from './engine-types.ts';
 
 /**
  * Calculation engine: dependency tracking, incremental recalculation, dynamic
@@ -33,11 +39,17 @@ export class CalcEngine implements EvalHost {
   readonly globalFunctions = new Map<string, CalcFunction>();
   /** SparklineEx registrations (`Workbook.addSparklineEx`). */
   readonly sparklineFunctions = new Map<string, SparklineFunctionEntry>();
-  readonly nameCache = new Map<string, { text: string; r1c1: boolean; ast: AstNode }>();
+  readonly nameCache = new Map<
+    string,
+    { text: string; r1c1: boolean; ast: AstNode }
+  >();
   readonly spillOwners = new Map<string, string>();
   readonly spillTouched = new Set<string>();
   /** Formula keys per sheet column/row (a lone key is stored as the string itself, several as a Set). */
-  readonly formulaColumns = new Map<number, Map<number, string | Set<string>>>();
+  readonly formulaColumns = new Map<
+    number,
+    Map<number, string | Set<string>>
+  >();
   readonly columnRanges = new Map<number, Map<number, Set<RangeEntry>>>();
   readonly singleRowRanges = new Map<number, Map<number, Set<RangeEntry>>>();
   readonly formulaRows = new Map<number, Map<number, string | Set<string>>>();
@@ -72,7 +84,9 @@ export class CalcEngine implements EvalHost {
   orderCounter = 0;
   /** TASK 141: number of registered formulas whose text contains '[' (possible structured references). */
   bracketFormulaCount = 0;
-  lastParsed: { text: string; r1c1: boolean; ast: AstNode; language?: string } | undefined;
+  lastParsed:
+    | { text: string; r1c1: boolean; ast: AstNode; language?: string }
+    | undefined;
   nameDepth = 0;
   constructor(workbook: Workbook) {
     this.workbook = workbook;

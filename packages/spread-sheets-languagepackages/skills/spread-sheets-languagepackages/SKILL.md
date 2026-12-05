@@ -45,12 +45,12 @@ il costruttore Workbook emette un avviso.
 
 Usa `GC.Spread.CalcEngine.LanguagePackages.languagePackages` dal core.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `languagePackages()` | Legge il nome attivo | `undefined` se nessuna lingua selezionata; non restituisce un elenco |
-| `languagePackages('it')` | Seleziona l’italiano | Restituisce `'it'` |
-| `languagePackages('')` | Azzera la selezione | Torna alle formule in inglese |
-| `languagePackages('de')` | Richiede una lingua non registrata | Restituisce `undefined` senza cambiare la selezione |
+| Export / API             | Che cosa fa                        | Note                                                                 |
+| ------------------------ | ---------------------------------- | -------------------------------------------------------------------- |
+| `languagePackages()`     | Legge il nome attivo               | `undefined` se nessuna lingua selezionata; non restituisce un elenco |
+| `languagePackages('it')` | Seleziona l’italiano               | Restituisce `'it'`                                                   |
+| `languagePackages('')`   | Azzera la selezione                | Torna alle formule in inglese                                        |
+| `languagePackages('de')` | Richiede una lingua non registrata | Restituisce `undefined` senza cambiare la selezione                  |
 
 ## Esempio TypeScript
 

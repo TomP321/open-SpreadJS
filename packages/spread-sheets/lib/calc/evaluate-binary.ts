@@ -1,8 +1,19 @@
-import { ScalarValue, CalcError, ErrorThrown, normalizeNumber, error, ErrorCode } from './values.ts';
+import {
+  ScalarValue,
+  CalcError,
+  ErrorThrown,
+  normalizeNumber,
+  error,
+  ErrorCode,
+} from './values.ts';
 import { textOf, arithmeticNumber, excelPower } from './evaluate-arithmetic.ts';
 import { compareValues } from './evaluate-compare.ts';
 
-export function applyBinaryScalar(op: string, left: ScalarValue, right: ScalarValue): ScalarValue {
+export function applyBinaryScalar(
+  op: string,
+  left: ScalarValue,
+  right: ScalarValue,
+): ScalarValue {
   if (left instanceof CalcError) return left;
   if (right instanceof CalcError) return right;
   switch (op) {

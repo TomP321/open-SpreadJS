@@ -15,13 +15,17 @@ export async function openFile(d: Designer, file?: File): Promise<void> {
     // TASK 108: the official Open dialog accepts Excel/CSV workbooks as well as
     // SpreadJS JSON; keep that list so the file picker does not hide valid files.
     input.accept = '.xlsx,.xlsm,.xls,.csv,.ssjson,.sjs,.json,application/json';
-    input.onchange = () => { const chosen = input.files?.[0]; if (chosen) void openFile(d, chosen); };
+    input.onchange = () => {
+      const chosen = input.files?.[0];
+      if (chosen) void openFile(d, chosen);
+    };
     input.click();
     return;
   }
   const lower = file.name.toLowerCase();
   if (/\.sjs$/.test(lower)) return openSpreadJsFileDirect(d, file);
-  if (/\.(xlsx|xlsm|xls|xlsb|xltx|xltm)$/.test(lower)) return importWorkbook(d, 'excel');
+  if (/\.(xlsx|xlsm|xls|xlsb|xltx|xltm)$/.test(lower))
+    return importWorkbook(d, 'excel');
   if (/\.csv$/.test(lower)) return importWorkbook(d, 'csv');
   emitDesignerEvent('FileLoading', { designer: d, fileName: file.name });
   try {
@@ -32,9 +36,19 @@ export async function openFile(d: Designer, file?: File): Promise<void> {
     d.invalidate();
     emitDesignerEvent('FileLoaded', { designer: d, fileName: file.name });
   } catch (error) {
-    emitDesignerEvent('FileLoaded', { designer: d, fileName: file.name, error });
+    emitDesignerEvent('FileLoaded', {
+      designer: d,
+      fileName: file.name,
+      error,
+    });
     // A thrown value can be any shape; preserve its optional message lookup without coercing it first.
-    d.showMessageBox(messageText(d, 'openFailed', 'Cannot open the specified file.\n{0}', [String((error as Error)?.message ?? error)]), messageText(d, 'open', 'Open'), 3);
+    d.showMessageBox(
+      messageText(d, 'openFailed', 'Cannot open the specified file.\n{0}', [
+        String((error as Error)?.message ?? error),
+      ]),
+      messageText(d, 'open', 'Open'),
+      3,
+    );
   }
 }
 
@@ -43,7 +57,14 @@ async function openSpreadJsFileDirect(d: Designer, file: File): Promise<void> {
   const wb = ioWorkbook(d);
   try {
     if (typeof wb.open === 'function') {
-      await new Promise<void>((resolve, reject) => wb.open!(file, () => resolve(), (error: unknown) => reject(error), {}));
+      await new Promise<void>((resolve, reject) =>
+        wb.open!(
+          file,
+          () => resolve(),
+          (error: unknown) => reject(error),
+          {},
+        ),
+      );
     } else {
       const json = JSON.parse(await file.text());
       await wb.fromJSON(json);
@@ -52,7 +73,11 @@ async function openSpreadJsFileDirect(d: Designer, file: File): Promise<void> {
     d.invalidate();
     emitDesignerEvent('FileLoaded', { designer: d, fileName: file.name });
   } catch (error) {
-    emitDesignerEvent('FileLoaded', { designer: d, fileName: file.name, error });
+    emitDesignerEvent('FileLoaded', {
+      designer: d,
+      fileName: file.name,
+      error,
+    });
     reportIoError(d, 'open', 'Open', error);
   }
 }

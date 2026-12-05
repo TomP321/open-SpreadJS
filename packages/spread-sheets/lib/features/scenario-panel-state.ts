@@ -13,4 +13,5 @@ interface ScenarioPanelMembers {
   activeName(): string | undefined;
 }
 
-export type ScenarioPanelState = Omit<ScenarioPanel, never> & ScenarioPanelMembers;
+export type ScenarioPanelState = Omit<ScenarioPanel, never> &
+  ScenarioPanelMembers;

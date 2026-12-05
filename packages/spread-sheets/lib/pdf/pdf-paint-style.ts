@@ -6,7 +6,12 @@ export type PdfPaintStyle = string | PdfLinearGradient | PdfPattern;
 /** Axial (linear) gradient accepted by `fillStyle`/`strokeStyle`. */
 export class PdfLinearGradient {
   readonly stops: { offset: number; rgb: number[]; alpha: number }[] = [];
-  constructor(readonly x0: number, readonly y0: number, readonly x1: number, readonly y1: number) {}
+  constructor(
+    readonly x0: number,
+    readonly y0: number,
+    readonly x1: number,
+    readonly y1: number,
+  ) {}
   addColorStop(offset: number, color: string): void {
     const rgba = parseColor(String(color));
     if (!rgba) return;

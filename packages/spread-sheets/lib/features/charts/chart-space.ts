@@ -10,7 +10,11 @@ import {} from '../../colors.ts';
 
 export type { BuildInput } from './chart-space-input.ts';
 export type { HeaderEdges } from './chart-space-headers.ts';
-export { cellIsText, headerEdgesOf, autoOrientation } from './chart-space-headers.ts';
+export {
+  cellIsText,
+  headerEdgesOf,
+  autoOrientation,
+} from './chart-space-headers.ts';
 export { buildChartSpace } from './chart-space-build.ts';
 export { rebuildRefs } from './chart-space-rebuild.ts';
 export { refsFor } from './chart-space-refs.ts';

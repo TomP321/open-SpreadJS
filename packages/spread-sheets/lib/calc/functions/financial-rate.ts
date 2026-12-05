@@ -24,12 +24,20 @@ export function solveRate(
   for (let iteration = 0; iteration < 60; iteration++) {
     const factor = pow(1 + rate, nperValue);
     if (!Number.isFinite(factor)) return error(ErrorCode.num);
-    const f = pvValue * factor + payment * (1 + rate * type) * ((factor - 1) / rate) + fvValue;
+    const f =
+      pvValue * factor +
+      payment * (1 + rate * type) * ((factor - 1) / rate) +
+      fvValue;
     if (Math.abs(f) < 1e-7) return rate;
     const derivative =
       nperValue * pvValue * pow(1 + rate, nperValue - 1) +
-      payment * (type * ((factor - 1) / rate) + (1 + rate * type) * ((nperValue * pow(1 + rate, nperValue - 1) * rate - (factor - 1)) / (rate * rate)));
-    if (derivative === 0 || !Number.isFinite(f) || !Number.isFinite(derivative)) return error(ErrorCode.num);
+      payment *
+        (type * ((factor - 1) / rate) +
+          (1 + rate * type) *
+            ((nperValue * pow(1 + rate, nperValue - 1) * rate - (factor - 1)) /
+              (rate * rate)));
+    if (derivative === 0 || !Number.isFinite(f) || !Number.isFinite(derivative))
+      return error(ErrorCode.num);
     const next = rate - f / derivative;
     if (!Number.isFinite(next) || !(1 + next > 0)) return error(ErrorCode.num);
     rate = next;

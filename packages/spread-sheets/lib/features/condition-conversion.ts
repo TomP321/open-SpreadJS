@@ -1,4 +1,5 @@
-export const isBlank = (value: unknown): boolean => value === null || value === undefined || value === '';
+export const isBlank = (value: unknown): boolean =>
+  value === null || value === undefined || value === '';
 
 export const asNumber = (value: unknown): number => {
   if (value instanceof Date) return value.getTime();
@@ -16,10 +17,15 @@ export const asText = (value: unknown): string => {
 
 export function timeFraction(value: unknown): number {
   if (value instanceof Date) {
-    const ms = (((value.getHours() * 60 + value.getMinutes()) * 60 + value.getSeconds()) * 1000 + value.getMilliseconds());
+    const ms =
+      ((value.getHours() * 60 + value.getMinutes()) * 60 + value.getSeconds()) *
+        1000 +
+      value.getMilliseconds();
     return ms / 86400000;
   }
-  if (typeof value === 'string' && value.startsWith('/OADate(')) value = Number(value.slice(8, -1));
-  if (typeof value === 'number' && Number.isFinite(value)) return ((value % 1) + 1) % 1;
+  if (typeof value === 'string' && value.startsWith('/OADate('))
+    value = Number(value.slice(8, -1));
+  if (typeof value === 'number' && Number.isFinite(value))
+    return ((value % 1) + 1) % 1;
   return NaN;
 }

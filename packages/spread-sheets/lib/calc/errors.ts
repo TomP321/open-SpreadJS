@@ -7,7 +7,12 @@ export class FormulaParseError extends SyntaxError {
   readonly end: number;
   readonly formula: string;
 
-  constructor(message: string, position: number, formula = '', end = position + 1) {
+  constructor(
+    message: string,
+    position: number,
+    formula = '',
+    end = position + 1,
+  ) {
     super(`${message} (at position ${position})`);
     this.name = 'FormulaParseError';
     this.position = position;
@@ -26,7 +31,10 @@ export class FormulaParseError extends SyntaxError {
 
   /** One based column number of the failure. */
   get column(): number {
-    const start = this.formula.lastIndexOf('\n', Math.max(0, this.position - 1));
+    const start = this.formula.lastIndexOf(
+      '\n',
+      Math.max(0, this.position - 1),
+    );
     return this.position - start;
   }
 }

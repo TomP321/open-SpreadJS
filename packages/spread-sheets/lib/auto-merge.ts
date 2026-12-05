@@ -29,8 +29,12 @@ function num(value: unknown, fallback: number): number {
 }
 
 function intersects(a: Range, b: Range): boolean {
-  return a.row < b.row + b.rowCount && b.row < a.row + a.rowCount
-    && a.col < b.col + b.colCount && b.col < a.col + a.colCount;
+  return (
+    a.row < b.row + b.rowCount &&
+    b.row < a.row + a.rowCount &&
+    a.col < b.col + b.colCount &&
+    b.col < a.col + a.colCount
+  );
 }
 
 export function autoMerge(
@@ -44,9 +48,16 @@ export function autoMerge(
   if (!range || !(range instanceof Range))
     throw new TypeError('autoMerge requires a GC.Spread.Sheets.Range.');
   // These fixed pairs associate each coordinate/count with its minimum.
-  for (const [value, minimum] of [[range.row, 0], [range.col, 0], [range.rowCount, 1], [range.colCount, 1]] as const)
+  for (const [value, minimum] of [
+    [range.row, 0],
+    [range.col, 0],
+    [range.rowCount, 1],
+    [range.colCount, 1],
+  ] as const)
     if (!Number.isSafeInteger(value) || value < minimum)
-      throw new RangeError('Row, column, rowCount and colCount must be non-negative safe integers.');
+      throw new RangeError(
+        'Row, column, rowCount and colCount must be non-negative safe integers.',
+      );
   const area = num(sheetArea, 3);
   const entry: AutoMergeInfo = {
     range: new Range(range.row, range.col, range.rowCount, range.colCount),
@@ -59,7 +70,11 @@ export function autoMerge(
   if (entry.direction === noneValue) {
     // Trial: `AutoMergeDirection.none` cancels the auto-merge entries intersecting the range.
     for (let i = stored.length - 1; i >= 0; i--)
-      if (stored[i]!.sheetArea === area && intersects(stored[i]!.range, entry.range)) stored.splice(i, 1);
+      if (
+        stored[i]!.sheetArea === area &&
+        intersects(stored[i]!.range, entry.range)
+      )
+        stored.splice(i, 1);
     return;
   }
   for (const info of stored)
@@ -69,9 +84,16 @@ export function autoMerge(
 }
 
 /** Serialized trial-shaped entries for `Worksheet.toJSON()`. */
-export function autoMergeInfosToJSON(sheet: Worksheet): Record<string, unknown>[] {
-  return sheet._autoMerges.map(info => ({
-    range: { row: info.range.row, col: info.range.col, rowCount: info.range.rowCount, colCount: info.range.colCount },
+export function autoMergeInfosToJSON(
+  sheet: Worksheet,
+): Record<string, unknown>[] {
+  return sheet._autoMerges.map((info) => ({
+    range: {
+      row: info.range.row,
+      col: info.range.col,
+      rowCount: info.range.rowCount,
+      colCount: info.range.colCount,
+    },
     direction: info.direction,
     mode: info.mode,
     sheetArea: info.sheetArea,
@@ -82,15 +104,20 @@ export function autoMergeInfosToJSON(sheet: Worksheet): Record<string, unknown>[
 export function autoMergeInfosFromJSON(sheet: Worksheet, value: unknown): void {
   sheet._autoMerges = Array.isArray(value)
     ? value.map((raw: Record<string, unknown>) => {
-      // JSON stores an open range record; the coordinates are coerced below.
-      const range = (raw?.range ?? {}) as Record<string, unknown>;
-      return {
-        range: new Range(Number(range.row) || 0, Number(range.col) || 0, Number(range.rowCount) || 1, Number(range.colCount) || 1),
-        direction: num(raw?.direction, 1),
-        mode: num(raw?.mode, 0),
-        sheetArea: num(raw?.sheetArea, 3),
-        selectionMode: num(raw?.selectionMode, 0),
-      };
-    })
+        // JSON stores an open range record; the coordinates are coerced below.
+        const range = (raw?.range ?? {}) as Record<string, unknown>;
+        return {
+          range: new Range(
+            Number(range.row) || 0,
+            Number(range.col) || 0,
+            Number(range.rowCount) || 1,
+            Number(range.colCount) || 1,
+          ),
+          direction: num(raw?.direction, 1),
+          mode: num(raw?.mode, 0),
+          sheetArea: num(raw?.sheetArea, 3),
+          selectionMode: num(raw?.selectionMode, 0),
+        };
+      })
     : [];
 }

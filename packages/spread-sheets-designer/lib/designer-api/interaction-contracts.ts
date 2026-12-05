@@ -38,7 +38,12 @@ export interface DrawTool {
   kind: 'shape' | 'textBox' | 'formControl' | 'range';
   galleryId?: string;
   controlId?: string;
-  onDone?: (box: { x: number; y: number; width: number; height: number }) => void;
+  onDone?: (box: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }) => void;
 }
 
 /** Surface of the core comment overlay used by designer commands. */
@@ -53,7 +58,16 @@ export interface CommentUiFacade {
 }
 
 /** One copied cell of the designer clipboard. */
-export interface ClipCell { value: unknown; formula: string | null; style: unknown }
+export interface ClipCell {
+  value: unknown;
+  formula: string | null;
+  style: unknown;
+}
 
 /** Designer clipboard payload (a copied rectangle of the active sheet). */
-export interface ClipboardData { cells: ClipCell[][]; cut: boolean; sheet: Worksheet; range: SelectionRange }
+export interface ClipboardData {
+  cells: ClipCell[][];
+  cut: boolean;
+  sheet: Worksheet;
+  range: SelectionRange;
+}

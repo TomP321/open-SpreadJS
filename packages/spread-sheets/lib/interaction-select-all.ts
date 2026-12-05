@@ -19,18 +19,25 @@ export const interactionSelectAllMethods = {
    */
   selectAllCycle(): void {
     const s = this.view.sheet!;
-    const rows = s.getRowCount(), cols = s.getColumnCount();
-    const isWhole = (r: Range): boolean => r.row <= 0 && r.col <= 0 && (r.rowCount < 0 || r.rowCount >= rows) && (r.colCount < 0 || r.colCount >= cols);
+    const rows = s.getRowCount(),
+      cols = s.getColumnCount();
+    const isWhole = (r: Range): boolean =>
+      r.row <= 0 &&
+      r.col <= 0 &&
+      (r.rowCount < 0 || r.rowCount >= rows) &&
+      (r.colCount < 0 || r.colCount >= cols);
     const sels = s.getSelections();
     const one = sels.length === 1 ? sels[0] : undefined;
-    const activeRow = s.getActiveRowIndex(), activeCol = s.getActiveColumnIndex();
+    const activeRow = s.getActiveRowIndex(),
+      activeCol = s.getActiveColumnIndex();
     // TASK 138 (battery `s-ctrl-a-*`, Windows): the Ctrl+A cycle fires NO public Selection pair
     // on the trial; every press announces itself exactly as `ActiveCellChanged(new selection
     // top-left)` followed by `ActiveCellChanged(active)` — the active cell never moves (even for
     // the whole-sheet selection), and both events fire even when the two cells are the same.
     const apply = (range: Range, actRow: number, actCol: number): void => {
       s._setUserSelections([range], actRow, actCol, { silent: true });
-      const tlRow = Math.max(0, range.row), tlCol = Math.max(0, range.col);
+      const tlRow = Math.max(0, range.row),
+        tlCol = Math.max(0, range.col);
       s._emit(Events.ActiveCellChanged, { sheet: s, row: tlRow, col: tlCol });
       s._emit(Events.ActiveCellChanged, { sheet: s, row: actRow, col: actCol });
     };
@@ -41,12 +48,24 @@ export const interactionSelectAllMethods = {
     if (table) {
       const full = table.range();
       const dataRange = table.dataRange ? table.dataRange() : full;
-      const same = (a: Range | undefined, b: Range): boolean => !!a && a.row === b.row && a.col === b.col && a.rowCount === b.rowCount && a.colCount === b.colCount;
+      const same = (a: Range | undefined, b: Range): boolean =>
+        !!a &&
+        a.row === b.row &&
+        a.col === b.col &&
+        a.rowCount === b.rowCount &&
+        a.colCount === b.colCount;
       switch (true) {
-        case same(one, wholeRange()): apply(dataRange, activeRow, activeCol); break;
-        case same(one, dataRange): apply(full, activeRow, activeCol); break;
-        case same(one, full): apply(wholeRange(), activeRow, activeCol); break;
-        default: apply(dataRange, activeRow, activeCol);
+        case same(one, wholeRange()):
+          apply(dataRange, activeRow, activeCol);
+          break;
+        case same(one, dataRange):
+          apply(full, activeRow, activeCol);
+          break;
+        case same(one, full):
+          apply(wholeRange(), activeRow, activeCol);
+          break;
+        default:
+          apply(dataRange, activeRow, activeCol);
       }
       return;
     }
@@ -59,12 +78,29 @@ export const interactionSelectAllMethods = {
     if (regionWhole) region = wholeRange();
     const wholeSelected = sels.length === 1 && isWhole(sels[0]);
     if (wholeSelected) {
-      if (regionWhole) apply(new Range(activeRow, activeCol, 1, 1), activeRow, activeCol);
-      else apply(new Range(region.row, region.col, region.rowCount, region.colCount), activeRow, activeCol);
+      if (regionWhole)
+        apply(new Range(activeRow, activeCol, 1, 1), activeRow, activeCol);
+      else
+        apply(
+          new Range(region.row, region.col, region.rowCount, region.colCount),
+          activeRow,
+          activeCol,
+        );
       return;
     }
-    const matchesRegion = !!one && !regionWhole && one.row === region.row && one.col === region.col && one.rowCount === region.rowCount && one.colCount === region.colCount;
+    const matchesRegion =
+      !!one &&
+      !regionWhole &&
+      one.row === region.row &&
+      one.col === region.col &&
+      one.rowCount === region.rowCount &&
+      one.colCount === region.colCount;
     if (matchesRegion) apply(wholeRange(), activeRow, activeCol);
-    else apply(new Range(region.row, region.col, region.rowCount, region.colCount), activeRow, activeCol);
+    else
+      apply(
+        new Range(region.row, region.col, region.rowCount, region.colCount),
+        activeRow,
+        activeCol,
+      );
   },
 } satisfies ThisType<InteractionState>;

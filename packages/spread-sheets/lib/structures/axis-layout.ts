@@ -1,4 +1,10 @@
-import { axisState, resizeAxis, resetAxis, shiftAxis, axisEntries } from './axis-state.ts';
+import {
+  axisState,
+  resizeAxis,
+  resetAxis,
+  shiftAxis,
+  axisEntries,
+} from './axis-state.ts';
 
 /** Sparse Fenwick tree of deviations from a uniform size, including hidden items. */
 export class AxisLayout {
@@ -21,7 +27,9 @@ export class AxisLayout {
     this.rebuild();
   }
   getSize(index: number): number {
-    return this.hidden.has(index) ? 0 : (this.sizes.get(index) ?? this.baseSize);
+    return this.hidden.has(index)
+      ? 0
+      : (this.sizes.get(index) ?? this.baseSize);
   }
   getStoredSize(index: number): number | undefined {
     return this.sizes.get(index);
@@ -120,7 +128,8 @@ export class AxisLayout {
     for (; bit; bit = Math.floor(bit / 2)) {
       const next = index + bit;
       if (next <= this.count) {
-        const size = (next & -next) * this.baseSize + (this.tree.get(next) ?? 0);
+        const size =
+          (next & -next) * this.baseSize + (this.tree.get(next) ?? 0);
         if (prefix + size <= offset) {
           index = next;
           prefix += size;
@@ -132,7 +141,9 @@ export class AxisLayout {
   shift(index: number, count: number, remove: boolean): void {
     shiftAxis.call(axisState(this), index, count, remove);
   }
-  *entries(): IterableIterator<[number, { size?: number; visible?: boolean; isFilter?: boolean }]> {
+  *entries(): IterableIterator<
+    [number, { size?: number; visible?: boolean; isFilter?: boolean }]
+  > {
     yield* axisEntries.call(axisState(this));
   }
 }

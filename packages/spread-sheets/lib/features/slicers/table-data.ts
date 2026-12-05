@@ -10,8 +10,15 @@ import type { ISlicerConditional } from './types.ts';
 import type { Table } from '../tables.ts';
 import type { Worksheet } from '../../worksheet.ts';
 import { buildNames, buildMatrix } from './table-data-matrix.ts';
-import { tableSlicerDataGetSelectedIndexes, tableSlicerDataSyncToTable, tableSlicerDataClearFromTable } from './table-data-filter.ts';
-import { tableSlicerDataRefresh, tableSlicerDataOnCellChanged } from './table-data-refresh.ts';
+import {
+  tableSlicerDataGetSelectedIndexes,
+  tableSlicerDataSyncToTable,
+  tableSlicerDataClearFromTable,
+} from './table-data-filter.ts';
+import {
+  tableSlicerDataRefresh,
+  tableSlicerDataOnCellChanged,
+} from './table-data-refresh.ts';
 import { tableVisibleRows } from './table-data-visible-rows.ts';
 
 /**
@@ -43,7 +50,11 @@ export class TableSlicerData extends GeneralSlicerData {
   }
 
   /** Applica localmente un'anteprima o sincronizza un filtro confermato con la tabella di appartenenza. */
-  override doFilter(columnName: string, conditional: ISlicerConditional, isPreview = false): void {
+  override doFilter(
+    columnName: string,
+    conditional: ISlicerConditional,
+    isPreview = false,
+  ): void {
     super.doFilter(columnName, conditional, isPreview);
     if (!isPreview) this.syncToTable(columnName);
   }
@@ -65,7 +76,7 @@ export class TableSlicerData extends GeneralSlicerData {
   hasRowForOtherColumns(columnName: string, exclusiveIndex: number): boolean {
     const rows = this.getRowIndexes(columnName, exclusiveIndex);
     const kept = this.rowsKeptExcept(columnName);
-    return rows.some(row => kept.has(row));
+    return rows.some((row) => kept.has(row));
   }
 
   /**

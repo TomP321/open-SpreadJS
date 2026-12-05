@@ -25,15 +25,29 @@ function paint(workbook: GC.Spread.Sheets.Workbook): void {
   sheet.setValue(2, 1, 430);
   sheet.setValue(3, 0, 'Total');
   sheet.setFormula(3, 1, '=B2+B3');
-  sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 360, 8, 420, 260, 'A1:B3');
+  sheet.charts.add(
+    'UnitsChart',
+    GC.Spread.Sheets.Charts.ChartType.columnClustered,
+    360,
+    8,
+    420,
+    260,
+    'A1:B3',
+  );
   sheet.resumePaint();
 
-  const hostElement = document.querySelector('.sheetsmith-host') as HTMLElement | null;
+  const hostElement = document.querySelector(
+    '.sheetsmith-host',
+  ) as HTMLElement | null;
   const hostRect = hostElement?.getBoundingClientRect();
   window.__RESULT__ = {
     layout: {
-      hostRect: hostRect ? `${Math.round(hostRect.width)}x${Math.round(hostRect.height)}` : 'n/a',
-      canvases: Array.from(document.querySelectorAll('canvas')).map((canvas) => `${canvas.width}x${canvas.height}`),
+      hostRect: hostRect
+        ? `${Math.round(hostRect.width)}x${Math.round(hostRect.height)}`
+        : 'n/a',
+      canvases: Array.from(document.querySelectorAll('canvas')).map(
+        (canvas) => `${canvas.width}x${canvas.height}`,
+      ),
       bodyHeight: document.body.scrollHeight,
     },
     sheetName: sheet.name(),
@@ -49,7 +63,9 @@ function App(): React.ReactElement {
   return (
     <SpreadSheets
       workbookInitialized={(workbook) => {
-        requestAnimationFrame(() => requestAnimationFrame(() => paint(workbook)));
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => paint(workbook)),
+        );
       }}
     >
       <Worksheet name="Reactive">

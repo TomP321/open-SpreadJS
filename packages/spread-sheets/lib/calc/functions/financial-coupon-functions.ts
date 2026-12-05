@@ -6,7 +6,9 @@ import { dateToSerial } from '../values.ts';
 export const FINANCIAL_COUPON_FUNCTIONS: DefinedFunction[] = [
   define('COUPPCD', 3, 4, (args) => {
     const schedule = coupSchedule(args);
-    return isErr(schedule) ? schedule : Math.round(dateToSerial(schedule.previous));
+    return isErr(schedule)
+      ? schedule
+      : Math.round(dateToSerial(schedule.previous));
   }),
   define('COUPNCD', 3, 4, (args) => {
     const schedule = coupSchedule(args);

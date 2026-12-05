@@ -25,7 +25,15 @@ export const barCalendarSpecs: Record<string, SparkDialogSpec> = {
       { key: 'month', label: 'Month:', kind: 'number', def: '1' },
       { key: 'data', label: 'Data Range:', kind: 'range', def: '' },
     ],
-    args: (v) => [raw(v, 'year'), raw(v, 'month') || '1', raw(v, 'data'), '"lightgray"', '"lightgreen"', '"green"', '"darkgreen"'],
+    args: (v) => [
+      raw(v, 'year'),
+      raw(v, 'month') || '1',
+      raw(v, 'data'),
+      '"lightgray"',
+      '"lightgreen"',
+      '"green"',
+      '"darkgreen"',
+    ],
   },
   YEARSPARKLINE: {
     title: 'YearSparkline Dialog',

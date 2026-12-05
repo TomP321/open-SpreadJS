@@ -6,10 +6,18 @@ export function measureLineHeight(ctx: PrintTargetContext): number {
 }
 
 export function scaleFont(font: string, scale: number): string {
-  return font.replace(/([\d.]+)(px|pt)/, (_, size: string, unit: string) => `${(Number(size) * (unit === 'pt' ? 4 / 3 : 1) * scale).toFixed(4)}px`);
+  return font.replace(
+    /([\d.]+)(px|pt)/,
+    (_, size: string, unit: string) =>
+      `${(Number(size) * (unit === 'pt' ? 4 / 3 : 1) * scale).toFixed(4)}px`,
+  );
 }
 
-export function wrapText(ctx: PrintTargetContext, text: string, width: number): string[] {
+export function wrapText(
+  ctx: PrintTargetContext,
+  text: string,
+  width: number,
+): string[] {
   const result: string[] = [];
   for (const paragraph of String(text).split('\n')) {
     let line = '';

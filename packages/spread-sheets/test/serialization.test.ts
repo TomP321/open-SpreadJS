@@ -35,7 +35,12 @@ describe('official 19.2.5 ssjson black-box fixtures', () => {
         expect(s.getColumnWidth(2)).toBe(94);
         expect(s.getRowVisible(4)).toBe(false);
         expect(s.getColumnVisible(5)).toBe(false);
-        expect(s.getSpan(11, 2)).toMatchObject({ row: 10, col: 1, rowCount: 2, colCount: 3 });
+        expect(s.getSpan(11, 2)).toMatchObject({
+          row: 10,
+          col: 1,
+          rowCount: 2,
+          colCount: 3,
+        });
         expect(s.frozenRowCount()).toBe(1);
         expect(s.frozenColumnCount()).toBe(2);
         expect(s.zoom()).toBe(1.25);
@@ -81,6 +86,10 @@ it('honors deserialization flags and rejects unsupported transformations explici
   expect(wb.getNamedStyles()).toEqual([]);
   expect(s.getFormula(12, 0)).toBeNull();
   expect(s.getValue(12, 0)).toBe(14);
-  expect(() => wb.toJSON({ rowHeadersAsFrozenColumns: true })).toThrow('NotImplemented');
-  await expect(wb.fromJSON(formulas, { incrementalLoading: true })).rejects.toThrow('NotImplemented');
+  expect(() => wb.toJSON({ rowHeadersAsFrozenColumns: true })).toThrow(
+    'NotImplemented',
+  );
+  await expect(
+    wb.fromJSON(formulas, { incrementalLoading: true }),
+  ).rejects.toThrow('NotImplemented');
 });

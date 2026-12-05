@@ -3,7 +3,10 @@ import { parseRanges } from './refs.ts';
 import type { Chart } from './chart.ts';
 import { chartState } from './chart-state.ts';
 
-export function chartDataRange<T extends Chart>(receiver: T, value?: string): string | T {
+export function chartDataRange<T extends Chart>(
+  receiver: T,
+  value?: string,
+): string | T {
   const state = chartState(receiver);
   if (value === undefined) {
     // The trial's dataRange getter breaks once the series list was mutated
@@ -12,11 +15,22 @@ export function chartDataRange<T extends Chart>(receiver: T, value?: string): st
     return state._normalizedDataRange();
   }
   state.props.dataRange = String(value);
-  const sheetName = parseRanges(state._normalizedDataRange())[0]?.sheet ?? state._sheet?.name() ?? 'Sheet1';
-  rebuildRefs(state._space, {
-    chartType: Number(state.props.chartType), dataRange: state._normalizedDataRange(),
-    sheetName, orientation: Number(state.props.dataOrientation), name: String(state.name()),
-  }, true, state._sheet);
+  const sheetName =
+    parseRanges(state._normalizedDataRange())[0]?.sheet ??
+    state._sheet?.name() ??
+    'Sheet1';
+  rebuildRefs(
+    state._space,
+    {
+      chartType: Number(state.props.chartType),
+      dataRange: state._normalizedDataRange(),
+      sheetName,
+      orientation: Number(state.props.dataOrientation),
+      name: String(state.name()),
+    },
+    true,
+    state._sheet,
+  );
   state._changed();
   return receiver;
 }

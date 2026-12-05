@@ -34,7 +34,11 @@ export function applyProduct(a: ScalarValue, b: ScalarValue): ScalarValue {
   return normalizeNumber(left * right);
 }
 
-export function pairAggregate(args: Args, ctx: EvalContext, combine: (a: number, b: number) => number): Value {
+export function pairAggregate(
+  args: Args,
+  ctx: EvalContext,
+  combine: (a: number, b: number) => number,
+): Value {
   // TASK 124 (measured): a direct text operand that cannot parse answers #VALUE!
   // (SUMXMY2("foo","bar") -> #VALUE!), while references keep their skip-text behaviour.
   for (const index of [0, 1]) {
@@ -46,7 +50,8 @@ export function pairAggregate(args: Args, ctx: EvalContext, combine: (a: number,
   }
   const left = args.array(0);
   const right = args.array(1);
-  if (left.rowCount !== right.rowCount || left.colCount !== right.colCount) return error(ErrorCode.na);
+  if (left.rowCount !== right.rowCount || left.colCount !== right.colCount)
+    return error(ErrorCode.na);
   let sum = 0;
   for (let r = 0; r < left.rowCount; r++)
     for (let c = 0; c < left.colCount; c++) {

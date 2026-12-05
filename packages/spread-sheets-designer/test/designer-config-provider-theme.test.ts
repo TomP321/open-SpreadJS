@@ -38,17 +38,26 @@ describe('Designer imperative ConfigProvider theme', () => {
     const activeSheet = workbook.getActiveSheet();
     await act(async () => activeSheet.setValue(0, 0, 'Preserved'));
 
-    await act(async () => designer.setConfigProviderTheme({
-      token: { fontFamily: 'serif', fontSize: 18, colorBgLayout: '#efefef' },
-    }));
+    await act(async () =>
+      designer.setConfigProviderTheme({
+        token: { fontFamily: 'serif', fontSize: 18, colorBgLayout: '#efefef' },
+      }),
+    );
     expect(shell.style.fontFamily).toBe('serif');
     expect(shell.style.fontSize).toBe('18px');
     expect(shell.style.backgroundColor).toBe('rgb(239, 239, 239)');
 
-    await act(async () => designer.setConfigProviderTheme({
-      algorithm: theme.darkAlgorithm,
-      token: { fontFamily: 'monospace', fontSize: 20, colorText: '#eeeeee', colorBgLayout: '#202020' },
-    }));
+    await act(async () =>
+      designer.setConfigProviderTheme({
+        algorithm: theme.darkAlgorithm,
+        token: {
+          fontFamily: 'monospace',
+          fontSize: 20,
+          colorText: '#eeeeee',
+          colorBgLayout: '#202020',
+        },
+      }),
+    );
     expect(shell.style.fontFamily).toBe('monospace');
     expect(shell.style.fontSize).toBe('20px');
     expect(shell.style.color).toBe('rgb(238, 238, 238)');
@@ -66,37 +75,68 @@ describe('Designer imperative ConfigProvider theme', () => {
 
   it('preserves the draft, focus and Save File result during theme updates', async () => {
     let result: ReturnType<Designer['openSaveFileDialog']> | undefined;
-    await act(async () => { result = designer.openSaveFileDialog('csv'); });
-    const field = document.body.querySelector<HTMLInputElement>('input[aria-label="File Name:"]')!;
+    await act(async () => {
+      result = designer.openSaveFileDialog('csv');
+    });
+    const field = document.body.querySelector<HTMLInputElement>(
+      'input[aria-label="File Name:"]',
+    )!;
     await act(async () => {
       field.focus();
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')?.set?.call(field, 'Budget');
+      Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )?.set?.call(field, 'Budget');
       field.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    await act(async () => designer.setConfigProviderTheme({ algorithm: theme.darkAlgorithm }));
-    expect(document.body.querySelector('input[aria-label="File Name:"]')).toBe(field);
+    await act(async () =>
+      designer.setConfigProviderTheme({ algorithm: theme.darkAlgorithm }),
+    );
+    expect(document.body.querySelector('input[aria-label="File Name:"]')).toBe(
+      field,
+    );
     expect(field.value).toBe('Budget');
     expect(document.activeElement).toBe(field);
 
     await act(async () => designer.setConfigProviderTheme());
-    expect(document.body.querySelector('input[aria-label="File Name:"]')).toBe(field);
+    expect(document.body.querySelector('input[aria-label="File Name:"]')).toBe(
+      field,
+    );
     expect(document.activeElement).toBe(field);
     await act(async () => {
-      field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      field.dispatchEvent(
+        new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }),
+      );
     });
     expect(await result).toEqual({ fileName: 'Budget', excelFileType: 'csv' });
   });
 
   it('prefers the effective consumer theme, then the imperative theme, then the Designer default theme', async () => {
     const shell = host.querySelector<HTMLElement>('[role="main"]')!;
-    await act(async () => designer.setConfigProviderTheme({ token: { colorText: '#112233', fontSize: 17 } }));
+    await act(async () =>
+      designer.setConfigProviderTheme({
+        token: { colorText: '#112233', fontSize: 17 },
+      }),
+    );
     expect(shell.style.fontSize).toBe('17px');
-    await act(async () => designer.setConsumerConfigProviderTheme({ token: { colorText: '#445566', fontSize: 21 } }));
+    await act(async () =>
+      designer.setConsumerConfigProviderTheme({
+        token: { colorText: '#445566', fontSize: 21 },
+      }),
+    );
     expect(shell.style.fontSize).toBe('21px');
     expect(shell.style.color).toBe('rgb(68, 85, 102)');
-    await act(async () => designer.setConfigProviderTheme({ token: { colorText: '#778899', fontSize: 19 } }));
+    await act(async () =>
+      designer.setConfigProviderTheme({
+        token: { colorText: '#778899', fontSize: 19 },
+      }),
+    );
     expect(shell.style.fontSize).toBe('21px');
-    await act(async () => designer.setConsumerConfigProviderTheme({ token: { colorText: '#445566' } }));
+    await act(async () =>
+      designer.setConsumerConfigProviderTheme({
+        token: { colorText: '#445566' },
+      }),
+    );
     expect(shell.style.fontSize).toBe(`${defaultFontSize}px`);
     await act(async () => designer.setConsumerConfigProviderTheme());
     expect(shell.style.fontSize).toBe('19px');
@@ -108,23 +148,47 @@ describe('Designer imperative ConfigProvider theme', () => {
   it('retains historical keys, partial merge and reset without overriding UI tokens', async () => {
     const shell = host.querySelector<HTMLElement>('[role="main"]')!;
     const defaults = designer.getTheme();
-    await act(async () => designer.setConfigProviderTheme({ token: { colorText: '#112233', colorBgLayout: '#eeeeee' } }));
-    await act(async () => designer.setTheme({ colorForeground: '#ff0000', colorBackground: '#1f1f1f', borderRadiusM: '29px' }));
+    await act(async () =>
+      designer.setConfigProviderTheme({
+        token: { colorText: '#112233', colorBgLayout: '#eeeeee' },
+      }),
+    );
+    await act(async () =>
+      designer.setTheme({
+        colorForeground: '#ff0000',
+        colorBackground: '#1f1f1f',
+        borderRadiusM: '29px',
+      }),
+    );
     await act(async () => designer.setTheme({ colorStroke: '#123456' }));
-    expect(designer.getTheme()).toEqual({ ...defaults, colorForeground: '#ff0000', colorBackground: '#1f1f1f', borderRadiusM: '29px', colorStroke: '#123456' });
-    expect(host.style.getPropertyValue('--sjs-color-foreground')).toBe('#ff0000');
+    expect(designer.getTheme()).toEqual({
+      ...defaults,
+      colorForeground: '#ff0000',
+      colorBackground: '#1f1f1f',
+      borderRadiusM: '29px',
+      colorStroke: '#123456',
+    });
+    expect(host.style.getPropertyValue('--sjs-color-foreground')).toBe(
+      '#ff0000',
+    );
     expect(host.style.getPropertyValue('--sjs-border-radius-m')).toBe('29px');
-    expect(shell.style.getPropertyValue('--sjs-color-foreground')).toBe('#112233');
+    expect(shell.style.getPropertyValue('--sjs-color-foreground')).toBe(
+      '#112233',
+    );
     expect(shell.style.color).toBe('rgb(17, 34, 51)');
     expect(shell.style.backgroundColor).toBe('rgb(238, 238, 238)');
     const copy = designer.getTheme();
     copy.colorForeground = '#ffffff';
     expect(designer.getTheme().colorForeground).toBe('#ff0000');
-    const allOverrides = Object.fromEntries(Object.keys(ThemeTokens).map(key => [key, 'var(--extension-color)']));
+    const allOverrides = Object.fromEntries(
+      Object.keys(ThemeTokens).map((key) => [key, 'var(--extension-color)']),
+    );
     await act(async () => designer.setTheme(allOverrides));
     expect(designer.getTheme()).toEqual(allOverrides);
     for (const cssVariable of Object.values(ThemeTokens)) {
-      expect(host.style.getPropertyValue(cssVariable)).toBe('var(--extension-color)');
+      expect(host.style.getPropertyValue(cssVariable)).toBe(
+        'var(--extension-color)',
+      );
     }
     await act(async () => designer.setTheme(null));
     for (const cssVariable of Object.values(ThemeTokens)) {
@@ -138,7 +202,9 @@ describe('Designer imperative ConfigProvider theme', () => {
 
   it('ignores theme updates after destroy', async () => {
     await act(async () => designer.destroy());
-    expect(() => designer.setConfigProviderTheme({ token: { fontSize: 22 } })).not.toThrow();
+    expect(() =>
+      designer.setConfigProviderTheme({ token: { fontSize: 22 } }),
+    ).not.toThrow();
     expect(host.querySelector('[role="main"]')).toBeNull();
   });
 });

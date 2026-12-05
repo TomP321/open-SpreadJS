@@ -7,22 +7,53 @@ import { parseColor } from '../../colors.ts';
 
 /** DrawingML scheme-part ids as emitted by the trial's chartSpace JSON. */
 export const SCHEME_PART: Record<string, number> = {
-  'background 1': 0, 'text 1': 1, 'background 2': 2, 'text 2': 3,
-  'accent 1': 4, 'accent 2': 5, 'accent 3': 6, 'accent 4': 7, 'accent 5': 8, 'accent 6': 9,
-  hyperlink: 10, 'followed hyperlink': 11,
+  'background 1': 0,
+  'text 1': 1,
+  'background 2': 2,
+  'text 2': 3,
+  'accent 1': 4,
+  'accent 2': 5,
+  'accent 3': 6,
+  'accent 4': 7,
+  'accent 5': 8,
+  'accent 6': 9,
+  hyperlink: 10,
+  'followed hyperlink': 11,
 };
-const PART_NAMES: Record<number, string> = Object.fromEntries(Object.entries(SCHEME_PART).map(([name, val]): [number, string] => [val, name]));
+const PART_NAMES: Record<number, string> = Object.fromEntries(
+  Object.entries(SCHEME_PART).map(([name, val]): [number, string] => [
+    val,
+    name,
+  ]),
+);
 
-export interface SchemeClr { val: number; lumMod?: number[]; lumOff?: number[] }
-export type ColorObject = { schemeClr: SchemeClr } | { srgbClr: { val: number[] } } | { themeTint?: unknown; type?: string };
+export interface SchemeClr {
+  val: number;
+  lumMod?: number[];
+  lumOff?: number[];
+}
+export type ColorObject =
+  | { schemeClr: SchemeClr }
+  | { srgbClr: { val: number[] } }
+  | { themeTint?: unknown; type?: string };
 
-const TOKEN = /^(background [12]|text [12]|accent [1-6]|followed hyperlink|hyperlink)(?: (-?\d+(?:\.\d+)?))?$/i;
+const TOKEN =
+  /^(background [12]|text [12]|accent [1-6]|followed hyperlink|hyperlink)(?: (-?\d+(?:\.\d+)?))?$/i;
 
 /** Parse `accent 1 0` / `text 1 85` / `background 1 0` into part + tint (-100..100). */
-export function parseToken(token: unknown): { part: string; tint: number } | null {
-  const match = TOKEN.exec(String(token ?? '').trim().toLowerCase());
+export function parseToken(
+  token: unknown,
+): { part: string; tint: number } | null {
+  const match = TOKEN.exec(
+    String(token ?? '')
+      .trim()
+      .toLowerCase(),
+  );
   if (!match) return null;
-  return { part: match[1], tint: match[2] === undefined ? 0 : Number(match[2]) };
+  return {
+    part: match[1],
+    tint: match[2] === undefined ? 0 : Number(match[2]),
+  };
 }
 
 export function tokenToColorObject(token: string): ColorObject | null {
@@ -33,14 +64,17 @@ export function tokenToColorObject(token: string): ColorObject | null {
 
 function tintToScheme(val: number, tint: number): SchemeClr {
   const clr: SchemeClr = { val };
-  if (tint > 0) { clr.lumMod = [(100 - tint) * 1000]; clr.lumOff = [tint * 1000]; }
-  else if (tint < 0) clr.lumMod = [(100 + tint) * 1000];
+  if (tint > 0) {
+    clr.lumMod = [(100 - tint) * 1000];
+    clr.lumOff = [tint * 1000];
+  } else if (tint < 0) clr.lumMod = [(100 + tint) * 1000];
   return clr;
 }
 
 export function colorObjectToGetter(value: unknown): string {
   // Color JSON has optional raw scheme/RGB nodes, not a validated discriminated union.
-  const record = value as { schemeClr?: SchemeClr; srgbClr?: { val?: number[] } } | null | undefined;
+  const record = value as
+    { schemeClr?: SchemeClr; srgbClr?: { val?: number[] } } | null | undefined;
   if (record?.schemeClr) {
     const part = PART_NAMES[record.schemeClr.val] ?? 'accent 1';
     const mod = (record.schemeClr.lumMod?.[0] ?? 100000) / 1000;
@@ -60,4 +94,3 @@ export function userColorToObject(value: unknown): ColorObject | null {
   if (!rgba) return null;
   return { srgbClr: { val: [rgba[0], rgba[1], rgba[2]] } };
 }
-

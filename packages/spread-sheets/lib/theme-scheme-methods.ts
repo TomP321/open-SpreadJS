@@ -32,18 +32,78 @@ declare module './theme-color-scheme.ts' {
 }
 
 export const schemeMethods = {
-  background1<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('background1', value); },
-  background2<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('background2', value); },
-  textColor1<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('text1', value); },
-  textColor2<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('text2', value); },
-  accent1<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('accent1', value); },
-  accent2<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('accent2', value); },
-  accent3<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('accent3', value); },
-  accent4<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('accent4', value); },
-  accent5<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('accent5', value); },
-  accent6<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('accent6', value); },
-  hyperlink<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('hyperlink', value); },
-  followedHyperlink<T extends ColorSchemeState>(this: T, value?: string | ColorRGBA): ColorRGBA | T { return this._accessor('followedHyperlink', value); },
+  background1<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('background1', value);
+  },
+  background2<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('background2', value);
+  },
+  textColor1<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('text1', value);
+  },
+  textColor2<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('text2', value);
+  },
+  accent1<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('accent1', value);
+  },
+  accent2<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('accent2', value);
+  },
+  accent3<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('accent3', value);
+  },
+  accent4<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('accent4', value);
+  },
+  accent5<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('accent5', value);
+  },
+  accent6<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('accent6', value);
+  },
+  hyperlink<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('hyperlink', value);
+  },
+  followedHyperlink<T extends ColorSchemeState>(
+    this: T,
+    value?: string | ColorRGBA,
+  ): ColorRGBA | T {
+    return this._accessor('followedHyperlink', value);
+  },
   /** The trial serialises the scheme name followed by the twelve colours. */
   toJSON(this: ColorSchemeState): Record<string, unknown> {
     const result: Record<string, unknown> = { name: this._name };
@@ -51,13 +111,17 @@ export const schemeMethods = {
     return result;
   },
   /** Reads a serialised scheme (`{a,r,g,b}` records or hex strings). */
-  fromJSON<T extends ColorSchemeState>(this: T, json: Record<string, unknown> | undefined): T {
+  fromJSON<T extends ColorSchemeState>(
+    this: T,
+    json: Record<string, unknown> | undefined,
+  ): T {
     if (!json) return this;
     if (json.name !== undefined) this._name = String(json.name);
     for (const key of COLOR_KEYS) {
       const value = json[key];
       if (typeof value === 'string') this._colors[key] = parseHex(value);
-      else if (value && typeof value === 'object') this._colors[key] = toColor(value as ColorRGBA);
+      else if (value && typeof value === 'object')
+        this._colors[key] = toColor(value as ColorRGBA);
     }
     return this;
   },

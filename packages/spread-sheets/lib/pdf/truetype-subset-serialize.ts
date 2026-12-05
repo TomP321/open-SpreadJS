@@ -51,8 +51,16 @@ export function serializeSubset(built: Map<string, Uint8Array>) {
   }
   let sum = 0;
   for (const tag of tags) sum = (sum + checksums.get(tag)!) >>> 0;
-  const directoryView = new DataView(out.bytes.buffer, out.bytes.byteOffset, out.position);
-  for (let word = 0; word < directorySize; word += 4) sum = (sum + directoryView.getUint32(word)) >>> 0;
-  out.pokeU32(offsets[headIndex]! + headCheckSumAdjustmentAt, (0xb1b0afba - sum) >>> 0);
+  const directoryView = new DataView(
+    out.bytes.buffer,
+    out.bytes.byteOffset,
+    out.position,
+  );
+  for (let word = 0; word < directorySize; word += 4)
+    sum = (sum + directoryView.getUint32(word)) >>> 0;
+  out.pokeU32(
+    offsets[headIndex]! + headCheckSumAdjustmentAt,
+    (0xb1b0afba - sum) >>> 0,
+  );
   return out.take().slice();
 }

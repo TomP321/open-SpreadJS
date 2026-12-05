@@ -64,33 +64,54 @@ export class Condition {
   }
   /** Crea una condizione di elenco i cui valori sono ricavati da un intervallo o da una formula tramite il valutatore. */
   static fromFormula(formula: string): Condition {
-    return new Condition(ConditionType.areaCondition!, { expected: '', formula: normalizeRuleFormula(formula) });
+    return new Condition(ConditionType.areaCondition!, {
+      expected: '',
+      formula: normalizeRuleFormula(formula),
+    });
   }
   /** Day-of-month condition (1-31). */
   static fromDay(day: number): Condition {
-    return new Condition(ConditionType.dateExCondition!, { expectTypeId: 5, expected: day });
+    return new Condition(ConditionType.dateExCondition!, {
+      expectTypeId: 5,
+      expected: day,
+    });
   }
   /** Month condition; the trial stores/evaluates the zero-based month index. */
   static fromMonth(month: number): Condition {
-    return new Condition(ConditionType.dateExCondition!, { expectTypeId: 3, expected: month });
+    return new Condition(ConditionType.dateExCondition!, {
+      expectTypeId: 3,
+      expected: month,
+    });
   }
   /** Quarter condition; the trial uses QuarterType (0 = January-March). */
   static fromQuarter(quarter: number): Condition {
-    return new Condition(ConditionType.dateExCondition!, { expectTypeId: 2, expected: quarter });
+    return new Condition(ConditionType.dateExCondition!, {
+      expectTypeId: 2,
+      expected: quarter,
+    });
   }
   /** Week condition; the trial matches the day of week (Sunday = 0). */
   static fromWeek(week: number): Condition {
-    return new Condition(ConditionType.dateExCondition!, { expectTypeId: 4, expected: week });
+    return new Condition(ConditionType.dateExCondition!, {
+      expectTypeId: 4,
+      expected: week,
+    });
   }
   /** Year condition; `expected` is the full calendar year. */
   static fromYear(year: number): Condition {
-    return new Condition(ConditionType.dateExCondition!, { expectTypeId: 1, expected: year });
+    return new Condition(ConditionType.dateExCondition!, {
+      expectTypeId: 1,
+      expected: year,
+    });
   }
   static fromJSON(data: unknown): Condition {
     // Object inputs remain raw JSON records, including custom record shapes.
     const json = data && typeof data === 'object' ? asRecord(data) : {};
     // Deserialization preserves the condition record shape for the public constructor.
-    const condition = new Condition(Number(json.conType ?? 0), asRecord(deserializeValue(json)));
+    const condition = new Condition(
+      Number(json.conType ?? 0),
+      asRecord(deserializeValue(json)),
+    );
     condition.readJSON(json);
     return condition;
   }
@@ -200,17 +221,36 @@ export class Condition {
   }
 
   /** Expected value, evaluating a formula or a cell reference when necessary. */
-  getExpected(evaluator: unknown, baseRow: number, baseColumn: number): unknown {
+  getExpected(
+    evaluator: unknown,
+    baseRow: number,
+    baseColumn: number,
+  ): unknown {
     return conditionExpected.call(this, evaluator, baseRow, baseColumn);
   }
 
   /** List of allowed values for list conditions. */
-  getValidList(evaluator: unknown, baseRow: number, baseColumn: number): unknown[] {
+  getValidList(
+    evaluator: unknown,
+    baseRow: number,
+    baseColumn: number,
+  ): unknown[] {
     return conditionValidList.call(this, evaluator, baseRow, baseColumn);
   }
 
   /** Verifica il valore fornito alle coordinate di base con indici da zero; i predicati basati su formule usano invece il foglio di lavoro. */
-  evaluate(evaluator: unknown, baseRow: number, baseColumn: number, actualObj: unknown): boolean {
-    return evaluateCondition.call(this, evaluator, baseRow, baseColumn, actualObj);
+  evaluate(
+    evaluator: unknown,
+    baseRow: number,
+    baseColumn: number,
+    actualObj: unknown,
+  ): boolean {
+    return evaluateCondition.call(
+      this,
+      evaluator,
+      baseRow,
+      baseColumn,
+      actualObj,
+    );
   }
 }

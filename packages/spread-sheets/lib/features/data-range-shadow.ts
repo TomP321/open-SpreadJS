@@ -3,7 +3,7 @@ import type { IDataProvider } from './data-range-types.ts';
 
 interface DataRangeShadowState {
   dataProvider: IDataProvider;
-  _box: { row: number, col: number, rowCount: number, colCount: number };
+  _box: { row: number; col: number; rowCount: number; colCount: number };
   _shadow: Map<string, unknown>;
 }
 
@@ -16,7 +16,8 @@ export function refreshDataRangeShadow(range: DataRange): void {
   for (let r = 0; r < state._box.rowCount; r++) {
     for (let c = 0; c < state._box.colCount; c++) {
       const value = getValue(r, c);
-      if (value !== undefined) state._shadow.set(`${state._box.row + r}:${state._box.col + c}`, value);
+      if (value !== undefined)
+        state._shadow.set(`${state._box.row + r}:${state._box.col + c}`, value);
     }
   }
 }

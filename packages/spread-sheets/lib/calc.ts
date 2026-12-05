@@ -4,13 +4,30 @@ import type { CellsInfo, FormulaInfo } from './calc/engine-introspect.ts';
 /** Calculation service attached to worksheets by the workbook. */
 export interface ICalcEngine {
   /** Parses and validates a formula, returning its canonical text. */
-  parseFormula?(sheet: Worksheet, row: number, col: number, formula: string): string;
+  parseFormula?(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+    formula: string,
+  ): string;
   /** Parses with an explicit grammar (no language = invariant English) and returns canonical text. */
-  parseFormulaText?(sheet: Worksheet, formula: string, r1c1?: boolean, language?: import('./calc/language-packages.ts').LanguagePackage): string;
+  parseFormulaText?(
+    sheet: Worksheet,
+    formula: string,
+    r1c1?: boolean,
+    language?: import('./calc/language-packages.ts').LanguagePackage,
+  ): string;
   /** Whether the workbook uses the R1C1 reference style. */
   isR1C1?(): boolean;
   /** The formula compiled by the newest `parseFormula`/`compile` call. */
-  lastParsed?: { text: string; r1c1: boolean; ast: import('./calc/parser.ts').AstNode; language?: string } | undefined;
+  lastParsed?:
+    | {
+        text: string;
+        r1c1: boolean;
+        ast: import('./calc/parser.ts').AstNode;
+        language?: string;
+      }
+    | undefined;
   formulaChanged(
     sheet: Worksheet,
     row: number,
@@ -22,9 +39,19 @@ export interface ICalcEngine {
     /** The caller knows the cell has no engine registration to remove. */
     knownUnregistered?: boolean,
   ): void;
-  valueChanged?(sheet: Worksheet, row: number, col: number, value: unknown): void;
+  valueChanged?(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+    value: unknown,
+  ): void;
   /** Releases a cell's spill ownership when a plain value overwrites it. */
-  detachSpillCell?(sheet: Worksheet, row: number, col: number, keepValue: boolean): void;
+  detachSpillCell?(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+    keepValue: boolean,
+  ): void;
   cellWriting?(sheet: Worksheet, row: number, col: number): void;
   recalculate(sheet: Worksheet, all: boolean): void;
   /** `true` when the engine still has queued work from a suspended period. */
@@ -59,7 +86,10 @@ export interface ICalcEngine {
   /** `true` when the workbook uses R1C1 reference style. */
   isR1C1?(): boolean;
   /** Registers a user-defined formula function, optionally scoped to one sheet. */
-  addFunction?(fn: import('./calc/functions-api.ts').CalcFunction, sheet?: Worksheet): void;
+  addFunction?(
+    fn: import('./calc/functions-api.ts').CalcFunction,
+    sheet?: Worksheet,
+  ): void;
   /** Looks up a registered user-defined formula function for a sheet. */
   getCustomFunction?(name: string, sheet: Worksheet): unknown;
   /** Public `Workbook.getCustomFunction`: workbook scope only. */
@@ -75,7 +105,12 @@ export interface ICalcEngine {
   /** Formula cells reading a cell (`Worksheet.getDependents`). */
   dependentsOfCell?(sheet: Worksheet, row: number, col: number): CellsInfo[];
   /** Stored formula details of a cell (`Worksheet.getFormulaInformation`). */
-  formulaInformationOf?(sheet: Worksheet, row: number, col: number, storedFormula?: string | null): FormulaInfo;
+  formulaInformationOf?(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+    storedFormula?: string | null,
+  ): FormulaInfo;
   /** Cells currently in a calculation cycle (`Workbook.getCircularReference`). */
   circularReferences?(): CellsInfo[];
   /** Re-creates a cell's custom-function bindings after a same-text `setFormula`. */
@@ -84,7 +119,11 @@ export interface ICalcEngine {
   rebuildFormulas?(): void;
   /** Loads formulas with cached values after a JSON import. */
   loadFormulas?(): void;
-  getSpillRange?(sheet: Worksheet, row: number, col: number): { r1: number; c1: number; r2: number; c2: number } | undefined;
+  getSpillRange?(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+  ): { r1: number; c1: number; r2: number; c2: number } | undefined;
   recalcAll?(type?: number): void;
   calculate?(type?: number, address?: string): void;
 }

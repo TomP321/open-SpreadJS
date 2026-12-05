@@ -18,7 +18,16 @@ export const commentEditMethods = {
       }
       if (comment.commentState() !== 3) {
         comment.commentState(3);
-        sheet?._emit(Events.CommentChanged, { sheet, sheetName: sheet.name(), comment, row: box.row, col: box.col, propertyName: 'commentState', newValue: 3, oldValue: 1 });
+        sheet?._emit(Events.CommentChanged, {
+          sheet,
+          sheetName: sheet.name(),
+          comment,
+          row: box.row,
+          col: box.col,
+          propertyName: 'commentState',
+          newValue: 3,
+          oldValue: 1,
+        });
       }
     }
     this.closeBox();
@@ -31,7 +40,10 @@ export const commentEditMethods = {
       this.commit();
       return true;
     }
-    if (this.card) { this.closeCard(); return true; }
+    if (this.card) {
+      this.closeCard();
+      return true;
+    }
     this.closeBox();
     return true;
   },
@@ -40,12 +52,21 @@ export const commentEditMethods = {
   insertComment(): void {
     const sheet = this.sheet;
     if (!sheet) return;
-    const row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
+    const row = sheet.getActiveRowIndex(),
+      col = sheet.getActiveColumnIndex();
     let comment = sheet.comments.get(row, col);
     if (!comment) comment = sheet.comments.add(row, col, '');
     comment._materialize();
     comment.commentState(2);
-    sheet._emit(Events.CommentChanged, { sheet, sheetName: sheet.name(), comment, row, col, propertyName: 'commentState', newValue: 2 });
+    sheet._emit(Events.CommentChanged, {
+      sheet,
+      sheetName: sheet.name(),
+      comment,
+      row,
+      col,
+      propertyName: 'commentState',
+      newValue: 2,
+    });
     this.closeCard();
     this.openEditor(row, col, 2);
   },
@@ -54,12 +75,21 @@ export const commentEditMethods = {
   editComment(): void {
     const sheet = this.sheet;
     if (!sheet) return;
-    const row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
+    const row = sheet.getActiveRowIndex(),
+      col = sheet.getActiveColumnIndex();
     const comment = sheet.comments.get(row, col);
     if (!comment) return;
     comment._materialize();
     comment.commentState(2);
-    sheet._emit(Events.CommentChanged, { sheet, sheetName: sheet.name(), comment, row, col, propertyName: 'commentState', newValue: 2 });
+    sheet._emit(Events.CommentChanged, {
+      sheet,
+      sheetName: sheet.name(),
+      comment,
+      row,
+      col,
+      propertyName: 'commentState',
+      newValue: 2,
+    });
     this.closeCard();
     this.openEditor(row, col, 2);
   },
@@ -68,8 +98,9 @@ export const commentEditMethods = {
   toggleComments(): void {
     const sheet = this.sheet;
     if (!sheet) return;
-    for (const comment of sheet.comments.all()) comment.displayMode(comment.displayMode() === 1 ? 2 : 1);
+    for (const comment of sheet.comments.all())
+      comment.displayMode(comment.displayMode() === 1 ? 2 : 1);
     this.refreshAlwaysShown();
     sheet._invalidate();
-  }
+  },
 } satisfies ThisType<CommentUiState>;

@@ -9,10 +9,19 @@ it('creates, edits and removes the README shape through the typed public package
   const workbook = new Workbook();
   try {
     const sheet = workbook.getActiveSheet();
-    const box = sheet.shapes.add('Box', Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
+    const box = sheet.shapes.add(
+      'Box',
+      Shapes.AutoShapeType.rectangle,
+      50,
+      50,
+      120,
+      80,
+    );
     expect(box.name()).toBe('Box');
     expect(box.type()).toBe(Shapes.AutoShapeType.rectangle);
-    expect([box.x(), box.y(), box.width(), box.height()]).toEqual([50, 50, 120, 80]);
+    expect([box.x(), box.y(), box.width(), box.height()]).toEqual([
+      50, 50, 120, 80,
+    ]);
 
     box.text('Review');
     box.width(160);
@@ -33,10 +42,25 @@ it('requires unique names and maintains worksheet stacking order', () => {
   const workbook = new Workbook();
   try {
     const { shapes } = workbook.getActiveSheet();
-    const first = shapes.add('First', Shapes.AutoShapeType.rectangle, 10, 10, 100, 50);
-    const second = shapes.add('Second', Shapes.AutoShapeType.rectangle, 20, 20, 100, 50);
-    expect(() => shapes.add('First', Shapes.AutoShapeType.rectangle, 0, 0, 10, 10))
-      .toThrow('Shape name already exists');
+    const first = shapes.add(
+      'First',
+      Shapes.AutoShapeType.rectangle,
+      10,
+      10,
+      100,
+      50,
+    );
+    const second = shapes.add(
+      'Second',
+      Shapes.AutoShapeType.rectangle,
+      20,
+      20,
+      100,
+      50,
+    );
+    expect(() =>
+      shapes.add('First', Shapes.AutoShapeType.rectangle, 0, 0, 10, 10),
+    ).toThrow('Shape name already exists');
     expect(shapes.all()).toEqual([first, second]);
     shapes.zIndex('First', 1);
     expect(shapes.all()).toEqual([second, first]);

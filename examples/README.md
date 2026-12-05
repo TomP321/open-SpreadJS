@@ -4,12 +4,12 @@ Minimal runnable applications showing the drop-in switch from the reference comp
 each imports only the reference package names; Sheetsmith is installed
 underneath via npm aliases ([docs/MIGRATION.md](../docs/MIGRATION.md)).
 
-| Example | Shape | Shows |
-| --- | --- | --- |
-| [`vite-core`](vite-core) | plain Vite + TypeScript | `new GC.Spread.Sheets.Workbook(host)`, formulas, formats, styles, events |
-| [`vite-react`](vite-react) | React + the reference `spread-sheets-react` package | `<SpreadSheets><Worksheet dataSource><Column/>` official props |
-| [`vite-designer`](vite-designer) | the reference `spread-sheets-designer` package | the full Designer with seeded workbook + English resources |
-| [`script-tag-umd`](script-tag-umd) | `<script>` tags, no bundler | `window.GC`, IO add-in (XLSX import/export), chart |
+| Example                            | Shape                                               | Shows                                                                    |
+| ---------------------------------- | --------------------------------------------------- | ------------------------------------------------------------------------ |
+| [`vite-core`](vite-core)           | plain Vite + TypeScript                             | `new GC.Spread.Sheets.Workbook(host)`, formulas, formats, styles, events |
+| [`vite-react`](vite-react)         | React + the reference `spread-sheets-react` package | `<SpreadSheets><Worksheet dataSource><Column/>` official props           |
+| [`vite-designer`](vite-designer)   | the reference `spread-sheets-designer` package      | the full Designer with seeded workbook + English resources               |
+| [`script-tag-umd`](script-tag-umd) | `<script>` tags, no bundler                         | `window.GC`, IO add-in (XLSX import/export), chart                       |
 
 Inside this npm workspace the aliased names are `file:` specs onto the workspace
 packages (identical keys and import paths to the registry `npm:` recipe). Each

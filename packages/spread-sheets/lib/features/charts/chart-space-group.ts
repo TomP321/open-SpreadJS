@@ -3,7 +3,12 @@ import { metaFor, GroupType } from './types.ts';
 import type { BuildInput } from './chart-space-input.ts';
 import { buildSeries } from './chart-space-series.ts';
 
-export function buildGroup(input: BuildInput, refs: JsonRecord[], axIds: number[], startIdx = 0): JsonRecord {
+export function buildGroup(
+  input: BuildInput,
+  refs: JsonRecord[],
+  axIds: number[],
+  startIdx = 0,
+): JsonRecord {
   const meta = metaFor(input.chartType);
   const group: JsonRecord = { chartType: meta.group };
   const ser = buildSeries(input.chartType, refs, startIdx);
@@ -21,7 +26,10 @@ export function buildGroup(input: BuildInput, refs: JsonRecord[], axIds: number[
       group.grouping = meta.grouping ?? 1;
       group.varyColors = false;
       group.smooth = false;
-      group.marker = meta.marker !== null && meta.marker !== undefined && meta.marker.symbol !== 4;
+      group.marker =
+        meta.marker !== null &&
+        meta.marker !== undefined &&
+        meta.marker.symbol !== 4;
       break;
     case GroupType.area:
       group.axId = [axIds[0], axIds[1]];
@@ -48,7 +56,8 @@ export function buildGroup(input: BuildInput, refs: JsonRecord[], axIds: number[
       group.axId = [axIds[0], axIds[1]];
       group.hiLowLines = {};
       // OHLC families draw candle bodies: the trial adds `upDownBars` (HLC ones omit it).
-      if (Number(input.chartType) === 50 || Number(input.chartType) === 52) group.upDownBars = { gapWidth: 150 };
+      if (Number(input.chartType) === 50 || Number(input.chartType) === 52)
+        group.upDownBars = { gapWidth: 150 };
       break;
     default:
       group.varyColors = true;

@@ -1,11 +1,21 @@
 import { EvalContext, MISSING, raise } from '../evaluate.ts';
-import { Value, ReferenceValue, CalcArray, parseNumberText, ErrorCode } from '../values.ts';
+import {
+  Value,
+  ReferenceValue,
+  CalcArray,
+  parseNumberText,
+  ErrorCode,
+} from '../values.ts';
 
 /**
  * Cells an aggregate must leave out, asked per referenced cell.
  * Used by SUBTOTAL to skip nested subtotals, like the trial does.
  */
-export type OmitCell = (sheet: Parameters<EvalContext['host']['getFormulaText']>[0], row: number, col: number) => boolean;
+export type OmitCell = (
+  sheet: Parameters<EvalContext['host']['getFormulaText']>[0],
+  row: number,
+  col: number,
+) => boolean;
 
 /** Minimal Args-compatible wrapper used by SUBTOTAL/AGGREGATE. */
 export class NestedArgs {
@@ -44,7 +54,10 @@ export class NestedArgs {
 }
 
 export class IgnoreErrorArgs extends NestedArgs {
-  constructor(values: Value[], private readonly ignoreErrors: boolean) {
+  constructor(
+    values: Value[],
+    private readonly ignoreErrors: boolean,
+  ) {
     super(values);
   }
   override value(index: number): Value {
@@ -52,7 +65,10 @@ export class IgnoreErrorArgs extends NestedArgs {
   }
 }
 
-export function iterateWrapped(args: NestedArgs, ctx: EvalContext): Iterable<Value> {
+export function iterateWrapped(
+  args: NestedArgs,
+  ctx: EvalContext,
+): Iterable<Value> {
   function* iterate(values: Value[]): Iterable<Value> {
     for (const value of values) {
       if (value instanceof ReferenceValue) {

@@ -28,6 +28,9 @@
  * and scale-invariant: the trial shows the same text at zoom 100 % and 150 % because widths and
  * fonts scale together.
  */
-export { currentDecimalSeparator, generalNumberText } from './general-fit-numeric.ts';
+export {
+  currentDecimalSeparator,
+  generalNumberText,
+} from './general-fit-numeric.ts';
 export { setGeneralFitLog, recordGeneralFit } from './general-fit-log.ts';
 export { generalFitText } from './general-fit-text.ts';

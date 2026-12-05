@@ -7,7 +7,9 @@ export function readColumnTexts(designer: Designer, region: Bounds): string[] {
   const sheet = designer.getWorkbook().getActiveSheet();
   const texts: string[] = [];
   for (let r = 0; r < region.rowCount; r++) {
-    const value = sheet.getText ? sheet.getText(region.row + r, region.col) : sheet.getValue(region.row + r, region.col);
+    const value = sheet.getText
+      ? sheet.getText(region.row + r, region.col)
+      : sheet.getValue(region.row + r, region.col);
     texts.push(String(value ?? ''));
   }
   return texts;
@@ -28,11 +30,30 @@ export function textToColumnsDataFromSelection(designer: Designer): DialogData {
   const breaks: number[] = [];
   const formats: TextColumnFormat[] = [{ format: 'General', dateType: 'MDY' }];
   return {
-    kind: 't2c', step: 1, mode: 'Delimited', region: selection,
-    dialogTitle: T('textToColumnsWizardStep', 'Convert Text to Columns Wizard - Step {0} of 3').replace('{0}', '1'),
-    delimiters: { tab: true, semicolon: false, comma: false, space: false, other: '' },
-    consecutive: false, qualifier: '"', breaks,
+    kind: 't2c',
+    step: 1,
+    mode: 'Delimited',
+    region: selection,
+    dialogTitle: T(
+      'textToColumnsWizardStep',
+      'Convert Text to Columns Wizard - Step {0} of 3',
+    ).replace('{0}', '1'),
+    delimiters: {
+      tab: true,
+      semicolon: false,
+      comma: false,
+      space: false,
+      other: '',
+    },
+    consecutive: false,
+    qualifier: '"',
+    breaks,
     formats,
-    selectedColumn: 0, destination: selection.rowCount === 1 && selection.colCount === 1 ? `=${startAddress}` : `=${startAddress}:${endAddress}`, advancedOpen: false,
+    selectedColumn: 0,
+    destination:
+      selection.rowCount === 1 && selection.colCount === 1
+        ? `=${startAddress}`
+        : `=${startAddress}:${endAddress}`,
+    advancedOpen: false,
   };
 }

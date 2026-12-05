@@ -11,14 +11,37 @@ import { messageText } from '../resolve.ts';
  * `true` exactly in that password-less case, so it doubles as the probe.
  */
 export function unprotectSheetWithoutPrompt(sheet: Worksheet): boolean {
-  try { return sheet.unprotect('') === true; } catch { return false; }
+  try {
+    return sheet.unprotect('') === true;
+  } catch {
+    return false;
+  }
 }
 /** Official Unprotect Sheet dialog: prompts for the password and reports mismatches. */
 export function showUnprotectSheet(d: Designer, sheetArg?: Worksheet): void {
   const sheet = sheetArg ?? activeSheet(d);
-  if (unprotectSheetWithoutPrompt(sheet)) { d.invalidate(); return; }
-  d.showDialog(TemplateNames.UnprotectSheetDialogTemplate ?? 'unprotectSheetDialogTemplate', { password: '' }, (data) => {
-    if (sheet.unprotect(String(data.password ?? ''))) { d.invalidate(); return; }
-    d.showMessageBox(messageText(d, 'wrongPassword', 'The password you supplied is not correct. Verify that the CAPS LOCK key is off and be sure to use the correct capitalization.'), 'SpreadJS Designer', 3);
-  });
+  if (unprotectSheetWithoutPrompt(sheet)) {
+    d.invalidate();
+    return;
+  }
+  d.showDialog(
+    TemplateNames.UnprotectSheetDialogTemplate ??
+      'unprotectSheetDialogTemplate',
+    { password: '' },
+    (data) => {
+      if (sheet.unprotect(String(data.password ?? ''))) {
+        d.invalidate();
+        return;
+      }
+      d.showMessageBox(
+        messageText(
+          d,
+          'wrongPassword',
+          'The password you supplied is not correct. Verify that the CAPS LOCK key is off and be sure to use the correct capitalization.',
+        ),
+        'SpreadJS Designer',
+        3,
+      );
+    },
+  );
 }

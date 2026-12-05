@@ -30,7 +30,14 @@
  *   and the themes serialise as the workbook key `tableStyles`.
  */
 
-export type { SheetTabStyle, SheetTabStyles, SheetNameTabStyleMap, CustomDocumentProperty, CoreDocProps, AppDocProps } from './workbook-manager-types.ts';
+export type {
+  SheetTabStyle,
+  SheetTabStyles,
+  SheetNameTabStyleMap,
+  CustomDocumentProperty,
+  CoreDocProps,
+  AppDocProps,
+} from './workbook-manager-types.ts';
 export { CustomThemeManagerBase } from './custom-theme-manager.ts';
 export { SheetTabStyleManager } from './sheet-tab-style-manager.ts';
 export { CustomDocPropsManager } from './custom-doc-props-manager.ts';

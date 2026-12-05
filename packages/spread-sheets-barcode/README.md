@@ -84,19 +84,19 @@ L’add-on non esporta componenti React propri.
 
 Le formule si usano con `worksheet.setFormula`; l’add-on non esporta simboli.
 
-| Formula | Che cosa fa | Note |
-| --- | --- | --- |
-| `BC_QRCODE` | QR Code | `=BC_QRCODE("Inventory-42")` |
-| `BC_EAN13` | EAN-13 | `=BC_EAN13("4006381333931")` |
-| `BC_EAN8` | EAN-8 | `=BC_EAN8("96385074")` |
-| `BC_CODABAR` | Codabar | `=BC_CODABAR("12345678")` |
-| `BC_CODE39` | Code 39 | `=BC_CODE39("ABC123")` |
-| `BC_CODE93` | Code 93 | `=BC_CODE93("ABC123")` |
-| `BC_CODE128` | Code 128 | `=BC_CODE128("Abc-123")` |
-| `BC_GS1_128` | GS1-128 | `=BC_GS1_128("00310279198643")` |
-| `BC_CODE49` | Code 49 | `=BC_CODE49("1234")` (rendering segnaposto) |
-| `BC_PDF417` | PDF417 | `=BC_PDF417("PDF417 test 12345")` |
-| `BC_DATAMATRIX` | Data Matrix | `=BC_DATAMATRIX("hello")` |
+| Formula         | Che cosa fa | Note                                        |
+| --------------- | ----------- | ------------------------------------------- |
+| `BC_QRCODE`     | QR Code     | `=BC_QRCODE("Inventory-42")`                |
+| `BC_EAN13`      | EAN-13      | `=BC_EAN13("4006381333931")`                |
+| `BC_EAN8`       | EAN-8       | `=BC_EAN8("96385074")`                      |
+| `BC_CODABAR`    | Codabar     | `=BC_CODABAR("12345678")`                   |
+| `BC_CODE39`     | Code 39     | `=BC_CODE39("ABC123")`                      |
+| `BC_CODE93`     | Code 93     | `=BC_CODE93("ABC123")`                      |
+| `BC_CODE128`    | Code 128    | `=BC_CODE128("Abc-123")`                    |
+| `BC_GS1_128`    | GS1-128     | `=BC_GS1_128("00310279198643")`             |
+| `BC_CODE49`     | Code 49     | `=BC_CODE49("1234")` (rendering segnaposto) |
+| `BC_PDF417`     | PDF417      | `=BC_PDF417("PDF417 test 12345")`           |
+| `BC_DATAMATRIX` | Data Matrix | `=BC_DATAMATRIX("hello")`                   |
 
 ## Migrazione dagli import precedenti
 
@@ -122,12 +122,12 @@ import '@sheetsmith/spread-sheets-barcode';
 Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
 installato: i nomi dei file sono quelli del componente di riferimento.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.sheets.barcode.esm.js` | ESM |
-| `dist/<file-prefix>.sheets.barcode.cjs` | CommonJS |
-| `dist/<file-prefix>.sheets.barcode.min.js` | Script tag (compatibile AMD/CommonJS) |
-| `dist/<file-prefix>.sheets.barcode.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| Percorso                                            | Formato                               |
+| --------------------------------------------------- | ------------------------------------- |
+| `dist/<file-prefix>.sheets.barcode.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.sheets.barcode.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.sheets.barcode.min.js`          | Script tag (compatibile AMD/CommonJS) |
+| `dist/<file-prefix>.sheets.barcode.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
 
 Per gli script tag, carica prima il core, poi l’add-on (adatta i percorsi
 agli alias installati):

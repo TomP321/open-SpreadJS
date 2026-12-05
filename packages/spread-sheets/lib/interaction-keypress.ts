@@ -5,8 +5,17 @@ export const interactionKeypressMethods = {
   isForeignEditable(target: EventTarget | null): boolean {
     // Editable keyboard targets come from the DOM; EventTarget lacks the element properties used below.
     const element = target as HTMLElement | null;
-    if (!element || element === this.keyboardSink || this.keyboardSink.contains(element)) return false;
-    return element.tagName === 'INPUT' || element.tagName === 'TEXTAREA' || element.isContentEditable === true;
+    if (
+      !element ||
+      element === this.keyboardSink ||
+      this.keyboardSink.contains(element)
+    )
+      return false;
+    return (
+      element.tagName === 'INPUT' ||
+      element.tagName === 'TEXTAREA' ||
+      element.isContentEditable === true
+    );
   },
   /** TASK 114: keypress is the "character typed" signal for an idle cell (see `keydown`). */
   keypress(event: KeyboardEvent): void {
@@ -14,7 +23,13 @@ export const interactionKeypressMethods = {
     if (this.commentUi.consumes(event.target)) return;
     const typed = this.pendingType;
     this.pendingType = undefined;
-    if (typed === undefined || event.defaultPrevented || this.idleComposition || this.isForeignEditable(event.target)) return;
+    if (
+      typed === undefined ||
+      event.defaultPrevented ||
+      this.idleComposition ||
+      this.isForeignEditable(event.target)
+    )
+      return;
     event.preventDefault();
     this.startEdit(false, typed);
   },

@@ -17,12 +17,24 @@ import { rectToString } from './refs.ts';
  * edge is text". The blank-corner grid `A1:D4` is exactly the TASK 39 fixture the DataCharts
  * model was first measured on (`strDim $B$1:$D$1`, `numDim $B$2:$D$2`, `tx $A$2`).
  */
-export function dataRefsFor(rect: RectLike, sheetName: string, sheet?: Worksheet): JsonRecord[] {
+export function dataRefsFor(
+  rect: RectLike,
+  sheetName: string,
+  sheet?: Worksheet,
+): JsonRecord[] {
   const line = (value: RectLike) => rectToString(value, sheetName);
   if (rect.rowCount === 1 || rect.colCount === 1)
-    return [{ name: '', category: '', value: line(rect), dir: rect.rowCount === 1 ? 1 : 0 }];
+    return [
+      {
+        name: '',
+        category: '',
+        value: line(rect),
+        dir: rect.rowCount === 1 ? 1 : 0,
+      },
+    ];
   const edges = sheet ? headerEdgesOf(sheet, rect) : { top: true, left: true };
-  const top = edges.top, left = edges.left;
+  const top = edges.top,
+    left = edges.left;
   const dataRows = rect.rowCount - (top ? 1 : 0);
   const dataCols = rect.colCount - (left ? 1 : 0);
   const byColumns = dataRows > dataCols;
@@ -30,27 +42,41 @@ export function dataRefsFor(rect: RectLike, sheetName: string, sheet?: Worksheet
   const refs: JsonRecord[] = [];
   if (byColumns) {
     const category = line({
-      row: top ? rect.row + 1 : rect.row, col: rect.col,
-      rowCount: dataRows, colCount: 1,
+      row: top ? rect.row + 1 : rect.row,
+      col: rect.col,
+      rowCount: dataRows,
+      colCount: 1,
     });
     for (let col = rect.col + 1; col < rect.col + rect.colCount; col++)
       refs.push({
         name: top ? line({ row: rect.row, col, rowCount: 1, colCount: 1 }) : '',
         category,
-        value: line({ row: top ? rect.row + 1 : rect.row, col, rowCount: dataRows, colCount: 1 }),
+        value: line({
+          row: top ? rect.row + 1 : rect.row,
+          col,
+          rowCount: dataRows,
+          colCount: 1,
+        }),
         dir,
       });
     return refs;
   }
   const category = line({
-    row: rect.row, col: left ? rect.col + 1 : rect.col,
-    rowCount: 1, colCount: dataCols,
+    row: rect.row,
+    col: left ? rect.col + 1 : rect.col,
+    rowCount: 1,
+    colCount: dataCols,
   });
   for (let row = rect.row + 1; row < rect.row + rect.rowCount; row++)
     refs.push({
       name: left ? line({ row, col: rect.col, rowCount: 1, colCount: 1 }) : '',
       category,
-      value: line({ row, col: left ? rect.col + 1 : rect.col, rowCount: 1, colCount: dataCols }),
+      value: line({
+        row,
+        col: left ? rect.col + 1 : rect.col,
+        rowCount: 1,
+        colCount: dataCols,
+      }),
       dir,
     });
   return refs;

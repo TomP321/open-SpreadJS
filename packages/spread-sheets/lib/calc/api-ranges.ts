@@ -24,7 +24,12 @@ export function formulaToRanges(
   return engine.formulaRanges(formula, sheet, baseRow, baseCol).map((area) => {
     // Like the reference build: the returned object is a Range plus the name of
     // the sheet the reference points to (read back by `resolveContextSheet`).
-    const range: FormulaRange = new Range(area.r1, area.c1, area.r2 - area.r1 + 1, area.c2 - area.c1 + 1);
+    const range: FormulaRange = new Range(
+      area.r1,
+      area.c1,
+      area.r2 - area.r1 + 1,
+      area.c2 - area.c1 + 1,
+    );
     range.sheetName = area.sheet.name();
     return range;
   });

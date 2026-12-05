@@ -21,23 +21,51 @@ interface SheetLike {
   isEditing(): boolean;
   startEdit(selectAll?: boolean, defaultText?: string): void;
   setActiveCell(row: number, col: number): void;
-  setSelection(row: number, col: number, rowCount: number, colCount: number): void;
+  setSelection(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ): void;
   getActiveRowIndex(): number;
 }
 function host() {
   stubCanvas2d();
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const workbook = new Workbook(element) as any;
   const sheet = workbook.getSheet(0) as SheetLike;
-  const view = workbook._renderer() as { root: HTMLElement; editor: HTMLTextAreaElement; layout(): void; computeSlots(): void };
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  const view = workbook._renderer() as {
+    root: HTMLElement;
+    editor: HTMLTextAreaElement;
+    layout(): void;
+    computeSlots(): void;
+  };
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   view.layout();
   view.computeSlots();
-  const press = (init: KeyboardEventInit) => view.editor.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true, ...init }));
-  const type = (text: string) => { view.editor.value += text; view.editor.dispatchEvent(new Event('input', { bubbles: true })); };
+  const press = (init: KeyboardEventInit) =>
+    view.editor.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        keyCode: 13,
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }),
+    );
+  const type = (text: string) => {
+    view.editor.value += text;
+    view.editor.dispatchEvent(new Event('input', { bubbles: true }));
+  };
   return { workbook, sheet, view, press, type };
 }
 
@@ -78,10 +106,27 @@ describe('TASK 161: Ctrl+Enter / Ctrl+Shift+Enter in the cell editor (trial, Win
     h.press({ ctrlKey: true, shiftKey: true });
     expect(h.sheet.isEditing()).toBe(false);
     expect(h.sheet.getActiveRowIndex()).toBe(3);
-    for (const [r, c] of [[3, 3], [3, 4], [4, 3], [4, 4]]) expect(h.sheet.getFormula(r, c)).toBe('A1+1');
-    expect(h.workbook.undoManager().getUndoStack().map((o: { cmd: string }) => o.cmd)).toEqual(['editCell']);
+    for (const [r, c] of [
+      [3, 3],
+      [3, 4],
+      [4, 3],
+      [4, 4],
+    ])
+      expect(h.sheet.getFormula(r, c)).toBe('A1+1');
+    expect(
+      h.workbook
+        .undoManager()
+        .getUndoStack()
+        .map((o: { cmd: string }) => o.cmd),
+    ).toEqual(['editCell']);
     h.workbook.undoManager().undo();
-    for (const [r, c] of [[3, 3], [3, 4], [4, 3], [4, 4]]) expect(h.sheet.getFormula(r, c)).toBeNull();
+    for (const [r, c] of [
+      [3, 3],
+      [3, 4],
+      [4, 3],
+      [4, 4],
+    ])
+      expect(h.sheet.getFormula(r, c)).toBeNull();
     h.workbook.undoManager().redo();
     expect(h.sheet.getFormula(4, 4)).toBe('A1+1');
   });
@@ -93,6 +138,6 @@ describe('TASK 161: Ctrl+Enter / Ctrl+Shift+Enter in the cell editor (trial, Win
     h.sheet.startEdit(true);
     h.type('8');
     h.press({ ctrlKey: true, shiftKey: true });
-    expect([0, 1, 2].map(r => h.sheet.getValue(r, 0))).toEqual([8, 8, 8]);
+    expect([0, 1, 2].map((r) => h.sheet.getValue(r, 0))).toEqual([8, 8, 8]);
   });
 });

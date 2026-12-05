@@ -3,12 +3,21 @@
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 import {
-  CustomSlicerThemeManager, CustomTimelineThemeManager, SlicerBorder, SlicerStyle, SlicerStyleInfo,
-  SlicerStyles, TimelineStyle, TimelineStyles,
+  CustomSlicerThemeManager,
+  CustomTimelineThemeManager,
+  SlicerBorder,
+  SlicerStyle,
+  SlicerStyleInfo,
+  SlicerStyles,
+  TimelineStyle,
+  TimelineStyles,
 } from '../lib/features/slicers/index.ts';
 
 const { Workbook } = GC.Spread.Sheets;
-const themes = GC.Spread.Sheets.Tables.TableThemes as unknown as Record<string, string>;
+const themes = GC.Spread.Sheets.Tables.TableThemes as unknown as Record<
+  string,
+  string
+>;
 describe('SlicerBorder', () => {
   it('constructs with width/style/color and exposes them as accessors', () => {
     const border = new SlicerBorder(2, 'dashed', '#FF0000');
@@ -18,15 +27,31 @@ describe('SlicerBorder', () => {
     expect(border.borderWidth(3)).toBe(border);
     expect(border.borderStyle('thick')).toBe(border);
     expect(border.borderColor('blue')).toBe(border);
-    expect(border.toJSON()).toEqual({ borderWidth: 3, borderStyle: 'thick', borderColor: 'blue' });
+    expect(border.toJSON()).toEqual({
+      borderWidth: 3,
+      borderStyle: 'thick',
+      borderColor: 'blue',
+    });
   });
 
   it('fromJSON restores and clone copies a border', () => {
     const border = new SlicerBorder(1, 'thin', 'red');
-    border.fromJSON({ borderWidth: 4, borderStyle: 'double', borderColor: '#00FF00' });
-    expect(border.toJSON()).toEqual({ borderWidth: 4, borderStyle: 'double', borderColor: '#00FF00' });
+    border.fromJSON({
+      borderWidth: 4,
+      borderStyle: 'double',
+      borderColor: '#00FF00',
+    });
+    expect(border.toJSON()).toEqual({
+      borderWidth: 4,
+      borderStyle: 'double',
+      borderColor: '#00FF00',
+    });
     border.fromJSON({});
-    expect(border.toJSON()).toEqual({ borderWidth: 0, borderStyle: '', borderColor: '' });
+    expect(border.toJSON()).toEqual({
+      borderWidth: 0,
+      borderStyle: '',
+      borderColor: '',
+    });
     const original = new SlicerBorder(5, 'hair', 'gray');
     const copy = original.clone();
     expect(copy.toJSON()).toEqual(original.toJSON());
@@ -37,8 +62,20 @@ describe('SlicerBorder', () => {
 describe('SlicerStyleInfo', () => {
   it('constructs positionally from colours, font and borders', () => {
     const line = new SlicerBorder(1, 'thin', 'pink');
-    const info = new SlicerStyleInfo('red', 'blue', '16pt Calibri', line, line, line, line, 'underline',
-      'italic', 'bold', '12pt', 'Arial');
+    const info = new SlicerStyleInfo(
+      'red',
+      'blue',
+      '16pt Calibri',
+      line,
+      line,
+      line,
+      line,
+      'underline',
+      'italic',
+      'bold',
+      '12pt',
+      'Arial',
+    );
     expect(info.backColor()).toBe('red');
     expect(info.foreColor()).toBe('blue');
     expect(info.fontFamily()).toBe('Arial'); // explicit components win over the font string
@@ -47,7 +84,12 @@ describe('SlicerStyleInfo', () => {
     expect(info.fontWeight()).toBe('bold');
     expect(info.textDecoration()).toBe('underline');
     const parts = info.toJSON();
-    for (const side of ['borderLeft', 'borderTop', 'borderRight', 'borderBottom'])
+    for (const side of [
+      'borderLeft',
+      'borderTop',
+      'borderRight',
+      'borderBottom',
+    ])
       expect(parts[side]).toMatchObject(line.toJSON()); // borders normalise to their JSON
   });
 
@@ -73,17 +115,32 @@ describe('SlicerStyleInfo', () => {
     const border = new SlicerBorder(2, 'medium', '#123456');
     info.setBorders(border);
     const stored = info.toJSON();
-    for (const side of ['borderLeft', 'borderTop', 'borderRight', 'borderBottom'])
-      expect(stored[side]).toMatchObject({ borderWidth: 2, borderStyle: 'medium', borderColor: '#123456' });
+    for (const side of [
+      'borderLeft',
+      'borderTop',
+      'borderRight',
+      'borderBottom',
+    ])
+      expect(stored[side]).toMatchObject({
+        borderWidth: 2,
+        borderStyle: 'medium',
+        borderColor: '#123456',
+      });
   });
 
   it('accepts border objects and raw JSON alike, and serialises', () => {
     const info = new SlicerStyleInfo();
     info.borderLeft(new SlicerBorder(1, 'thin', 'red'));
-    info.borderTop({ borderWidth: 3, borderStyle: 'dotted', borderColor: 'green' });
+    info.borderTop({
+      borderWidth: 3,
+      borderStyle: 'dotted',
+      borderColor: 'green',
+    });
     const json = info.toJSON();
     expect(json.borderLeft).toMatchObject({ borderColor: 'red' });
-    expect((info.borderTop() as { borderColor?: string }).borderColor).toBe('green'); // raw JSON stays raw
+    expect((info.borderTop() as { borderColor?: string }).borderColor).toBe(
+      'green',
+    ); // raw JSON stays raw
     const restored = new SlicerStyleInfo();
     restored.fromJSON(json);
     expect(restored.backColor()).toBeUndefined();
@@ -100,11 +157,18 @@ describe('SlicerStyleInfo', () => {
 });
 
 describe('SlicerStyle', () => {
-  const SLOTS = ['wholeSlicerStyle', 'headerStyle',
-    'selectedItemWithDataStyle', 'selectedItemWithNoDataStyle',
-    'unSelectedItemWithDataStyle', 'unSelectedItemWithNoDataStyle',
-    'hoveredSelectedItemWithDataStyle', 'hoveredSelectedItemWithNoDataStyle',
-    'hoveredUnSelectedItemWithDataStyle', 'hoveredUnSelectedItemWithNoDataStyle'];
+  const SLOTS = [
+    'wholeSlicerStyle',
+    'headerStyle',
+    'selectedItemWithDataStyle',
+    'selectedItemWithNoDataStyle',
+    'unSelectedItemWithDataStyle',
+    'unSelectedItemWithNoDataStyle',
+    'hoveredSelectedItemWithDataStyle',
+    'hoveredSelectedItemWithNoDataStyle',
+    'hoveredUnSelectedItemWithDataStyle',
+    'hoveredUnSelectedItemWithNoDataStyle',
+  ];
 
   it('exposes the ten slot accessors plus name()', () => {
     const style = new SlicerStyle();
@@ -124,14 +188,17 @@ describe('SlicerStyle', () => {
     const style = new SlicerStyle();
     style.name('round');
     const slots = style as unknown as Record<string, (v?: unknown) => unknown>;
-    SLOTS.forEach((slot, index) => slots[slot](new SlicerStyleInfo(`#00000${index}`)));
+    SLOTS.forEach((slot, index) =>
+      slots[slot](new SlicerStyleInfo(`#00000${index}`)),
+    );
     const json = style.toJSON();
     expect(json.name).toBe('round');
     const back = new SlicerStyle();
     back.fromJSON(json);
     expect(back.name()).toBe('round');
     const backSlots = back as unknown as Record<string, () => SlicerStyleInfo>;
-    for (const slot of SLOTS) expect(backSlots[slot]().raw().backColor).toBeTruthy(); // getters materialise info objects
+    for (const slot of SLOTS)
+      expect(backSlots[slot]().raw().backColor).toBeTruthy(); // getters materialise info objects
     expect(back.toJSON()).toEqual(json);
     new SlicerStyle().fromJSON(null as never); // tolerant
   });
@@ -147,31 +214,64 @@ describe('SlicerStyle', () => {
 });
 
 describe('SlicerStyles built-in catalogue', () => {
-  const BUILT_INS = ['light1', 'light2', 'light3', 'light4', 'light5', 'light6',
-    'other1', 'other2', 'dark1', 'dark2', 'dark3', 'dark4', 'dark5', 'dark6'];
+  const BUILT_INS = [
+    'light1',
+    'light2',
+    'light3',
+    'light4',
+    'light5',
+    'light6',
+    'other1',
+    'other2',
+    'dark1',
+    'dark2',
+    'dark3',
+    'dark4',
+    'dark5',
+    'dark6',
+  ];
 
   it('provides all 14 static factory functions with matching names', () => {
     for (const name of BUILT_INS) {
-      const factory = (SlicerStyles as unknown as Record<string, () => SlicerStyle>)[name];
+      const factory = (
+        SlicerStyles as unknown as Record<string, () => SlicerStyle>
+      )[name];
       expect(typeof factory, name).toBe('function');
       const style = factory();
       expect(style).toBeInstanceOf(SlicerStyle);
-      expect(style.toJSON().name).toBe(`SlicerStyle${name[0].toUpperCase()}${name.slice(1)}`);
+      expect(style.toJSON().name).toBe(
+        `SlicerStyle${name[0].toUpperCase()}${name.slice(1)}`,
+      );
     }
     expect(new SlicerStyles()).toBeInstanceOf(SlicerStyles);
   });
 
   it('ships non-empty header/selection slots in every built-in', () => {
     for (const name of BUILT_INS) {
-      const factory = (SlicerStyles as unknown as Record<string, () => { toJSON(): Record<string, unknown> }>)[name];
+      const factory = (
+        SlicerStyles as unknown as Record<
+          string,
+          () => { toJSON(): Record<string, unknown> }
+        >
+      )[name];
       const json = factory().toJSON();
-      for (const key of ['wholeSlicerStyle', 'headerStyle', 'selectedItemWithDataStyle', 'unSelectedItemWithDataStyle'])
-        expect(json[key], `${name}.${key}`).toEqual(expect.objectContaining({}));
+      for (const key of [
+        'wholeSlicerStyle',
+        'headerStyle',
+        'selectedItemWithDataStyle',
+        'unSelectedItemWithDataStyle',
+      ])
+        expect(json[key], `${name}.${key}`).toEqual(
+          expect.objectContaining({}),
+        );
     }
   });
 
   it('returns fresh instances (mutating one built-in does not leak)', () => {
-    const catalogue = SlicerStyles as unknown as Record<string, () => SlicerStyle>;
+    const catalogue = SlicerStyles as unknown as Record<
+      string,
+      () => SlicerStyle
+    >;
     const first = catalogue.light1();
     first.wholeSlicerStyle(new SlicerStyleInfo('purple'));
     const fresh = catalogue.light1().wholeSlicerStyle();
@@ -180,11 +280,31 @@ describe('SlicerStyles built-in catalogue', () => {
 });
 
 describe('TimelineStyle and TimelineStyles', () => {
-  const BUILT_INS = ['light1', 'light2', 'light3', 'light4', 'light5', 'light6',
-    'dark1', 'dark2', 'dark3', 'dark4', 'dark5', 'dark6'];
-  const SLOTS = ['wholeSlicerStyle', 'headerStyle', 'selectionLabelStyle', 'timeLevelStyle',
-    'periodLabel1Style', 'periodLabel2Style', 'selectedTimeBlockStyle', 'unselectedTimeBlockStyle',
-    'selectedTimeBlockSpaceStyle'];
+  const BUILT_INS = [
+    'light1',
+    'light2',
+    'light3',
+    'light4',
+    'light5',
+    'light6',
+    'dark1',
+    'dark2',
+    'dark3',
+    'dark4',
+    'dark5',
+    'dark6',
+  ];
+  const SLOTS = [
+    'wholeSlicerStyle',
+    'headerStyle',
+    'selectionLabelStyle',
+    'timeLevelStyle',
+    'periodLabel1Style',
+    'periodLabel2Style',
+    'selectedTimeBlockStyle',
+    'unselectedTimeBlockStyle',
+    'selectedTimeBlockSpaceStyle',
+  ];
 
   it('exposes the timeline slot accessors declared by the contract', () => {
     const style = new TimelineStyle();
@@ -205,11 +325,15 @@ describe('TimelineStyle and TimelineStyles', () => {
 
   it('provides all 12 static factories', () => {
     for (const name of BUILT_INS) {
-      const factory = (TimelineStyles as unknown as Record<string, () => TimelineStyle>)[name];
+      const factory = (
+        TimelineStyles as unknown as Record<string, () => TimelineStyle>
+      )[name];
       expect(typeof factory, name).toBe('function');
       const style = factory();
       expect(style).toBeInstanceOf(TimelineStyle);
-      expect(style.toJSON().name).toBe(`TimeSlicerStyle${name[0].toUpperCase()}${name.slice(1)}`);
+      expect(style.toJSON().name).toBe(
+        `TimeSlicerStyle${name[0].toUpperCase()}${name.slice(1)}`,
+      );
     }
     expect(new TimelineStyles()).toBeInstanceOf(TimelineStyles);
   });
@@ -218,7 +342,9 @@ describe('TimelineStyle and TimelineStyles', () => {
 describe('custom theme managers (workbook level)', () => {
   it('customSlicerThemes add/get/all/remove/update', () => {
     const wb = new Workbook();
-    const manager = (wb as unknown as { customSlicerThemes: CustomSlicerThemeManager }).customSlicerThemes;
+    const manager = (
+      wb as unknown as { customSlicerThemes: CustomSlicerThemeManager }
+    ).customSlicerThemes;
     expect(manager).toBeInstanceOf(CustomSlicerThemeManager);
     const raw = wb as unknown as Record<string, unknown>;
     expect(manager).toBe(raw.customSlicerThemes); // lazily created once
@@ -232,7 +358,10 @@ describe('custom theme managers (workbook level)', () => {
     expect(manager.add(named)).toBe(named);
     expect(manager.get('custom0')).toBe(style);
     expect(manager.get('nope')).toBeUndefined();
-    expect(manager.all().map(item => item.name())).toEqual(['custom0', 'custom1']);
+    expect(manager.all().map((item) => item.name())).toEqual([
+      'custom0',
+      'custom1',
+    ]);
     const replacement = new SlicerStyle();
     replacement.name('custom1');
     manager.update('custom1', replacement);
@@ -246,7 +375,9 @@ describe('custom theme managers (workbook level)', () => {
 
   it('customTimelineThemes creates TimelineStyle instances', () => {
     const wb = new Workbook();
-    const manager = (wb as unknown as { customTimelineThemes: CustomTimelineThemeManager }).customTimelineThemes;
+    const manager = (
+      wb as unknown as { customTimelineThemes: CustomTimelineThemeManager }
+    ).customTimelineThemes;
     expect(manager).toBeInstanceOf(CustomTimelineThemeManager);
     const added = manager.add('tl0');
     expect(added).toBeInstanceOf(TimelineStyle);
@@ -270,13 +401,18 @@ describe('custom theme managers (workbook level)', () => {
     sheet.setArray(0, 0, [['Cat'], ['x'], ['y']]);
     sheet.tables.add('T', 0, 0, 3, 1, themes.light1);
     const slicer = sheet.slicers.add('s', 'T', 'Cat');
-    const manager = (wb as unknown as { customSlicerThemes: CustomSlicerThemeManager }).customSlicerThemes;
+    const manager = (
+      wb as unknown as { customSlicerThemes: CustomSlicerThemeManager }
+    ).customSlicerThemes;
     const theme = manager.add('myTheme');
     if (!theme) throw new Error('theme missing');
     theme.wholeSlicerStyle(new SlicerStyleInfo('teal'));
     slicer.style('myTheme');
     expect(slicer.getStyleName()).toBe('myTheme');
-    expect((slicer.resolvedStyle().wholeSlicerStyle() as SlicerStyleInfo).raw().backColor).toBe('teal');
+    expect(
+      (slicer.resolvedStyle().wholeSlicerStyle() as SlicerStyleInfo).raw()
+        .backColor,
+    ).toBe('teal');
     manager.remove('myTheme');
     slicer.refresh();
     expect(slicer.style()).toBeInstanceOf(SlicerStyle); // falls back to the default built-in
@@ -285,7 +421,16 @@ describe('custom theme managers (workbook level)', () => {
 
 describe('SlicerType / TimelineLevel enums', () => {
   it('match the contract values', () => {
-    expect(GC.Spread.Sheets.Slicers.SlicerType).toMatchObject({ table: 'table', pivotTable: 'pivot', pivotTimeline: 'timeline' });
-    expect(GC.Spread.Sheets.Slicers.TimelineLevel).toMatchObject({ years: 1, quarters: 2, months: 3, days: 4 });
+    expect(GC.Spread.Sheets.Slicers.SlicerType).toMatchObject({
+      table: 'table',
+      pivotTable: 'pivot',
+      pivotTimeline: 'timeline',
+    });
+    expect(GC.Spread.Sheets.Slicers.TimelineLevel).toMatchObject({
+      years: 1,
+      quarters: 2,
+      months: 3,
+      days: 4,
+    });
   });
 });

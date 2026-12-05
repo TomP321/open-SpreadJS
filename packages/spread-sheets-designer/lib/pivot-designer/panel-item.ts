@@ -1,33 +1,62 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import type { PivotTable } from "./types.ts";
-import { pivotPanelTable } from "./active-pivot.ts";
-import { pivotCommandView, withPivot } from "./pivot-mutation.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import type { PivotTable } from './types.ts';
+import { pivotPanelTable } from './active-pivot.ts';
+import { pivotCommandView, withPivot } from './pivot-mutation.ts';
 
 /* -------------------------------------------- field-list panel item ops --- */
-function panelField(d: Designer): { pivot: PivotTable; fieldName: string; area: number; index: number } | null {
+function panelField(d: Designer): {
+  pivot: PivotTable;
+  fieldName: string;
+  area: number;
+  index: number;
+} | null {
   const open = d._pivotItemMenu;
   const pivot = pivotPanelTable(d);
   if (!open || !pivot) return null;
   const info = pivot.getField(open.fieldName);
   if (!info) return null;
-  return { pivot, fieldName: open.fieldName, area: info.pivotArea, index: info.pivotIndex ?? 0 };
+  return {
+    pivot,
+    fieldName: open.fieldName,
+    area: info.pivotArea,
+    index: info.pivotIndex ?? 0,
+  };
 }
 
-export function panelMoveItem(d: Designer, direction: 'up' | 'down' | 'beginning' | 'end'): boolean {
+export function panelMoveItem(
+  d: Designer,
+  direction: 'up' | 'down' | 'beginning' | 'end',
+): boolean {
   return withPivot(d, (pivot) => {
     const target = panelField(d);
     if (!target) return;
-    const siblings = pivot.getFieldsByArea(target.area).sort((a, b) => (a.pivotIndex ?? 0) - (b.pivotIndex ?? 0));
-    const position = siblings.findIndex((f) => f.fieldName === target.fieldName);
+    const siblings = pivot
+      .getFieldsByArea(target.area)
+      .sort((a, b) => (a.pivotIndex ?? 0) - (b.pivotIndex ?? 0));
+    const position = siblings.findIndex(
+      (f) => f.fieldName === target.fieldName,
+    );
     if (position < 0) return;
     let destinationIndex: number;
     switch (direction) {
-      case 'up': destinationIndex = position - 1; break;
-      case 'down': destinationIndex = position + 1; break;
-      case 'beginning': destinationIndex = 0; break;
-      default: destinationIndex = siblings.length - 1;
+      case 'up':
+        destinationIndex = position - 1;
+        break;
+      case 'down':
+        destinationIndex = position + 1;
+        break;
+      case 'beginning':
+        destinationIndex = 0;
+        break;
+      default:
+        destinationIndex = siblings.length - 1;
     }
-    if (destinationIndex < 0 || destinationIndex >= siblings.length || destinationIndex === position) return;
+    if (
+      destinationIndex < 0 ||
+      destinationIndex >= siblings.length ||
+      destinationIndex === position
+    )
+      return;
     pivot.updateField(target.fieldName, target.area, destinationIndex);
   });
 }

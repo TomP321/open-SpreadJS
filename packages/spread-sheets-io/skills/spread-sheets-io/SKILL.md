@@ -32,12 +32,12 @@ browser, carica prima il core, poi `<file-prefix>.sheets.io.umd.js`. Sostituisci
 Tutti e quattro i metodi appartengono al Workbook in `GC.Spread.Sheets` e
 restituiscono void, non un file o una Promise.
 
-| Metodo | Uso |
-| --- | --- |
+| Metodo                                  | Uso                                                                                                                |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
 | `import(file, success, error, options)` | Carica XLSX (default), SSJSON o CSV; passa il `FileType` corrispondente. CSV sostituisce i dati del foglio attivo. |
-| `export(success, error, options)` | Genera un Blob XLSX, SSJSON o CSV. |
-| `open(file, success, error, options)` | Carica SJS o delega all'import Excel per file .xlsx/.xltx/.xlsm/.xltm. |
-| `save(success, error, options)` | Genera il Blob di un archivio SJS. |
+| `export(success, error, options)`       | Genera un Blob XLSX, SSJSON o CSV.                                                                                 |
+| `open(file, success, error, options)`   | Carica SJS o delega all'import Excel per file .xlsx/.xltx/.xlsm/.xltm.                                             |
+| `save(success, error, options)`         | Genera il Blob di un archivio SJS.                                                                                 |
 
 Usa `FileType.excel`, `FileType.ssjson` o `FileType.csv` per import/export.
 La callback di successo di import riceve un oggetto vuoto per XLSX e la
@@ -65,7 +65,9 @@ export async function roundTrip(): Promise<unknown> {
     );
     const file = new File([blob], 'report.xlsx');
     await new Promise<void>((resolve, reject) =>
-      target.import(file, () => resolve(), reject, { fileType: FileType.excel }),
+      target.import(file, () => resolve(), reject, {
+        fileType: FileType.excel,
+      }),
     );
     return target.getActiveSheet().getValue(0, 0); // Relazione trimestrale
   } finally {
@@ -115,9 +117,14 @@ workbook.import(csvFile, onSuccess, onError);
 **Correct:**
 
 ```ts
-function importCsv(workbook: GC.Spread.Sheets.Workbook, csvFile: File): Promise<void> {
+function importCsv(
+  workbook: GC.Spread.Sheets.Workbook,
+  csvFile: File,
+): Promise<void> {
   return new Promise<void>((resolve, reject) =>
-    workbook.import(csvFile, () => resolve(), reject, { fileType: FileType.csv }),
+    workbook.import(csvFile, () => resolve(), reject, {
+      fileType: FileType.csv,
+    }),
   );
 }
 ```
@@ -132,7 +139,7 @@ non gli stili, le formule o più fogli del workbook.
 
 ```ts
 // Un nome file con estensione .sjs non cambia il formato XLSX di default di export.
-workbook.export(blob => download(blob, 'report.sjs'), onError);
+workbook.export((blob) => download(blob, 'report.sjs'), onError);
 ```
 
 **Correct:**

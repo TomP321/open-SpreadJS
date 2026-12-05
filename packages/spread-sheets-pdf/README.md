@@ -92,12 +92,12 @@ L’add-on non esporta componenti React propri.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `workbook.savePDF(success, error, options?, sheetIndex?)` | Esporta le pagine stampabili | Asincrono, ritorna `void` |
-| `sheet.printInfo()` | Configura la stampa | Formato carta, margini, intervalli, paginazione |
-| `GC.Spread.Sheets.PDF.PDFFontsManager.registerFont(name, faces)` | Registra una famiglia TrueType | Almeno uno fra `normal`, `bold`, `italic`, `boldItalic`; dati non validi rifiutati |
-| `GC.Spread.Sheets.PDF.PDFFontsManager.fallbackFont(family)` | Seleziona un fallback registrato | Stringa vuota per azzerare, nessun argomento per leggere |
+| Export / API                                                     | Che cosa fa                      | Note                                                                               |
+| ---------------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
+| `workbook.savePDF(success, error, options?, sheetIndex?)`        | Esporta le pagine stampabili     | Asincrono, ritorna `void`                                                          |
+| `sheet.printInfo()`                                              | Configura la stampa              | Formato carta, margini, intervalli, paginazione                                    |
+| `GC.Spread.Sheets.PDF.PDFFontsManager.registerFont(name, faces)` | Registra una famiglia TrueType   | Almeno uno fra `normal`, `bold`, `italic`, `boldItalic`; dati non validi rifiutati |
+| `GC.Spread.Sheets.PDF.PDFFontsManager.fallbackFont(family)`      | Seleziona un fallback registrato | Stringa vuota per azzerare, nessun argomento per leggere                           |
 
 ## Migrazione dagli import precedenti
 
@@ -123,12 +123,12 @@ import '@sheetsmith/spread-sheets-pdf';
 Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
 installato: i nomi dei file sono quelli del componente di riferimento.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.sheets.pdf.esm.js` | ESM |
-| `dist/<file-prefix>.sheets.pdf.cjs` | CommonJS |
-| `dist/<file-prefix>.sheets.pdf.min.js` | Script tag (compatibile AMD/CommonJS) |
-| `dist/<file-prefix>.sheets.pdf.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| Percorso                                        | Formato                               |
+| ----------------------------------------------- | ------------------------------------- |
+| `dist/<file-prefix>.sheets.pdf.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.sheets.pdf.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.sheets.pdf.min.js`          | Script tag (compatibile AMD/CommonJS) |
+| `dist/<file-prefix>.sheets.pdf.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
 
 Per gli script tag, carica prima il core, poi l’add-on (adatta i percorsi
 agli alias installati):

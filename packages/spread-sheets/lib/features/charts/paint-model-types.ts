@@ -27,7 +27,17 @@ export interface PaintSeries {
 }
 
 export interface PaintGroup {
-  kind: 'bar' | 'line' | 'area' | 'scatter' | 'pie' | 'doughnut' | 'radar' | 'bubble' | 'stock' | 'other';
+  kind:
+    | 'bar'
+    | 'line'
+    | 'area'
+    | 'scatter'
+    | 'pie'
+    | 'doughnut'
+    | 'radar'
+    | 'bubble'
+    | 'stock'
+    | 'other';
   chartType: number;
   stacked: boolean;
   percent: boolean;

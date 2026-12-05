@@ -1,6 +1,10 @@
 import { BAND_TOP, BAND_HEIGHT } from './timeline-geometry.ts';
 
-export function edgeCap(ctx: CanvasRenderingContext2D, x: number, side: 'left' | 'right'): void {
+export function edgeCap(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  side: 'left' | 'right',
+): void {
   const w = 5;
   const cx = side === 'left' ? x : x - w;
   ctx.fillStyle = '#2f6cb5';

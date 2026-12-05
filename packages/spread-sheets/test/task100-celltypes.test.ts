@@ -14,28 +14,43 @@ const CellTypes = GC.Spread.Sheets.CellTypes;
 /** Recording 2D context stub (jsdom has no canvas backend). */
 function stubContext(): CanvasRenderingContext2D {
   const calls: string[] = [];
-  const target: Record<string, unknown> = { font: '14.6667px Calibri, Arial, sans-serif' };
+  const target: Record<string, unknown> = {
+    font: '14.6667px Calibri, Arial, sans-serif',
+  };
   const ctx = new Proxy(target, {
     get(t, key: string) {
       if (key in t) return t[key];
-      return (...args: unknown[]) => { calls.push(`${key}(${JSON.stringify(args)})`); };
+      return (...args: unknown[]) => {
+        calls.push(`${key}(${JSON.stringify(args)})`);
+      };
     },
-    set(t, key: string, value: unknown) { t[key] = value; return true; },
+    set(t, key: string, value: unknown) {
+      t[key] = value;
+      return true;
+    },
   });
   (ctx as unknown as { calls: string[] }).calls = calls;
   return ctx as unknown as CanvasRenderingContext2D;
 }
-const style = { font: 'normal 11pt Calibri', foreColor: 'black', hAlign: 0 } as never;
+const style = {
+  font: 'normal 11pt Calibri',
+  foreColor: 'black',
+  hAlign: 0,
+} as never;
 const rect = { x: 10, y: 20, width: 100, height: 25 };
 
 describe('CellTypes.Base', () => {
   it('typeName: declared data property exists on the prototype and reads "0" on instances', () => {
-    expect(Object.getOwnPropertyDescriptor(CellTypes.Base.prototype, 'typeName')).toBeDefined();
+    expect(
+      Object.getOwnPropertyDescriptor(CellTypes.Base.prototype, 'typeName'),
+    ).toBeDefined();
     expect(new CellTypes.Base().typeName).toBe('0');
   });
   it('activateEditor is a no-op hook', () => {
     const editor = document.createElement('div');
-    expect(new CellTypes.Base().activateEditor(editor, style, rect)).toBeUndefined();
+    expect(
+      new CellTypes.Base().activateEditor(editor, style, rect),
+    ).toBeUndefined();
   });
   it('createEditorElement returns a contenteditable host div', () => {
     const editor = new CellTypes.Base().createEditorElement();
@@ -43,7 +58,9 @@ describe('CellTypes.Base', () => {
     expect(editor.contentEditable).toBe('true');
   });
   it('deactivateEditor is a no-op hook', () => {
-    expect(new CellTypes.Base().deactivateEditor(document.createElement('div'))).toBeUndefined();
+    expect(
+      new CellTypes.Base().deactivateEditor(document.createElement('div')),
+    ).toBeUndefined();
   });
   it('focus focuses the editor element', () => {
     const editor = document.createElement('div');
@@ -75,7 +92,9 @@ describe('CellTypes.Base', () => {
   });
   it('getAutoFitWidth measures text width with zoom', () => {
     const base = new CellTypes.Base();
-    expect(base.getAutoFitWidth('a', 'abcdef', style, 1)).toBeGreaterThan(base.getAutoFitWidth('a', 'ab', style, 1));
+    expect(base.getAutoFitWidth('a', 'abcdef', style, 1)).toBeGreaterThan(
+      base.getAutoFitWidth('a', 'ab', style, 1),
+    );
   });
   it('setEditorValue writes the value into input and contenteditable editors', () => {
     const base = new CellTypes.Base();
@@ -109,21 +128,32 @@ describe('CellTypes.Base', () => {
     expect(new CellTypes.Base().isImeAware()).toBe(true);
   });
   it('isReservedKey defaults to false', () => {
-    expect(new CellTypes.Base().isReservedKey(new KeyboardEvent('keydown', { key: 'Enter' }))).toBe(false);
+    expect(
+      new CellTypes.Base().isReservedKey(
+        new KeyboardEvent('keydown', { key: 'Enter' }),
+      ),
+    ).toBe(false);
   });
   it('paint delegates to paintContent and clips to the cell rect', () => {
     const ctx = stubContext();
     new CellTypes.Base().paint(ctx, 'hi', 0, 0, 50, 20, style);
     const calls = (ctx as unknown as { calls: string[] }).calls;
-    expect(calls.some(c => c.startsWith('clip('))).toBe(true);
-    expect(calls.some(c => c.startsWith('fillText('))).toBe(true);
+    expect(calls.some((c) => c.startsWith('clip('))).toBe(true);
+    expect(calls.some((c) => c.startsWith('fillText('))).toBe(true);
   });
   it('paintContent draws the formatted value with the cell font and color', () => {
     const ctx = stubContext();
-    new CellTypes.Base().paintContent(ctx, 12, 0, 0, 50, 20, { ...(style as object), foreColor: '#FF0000' } as never);
+    new CellTypes.Base().paintContent(ctx, 12, 0, 0, 50, 20, {
+      ...(style as object),
+      foreColor: '#FF0000',
+    } as never);
     const calls = (ctx as unknown as { calls: string[] }).calls;
-    expect(calls.some(c => c.startsWith('fillText(') && c.includes('12'))).toBe(true);
-    expect((ctx as unknown as Record<string, unknown>).fillStyle).toBe('#FF0000');
+    expect(
+      calls.some((c) => c.startsWith('fillText(') && c.includes('12')),
+    ).toBe(true);
+    expect((ctx as unknown as Record<string, unknown>).fillStyle).toBe(
+      '#FF0000',
+    );
   });
   it('parse reads edited text back through the cell format', () => {
     const base = new CellTypes.Base();
@@ -131,10 +161,14 @@ describe('CellTypes.Base', () => {
     expect(base.parse('abc', '')).toBe('abc');
   });
   it('processKeyDown defaults to false (not handled)', () => {
-    expect(new CellTypes.Base().processKeyDown(new KeyboardEvent('keydown'))).toBe(false);
+    expect(
+      new CellTypes.Base().processKeyDown(new KeyboardEvent('keydown')),
+    ).toBe(false);
   });
   it('processKeyUp defaults to false (not handled)', () => {
-    expect(new CellTypes.Base().processKeyUp(new KeyboardEvent('keyup'))).toBe(false);
+    expect(new CellTypes.Base().processKeyUp(new KeyboardEvent('keyup'))).toBe(
+      false,
+    );
   });
   it('processMouseDown defaults to false', () => {
     expect(new CellTypes.Base().processMouseDown({ x: 1, y: 2 })).toBe(false);
@@ -163,7 +197,13 @@ describe('CellTypes.Base', () => {
     expect(json.typeName).toBe('0');
   });
   it('updateEditor returns the given rect on Base', () => {
-    expect(new CellTypes.Base().updateEditor(document.createElement('div'), style, rect)).toEqual(rect);
+    expect(
+      new CellTypes.Base().updateEditor(
+        document.createElement('div'),
+        style,
+        rect,
+      ),
+    ).toEqual(rect);
   });
   it('updateEditorContainer positions the editor over the cell bounds', () => {
     const editor = document.createElement('div');
@@ -172,7 +212,9 @@ describe('CellTypes.Base', () => {
     expect(editor.style.width).toBe('100px');
   });
   it('updateImeMode is a no-op hook', () => {
-    expect(new CellTypes.Base().updateImeMode(document.createElement('div'), 0)).toBeUndefined();
+    expect(
+      new CellTypes.Base().updateImeMode(document.createElement('div'), 0),
+    ).toBeUndefined();
   });
 });
 
@@ -182,7 +224,9 @@ describe('CellTypes.Text', () => {
     expect(text.typeName).toBe('1');
     expect(text.allowOverflow).toBe(true);
     expect(text.editorType).toBe(CellTypes.EditorType.editableDiv);
-    expect(new CellTypes.Text(CellTypes.EditorType.textarea).editorType).toBe(CellTypes.EditorType.textarea);
+    expect(new CellTypes.Text(CellTypes.EditorType.textarea).editorType).toBe(
+      CellTypes.EditorType.textarea,
+    );
   });
 });
 describe('CellTypes.ColumnHeader', () => {
@@ -352,7 +396,9 @@ describe('CellTypes.CheckBoxList', () => {
   it('items gets and sets the option list', () => {
     const list = new CellTypes.CheckBoxList();
     list.items(['a', 'b']);
-    expect((list.items() as { text: string }[]).map(item => item.text)).toEqual(['a', 'b']);
+    expect(
+      (list.items() as { text: string }[]).map((item) => item.text),
+    ).toEqual(['a', 'b']);
   });
   it('direction selects vertical or horizontal flow', () => {
     const list = new CellTypes.CheckBoxList();
@@ -406,7 +452,9 @@ describe('CellTypes.RadioButtonList', () => {
   it('items gets and sets the option list', () => {
     const list = new CellTypes.RadioButtonList();
     list.items(['x', 'y']);
-    expect((list.items() as { text: string }[]).map(item => item.text)).toEqual(['x', 'y']);
+    expect(
+      (list.items() as { text: string }[]).map((item) => item.text),
+    ).toEqual(['x', 'y']);
   });
   it('direction selects vertical or horizontal flow', () => {
     const list = new CellTypes.RadioButtonList();
@@ -449,7 +497,9 @@ describe('CellTypes.ButtonList', () => {
   it('items gets and sets the button labels', () => {
     const list = new CellTypes.ButtonList();
     list.items(['one', 'two']);
-    expect((list.items() as { text: string }[]).map(item => item.text)).toEqual(['one', 'two']);
+    expect(
+      (list.items() as { text: string }[]).map((item) => item.text),
+    ).toEqual(['one', 'two']);
   });
   it('direction selects vertical or horizontal flow', () => {
     const list = new CellTypes.ButtonList();
@@ -514,7 +564,9 @@ describe('CellTypes.Diagonal', () => {
   it('divergeDirection stores the split direction', () => {
     const diagonal = new CellTypes.Diagonal();
     diagonal.divergeDirection(CellTypes.DivergeDirection.bottomLeftToTopRight);
-    expect(diagonal.divergeDirection()).toBe(CellTypes.DivergeDirection.bottomLeftToTopRight);
+    expect(diagonal.divergeDirection()).toBe(
+      CellTypes.DivergeDirection.bottomLeftToTopRight,
+    );
   });
   it('lineBorder stores the diagonal line border', () => {
     const diagonal = new CellTypes.Diagonal();
@@ -589,7 +641,12 @@ describe('CellTypes.FileUpload', () => {
   });
   it('previewCommand is a declared property: undefined until assigned, stored on write', () => {
     const fu = new CellTypes.FileUpload();
-    expect(Object.getOwnPropertyDescriptor(CellTypes.FileUpload.prototype, 'previewCommand')).toBeDefined();
+    expect(
+      Object.getOwnPropertyDescriptor(
+        CellTypes.FileUpload.prototype,
+        'previewCommand',
+      ),
+    ).toBeDefined();
     expect(fu.previewCommand).toBeUndefined();
     fu.previewCommand = 'custom';
     expect(fu.previewCommand).toBe('custom');

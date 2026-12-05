@@ -21,7 +21,9 @@ describe('consumer-themed template layout', () => {
     document.body.append(host);
     root = createRoot(host);
     designer = Object.assign(Object.create(Designer.prototype), {
-      resources: englishResources, invalidate: vi.fn(), closeDialog: vi.fn(),
+      resources: englishResources,
+      invalidate: vi.fn(),
+      closeDialog: vi.fn(),
     });
   });
   afterEach(() => {
@@ -30,16 +32,39 @@ describe('consumer-themed template layout', () => {
   });
 
   function render(entry: DialogState, consumerTheme: ThemeConfig): void {
-    act(() => root.render(createElement(ConfigProvider, { theme: consumerTheme },
-      createElement(DialogHost, { designer, entry }))));
+    act(() =>
+      root.render(
+        createElement(
+          ConfigProvider,
+          { theme: consumerTheme },
+          createElement(DialogHost, { designer, entry }),
+        ),
+      ),
+    );
   }
 
   it('updates layout tokens without replacing the group or resetting its binding', () => {
-    const template = extraTemplates.find((item) => item.templateName === 'insertCellsDialogTemplate')!;
-    const entry: DialogState = { name: template.templateName, template, nonce: 0, data: { shift: 'right' } };
-    render(entry, { token: { colorBorder: '#163779', borderRadius: 7, paddingSM: 13, fontSize: 16 } });
+    const template = extraTemplates.find(
+      (item) => item.templateName === 'insertCellsDialogTemplate',
+    )!;
+    const entry: DialogState = {
+      name: template.templateName,
+      template,
+      nonce: 0,
+      data: { shift: 'right' },
+    };
+    render(entry, {
+      token: {
+        colorBorder: '#163779',
+        borderRadius: 7,
+        paddingSM: 13,
+        fontSize: 16,
+      },
+    });
     const group = host.querySelector<HTMLFieldSetElement>('fieldset')!;
-    const down = host.querySelector<HTMLInputElement>('input[type=radio][value=down]')!;
+    const down = host.querySelector<HTMLInputElement>(
+      'input[type=radio][value=down]',
+    )!;
     expect(group.style.borderColor).toBe('rgb(22, 55, 121)');
     expect(group.style.borderRadius).toBe('7px');
     expect(group.style.padding).toBe('13px');
@@ -47,9 +72,15 @@ describe('consumer-themed template layout', () => {
     act(() => down.click());
     expect(entry.data.shift).toBe('down');
 
-    render(entry, { algorithm: theme.darkAlgorithm, token: {
-      colorBorder: '#b9d0ef', borderRadius: 11, paddingSM: 19, fontSize: 20,
-    } });
+    render(entry, {
+      algorithm: theme.darkAlgorithm,
+      token: {
+        colorBorder: '#b9d0ef',
+        borderRadius: 11,
+        paddingSM: 19,
+        fontSize: 20,
+      },
+    });
     expect(host.querySelector('fieldset')).toBe(group);
     expect(group.style.borderColor).toBe('rgb(185, 208, 239)');
     expect(group.style.borderRadius).toBe('11px');
@@ -60,25 +91,55 @@ describe('consumer-themed template layout', () => {
   });
 
   it('gives generic rows and columns token gaps, bounded widths and a themed separator', () => {
-    const entry: DialogState = { name: 'layoutTest', nonce: 0, data: {}, template: {
-      templateName: 'layoutTest', title: 'Layout', content: [{
-        type: 'Container', children: [{
-          type: 'ColumnSet', children: [{
-            type: 'Column', width: '48rem', children: [{ type: 'TextBlock', text: 'A long label' }],
-          }, { type: 'Column', children: [{ type: 'TextEditor', bindingPath: 'value' }] }],
-        }, { type: 'LabelLine' }],
-      }],
-    } };
-    render(entry, { token: { marginSM: 15, marginXS: 9, marginXXS: 5, fontSize: 18 } });
-    const surface = host.querySelector<HTMLElement>('.gc-dialog-token-surface')!;
+    const entry: DialogState = {
+      name: 'layoutTest',
+      nonce: 0,
+      data: {},
+      template: {
+        templateName: 'layoutTest',
+        title: 'Layout',
+        content: [
+          {
+            type: 'Container',
+            children: [
+              {
+                type: 'ColumnSet',
+                children: [
+                  {
+                    type: 'Column',
+                    width: '48rem',
+                    children: [{ type: 'TextBlock', text: 'A long label' }],
+                  },
+                  {
+                    type: 'Column',
+                    children: [{ type: 'TextEditor', bindingPath: 'value' }],
+                  },
+                ],
+              },
+              { type: 'LabelLine' },
+            ],
+          },
+        ],
+      },
+    };
+    render(entry, {
+      token: { marginSM: 15, marginXS: 9, marginXXS: 5, fontSize: 18 },
+    });
+    const surface = host.querySelector<HTMLElement>(
+      '.gc-dialog-token-surface',
+    )!;
     const row = host.querySelector<HTMLElement>('.gc-dialog-column-set')!;
     const column = host.querySelector<HTMLElement>('.gc-dialog-column')!;
     const text = host.querySelector<HTMLElement>('.gc-dialog-text')!;
     const separator = host.querySelector<HTMLElement>('[role=separator]')!;
-    expect(surface.style.getPropertyValue('--sjs-dialog-container-gap')).toBe('9px');
+    expect(surface.style.getPropertyValue('--sjs-dialog-container-gap')).toBe(
+      '9px',
+    );
     expect(surface.style.getPropertyValue('--sjs-dialog-gap')).toBe('15px');
     expect(row.style.maxWidth).toBe('100%');
-    expect(surface.style.getPropertyValue('--sjs-dialog-column-gap')).toBe('5px');
+    expect(surface.style.getPropertyValue('--sjs-dialog-column-gap')).toBe(
+      '5px',
+    );
     expect(column.style.width).toBe('48rem');
     expect(column.style.maxWidth).toBe('100%');
     expect(text.style.fontSize).toBe('18px');

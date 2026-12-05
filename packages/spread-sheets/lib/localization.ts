@@ -31,7 +31,10 @@ function currentResources(): LanguageNode | undefined {
   const name = CultureManager.culture();
   const value = CultureManager.getResources(name);
   // Registered languages are open object tables, indexed by runtime resource names.
-  cacheResources = value && typeof value === 'object' && Object.keys(value).length ? (value as LanguageNode) : undefined;
+  cacheResources =
+    value && typeof value === 'object' && Object.keys(value).length
+      ? (value as LanguageNode)
+      : undefined;
   return cacheResources;
 }
 
@@ -42,13 +45,20 @@ export function _resetResourceCache(): void {
 }
 
 /** Localised string for `path`, or `fallback` when the culture registers no language object. */
-export function ltext(path: string, fallback: string, ...args: (string | number)[]): string {
+export function ltext(
+  path: string,
+  fallback: string,
+  ...args: (string | number)[]
+): string {
   const resources = currentResources();
   if (!resources) return substitute(fallback, args);
   const dot = path.indexOf('.');
   if (dot < 0) return substitute(fallback, args);
-  const namespaceKey = Object.keys(resources).find((k) => k.toLowerCase() === path.slice(0, dot).toLowerCase());
-  const namespace = namespaceKey === undefined ? undefined : resources[namespaceKey];
+  const namespaceKey = Object.keys(resources).find(
+    (k) => k.toLowerCase() === path.slice(0, dot).toLowerCase(),
+  );
+  const namespace =
+    namespaceKey === undefined ? undefined : resources[namespaceKey];
   const key = path.slice(dot + 1);
   const value = lookup(namespace, key);
   return substitute(typeof value === 'string' ? value : fallback, args);
@@ -64,15 +74,24 @@ function lookup(namespace: unknown, key: string): unknown {
   // The object guard above establishes a resource table, whose keys are not declared statically.
   const table = namespace as LanguageNode;
   if (Object.hasOwn(table, key)) return table[key];
-  const flat = Object.keys(table).find((k) => k.toLowerCase() === key.toLowerCase());
+  const flat = Object.keys(table).find(
+    (k) => k.toLowerCase() === key.toLowerCase(),
+  );
   if (flat !== undefined) {
     const value = table[flat];
-    if (typeof value === 'string' || typeof value !== 'object' || value === null) return value;
+    if (
+      typeof value === 'string' ||
+      typeof value !== 'object' ||
+      value === null
+    )
+      return value;
   }
   let value: unknown = table;
   for (const segment of key.split('.')) {
     if (typeof value !== 'object' || value === null) return undefined;
-    const segmentKey = Object.keys(value).find((k) => k.toLowerCase() === segment.toLowerCase());
+    const segmentKey = Object.keys(value).find(
+      (k) => k.toLowerCase() === segment.toLowerCase(),
+    );
     if (segmentKey === undefined) return undefined;
     // Nested resource tables have the same open shape as the outer namespace.
     value = (value as LanguageNode)[segmentKey];
@@ -82,5 +101,8 @@ function lookup(namespace: unknown, key: string): unknown {
 
 function substitute(text: string, args: (string | number)[]): string {
   if (!args.length) return text;
-  return args.reduce<string>((acc, arg, i) => acc.replace(`{${i}}`, String(arg)), text);
+  return args.reduce<string>(
+    (acc, arg, i) => acc.replace(`{${i}}`, String(arg)),
+    text,
+  );
 }

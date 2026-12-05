@@ -1,4 +1,10 @@
-import { define, numbers, NUMBER_MODES, numeric, type DefinedFunction } from './common.ts';
+import {
+  define,
+  numbers,
+  NUMBER_MODES,
+  numeric,
+  type DefinedFunction,
+} from './common.ts';
 import {
   ReferenceValue,
   CalcError,
@@ -14,7 +20,8 @@ export const MATH_SUM_FUNCTIONS: DefinedFunction[] = [
   define('SUM', 1, 255, (args, ctx) => {
     if (args.count === 1) {
       const single = args.value(0);
-      if (single instanceof ReferenceValue) return sumReferenceValues(ctx, single);
+      if (single instanceof ReferenceValue)
+        return sumReferenceValues(ctx, single);
     }
     let total = 0;
     for (let index = 0; index < args.count; index++) {
@@ -84,6 +91,8 @@ export const MATH_SUM_FUNCTIONS: DefinedFunction[] = [
   }),
   define('SUMSQ', 1, 255, (args, ctx) => {
     const values = numbers(args, ctx, NUMBER_MODES.sumsq);
-    return normalizeNumber(values.reduce((sum, value) => sum + value * value, 0));
+    return normalizeNumber(
+      values.reduce((sum, value) => sum + value * value, 0),
+    );
   }),
 ];

@@ -6,7 +6,11 @@ export function fromExpression(expression: unknown): AstNode | undefined {
   if (!expr || typeof expr.type !== 'number') return undefined;
   switch (expr.type) {
     case 2:
-      return { kind: 'number', value: Number(expr.value), raw: String(expr.value) };
+      return {
+        kind: 'number',
+        value: Number(expr.value),
+        raw: String(expr.value),
+      };
     case 3:
       return { kind: 'string', value: String(expr.value) };
     case 4:
@@ -15,7 +19,11 @@ export function fromExpression(expression: unknown): AstNode | undefined {
       return { kind: 'error', value: String(expr.value) };
     case 8:
       // The optional sheet qualifier is passed through without coercion.
-      return { kind: 'name', name: String(expr.name), sheet: expr.sheet as string | undefined };
+      return {
+        kind: 'name',
+        name: String(expr.name),
+        sheet: expr.sheet as string | undefined,
+      };
     case 1: {
       // A retained engine node already carries the full reference metadata.
       if (expr._node) return expr._node as AstNode;
@@ -58,10 +66,16 @@ export function fromExpression(expression: unknown): AstNode | undefined {
     }
     case 9: {
       const operator = String(expr.operator ?? '');
-      const argument = expr.argument ? fromExpression(expr.argument) : undefined;
-      if (argument && (operator === '-' || operator === '+' || operator === '@'))
+      const argument = expr.argument
+        ? fromExpression(expr.argument)
+        : undefined;
+      if (
+        argument &&
+        (operator === '-' || operator === '+' || operator === '@')
+      )
         return { kind: 'unary', op: operator, operand: argument };
-      if (argument && operator === '%') return { kind: 'percent', operand: argument };
+      if (argument && operator === '%')
+        return { kind: 'percent', operand: argument };
       if (operator === ',') {
         // Union parts use the same array-shaped expression payload as function arguments.
         const parts =

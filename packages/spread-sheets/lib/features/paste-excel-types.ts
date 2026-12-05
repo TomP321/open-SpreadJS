@@ -38,7 +38,10 @@ export interface PastedValue {
 }
 
 /** A decoded style while it is still being assembled (the px size is folded into `font` later). */
-export interface DraftStyle extends PastedCellStyle { family?: string; sizePx?: string }
+export interface DraftStyle extends PastedCellStyle {
+  family?: string;
+  sizePx?: string;
+}
 
 /** CSS class rules of the pasted document, `.xl66 { … }` → `{ xl66: {…} }`. */
 export type RuleMap = Map<string, DraftStyle>;

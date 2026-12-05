@@ -10,7 +10,8 @@ export function applyWorkbookContract(spread: any): void {
     ['West', 110, 115, 105, 130, null],
   ];
   sheet.setArray(0, 0, rows);
-  for (let r = 1; r < rows.length; r++) sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
+  for (let r = 1; r < rows.length; r++)
+    sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
   sheet.setColumnWidth(0, 110);
   sheet.setColumnWidth(5, 90);
   sheet.getCell(0, 0).font('bold 12px Calibri');

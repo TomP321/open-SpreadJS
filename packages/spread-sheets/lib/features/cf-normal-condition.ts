@@ -11,15 +11,38 @@ export function createNormalCondition(this: NormalConditionRule): Condition {
     if (this.operatorValue === 6 || this.operatorValue === 7) {
       const outer = new Condition(CFType.relationCondition, { compareType: 1 });
       if (this.operatorValue === 6) {
-        outer.item1(new Condition(CFType.cellValueCondition, { compareType: 3, expected: this.value1Value }));
-        outer.item2(new Condition(CFType.cellValueCondition, { compareType: 5, expected: this.value2Value }));
+        outer.item1(
+          new Condition(CFType.cellValueCondition, {
+            compareType: 3,
+            expected: this.value1Value,
+          }),
+        );
+        outer.item2(
+          new Condition(CFType.cellValueCondition, {
+            compareType: 5,
+            expected: this.value2Value,
+          }),
+        );
       } else {
-        outer.item1(new Condition(CFType.cellValueCondition, { compareType: 4, expected: this.value1Value }));
-        outer.item2(new Condition(CFType.cellValueCondition, { compareType: 2, expected: this.value2Value }));
+        outer.item1(
+          new Condition(CFType.cellValueCondition, {
+            compareType: 4,
+            expected: this.value1Value,
+          }),
+        );
+        outer.item2(
+          new Condition(CFType.cellValueCondition, {
+            compareType: 2,
+            expected: this.value2Value,
+          }),
+        );
       }
       return outer;
     }
-    const cellValueArgs: JsonRecord = { compareType: this.operatorValue, expected: this.value1Value };
+    const cellValueArgs: JsonRecord = {
+      compareType: this.operatorValue,
+      expected: this.value1Value,
+    };
     // TASK 115 (probe): the trial's cellValue condition carries treatNullValueAsZero=true, the
     // rule ranges and, when the XLSX stored a formula, condition.formula as well.
     cellValueArgs.treatNullValueAsZero = true;
@@ -37,7 +60,9 @@ export function createNormalCondition(this: NormalConditionRule): Condition {
     });
   }
   if (type === RuleType.formulaRule) {
-    return new Condition(CFType.formulaCondition, { formula: this.formulaValue });
+    return new Condition(CFType.formulaCondition, {
+      formula: this.formulaValue,
+    });
   }
   if (type === RuleType.dateOccurringRule) {
     return new Condition(CFType.dateCondition, { expected: this.typeValue });

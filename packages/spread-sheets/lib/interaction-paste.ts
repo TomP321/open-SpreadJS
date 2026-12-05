@@ -11,7 +11,9 @@ export const interactionPasteMethods = {
     // TASK 136 (battery key ui-excel-style-off): with `allowCopyPasteExcelStyle = false` the trial
     // does not read the `text/html` flavour at all — ClipboardPasting's pasteData carries no `html`.
     const useHtml = this.workbookOptions().allowCopyPasteExcelStyle !== false;
-    const html = useHtml ? event.clipboardData?.getData('text/html') : undefined;
+    const html = useHtml
+      ? event.clipboardData?.getData('text/html')
+      : undefined;
     const text = event.clipboardData?.getData('text/plain') ?? '';
     let values = decodeTSV(text);
     // TASK 112 item 3 (black-box `.probe/t112`): when the clipboard carries Excel's `text/html`, the
@@ -21,7 +23,7 @@ export const interactionPasteMethods = {
       const grid = parseExcelHtml(html);
       if (grid?.length) {
         cells = grid;
-        values = grid.map(row => row.map(cell => cell.text ?? ''));
+        values = grid.map((row) => row.map((cell) => cell.text ?? ''));
       }
     }
     this.pasteValues(values, cells, html, text);

@@ -29,7 +29,8 @@ export interface EngineCustomRegistryMethods {
   removeGlobalFunction(name: string): void;
 }
 
-export const engineCustomRegistryMethods: EngineCustomRegistryMethods & ThisType<CalcEngine> = {
+export const engineCustomRegistryMethods: EngineCustomRegistryMethods &
+  ThisType<CalcEngine> = {
   addFunction(fn: CalcFunction, sheet?: Worksheet): void {
     if (sheet) {
       let map = this.sheetFunctions.get(sheet);

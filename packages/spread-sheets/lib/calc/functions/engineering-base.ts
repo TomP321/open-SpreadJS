@@ -29,13 +29,18 @@ function parseBase(text: string, base: number): number | undefined {
  * digits parses (HEX2DEC("foo") -> 15); a text with no valid leading digit or more than the
  * Excel digit budget (10 digits) answers `#NUM!` (BIN2DEC("foo") -> #NUM!). The `#VALUE!`
  * answers for BIN2HEX("foo","bar") etc. come from converting `places` first. */
-export function fromTwosComplement(text: string, base: number, bits: number): number | CalcError {
+export function fromTwosComplement(
+  text: string,
+  base: number,
+  bits: number,
+): number | CalcError {
   const value = parseBase(text, base);
   if (value === undefined) return error(ErrorCode.num);
   const digits = text.replace(/^-/, '').length;
   if (digits > 10) return error(ErrorCode.num);
   const maximum = 2 ** bits;
-  if (digits >= bits / Math.log2(base) && value >= maximum / 2) return value - maximum;
+  if (digits >= bits / Math.log2(base) && value >= maximum / 2)
+    return value - maximum;
   return value;
 }
 
@@ -55,7 +60,8 @@ export function baseConvert(
   places?: number,
 ): string | ReturnType<typeof error> {
   if (fromBase === 10) {
-    if (!Number.isFinite(value) || !Number.isInteger(value)) return error(ErrorCode.num);
+    if (!Number.isFinite(value) || !Number.isInteger(value))
+      return error(ErrorCode.num);
     // TASK 124 (measured): a negative places answers #NUM! (DEC2BIN(0,-1) -> #NUM!).
     if (places !== undefined && places < 0) return error(ErrorCode.num);
     const limit = 2 ** (bits - 1);

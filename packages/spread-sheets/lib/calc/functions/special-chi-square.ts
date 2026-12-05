@@ -10,8 +10,11 @@ export function chiSquarePdf(x: number, df: number): number {
     if (df === 2) return 0.5;
     return 0;
   }
-  return (
-    Math.exp((df / 2 - 1) * Math.log(x) - x / 2 - (df / 2) * Math.log(2) - lgamma(df / 2))
+  return Math.exp(
+    (df / 2 - 1) * Math.log(x) -
+      x / 2 -
+      (df / 2) * Math.log(2) -
+      lgamma(df / 2),
   );
 }
 

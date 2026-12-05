@@ -1,9 +1,18 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { describe, expect, it, beforeEach } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
-import { applyBuiltin, commandEnabled, isUndoableAction } from '../lib/commands/actions.ts';
+import {
+  applyBuiltin,
+  commandEnabled,
+  isUndoableAction,
+} from '../lib/commands/actions.ts';
 
-function makeDesigner(): { gc: any; getWorkbook: () => any; spreadsheet: any; invalidate: () => void } {
+function makeDesigner(): {
+  gc: any;
+  getWorkbook: () => any;
+  spreadsheet: any;
+  invalidate: () => void;
+} {
   const workbook = new GC.Spread.Sheets.Workbook();
   return {
     gc: GC,
@@ -30,25 +39,43 @@ describe('built-in designer commands', () => {
     // Trial (TASK 75 r3 probe): a bare fontWeight execute materialises `fontWeight:
     // 'normal'` — the ribbon checkbox passes the NEXT state as `value`.
     applyBuiltin(d as never, 'fontWeight');
-    expect(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontWeight).toBe('normal');
+    expect(
+      d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontWeight,
+    ).toBe('normal');
     applyBuiltin(d as never, 'fontWeight', { value: true });
-    expect(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontWeight).toBe('bold');
+    expect(
+      d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontWeight,
+    ).toBe('bold');
     applyBuiltin(d as never, 'fontWeight', { value: false });
-    expect(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontWeight).toBe('normal');
+    expect(
+      d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontWeight,
+    ).toBe('normal');
     applyBuiltin(d as never, 'centerAlign');
-    expect(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).hAlign).toBe(1);
+    expect(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).hAlign).toBe(
+      1,
+    );
     applyBuiltin(d as never, 'fontFamily', { value: 'Georgia' });
-    expect(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontFamily).toBe('Georgia');
+    expect(
+      d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontFamily,
+    ).toBe('Georgia');
     applyBuiltin(d as never, 'fontSize', { value: 18 });
-    expect(String(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontSize)).toContain('18');
+    expect(
+      String(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).fontSize),
+    ).toContain('18');
   });
 
   it('applies number formats and styles through the same path the ribbon uses', () => {
     applyBuiltin(d as never, 'formatPercentage');
-    expect(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).formatter).toBe('0%');
+    expect(
+      d.getWorkbook().getActiveSheet().getActualStyle(1, 1).formatter,
+    ).toBe('0%');
     applyBuiltin(d as never, 'backColor', { value: '#ff0000' });
-    expect(d.getWorkbook().getActiveSheet().getActualStyle(1, 1).backColor).toBe('#ff0000');
-    applyBuiltin(d as never, 'applyFormatCells', { data: { hAlign: 2, vAlign: 1, wrapText: true, fontFamily: 'Arial' } });
+    expect(
+      d.getWorkbook().getActiveSheet().getActualStyle(1, 1).backColor,
+    ).toBe('#ff0000');
+    applyBuiltin(d as never, 'applyFormatCells', {
+      data: { hAlign: 2, vAlign: 1, wrapText: true, fontFamily: 'Arial' },
+    });
     const style = d.getWorkbook().getActiveSheet().getActualStyle(1, 1);
     expect(style.hAlign).toBe(2);
     expect(style.vAlign).toBe(1);
@@ -64,13 +91,28 @@ describe('built-in designer commands', () => {
     // selection collapsing. `mergeCells` writes the span only, `mergeAcross` one span per
     // row, `mergeCenterButton` the span plus hAlign:center on the anchor (no vAlign).
     applyBuiltin(d as never, 'mergeCells');
-    expect(sheet.getSpan(1, 1)).toEqual({ row: 1, col: 1, rowCount: 2, colCount: 2 });
+    expect(sheet.getSpan(1, 1)).toEqual({
+      row: 1,
+      col: 1,
+      rowCount: 2,
+      colCount: 2,
+    });
     expect(sheet.getStyle(1, 1)).toBeNull();
     applyBuiltin(d as never, 'unMergeCells');
     expect(sheet.getSpan(1, 1)).toBeNull();
     applyBuiltin(d as never, 'mergeAcross');
-    expect(sheet.getSpan(1, 1)).toEqual({ row: 1, col: 1, rowCount: 1, colCount: 2 });
-    expect(sheet.getSpan(2, 1)).toEqual({ row: 2, col: 1, rowCount: 1, colCount: 2 });
+    expect(sheet.getSpan(1, 1)).toEqual({
+      row: 1,
+      col: 1,
+      rowCount: 1,
+      colCount: 2,
+    });
+    expect(sheet.getSpan(2, 1)).toEqual({
+      row: 2,
+      col: 1,
+      rowCount: 1,
+      colCount: 2,
+    });
     applyBuiltin(d as never, 'unMergeCells');
     applyBuiltin(d as never, 'mergeCenterButton');
     expect(sheet.getSpan(1, 1)).toBeTruthy();
@@ -99,7 +141,11 @@ describe('built-in designer commands', () => {
     applyBuiltin(d as never, 'setDimensionSize', { axis: 'row', value: 42 });
     applyBuiltin(d as never, 'setDimensionSize', { axis: 'column', value: 95 });
     expect([sheet.getRowHeight(2), sheet.getRowHeight(3)]).toEqual([42, 42]);
-    expect([sheet.getColumnWidth(3), sheet.getColumnWidth(4), sheet.getColumnWidth(5)]).toEqual([95, 95, 95]);
+    expect([
+      sheet.getColumnWidth(3),
+      sheet.getColumnWidth(4),
+      sheet.getColumnWidth(5),
+    ]).toEqual([95, 95, 95]);
     expect(sheet.getRowHeight(1)).not.toBe(42);
     expect(sheet.getColumnWidth(2)).not.toBe(95);
   });
@@ -120,7 +166,9 @@ describe('built-in designer commands', () => {
     // item opens its OWN small dialog (Greater Than…, Top 10 Items…) — a bare execute
     // writes no rule; the New Formatting Rule dialog only comes from the More Rules items.
     const opened: string[] = [];
-    (d as { showQuickConditionalRuleDialog?: (kind: string) => void }).showQuickConditionalRuleDialog = (kind: string) => opened.push(kind);
+    (
+      d as { showQuickConditionalRuleDialog?: (kind: string) => void }
+    ).showQuickConditionalRuleDialog = (kind: string) => opened.push(kind);
     applyBuiltin(d as never, 'highlightCellsRulesGreaterThan');
     applyBuiltin(d as never, 'topBottomRulesTop10');
     expect(opened).toEqual(['greaterThan', 'top10']);
@@ -148,7 +196,10 @@ describe('built-in designer commands', () => {
     // from a harness that collapsed the selection before executing).
     sheet.setSelection(1, 1, 3, 1);
     applyBuiltin(d as never, 'editingAutoSum');
-    expect([sheet.getSelections()[0].rowCount, sheet.getSelections()[0].colCount]).toEqual([3, 1]);
+    expect([
+      sheet.getSelections()[0].rowCount,
+      sheet.getSelections()[0].colCount,
+    ]).toEqual([3, 1]);
     expect(sheet.getFormula(3, 1)).toBe('SUM(B2:B3)');
     sheet.setSelection(1, 0, 1, 3);
     applyBuiltin(d as never, 'average');

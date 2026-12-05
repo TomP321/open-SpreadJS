@@ -1,8 +1,20 @@
 import { Args, EvalContext, raiseError } from '../evaluate.ts';
 import { entries } from './common.ts';
-import { isError, dateToSerial, parseNumberText, error, ErrorCode, ReferenceValue, CalcArray } from '../values.ts';
+import {
+  isError,
+  dateToSerial,
+  parseNumberText,
+  error,
+  ErrorCode,
+  ReferenceValue,
+  CalcArray,
+} from '../values.ts';
 
-export function collectNumbers(args: Args, ctx: EvalContext, index: number): number[] {
+export function collectNumbers(
+  args: Args,
+  ctx: EvalContext,
+  index: number,
+): number[] {
   const values: number[] = [];
   for (const entry of entries(args, ctx, index)) {
     const value = entry.value;
@@ -31,7 +43,11 @@ export function collectNumbers(args: Args, ctx: EvalContext, index: number): num
 }
 
 /** TASK 124 (measured): PROB-style collectors reject any non-numeric text in references. */
-export function collectNumbersStrict(args: Args, ctx: EvalContext, index: number): number[] {
+export function collectNumbersStrict(
+  args: Args,
+  ctx: EvalContext,
+  index: number,
+): number[] {
   const values: number[] = [];
   for (const entry of entries(args, ctx, index)) {
     const value = entry.value;
@@ -53,7 +69,8 @@ export function collectNumbersStrict(args: Args, ctx: EvalContext, index: number
         values.push(parsed);
         break;
       }
-      default: raiseError(error(ErrorCode.value));
+      default:
+        raiseError(error(ErrorCode.value));
     }
   }
   return values;
@@ -64,7 +81,8 @@ export function argIs2D(args: Args, index: number): boolean {
   const value = args.value(index);
   if (value instanceof ReferenceValue)
     return value.areas.some((area) => area.r2 > area.r1 && area.c2 > area.c1);
-  if (value instanceof CalcArray) return value.rowCount > 1 && value.colCount > 1;
+  if (value instanceof CalcArray)
+    return value.rowCount > 1 && value.colCount > 1;
   return false;
 }
 

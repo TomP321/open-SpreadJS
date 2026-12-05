@@ -11,5 +11,9 @@ export function imageSource(slicer: Slicer, _force: boolean): string {
   const ctx = canvas.getContext('2d');
   if (!ctx) return '';
   slicer._paintInto(ctx, 1);
-  try { return canvas.toDataURL('image/png'); } catch { return ''; }
+  try {
+    return canvas.toDataURL('image/png');
+  } catch {
+    return '';
+  }
 }

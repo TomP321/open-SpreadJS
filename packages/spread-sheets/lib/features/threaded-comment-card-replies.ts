@@ -1,7 +1,22 @@
-import { ctext, icon, displayName, CHIP_CLASS, trialTimestamp } from './threaded-comment-panel-dom.ts';
-import { ContentType, userColor, type ThreadedComment } from '../threaded-comments.ts';
+import {
+  ctext,
+  icon,
+  displayName,
+  CHIP_CLASS,
+  trialTimestamp,
+} from './threaded-comment-panel-dom.ts';
+import {
+  ContentType,
+  userColor,
+  type ThreadedComment,
+} from '../threaded-comments.ts';
 
-export function appendReplies(container: HTMLElement, thread: ThreadedComment | undefined, resolved: boolean, toggleMenu: (trigger: HTMLElement) => void): void {
+export function appendReplies(
+  container: HTMLElement,
+  thread: ThreadedComment | undefined,
+  resolved: boolean,
+  toggleMenu: (trigger: HTMLElement) => void,
+): void {
   const repliesBox = document.createElement('div');
   repliesBox.className = 'sheetsmith-tc-replies';
   for (const reply of thread?.all() ?? []) {
@@ -10,7 +25,10 @@ export function appendReplies(container: HTMLElement, thread: ThreadedComment | 
     const rowEl = document.createElement('div');
     rowEl.className = 'sheetsmith-tc-reply';
     rowEl.setAttribute('role', 'article');
-    rowEl.setAttribute('aria-label', ctext('replyItem', 'Threaded comment reply'));
+    rowEl.setAttribute(
+      'aria-label',
+      ctext('replyItem', 'Threaded comment reply'),
+    );
     const avatar = document.createElement('span');
     avatar.className = 'sheetsmith-tc-avatar';
     avatar.textContent = (name[0] ?? 'G').toUpperCase();
@@ -28,9 +46,13 @@ export function appendReplies(container: HTMLElement, thread: ThreadedComment | 
       // Active threads give every reply its own "More options" button; it
       // opens the card options menu (trial probe2: one shared card menu).
       const replySettings = document.createElement('div');
-      replySettings.className = 'sheetsmith-tc-settings sheetsmith-tc-reply-settings';
+      replySettings.className =
+        'sheetsmith-tc-settings sheetsmith-tc-reply-settings';
       replySettings.setAttribute('role', 'button');
-      replySettings.setAttribute('aria-label', ctext('moreOptions', 'More options'));
+      replySettings.setAttribute(
+        'aria-label',
+        ctext('moreOptions', 'More options'),
+      );
       replySettings.title = ctext('moreOptions', 'More options');
       replySettings.setAttribute('aria-haspopup', 'true');
       replySettings.setAttribute('aria-expanded', 'false');

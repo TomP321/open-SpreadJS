@@ -11,9 +11,23 @@ interface ShapeNumberFieldProps {
   onChange: (value: number) => void;
 }
 
-export const ShapeNumberField: FC<ShapeNumberFieldProps> = ({ label, value, min, max, step, onChange }) => (
+export const ShapeNumberField: FC<ShapeNumberFieldProps> = ({
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+}) => (
   <ShapeField label={label}>
-    <InputNumber aria-label={label} size="small" value={value} min={min} max={max} step={step}
-      onChange={(next) => onChange(next ?? 0)} />
+    <InputNumber
+      aria-label={label}
+      size="small"
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      onChange={(next) => onChange(next ?? 0)}
+    />
   </ShapeField>
 );

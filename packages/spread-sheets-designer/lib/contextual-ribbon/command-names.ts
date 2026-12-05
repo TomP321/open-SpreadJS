@@ -8,7 +8,12 @@ export const contextualCommandNames: Set<string> = new Set([
 ]);
 
 /** Commands whose galleries are drawn by `ribbon/menus.tsx` (TASK 74). */
-export const chartGalleryCommands = new Set(['quickLayout', 'quickLayoutListContent', 'changeColors', 'chartStyle']);
+export const chartGalleryCommands = new Set([
+  'quickLayout',
+  'quickLayoutListContent',
+  'changeColors',
+  'chartStyle',
+]);
 
 /**
  * Tabs the trial shows but never activates (`.probe/t74/measure9-official.json`,
@@ -22,5 +27,8 @@ export const chartGalleryCommands = new Set(['quickLayout', 'quickLayoutListCont
  * automatic fresh-tab activation skips these ids.
  */
 export const contextualTabsWithoutActivation = new Set([
-  'sparkLineDesign', 'formulaSparkLineDesign', 'pivotTableAnalyze', 'pivotTableDesign',
+  'sparkLineDesign',
+  'formulaSparkLineDesign',
+  'pivotTableAnalyze',
+  'pivotTableDesign',
 ]);

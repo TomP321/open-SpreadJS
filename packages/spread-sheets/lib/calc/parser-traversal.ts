@@ -32,7 +32,8 @@ export function collectRefs(node: AstNode, out: RefNode[] = []): RefNode[] {
       for (const arg of node.args) collectRefs(arg, out);
       break;
     case 'array':
-      for (const row of node.rows) for (const value of row) collectRefs(value, out);
+      for (const row of node.rows)
+        for (const value of row) collectRefs(value, out);
       break;
     case 'spill':
       collectRefs(node.ref, out);
@@ -54,24 +55,37 @@ export function containsFunction(node: AstNode, names: Set<string>): boolean {
       if (names.has(node.name)) return true;
       return node.args.some((arg) => containsFunction(arg, names));
     case 'binary':
-      return containsFunction(node.left, names) || containsFunction(node.right, names);
+      return (
+        containsFunction(node.left, names) ||
+        containsFunction(node.right, names)
+      );
     case 'unary':
     case 'percent':
       return containsFunction(node.operand, names);
     case 'paren':
       return containsFunction(node.inner, names);
     case 'range':
-      return containsFunction(node.start, names) || containsFunction(node.end, names);
+      return (
+        containsFunction(node.start, names) || containsFunction(node.end, names)
+      );
     case 'union':
       return node.parts.some((part) => containsFunction(part, names));
     case 'intersect':
-      return containsFunction(node.left, names) || containsFunction(node.right, names);
+      return (
+        containsFunction(node.left, names) ||
+        containsFunction(node.right, names)
+      );
     case 'array':
-      return node.rows.some((row) => row.some((value) => containsFunction(value, names)));
+      return node.rows.some((row) =>
+        row.some((value) => containsFunction(value, names)),
+      );
     case 'spill':
       return containsFunction(node.ref, names);
     case 'call':
-      return containsFunction(node.callee, names) || node.args.some((arg) => containsFunction(arg, names));
+      return (
+        containsFunction(node.callee, names) ||
+        node.args.some((arg) => containsFunction(arg, names))
+      );
     default:
       return false;
   }

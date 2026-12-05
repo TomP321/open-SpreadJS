@@ -51,7 +51,9 @@ export class UserManager {
       UserManager.currentId = userId;
       UserManager.emit('currentChanged', { userId });
     }
-    return UserManager.currentId ?? (UserManager.currentId = UserManager.guestId());
+    return (
+      UserManager.currentId ?? (UserManager.currentId = UserManager.guestId())
+    );
   }
   /** Guest id used when no identity has been configured. */
   static guestId(): string {
@@ -83,7 +85,11 @@ export class UserManager {
     }
     const known = UserManager.known.get(userId);
     if (known) return Promise.resolve(known);
-    if (userId === UserManager.currentId || userId === guestId || !UserManager.currentId) {
+    if (
+      userId === UserManager.currentId ||
+      userId === guestId ||
+      !UserManager.currentId
+    ) {
       const guest: IUser = { id: userId || guestId, name: GUEST_NAME };
       UserManager.known.set(guest.id, guest);
       _cacheUser(guest);
@@ -93,9 +99,14 @@ export class UserManager {
   }
   /** Cerca tramite il provider oppure confronta i nomi noti localmente senza distinguere maiuscole e minuscole. */
   static search(query: string): Promise<IUser[] | undefined> {
-    if (UserManager.configured.search) return UserManager.configured.search(query);
+    if (UserManager.configured.search)
+      return UserManager.configured.search(query);
     const needle = String(query ?? '').toLowerCase();
-    return Promise.resolve([...UserManager.known.values()].filter((user) => user.name.toLowerCase().includes(needle)));
+    return Promise.resolve(
+      [...UserManager.known.values()].filter((user) =>
+        user.name.toLowerCase().includes(needle),
+      ),
+    );
   }
   /** Synchronous access to the locally known users (guest + registered/fetched). */
   static _knownUsers(): IUser[] {
@@ -110,9 +121,14 @@ export class UserManager {
   }
   /** True when the id is the current/guest user or a registered/fetched user. */
   static _isKnown(userId: string): boolean {
-    return UserManager.known.has(userId) || userId === UserManager.current() || userId === UserManager.guestId();
+    return (
+      UserManager.known.has(userId) ||
+      userId === UserManager.current() ||
+      userId === UserManager.guestId()
+    );
   }
   private static emit(event: string, args: unknown): void {
-    for (const handler of UserManager.handlers.get(event) ?? []) handler({}, args);
+    for (const handler of UserManager.handlers.get(event) ?? [])
+      handler({}, args);
   }
 }

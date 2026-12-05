@@ -19,7 +19,13 @@ export function paintCircle(
   ctx.restore();
 }
 
-export function paintRimmedLight(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, palette: Palette): void {
+export function paintRimmedLight(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  palette: Palette,
+): void {
   const half = size / 2;
   const side = size * 0.88;
   ctx.save();
@@ -29,7 +35,13 @@ export function paintRimmedLight(ctx: CanvasRenderingContext2D, cx: number, cy: 
   ctx.restore();
 }
 
-export function paintDiamond(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, palette: Palette): void {
+export function paintDiamond(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  palette: Palette,
+): void {
   const half = size / 2;
   ctx.save();
   ctx.beginPath();
@@ -38,7 +50,12 @@ export function paintDiamond(ctx: CanvasRenderingContext2D, cx: number, cy: numb
   ctx.lineTo(cx, cy + half * 0.9);
   ctx.lineTo(cx - half * 0.9, cy);
   ctx.closePath();
-  const gradient = ctx.createLinearGradient(cx - half, cy - half, cx + half, cy + half);
+  const gradient = ctx.createLinearGradient(
+    cx - half,
+    cy - half,
+    cx + half,
+    cy + half,
+  );
   gradient.addColorStop(0, palette.light);
   gradient.addColorStop(1, palette.fill);
   ctx.fillStyle = gradient;

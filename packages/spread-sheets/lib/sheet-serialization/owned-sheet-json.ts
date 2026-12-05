@@ -14,14 +14,20 @@ import { clone } from '../primitives.ts';
  * section keeps the full clone. With `ignoreStyle`/`ignoreFormula` the load path DOES delete
  * members inside the area subtrees, so those cases keep cloning them.
  */
-export function ownedSheetJSON(raw: unknown, options: SerializationOptions): JsonRecord {
+export function ownedSheetJSON(
+  raw: unknown,
+  options: SerializationOptions,
+): JsonRecord {
   const json = object(raw);
   const copy: JsonRecord = { ...json };
   const areas = options.ignoreStyle || options.ignoreFormula;
   for (const key of Object.keys(json)) {
     const value = json[key];
     if (value === null || typeof value !== 'object') continue;
-    if (!areas && (key === 'data' || key === 'rowHeaderData' || key === 'colHeaderData'))
+    if (
+      !areas &&
+      (key === 'data' || key === 'rowHeaderData' || key === 'colHeaderData')
+    )
       copy[key] = Array.isArray(value) ? value.slice() : { ...value };
     else copy[key] = clone(value);
   }

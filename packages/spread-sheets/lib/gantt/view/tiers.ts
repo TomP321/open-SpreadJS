@@ -8,6 +8,10 @@
  */
 
 export { formatTierDate, type TierFormatContext } from './tier-format.ts';
-export { WEEKDAY_LABELS, WEEKDAY_ONE_LETTER, GANTT_ZOOMED_TIER_DAY_WIDTH } from './tier-names.ts';
+export {
+  WEEKDAY_LABELS,
+  WEEKDAY_ONE_LETTER,
+  GANTT_ZOOMED_TIER_DAY_WIDTH,
+} from './tier-names.ts';
 export { defaultTierLabel, tierTickLabel } from './tier-labels.ts';
 export { isTierTick, tierTickIndexes } from './tier-ticks.ts';

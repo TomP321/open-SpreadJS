@@ -34,6 +34,7 @@ export function hasNameNodes(node: AstNode): boolean {
 
 export function columnNumber(letters: string): number {
   let col = 0;
-  for (const ch of letters.toUpperCase()) col = col * 26 + ch.charCodeAt(0) - 64;
+  for (const ch of letters.toUpperCase())
+    col = col * 26 + ch.charCodeAt(0) - 64;
   return col - 1;
 }

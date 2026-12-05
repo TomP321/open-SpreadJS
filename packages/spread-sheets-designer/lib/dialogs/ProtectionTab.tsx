@@ -12,11 +12,37 @@ export const ProtectionTab: FC = () => {
   const { data, update, designer } = useFormatDialogContext();
   return (
     <div className="gc-format-protection-layout">
-      <Check className="gc-prot-locked" text={fmt(designer, 'locked', 'Locked')} checked={data.locked !== false} onChange={(v) => update('locked', v)} />
-      <Check className="gc-prot-hidden" text={fmt(designer, 'hidden', 'Hidden')} checked={!!data.hidden} onChange={(v) => update('hidden', v)} />
-      <Check className="gc-prot-allowedit" text={T('allowEditInCell', 'Allow Edit in Cell')} checked={data.allowEdit !== false} onChange={(v) => update('allowEdit', v)} />
-      <div className="gc-prot-note gc-prot-note1">{fmt(designer, 'protectionText', "Locking cells or hiding formulas has no effect until you protect the worksheet(Home tab, Cells group, 'Protect Sheet' button).")}</div>
-      <div className="gc-prot-note gc-prot-note2">{T('allowEditInCellIndicatesWhetherTheCellCanEnterEditModeForEditing', 'Allow Edit in Cell indicates whether the cell can enter edit mode for editing.')}</div>
+      <Check
+        className="gc-prot-locked"
+        text={fmt(designer, 'locked', 'Locked')}
+        checked={data.locked !== false}
+        onChange={(v) => update('locked', v)}
+      />
+      <Check
+        className="gc-prot-hidden"
+        text={fmt(designer, 'hidden', 'Hidden')}
+        checked={!!data.hidden}
+        onChange={(v) => update('hidden', v)}
+      />
+      <Check
+        className="gc-prot-allowedit"
+        text={T('allowEditInCell', 'Allow Edit in Cell')}
+        checked={data.allowEdit !== false}
+        onChange={(v) => update('allowEdit', v)}
+      />
+      <div className="gc-prot-note gc-prot-note1">
+        {fmt(
+          designer,
+          'protectionText',
+          "Locking cells or hiding formulas has no effect until you protect the worksheet(Home tab, Cells group, 'Protect Sheet' button).",
+        )}
+      </div>
+      <div className="gc-prot-note gc-prot-note2">
+        {T(
+          'allowEditInCellIndicatesWhetherTheCellCanEnterEditModeForEditing',
+          'Allow Edit in Cell indicates whether the cell can enter edit mode for editing.',
+        )}
+      </div>
     </div>
   );
 };

@@ -12,7 +12,13 @@ export const interactionValidationRetryMethods = {
       this._dvRestore(pending);
       if (!this.editing) {
         const { sheet, row, col, text } = pending;
-        this.editing = { sheet, row, col, oldValue: sheet.getValue(row, col), enter: false };
+        this.editing = {
+          sheet,
+          row,
+          col,
+          oldValue: sheet.getValue(row, col),
+          enter: false,
+        };
         const editor = this.view.editor;
         editor.value = text;
         editor.style.display = 'block';
@@ -25,9 +31,16 @@ export const interactionValidationRetryMethods = {
     }
     const edit = this.editing;
     if (!edit) return;
-    this.view.editor.select(); this.view.editor.focus();
+    this.view.editor.select();
+    this.view.editor.focus();
     // The formula bar lost focus with the dialog; replay the current text so it shows the edit again.
-    edit.sheet._emit(Events.EditChange, { sheet: edit.sheet, sheetName: edit.sheet.name(), row: edit.row, col: edit.col, editingText: this.view.editor.value });
+    edit.sheet._emit(Events.EditChange, {
+      sheet: edit.sheet,
+      sheetName: edit.sheet.name(),
+      row: edit.row,
+      col: edit.col,
+      editingText: this.view.editor.value,
+    });
   },
   /** Alert dialog answer: Cancel = discard the typed text and close the editor (old value kept). */
   validationCancel(): void {
@@ -41,7 +54,12 @@ export const interactionValidationRetryMethods = {
     if (this.editing) this.endEdit(true);
   },
   /** TASK 160: undo a data-validation preview write silently (suspendEvent DROPS, never queues). */
-  _dvRestore(pending: { sheet: Worksheet; row: number; col: number; previous: { value: unknown; formula: string | null } }): void {
+  _dvRestore(pending: {
+    sheet: Worksheet;
+    row: number;
+    col: number;
+    previous: { value: unknown; formula: string | null };
+  }): void {
     const { sheet, row, col, previous } = pending;
     sheet.suspendEvent();
     try {

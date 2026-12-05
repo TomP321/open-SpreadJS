@@ -14,9 +14,17 @@ import { SPARK_DIALOG_SPECS } from '../sparkline-dialog-specs.ts';
 import { SparklineFieldRow } from './SparklineFieldRow.tsx';
 import { RangePickButton } from './RangePickButton.tsx';
 
-interface FormulaSparklineBodyProps { designer: Designer; data: DialogData; update: (path: string | undefined, value: unknown) => void }
+interface FormulaSparklineBodyProps {
+  designer: Designer;
+  data: DialogData;
+  update: (path: string | undefined, value: unknown) => void;
+}
 
-export const FormulaSparklineBody: FC<FormulaSparklineBodyProps> = ({ designer, data, update }) => {
+export const FormulaSparklineBody: FC<FormulaSparklineBodyProps> = ({
+  designer,
+  data,
+  update,
+}) => {
   const fn = String(data.sparklineFunction ?? '');
   const spec = SPARK_DIALOG_SPECS[fn];
   const { token } = theme.useToken();
@@ -24,14 +32,57 @@ export const FormulaSparklineBody: FC<FormulaSparklineBodyProps> = ({ designer, 
   // The template data bag supplies the raw formula tokens keyed by field.
   const values = (data.fields ?? {}) as Record<string, string>;
   return (
-    <Flex vertical gap="small" className="gc-formula-sparkline-dialog" style={{ minWidth: 0 }}>
-      {spec.fields.map((field) => <SparklineFieldRow key={field.key} field={field} value={values[field.key] ?? field.def} designer={designer} update={update} />)}
-      <Flex wrap align="center" gap="small" className="gc-formula-sparkline-row">
-        <label className="gc-dialog-label gc-formula-sparkline-label" htmlFor="gc-spark-location" style={{ flex: `0 1 ${token.controlHeight * 4}px`, overflowWrap: 'anywhere' }}>Location Range:</label>
-        <Flex align="center" gap="small" className="gc-sparkline-field-editor" style={{ flex: `1 1 ${token.controlHeight * 6}px`, minWidth: 0 }}>
-          <Input size="small" id="gc-spark-location" className="gc-dialog-input gc-template-input gc-formula-sparkline-input range-input" type="text"
-            value={String(data.locationRange ?? '')} onChange={(event) => update('locationRange', event.target.value)} aria-label="Location Range" />
-          <RangePickButton component={{ bindingPath: 'locationRange' }} designer={designer} update={update} />
+    <Flex
+      vertical
+      gap="small"
+      className="gc-formula-sparkline-dialog"
+      style={{ minWidth: 0 }}
+    >
+      {spec.fields.map((field) => (
+        <SparklineFieldRow
+          key={field.key}
+          field={field}
+          value={values[field.key] ?? field.def}
+          designer={designer}
+          update={update}
+        />
+      ))}
+      <Flex
+        wrap
+        align="center"
+        gap="small"
+        className="gc-formula-sparkline-row"
+      >
+        <label
+          className="gc-dialog-label gc-formula-sparkline-label"
+          htmlFor="gc-spark-location"
+          style={{
+            flex: `0 1 ${token.controlHeight * 4}px`,
+            overflowWrap: 'anywhere',
+          }}
+        >
+          Location Range:
+        </label>
+        <Flex
+          align="center"
+          gap="small"
+          className="gc-sparkline-field-editor"
+          style={{ flex: `1 1 ${token.controlHeight * 6}px`, minWidth: 0 }}
+        >
+          <Input
+            size="small"
+            id="gc-spark-location"
+            className="gc-dialog-input gc-template-input gc-formula-sparkline-input range-input"
+            type="text"
+            value={String(data.locationRange ?? '')}
+            onChange={(event) => update('locationRange', event.target.value)}
+            aria-label="Location Range"
+          />
+          <RangePickButton
+            component={{ bindingPath: 'locationRange' }}
+            designer={designer}
+            update={update}
+          />
         </Flex>
       </Flex>
     </Flex>

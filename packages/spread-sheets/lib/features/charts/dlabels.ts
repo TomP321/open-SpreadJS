@@ -8,7 +8,10 @@
  */
 import type { JsonRecord } from './types.ts';
 
-export { typeDefaultLabelPosition, normalizeLabelPosition } from './dlabel-position.ts';
+export {
+  typeDefaultLabelPosition,
+  normalizeLabelPosition,
+} from './dlabel-position.ts';
 export type { DataLabelWrite } from './dlabel-entry.ts';
 export { buildDataLabelEntry } from './dlabel-entry.ts';
 
@@ -18,6 +21,7 @@ export function refreshPlotAreaSpPr(space: JsonRecord): void {
   if (spPr && !spPr.ln) spPr.ln = { noFill: true };
   /* TASK 75 r5: a DataChart's plot surface carries the same no-line marker once the chart has
    * been laid out (the Designer sweep snapshots ~250 ms after the gallery insert). */
-  const surface: JsonRecord | undefined = space?.chart?.plotArea?.plotAreaRegion?.plotSurface;
+  const surface: JsonRecord | undefined =
+    space?.chart?.plotArea?.plotAreaRegion?.plotSurface;
   if (surface?.spPr && !surface.spPr.ln) surface.spPr.ln = { noFill: true };
 }

@@ -9,11 +9,16 @@ import { ThreadedComment } from './thread.ts';
  * @returns {{ message: IContentBlock[]; createdAt: Date | null }} - Blocchi clonati e data di creazione.
  * @remarks Parziale: il semplice testo di una nota classica non viene convertito in blocchi; un timestamp assente vale null.
  */
-export function fromSJSThreadedComment(commentData: JsonRecord): { message: IContentBlock[]; createdAt: Date | null } {
+export function fromSJSThreadedComment(commentData: JsonRecord): {
+  message: IContentBlock[];
+  createdAt: Date | null;
+} {
   const raw = commentData ?? {};
   return {
     // Serialized blocks are read permissively; cloning retains partial legacy shapes.
-    message: Array.isArray(raw.message) ? (raw.message as IContentBlock[]).map(cloneContentBlock) : [],
+    message: Array.isArray(raw.message)
+      ? (raw.message as IContentBlock[]).map(cloneContentBlock)
+      : [],
     createdAt: legacyCreatedAt(raw),
   };
 }
@@ -31,18 +36,26 @@ function legacyCreatedAt(raw: JsonRecord): Date | null {
  * @returns {JsonRecord} - Record con autore, data, testo e stato di risoluzione.
  * @remarks Parziale: le risposte successive vengono omesse; senza un contesto si conserva l'ID originale dell'autore.
  */
-export function toSJSThreadedComment(comment: ThreadedComment | JsonRecord, context?: { idToUUIDMap?: Record<string, string> }): JsonRecord {
-  const data = comment instanceof ThreadedComment ? comment.toJSON() : comment ?? {};
+export function toSJSThreadedComment(
+  comment: ThreadedComment | JsonRecord,
+  context?: { idToUUIDMap?: Record<string, string> },
+): JsonRecord {
+  const data =
+    comment instanceof ThreadedComment ? comment.toJSON() : (comment ?? {});
   const map = context?.idToUUIDMap ?? {};
   // The serialized reply array is consumed without normalizing its records.
-  const replies = Array.isArray(data.replies) ? data.replies as JsonRecord[] : [];
+  const replies = Array.isArray(data.replies)
+    ? (data.replies as JsonRecord[])
+    : [];
   const firstReply = replies[0];
   const authorId = String(firstReply?.authorId ?? '');
   return {
     author: map[authorId] ?? authorId,
     createdAt: firstReply?.createdAt ?? null,
     // Serialized blocks retain their legacy shapes rather than being filtered.
-    text: firstReply ? blocksToText((firstReply.message ?? []) as IContentBlock[]) : '',
+    text: firstReply
+      ? blocksToText((firstReply.message ?? []) as IContentBlock[])
+      : '',
     resolved: Boolean(data.resolved),
   };
 }
@@ -52,7 +65,9 @@ export function toSJSThreadedComment(comment: ThreadedComment | JsonRecord, cont
  * @param {Partial<IReply> | IReply | undefined} reply - Risposta da normalizzare, anche parziale o assente.
  * @returns {IReply} - Record della risposta con campi valorizzati.
  */
-export function replyToIReply(reply: Partial<IReply> | IReply | undefined): IReply {
+export function replyToIReply(
+  reply: Partial<IReply> | IReply | undefined,
+): IReply {
   return {
     message: (reply?.message ?? []).map(cloneContentBlock),
     createdAt: reply?.createdAt instanceof Date ? reply.createdAt : new Date(),
@@ -65,6 +80,8 @@ export function replyToIReply(reply: Partial<IReply> | IReply | undefined): IRep
  * @param {Partial<IReply> | IReply} reply - Risposta da convertire, anche parziale.
  * @returns {string} - Testo del messaggio.
  */
-export function replyToCapabilityCommentText(reply: Partial<IReply> | IReply): string {
-  return blocksToText((reply?.message ?? []));
+export function replyToCapabilityCommentText(
+  reply: Partial<IReply> | IReply,
+): string {
+  return blocksToText(reply?.message ?? []);
 }

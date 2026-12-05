@@ -42,7 +42,8 @@ describe('topological recalculation (TASK 59)', () => {
     sheet.setRowCount(50_010);
     workbook.suspendCalcService(false);
     sheet.setValue(0, 0, 1);
-    for (let row = 1; row < 50_000; row++) sheet.setFormula(row, 0, `=A${row}+1`);
+    for (let row = 1; row < 50_000; row++)
+      sheet.setFormula(row, 0, `=A${row}+1`);
     workbook.resumeCalcService(false);
     expect(sheet.getValue(49_999, 0)).toBe(50_000);
     workbook.destroy();
@@ -56,7 +57,8 @@ describe('topological recalculation (TASK 59)', () => {
     workbook.suspendCalcService();
     first.setRowCount(10_010);
     first.setValue(0, 0, 2);
-    for (let row = 1; row < 10_000; row++) first.setFormula(row, 0, `=A${row}+1`);
+    for (let row = 1; row < 10_000; row++)
+      first.setFormula(row, 0, `=A${row}+1`);
     // The far end of the chain continues on the other sheet (two hops).
     second.setFormula(0, 0, '=Sheet1!A10000');
     second.setFormula(1, 0, '=Second!A1+1');
@@ -154,8 +156,10 @@ describe('topological recalculation (TASK 59)', () => {
     sheet.setRowCount(4_010);
     sheet.setColumnCount(4);
     sheet.setValue(0, 0, 10);
-    for (let row = 1; row <= 2_000; row++) sheet.setFormula(row, 0, '=$A$1/2000'); // 2k copies of base/2000
-    for (let row = 1; row <= 2_000; row++) sheet.setFormula(row, 1, `=A${row + 1}+$A$1`); // level 2: split of level 1 + base
+    for (let row = 1; row <= 2_000; row++)
+      sheet.setFormula(row, 0, '=$A$1/2000'); // 2k copies of base/2000
+    for (let row = 1; row <= 2_000; row++)
+      sheet.setFormula(row, 1, `=A${row + 1}+$A$1`); // level 2: split of level 1 + base
     sheet.setFormula(0, 2, '=SUM(B2:B2001)');
     workbook.resumeCalcService();
     expect(sheet.getValue(0, 2)).toBeCloseTo(2000 * (10 / 2000 + 10), 6);

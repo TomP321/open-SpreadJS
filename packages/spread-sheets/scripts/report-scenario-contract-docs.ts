@@ -5,7 +5,8 @@ export function reportScenarioContractDocs(): Map<string, string> {
   const sources = {
     'GC.Spread.Report.ReportSheet': 'report/report.ts',
     'GC.Spread.Report.TemplateSheet': 'report/template.ts',
-    'GC.Spread.Sheets.NamedCellTemplates.NamedCellTemplatesManager': 'named-cell-template-manager.ts',
+    'GC.Spread.Sheets.NamedCellTemplates.NamedCellTemplatesManager':
+      'named-cell-template-manager.ts',
     'GC.Spread.Sheets.Scenarios.ScenarioManager': 'features/scenarios.ts',
     'GC.Spread.Sheets.Scenarios.ScenarioPanel': 'features/scenario-panel.ts',
   };

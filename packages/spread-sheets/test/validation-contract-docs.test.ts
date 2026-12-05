@@ -28,13 +28,23 @@ it('adds all 23 original validation and condition docs to the qualified declarat
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(23);
   expect(documented.match(/\/\*\*/g)).toHaveLength(23);
-  expect(documented).toContain('Regola di validazione riutilizzabile per le celle');
-  expect(documented).toContain('la valutazione delle relazioni combina sempre le due condizioni con AND');
-  expect(documented).toContain('notBetween costruisce attualmente lo stesso intervallo inclusivo');
-  expect(documented).toContain('declare namespace Other { class Condition {} enum ErrorStyle {} }');
+  expect(documented).toContain(
+    'Regola di validazione riutilizzabile per le celle',
+  );
+  expect(documented).toContain(
+    'la valutazione delle relazioni combina sempre le due condizioni con AND',
+  );
+  expect(documented).toContain(
+    'notBetween costruisce attualmente lo stesso intervallo inclusivo',
+  );
+  expect(documented).toContain(
+    'declare namespace Other { class Condition {} enum ErrorStyle {} }',
+  );
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

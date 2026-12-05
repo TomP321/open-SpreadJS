@@ -1,7 +1,12 @@
 import { TextCompare, Compare } from './condition-enums.ts';
 import { asNumber, asText } from './condition-conversion.ts';
 
-export function textMatches(actual: string, expected: string, operator: number, ignoreCase = true): boolean {
+export function textMatches(
+  actual: string,
+  expected: string,
+  operator: number,
+  ignoreCase = true,
+): boolean {
   const actualValue = ignoreCase ? actual.toLowerCase() : actual;
   const expectedValue = ignoreCase ? expected.toLowerCase() : expected;
   switch (operator) {
@@ -26,10 +31,16 @@ export function textMatches(actual: string, expected: string, operator: number, 
   }
 }
 
-export function compareValues(actual: unknown, expected: unknown, operator: number): boolean {
+export function compareValues(
+  actual: unknown,
+  expected: unknown,
+  operator: number,
+): boolean {
   if (actual instanceof Date || expected instanceof Date) {
-    const actualValue = actual instanceof Date ? actual.getTime() : asNumber(actual);
-    const expectedValue = expected instanceof Date ? expected.getTime() : asNumber(expected);
+    const actualValue =
+      actual instanceof Date ? actual.getTime() : asNumber(actual);
+    const expectedValue =
+      expected instanceof Date ? expected.getTime() : asNumber(expected);
     if (Number.isNaN(actualValue) || Number.isNaN(expectedValue)) return false;
     return compareNumbers(actualValue, expectedValue, operator);
   }
@@ -59,7 +70,11 @@ export function compareValues(actual: unknown, expected: unknown, operator: numb
   }
 }
 
-export function compareNumbers(a: number, b: number, operator: number): boolean {
+export function compareNumbers(
+  a: number,
+  b: number,
+  operator: number,
+): boolean {
   switch (operator) {
     case Compare.equalsTo:
       return a === b;

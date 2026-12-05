@@ -9,16 +9,26 @@ import { registerItalian, resources } from './register.ts';
 
 declare const module: { exports: unknown } | undefined;
 declare const require: ((id: string) => unknown) | undefined;
-declare const define: (((deps: string[], factory: (core: unknown) => void) => void) & { amd?: unknown }) | undefined;
+declare const define:
+  | (((deps: string[], factory: (core: unknown) => void) => void) & {
+      amd?: unknown;
+    })
+  | undefined;
 
 if (typeof module === 'object' && module && typeof require === 'function') {
   registerItalian(require('@mescius/spread-sheets'));
   module.exports = resources;
-}
-else if (typeof define === 'function' && define.amd) define(['@mescius/spread-sheets'], core => { registerItalian(core); return resources; });
+} else if (typeof define === 'function' && define.amd)
+  define(['@mescius/spread-sheets'], (core) => {
+    registerItalian(core);
+    return resources;
+  });
 else {
   // Il caricamento via script tag fornisce GC, assente dal tipo standard di globalThis.
   const GC = (globalThis as typeof globalThis & { GC?: unknown }).GC;
-  if (!GC) throw new Error('Load the spreadsheet core before the it-it resources plugin');
+  if (!GC)
+    throw new Error(
+      'Load the spreadsheet core before the it-it resources plugin',
+    );
   registerItalian(GC);
 }

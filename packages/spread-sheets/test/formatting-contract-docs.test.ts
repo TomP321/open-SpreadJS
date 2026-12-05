@@ -16,14 +16,21 @@ it('documents formatting classes, including callable constructors and gallery ta
   const docs = formattingContractDocs();
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(11);
-  for (const comment of docs.values()) expect(documented).toContain(comment.split('\n')[0] === '/**' ? comment.split('\n')[1].trim() : comment);
+  for (const comment of docs.values())
+    expect(documented).toContain(
+      comment.split('\n')[0] === '/**'
+        ? comment.split('\n')[1].trim()
+        : comment,
+    );
   expect(documented).toContain('Costruttore estendibile');
   expect(documented).toContain('Palette di colori predefinite e condivise');
   expect(documented).toContain('declare namespace Other { class Themes {} }');
 
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

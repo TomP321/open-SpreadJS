@@ -6,7 +6,11 @@ import {
   parseFormula,
   translateRefs,
 } from '../../lib/calc/parser.ts';
-import { numberToText, parseNumberText, CalcError } from '../../lib/calc/values.ts';
+import {
+  numberToText,
+  parseNumberText,
+  CalcError,
+} from '../../lib/calc/values.ts';
 
 describe('formula parser', () => {
   it('applies Excel operator precedence', () => {
@@ -32,16 +36,25 @@ describe('formula parser', () => {
 
   it('normalises references, sheet names, functions and errors', () => {
     expect(astToText(parseFormula('=sum(a1:a3)'))).toBe('SUM(A1:A3)');
-    expect(astToText(parseFormula("='My Sheet'!b2+$c$4"))).toBe("'My Sheet'!B2+$C$4");
+    expect(astToText(parseFormula("='My Sheet'!b2+$c$4"))).toBe(
+      "'My Sheet'!B2+$C$4",
+    );
     expect(astToText(parseFormula('=#REF!'))).toBe('#REF!');
     expect(astToText(parseFormula('={1,2;3,4}'))).toBe('{1,2;3,4}');
     expect(astToText(parseFormula('=A1:B2 B2:C3'))).toBe('A1:B2 B2:C3');
-    expect(astToText(parseFormula('=SUM((A1:A2,B1:B2))'))).toBe('SUM((A1:A2,B1:B2))');
+    expect(astToText(parseFormula('=SUM((A1:A2,B1:B2))'))).toBe(
+      'SUM((A1:A2,B1:B2))',
+    );
     expect(astToText(parseFormula('=A1#'))).toBe('A1#');
   });
 
   it('parses whole rows and columns plus unions and intersections', () => {
-    for (const formula of ['SUM(A:A)', 'SUM(1:1)', 'SUM($A:$C)', 'SUM($1:$3)']) {
+    for (const formula of [
+      'SUM(A:A)',
+      'SUM(1:1)',
+      'SUM($A:$C)',
+      'SUM($1:$3)',
+    ]) {
       const refs = collectRefs(parseFormula(formula));
       expect(refs).toHaveLength(1);
     }
@@ -89,15 +102,52 @@ describe('formula parser', () => {
   });
 
   it('adjusts references for inserted and deleted rows', () => {
-    const inserted = adjustRefsForStructure(parseFormula('SUM(A1:A3)+A2*2'), 'row', 1, 1, false, 'Sheet1');
+    const inserted = adjustRefsForStructure(
+      parseFormula('SUM(A1:A3)+A2*2'),
+      'row',
+      1,
+      1,
+      false,
+      'Sheet1',
+    );
     expect(astToText(inserted)).toBe('SUM(A1:A4)+A3*2');
-    const deleted = adjustRefsForStructure(parseFormula('SUM(A1:A3)+A5'), 'row', 1, 2, true, 'Sheet1');
+    const deleted = adjustRefsForStructure(
+      parseFormula('SUM(A1:A3)+A5'),
+      'row',
+      1,
+      2,
+      true,
+      'Sheet1',
+    );
     expect(astToText(deleted)).toBe('SUM(A1:A1)+A3');
-    const invalid = adjustRefsForStructure(parseFormula('A2+1'), 'row', 1, 1, true, 'Sheet1');
+    const invalid = adjustRefsForStructure(
+      parseFormula('A2+1'),
+      'row',
+      1,
+      1,
+      true,
+      'Sheet1',
+    );
     expect(astToText(invalid)).toBe('#REF!+1');
-    const columns = adjustRefsForStructure(parseFormula('B1+C1'), 'col', 1, 1, false, 'Sheet1', false);
+    const columns = adjustRefsForStructure(
+      parseFormula('B1+C1'),
+      'col',
+      1,
+      1,
+      false,
+      'Sheet1',
+      false,
+    );
     expect(astToText(columns)).toBe('B1+C1');
-    const qualified = adjustRefsForStructure(parseFormula('Sheet2!B1'), 'col', 0, 1, false, 'Sheet1', true);
+    const qualified = adjustRefsForStructure(
+      parseFormula('Sheet2!B1'),
+      'col',
+      0,
+      1,
+      false,
+      'Sheet1',
+      true,
+    );
     expect(astToText(qualified)).toBe('Sheet2!B1');
   });
 });

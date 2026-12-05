@@ -36,7 +36,11 @@ export function byteSliceRight(text: string, count: number): string {
   return result;
 }
 
-export function byteSliceMid(text: string, start: number, count: number): string {
+export function byteSliceMid(
+  text: string,
+  start: number,
+  count: number,
+): string {
   const chars = [...text];
   let bytes = 0;
   let result = '';

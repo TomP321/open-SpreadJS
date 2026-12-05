@@ -1,7 +1,12 @@
 import type { PivotSheet } from './pivot-table-sheet.ts';
 import { PivotTableLayoutType } from './types.ts';
 import { PivotTableTheme } from './theme.ts';
-import type { IDataPosition, IPivotArea, IPivotStyle, PivotSource } from './types.ts';
+import type {
+  IDataPosition,
+  IPivotArea,
+  IPivotStyle,
+  PivotSource,
+} from './types.ts';
 import type { ResolvedSource } from './source.ts';
 import { PivotCache } from './engine.ts';
 import type { PivotFieldModel } from './engine.ts';
@@ -29,12 +34,24 @@ export interface PivotTableFields {
   conditionalRules: { areas: IPivotArea[]; rule: ConditionRuleBase }[];
   valuePos: IDataPosition;
   layoutModel: PivotLayoutModel | undefined;
-  axis: { headerRows: number; labelCols: number; valuesOuter: boolean; colFields: number; valueFields: number; contentTop: number };
+  axis: {
+    headerRows: number;
+    labelCols: number;
+    valuesOuter: boolean;
+    colFields: number;
+    valueFields: number;
+    contentTop: number;
+  };
   written: { row: number; col: number }[];
   suspendCount: number;
   cacheId: string;
   _formatterWritten: Set<string>;
-  groups: { name: string; kind: 'date' | 'number' | 'text'; origin: string; spec: Record<string, unknown> }[];
+  groups: {
+    name: string;
+    kind: 'date' | 'number' | 'text';
+    origin: string;
+    spec: Record<string, unknown>;
+  }[];
   calcFields: Map<string, string>;
   derived: Map<string, DerivedColumn & { kind: string; origin: string }>;
   _stale: boolean;

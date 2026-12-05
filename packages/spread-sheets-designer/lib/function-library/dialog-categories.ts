@@ -1,4 +1,8 @@
-import { allCategory, functionCategories, recommendedCategory } from './category-names.ts';
+import {
+  allCategory,
+  functionCategories,
+  recommendedCategory,
+} from './category-names.ts';
 import { categoryFunctions } from './category-functions.ts';
 import { allFunctions } from './all-functions.ts';
 import { searchFunctions } from './search-functions.ts';
@@ -17,11 +21,14 @@ export function categoryList(category: string, search = ''): string[] {
 
 /** The dialog's category column: `Recommended` joins the list while searching. */
 export function dialogCategories(search: string): string[] {
-  return String(search ?? '').trim() ? [recommendedCategory, allCategory, ...functionCategories] : [allCategory, ...functionCategories];
+  return String(search ?? '').trim()
+    ? [recommendedCategory, allCategory, ...functionCategories]
+    : [allCategory, ...functionCategories];
 }
 
 /** Category a function belongs to; `All` when the library does not know it. */
 export function categoryOf(name: string): string {
-  for (const category of functionCategories) if (categoryFunctions[category]?.includes(name)) return category;
+  for (const category of functionCategories)
+    if (categoryFunctions[category]?.includes(name)) return category;
   return allCategory;
 }

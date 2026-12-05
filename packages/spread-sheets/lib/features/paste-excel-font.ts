@@ -25,7 +25,9 @@ export function pasteFontBrowserDefault(): string {
     probe.remove();
     const first = (f ?? '').split(',')[0]?.trim();
     if (first) family = first;
-  } catch { /* non-DOM environment: keep the fallback */ }
+  } catch {
+    /* non-DOM environment: keep the fallback */
+  }
   const bare = family.replace(/^['"]|['"]$/g, '');
   return /\s/.test(bare) ? `'${bare}'` : bare;
 }
@@ -34,7 +36,7 @@ const PASTE_FONT_BROWSER_DEFAULT_FALLBACK = "'Times New Roman'";
 /** pt → px (Excel writes `font-size:11.0pt`, the component stores px: 11 pt → 14.6667px). */
 export function toPx(value: string): string {
   const pt = /^(-?[\d.]+)pt$/i.exec(value.trim());
-  if (pt) return String(Math.round((Number(pt[1]) * 96) / 72 * 1e4) / 1e4);
+  if (pt) return String(Math.round(((Number(pt[1]) * 96) / 72) * 1e4) / 1e4);
   const px = /^(-?[\d.]+)px$/i.exec(value.trim());
   if (px) return px[1];
   return value.trim();

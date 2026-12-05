@@ -4,7 +4,6 @@ import { ScalarValue } from './values.ts';
 import { EvalContext } from './evaluate.ts';
 import type { CalcFunction } from './functions-api.ts';
 
-
 export interface FormulaCell {
   key: string;
   sheet: Worksheet;

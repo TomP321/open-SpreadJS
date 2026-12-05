@@ -1,6 +1,7 @@
 import { parseTrueTypeFont, type TrueTypeFont } from './truetype.ts';
 
-const BASE64_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const BASE64_ALPHABET =
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 
 /** Decode a base64 string (tolerating a `data:...;base64,` prefix) into bytes. */
 export function decodeBase64Font(text: string): Uint8Array | null {
@@ -32,17 +33,22 @@ export function decodeBase64Font(text: string): Uint8Array | null {
 /** True when the bytes start with an sfnt flavour the parser recognises. */
 function looksLikeFont(bytes: Uint8Array): boolean {
   if (bytes.length < 4) return false;
-  const flavor = ((bytes[0]! << 24) | (bytes[1]! << 16) | (bytes[2]! << 8) | bytes[3]!) >>> 0;
-  return flavor === 0x00010000
-    || flavor === 0x74727565 /* true */
-    || flavor === 0x74746366 /* ttcf */
-    || flavor === 0x4f54544f; /* OTTO: recognised here, rejected by the parser */
+  const flavor =
+    ((bytes[0]! << 24) | (bytes[1]! << 16) | (bytes[2]! << 8) | bytes[3]!) >>>
+    0;
+  return (
+    flavor === 0x00010000 ||
+    flavor === 0x74727565 /* true */ ||
+    flavor === 0x74746366 /* ttcf */ ||
+    flavor === 0x4f54544f
+  ); /* OTTO: recognised here, rejected by the parser */
 }
 
 /** Coerce one face/fallback value to font bytes; null when it is not bytes-like. */
 export function toFontBytes(value: unknown): Uint8Array | null {
   if (value instanceof ArrayBuffer) return new Uint8Array(value);
-  if (ArrayBuffer.isView(value)) return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
+  if (ArrayBuffer.isView(value))
+    return new Uint8Array(value.buffer, value.byteOffset, value.byteLength);
   if (typeof value === 'string') {
     const bytes = decodeBase64Font(value);
     return bytes && looksLikeFont(bytes) ? bytes : null;
@@ -65,9 +71,13 @@ function contentKey(bytes: Uint8Array): string {
 }
 
 export function parseFontData(value: unknown, describe: string): TrueTypeFont {
-  if (typeof value === 'string' && !value.trim()) throw new TypeError(`${describe} is empty.`);
+  if (typeof value === 'string' && !value.trim())
+    throw new TypeError(`${describe} is empty.`);
   const bytes = toFontBytes(value);
-  if (!bytes) throw new TypeError(`${describe} must be a base64 string or ArrayBuffer of a TrueType font.`);
+  if (!bytes)
+    throw new TypeError(
+      `${describe} must be a base64 string or ArrayBuffer of a TrueType font.`,
+    );
   const key = contentKey(bytes);
   const cached = parseCache.get(key);
   if (cached) return cached;
@@ -75,7 +85,9 @@ export function parseFontData(value: unknown, describe: string): TrueTypeFont {
   try {
     font = parseTrueTypeFont(bytes);
   } catch (error) {
-    throw new TypeError(`${describe} could not be parsed: ${error instanceof Error ? error.message : String(error)}`);
+    throw new TypeError(
+      `${describe} could not be parsed: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
   parseCache.set(key, font);
   return font;

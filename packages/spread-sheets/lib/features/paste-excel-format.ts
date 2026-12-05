@@ -18,8 +18,8 @@ export const MSO_NAMED_FORMATS: Record<string, string> = {
   'Long Time': 'h:mm:ss AM/PM',
   'Medium Time': 'h:mm AM/PM',
   'Short Time': 'hh:mm',
-  'Percent': '0.00%',
-  'Fixed': '0.00',
-  'Standard': '#,##0.00',
-  'Scientific': '0.00E+00',
+  Percent: '0.00%',
+  Fixed: '0.00',
+  Standard: '#,##0.00',
+  Scientific: '0.00E+00',
 };

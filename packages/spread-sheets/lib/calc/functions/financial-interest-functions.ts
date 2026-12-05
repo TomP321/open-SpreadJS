@@ -14,7 +14,9 @@ export const FINANCIAL_INTEREST_FUNCTIONS: DefinedFunction[] = [
     const type = args.isMissing(5) ? 0 : Math.trunc(args.number(5));
     if (type !== 0 && type !== 1) return error(ErrorCode.num);
     if (period < 1 || period > nperValue) return error(ErrorCode.num);
-    return numericOrError(ipmtValue(rate, period, nperValue, present, optional(args, 4, 0), type));
+    return numericOrError(
+      ipmtValue(rate, period, nperValue, present, optional(args, 4, 0), type),
+    );
   }),
   define('PPMT', 4, 6, (args) => {
     const rate = args.number(0);
@@ -24,8 +26,18 @@ export const FINANCIAL_INTEREST_FUNCTIONS: DefinedFunction[] = [
     // TASK 124 (measured): PPMT clamps any non-zero type to 1 (PPMT(…,2)/(…,-1) == PPMT(…,1)).
     const type = !args.isMissing(5) && args.number(5) !== 0 ? 1 : 0;
     if (period < 1 || period > nperValue) return error(ErrorCode.num);
-    const interest = ipmtValue(rate, period, nperValue, present, optional(args, 4, 0), type);
-    return numericOrError(forMath(pmt(rate, nperValue, present, optional(args, 4, 0), type)) - interest);
+    const interest = ipmtValue(
+      rate,
+      period,
+      nperValue,
+      present,
+      optional(args, 4, 0),
+      type,
+    );
+    return numericOrError(
+      forMath(pmt(rate, nperValue, present, optional(args, 4, 0), type)) -
+        interest,
+    );
   }),
   define('CUMIPMT', 6, 6, (args) => {
     const rate = args.number(0);
@@ -37,7 +49,8 @@ export const FINANCIAL_INTEREST_FUNCTIONS: DefinedFunction[] = [
     const end = Math.trunc(args.number(4));
     const type = Math.trunc(args.number(5));
     if (type !== 0 && type !== 1) return error(ErrorCode.num);
-    if (start < 1 || end > nperValue || start > end) return error(ErrorCode.num);
+    if (start < 1 || end > nperValue || start > end)
+      return error(ErrorCode.num);
     let sum = 0;
     for (let period = start; period <= end; period++)
       sum += ipmtValue(rate, period, nperValue, present, 0, type);
@@ -52,10 +65,13 @@ export const FINANCIAL_INTEREST_FUNCTIONS: DefinedFunction[] = [
     const end = Math.trunc(args.number(4));
     const type = Math.trunc(args.number(5));
     if (type !== 0 && type !== 1) return error(ErrorCode.num);
-    if (start < 1 || end > nperValue || start > end) return error(ErrorCode.num);
+    if (start < 1 || end > nperValue || start > end)
+      return error(ErrorCode.num);
     let sum = 0;
     for (let period = start; period <= end; period++)
-      sum += forMath(pmt(rate, nperValue, present, 0, type)) - ipmtValue(rate, period, nperValue, present, 0, type);
+      sum +=
+        forMath(pmt(rate, nperValue, present, 0, type)) -
+        ipmtValue(rate, period, nperValue, present, 0, type);
     return numericOrError(sum);
   }),
 ];

@@ -8,7 +8,9 @@ export const STAT_CHI_SQUARE_FUNCTIONS: DefinedFunction[] = [
     const x = args.number(0);
     const df = Math.trunc(args.number(1));
     if (x < 0 || df < 1) return error(ErrorCode.num);
-    return numeric(distributionBool(args, 2) ? chiSquareCdf(x, df) : chiSquarePdf(x, df));
+    return numeric(
+      distributionBool(args, 2) ? chiSquareCdf(x, df) : chiSquarePdf(x, df),
+    );
   }),
   define('CHISQ.DIST.RT', 2, 2, (args) => {
     const x = args.number(0);

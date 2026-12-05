@@ -59,11 +59,13 @@ riferiscono al viewport, salvo che tu specifichi un'altra area del foglio:
 A1 corrisponde a `(0, 0)`, non a `(1, 1)`.
 
 **Wrong:**
+
 ```ts
 sheet.setValue(0, 1, '=A1+2');
 ```
 
 **Correct:**
+
 ```ts
 import { GC } from '@sheetsmith/spread-sheets';
 
@@ -80,6 +82,7 @@ Un'eccezione durante l'aggiornamento può lasciare il rendering sospeso;
 sospendere il solo rendering non raggruppa i ricalcoli delle formule.
 
 **Wrong:**
+
 ```ts
 workbook.suspendPaint();
 sheet.setArray(0, 0, [[10], [20], [30]]);
@@ -140,6 +143,7 @@ La presenza del tipo di cella per i barcode non implica che le relative formule
 siano già registrate.
 
 **Wrong:**
+
 ```ts
 import { GC } from '@sheetsmith/spread-sheets';
 // Manca l'import dell'add-on I/O.
@@ -200,12 +204,21 @@ restituisce `null` prima dell'inizializzazione e dopo lo smontaggio.
 Le modifiche alle celle vanno gestite nel workbook, non nello stato React.
 
 ```tsx
-import { SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets } from '@sheetsmith/spread-sheets-react';
+import {
+  SpreadSheets,
+  SpreadSheetsProvider,
+  Worksheet,
+  useSpreadSheets,
+} from '@sheetsmith/spread-sheets-react';
 import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 function RefreshButton() {
   const workbook = useSpreadSheets();
-  return <button disabled={!workbook} onClick={() => workbook?.refresh()}>Aggiorna</button>;
+  return (
+    <button disabled={!workbook} onClick={() => workbook?.refresh()}>
+      Aggiorna
+    </button>
+  );
 }
 
 export function Spreadsheet() {

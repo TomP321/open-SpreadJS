@@ -38,7 +38,11 @@ const builtinActions: BuiltinAction[] = [
 ];
 
 /** Applies an action directly. Undo/redo snapshots are handled by the designer. */
-export function applyBuiltin(d: Designer, name: string, args: Record<string, unknown> = {}): boolean | void {
+export function applyBuiltin(
+  d: Designer,
+  name: string,
+  args: Record<string, unknown> = {},
+): boolean | void {
   const value = args.value;
   const sheet = activeSheet(d);
   for (const apply of builtinActions) {

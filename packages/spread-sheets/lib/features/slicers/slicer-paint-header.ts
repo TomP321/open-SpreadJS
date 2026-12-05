@@ -7,7 +7,13 @@ import { ellipsis } from './slicer-paint-text.ts';
 import { paintMultiIcon, paintFunnel } from './slicer-paint-icons.ts';
 import { SLICER_ITEM_LEFT, SLICER_HEADER_HEIGHT } from './types.ts';
 
-export function paintHeader(ctx: CanvasRenderingContext2D, style: SlicerStyle, state: PaintState, width: number, layout: SlicerLayout): void {
+export function paintHeader(
+  ctx: CanvasRenderingContext2D,
+  style: SlicerStyle,
+  state: PaintState,
+  width: number,
+  layout: SlicerLayout,
+): void {
   const json = style.info('headerStyle')?.raw();
   ctx.font = canvasFont(json, state.zoom, 'bold 11pt calibri');
   ctx.fillStyle = resolveSlicerColor(String(json?.foreColor ?? 'black'));
@@ -17,9 +23,19 @@ export function paintHeader(ctx: CanvasRenderingContext2D, style: SlicerStyle, s
   const multiX = width - 53;
   const centerY = Math.round(layout.headerHeight / 2);
   if (state.multiSelect) paintIconBox(ctx, multiX - 4);
-  ctx.fillText(ellipsis(ctx, state.caption, 10, multiX - 14), 10, centerY + state.zoom);
+  ctx.fillText(
+    ellipsis(ctx, state.caption, 10, multiX - 14),
+    10,
+    centerY + state.zoom,
+  );
   paintMultiIcon(ctx, multiX, centerY, state.zoom);
-  paintFunnel(ctx, funnelX, centerY, state.zoom, state.filtered || state.hoverIcon === 'clear');
+  paintFunnel(
+    ctx,
+    funnelX,
+    centerY,
+    state.zoom,
+    state.filtered || state.hoverIcon === 'clear',
+  );
   paintHeaderLine(ctx, style, width);
 }
 
@@ -44,11 +60,22 @@ function paintIconBox(ctx: CanvasRenderingContext2D, x: number): void {
  * colour, then 50% mixed with white — light1 #adcdea, light2 #f6be98,
  * dark3/other1 #d2d2d2, light4 #ffdf80; drawn 2px from the item margin.
  */
-function paintHeaderLine(ctx: CanvasRenderingContext2D, style: SlicerStyle, width: number): void {
+function paintHeaderLine(
+  ctx: CanvasRenderingContext2D,
+  style: SlicerStyle,
+  width: number,
+): void {
   const json = style.info('headerStyle')?.raw();
   const bottom = asRecord(json?.borderBottom);
   const token = resolveSlicerColor(String(bottom?.borderColor ?? ''));
-  const color = /^#[0-9a-fA-F]{6}$/.test(token) ? mixHex(token, '#ffffff', 0.5) : '#adcdea';
+  const color = /^#[0-9a-fA-F]{6}$/.test(token)
+    ? mixHex(token, '#ffffff', 0.5)
+    : '#adcdea';
   ctx.fillStyle = color;
-  ctx.fillRect(SLICER_ITEM_LEFT, SLICER_HEADER_HEIGHT - 1, width - SLICER_ITEM_LEFT - 1, 2);
+  ctx.fillRect(
+    SLICER_ITEM_LEFT,
+    SLICER_HEADER_HEIGHT - 1,
+    width - SLICER_ITEM_LEFT - 1,
+    2,
+  );
 }

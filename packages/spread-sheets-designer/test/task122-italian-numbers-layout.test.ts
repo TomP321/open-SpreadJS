@@ -42,17 +42,28 @@ describe('culture-aware number text (TASK 122)', () => {
 });
 
 describe('Italian label-fit layout (TASK 122)', () => {
-  const css = readFileSync(fileURLToPath(new URL('../lib/styles.css', import.meta.url)), 'utf8');
+  const css = readFileSync(
+    fileURLToPath(new URL('../lib/styles.css', import.meta.url)),
+    'utf8',
+  );
   it.each([
     'ribbon.orientation',
     'ribbon.formulaMathTrig',
     'ribbon.templateDesignMode',
-  ])('the big-command %s widens to min-content instead of clipping the word', (command) => {
-    expect(css).toContain(`.gc-designer-ribbon-list-large[data-command="${command}"]`);
-  });
+  ])(
+    'the big-command %s widens to min-content instead of clipping the word',
+    (command) => {
+      expect(css).toContain(
+        `.gc-designer-ribbon-list-large[data-command="${command}"]`,
+      );
+    },
+  );
   it('the widening rule carries min-width:min-content only (no max-width override)', () => {
     const block = css.slice(css.indexOf('TASK 122: Italian captions'));
-    const rule = block.slice(0, block.indexOf('min-width: min-content; }') + 30);
+    const rule = block.slice(
+      0,
+      block.indexOf('min-width: min-content; }') + 30,
+    );
     expect(rule).toContain('min-width: min-content;');
     expect(rule).not.toContain('max-width');
   });

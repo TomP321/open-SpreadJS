@@ -9,11 +9,22 @@ import { ShapeGalleryTile } from './ShapeGalleryTile.tsx';
 export const ShapeGalleryMenu: FC = () => {
   const d = useDesigner();
   return (
-    <Flex vertical gap="middle" role="menu" aria-label={resource(d, '${res.ribbon.commands.insertShapeText}') || 'Shapes'}>
+    <Flex
+      vertical
+      gap="middle"
+      role="menu"
+      aria-label={
+        resource(d, '${res.ribbon.commands.insertShapeText}') || 'Shapes'
+      }
+    >
       {shapeGalleryGroups.map((group) => (
         <GalleryGroup key={group.title} title={resource(d, group.title)}>
           {group.items.map((item) => (
-            <ShapeGalleryTile key={item.id} item={item} groupTitle={group.title} />
+            <ShapeGalleryTile
+              key={item.id}
+              item={item}
+              groupTitle={group.title}
+            />
           ))}
         </GalleryGroup>
       ))}

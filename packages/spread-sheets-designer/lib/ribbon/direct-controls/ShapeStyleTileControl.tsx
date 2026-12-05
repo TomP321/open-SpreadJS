@@ -9,7 +9,9 @@ export interface ShapeStyleTileControlProps {
   name: string;
 }
 
-export const ShapeStyleTileControl: FC<ShapeStyleTileControlProps> = ({ name }) => {
+export const ShapeStyleTileControl: FC<ShapeStyleTileControlProps> = ({
+  name,
+}) => {
   const designer = useDesigner();
   const { token } = theme.useToken();
   const command = commandOf(designer, name);
@@ -25,7 +27,11 @@ export const ShapeStyleTileControl: FC<ShapeStyleTileControlProps> = ({ name }) 
         data-command={`ribbon.${name}`}
         disabled={disabled}
         type="text"
-        style={{ padding: token.paddingXXS, height: 'auto', fontFamily: token.fontFamily }}
+        style={{
+          padding: token.paddingXXS,
+          height: 'auto',
+          fontFamily: token.fontFamily,
+        }}
         onClick={(event) => {
           event.stopPropagation();
           if (disabled) return;

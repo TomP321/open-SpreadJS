@@ -32,14 +32,22 @@ export interface HeaderEdges {
   left: boolean;
 }
 
-export function cellIsText(sheet: Worksheet, row: number, col: number): boolean {
+export function cellIsText(
+  sheet: Worksheet,
+  row: number,
+  col: number,
+): boolean {
   const value = sheet.getValue(row, col);
   return typeof value === 'string' && value.trim() !== '';
 }
 
 function cellIsBlank(sheet: Worksheet, row: number, col: number): boolean {
   const value = sheet.getValue(row, col);
-  return value === null || value === undefined || (typeof value === 'string' && value.trim() === '');
+  return (
+    value === null ||
+    value === undefined ||
+    (typeof value === 'string' && value.trim() === '')
+  );
 }
 
 export function headerEdgesOf(sheet: Worksheet, rect: RectLike): HeaderEdges {
@@ -47,12 +55,20 @@ export function headerEdgesOf(sheet: Worksheet, rect: RectLike): HeaderEdges {
   // RectLike omits the optional sheet name carried by qualified parsed rectangles.
   const qualified = (rect as { sheet?: string }).sheet;
   // The sheet host may expose the workbook lookup without declaring it in its structural type.
-  if (qualified) sheet = (sheet.parent as { getSheetFromName?: (name: string) => Worksheet | null } | undefined)?.getSheetFromName?.(qualified) ?? sheet;
+  if (qualified)
+    sheet =
+      (
+        sheet.parent as
+          { getSheetFromName?: (name: string) => Worksheet | null } | undefined
+      )?.getSheetFromName?.(qualified) ?? sheet;
   const { row, col, rowCount, colCount } = rect;
   const cornerBlank = cellIsBlank(sheet, row, col);
-  const top = colCount > 1 && (cornerBlank || cellIsText(sheet, row, col + colCount - 1));
-  const left = rowCount > 1 && (cornerBlank || cellIsText(sheet, row + rowCount - 1, col));
-  if (rowCount - (top ? 1 : 0) <= 0 || colCount - (left ? 1 : 0) <= 0) return { top: false, left: false };
+  const top =
+    colCount > 1 && (cornerBlank || cellIsText(sheet, row, col + colCount - 1));
+  const left =
+    rowCount > 1 && (cornerBlank || cellIsText(sheet, row + rowCount - 1, col));
+  if (rowCount - (top ? 1 : 0) <= 0 || colCount - (left ? 1 : 0) <= 0)
+    return { top: false, left: false };
   return { top, left };
 }
 

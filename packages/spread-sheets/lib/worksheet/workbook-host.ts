@@ -7,7 +7,6 @@ import type { EventInfo } from '../events.ts';
 import type { ScenarioManager } from '../features/scenarios.ts';
 import type { NamedCellTemplatesManager } from '../named-cell-templates.ts';
 
-
 /**
  * The structural surface of `Workbook` that `Worksheet` uses through its
  * parent link. Declared here (instead of importing `workbook.ts`) so the
@@ -47,6 +46,15 @@ export interface WorkbookHost {
   /** Workbook named cell templates (`applyNamedCellTemplate` source, TASK 105). */
   readonly namedCellTemplates: NamedCellTemplatesManager;
   /** Collaboration recorder hook (`Workbook.collaboration`, TASK 44 item 4). */
-  collaboration?: { _recordValue(sheetName: string, row: number, col: number, value: unknown): void } | undefined;
+  collaboration?:
+    | {
+        _recordValue(
+          sheetName: string,
+          row: number,
+          col: number,
+          value: unknown,
+        ): void;
+      }
+    | undefined;
   destroy(): void;
 }

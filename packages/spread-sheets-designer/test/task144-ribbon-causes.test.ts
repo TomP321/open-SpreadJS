@@ -10,7 +10,10 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
-import { executeDesignerBuiltin, executeDesignerSpecial } from '../lib/designer-commands.ts';
+import {
+  executeDesignerBuiltin,
+  executeDesignerSpecial,
+} from '../lib/designer-commands.ts';
 import { cellTypeSettingTemplates } from '../lib/dialogs/extra-templates.ts';
 import { showSparklineDialog } from '../lib/designer-shapes.ts';
 import { SPARK_DIALOG_SPECS } from '../lib/sparkline-dialog-specs.ts';
@@ -36,7 +39,10 @@ function makeDesigner(): any {
   sheet.setSelection(0, 0, 5, 3, S.SheetArea.user);
   // jsdom has no canvas 2D: deterministic text measuring for the auto-fit paths.
   (sheet as any).measureContext = () =>
-    ({ font: '', measureText: (text: string) => ({ width: String(text).length * 6 }) }) as unknown as CanvasRenderingContext2D;
+    ({
+      font: '',
+      measureText: (text: string) => ({ width: String(text).length * 6 }),
+    }) as unknown as CanvasRenderingContext2D;
   const dialogs: { template: string; data: Json }[] = [];
   const d = {
     gc: GC,
@@ -59,9 +65,11 @@ function makeDesigner(): any {
 }
 
 const wbJson = (d: any): Json => d.getWorkbook().toJSON() as Json;
-const sheetJson = (d: any): Json => (wbJson(d).sheets as Record<string, Json>).Data;
+const sheetJson = (d: any): Json =>
+  (wbJson(d).sheets as Record<string, Json>).Data;
 const cellStyle = (d: any, r: number, c: number): Json | undefined =>
-  (sheetJson(d).data?.dataTable?.[String(r)]?.[String(c)] as Json | undefined)?.style;
+  (sheetJson(d).data?.dataTable?.[String(r)]?.[String(c)] as Json | undefined)
+    ?.style;
 
 describe('TASK 144 designer ribbon causes (battery keys)', () => {
   let d: any;
@@ -87,7 +95,8 @@ describe('TASK 144 designer ribbon causes (battery keys)', () => {
     // The trial materialises every selected row (battery `rows: [{size:21},…]`).
     const rows = sheetJson(d).rows as unknown[];
     expect(rows.length).toBe(5);
-    for (let i = 0; i < 5; i++) expect(Number((rows[i] as Json).size)).toBeGreaterThan(0);
+    for (let i = 0; i < 5; i++)
+      expect(Number((rows[i] as Json).size)).toBeGreaterThan(0);
   });
 
   it('steps decimals like the trial on the battery payload (battery increaseDecimal/decreaseDecimal)', () => {
@@ -129,7 +138,12 @@ describe('TASK 144 designer ribbon causes (battery keys)', () => {
     expect(tables.length).toBe(1);
     // Created over the SELECTION exactly (no current-region growth), default medium2.
     // (The table JSON carries the range FLAT as row/col/rowCount/colCount members.)
-    expect(tables[0]).toMatchObject({ row: 0, col: 0, rowCount: 5, colCount: 3 });
+    expect(tables[0]).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 5,
+      colCount: 3,
+    });
     expect(tables[0].style).toBe('medium2');
     expect(tables[0].showResizeHandle).toBe(true);
   });
@@ -196,9 +210,17 @@ describe('TASK 144 designer ribbon causes (battery keys)', () => {
       applied.push(name);
     };
     for (const name of [
-      'ribbonButtonButtonCellType', 'checkboxCellType', 'comboBoxCellType', 'fileUploadCellType',
-      'hyperlinkCellType', 'rangeTemplateCellType', 'dataObjectCellType', 'diagonalCellType',
-      'checkboxListCellType', 'radioListCellType', 'buttonListCellType',
+      'ribbonButtonButtonCellType',
+      'checkboxCellType',
+      'comboBoxCellType',
+      'fileUploadCellType',
+      'hyperlinkCellType',
+      'rangeTemplateCellType',
+      'dataObjectCellType',
+      'diagonalCellType',
+      'checkboxListCellType',
+      'radioListCellType',
+      'buttonListCellType',
     ]) {
       executeDesignerBuiltin(d, name, name, {});
       expect(applied, name).toEqual([name]);
@@ -209,7 +231,9 @@ describe('TASK 144 designer ribbon causes (battery keys)', () => {
   it('carries the 11 CellTypes setting templates with the transcribed dialog titles (battery *CellType.postOverlays.titles)', () => {
     // Titles transcribed from the running official UI (clean-room), pinned for the battery's
     // overlay-title comparison.
-    const titles = new Map(cellTypeSettingTemplates.map((t) => [t.templateName, t.title]));
+    const titles = new Map(
+      cellTypeSettingTemplates.map((t) => [t.templateName, t.title]),
+    );
     for (const [template, title] of [
       ['buttonCellTypeDialogTemplate', 'Button CellType'],
       ['buttonListCellTypeDialogTemplate', 'ButtonList CellType'],
@@ -222,7 +246,8 @@ describe('TASK 144 designer ribbon causes (battery keys)', () => {
       ['hyperlinkCellTypeDialogTemplate', 'HyperLink CellType'],
       ['radioListCellTypeDialogTemplate', 'Radio List CellType'],
       ['rangeTemplateCellTypeDialogTemplate', 'Range Template'],
-    ]) expect(titles.get(template), template).toBe(title);
+    ])
+      expect(titles.get(template), template).toBe(title);
   });
 
   it('leaves the workbook untouched on a bare insertFormControlShape execute (battery insertFormControlShape)', () => {
@@ -234,7 +259,12 @@ describe('TASK 144 designer ribbon causes (battery keys)', () => {
     const before = JSON.stringify(wbJson(d));
     d.executeSpecial = (name: string, value: unknown, propertyName?: string) =>
       executeDesignerSpecial(d, name, value, propertyName);
-    executeDesignerBuiltin(d, 'insertFormControlShape', 'insertFormControlShape', {});
+    executeDesignerBuiltin(
+      d,
+      'insertFormControlShape',
+      'insertFormControlShape',
+      {},
+    );
     expect(JSON.stringify(wbJson(d))).toBe(before);
     expect(d.dialogs.length).toBe(0);
   });

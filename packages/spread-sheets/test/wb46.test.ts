@@ -17,7 +17,13 @@ import { GC, Spread } from '../lib/main.ts';
 import type { Worksheet } from '../lib/worksheet.ts';
 import { PivotTableStyle, PivotTableTheme } from '../lib/pivot/theme.ts';
 
-const { Workbook, Worksheet: WorksheetCtor, Range, Style, LineBorder } = Spread.Sheets;
+const {
+  Workbook,
+  Worksheet: WorksheetCtor,
+  Range,
+  Style,
+  LineBorder,
+} = Spread.Sheets;
 const AutoMerge = Spread.Sheets.AutoMerge as unknown as {
   AutoMergeDirection: Record<string, number>;
   AutoMergeMode: Record<string, number>;
@@ -40,55 +46,459 @@ describe('Worksheet.fillAuto (trial-matched rules)', () => {
   }
   const date = (day: number) => new Date(2020, 0, day);
   const cases: Case[] = [
-    { name: 'num12', start: [0, 0, 2, 1], whole: [0, 0, 6, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); }, values: [[1], [2], [3], [4], [5], [6]] },
-    { name: 'num13', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 3); }, values: [[1], [3], [5], [7], [9]] },
-    { name: 'num3', start: [0, 0, 3, 1], whole: [0, 0, 6, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); s.setValue(2, 0, 3); }, values: [[1], [2], [3], [4], [5], [6]] },
-    { name: 'num9', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 9); s.setValue(1, 0, 10); }, values: [[9], [10], [11], [12]] },
-    { name: 'single7', start: [0, 0, 1, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => s.setValue(0, 0, 7), values: [[7], [8], [9], [10]] },
-    { name: 'zeroStep', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 3); s.setValue(1, 0, 3); }, values: [[3], [3], [3], [3], [3]] },
-    { name: 'linear', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 1, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); }, values: [[1], [2], [3], [4], [5]] },
-    { name: 'growth', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 2, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); }, values: [[1], [2], [4], [8]] },
-    { name: 'growth3', start: [0, 0, 3, 1], whole: [0, 0, 5, 1], opts: { fillType: 2, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 2); s.setValue(1, 0, 4); s.setValue(2, 0, 8); }, values: [[2], [4], [8], [16], [32]] },
-    { name: 'date12', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, date(2)); s.setValue(1, 0, date(3)); }, values: [[date(2)], [date(3)], [date(4)], [date(5)], [date(6)]] },
-    { name: 'dateW', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, date(2)); s.setValue(1, 0, date(9)); }, values: [[date(2)], [date(9)], [date(16)], [date(23)]] },
-    { name: 'dates3', start: [0, 0, 3, 1], whole: [0, 0, 6, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, date(2)); s.setValue(1, 0, date(4)); s.setValue(2, 0, date(6)); }, values: [[date(2)], [date(4)], [date(6)], [date(8)], [date(10)], [date(12)]] },
-    { name: 'singleDate', start: [0, 0, 1, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => s.setValue(0, 0, date(2)), values: [[date(2)], [date(3)], [date(4)], [date(5)]] },
-    { name: 'dateFillCopiesFirst', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 3, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, date(2)); s.setValue(1, 0, date(3)); }, values: [[date(2)], [date(2)], [date(2)], [date(2)]] },
-    { name: 'dirDownCopiesFirst', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 0, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); }, values: [[1], [1], [1], [1], [1]] },
-    { name: 'item12', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'Item 1'); s.setValue(1, 0, 'Item 2'); }, values: [['Item 1'], ['Item 2'], ['Item 3'], ['Item 4']] },
-    { name: 'item001', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'Item 001'); s.setValue(1, 0, 'Item 002'); }, values: [['Item 001'], ['Item 002'], ['Item 003'], ['Item 004']] },
-    { name: 'singleItem', start: [0, 0, 1, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => s.setValue(0, 0, 'Item 1'), values: [['Item 1'], ['Item 2'], ['Item 3'], ['Item 4']] },
-    { name: 'textDelta', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'a1'); s.setValue(1, 0, 'a2'); }, values: [['a1'], ['a2'], ['a3'], ['a4']] },
-    { name: 'mixCopy', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'a1'); s.setValue(1, 0, 'a1'); }, values: [['a1'], ['a1'], ['a1'], ['a1']] },
-    { name: 'txtCopy', start: [0, 0, 2, 1], whole: [0, 0, 3, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'same'); s.setValue(1, 0, 'same'); }, values: [['same'], ['same'], ['same']] },
-    { name: 'fooBarRepeats', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'foo'); s.setValue(1, 0, 'bar'); }, values: [['foo'], ['bar'], ['foo'], ['bar']] },
-    { name: 'months', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'Jan'); s.setValue(1, 0, 'Feb'); }, values: [['Jan'], ['Feb'], ['Mar'], ['Apr'], ['May']] },
-    { name: 'singleMonth', start: [0, 0, 1, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => s.setValue(0, 0, 'Jan'), values: [['Jan'], ['Feb'], ['Mar'], ['Apr']] },
-    { name: 'monthWrap', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'Nov'); s.setValue(1, 0, 'Dec'); }, values: [['Nov'], ['Dec'], ['Jan'], ['Feb'], ['Mar']] },
-    { name: 'dayWrap', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'Friday'); s.setValue(1, 0, 'Saturday'); }, values: [['Friday'], ['Saturday'], ['Sunday'], ['Monday']] },
-    { name: 'quarter', start: [0, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 'Q1'); s.setValue(1, 0, 'Q2'); }, values: [['Q1'], ['Q2'], ['Q3'], ['Q4']] },
-    { name: 'across', start: [0, 0, 1, 2], whole: [0, 0, 1, 4], opts: { fillType: 4, series: 1, direction: 1 }, setup: s => { s.setValue(0, 0, 1); s.setValue(0, 1, 2); }, values: [[1, 2, 3, 4]] },
-    { name: 'up', start: [2, 0, 2, 1], whole: [0, 0, 4, 1], opts: { fillType: 4, series: 0, direction: 2 }, setup: s => { s.setValue(2, 0, 3); s.setValue(3, 0, 4); }, values: [[1], [2], [3], [4]] },
-    { name: 'left', start: [0, 2, 1, 2], whole: [0, 0, 1, 4], opts: { fillType: 4, series: 1, direction: 0 }, setup: s => { s.setValue(0, 2, 3); s.setValue(0, 3, 4); }, values: [[1, 2, 3, 4]] },
-    { name: 'multiCol', start: [0, 0, 2, 2], whole: [0, 0, 4, 2], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); s.setValue(0, 1, 10); s.setValue(1, 1, 20); }, values: [[1, 10], [2, 20], [3, 30], [4, 40]] },
-    { name: 'bothInvalidSeries', start: [0, 0, 2, 2], whole: [0, 0, 4, 2], opts: { fillType: 4, series: undefined as never, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); s.setValue(0, 1, 3); s.setValue(1, 1, 4); }, values: [[1, 3], [2, 4], [3, 5], [4, 6]] },
-    { name: 'mixedTypesNoFill', start: [0, 0, 2, 1], whole: [2, 0, 2, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 5); s.setValue(1, 0, 'x'); }, values: [[null], [null]] },
-    { name: 'invalidFillType', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 9, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); }, values: [[1], [2], [null], [null], [null]] },
-    { name: 'invalidSeriesFillsAsColumn', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 4, series: 99, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); }, values: [[1], [2], [3], [4], [5]] },
-    { name: 'invalidDirection', start: [0, 0, 2, 1], whole: [0, 0, 5, 1], opts: { fillType: 4, series: 0, direction: 99 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); }, values: [[1], [2], [null], [null], [null]] },
-    { name: 'disjointWhole', start: [0, 0, 2, 1], whole: [2, 0, 3, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); }, values: [[null], [null], [null]] },
-    { name: 'wholeInsideStart', start: [0, 0, 3, 1], whole: [1, 0, 1, 1], opts: { fillType: 4, series: 0, direction: 3 }, setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); s.setValue(2, 0, 3); }, values: [[2]] }, // trial: nothing changes inside the start range
+    {
+      name: 'num12',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 6, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+      },
+      values: [[1], [2], [3], [4], [5], [6]],
+    },
+    {
+      name: 'num13',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 3);
+      },
+      values: [[1], [3], [5], [7], [9]],
+    },
+    {
+      name: 'num3',
+      start: [0, 0, 3, 1],
+      whole: [0, 0, 6, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+        s.setValue(2, 0, 3);
+      },
+      values: [[1], [2], [3], [4], [5], [6]],
+    },
+    {
+      name: 'num9',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 9);
+        s.setValue(1, 0, 10);
+      },
+      values: [[9], [10], [11], [12]],
+    },
+    {
+      name: 'single7',
+      start: [0, 0, 1, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => s.setValue(0, 0, 7),
+      values: [[7], [8], [9], [10]],
+    },
+    {
+      name: 'zeroStep',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 3);
+        s.setValue(1, 0, 3);
+      },
+      values: [[3], [3], [3], [3], [3]],
+    },
+    {
+      name: 'linear',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 1, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+      },
+      values: [[1], [2], [3], [4], [5]],
+    },
+    {
+      name: 'growth',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 2, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+      },
+      values: [[1], [2], [4], [8]],
+    },
+    {
+      name: 'growth3',
+      start: [0, 0, 3, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 2, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 2);
+        s.setValue(1, 0, 4);
+        s.setValue(2, 0, 8);
+      },
+      values: [[2], [4], [8], [16], [32]],
+    },
+    {
+      name: 'date12',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, date(2));
+        s.setValue(1, 0, date(3));
+      },
+      values: [[date(2)], [date(3)], [date(4)], [date(5)], [date(6)]],
+    },
+    {
+      name: 'dateW',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, date(2));
+        s.setValue(1, 0, date(9));
+      },
+      values: [[date(2)], [date(9)], [date(16)], [date(23)]],
+    },
+    {
+      name: 'dates3',
+      start: [0, 0, 3, 1],
+      whole: [0, 0, 6, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, date(2));
+        s.setValue(1, 0, date(4));
+        s.setValue(2, 0, date(6));
+      },
+      values: [
+        [date(2)],
+        [date(4)],
+        [date(6)],
+        [date(8)],
+        [date(10)],
+        [date(12)],
+      ],
+    },
+    {
+      name: 'singleDate',
+      start: [0, 0, 1, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => s.setValue(0, 0, date(2)),
+      values: [[date(2)], [date(3)], [date(4)], [date(5)]],
+    },
+    {
+      name: 'dateFillCopiesFirst',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 3, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, date(2));
+        s.setValue(1, 0, date(3));
+      },
+      values: [[date(2)], [date(2)], [date(2)], [date(2)]],
+    },
+    {
+      name: 'dirDownCopiesFirst',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 0, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+      },
+      values: [[1], [1], [1], [1], [1]],
+    },
+    {
+      name: 'item12',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'Item 1');
+        s.setValue(1, 0, 'Item 2');
+      },
+      values: [['Item 1'], ['Item 2'], ['Item 3'], ['Item 4']],
+    },
+    {
+      name: 'item001',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'Item 001');
+        s.setValue(1, 0, 'Item 002');
+      },
+      values: [['Item 001'], ['Item 002'], ['Item 003'], ['Item 004']],
+    },
+    {
+      name: 'singleItem',
+      start: [0, 0, 1, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => s.setValue(0, 0, 'Item 1'),
+      values: [['Item 1'], ['Item 2'], ['Item 3'], ['Item 4']],
+    },
+    {
+      name: 'textDelta',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'a1');
+        s.setValue(1, 0, 'a2');
+      },
+      values: [['a1'], ['a2'], ['a3'], ['a4']],
+    },
+    {
+      name: 'mixCopy',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'a1');
+        s.setValue(1, 0, 'a1');
+      },
+      values: [['a1'], ['a1'], ['a1'], ['a1']],
+    },
+    {
+      name: 'txtCopy',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 3, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'same');
+        s.setValue(1, 0, 'same');
+      },
+      values: [['same'], ['same'], ['same']],
+    },
+    {
+      name: 'fooBarRepeats',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'foo');
+        s.setValue(1, 0, 'bar');
+      },
+      values: [['foo'], ['bar'], ['foo'], ['bar']],
+    },
+    {
+      name: 'months',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'Jan');
+        s.setValue(1, 0, 'Feb');
+      },
+      values: [['Jan'], ['Feb'], ['Mar'], ['Apr'], ['May']],
+    },
+    {
+      name: 'singleMonth',
+      start: [0, 0, 1, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => s.setValue(0, 0, 'Jan'),
+      values: [['Jan'], ['Feb'], ['Mar'], ['Apr']],
+    },
+    {
+      name: 'monthWrap',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'Nov');
+        s.setValue(1, 0, 'Dec');
+      },
+      values: [['Nov'], ['Dec'], ['Jan'], ['Feb'], ['Mar']],
+    },
+    {
+      name: 'dayWrap',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'Friday');
+        s.setValue(1, 0, 'Saturday');
+      },
+      values: [['Friday'], ['Saturday'], ['Sunday'], ['Monday']],
+    },
+    {
+      name: 'quarter',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 'Q1');
+        s.setValue(1, 0, 'Q2');
+      },
+      values: [['Q1'], ['Q2'], ['Q3'], ['Q4']],
+    },
+    {
+      name: 'across',
+      start: [0, 0, 1, 2],
+      whole: [0, 0, 1, 4],
+      opts: { fillType: 4, series: 1, direction: 1 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(0, 1, 2);
+      },
+      values: [[1, 2, 3, 4]],
+    },
+    {
+      name: 'up',
+      start: [2, 0, 2, 1],
+      whole: [0, 0, 4, 1],
+      opts: { fillType: 4, series: 0, direction: 2 },
+      setup: (s) => {
+        s.setValue(2, 0, 3);
+        s.setValue(3, 0, 4);
+      },
+      values: [[1], [2], [3], [4]],
+    },
+    {
+      name: 'left',
+      start: [0, 2, 1, 2],
+      whole: [0, 0, 1, 4],
+      opts: { fillType: 4, series: 1, direction: 0 },
+      setup: (s) => {
+        s.setValue(0, 2, 3);
+        s.setValue(0, 3, 4);
+      },
+      values: [[1, 2, 3, 4]],
+    },
+    {
+      name: 'multiCol',
+      start: [0, 0, 2, 2],
+      whole: [0, 0, 4, 2],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+        s.setValue(0, 1, 10);
+        s.setValue(1, 1, 20);
+      },
+      values: [
+        [1, 10],
+        [2, 20],
+        [3, 30],
+        [4, 40],
+      ],
+    },
+    {
+      name: 'bothInvalidSeries',
+      start: [0, 0, 2, 2],
+      whole: [0, 0, 4, 2],
+      opts: { fillType: 4, series: undefined as never, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+        s.setValue(0, 1, 3);
+        s.setValue(1, 1, 4);
+      },
+      values: [
+        [1, 3],
+        [2, 4],
+        [3, 5],
+        [4, 6],
+      ],
+    },
+    {
+      name: 'mixedTypesNoFill',
+      start: [0, 0, 2, 1],
+      whole: [2, 0, 2, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 5);
+        s.setValue(1, 0, 'x');
+      },
+      values: [[null], [null]],
+    },
+    {
+      name: 'invalidFillType',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 9, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+      },
+      values: [[1], [2], [null], [null], [null]],
+    },
+    {
+      name: 'invalidSeriesFillsAsColumn',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 4, series: 99, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+      },
+      values: [[1], [2], [3], [4], [5]],
+    },
+    {
+      name: 'invalidDirection',
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 5, 1],
+      opts: { fillType: 4, series: 0, direction: 99 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+      },
+      values: [[1], [2], [null], [null], [null]],
+    },
+    {
+      name: 'disjointWhole',
+      start: [0, 0, 2, 1],
+      whole: [2, 0, 3, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+      },
+      values: [[null], [null], [null]],
+    },
+    {
+      name: 'wholeInsideStart',
+      start: [0, 0, 3, 1],
+      whole: [1, 0, 1, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+        s.setValue(2, 0, 3);
+      },
+      values: [[2]],
+    }, // trial: nothing changes inside the start range
     {
       name: 'formulaClean',
-      start: [0, 0, 2, 1], whole: [0, 0, 6, 1], opts: { fillType: 4, series: 0, direction: 3 },
-      setup: s => { s.setValue(0, 0, 1); s.setFormula(1, 0, '=A1+1'); },
+      start: [0, 0, 2, 1],
+      whole: [0, 0, 6, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setFormula(1, 0, '=A1+1');
+      },
       values: [[1], [2], [2], [3], [3], [4]],
       formulas: [null, 'A1+1', null, 'A3+1', null, 'A5+1'] as never,
     },
     {
       name: 'formula3',
-      start: [0, 0, 3, 1], whole: [0, 0, 6, 1], opts: { fillType: 4, series: 0, direction: 3 },
-      setup: s => { s.setValue(0, 0, 1); s.setValue(1, 0, 2); s.setFormula(2, 0, '=A1+A2'); },
+      start: [0, 0, 3, 1],
+      whole: [0, 0, 6, 1],
+      opts: { fillType: 4, series: 0, direction: 3 },
+      setup: (s) => {
+        s.setValue(0, 0, 1);
+        s.setValue(1, 0, 2);
+        s.setFormula(2, 0, '=A1+A2');
+      },
       values: [[1], [2], [3], [3], [4], [7]],
       formulas: [null, null, 'A1+A2', null, null, 'A4+A5'] as never,
     },
@@ -99,20 +509,32 @@ describe('Worksheet.fillAuto (trial-matched rules)', () => {
       const wb = new Workbook();
       const s = wb.getSheet(0);
       c.setup(s);
-      s.fillAuto(new Range(c.start[0], c.start[1], c.start[2], c.start[3]),
-        new Range(c.whole[0], c.whole[1], c.whole[2], c.whole[3]), c.opts);
-      const row0 = c.whole[0], col0 = c.whole[1];
-      const got = c.values.map((row, r) => row.map((_, col) => s.getValue(row0 + r, col0 + col)));
+      s.fillAuto(
+        new Range(c.start[0], c.start[1], c.start[2], c.start[3]),
+        new Range(c.whole[0], c.whole[1], c.whole[2], c.whole[3]),
+        c.opts,
+      );
+      const row0 = c.whole[0],
+        col0 = c.whole[1];
+      const got = c.values.map((row, r) =>
+        row.map((_, col) => s.getValue(row0 + r, col0 + col)),
+      );
       expect(got).toEqual(c.values);
       if (c.formulas)
-        expect(c.values.map((row, r) => s.getFormula(row0 + r, col0))).toEqual(c.formulas);
+        expect(c.values.map((row, r) => s.getFormula(row0 + r, col0))).toEqual(
+          c.formulas,
+        );
     });
 
   it('formats filled dates like the trial (getText "1/4/2020")', () => {
     const s = new WorksheetCtor('FillDates');
     s.setValue(0, 0, new Date(2020, 0, 2));
     s.setValue(1, 0, new Date(2020, 0, 3));
-    s.fillAuto(new Range(0, 0, 2, 1), new Range(0, 0, 5, 1), { fillType: 4, series: 0, direction: 3 });
+    s.fillAuto(new Range(0, 0, 2, 1), new Range(0, 0, 5, 1), {
+      fillType: 4,
+      series: 0,
+      direction: 3,
+    });
     expect(s.getText(2, 0)).toBe('1/4/2020');
     expect(s.getText(3, 0)).toBe('1/5/2020');
     expect(s.getText(4, 0)).toBe('1/6/2020');
@@ -134,37 +556,96 @@ describe('Worksheet.autoMerge (trial-matched semantics)', () => {
     expect(s.autoMerge(new Range(0, 0, 4, 2))).toBeUndefined();
     expect(s.getSpans()).toEqual([]); // trial: no real spans are created
     expect(s.toJSON().autoMergeRangeInfos).toEqual([
-      { range: { row: 0, col: 0, rowCount: 4, colCount: 2 }, direction: 1, mode: 0, sheetArea: 3, selectionMode: 0 },
+      {
+        range: { row: 0, col: 0, rowCount: 4, colCount: 2 },
+        direction: 1,
+        mode: 0,
+        sheetArea: 3,
+        selectionMode: 0,
+      },
     ]);
   });
   it('stores explicit direction/mode/sheetArea/selectionMode like the trial', () => {
     const variants: [string, number, number, number, number][] = [
-      ['column', AutoMerge.AutoMergeDirection.column, AutoMerge.AutoMergeMode.free, 3, 0],
-      ['row', AutoMerge.AutoMergeDirection.row, AutoMerge.AutoMergeMode.free, 3, 0],
-      ['columnRow', AutoMerge.AutoMergeDirection.columnRow, AutoMerge.AutoMergeMode.free, 3, 0],
-      ['rowColumn', AutoMerge.AutoMergeDirection.rowColumn, AutoMerge.AutoMergeMode.free, 3, 0],
-      ['restricted', AutoMerge.AutoMergeDirection.column, AutoMerge.AutoMergeMode.restricted, 3, 0],
+      [
+        'column',
+        AutoMerge.AutoMergeDirection.column,
+        AutoMerge.AutoMergeMode.free,
+        3,
+        0,
+      ],
+      [
+        'row',
+        AutoMerge.AutoMergeDirection.row,
+        AutoMerge.AutoMergeMode.free,
+        3,
+        0,
+      ],
+      [
+        'columnRow',
+        AutoMerge.AutoMergeDirection.columnRow,
+        AutoMerge.AutoMergeMode.free,
+        3,
+        0,
+      ],
+      [
+        'rowColumn',
+        AutoMerge.AutoMergeDirection.rowColumn,
+        AutoMerge.AutoMergeMode.free,
+        3,
+        0,
+      ],
+      [
+        'restricted',
+        AutoMerge.AutoMergeDirection.column,
+        AutoMerge.AutoMergeMode.restricted,
+        3,
+        0,
+      ],
     ];
     for (const [name, direction, mode, area, selection] of variants) {
       const s = new WorksheetCtor('AM');
       fill4(s);
       s.autoMerge(new Range(0, 0, 4, 2), direction, mode, area, selection);
       expect(s.toJSON().autoMergeRangeInfos, name).toEqual([
-        { range: { row: 0, col: 0, rowCount: 4, colCount: 2 }, direction, mode, sheetArea: area, selectionMode: selection },
+        {
+          range: { row: 0, col: 0, rowCount: 4, colCount: 2 },
+          direction,
+          mode,
+          sheetArea: area,
+          selectionMode: selection,
+        },
       ]);
     }
     const header = new WorksheetCtor('AMHeader');
-    header.autoMerge(new Range(0, 0, 4, 2), AutoMerge.AutoMergeDirection.column, AutoMerge.AutoMergeMode.free, 1);
-    expect((header.toJSON().autoMergeRangeInfos as Record<string, unknown>[])[0]).toMatchObject({ sheetArea: 1, selectionMode: 0 });
+    header.autoMerge(
+      new Range(0, 0, 4, 2),
+      AutoMerge.AutoMergeDirection.column,
+      AutoMerge.AutoMergeMode.free,
+      1,
+    );
+    expect(
+      (header.toJSON().autoMergeRangeInfos as Record<string, unknown>[])[0],
+    ).toMatchObject({ sheetArea: 1, selectionMode: 0 });
     const selMerged = new WorksheetCtor('AMSel');
-    selMerged.autoMerge(new Range(0, 0, 4, 2), AutoMerge.AutoMergeDirection.column, AutoMerge.AutoMergeMode.free, 2, AutoMerge.SelectionMode.merged);
-    expect((selMerged.toJSON().autoMergeRangeInfos as Record<string, unknown>[])[0]).toMatchObject({ sheetArea: 2, selectionMode: 1 });
+    selMerged.autoMerge(
+      new Range(0, 0, 4, 2),
+      AutoMerge.AutoMergeDirection.column,
+      AutoMerge.AutoMergeMode.free,
+      2,
+      AutoMerge.SelectionMode.merged,
+    );
+    expect(
+      (selMerged.toJSON().autoMergeRangeInfos as Record<string, unknown>[])[0],
+    ).toMatchObject({ sheetArea: 2, selectionMode: 1 });
   });
   it('throws the trial message when re-registering an overlapping range', () => {
     const s = new WorksheetCtor('AM');
     fill4(s);
     s.autoMerge(new Range(0, 0, 4, 2));
-    expect(() => s.autoMerge(new Range(0, 0, 4, 2))).toThrow('The range should not intersect with exsit ranges.');
+    expect(() => s.autoMerge(new Range(0, 0, 4, 2))).toThrow(
+      'The range should not intersect with exsit ranges.',
+    );
   });
   it('cancels intersecting entries with AutoMergeDirection.none', () => {
     const s = new WorksheetCtor('AM');
@@ -180,12 +661,20 @@ describe('Worksheet.autoMerge (trial-matched semantics)', () => {
     const wb = new Workbook();
     const s = wb.getSheet(0);
     fill4(s);
-    s.autoMerge(new Range(0, 0, 4, 2), AutoMerge.AutoMergeDirection.rowColumn, AutoMerge.AutoMergeMode.restricted, 3, AutoMerge.SelectionMode.merged);
+    s.autoMerge(
+      new Range(0, 0, 4, 2),
+      AutoMerge.AutoMergeDirection.rowColumn,
+      AutoMerge.AutoMergeMode.restricted,
+      3,
+      AutoMerge.SelectionMode.merged,
+    );
     const json = JSON.parse(JSON.stringify(wb.toJSON()));
     const wb2 = new Workbook();
     wb2.fromJSON(json);
     const s2 = wb2.getSheet(0);
-    expect(s2.toJSON().autoMergeRangeInfos).toEqual(s.toJSON().autoMergeRangeInfos);
+    expect(s2.toJSON().autoMergeRangeInfos).toEqual(
+      s.toJSON().autoMergeRangeInfos,
+    );
     expect(() => s2.autoMerge(new Range(1, 0, 2, 2))).toThrow('intersect');
   });
   it('ignores an undefined range and rejects non-Range numbers/objects (trial probe, TASK 105)', () => {
@@ -211,7 +700,9 @@ describe('Workbook.pageInfo (trial add-on values)', () => {
     const wb = new Workbook();
     const s = wb.getSheet(0);
     for (let r = 0; r < 40; r++) s.setValue(r, 0, r);
-    expect(wb.pageInfo(0)).toEqual({ pages: [{ row: 0, column: 0, rowCount: 40, columnCount: 1 }] });
+    expect(wb.pageInfo(0)).toEqual({
+      pages: [{ row: 0, column: 0, rowCount: 40, columnCount: 1 }],
+    });
   });
   it('without an argument answers per sheet (trial active0NoArg/active1NoArg)', () => {
     const wb = new Workbook(undefined, { sheetCount: 2 });
@@ -223,7 +714,9 @@ describe('Workbook.pageInfo (trial add-on values)', () => {
       { pages: [{ row: 0, column: 0, rowCount: 40, columnCount: 1 }] },
       { pages: [{ row: 0, column: 0, rowCount: 5, columnCount: 1 }] },
     ]);
-    expect(wb.pageInfo(1)).toEqual({ pages: [{ row: 0, column: 0, rowCount: 5, columnCount: 1 }] });
+    expect(wb.pageInfo(1)).toEqual({
+      pages: [{ row: 0, column: 0, rowCount: 5, columnCount: 1 }],
+    });
   });
   it('rejects invalid sheet indexes with the trial message', () => {
     const wb = new Workbook();
@@ -251,7 +744,9 @@ describe('Workbook default pivot/slicer/timeline themes (trial values)', () => {
     const style = wb.defaultSlicerTheme();
     expect(style).toBeDefined();
     expect(style!.name()).toBe('SlicerStyleLight2');
-    expect((wb.toJSON() as Record<string, unknown>).defaultSlicerStyle).toBeTruthy();
+    expect(
+      (wb.toJSON() as Record<string, unknown>).defaultSlicerStyle,
+    ).toBeTruthy();
   });
   it('does not resolve unregistered pivot theme names (trial PivotStyleMedium2 -> undefined)', () => {
     const wb = new Workbook();
@@ -274,7 +769,9 @@ describe('Workbook default pivot/slicer/timeline themes (trial values)', () => {
     expect(wb.defaultPivotTableTheme()).toBe(theme);
     wb.defaultSlicerTheme('SlicerStyleLight2');
     const json = JSON.parse(JSON.stringify(wb.toJSON()));
-    expect((json.defaultPivotTableStyle as Record<string, unknown>).name).toBe('objectTheme');
+    expect((json.defaultPivotTableStyle as Record<string, unknown>).name).toBe(
+      'objectTheme',
+    );
     const wb2 = new Workbook();
     wb2.fromJSON(json);
     expect(String(wb2.defaultPivotTableTheme()?.name())).toBe('objectTheme');
@@ -285,7 +782,17 @@ describe('Workbook default pivot/slicer/timeline themes (trial values)', () => {
 /* ------------------------------------------------ PivotTableStyle data members */
 
 describe('PivotTableStyle data members (d.ts contract; trial runtime needs the pivot add-on)', () => {
-  const members = ['backColor', 'foreColor', 'borderLeft', 'borderTop', 'borderRight', 'borderBottom', 'borderHorizontal', 'borderVertical', 'textDecoration'];
+  const members = [
+    'backColor',
+    'foreColor',
+    'borderLeft',
+    'borderTop',
+    'borderRight',
+    'borderBottom',
+    'borderHorizontal',
+    'borderVertical',
+    'textDecoration',
+  ];
   it('reads undefined before assignment and stores own data properties after', () => {
     const style = new PivotTableStyle();
     const styleRecord = style as unknown as Record<string, unknown>;
@@ -309,10 +816,15 @@ describe('PivotTableStyle data members (d.ts contract; trial runtime needs the p
     theme.wholeTableStyle(style);
     const json = theme.toJSON() as Record<string, Record<string, unknown>>;
     expect(json.wholeTableStyle.backColor).toBe('#ffff00');
-    expect((json.wholeTableStyle.borderHorizontal as Record<string, unknown>).color).toBe('blue');
+    expect(
+      (json.wholeTableStyle.borderHorizontal as Record<string, unknown>).color,
+    ).toBe('blue');
     const round = new PivotTableTheme();
     round.fromJSON(json);
-    expect((round.wholeTableStyle() as Record<string, unknown> | undefined)?.backColor).toBe('#ffff00');
+    expect(
+      (round.wholeTableStyle() as Record<string, unknown> | undefined)
+        ?.backColor,
+    ).toBe('#ffff00');
   });
 });
 
@@ -334,14 +846,27 @@ describe('PivotTable add/get/removeConditionalRule (d.ts contract)', () => {
     const table = sheet.pivotTables.add('PVCF', 'sourceData', 0, 0);
     // Fields are only laid out after they are placed in an area (trial contract:
     // `pivotTable.add(sourceName, displayName, fieldType[, subtotalType])`).
-    const FieldType = Pivot.PivotTableFieldType as unknown as Record<string, number>;
-    const SubtotalType = Pivot.SubtotalType as unknown as Record<string, number>;
+    const FieldType = Pivot.PivotTableFieldType as unknown as Record<
+      string,
+      number
+    >;
+    const SubtotalType = Pivot.SubtotalType as unknown as Record<
+      string,
+      number
+    >;
     table.add('Buyer', 'Buyer', FieldType.rowField!);
-    table.add('Amount', 'Sum of Amount', FieldType.valueField!, SubtotalType.sum!);
+    table.add(
+      'Amount',
+      'Sum of Amount',
+      FieldType.valueField!,
+      SubtotalType.sum!,
+    );
     return { wb, sheet, table };
   };
   const makeRule = () => {
-    const rule = new ConditionalFormatting.NormalConditionRule(ConditionalFormatting.RuleType.cellValueRule);
+    const rule = new ConditionalFormatting.NormalConditionRule(
+      ConditionalFormatting.RuleType.cellValueRule,
+    );
     rule.ruleType(ConditionalFormatting.RuleType.cellValueRule);
     rule.operator(ConditionalFormatting.ComparisonOperators.greaterThan);
     rule.value1(70);
@@ -373,7 +898,11 @@ describe('PivotTable add/get/removeConditionalRule (d.ts contract)', () => {
         const value = sheet.getValue(r, c);
         if (typeof value === 'number' && value > 70) {
           const cellStyle = sheet.getStyle(r, c);
-          if (cellStyle && String(cellStyle.backColor).toLowerCase() === 'orange') painted = true;
+          if (
+            cellStyle &&
+            String(cellStyle.backColor).toLowerCase() === 'orange'
+          )
+            painted = true;
         }
       }
     expect(painted).toBe(true);
@@ -386,7 +915,9 @@ describe('Workbook.injectAI (trial core has no runtime member; offline record)',
   it('stores a callback or environment configuration without issuing a request', () => {
     const wb = new Workbook();
     expect(wb.injectAI(() => Promise.resolve({}))).toBeUndefined();
-    expect(wb.injectAI({ http: { location: 'https://ai.invalid/ai' } })).toBeUndefined();
+    expect(
+      wb.injectAI({ http: { location: 'https://ai.invalid/ai' } }),
+    ).toBeUndefined();
     // Nothing observable is added to the workbook JSON (the trial keys match ours here).
     const keys = Object.keys(wb.toJSON());
     expect(keys).not.toContain('ai');

@@ -10,15 +10,24 @@ import type { Worksheet } from '../worksheet.ts';
  * re-emit them (a real record that lands later simply wins, like the trial's array member).
  */
 const loadedNullSlots = new WeakMap<object, Map<object, Set<number>>>();
-export function markLoadedNull(sheet: Worksheet, container: object, index: number): void {
+export function markLoadedNull(
+  sheet: Worksheet,
+  container: object,
+  index: number,
+): void {
   let byContainer = loadedNullSlots.get(sheet);
   if (!byContainer) loadedNullSlots.set(sheet, (byContainer = new Map()));
   let set = byContainer.get(container);
   if (!set) byContainer.set(container, (set = new Set()));
   set.add(index);
 }
-export function fillLoadedNulls(sheet: Worksheet, container: object, array: unknown[]): void {
+export function fillLoadedNulls(
+  sheet: Worksheet,
+  container: object,
+  array: unknown[],
+): void {
   const set = loadedNullSlots.get(sheet)?.get(container);
   if (!set) return;
-  for (const i of set) if (i < array.length && !Object.hasOwn(array, i)) array[i] = null;
+  for (const i of set)
+    if (i < array.length && !Object.hasOwn(array, i)) array[i] = null;
 }

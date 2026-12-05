@@ -11,11 +11,19 @@
  */
 import { DM_TABLE } from './barcode-dm-sizes.ts';
 import { dmEncodeBlock } from './barcode-dm-ecc.ts';
-import { asciiCodewords, base256Codewords, padCodewords } from './barcode-dm-codewords.ts';
+import {
+  asciiCodewords,
+  base256Codewords,
+  padCodewords,
+} from './barcode-dm-codewords.ts';
 import { dmPlace, dmSymbol } from './barcode-dm-symbol.ts';
 export type DMGrid = Uint8Array[];
 export { dmGenerator } from './barcode-dm-ecc.ts';
-export { randomize255State, randomize253State, padCodewords } from './barcode-dm-codewords.ts';
+export {
+  randomize255State,
+  randomize253State,
+  padCodewords,
+} from './barcode-dm-codewords.ts';
 export { dmPlacementOrder } from './barcode-dm-placement.ts';
 export { dmPlace } from './barcode-dm-symbol.ts';
 export { dmReadCodewords } from './barcode-dm-read.ts';
@@ -35,10 +43,12 @@ export function encodeDataMatrix(text: string): DMGrid | null {
     const ecBlocks: number[][] = [];
     for (let b = 0; b < entry.blocks; b++) {
       const block: number[] = [];
-      for (let i = b; i < padded.length; i += entry.blocks) block.push(padded[i]);
+      for (let i = b; i < padded.length; i += entry.blocks)
+        block.push(padded[i]);
       ecBlocks.push(dmEncodeBlock(block, Math.floor(entry.ec / entry.blocks)));
     }
-    for (let i = 0; i < Math.floor(entry.ec / entry.blocks); i++) for (const block of ecBlocks) stream.push(block[i]);
+    for (let i = 0; i < Math.floor(entry.ec / entry.blocks); i++)
+      for (const block of ecBlocks) stream.push(block[i]);
   }
   const side = Math.floor(Math.sqrt(entry.regions));
   const n = entry.region * side;

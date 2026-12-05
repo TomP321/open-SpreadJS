@@ -20,13 +20,16 @@ it('stores custom document properties and tab styles independently and restores 
   const restored = new SS.Workbook();
   restored.fromJSON(workbook.toJSON());
   expect(restored.docProps.customDocPropsManager.all()).toEqual([
-    { name: 'Reviewed', value: true }, { name: 'Count', value: 12 },
+    { name: 'Reviewed', value: true },
+    { name: 'Count', value: 12 },
   ]);
   expect(restored.sheetTabStyles.all()).toEqual(styles.all());
   restored.sheetTabStyles.remove(state, ['Sheet1']);
   restored.docProps.customDocPropsManager.remove('Reviewed');
   expect(restored.sheetTabStyles.all()).toEqual({});
-  expect(restored.docProps.customDocPropsManager.all()).toEqual([{ name: 'Count', value: 12 }]);
+  expect(restored.docProps.customDocPropsManager.all()).toEqual([
+    { name: 'Count', value: 12 },
+  ]);
   expect(styles.all()).toHaveProperty('Sheet1');
 });
 
@@ -49,9 +52,15 @@ it('round-trips workbook layout preferences, including currently unapplied optio
   const restored = new SS.Workbook();
   restored.fromJSON(workbook.toJSON());
   expect(restored.options).toMatchObject(options);
-  expect(restored.getActiveSheet().options.rowHeaderAutoText).toBe(SS.HeaderAutoText.blank);
+  expect(restored.getActiveSheet().options.rowHeaderAutoText).toBe(
+    SS.HeaderAutoText.blank,
+  );
   const geometry = tabStripGeometry(800, 400, restored.options);
-  expect(geometry).toMatchObject({ vertical: true, stripX: 0, splitter: false });
+  expect(geometry).toMatchObject({
+    vertical: true,
+    stripX: 0,
+    splitter: false,
+  });
   expect(geometry.viewportX).toBe(geometry.stripWidth);
 });
 
@@ -64,14 +73,23 @@ it('addresses cells by sheet area and includes headers in whole-axis HTML export
   expect(sheet.getValue(0, 0, SS.SheetArea.colHeader)).toBe('Amount');
   expect(sheet.getValue(0, 0, SS.SheetArea.viewport)).toBe(42);
   const whole = sheet.getRange(0, -1, 1, -1);
-  expect(whole.toHtml(SS.HeaderOptions.columnHeaders, false)).toContain('Amount');
-  expect(whole.toHtml(SS.HeaderOptions.noHeaders, false)).not.toContain('Amount');
+  expect(whole.toHtml(SS.HeaderOptions.columnHeaders, false)).toContain(
+    'Amount',
+  );
+  expect(whole.toHtml(SS.HeaderOptions.noHeaders, false)).not.toContain(
+    'Amount',
+  );
   sheet.selectionPolicy(SS.SelectionPolicy.single);
   sheet.selectionUnit(SS.SelectionUnit.row);
   sheet.setSelection(0, 0, 1, 2);
   expect(sheet.selectionPolicy()).toBe(SS.SelectionPolicy.single);
   expect(sheet.selectionUnit()).toBe(SS.SelectionUnit.row);
-  expect(sheet.getSelections()[0]).toMatchObject({ row: 0, col: 0, rowCount: 1, colCount: 2 });
+  expect(sheet.getSelections()[0]).toMatchObject({
+    row: 0,
+    col: 0,
+    rowCount: 1,
+    colCount: 2,
+  });
 });
 
 it('changes active sheet when hidden, while veryHidden remains a distinct stored value', () => {

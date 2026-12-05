@@ -21,7 +21,9 @@ function sheet(rows = 200, cols = 20) {
 describe('TASK 134 getArray/setArray bounds', () => {
   it('clamps to the sheet column count (battery B.ga_oob_cols)', () => {
     const { wb, sh } = sheet(60, 10);
-    expect(sh.getArray(0, 9, 2, 4).map((a: unknown[]) => a.length)).toEqual([1, 1]);
+    expect(sh.getArray(0, 9, 2, 4).map((a: unknown[]) => a.length)).toEqual([
+      1, 1,
+    ]);
     wb.destroy();
   });
   it('clamps to the sheet row count (battery B.ga_oob_rows)', () => {
@@ -39,9 +41,17 @@ describe('TASK 134 getArray/setArray bounds', () => {
   it('setArray drops entries that fall outside the sheet (battery B.sa_oob_rows, B.sa_oob_cols)', () => {
     const { wb, sh } = sheet(60, 10);
     sh.setArray(59, 0, [[90], [91], [92]]);
-    expect([sh.getValue(59, 0), sh.getValue(60, 0), sh.getRowCount()]).toEqual([90, null, 60]);
+    expect([sh.getValue(59, 0), sh.getValue(60, 0), sh.getRowCount()]).toEqual([
+      90,
+      null,
+      60,
+    ]);
     sh.setArray(6, 9, [[50, 51]]);
-    expect([sh.getValue(6, 9), sh.getValue(6, 10), sh.getColumnCount()]).toEqual([50, null, 10]);
+    expect([
+      sh.getValue(6, 9),
+      sh.getValue(6, 10),
+      sh.getColumnCount(),
+    ]).toEqual([50, null, 10]);
     wb.destroy();
   });
   it('setArray with a negative start changes nothing (battery B.sa_neg)', () => {
@@ -79,7 +89,11 @@ describe('TASK 134 out-of-sheet cell accessors', () => {
     sh.autoGenerateColumns = false;
     sh.bindColumns([{ name: 'id', formatter: '@' }]);
     sh.setDataSource([{ id: 1 }, { id: 2 }, { id: 3 }]);
-    expect([0, 1, 5].map((r) => sh.getFormatter(r, 0))).toEqual(['@', '@', '@']);
+    expect([0, 1, 5].map((r) => sh.getFormatter(r, 0))).toEqual([
+      '@',
+      '@',
+      '@',
+    ]);
     wb.destroy();
   });
 });
@@ -87,33 +101,59 @@ describe('TASK 134 out-of-sheet cell accessors', () => {
 describe('TASK 134 copyTo/moveTo argument validation (trial messages)', () => {
   it('rejects indexes outside [-1, count-1] with the trial wording (B.copyto_torow/-frompast/-colpast, copyTo_bothbad)', () => {
     const { wb, sh } = sheet(60, 10);
-    expect(() => sh.copyTo(0, 0, 60, 0, 2, 2, CO.value)).toThrow('Invalid to row index: 60 (must be between -1 and 59).');
-    expect(() => sh.copyTo(60, 0, 0, 5, 2, 2, CO.value)).toThrow('Invalid from row index: 60 (must be between -1 and 59).');
-    expect(() => sh.copyTo(0, 0, 0, 10, 2, 2, CO.value)).toThrow('Invalid to column index: 10 (must be between -1 and 9).');
-    expect(() => sh.copyTo(0, 10, 0, 0, 2, 2, CO.value)).toThrow('Invalid from column index: 10 (must be between -1 and 9).');
-    expect(() => sh.copyTo(60, 10, 60, 10, 2, 2, CO.value)).toThrow('Invalid from row index: 60 (must be between -1 and 59).');
+    expect(() => sh.copyTo(0, 0, 60, 0, 2, 2, CO.value)).toThrow(
+      'Invalid to row index: 60 (must be between -1 and 59).',
+    );
+    expect(() => sh.copyTo(60, 0, 0, 5, 2, 2, CO.value)).toThrow(
+      'Invalid from row index: 60 (must be between -1 and 59).',
+    );
+    expect(() => sh.copyTo(0, 0, 0, 10, 2, 2, CO.value)).toThrow(
+      'Invalid to column index: 10 (must be between -1 and 9).',
+    );
+    expect(() => sh.copyTo(0, 10, 0, 0, 2, 2, CO.value)).toThrow(
+      'Invalid from column index: 10 (must be between -1 and 9).',
+    );
+    expect(() => sh.copyTo(60, 10, 60, 10, 2, 2, CO.value)).toThrow(
+      'Invalid from row index: 60 (must be between -1 and 59).',
+    );
     wb.destroy();
   });
   it('rejects counts that do not fit from the farther start (B.copyto_topast, to_rowfit6, to_colfit, to_rc0/-rcneg)', () => {
     const { wb, sh } = sheet(60, 10);
-    expect(() => sh.copyTo(0, 0, 59, 0, 2, 2, CO.value)).toThrow('Invalid row count: 2 (must be between 1 and 1).');
+    expect(() => sh.copyTo(0, 0, 59, 0, 2, 2, CO.value)).toThrow(
+      'Invalid row count: 2 (must be between 1 and 1).',
+    );
     wb.addSheet(1);
     const sh2 = wb.getSheet(1);
     sh2.setRowCount(10);
     sh2.setColumnCount(8);
     // the remaining probes the trial measured on its 10x8 sheet (to_rc0, to_rcneg, to_cc0,
     // to_rowfit6, to_fromfit6, to_colfit)
-    expect(() => sh2.copyTo(2, 0, 2, 4, 0, 2, CO.value)).toThrow('Invalid row count: 0 (must be between 1 and 8).');
-    expect(() => sh2.copyTo(2, 0, 2, 4, -1, 2, CO.value)).toThrow('Invalid row count: -1 (must be between 1 and 8).');
-    expect(() => sh2.copyTo(2, 0, 2, 4, 2, 0, CO.value)).toThrow('Invalid column count: 0 (must be between 1 and 4).');
-    expect(() => sh2.copyTo(2, 0, 7, 0, 5, 2, CO.value)).toThrow('Invalid row count: 5 (must be between 1 and 3).');
-    expect(() => sh2.copyTo(7, 0, 2, 0, 5, 2, CO.value)).toThrow('Invalid row count: 5 (must be between 1 and 3).');
-    expect(() => sh2.copyTo(0, 2, 0, 7, 2, 2, CO.value)).toThrow('Invalid column count: 2 (must be between 1 and 1).');
+    expect(() => sh2.copyTo(2, 0, 2, 4, 0, 2, CO.value)).toThrow(
+      'Invalid row count: 0 (must be between 1 and 8).',
+    );
+    expect(() => sh2.copyTo(2, 0, 2, 4, -1, 2, CO.value)).toThrow(
+      'Invalid row count: -1 (must be between 1 and 8).',
+    );
+    expect(() => sh2.copyTo(2, 0, 2, 4, 2, 0, CO.value)).toThrow(
+      'Invalid column count: 0 (must be between 1 and 4).',
+    );
+    expect(() => sh2.copyTo(2, 0, 7, 0, 5, 2, CO.value)).toThrow(
+      'Invalid row count: 5 (must be between 1 and 3).',
+    );
+    expect(() => sh2.copyTo(7, 0, 2, 0, 5, 2, CO.value)).toThrow(
+      'Invalid row count: 5 (must be between 1 and 3).',
+    );
+    expect(() => sh2.copyTo(0, 2, 0, 7, 2, 2, CO.value)).toThrow(
+      'Invalid column count: 2 (must be between 1 and 1).',
+    );
     wb.destroy();
   });
   it('fromRow -1 means the whole column run (probe to_fromneg1)', () => {
     const { wb, sh } = sheet(10, 8);
-    expect(() => sh.copyTo(-1, 0, 2, 2, 2, 2, CO.value)).toThrow('Invalid row count: 10 (must be between 1 and 8).');
+    expect(() => sh.copyTo(-1, 0, 2, 2, 2, 2, CO.value)).toThrow(
+      'Invalid row count: 10 (must be between 1 and 8).',
+    );
     wb.destroy();
   });
   it('toRow -1 copies from row 0 (probe toNeg1)', () => {
@@ -144,24 +184,51 @@ describe('TASK 134 copyTo/moveTo content flags', () => {
     sh.addSpan(1, 0, 2, 2); // reaches row 2, outside the 2x3 source rect
     sh.copyTo(0, 0, 45, 5, 2, 3, CO.span);
     const span = sh.getSpan(46, 5);
-    expect(span && [span.row, span.col, span.rowCount, span.colCount]).toEqual([46, 5, 2, 2]);
+    expect(span && [span.row, span.col, span.rowCount, span.colCount]).toEqual([
+      46, 5, 2, 2,
+    ]);
     wb.destroy();
   });
   it('the conditionalFormat flag shifts intersecting rules; move without the flag leaves them (cfCopy, cfNoCopy, cfMoveAll)', () => {
     const { wb, sh } = sheet(100, 12);
-    const rule = sh.conditionalFormats.addCellValueRule(S.ConditionalFormatting.ComparisonOperators.greaterThan, '5', '', sty({ backColor: '#0f0' }), [new S.Range(40, 0, 2, 2)]);
+    const rule = sh.conditionalFormats.addCellValueRule(
+      S.ConditionalFormatting.ComparisonOperators.greaterThan,
+      '5',
+      '',
+      sty({ backColor: '#0f0' }),
+      [new S.Range(40, 0, 2, 2)],
+    );
     sh.copyTo(40, 0, 45, 5, 2, 2, CO.conditionalFormat);
     expect(sh.conditionalFormats.count()).toBe(2);
-    const ranges = () => Array.from({ length: sh.conditionalFormats.count() }, (_, i) => (sh.conditionalFormats.getRule(i).ranges()[0] as { row: number; col: number }).row);
+    const ranges = () =>
+      Array.from(
+        { length: sh.conditionalFormats.count() },
+        (_, i) =>
+          (
+            sh.conditionalFormats.getRule(i).ranges()[0] as {
+              row: number;
+              col: number;
+            }
+          ).row,
+      );
     expect(ranges()).toEqual([40, 45]);
     sh.conditionalFormats.removeRule(sh.conditionalFormats.getRule(1));
     sh.moveTo(40, 0, 42, 2, 2, 2, CO.value | CO.formula | CO.style | CO.span);
     expect(sh.conditionalFormats.count()).toBe(1);
-    expect(sh.conditionalFormats.getRule(0).ranges()[0]).toMatchObject({ row: 40 });
+    expect(sh.conditionalFormats.getRule(0).ranges()[0]).toMatchObject({
+      row: 40,
+    });
     sh.moveTo(40, 0, 42, 2, 2, 2, CO.all);
     expect(sh.conditionalFormats.count()).toBe(1);
-    const moved = sh.conditionalFormats.getRule(0).ranges()[0] as { row: number; col: number; rowCount: number; colCount: number };
-    expect([moved.row, moved.col, moved.rowCount, moved.colCount]).toEqual([42, 2, 2, 2]);
+    const moved = sh.conditionalFormats.getRule(0).ranges()[0] as {
+      row: number;
+      col: number;
+      rowCount: number;
+      colCount: number;
+    };
+    expect([moved.row, moved.col, moved.rowCount, moved.colCount]).toEqual([
+      42, 2, 2, 2,
+    ]);
     void rule;
     wb.destroy();
   });
@@ -183,7 +250,10 @@ describe('TASK 134 copyTo/moveTo content flags', () => {
     const { wb, sh } = sheet();
     sh.autoGenerateColumns = false;
     sh.bindColumns([{ name: 'id' }, { name: 'nm' }]);
-    sh.setDataSource([{ id: 1, nm: 'a' }, { id: 2, nm: 'b' }]);
+    sh.setDataSource([
+      { id: 1, nm: 'a' },
+      { id: 2, nm: 'b' },
+    ]);
     sh.copyTo(0, 0, 1, 0, 1, 1, CO.value);
     expect(sh.getValue(1, 0)).toBe(1);
     expect(sh.getDataItem(1)).toMatchObject({ id: 1 });
@@ -198,9 +268,16 @@ describe('TASK 134 clear and setText semantics', () => {
     sh.setStyle(10, 1, sty({ backColor: '#0000aa' }));
     sh.getCell(10, 2).tag('dt');
     sh.clear(10, 0, 1, 3);
-    expect([sh.getValue(10, 0), sh.getStyle(10, 1)?.backColor, sh.getCell(10, 2).tag()]).toEqual(['D1', '#0000aa', 'dt']);
+    expect([
+      sh.getValue(10, 0),
+      sh.getStyle(10, 1)?.backColor,
+      sh.getCell(10, 2).tag(),
+    ]).toEqual(['D1', '#0000aa', 'dt']);
     sh.clear(10, 0, 1, 3, S.SheetArea.viewport);
-    expect([sh.getValue(10, 0), sh.getStyle(10, 1)?.backColor]).toEqual(['D1', '#0000aa']);
+    expect([sh.getValue(10, 0), sh.getStyle(10, 1)?.backColor]).toEqual([
+      'D1',
+      '#0000aa',
+    ]);
     wb.destroy();
   });
   it('clearing tag/altText leaves the cell answering null (A.clear_tag, A.clear_altText)', () => {
@@ -240,7 +317,11 @@ describe('TASK 134 clear and setText semantics', () => {
   it('setValue does not coerce formula strings (A.setval_eq_early)', () => {
     const { wb, sh } = sheet();
     sh.setValue(3, 8, '=1+1');
-    expect([sh.getValue(3, 8), sh.getText(3, 8), sh.getFormula(3, 8)]).toEqual(['=1+1', '=1+1', null]);
+    expect([sh.getValue(3, 8), sh.getText(3, 8), sh.getFormula(3, 8)]).toEqual([
+      '=1+1',
+      '=1+1',
+      null,
+    ]);
     wb.destroy();
   });
 });
@@ -258,7 +339,9 @@ describe('TASK 134 style entry strictness and span clamping', () => {
     const { wb, sh } = sheet(10, 8);
     sh.addSpan(9, 6, 3, 4);
     const span = sh.getSpan(9, 6);
-    expect(span && [span.row, span.col, span.rowCount, span.colCount]).toEqual([9, 6, 1, 2]);
+    expect(span && [span.row, span.col, span.rowCount, span.colCount]).toEqual([
+      9, 6, 1, 2,
+    ]);
     wb.destroy();
   });
 });

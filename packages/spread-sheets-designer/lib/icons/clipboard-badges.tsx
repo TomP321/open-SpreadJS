@@ -6,7 +6,11 @@ import { rect, P, hair, line, g, path, dot } from './primitives.tsx';
 export const noBorderGrid = (): React.ReactElement => (
   <>
     {rect(16, 16, 13.3, 13.3, P.white, 0, P.midGray)}
-    {hair('M22.7 16v13.3M29.3 16v13.3M16 22.7h13.3M16 29.3h13.3', P.midGray, 1.1)}
+    {hair(
+      'M22.7 16v13.3M29.3 16v13.3M16 22.7h13.3M16 29.3h13.3',
+      P.midGray,
+      1.1,
+    )}
   </>
 );
 /** Blue width bar with end ticks over an outer-frame-only table — "keep column widths".
@@ -33,8 +37,26 @@ export const transposeGlyph = (): React.ReactElement => (
  *  (×4/3 units); Linked Picture shifts the whole chain left (links at CSS 0..13). */
 export const chainGlyph = (dx = 0): React.ReactElement => (
   <>
-    <rect x={13.3 + dx} y={20} width={12} height={6.7} rx={3.35} fill="none" stroke={P.accentBlue} strokeWidth={1.9} />
-    <rect x={18.7 + dx} y={24} width={12} height={6.7} rx={3.35} fill="none" stroke={P.accentBlue} strokeWidth={1.9} />
+    <rect
+      x={13.3 + dx}
+      y={20}
+      width={12}
+      height={6.7}
+      rx={3.35}
+      fill="none"
+      stroke={P.accentBlue}
+      strokeWidth={1.9}
+    />
+    <rect
+      x={18.7 + dx}
+      y={24}
+      width={12}
+      height={6.7}
+      rx={3.35}
+      fill="none"
+      stroke={P.accentBlue}
+      strokeWidth={1.9}
+    />
   </>
 );
 /** Small framed picture (blue mountains + red sun) — reference frame px x14..23, y15..23. */
@@ -47,10 +69,25 @@ export const linkedPicture = (): React.ReactElement => (
 );
 
 /** 3x3 solid key squares (calculator motif): 4-unit keys on a 6-unit pitch. */
-export const keys3x3 = (x0: number, y0: number, step = 6, size = 4, fill = P.gray) => (
+export const keys3x3 = (
+  x0: number,
+  y0: number,
+  step = 6,
+  size = 4,
+  fill = P.gray,
+) => (
   <>
     {[0, 1, 2].flatMap((r) =>
-      [0, 1, 2].map((c) => <rect key={`${r}-${c}`} x={x0 + c * step} y={y0 + r * step} width={size} height={size} fill={fill} />),
+      [0, 1, 2].map((c) => (
+        <rect
+          key={`${r}-${c}`}
+          x={x0 + c * step}
+          y={y0 + r * step}
+          width={size}
+          height={size}
+          fill={fill}
+        />
+      )),
     )}
   </>
 );

@@ -16,8 +16,12 @@ const FULL: SheetChrome = { headers: true, gridlines: true };
 
 /** `ReportSheet.renderMode()` of the sheet, `undefined` for sheets that are not reports. */
 function reportMode(sheet: Worksheet): string | undefined {
-  const report = sheet as Worksheet & { _isReportSheet?: boolean; renderMode?: () => string };
-  if (!report._isReportSheet || typeof report.renderMode !== 'function') return undefined;
+  const report = sheet as Worksheet & {
+    _isReportSheet?: boolean;
+    renderMode?: () => string;
+  };
+  if (!report._isReportSheet || typeof report.renderMode !== 'function')
+    return undefined;
   try {
     return report.renderMode();
   } catch {

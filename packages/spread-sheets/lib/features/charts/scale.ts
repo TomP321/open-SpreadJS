@@ -3,7 +3,12 @@
  * behaviour: data 0..8 -> 0..10 majorUnit 2, data 0..10 -> 0..10 majorUnit 2.
  */
 import { GeneralFormatter } from '../../formatter.ts';
-export interface AxisScale { min: number; max: number; unit: number; ticks: number[] }
+export interface AxisScale {
+  min: number;
+  max: number;
+  unit: number;
+  ticks: number[];
+}
 
 function niceStep(rough: number): number {
   if (rough <= 0) return 1;
@@ -17,30 +22,57 @@ function niceStep(rough: number): number {
 
 function round(value: number, step: number): number {
   const decimals = Math.max(0, -Math.floor(Math.log10(step)) + 1);
-  return Number((value).toFixed(decimals));
+  return Number(value.toFixed(decimals));
 }
 
-export function computeScale(dataMin: number, dataMax: number, forced?: {
-  min?: number; max?: number; majorUnit?: number; exactMax?: boolean; exactTop?: boolean; targetIntervals?: number; padToIntervals?: number; scatterX?: boolean;
-}): AxisScale {
+export function computeScale(
+  dataMin: number,
+  dataMax: number,
+  forced?: {
+    min?: number;
+    max?: number;
+    majorUnit?: number;
+    exactMax?: boolean;
+    exactTop?: boolean;
+    targetIntervals?: number;
+    padToIntervals?: number;
+    scatterX?: boolean;
+  },
+): AxisScale {
   let min = Number.isFinite(dataMin) ? Math.min(0, dataMin) : 0;
   let max = 1;
-  if (Number.isFinite(dataMax)) max = min === 0 ? Math.max(dataMax, 1) : dataMax;
+  if (Number.isFinite(dataMax))
+    max = min === 0 ? Math.max(dataMax, 1) : dataMax;
   if (max <= min) max = min + 1;
   const target = Number(forced?.targetIntervals ?? 5);
-  let unit = forced?.majorUnit && forced.majorUnit > 0 ? forced.majorUnit : niceStep((max - min) / target);
+  let unit =
+    forced?.majorUnit && forced.majorUnit > 0
+      ? forced.majorUnit
+      : niceStep((max - min) / target);
   // Scatter/bubble x-axes: data 1..3 -> 0..3.5, ticks 0..3 (third-of-range unit, half-unit pad).
   const scatterX = forced?.scatterX === true;
-  if (scatterX && forced?.majorUnit === undefined) unit = niceStep((max - min) / 3);
-  if (forced?.min !== undefined && forced?.max !== undefined && forced?.majorUnit === undefined) {
+  if (scatterX && forced?.majorUnit === undefined)
+    unit = niceStep((max - min) / 3);
+  if (
+    forced?.min !== undefined &&
+    forced?.max !== undefined &&
+    forced?.majorUnit === undefined
+  ) {
     unit = niceStep((forced.max - forced.min) / target);
   }
   if (forced?.min !== undefined) min = forced.min;
   else min = Math.floor(min / unit) * unit;
   switch (true) {
-    case forced?.max !== undefined: max = forced.max; break;
-    case scatterX: max = Math.ceil(max / unit) * unit + unit / 2; break;
-    case !!forced?.exactMax && Math.abs(max / unit - Math.round(max / unit)) < 1e-9: max = Math.round(max / unit) * unit; break;
+    case forced?.max !== undefined:
+      max = forced.max;
+      break;
+    case scatterX:
+      max = Math.ceil(max / unit) * unit + unit / 2;
+      break;
+    case !!forced?.exactMax &&
+      Math.abs(max / unit - Math.round(max / unit)) < 1e-9:
+      max = Math.round(max / unit) * unit;
+      break;
     case !!forced?.exactTop:
       // Stacked-area charts put the plot top exactly at the data maximum and
       // stop the tick list at the last gridline below it (trial-measured).
@@ -50,12 +82,19 @@ export function computeScale(dataMin: number, dataMax: number, forced?: {
       // Horizontal bar charts pad the axis up to a whole block of gridlines (trial).
       if (forced?.padToIntervals !== undefined) {
         let guard = 0;
-        while (Math.round((max - min) / unit) < forced.padToIntervals && guard++ < 200) max += unit;
+        while (
+          Math.round((max - min) / unit) < forced.padToIntervals &&
+          guard++ < 200
+        )
+          max += unit;
       }
   }
   if (max <= min) max = min + unit;
   const ticks: number[] = [];
-  const rawCount = forced?.exactTop || scatterX ? Math.floor((max - min) / unit + 1e-9) : Math.round((max - min) / unit);
+  const rawCount =
+    forced?.exactTop || scatterX
+      ? Math.floor((max - min) / unit + 1e-9)
+      : Math.round((max - min) / unit);
   const count = Math.min(200, rawCount);
   for (let i = 0; i <= count; i++) ticks.push(round(min + unit * i, unit));
   return { min: round(min, unit), max: round(max, unit), unit, ticks };
@@ -83,7 +122,9 @@ function valueFormatter(format: string): GeneralFormatter {
 }
 
 export function formatAxisNumber(value: number): string {
-  const rounded = Number.isInteger(value) ? value : Math.round(value * 10000) / 10000;
+  const rounded = Number.isInteger(value)
+    ? value
+    : Math.round(value * 10000) / 10000;
   return valueFormatter('General').format(rounded);
 }
 
@@ -94,6 +135,8 @@ export function formatAxisNumber(value: number): string {
  * culture-shaped codes an Italian user types (`#.##0,00`) all behave like everywhere else. */
 export function formatValue(value: number, format?: string): string {
   if (!format || format === 'General')
-    return valueFormatter('General').format(Math.round(value * 100000) / 100000);
+    return valueFormatter('General').format(
+      Math.round(value * 100000) / 100000,
+    );
   return valueFormatter(format).format(value);
 }

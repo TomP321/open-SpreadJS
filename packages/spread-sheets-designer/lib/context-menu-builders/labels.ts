@@ -4,4 +4,5 @@ import { resolveText } from '../resolve.ts';
 export const cm = (key: string): string => `\${res.contextMenu.${key}}`;
 
 /** TASK 87: menu labels that exist in the resource tree follow the loaded language package. */
-export const res = (d: Designer, key: string, fallback: string): string => resolveText(`\${res.contextMenu.${key}}`, d.resources) || fallback;
+export const res = (d: Designer, key: string, fallback: string): string =>
+  resolveText(`\${res.contextMenu.${key}}`, d.resources) || fallback;

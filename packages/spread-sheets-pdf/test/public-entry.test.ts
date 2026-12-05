@@ -37,7 +37,10 @@ it('reports an invalid sheet index to the error callback', async () => {
         workbook.getSheetCount(),
       );
     });
-    expect(error).toMatchObject({ errorCode: 2, errorMessage: expect.stringMatching(/sheet index/i) });
+    expect(error).toMatchObject({
+      errorCode: 2,
+      errorMessage: expect.stringMatching(/sheet index/i),
+    });
   } finally {
     workbook.destroy();
   }
@@ -47,7 +50,9 @@ it('configures a shared PDF font fallback and rejects missing font faces', () =>
   const fonts = GC.Spread.Sheets.PDF.PDFFontsManager;
   try {
     expect(fonts.fallbackFont('Inventory Font')).toBe('Inventory Font');
-    expect(() => fonts.registerFont('Inventory Font', {})).toThrow(/"font" must provide at least one of normal, bold, italic or boldItalic\./);
+    expect(() => fonts.registerFont('Inventory Font', {})).toThrow(
+      /"font" must provide at least one of normal, bold, italic or boldItalic\./,
+    );
     expect(fonts.fallbackFont('')).toBeNull();
   } finally {
     fonts.fallbackFont('');

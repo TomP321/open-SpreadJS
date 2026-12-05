@@ -12,10 +12,18 @@ export type FindSearchOptions = {
   ignoreHidden?: boolean;
   results?: FindSearchResult[];
   resultsLabel?: string;
-}
+};
 
 /** One Find All result row. */
-export interface FindSearchResult { book: string; sheet: string; cell: string; value: string; row: number; col: number; sheetIndex: number }
+export interface FindSearchResult {
+  book: string;
+  sheet: string;
+  cell: string;
+  value: string;
+  row: number;
+  col: number;
+  sheetIndex: number;
+}
 
 /** Surface of the FindReplaceController the Find/Replace dialog template drives (declared structurally to keep designer-api.ts independent of find.ts). */
 export interface DesignerFindController {

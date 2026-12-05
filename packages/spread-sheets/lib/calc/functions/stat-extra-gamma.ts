@@ -19,6 +19,7 @@ export function combinations(n: number, k: number): number {
   if (k < 0 || k > n) return 0;
   const count = Math.min(k, n - k);
   let result = 1;
-  for (let index = 1; index <= count; index++) result = (result * (n - count + index)) / index;
+  for (let index = 1; index <= count; index++)
+    result = (result * (n - count + index)) / index;
   return Math.round(result);
 }

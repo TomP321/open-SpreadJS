@@ -14,7 +14,11 @@ export { parseInsets, applyInsets } from './cell-extra-insets.ts';
 export type { ResolvedButton } from './cell-extra-buttons.ts';
 export { resolveButton, visibleButtons } from './cell-extra-buttons.ts';
 export type { ButtonRect } from './cell-extra-button-layout.ts';
-export { layoutButtons, buttonBands, hitButton } from './cell-extra-button-layout.ts';
+export {
+  layoutButtons,
+  buttonBands,
+  hitButton,
+} from './cell-extra-button-layout.ts';
 export { drawButtonGlyph } from './cell-extra-button-glyph.ts';
 export { drawButton } from './cell-extra-button-paint.ts';
 export { drawWatermark } from './cell-extra-watermark.ts';

@@ -1,5 +1,13 @@
 import { GC } from '@mescius/spread-sheets';
-import { Designer, DefaultConfig, ToolBarModeConfig, CommandNames, TemplateNames, findControl, getActiveDesigner } from './designer.ts';
+import {
+  Designer,
+  DefaultConfig,
+  ToolBarModeConfig,
+  CommandNames,
+  TemplateNames,
+  findControl,
+  getActiveDesigner,
+} from './designer.ts';
 import { installDesigner, DesignerEventsClass } from './install.ts';
 import { sheetsNamespace, type GCRoot } from './core-internals.ts';
 import { englishResources } from './resources.ts';

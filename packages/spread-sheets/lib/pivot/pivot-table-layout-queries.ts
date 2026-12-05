@@ -7,14 +7,21 @@ export const pivotLayoutQueriesMethods = {
     return this.valuePos.display === true || this.axis.valueFields > 1;
   },
   /** Subtotals are shown for every axis field except the innermost one. */
-  subtotalShown(model: PivotFieldModel): boolean { return model.isShowSubtotal ?? true; },
+  subtotalShown(model: PivotFieldModel): boolean {
+    return model.isShowSubtotal ?? true;
+  },
   isCollapsedItem(sourceName: string, item: string): boolean {
     return this.collapsed.get(sourceName)?.has(String(item)) === true;
   },
   /** Selected item of a report (page) filter, written exactly like the trial. */
   pageSelection(model: PivotFieldModel): string {
     const filter = model.labelFilter;
-    if (filter && 'textItem' in filter && !filter.textItem.isAll && filter.textItem.list.length === 1)
+    if (
+      filter &&
+      'textItem' in filter &&
+      !filter.textItem.isAll &&
+      filter.textItem.list.length === 1
+    )
       return String(filter.textItem.list[0]);
     return ALL_CAPTION;
   },

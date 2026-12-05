@@ -11,6 +11,9 @@ import { SpreadSheetsContext } from '../contexts/SpreadSheetsContext.ts';
  */
 export function useSpreadSheets(): GC.Spread.Sheets.Workbook | null {
   const workbook = useContext(SpreadSheetsContext);
-  if (workbook === undefined) throw new Error('useSpreadSheets must be used within a SpreadSheetsProvider');
+  if (workbook === undefined)
+    throw new Error(
+      'useSpreadSheets must be used within a SpreadSheetsProvider',
+    );
   return workbook;
 }

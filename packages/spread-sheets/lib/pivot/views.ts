@@ -20,15 +20,21 @@ export class PivotTableViewManager {
   constructor(
     private applyCallback: (config: ISerializeInfo) => void,
     private saveCallback: () => ISerializeInfo,
-  ) { }
+  ) {}
 
   /** @internal used by the sheet JSON writer. */
-  _list(): IPivotTableView[] { return this.list.slice(); }
+  _list(): IPivotTableView[] {
+    return this.list.slice();
+  }
 
   /** @internal used by the sheet JSON reader. */
   _restore(views: unknown): void {
     // The reader only filters non-objects; legacy view objects are not validated further.
-    this.list = Array.isArray(views) ? views.filter(view => view && typeof view === 'object') as IPivotTableView[] : [];
+    this.list = Array.isArray(views)
+      ? (views.filter(
+          (view) => view && typeof view === 'object',
+        ) as IPivotTableView[])
+      : [];
   }
 
   /** Registra la configurazione fornita; rifiuta nomi vuoti o duplicati (con distinzione tra maiuscole e minuscole). */
@@ -44,21 +50,26 @@ export class PivotTableViewManager {
     if (!name) return false;
     const config = this.saveCallback();
     const existing = this.get(name);
-    if (existing) { existing.config = config; return true; }
+    if (existing) {
+      existing.config = config;
+      return true;
+    }
     this.list.push({ name: String(name), config });
     return true;
   }
 
   remove(name: string): void {
-    this.list = this.list.filter(view => view.name !== name);
+    this.list = this.list.filter((view) => view.name !== name);
   }
 
   get(name: string): IPivotTableView | undefined {
-    return this.list.find(view => view.name === name);
+    return this.list.find((view) => view.name === name);
   }
 
   /** Restituisce una copia superficiale dell'elenco delle viste, non una copia delle singole configurazioni. */
-  all(): IPivotTableView[] { return this.list.slice(); }
+  all(): IPivotTableView[] {
+    return this.list.slice();
+  }
 
   /** Ripristina la configurazione per nome; ignora le viste inesistenti senza segnalare errori. */
   apply(name: string): void {

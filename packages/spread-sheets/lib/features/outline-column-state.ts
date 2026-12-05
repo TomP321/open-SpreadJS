@@ -19,4 +19,5 @@ interface OutlineColumnMembers {
   _ensureLoaded(): void;
 }
 
-export type OutlineColumnState = Omit<OutlineColumn, never> & OutlineColumnMembers;
+export type OutlineColumnState = Omit<OutlineColumn, never> &
+  OutlineColumnMembers;

@@ -7,7 +7,8 @@ import { useDesigner } from './store.ts';
  * @example
  * const controls: DesignerControls = useDesignerControls();
  */
-export type DesignerControls = Pick<DesignerApi,
+export type DesignerControls = Pick<
+  DesignerApi,
   | 'getWorkbook'
   | 'getConfig'
   | 'getData'

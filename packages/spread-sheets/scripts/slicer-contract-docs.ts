@@ -20,14 +20,29 @@ const classSources = {
 export function slicerContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [name, file] of Object.entries(classSources)) {
-    docs.set(`GC.Spread.Sheets.Slicers.${name}`, originalDeclarationDoc(name, `features/slicers/${file}`));
+    docs.set(
+      `GC.Spread.Sheets.Slicers.${name}`,
+      originalDeclarationDoc(name, `features/slicers/${file}`),
+    );
   }
-  docs.set('GC.Spread.Slicers.GeneralSlicerData', originalDeclarationDoc('GeneralSlicerData', 'features/slicers/general-data.ts'));
+  docs.set(
+    'GC.Spread.Slicers.GeneralSlicerData',
+    originalDeclarationDoc(
+      'GeneralSlicerData',
+      'features/slicers/general-data.ts',
+    ),
+  );
   for (const name of ['SlicerType', 'TimelineLevel']) {
-    docs.set(`GC.Spread.Sheets.Slicers.${name}`, originalDeclarationDoc(name, 'generated/enums.ts'));
+    docs.set(
+      `GC.Spread.Sheets.Slicers.${name}`,
+      originalDeclarationDoc(name, 'generated/enums.ts'),
+    );
   }
   for (const name of ['FilteredOutDataType', 'SlicerAggregateType']) {
-    docs.set(`GC.Spread.Slicers.${name}`, originalDeclarationDoc(name, 'generated/enums.ts'));
+    docs.set(
+      `GC.Spread.Slicers.${name}`,
+      originalDeclarationDoc(name, 'generated/enums.ts'),
+    );
   }
   return docs;
 }

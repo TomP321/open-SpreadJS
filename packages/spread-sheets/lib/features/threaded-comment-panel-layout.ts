@@ -16,7 +16,12 @@ export function createPanelHeader(this: PanelState): HTMLElement {
   addButton.className = 'sheetsmith-tc-new';
   addButton.setAttribute('role', 'button');
   addButton.setAttribute('aria-label', ctext('new', 'New'));
-  addButton.append(icon('new'), Object.assign(document.createElement('span'), { textContent: ctext('new', 'New') }));
+  addButton.append(
+    icon('new'),
+    Object.assign(document.createElement('span'), {
+      textContent: ctext('new', 'New'),
+    }),
+  );
   addButton.addEventListener('click', () => this.openDraftCard());
   const count = document.createElement('span');
   count.className = 'sheetsmith-tc-count';
@@ -41,10 +46,16 @@ export function createPanelScroll(this: PanelState): HTMLElement {
   navigate.setAttribute('role', 'button');
   navigate.setAttribute('aria-label', ctext('seeMore', 'See more comments'));
   navigate.append(
-    Object.assign(document.createElement('span'), { textContent: ctext('seeMore', 'See more comments') }),
-    Object.assign(document.createElement('div'), { className: 'sheetsmith-tc-navigate-icon' }),
+    Object.assign(document.createElement('span'), {
+      textContent: ctext('seeMore', 'See more comments'),
+    }),
+    Object.assign(document.createElement('div'), {
+      className: 'sheetsmith-tc-navigate-icon',
+    }),
   );
-  navigate.addEventListener('click', () => { scrollable.scrollTop = scrollable.scrollHeight; });
+  navigate.addEventListener('click', () => {
+    scrollable.scrollTop = scrollable.scrollHeight;
+  });
   scrollable.append(list, navigate);
   this.scrollElement = scrollable;
   this.navigateElement = navigate;

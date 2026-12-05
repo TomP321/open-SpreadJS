@@ -11,7 +11,8 @@ export interface EngineManualModeMethods {
   setManual(on: boolean): void;
 }
 
-export const engineManualModeMethods: EngineManualModeMethods & ThisType<CalcEngineManualState> = {
+export const engineManualModeMethods: EngineManualModeMethods &
+  ThisType<CalcEngineManualState> = {
   hasPendingWork(): boolean {
     return this.pending.length > 0 || this.cycleCells.size > 0;
   },

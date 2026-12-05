@@ -3,7 +3,12 @@ import type { IReply } from './types.ts';
 import type { ThreadedCommentManager } from './manager.ts';
 import { deserializeReply, serializeReply } from './reply-codec.ts';
 import { newAuthorId } from './users.ts';
-import { addReply, removeReply, setReply, resolveThread } from './reply-mutations.ts';
+import {
+  addReply,
+  removeReply,
+  setReply,
+  resolveThread,
+} from './reply-mutations.ts';
 
 /**
  * Conversazione di una cella con risposte ordinate e flag di risoluzione, indipendente dalle note classiche.
@@ -32,10 +37,17 @@ export class ThreadedComment {
   }
 
   /** Colonna del foglio di questa conversazione, con indice a partire da 0. */
-  col(): number { return this.colValue; }
+  col(): number {
+    return this.colValue;
+  }
   /** Riga del foglio di questa conversazione, con indice a partire da 0. */
-  row(): number { return this.rowValue; }
-  _position(row: number, col: number): void { this.rowValue = row; this.colValue = col; }
+  row(): number {
+    return this.rowValue;
+  }
+  _position(row: number, col: number): void {
+    this.rowValue = row;
+    this.colValue = col;
+  }
 
   /** Legge una risposta dalla posizione a partire da 0; undefined fuori dall'elenco. */
   get(index: number): IReply | undefined {
@@ -67,7 +79,10 @@ export class ThreadedComment {
   /** Copia i record e i blocchi delle risposte, mantenendo posizione della cella e manager; le date sono condivise. */
   clone(): ThreadedComment {
     const copy = new ThreadedComment();
-    copy.replies = this.replies.map((reply) => ({ ...reply, message: reply.message.map((block) => ({ ...block })) }));
+    copy.replies = this.replies.map((reply) => ({
+      ...reply,
+      message: reply.message.map((block) => ({ ...block })),
+    }));
     copy.resolvedValue = this.resolvedValue;
     copy.rowValue = this.rowValue;
     copy.colValue = this.colValue;
@@ -76,13 +91,18 @@ export class ThreadedComment {
   }
 
   toJSON(): JsonRecord {
-    return { replies: this.replies.map(serializeReply), resolved: this.resolvedValue };
+    return {
+      replies: this.replies.map(serializeReply),
+      resolved: this.resolvedValue,
+    };
   }
 
   /** Sostituisce le risposte e lo stato di risoluzione senza emettere eventi di modifica. */
   fromJSON(data: JsonRecord): void {
     // The reply decoder accepts the stored record shape without additional validation.
-    this.replies = ((data.replies as JsonRecord[] | undefined) ?? []).map(deserializeReply);
+    this.replies = ((data.replies as JsonRecord[] | undefined) ?? []).map(
+      deserializeReply,
+    );
     this.resolvedValue = Boolean(data.resolved);
   }
 

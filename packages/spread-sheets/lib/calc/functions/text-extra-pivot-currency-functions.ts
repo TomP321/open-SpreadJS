@@ -1,5 +1,12 @@
 import { type Args, type EvalContext } from '../evaluate.ts';
-import { type Value, isReference, error, ErrorCode, CalcError, normalizeNumber } from '../values.ts';
+import {
+  type Value,
+  isReference,
+  error,
+  ErrorCode,
+  CalcError,
+  normalizeNumber,
+} from '../values.ts';
 import { define, type DefinedFunction } from './common.ts';
 
 const EURO_RATES: Record<string, number> = {
@@ -40,7 +47,8 @@ function getPivotData(args: Args, ctx: EvalContext): Value {
   if (ref instanceof CalcError) return ref;
   if (!isReference(ref)) return error(ErrorCode.ref);
   const area = ref.areas[0]!;
-  if (ref.areas.length !== 1 || area.r1 !== area.r2 || area.c1 !== area.c2) return error(ErrorCode.value);
+  if (ref.areas.length !== 1 || area.r1 !== area.r2 || area.c1 !== area.c2)
+    return error(ErrorCode.value);
   const manager = area.sheet.pivotTables;
   const pivot = manager?.findPivotTable(area.r1, area.c1);
   if (!pivot) return error(ErrorCode.ref);

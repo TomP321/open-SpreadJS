@@ -11,17 +11,40 @@ export const SERIAL_EPOCH = Date.UTC(1899, 11, 30);
  * offset, so we re-interpret the components in a UTC frame on both directions.
  */
 export function dateToSerial(date: Date): number {
-  const ms = Date.UTC(date.getFullYear(), date.getMonth(), date.getDate(), date.getHours(), date.getMinutes(), date.getSeconds(), date.getMilliseconds());
+  const ms = Date.UTC(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate(),
+    date.getHours(),
+    date.getMinutes(),
+    date.getSeconds(),
+    date.getMilliseconds(),
+  );
   return (ms - SERIAL_EPOCH) / DAY;
 }
 
 export function serialToDate(serial: number): Date {
   const ms = SERIAL_EPOCH + Math.round(serial * DAY);
   const u = new Date(ms);
-  return new Date(u.getUTCFullYear(), u.getUTCMonth(), u.getUTCDate(), u.getUTCHours(), u.getUTCMinutes(), u.getUTCSeconds(), u.getUTCMilliseconds());
+  return new Date(
+    u.getUTCFullYear(),
+    u.getUTCMonth(),
+    u.getUTCDate(),
+    u.getUTCHours(),
+    u.getUTCMinutes(),
+    u.getUTCSeconds(),
+    u.getUTCMilliseconds(),
+  );
 }
 
 /** Wall-clock construction used by DATE/TIME so results do not depend on TZ. */
-export function makeDate(year: number, month: number, day: number, hours = 0, minutes = 0, seconds = 0): Date {
+export function makeDate(
+  year: number,
+  month: number,
+  day: number,
+  hours = 0,
+  minutes = 0,
+  seconds = 0,
+): Date {
   return new Date(year, month - 1, day, hours, minutes, seconds);
 }

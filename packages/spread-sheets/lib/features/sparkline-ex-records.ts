@@ -32,7 +32,11 @@ const RECORDERS: Record<string, Recorder> = {
   VARISPARKLINE: comparisonRecorders.VARISPARKLINE,
 };
 /** The trial's value record of one built-in sparkline function. */
-export function recordFor(name: string, slots: SlotAccess, ctx: EvalContext | undefined): Record<string, unknown> {
+export function recordFor(
+  name: string,
+  slots: SlotAccess,
+  ctx: EvalContext | undefined,
+): Record<string, unknown> {
   const recorder = RECORDERS[name];
   return recorder ? recorder(slots, ctx) : {};
 }

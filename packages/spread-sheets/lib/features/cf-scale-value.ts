@@ -1,7 +1,8 @@
 import { GC } from '../generated/enums.ts';
 import { instanceProperties } from '../not-implemented.ts';
 
-export type ScaleValueType = GC.Spread.Sheets.ConditionalFormatting.ScaleValueType;
+export type ScaleValueType =
+  GC.Spread.Sheets.ConditionalFormatting.ScaleValueType;
 
 /**
  * Descrittore modificabile di un singolo punto della scala: ne contiene l’interpretazione e il valore grezzo.

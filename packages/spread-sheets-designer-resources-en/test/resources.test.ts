@@ -8,8 +8,11 @@ describe('English resources package', () => {
     expect(resources.ribbon.home.bold).toBe('Bold');
     expect(resources.ribbon.home.paste).toBe('Paste');
     // Test both accepted legacy label keys; the alternate need not exist in today's static tree.
-    const home: { conditionalFormat?: string; conditionFormat: string } = resources.ribbon.home;
-    expect(home.conditionalFormat ?? home.conditionFormat).toBe('Conditional Format');
+    const home: { conditionalFormat?: string; conditionFormat: string } =
+      resources.ribbon.home;
+    expect(home.conditionalFormat ?? home.conditionFormat).toBe(
+      'Conditional Format',
+    );
   });
   it('registers itself with the designer resource store', () => {
     expect((getResources().ribbon as any).home.bold).toBe('Bold');

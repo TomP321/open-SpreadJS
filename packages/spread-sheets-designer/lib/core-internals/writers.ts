@@ -1,4 +1,9 @@
-import type { Style, SheetArea, Worksheet, Hyperlink } from './contract-types.ts';
+import type {
+  Style,
+  SheetArea,
+  Worksheet,
+  Hyperlink,
+} from './contract-types.ts';
 import { extendView } from './view-helpers.ts';
 import type { GC } from '@mescius/spread-sheets';
 
@@ -11,9 +16,19 @@ import type { GC } from '@mescius/spread-sheets';
  * the core's internal `Worksheet.setStyleRecord` instead.
  */
 export interface StyleWriter {
-  setStyle(row: number, col: number, value: Style | null, sheetArea?: SheetArea): void;
+  setStyle(
+    row: number,
+    col: number,
+    value: Style | null,
+    sheetArea?: SheetArea,
+  ): void;
   /** Internal lenient entry: merges a plain style record into a fresh `Style`. */
-  setStyleRecord(row: number, col: number, value: Style | Partial<Style> | null, sheetArea?: SheetArea): void;
+  setStyleRecord(
+    row: number,
+    col: number,
+    value: Style | Partial<Style> | null,
+    sheetArea?: SheetArea,
+  ): void;
 }
 export function styleWriter(sheet: Worksheet): StyleWriter & Worksheet {
   return extendView<StyleWriter, Worksheet>(sheet);
@@ -21,7 +36,12 @@ export function styleWriter(sheet: Worksheet): StyleWriter & Worksheet {
 
 /** `Worksheet.setHyperlink` viewed with the `null` our core accepts to remove a link. */
 export interface HyperlinkWriter {
-  setHyperlink(row: number, col: number, value: Hyperlink | null, sheetArea?: SheetArea): void;
+  setHyperlink(
+    row: number,
+    col: number,
+    value: Hyperlink | null,
+    sheetArea?: SheetArea,
+  ): void;
 }
 export function hyperlinkWriter(sheet: Worksheet): HyperlinkWriter & Worksheet {
   return extendView<HyperlinkWriter, Worksheet>(sheet);
@@ -33,13 +53,26 @@ export function hyperlinkWriter(sheet: Worksheet): HyperlinkWriter & Worksheet {
  * verbatim, so the designer can write the trial's exact `borderBottom: {style: 1}` record
  * (TASK 77 probe — the List Formulas report header border serializes no color).
  */
-export interface BorderRecord { style?: number; color?: string; dashStyle?: number }
+export interface BorderRecord {
+  style?: number;
+  color?: string;
+  dashStyle?: number;
+}
 export interface RangeWriter {
-  setBorder(value: BorderRecord | GC.Spread.Sheets.LineBorder, options: {
-    all?: boolean; outline?: boolean; inside?: boolean;
-    innerHorizontal?: boolean; innerVertical?: boolean;
-    top?: boolean; left?: boolean; right?: boolean; bottom?: boolean;
-  }): void;
+  setBorder(
+    value: BorderRecord | GC.Spread.Sheets.LineBorder,
+    options: {
+      all?: boolean;
+      outline?: boolean;
+      inside?: boolean;
+      innerHorizontal?: boolean;
+      innerVertical?: boolean;
+      top?: boolean;
+      left?: boolean;
+      right?: boolean;
+      bottom?: boolean;
+    },
+  ): void;
 }
 /** Works on `Range` and on the `CellRange` the contract types `sheet.getRange` as returning. */
 export function rangeWriter<R extends object>(range: R): RangeWriter & R {

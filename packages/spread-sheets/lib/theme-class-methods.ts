@@ -33,7 +33,10 @@ export const themeMethods = {
     };
   },
   /** Reads a serialised theme (a built-in name or a custom record). */
-  fromJSON<T extends ThemeState>(this: T, value: ThemeValue | undefined | null): T {
+  fromJSON<T extends ThemeState>(
+    this: T,
+    value: ThemeValue | undefined | null,
+  ): T {
     if (!value) return this;
     if (typeof value === 'string') {
       const builtin = Themes[value];
@@ -45,18 +48,35 @@ export const themeMethods = {
       return this;
     }
     if (value.name !== undefined) this._name = String(value.name);
-    if (value.themeColor && typeof value.themeColor === 'object') this._colors = ColorScheme.fromJSON(value.themeColor as Record<string, unknown>);
-    const font = value.font && typeof value.font === 'object' ? (value.font as Record<string, unknown>) : undefined;
+    if (value.themeColor && typeof value.themeColor === 'object')
+      this._colors = ColorScheme.fromJSON(
+        value.themeColor as Record<string, unknown>,
+      );
+    const font =
+      value.font && typeof value.font === 'object'
+        ? (value.font as Record<string, unknown>)
+        : undefined;
     if (font) this._font = ThemeFont.fromJSON(font);
     else if (value.headingFont !== undefined || value.bodyFont !== undefined) {
-      this._font = new ThemeFont('', String(value.headingFont ?? ''), String(value.bodyFont ?? ''));
+      this._font = new ThemeFont(
+        '',
+        String(value.headingFont ?? ''),
+        String(value.bodyFont ?? ''),
+      );
     }
     return this;
   },
   clone(this: ThemeState): Theme {
-    const copy = new Theme(this._name, this._colors.clone(), this._font._getHeading(), this._font._getBody());
+    const copy = new Theme(
+      this._name,
+      this._colors.clone(),
+      this._font._getHeading(),
+      this._font._getBody(),
+    );
     copy.font(this._font.clone());
     return copy;
   },
-  /** @internal */ _nameValue(this: ThemeState): string { return this._name; }
+  /** @internal */ _nameValue(this: ThemeState): string {
+    return this._name;
+  },
 };

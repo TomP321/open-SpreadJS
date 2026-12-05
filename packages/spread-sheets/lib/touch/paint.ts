@@ -37,7 +37,8 @@ export function paintStrip(this: StripPaintState): void {
       td.appendChild(line);
     } else {
       const button = doc.createElement('button');
-      button.className = 'gc-toolstrip-button gc-toolstrip-button-style ui-state-default ui-widget btn btn-default';
+      button.className =
+        'gc-toolstrip-button gc-toolstrip-button-style ui-state-default ui-widget btn btn-default';
       Object.assign(button.style, {
         display: 'block',
         width: `${this._itemWidth}px`,

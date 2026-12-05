@@ -1,11 +1,19 @@
 import type { CacheField } from './engine-model.ts';
 import { PivotDataType } from './types.ts';
-export function buildCacheField(this: { rows: unknown[][] }, name: string, col: number): CacheField {
+export function buildCacheField(
+  this: { rows: unknown[][] },
+  name: string,
+  col: number,
+): CacheField {
   const items: string[] = [];
   const itemIndex = new Map<string, number>();
   const buckets: number[][] = [];
-  let numbers = 0, dates = 0, nonEmpty = 0, blanks = 0;
-  let min = Infinity, max = -Infinity;
+  let numbers = 0,
+    dates = 0,
+    nonEmpty = 0,
+    blanks = 0;
+  let min = Infinity,
+    max = -Infinity;
   const numericKeys = new Set<string>();
   // Trial semantics: empty-string cells never take part in the column type
   // detection; they end up a trailing `m` entity on numeric columns and a
@@ -13,8 +21,14 @@ export function buildCacheField(this: { rows: unknown[][] }, name: string, col: 
   let emptyCells = 0;
   for (let r = 0; r < this.rows.length; r++) {
     const value = this.rows[r]?.[col];
-    if (value == null) { blanks++; continue; }
-    if (value === '') { emptyCells++; continue; }
+    if (value == null) {
+      blanks++;
+      continue;
+    }
+    if (value === '') {
+      emptyCells++;
+      continue;
+    }
     nonEmpty++;
     let key: string;
     if (typeof value === 'number') {
@@ -48,11 +62,16 @@ export function buildCacheField(this: { rows: unknown[][] }, name: string, col: 
     itemIndex.set('', items.length);
     items.push('');
     buckets.push([]);
-    for (let r = 0; r < this.rows.length; r++) if (this.rows[r]?.[col] === '') buckets[buckets.length - 1]!.push(r);
+    for (let r = 0; r < this.rows.length; r++)
+      if (this.rows[r]?.[col] === '') buckets[buckets.length - 1]!.push(r);
   }
   const field: CacheField = { name, dataType, items, itemIndex, buckets };
-  if (dataType === PivotDataType.number) { field.min = min; field.max = max; }
+  if (dataType === PivotDataType.number) {
+    field.min = min;
+    field.max = max;
+  }
   if (blanks > 0) field.blanks = blanks;
-  if (numericKeys.size && dataType !== PivotDataType.number) field.numericKeys = numericKeys;
+  if (numericKeys.size && dataType !== PivotDataType.number)
+    field.numericKeys = numericKeys;
   return field;
 }

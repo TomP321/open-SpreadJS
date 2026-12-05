@@ -8,15 +8,26 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
-import { buildContextItems, type ContextMenuState } from '../lib/context-menu-items.ts';
+import {
+  buildContextItems,
+  type ContextMenuState,
+} from '../lib/context-menu-items.ts';
 import { resolveText } from '../lib/resolve.ts';
 import { englishResources } from '../lib/resources.ts';
-import { commitDesignerReference, absoluteNameReference } from '../lib/designer-state.ts';
+import {
+  commitDesignerReference,
+  absoluteNameReference,
+} from '../lib/designer-state.ts';
 import { isDefinedNameToken } from '../lib/dialogs/GoToDialogs.tsx';
 
 const r = (value: unknown): string => resolveText(value, englishResources);
 
-const fakeTable = (row: number, col: number, rowCount: number, colCount: number): any => ({
+const fakeTable = (
+  row: number,
+  col: number,
+  rowCount: number,
+  colCount: number,
+): any => ({
   name: () => 'Sales',
   range: () => ({ row, col, rowCount, colCount }),
 });
@@ -46,18 +57,33 @@ function fakeDesigner(sheet: any): any {
   const noop = () => undefined;
   return {
     getWorkbook: () => ({ getActiveSheet: () => sheet }),
-    executeBuiltin: vi.fn(noop), runUndoable: vi.fn(noop), invalidate: noop,
-    showFormatCells: noop, showTransformCells: noop, showInsertCellsDialog: noop,
-    showDeleteCellsDialog: noop, showSort: noop, showNewName: noop, showCellTagDialog: noop,
-    showDefaultValueDialog: noop, showRichTextDialog: noop, showCreateCellTemplateDialog: noop,
-    showHyperlink: noop, commentUi: () => ({ openThread: noop, insertComment: noop }),
-    showHeaderTag: noop, showCornerTag: noop, showDimensionDialog: noop, showHeadersDialog: noop, showOutlineColumnDialog: noop,
+    executeBuiltin: vi.fn(noop),
+    runUndoable: vi.fn(noop),
+    invalidate: noop,
+    showFormatCells: noop,
+    showTransformCells: noop,
+    showInsertCellsDialog: noop,
+    showDeleteCellsDialog: noop,
+    showSort: noop,
+    showNewName: noop,
+    showCellTagDialog: noop,
+    showDefaultValueDialog: noop,
+    showRichTextDialog: noop,
+    showCreateCellTemplateDialog: noop,
+    showHyperlink: noop,
+    commentUi: () => ({ openThread: noop, insertComment: noop }),
+    showHeaderTag: noop,
+    showCornerTag: noop,
+    showDimensionDialog: noop,
+    showHeadersDialog: noop,
+    showOutlineColumnDialog: noop,
     workbookStructureProtected: false,
   };
 }
 
 const labels = (items: any[]): string[] => items.map((item) => r(item.label));
-const entry = (items: any[], label: string): any => items.find((item) => r(item.label) === label);
+const entry = (items: any[], label: string): any =>
+  items.find((item) => r(item.label) === label);
 
 describe('cell menu picks the table variant by SELECTION, not only the clicked cell (TASK 147)', () => {
   // battery key: menus.wholeSheetCell. The trial shows the table-style menu (plain Insert/Delete
@@ -68,7 +94,11 @@ describe('cell menu picks the table variant by SELECTION, not only the clicked c
       tables: { all: () => [fakeTable(0, 0, 4, 5)] },
       getSelections: () => [{ row: -1, col: -1, rowCount: -1, colCount: -1 }],
     });
-    const items = buildContextItems(fakeDesigner(sheet), { kind: 'cell', row: 12, col: 6 } as ContextMenuState);
+    const items = buildContextItems(fakeDesigner(sheet), {
+      kind: 'cell',
+      row: 12,
+      col: 6,
+    } as ContextMenuState);
     expect(labels(items)).toContain('Table');
     expect(labels(items)).not.toContain('Transform Cells...');
     expect(entry(items, 'Insert...')).toBeUndefined();
@@ -80,7 +110,11 @@ describe('cell menu picks the table variant by SELECTION, not only the clicked c
       tables: { all: () => [fakeTable(0, 0, 4, 5)] },
       getSelections: () => [{ row: 12, col: 6, rowCount: 1, colCount: 1 }],
     });
-    const items = buildContextItems(fakeDesigner(sheet), { kind: 'cell', row: 12, col: 6 } as ContextMenuState);
+    const items = buildContextItems(fakeDesigner(sheet), {
+      kind: 'cell',
+      row: 12,
+      col: 6,
+    } as ContextMenuState);
     expect(labels(items)).not.toContain('Table');
     expect(entry(items, 'Transform Cells...')).toBeTruthy();
     expect(entry(items, 'Insert...')).toBeTruthy();
@@ -99,11 +133,25 @@ describe('isDefinedNameToken (TASK 147)', () => {
 
 describe('absoluteNameReference (TASK 147)', () => {
   it('builds an absolute Sheet!$A$1:$B$2 reference for the current selection', () => {
-    const sheet = { name: () => 'Data', getRowCount: () => 200, getColumnCount: () => 20, getActiveRowIndex: () => 3, getActiveColumnIndex: () => 4, getSelections: () => [{ row: 3, col: 4, rowCount: 2, colCount: 2 }] };
+    const sheet = {
+      name: () => 'Data',
+      getRowCount: () => 200,
+      getColumnCount: () => 20,
+      getActiveRowIndex: () => 3,
+      getActiveColumnIndex: () => 4,
+      getSelections: () => [{ row: 3, col: 4, rowCount: 2, colCount: 2 }],
+    };
     expect(absoluteNameReference(sheet as any)).toBe('Data!$E$4:$F$5');
   });
   it('collapses to a single cell when the selection is a row/col band', () => {
-    const sheet = { name: () => 'Data', getRowCount: () => 200, getColumnCount: () => 20, getActiveRowIndex: () => 9, getActiveColumnIndex: () => 2, getSelections: () => [{ row: 9, col: -1, rowCount: 1, colCount: -1 }] };
+    const sheet = {
+      name: () => 'Data',
+      getRowCount: () => 200,
+      getColumnCount: () => 20,
+      getActiveRowIndex: () => 9,
+      getActiveColumnIndex: () => 2,
+      getSelections: () => [{ row: 9, col: -1, rowCount: 1, colCount: -1 }],
+    };
     expect(absoluteNameReference(sheet as any)).toBe('Data!$C$10');
   });
 });
@@ -112,14 +160,30 @@ describe('commitDesignerReference name-box behaviour (TASK 147)', () => {
   // battery key: nameBox.typedNameRaw — a valid-but-undefined name is DEFINED for the current
   // selection (workbook scope), returns true (no alert) and does not move the selection.
   it('defines a valid undefined name and does not alert', () => {
-    const sheet = fakeSheet({ name: () => 'Data', getSelections: () => [{ row: 3, col: 4, rowCount: 2, colCount: 2 }] });
+    const sheet = fakeSheet({
+      name: () => 'Data',
+      getSelections: () => [{ row: 3, col: 4, rowCount: 2, colCount: 2 }],
+    });
     const addCustomName = vi.fn();
     const d: any = {
-      getWorkbook: () => ({ getActiveSheet: () => sheet, getSheetCount: () => 1, getSheet: () => sheet, addCustomName, getCustomNames: () => [] }),
-      invalidate: vi.fn(), setNameBoxSelection: vi.fn(),
+      getWorkbook: () => ({
+        getActiveSheet: () => sheet,
+        getSheetCount: () => 1,
+        getSheet: () => sheet,
+        addCustomName,
+        getCustomNames: () => [],
+      }),
+      invalidate: vi.fn(),
+      setNameBoxSelection: vi.fn(),
     };
     expect(commitDesignerReference(d, 'MyName')).toBe(true);
-    expect(addCustomName).toHaveBeenCalledWith('MyName', 'Data!$E$4:$F$5', 0, 0, '');
+    expect(addCustomName).toHaveBeenCalledWith(
+      'MyName',
+      'Data!$E$4:$F$5',
+      0,
+      0,
+      '',
+    );
   });
 
   // battery key: nameBox.typedInvalid — a genuinely invalid entry alerts (returns false).
@@ -127,8 +191,15 @@ describe('commitDesignerReference name-box behaviour (TASK 147)', () => {
     const sheet = fakeSheet({ name: () => 'Data' });
     const addCustomName = vi.fn();
     const d: any = {
-      getWorkbook: () => ({ getActiveSheet: () => sheet, getSheetCount: () => 1, getSheet: () => sheet, addCustomName, getCustomNames: () => [] }),
-      invalidate: vi.fn(), setNameBoxSelection: vi.fn(),
+      getWorkbook: () => ({
+        getActiveSheet: () => sheet,
+        getSheetCount: () => 1,
+        getSheet: () => sheet,
+        addCustomName,
+        getCustomNames: () => [],
+      }),
+      invalidate: vi.fn(),
+      setNameBoxSelection: vi.fn(),
     };
     expect(commitDesignerReference(d, 'nope!!')).toBe(false);
     expect(addCustomName).not.toHaveBeenCalled();
@@ -138,16 +209,30 @@ describe('commitDesignerReference name-box behaviour (TASK 147)', () => {
   // so the box can show the new cell reference instead of the stale shape name.
   it('drops the floating-object selection when navigating', () => {
     let shapeSelected = true;
-    const shape = { isSelected: vi.fn((v?: boolean) => (v === undefined ? shapeSelected : (shapeSelected = v))) };
+    const shape = {
+      isSelected: vi.fn((v?: boolean) =>
+        v === undefined ? shapeSelected : (shapeSelected = v),
+      ),
+    };
     const sheet = fakeSheet({
       name: () => 'Data',
       shapes: { all: () => [shape] },
-      _userSetActiveCell: vi.fn((row: number, col: number) => { /* active moves */ void row; void col; }),
+      _userSetActiveCell: vi.fn((row: number, col: number) => {
+        /* active moves */ void row;
+        void col;
+      }),
     });
     const d: any = {
       gc: GC,
-      getWorkbook: () => ({ getActiveSheet: () => sheet, setActiveSheet: vi.fn(), getSheetCount: () => 1, getSheet: () => sheet, getCustomNames: () => [] }),
-      invalidate: vi.fn(), setNameBoxSelection: vi.fn(),
+      getWorkbook: () => ({
+        getActiveSheet: () => sheet,
+        setActiveSheet: vi.fn(),
+        getSheetCount: () => 1,
+        getSheet: () => sheet,
+        getCustomNames: () => [],
+      }),
+      invalidate: vi.fn(),
+      setNameBoxSelection: vi.fn(),
     };
     expect(commitDesignerReference(d, 'B7')).toBe(true);
     expect(shapeSelected).toBe(false);

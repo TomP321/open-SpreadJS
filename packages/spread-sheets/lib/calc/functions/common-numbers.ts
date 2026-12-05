@@ -1,7 +1,16 @@
 import { Args, EvalContext, MISSING } from '../evaluate.ts';
 import type { NumberOptions } from './common-number-options.ts';
 import { DEFAULT_NUMBERS } from './common-number-options.ts';
-import { CalcError, raiseError, dateToSerial, parseNumberText, raise, ErrorCode, ReferenceValue, CalcArray } from '../values.ts';
+import {
+  CalcError,
+  raiseError,
+  dateToSerial,
+  parseNumberText,
+  raise,
+  ErrorCode,
+  ReferenceValue,
+  CalcArray,
+} from '../values.ts';
 
 /** Collects numeric values from arguments with reference coercion modes. */
 export function numbers(
@@ -13,7 +22,11 @@ export function numbers(
 ): number[] {
   const config = { ...DEFAULT_NUMBERS, ...options };
   const result: number[] = [];
-  const accept = (value: unknown, fromReference: boolean, fromArray: boolean): void => {
+  const accept = (
+    value: unknown,
+    fromReference: boolean,
+    fromArray: boolean,
+  ): void => {
     if (value instanceof CalcError) {
       if (config.errors === 'raise') raiseError(value);
       return;
@@ -77,7 +90,9 @@ export function numbers(
   for (let index = start; index < end; index++) {
     const value = args.value(index);
     switch (true) {
-      case value === MISSING: accept(null, false, false); break;
+      case value === MISSING:
+        accept(null, false, false);
+        break;
       case value instanceof ReferenceValue:
         for (const area of value.areas)
           for (let row = area.r1; row <= area.r2; row++)
@@ -85,9 +100,11 @@ export function numbers(
               accept(area.sheet._fastValue(row, col), true, false);
         break;
       case value instanceof CalcArray:
-        for (const row of value.array) for (const item of row) accept(item, true, true);
+        for (const row of value.array)
+          for (const item of row) accept(item, true, true);
         break;
-      default: accept(value, false, false);
+      default:
+        accept(value, false, false);
     }
   }
   return result;

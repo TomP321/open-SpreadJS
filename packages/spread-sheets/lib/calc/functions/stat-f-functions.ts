@@ -10,7 +10,9 @@ export const STAT_F_FUNCTIONS: DefinedFunction[] = [
     const d1 = Math.trunc(args.number(1));
     const d2 = Math.trunc(args.number(2));
     if (x < 0 || d1 < 1 || d2 < 1) return error(ErrorCode.num);
-    return numeric(distributionBool(args, 3) ? fCdf(x, d1, d2) : fPdfApprox(x, d1, d2));
+    return numeric(
+      distributionBool(args, 3) ? fCdf(x, d1, d2) : fPdfApprox(x, d1, d2),
+    );
   }),
   define('F.DIST.RT', 3, 3, (args) => {
     const x = args.number(0);

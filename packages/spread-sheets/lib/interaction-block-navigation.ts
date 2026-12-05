@@ -10,11 +10,16 @@ export const interactionBlockNavigationMethods = {
   moveActiveInBlock(dr: number, dc: number): boolean {
     const s = this.view.sheet!;
     if (this.drag || (!!dr && !!dc)) return false;
-    const ranges = s.getSelections(), block = ranges.at(-1);
+    const ranges = s.getSelections(),
+      block = ranges.at(-1);
     if (!block) return false;
-    const rows = s.getRowCount(), cols = s.getColumnCount();
-    const r0 = block.row, c0 = block.col, rn = block.rowCount, cn = block.colCount;
-    if ((rn <= 1 && cn <= 1) || rn < 0 && cn < 0) return false;
+    const rows = s.getRowCount(),
+      cols = s.getColumnCount();
+    const r0 = block.row,
+      c0 = block.col,
+      rn = block.rowCount,
+      cn = block.colCount;
+    if ((rn <= 1 && cn <= 1) || (rn < 0 && cn < 0)) return false;
     /* TASK 157 item 4 (`.probe/t157/k27-enter-idle.mjs`, live trial): Enter on an IDLE cell with a
      * WHOLE-COLUMN selection (Ctrl+Space) moves the active cell DOWN and keeps the whole column
      * selected; with a WHOLE-ROW selection (Shift+Space) Enter moves the active cell RIGHT and
@@ -25,7 +30,8 @@ export const interactionBlockNavigationMethods = {
     const spansCols = block.col < 0 || cn >= cols; // a WHOLE-ROW selection: it spans every column
     // TASK 161 (`.probe/t161/kb.mjs`, Windows, both sides): the WHOLE-SHEET selection (Ctrl+A) keeps the selection on Tab/Enter
     // and walks the active cell through it like any block (Tab -> next column, Enter -> next row).
-    if (spansRows && spansCols) return this.cycleInBlock(0, 0, rows, cols, dr, dc);
+    if (spansRows && spansCols)
+      return this.cycleInBlock(0, 0, rows, cols, dr, dc);
     if (spansRows && cn <= 1) {
       // whole column: Enter/Shift+Enter walk the column; Tab has no column to walk -> plain move
       if (!dc) {

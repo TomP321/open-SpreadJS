@@ -93,7 +93,7 @@ Ripresa 2026-12-04, base ec36e81 (STD-03), working tree pulito. STD-02/03 e CFG-
   - [x] tranche 4: famiglie Insert, Page Setup, Settings, colori, Function e Name Manager (52 moduli, 2118 righe prima; 11 sorgenti modificati).
   - [x] tranche 5: host, renderer, controlli condivisi e template residui (71 moduli, 3185 righe prima; 13 sorgenti modificati).
 
-La prima tranche prepara i peer prima di introdurre controlli Ant Design, per non aggiungere dipendenze implicite. I controlli/dialoghi restano alle tranche successive. 
+La prima tranche prepara i peer prima di introdurre controlli Ant Design, per non aggiungere dipendenze implicite. I controlli/dialoghi restano alle tranche successive.
 
 ### STD-04 — tranche 1, 2026-12-04
 
@@ -101,13 +101,14 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - `npm install --ignore-scripts --no-audit --no-fund --fetch-retries=1` exit 0; lockfile: 69 nuove dipendenze transitive/direct, metadato dev di csstype, peer e devDependency sopra, nessun altro aggiornamento. `npm ls react react-dom antd dayjs --all --json` exit 0; nel lock/tree una sola istanza installata per ciascuna: React/ReactDOM 19.3.1, antd 6.7.2, dayjs 1.11.23. La verifica dell'assenza di React nel bundle resta da fare: i manifest da soli non esternalizzano il codice.
 - Verifiche sequenziali sul clone:
 
-  | Workspace | build | typecheck | test (--maxWorkers=4) prima → dopo |
-  | --- | --- | --- | --- |
-  | @sheetsmith/spread-sheets-designer | 0 | 0 | 125 file / 1106 test → 125 / 1106 (0) |
-  | @sheetsmith/spread-sheets-designer-react | 0 | 0 | 1 file / 1 test → 1 / 1 (0) |
-  | @sheetsmith/spread-sheets-react | 0 | 0 | 2 file / 10 test → 2 / 10 (0) |
+  | Workspace                                | build | typecheck | test (--maxWorkers=4) prima → dopo    |
+  | ---------------------------------------- | ----- | --------- | ------------------------------------- |
+  | @sheetsmith/spread-sheets-designer       | 0     | 0         | 125 file / 1106 test → 125 / 1106 (0) |
+  | @sheetsmith/spread-sheets-designer-react | 0     | 0         | 1 file / 1 test → 1 / 1 (0)           |
+  | @sheetsmith/spread-sheets-react          | 0     | 0         | 2 file / 10 test → 2 / 10 (0)         |
 
   `npm run lint`: 0. `git diff --check`: 0. Core non toccato; gate drop-in completo e visuali riservati al supervisore.
+
 - STD-04 resta in corso: prima dei controlli Ant Design occorre esternalizzare il bundle Designer (vedi sotto). I controlli potranno poi essere migrati per gruppi; nessuna modifica al comportamento in questa tranche.
 
 ### STD-04 — tranche 2, 2026-12-04 [x]
@@ -115,31 +116,33 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Perimetro: configurazioni Vite dei tre workspace React/Designer e helper condiviso `vite.library.mts`, espressamente autorizzati dal supervisore; nessun cambio a source UI, API, manifest, test o gate. I peer e tutti i loro subpath saranno esterni nei formati npm; compilazione script-tag invariata (Designer standalone, wrapper con shim per la React del consumer).
 - Baseline dalla tranche 1: Designer 125 file/1106 test, Designer React 1/1, React 2/10. Pack a secco prima della modifica (byte, `npm pack --dry-run --json --ignore-scripts -w <ws>`):
 
-  | Workspace | ESM | CJS | Script-tag min | File pack | Byte unpacked |
-  | --- | ---: | ---: | ---: | ---: | ---: |
-  | Designer | 3485663 | 3487354 | 4486083 | 11 | 13576711 |
-  | Designer React | 916 | 2055 | 2185 | 9 | 15711 |
-  | React | 8541 | 9830 | 7070 | 8 | 52042 |
+  | Workspace      |     ESM |     CJS | Script-tag min | File pack | Byte unpacked |
+  | -------------- | ------: | ------: | -------------: | --------: | ------------: |
+  | Designer       | 3485663 | 3487354 |        4486083 |        11 |      13576711 |
+  | Designer React |     916 |    2055 |           2185 |         9 |         15711 |
+  | React          |    8541 |    9830 |           7070 |         8 |         52042 |
 
 - Externals ESM/CJS: espressione condivisa `reactPeerExternal` per i quattro package e tutti i subpath, applicata nei tre workspace. Il flag `browserBundledReact` limita la define di React alla build browser; alias e script-tag restano invariati.
 - Pack dopo la modifica (byte):
 
-  | Workspace | ESM | CJS | Script-tag min | File pack | Byte unpacked |
-  | --- | ---: | ---: | ---: | ---: | ---: |
-  | Designer | 2371078 | 2503085 | 4486083 | 11 | 11477857 |
-  | Designer React | 916 | 2055 | 2185 | 9 | 15711 |
-  | React | 8541 | 9830 | 7070 | 8 | 52042 |
+  | Workspace      |     ESM |     CJS | Script-tag min | File pack | Byte unpacked |
+  | -------------- | ------: | ------: | -------------: | --------: | ------------: |
+  | Designer       | 2371078 | 2503085 |        4486083 |        11 |      11477857 |
+  | Designer React |     916 |    2055 |           2185 |         9 |         15711 |
+  | React          |    8541 |    9830 |           7070 |         8 |         52042 |
 
   Elenco dei file nei tre pack identico; tutti e sei i checksum SHA-256 delle dichiarazioni `.d.ts`/`.d.cts` invariati. Il Designer riduce ESM di 1114585 byte e CJS di 984269 byte. Grep mirato esclusivamente ai sei artefatti npm Sheetsmith: Designer importa/richiede `react`, `react-dom/client`, `react/jsx-runtime`; wrapper Designer `react`, wrapper React `react` e `react/jsx-runtime`. Nessun marker dei sorgenti React/ReactDOM inclusi nel bundle. Ant Design e dayjs non sono ancora importati dalla UI, ma sono esterni per configurazione (anche subpath). Dimensioni script-tag invariate; nessuna lettura dei minificati.
+
 - Verifiche sequenziali:
 
-  | Workspace | build | typecheck | test (--maxWorkers=4) prima → dopo |
-  | --- | --- | --- | --- |
-  | @sheetsmith/spread-sheets-designer | 0 | 0 | 125 file / 1106 test → 125 / 1106 (0) |
-  | @sheetsmith/spread-sheets-designer-react | 0 | 0 | 1 file / 1 test → 1 / 1 (0) |
-  | @sheetsmith/spread-sheets-react | 0 | 0 | 2 file / 10 test → 2 / 10 (0) |
+  | Workspace                                | build | typecheck | test (--maxWorkers=4) prima → dopo    |
+  | ---------------------------------------- | ----- | --------- | ------------------------------------- |
+  | @sheetsmith/spread-sheets-designer       | 0     | 0         | 125 file / 1106 test → 125 / 1106 (0) |
+  | @sheetsmith/spread-sheets-designer-react | 0     | 0         | 1 file / 1 test → 1 / 1 (0)           |
+  | @sheetsmith/spread-sheets-react          | 0     | 0         | 2 file / 10 test → 2 / 10 (0)         |
 
   `npm run lint`: 0; `git diff --check`: 0. Totale 128 file / 1117 test prima e dopo; nessun test toccato (nessuna voce nel test ledger). Core non toccato. Gate drop-in/visuali riservati al supervisore.
+
 - Eccezione script-tag e migrazione peer registrate rispettivamente in `designer-exceptions.md` e `designer-changelog.md`. STD-04 resta [~]; prossima tranche: shell dei dialoghi/message box/export, senza anticipare STD-05.
 
 ### STD-04 — tranche 3, 2026-12-04 [!]
@@ -172,14 +175,15 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Nuova verifica della possibilità di migrare uno stock di controlli indipendenti: probe TSX in memoria con le opzioni reali di `packages/spread-sheets-designer/tsconfig.json` (strict, skipLibCheck false), un import alla volta da `antd/lib/<componente>/index.js`. Compilano button, checkbox, radio, flex, divider, tabs, tree; input, slider, typography, select, modal, space, tooltip, input-number, table, dropdown, menu, color-picker e theme riproducono tutti TS2430 in PreviewGroup.d.ts. Nessuna modifica al codice o ai tipi. Non si adottano import modulari per aggirare il blocco: Node ESM 20.20.2 restituisce ERR_UNSUPPORTED_DIR_IMPORT per `antd/{es,lib}/button` ed ERR_MODULE_NOT_FOUND per `antd/es/button/index.js` (import relativo senza estensione). Il subpath CJS esplicito ha un default annidato in Node ESM e soprattutto risolve il proprio ConfigContext separato da quello ESM usato dal consumer Vite: entrambi i file config-provider/context.js creano il proprio React context. Quindi non è una via generale compatibile con B5 (un'unica istanza/tema consumer, formati ESM/CJS).
 - Verifiche sequenziali dei quattro workspace toccati, senza server:
 
-  | Workspace | build | typecheck | test (--maxWorkers=4) prima → dopo |
-  | --- | --- | --- | --- |
-  | @sheetsmith/playground | 0 | 0 | 0 file / 0 test → 0 / 0 (0, passWithNoTests) |
-  | @sheetsmith/designer-compare | 0 | 0 | 0 file / 0 test → 0 / 0 (0, passWithNoTests) |
-  | sheetsmith-example-vite-designer | 0 | 0 | nessuno script test (npm test --if-present: 0) |
-  | sheetsmith-example-vite-react | 0 | 0 | nessuno script test (npm test --if-present: 0) |
+  | Workspace                        | build | typecheck | test (--maxWorkers=4) prima → dopo             |
+  | -------------------------------- | ----- | --------- | ---------------------------------------------- |
+  | @sheetsmith/playground           | 0     | 0         | 0 file / 0 test → 0 / 0 (0, passWithNoTests)   |
+  | @sheetsmith/designer-compare     | 0     | 0         | 0 file / 0 test → 0 / 0 (0, passWithNoTests)   |
+  | sheetsmith-example-vite-designer | 0     | 0         | nessuno script test (npm test --if-present: 0) |
+  | sheetsmith-example-vite-react    | 0     | 0         | nessuno script test (npm test --if-present: 0) |
 
   `npm run lint`: 0; `git diff --check`: 0. Nessuna asserzione o scenario modificato, core non toccato. Le suite Designer/React non sono state rilanciate perché i pacchetti e le risoluzioni sono invariati.
+
 - STD-04 resta [~]: consumatori aggiornati, controlli ancora bloccati dalla richiesta di correzione dei tipi upstream (e dalla decisione a11y per la shell). Non riaprire identiche diagnosi senza nuova evidenza o risposta del supervisore.
 
 ### STD-04 — tranche 6, 2026-12-04 [x]
@@ -193,15 +197,15 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Build finale ESM/CJS: grep mirato ai due artefatti Sheetsmith conferma `from "antd"` e `require("antd")`; il formato script-tag include antd come da eccezione supervisore. Build 0 con warning non bloccanti sulle direttive use client di antd; nessuna ispezione dei minificati ufficiali. Nessuna modifica a manifest/lock o gate.
 - Verifiche finali sequenziali:
 
-  | Workspace | build | typecheck | test (--maxWorkers=4) prima → dopo |
-  | --- | --- | --- | --- |
-  | @sheetsmith/spread-sheets-designer | 0 | 0 | 125 file / 1106 test → 125 / 1106 (0, 72.32s) |
-  | @sheetsmith/spread-sheets-designer-react | 0 | 0 | 1 file / 1 test → 1 / 1 (0) |
-  | @sheetsmith/playground | 0 | 0 | 0 file / 0 test → 0 / 0 (0, passWithNoTests) |
+  | Workspace                                | build | typecheck | test (--maxWorkers=4) prima → dopo            |
+  | ---------------------------------------- | ----- | --------- | --------------------------------------------- |
+  | @sheetsmith/spread-sheets-designer       | 0     | 0         | 125 file / 1106 test → 125 / 1106 (0, 72.32s) |
+  | @sheetsmith/spread-sheets-designer-react | 0     | 0         | 1 file / 1 test → 1 / 1 (0)                   |
+  | @sheetsmith/playground                   | 0     | 0         | 0 file / 0 test → 0 / 0 (0, passWithNoTests)  |
 
   `npm run lint`: 0; `git diff --check`: 0. Totale 126 file / 1107 test prima e dopo. Core non toccato. Nessun server avviato; gate drop-in/visuali completi al supervisore.
-- STD-04 resta [~], sbloccato per i prossimi gruppi: shell DialogHost/MessageBoxHost con revisione del test a11y task130 autorizzata al punto 5 (prima/dopo nel ledger), poi controlli template, dialoghi specializzati e ribbon/pannelli.
 
+- STD-04 resta [~], sbloccato per i prossimi gruppi: shell DialogHost/MessageBoxHost con revisione del test a11y task130 autorizzata al punto 5 (prima/dopo nel ledger), poi controlli template, dialoghi specializzati e ribbon/pannelli.
 
 ### STD-04 — tranche 7, 2026-12-04 [x]
 
@@ -212,7 +216,6 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Decisione 00:55 punto 5 applicata: task130 verifica effettivamente due dialoghi montati tramite role=dialog e titolo come nome accessibile, anche localizzato. Nel test dialog-close-hover la regola condivisa ormai relativa al solo DialogHost mantiene le stesse asserzioni colore/radius; per la MessageBox il test cromatico è sostituito dalla verifica del controllo per ruolo/nome, click Close, Escape, OK e focus. Le asserzioni sul CSS pubblicato per gli altri dialoghi restano intatte. Ledger aggiornato. Test mirati: 2 file / 12 test verdi; una verifica aggiunta sul focus aveva evidenziato l'aggancio del portal dopo il ref, corretto attendendo il microtask solo quando l'elemento non è ancora connesso. Retry 12/12, senza cambiare l'atteso.
 - Verifiche finali sequenziali del solo workspace toccato, `@sheetsmith/spread-sheets-designer`: build 0 (warning non bloccanti direttive use client di antd), typecheck 0, test con --maxWorkers=4 0 (125 file / 1106 test → 125 / 1106, 76.06s); lint root 0 e git diff --check 0. Core, wrapper, gate, scenari drop-in e tooling invariati. Niente server. Changelog della traccia aggiornato.
 - STD-04 resta [~]. Prossima tranche: shell DialogHost (930 righe) con gestione delle varianti modale/modeless/sheet, piano dei test legato al trascinamento, allo stack e alla tastiera. File più grandi rimasti nel perimetro: resources.ts Designer 3638 righe e risorse IT 3397, ribbon/menus.tsx 3469, icons.tsx 3133, commands/index.ts 2169, designer.ts 1793. STD-07 non ancora iniziato.
-
 
 ### STD-04 — tranche 8, 2026-12-04 [x]
 
@@ -667,7 +670,6 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 
 - Base `d5b7802`, working tree pulito; baseline Designer 154 file / 1223 test. Completare Table/Pivot Style, Name Manager e Insert Function/Function Arguments: liste, gruppi, righe e colonne adattabili, dimensioni e colori dei contenitori dai token. Preservare focus, ruoli, selezione, binding, callback e anteprime dei dati del workbook, senza modificare il painter condiviso delle gallery. New/Edit Name resta con i template residui. Nessun intervento sui file designer2/3 o wrapper; gate sequenziali Designer e lint root.
 
-
 - Table/Pivot Style usano gruppi nominati con bordo e spazi dai token, colonne Flex con wrap, liste a misura del controlHeight, anteprima scrollabile e dimensioni della preview dai token. Il painter dei dati del workbook e della gallery resta invariato. Name Manager ha toolbar/filtro adattabili e tabella scrollabile anche in orizzontale; Insert Function e Function Arguments hanno liste e campi a larghezze flessibili e testi che vanno a capo. Rimossi soltanto layout e geometrie legacy di queste famiglie; tre copie CSS pubblicabili Sheetsmith rigenerate dal finalize, cmp 0. API pubblica, template, azioni, binding e modello di tastiera invariati; nessun file designer2/3 o wrapper modificato.
 - Mirati: 4 file / 12 test (0). Quattro nuove prove DOM di cambio ConfigProvider; nessuna asserzione o fixture preesistente modificata. Aggiornati changelog, ledger ed eccezioni.
 - Gate sequenziali su `@sheetsmith/spread-sheets-designer`: `npm run build -w @sheetsmith/spread-sheets-designer` 0 (warning non bloccanti direttive use client); `npm run typecheck -w @sheetsmith/spread-sheets-designer` 0; `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` 0 (154 file / 1223 test → 155 / 1227, 143.88s; warning jsdom canvas noto); `npm run lint` 0; `git diff --check` 0. Nessun server, gate visuale, core, versione, lock o tooling modificati. Geometria effettiva browser non misurata.
@@ -744,12 +746,13 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 - Applicata la risposta 14 nei soli tsconfig EN/IT. La prova negativa con un file temporaneo `lib/alignment-typecheck-probe.ts` (assegnazione string a number) ha prodotto TS2322, exit 2, in entrambi; rimosso il file prima dei gate. `strict` ereditato dalla base resta invariato. Nessun cambio a sorgenti, API pubblica, test, lock, versione o config di root; nessuna voce changelog/ledger necessaria.
 - Verifiche sequenziali (`npm run build -w <ws>`, `npm run typecheck -w <ws>`, `npm test -w <ws> -- --maxWorkers=4`):
 
-  | Workspace | build | typecheck prima → dopo | test prima → dopo |
-  | --- | --- | --- | --- |
-  | @sheetsmith/spread-sheets-designer-resources-en | 0 | 2 → 0 | 1 file / 2 test → 1 / 2 (0) |
-  | @sheetsmith/spread-sheets-designer-resources-it | 0 | 2 → 0 | 3 file / 125 test → 3 / 125 (0) |
+  | Workspace                                       | build | typecheck prima → dopo | test prima → dopo               |
+  | ----------------------------------------------- | ----- | ---------------------- | ------------------------------- |
+  | @sheetsmith/spread-sheets-designer-resources-en | 0     | 2 → 0                  | 1 file / 2 test → 1 / 2 (0)     |
+  | @sheetsmith/spread-sheets-designer-resources-it | 0     | 2 → 0                  | 3 file / 125 test → 3 / 125 (0) |
 
   `npm run lint`: 0; `git diff --check`: 0. Totale 4 file / 127 test invariati. Gli altri tre workspace erano verdi nei gate del supervisore e non sono stati modificati. CSS generati ripristinati alla versione tracciata, non committati. Eccezione registrata. Nessun server avviato. STD-05 confermato [x]; prossima sessione STD-06.
+
 - Maggiori file rimasti (wc -l): styles.css 3990 (condiviso), resources.ts Designer 3638 (dati), resources.ts IT 3397 (dati), icons.tsx 3142, designer.ts 1816, dialogs/FormatDialog.tsx 1406, config.ts 1274. STD-07 non iniziato.
 
 ### STD-06 — tranche 1, 2026-12-04 [x]
@@ -799,7 +802,6 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 ### STD-08 — tranche 3, 2026-12-04 [x]
 
 - Base `8999827`, baseline Designer 166 file / 1280 test. Tre CSS pubblicabili generati presenti (risposta 13c). Introdurre context locali ai due punti di ingresso già esistenti, SettingsBody e FormatDialogContent: tab, righe, gruppi ed editor leggono la bozza e le azioni del proprio dialogo; mantenere props di ingresso, stato, binding, azioni e isolamento fra istanze. Nessun cambiamento di API, tema, layout o file di altre tracce. Le props dirette degli editor riutilizzabili e i dati specifici della riga rimangono props. Verificare con regressioni in StrictMode e gate sequenziali Designer/lint. Non anticipare STD-10.
-
 
 - Introdotti due context privati con hook consumer e guardia fuori provider. SettingsBody fornisce bozza, designer e azioni a TabBody, SettingRow, GroupBlock, FieldRow, editor e due tab speciali: i componenti intermedi ricevono soltanto il proprio modello (tab/riga/gruppo/campo). FormatDialogContent fornisce i tre valori condivisi alle dieci tab, senza passaggio esplicito di tutte le props. Punti di ingresso, tipi re-esportati dai rispettivi moduli, DOM, binding, selezione tab, azioni e stato delle istanze invariati. Nessun cambio al barrel pubblico o a componenti delle altre tracce; nessuna voce changelog necessaria.
 - Mirati: prima esecuzione 13/14 (solo nuova regressione Format Cells, fixture non pubblicava il valore controllato dopo l'edit; adeguato il nuovo callback a quello del dialogo reale). Mirato finale 3 file / 14 test, exit 0. Due nuove regressioni in StrictMode, isolate per istanza, verificano draft, azioni e sostituzione della bozza senza rimontaggio; ledger aggiornato, nessun test preesistente modificato.
@@ -859,93 +861,93 @@ La prima tranche prepara i peer prima di introdurre controlli Ant Design, per no
 
 Inventario del perimetro proprio secondo risposte 8, 10–12, 15–18. Dalla risposta 18 questa traccia tratta soltanto `spread-sheets-designer/lib/dialogs/`; tutte le radici di lib e i pacchetti risorse già propri sono ora assegnati a designer3. Conteggio `wc -l`; file di test non soggetti a divisione (B7 consente solo aggiornamenti degli import nei test). CSS condiviso rinviato all'integrazione, risposta 17; App/esempi assegnati a altri (B1) e wrapper a wrappers (risposta 11); UI non-dialogo a designer3. I file di dati sono eccezioni motivate.
 
-| File (relativo a packages/ per i pacchetti, al repo per app/esempi) | Righe | Stato |
-| --- | ---: | --- |
-| `spread-sheets-designer-resources-it/lib/resources.ts` | 3397 | assegnato a designer3 (risposta 18; dati, eccezione motivata) |
-| `spread-sheets-designer/lib/app-helpers.ts` | 327 | assegnato a designer3 |
-| `spread-sheets-designer/lib/backstage.tsx` | 659 | assegnato a designer3 |
-| `spread-sheets-designer/lib/command-palette.tsx` | 134 | assegnato a designer3 |
-| `spread-sheets-designer/lib/commands/actions.ts` | 953 | assegnato a designer2 |
-| `spread-sheets-designer/lib/commands/cell-styles.ts` | 234 | assegnato a designer2 |
-| `spread-sheets-designer/lib/commands/clipboard-actions.ts` | 264 | assegnato a designer2 |
-| `spread-sheets-designer/lib/commands/data-actions.ts` | 240 | assegnato a designer2 |
-| `spread-sheets-designer/lib/commands/index.ts` | 2169 | assegnato a designer2 |
-| `spread-sheets-designer/lib/commands/insert-shape-aspect.ts` | 194 | assegnato a designer2 |
-| `spread-sheets-designer/lib/commands/insert.ts` | 801 | assegnato a designer2 |
-| `spread-sheets-designer/lib/commands/sheet-actions.ts` | 454 | assegnato a designer2 |
-| `spread-sheets-designer/lib/commands/style-actions.ts` | 656 | assegnato a designer2 |
-| `spread-sheets-designer/lib/config.ts` | 1274 | assegnato a designer3 (risposta 18) |
-| `spread-sheets-designer/lib/context-menu-items.ts` | 494 | assegnato a designer2 |
-| `spread-sheets-designer/lib/context-menu-registry.ts` | 178 | assegnato a designer2 |
-| `spread-sheets-designer/lib/context-menu.tsx` | 349 | assegnato a designer3 |
-| `spread-sheets-designer/lib/contextual-actions.ts` | 992 | assegnato a designer2 |
-| `spread-sheets-designer/lib/contextual-ribbon.ts` | 430 | assegnato a designer2 |
-| `spread-sheets-designer/lib/core-internals.ts` | 706 | assegnato a designer2 |
-| `spread-sheets-designer/lib/data-engine.ts` | 653 | assegnato a designer2 |
-| `spread-sheets-designer/lib/defined-names.ts` | 161 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-api.ts` | 513 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-commands.ts` | 909 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-conditional-formatting.ts` | 557 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-custom-styles.ts` | 386 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-data-dialogs.ts` | 624 | assegnato a designer3 (risposta 18) |
-| `spread-sheets-designer/lib/designer-dialogs.ts` | 383 | assegnato a designer3 (risposta 18) |
-| `spread-sheets-designer/lib/designer-events.ts` | 256 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-file.ts` | 388 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-shapes.ts` | 662 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-sheet-dialogs.ts` | 504 | assegnato a designer3 (risposta 18) |
-| `spread-sheets-designer/lib/designer-state.ts` | 673 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer-undo.ts` | 237 | assegnato a designer2 |
-| `spread-sheets-designer/lib/designer.ts` | 1816 | assegnato a designer3 (risposta 18) |
-| `spread-sheets-designer/lib/dialogs/BorderTab.tsx` | 107 | eccezione motivata — singolo tab, 14 righe import |
-| `spread-sheets-designer/lib/dialogs/CellButtonTab.tsx` | 102 | eccezione motivata — commenti dei cast STD-09, editor unico |
-| `spread-sheets-designer/lib/dialogs/CellStatesDialogs.tsx` | 16 | diviso (prima 186) |
-| `spread-sheets-designer/lib/dialogs/CfQuickRuleDialog.tsx` | 19 | diviso (prima 184) |
-| `spread-sheets-designer/lib/dialogs/ChartTypeDialogs.tsx` | 26 | diviso (prima 508) |
-| `spread-sheets-designer/lib/dialogs/ConditionalFormattingDialogs.tsx` | 26 | diviso (prima 412) |
-| `spread-sheets-designer/lib/dialogs/DataDialogs.tsx` | 20 | diviso (prima 693) |
-| `spread-sheets-designer/lib/dialogs/DialogCombo.tsx` | 53 | diviso (prima 103) |
-| `spread-sheets-designer/lib/dialogs/DialogHost.tsx` | 104 | diviso (prima 619); eccezione motivata — composizione, 16 import e 2 re-export |
-| `spread-sheets-designer/lib/dialogs/FormatDialog.tsx` | 70 | diviso (prima 1445) |
-| `spread-sheets-designer/lib/dialogs/FunctionDialogs.tsx` | 12 | diviso (prima 116) |
-| `spread-sheets-designer/lib/dialogs/GoToDialogs.tsx` | 37 | diviso (prima 731) |
-| `spread-sheets-designer/lib/dialogs/InsertDialogs.tsx` | 13 | diviso (prima 443) |
-| `spread-sheets-designer/lib/dialogs/NumberTab.tsx` | 123 | eccezione motivata — editor e campione condividono la bozza delle opzioni |
-| `spread-sheets-designer/lib/dialogs/SelectDataDialogs.tsx` | 22 | diviso (prima 320) |
-| `spread-sheets-designer/lib/dialogs/SettingsDialog.tsx` | 58 | diviso (prima 339) |
-| `spread-sheets-designer/lib/dialogs/TableStyleDialogs.tsx` | 39 | diviso (prima 487) |
-| `spread-sheets-designer/lib/dialogs/extra-templates.ts` | 77 | diviso (prima 908) |
-| `spread-sheets-designer/lib/dialogs/localize-format-input.ts` | 111 | eccezione motivata — tipi del contratto cultura aggiunti in STD-09, parser unico |
-| `spread-sheets-designer/lib/dialogs/number-format.ts` | 6 | diviso (prima 252) |
-| `spread-sheets-designer/lib/dialogs/renderSpecializedTemplate.tsx` | 103 | eccezione motivata — dispatch, 20 import |
-| `spread-sheets-designer/lib/dialogs/style-bridge.ts` | 41 | diviso (prima 151) |
-| `spread-sheets-designer/lib/dialogs/templates.ts` | 78 | diviso (prima 272) |
-| `spread-sheets-designer/lib/find.ts` | 247 | assegnato a designer2 |
-| `spread-sheets-designer/lib/formula-bar.tsx` | 345 | assegnato a designer3 |
-| `spread-sheets-designer/lib/function-library.ts` | 575 | assegnato a designer2 |
-| `spread-sheets-designer/lib/icons.tsx` | 3142 | assegnato a designer3 (risposta 18) |
-| `spread-sheets-designer/lib/insert-ui.tsx` | 516 | assegnato a designer3 |
-| `spread-sheets-designer/lib/names-generated.ts` | 1464 | assegnato a designer3 (risposta 18; dati, eccezione motivata) |
-| `spread-sheets-designer/lib/page-setup.ts` | 326 | assegnato a designer2 |
-| `spread-sheets-designer/lib/pivot-designer.ts` | 1266 | assegnato a designer2 |
-| `spread-sheets-designer/lib/pivot-dialogs.tsx` | 470 | assegnato a designer3 |
-| `spread-sheets-designer/lib/pivot-panel.tsx` | 248 | assegnato a designer3 |
-| `spread-sheets-designer/lib/pivot-ribbon.ts` | 562 | assegnato a designer2 |
-| `spread-sheets-designer/lib/resources.ts` | 3638 | assegnato a designer3 (risposta 18; dati, eccezione motivata) |
-| `spread-sheets-designer/lib/ribbon/chart-design-galleries.tsx` | 245 | assegnato a designer3 |
-| `spread-sheets-designer/lib/ribbon/chart-galleries.tsx` | 412 | assegnato a designer3 |
-| `spread-sheets-designer/lib/ribbon/controls.tsx` | 1557 | assegnato a designer3 |
-| `spread-sheets-designer/lib/ribbon/label-resources.ts` | 107 | assegnato a designer3 |
-| `spread-sheets-designer/lib/ribbon/menus.tsx` | 3469 | assegnato a designer3 |
-| `spread-sheets-designer/lib/ribbon/ribbon.tsx` | 152 | assegnato a designer3 |
-| `spread-sheets-designer/lib/ribbon/theme-galleries.tsx` | 268 | assegnato a designer3 |
-| `spread-sheets-designer/lib/selection-pane.tsx` | 113 | assegnato a designer3 |
-| `spread-sheets-designer/lib/settings-model.ts` | 579 | assegnato a designer2 |
-| `spread-sheets-designer/lib/sheet-area.tsx` | 112 | assegnato a designer3 (risposta 18) |
-| `spread-sheets-designer/lib/sparkline-dialog-specs.ts` | 201 | assegnato a designer3 (risposta 18) |
-| `spread-sheets-designer/lib/status-bar.tsx` | 329 | assegnato a designer3 |
-| `spread-sheets-designer/lib/styles.css` | 3990 | eccezione motivata — CSS condiviso, integrazione supervisore |
-| `spread-sheets-designer/lib/threaded-comments.tsx` | 186 | assegnato a designer3 |
-| `spread-sheets-designer/lib/types.ts` | 436 | assegnato a designer3 (risposta 18) |
+| File (relativo a packages/ per i pacchetti, al repo per app/esempi)   | Righe | Stato                                                                            |
+| --------------------------------------------------------------------- | ----: | -------------------------------------------------------------------------------- |
+| `spread-sheets-designer-resources-it/lib/resources.ts`                |  3397 | assegnato a designer3 (risposta 18; dati, eccezione motivata)                    |
+| `spread-sheets-designer/lib/app-helpers.ts`                           |   327 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/backstage.tsx`                            |   659 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/command-palette.tsx`                      |   134 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/commands/actions.ts`                      |   953 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/commands/cell-styles.ts`                  |   234 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/commands/clipboard-actions.ts`            |   264 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/commands/data-actions.ts`                 |   240 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/commands/index.ts`                        |  2169 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/commands/insert-shape-aspect.ts`          |   194 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/commands/insert.ts`                       |   801 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/commands/sheet-actions.ts`                |   454 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/commands/style-actions.ts`                |   656 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/config.ts`                                |  1274 | assegnato a designer3 (risposta 18)                                              |
+| `spread-sheets-designer/lib/context-menu-items.ts`                    |   494 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/context-menu-registry.ts`                 |   178 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/context-menu.tsx`                         |   349 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/contextual-actions.ts`                    |   992 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/contextual-ribbon.ts`                     |   430 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/core-internals.ts`                        |   706 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/data-engine.ts`                           |   653 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/defined-names.ts`                         |   161 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer-api.ts`                          |   513 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer-commands.ts`                     |   909 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer-conditional-formatting.ts`       |   557 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer-custom-styles.ts`                |   386 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer-data-dialogs.ts`                 |   624 | assegnato a designer3 (risposta 18)                                              |
+| `spread-sheets-designer/lib/designer-dialogs.ts`                      |   383 | assegnato a designer3 (risposta 18)                                              |
+| `spread-sheets-designer/lib/designer-events.ts`                       |   256 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer-file.ts`                         |   388 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer-shapes.ts`                       |   662 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer-sheet-dialogs.ts`                |   504 | assegnato a designer3 (risposta 18)                                              |
+| `spread-sheets-designer/lib/designer-state.ts`                        |   673 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer-undo.ts`                         |   237 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/designer.ts`                              |  1816 | assegnato a designer3 (risposta 18)                                              |
+| `spread-sheets-designer/lib/dialogs/BorderTab.tsx`                    |   107 | eccezione motivata — singolo tab, 14 righe import                                |
+| `spread-sheets-designer/lib/dialogs/CellButtonTab.tsx`                |   102 | eccezione motivata — commenti dei cast STD-09, editor unico                      |
+| `spread-sheets-designer/lib/dialogs/CellStatesDialogs.tsx`            |    16 | diviso (prima 186)                                                               |
+| `spread-sheets-designer/lib/dialogs/CfQuickRuleDialog.tsx`            |    19 | diviso (prima 184)                                                               |
+| `spread-sheets-designer/lib/dialogs/ChartTypeDialogs.tsx`             |    26 | diviso (prima 508)                                                               |
+| `spread-sheets-designer/lib/dialogs/ConditionalFormattingDialogs.tsx` |    26 | diviso (prima 412)                                                               |
+| `spread-sheets-designer/lib/dialogs/DataDialogs.tsx`                  |    20 | diviso (prima 693)                                                               |
+| `spread-sheets-designer/lib/dialogs/DialogCombo.tsx`                  |    53 | diviso (prima 103)                                                               |
+| `spread-sheets-designer/lib/dialogs/DialogHost.tsx`                   |   104 | diviso (prima 619); eccezione motivata — composizione, 16 import e 2 re-export   |
+| `spread-sheets-designer/lib/dialogs/FormatDialog.tsx`                 |    70 | diviso (prima 1445)                                                              |
+| `spread-sheets-designer/lib/dialogs/FunctionDialogs.tsx`              |    12 | diviso (prima 116)                                                               |
+| `spread-sheets-designer/lib/dialogs/GoToDialogs.tsx`                  |    37 | diviso (prima 731)                                                               |
+| `spread-sheets-designer/lib/dialogs/InsertDialogs.tsx`                |    13 | diviso (prima 443)                                                               |
+| `spread-sheets-designer/lib/dialogs/NumberTab.tsx`                    |   123 | eccezione motivata — editor e campione condividono la bozza delle opzioni        |
+| `spread-sheets-designer/lib/dialogs/SelectDataDialogs.tsx`            |    22 | diviso (prima 320)                                                               |
+| `spread-sheets-designer/lib/dialogs/SettingsDialog.tsx`               |    58 | diviso (prima 339)                                                               |
+| `spread-sheets-designer/lib/dialogs/TableStyleDialogs.tsx`            |    39 | diviso (prima 487)                                                               |
+| `spread-sheets-designer/lib/dialogs/extra-templates.ts`               |    77 | diviso (prima 908)                                                               |
+| `spread-sheets-designer/lib/dialogs/localize-format-input.ts`         |   111 | eccezione motivata — tipi del contratto cultura aggiunti in STD-09, parser unico |
+| `spread-sheets-designer/lib/dialogs/number-format.ts`                 |     6 | diviso (prima 252)                                                               |
+| `spread-sheets-designer/lib/dialogs/renderSpecializedTemplate.tsx`    |   103 | eccezione motivata — dispatch, 20 import                                         |
+| `spread-sheets-designer/lib/dialogs/style-bridge.ts`                  |    41 | diviso (prima 151)                                                               |
+| `spread-sheets-designer/lib/dialogs/templates.ts`                     |    78 | diviso (prima 272)                                                               |
+| `spread-sheets-designer/lib/find.ts`                                  |   247 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/formula-bar.tsx`                          |   345 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/function-library.ts`                      |   575 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/icons.tsx`                                |  3142 | assegnato a designer3 (risposta 18)                                              |
+| `spread-sheets-designer/lib/insert-ui.tsx`                            |   516 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/names-generated.ts`                       |  1464 | assegnato a designer3 (risposta 18; dati, eccezione motivata)                    |
+| `spread-sheets-designer/lib/page-setup.ts`                            |   326 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/pivot-designer.ts`                        |  1266 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/pivot-dialogs.tsx`                        |   470 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/pivot-panel.tsx`                          |   248 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/pivot-ribbon.ts`                          |   562 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/resources.ts`                             |  3638 | assegnato a designer3 (risposta 18; dati, eccezione motivata)                    |
+| `spread-sheets-designer/lib/ribbon/chart-design-galleries.tsx`        |   245 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/ribbon/chart-galleries.tsx`               |   412 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/ribbon/controls.tsx`                      |  1557 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/ribbon/label-resources.ts`                |   107 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/ribbon/menus.tsx`                         |  3469 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/ribbon/ribbon.tsx`                        |   152 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/ribbon/theme-galleries.tsx`               |   268 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/selection-pane.tsx`                       |   113 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/settings-model.ts`                        |   579 | assegnato a designer2                                                            |
+| `spread-sheets-designer/lib/sheet-area.tsx`                           |   112 | assegnato a designer3 (risposta 18)                                              |
+| `spread-sheets-designer/lib/sparkline-dialog-specs.ts`                |   201 | assegnato a designer3 (risposta 18)                                              |
+| `spread-sheets-designer/lib/status-bar.tsx`                           |   329 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/styles.css`                               |  3990 | eccezione motivata — CSS condiviso, integrazione supervisore                     |
+| `spread-sheets-designer/lib/threaded-comments.tsx`                    |   186 | assegnato a designer3                                                            |
+| `spread-sheets-designer/lib/types.ts`                                 |   436 | assegnato a designer3 (risposta 18)                                              |
 
 | `spread-sheets-react/lib/components.tsx` | 152 | assegnato a wrappers |
 | `spread-sheets-react/lib/props.ts` | 166 | assegnato a wrappers |
@@ -979,7 +981,6 @@ Inventario del perimetro proprio secondo risposte 8, 10–12, 15–18. Dalla ris
 ### STD-09 — tranche 1 [x]
 
 - Perimetro: Format Cells (Number, Alignment, Font, Border, Fill, Protection, Cell Button, Padding, Decoration, Mask), primitive, anteprime, dati/template e conversioni stile/formato. Audit sintattico TypeScript di 62 moduli (2601 righe): rimuovere any interno, eliminare cast ridondanti, motivare quelli necessari alle strutture dinamiche di DialogData e alla compatibilità, sostituire ternari annidati conservando precedenza e fallback. Nessun cambio di API, test o comportamento. Baseline precedente: 168 file / 1285 test. Le tre copie CSS generate sono già modificate all’avvio (risposta 13c), da ripristinare dopo le verifiche.
-
 
 - Eliminato l'`any` di `localizeFormatInput` (input unknown + vista strutturale delle due grafie del formato cultura), rimosse as superflue e motivate le rimanenti: payload dinamici dei template, record dei fogli, tipi letterali e formatter. Il tentativo di usare direttamente unknown nel formatter è stato respinto da TS2345 (atteso Object), ora l'asserzione usa il parametro effettivo del metodo con commento sul contratto runtime. Convertiti i ternari a lookup e rami espliciti, senza cambiare etichette, precedenze dei bit, formati né fallback. Audit AST TypeScript prima → dopo: 32 → 22 as (tutte motivate), 1 → 0 any espliciti, 15 → 0 nodi ternari direttamente annidati (incluse parentesi). 1260 confronti temporanei dei risultati prima/dopo (transpile dei soli moduli propri: localizzazione, formatter e conversione stile) identici. 62 moduli / 2601 → 2652 righe, 20 sorgenti modificati; nessun cambio al barrel pubblico, API o test, nessuna voce changelog/ledger.
 - Gate sequenziali: `npm run typecheck -w @sheetsmith/spread-sheets-designer` 0; `npm run build -w @sheetsmith/spread-sheets-designer` 0 (warning antd use client noto); `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` 0, 168 file / 1285 test → 168 / 1285 (174,67 s; warning canvas jsdom noto); `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` 0, 3 file / 34 test (9,68 s); `npm run lint` 0; `git diff --check` 0. Core non modificato. Copie CSS generate escluse e ripristinate (13c).
@@ -1043,7 +1044,6 @@ STATO: TRACCIA COMPLETATA
 - STD-05 (risolta — risposta 17: riconciliazione a cura del supervisore): dopo il merge degli allineamenti delle parti non dialogo riconciliare le regole CSS legacy condivise e la funzione del tema storico `setTheme/getTheme` con il tema del consumer. Le tre copie CSS pubblicabili restano da rigenerare a cura del supervisore (risposta 13c). Lista per integrazione: eliminare le palette UI statiche di `:root` e `.gc-designer-container[data-theme="dark"]` (blocchi alle righe 1, 662 e 2459 di lib/styles.css), gli override cromatici/ombra dark specifici dei vecchi dialoghi, footer, close, custom-select, custom-radio e spinner (blocchi 2600–2639, 3195–3662), le regole di colore/background legacy della shell e ribbon/backstage/pannelli/menu sostituiti da antd; verificare i riferimenti residui a `--sjs-*` e ricondurre quelli UI ai token prima di eliminare i fallback. Preservare colori semantici, campioni, canvas e editor specializzati con eccezione. Non rimuovere indiscriminatamente interi intervalli CSS: sono condivisi con designer3. La firma esatta è `setConfigProviderTheme(theme?: ThemeConfig): void`, JSDoc e test `designer-config-provider-theme.test.ts` già presenti (anche reset).
 
 - STD-04 (risolta — decisione 02:35 punto 7, applicata nella tranche 15): autorizzare un setup di ambiente limitato ai test jsdom Designer che montano controlli Ant Design che richiedono ResizeObserver (stub delle sole API observe/unobserve/disconnect, come già presente in task128-file-ui e altre fixture Designer; nessuna modifica a test comportamentali, gate, soglie o codice produzione). In alternativa indicare un polyfill di test autorizzato. Il blocco di Input.TextArea e i nomi/attesi/ottenuti dei due test task159 sono documentati sopra; vale anche per i prossimi controlli antd che richiedono ResizeObserver. Autorizzazione ricevuta: setup locale Designer registrato in vitest.config.ts; usato il solo ResizeObserver, nessuna altra API necessaria per questa tranche.
-
 
 - STD-04 (risolta — risposta 2026-12-04 00:20, applicata nella tranche 2): autorizzare l'adeguamento dei `vite.config.ts` dei wrapper e del Designer (AGENTS.md esclude il tooling). Il Designer passa oggi `bundledReact: true` a `vite.library.mts`; occorre rendere esterni anche i subpath React, antd e dayjs. Il bundle script-tag standalone attualmente incorpora React e il template `u-umd-designer/index.html` non carica React/ReactDOM: per eliminare la copia interna servono globali forniti dal consumer, quindi una modifica al caricamento degli script del gate autorizzata dal supervisore (B5 oggi permette solo l'installazione dei peer). Non alterare il gate in questa tranche.
 - STD-04 (risolta — risposta 2026-12-04 00:20, voce in designer-changelog.md): aggiungere al CHANGELOG.md di root, fuori perimetro, la voce [Unreleased] breaking per i nuovi peer: prima `npm install @sheetsmith/spread-sheets-designer` (React interna) / wrapper con React e ReactDOM; dopo installare anche `react react-dom antd dayjs` nel consumer (React >=18.3.1).

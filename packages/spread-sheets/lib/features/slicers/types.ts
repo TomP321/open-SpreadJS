@@ -39,7 +39,8 @@ export interface ISlicerListener {
 }
 
 /** A slicer data cell: either a raw value or the documented {value, text} record. */
-export type SlicerCell = { value?: unknown; text?: string } | string | number | boolean | Date | null;
+export type SlicerCell =
+  { value?: unknown; text?: string } | string | number | boolean | Date | null;
 
 export interface ISlicerChangedEventArgs {
   sheet: Worksheet;
@@ -49,8 +50,20 @@ export interface ISlicerChangedEventArgs {
 }
 
 export type SlicerBorderStyle =
-  | 'empty' | 'thin' | 'medium' | 'dashed' | 'dotted' | 'thick' | 'double' | 'hair'
-  | 'mediumDashed' | 'dashDot' | 'mediumDashDot' | 'dashDotDot' | 'mediumDashDotDot' | 'slantedDashDot';
+  | 'empty'
+  | 'thin'
+  | 'medium'
+  | 'dashed'
+  | 'dotted'
+  | 'thick'
+  | 'double'
+  | 'hair'
+  | 'mediumDashed'
+  | 'dashDot'
+  | 'mediumDashDot'
+  | 'dashDotDot'
+  | 'mediumDashDotDot'
+  | 'slantedDashDot';
 
 /** Built-in slicer geometry observed from the trial (default 186x258 at (50,250)). */
 export const SLICER_DEFAULT_X = 50;
@@ -73,7 +86,8 @@ export const SLICER_TEXT_INSET = 5;
 export const SLICER_BUTTON_RADIUS = 3;
 export const SLICER_BLANK_TEXT = '(blank)';
 /** Culture-localised label shown for empty slicer items (`slicer.*` namespace); the internal marker stays the English constant. */
-export const slicerBlankLabel = (): string => ltext('slicer.blank', SLICER_BLANK_TEXT);
+export const slicerBlankLabel = (): string =>
+  ltext('slicer.blank', SLICER_BLANK_TEXT);
 
 export interface SlicerItem {
   text: string;

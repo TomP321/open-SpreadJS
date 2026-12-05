@@ -33,7 +33,10 @@ export const PdfErrorCode = {
 } as const;
 
 export class PdfExportError extends Error {
-  constructor(readonly errorCode: number, message: string) {
+  constructor(
+    readonly errorCode: number,
+    message: string,
+  ) {
     super(message);
     this.name = 'PdfExportError';
   }

@@ -7,5 +7,10 @@ export function slicerEmit(receiver: Slicer, propertyName: string): void {
   const state = receiver as unknown as SlicerModelState;
   const sheet = state._sheet;
   if (!sheet) return;
-  sheet._emit(Events.SlicerChanged, { sheet, sheetName: sheet.name(), slicer: state, propertyName });
+  sheet._emit(Events.SlicerChanged, {
+    sheet,
+    sheetName: sheet.name(),
+    slicer: state,
+    propertyName,
+  });
 }

@@ -17,7 +17,14 @@ interface ParsedArea {
 export function parseAreaText(text: string): ParsedArea | undefined {
   const clean = text.replace(/\$/g, '');
   const rowRange = /^(\d+):(\d+)$/.exec(clean);
-  if (rowRange) return { r1: Number(rowRange[1]) - 1, c1: 0, r2: Number(rowRange[2]) - 1, c2: 0, wholeRow: true };
+  if (rowRange)
+    return {
+      r1: Number(rowRange[1]) - 1,
+      c1: 0,
+      r2: Number(rowRange[2]) - 1,
+      c2: 0,
+      wholeRow: true,
+    };
   const colRange = /^([A-Za-z]+):([A-Za-z]+)$/.exec(clean);
   if (colRange) {
     const c1 = columnIndex(colRange[1]!),
@@ -48,6 +55,7 @@ export function parseAreaText(text: string): ParsedArea | undefined {
 
 export function columnIndex(letters: string): number {
   let col = 0;
-  for (const ch of letters.toUpperCase()) col = col * 26 + ch.charCodeAt(0) - 64;
+  for (const ch of letters.toUpperCase())
+    col = col * 26 + ch.charCodeAt(0) - 64;
   return col - 1;
 }

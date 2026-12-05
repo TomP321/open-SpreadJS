@@ -5,10 +5,21 @@ import { resolveChartColor } from './colors-resolve.ts';
 import { AXIS_FONT } from './paint-axis-style.ts';
 import { formatAxisNumber } from './scale.ts';
 
-export function drawAxisLines(pc: PaintContext, plot: Rect, horizontal: boolean, axesInfo: JsonRecord, labelColor: string): void {
+export function drawAxisLines(
+  pc: PaintContext,
+  plot: Rect,
+  horizontal: boolean,
+  axesInfo: JsonRecord,
+  labelColor: string,
+): void {
   const { ctx, model } = pc;
   // axis lines
-  ctx.strokeStyle = resolveChartColor(model.valueAxis?.spPr?.ln?.solidFill ?? 'text 1 85', pc.sheet, '#d9d9d9') ?? '#d9d9d9';
+  ctx.strokeStyle =
+    resolveChartColor(
+      model.valueAxis?.spPr?.ln?.solidFill ?? 'text 1 85',
+      pc.sheet,
+      '#d9d9d9',
+    ) ?? '#d9d9d9';
   ctx.lineWidth = Number(model.valueAxis?.spPr?.ln?.w ?? 1);
   ctx.beginPath();
   if (horizontal) {
@@ -26,7 +37,11 @@ export function drawAxisLines(pc: PaintContext, plot: Rect, horizontal: boolean,
   // Secondary value axis: light vertical line at the plot right edge plus its
   // own tick labels (the trial draws no secondary gridlines).
   const s2 = pc.model.secondaryScale;
-  if (s2 && pc.model.secondaryValueAxis && axesInfo.secondaryValue?.visible !== false) {
+  if (
+    s2 &&
+    pc.model.secondaryValueAxis &&
+    axesInfo.secondaryValue?.visible !== false
+  ) {
     const right = plot.x + plot.width;
     ctx.strokeStyle = '#f4f4f4';
     ctx.lineWidth = 1;
@@ -38,9 +53,13 @@ export function drawAxisLines(pc: PaintContext, plot: Rect, horizontal: boolean,
     ctx.fillStyle = labelColor;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    s2.ticks.forEach(tick => {
+    s2.ticks.forEach((tick) => {
       const ratio = (tick - s2.min) / (s2.max - s2.min);
-      ctx.fillText(formatAxisNumber(tick), right + 7, plot.y + plot.height * (1 - ratio));
+      ctx.fillText(
+        formatAxisNumber(tick),
+        right + 7,
+        plot.y + plot.height * (1 - ratio),
+      );
     });
   }
 }

@@ -11,9 +11,14 @@ export function wildcardToRegExp(pattern: string): RegExp {
         } else source += '~';
         break;
       }
-      case '*': source += '.*'; break;
-      case '?': source += '.'; break;
-      default: source += escapeRegExp(char);
+      case '*':
+        source += '.*';
+        break;
+      case '?':
+        source += '.';
+        break;
+      default:
+        source += escapeRegExp(char);
     }
   }
   source += '$';

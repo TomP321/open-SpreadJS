@@ -7,13 +7,16 @@ export function toNumber(value: CalcValue): number {
   return Number.isFinite(n) ? n : NaN;
 }
 export function looseEqual(a: CalcValue, b: CalcValue): boolean {
-  if (typeof a === 'number' || typeof b === 'number') return toNumber(a) === toNumber(b);
+  if (typeof a === 'number' || typeof b === 'number')
+    return toNumber(a) === toNumber(b);
   return String(a ?? '').toLowerCase() === String(b ?? '').toLowerCase();
 }
 
 export function compareValues(a: CalcValue, b: CalcValue): number {
-  if (typeof a === 'number' || typeof b === 'number') return toNumber(a) - toNumber(b);
-  const leftText = String(a ?? ''), rightText = String(b ?? '');
+  if (typeof a === 'number' || typeof b === 'number')
+    return toNumber(a) - toNumber(b);
+  const leftText = String(a ?? ''),
+    rightText = String(b ?? '');
   if (leftText < rightText) return -1;
   return leftText > rightText ? 1 : 0;
 }

@@ -22,7 +22,12 @@ export const code128DigitRun = (chars: string[], from: number): number => {
 };
 
 /** Emit chars[i..] in subset A or B; SHIFT when a single symbol needs the other. */
-export function code128PlainValues(chars: string[], i: number, set: 'A' | 'B', values: number[]): boolean {
+export function code128PlainValues(
+  chars: string[],
+  i: number,
+  set: 'A' | 'B',
+  values: number[],
+): boolean {
   for (; i < chars.length; i++) {
     const char = chars[i];
     const value = set === 'A' ? code128AValue(char) : code128BValue(char);

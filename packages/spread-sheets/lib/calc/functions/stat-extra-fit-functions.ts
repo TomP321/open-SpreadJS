@@ -1,7 +1,14 @@
 import { define, type DefinedFunction } from './common.ts';
 import { collectNumbers, argIs2D, toFlag } from './stat-extra-collect.ts';
 import { regress } from './stat-extra-regression.ts';
-import { isError, error, ErrorCode, normalizeNumber, ScalarValue, CalcArray } from '../values.ts';
+import {
+  isError,
+  error,
+  ErrorCode,
+  normalizeNumber,
+  ScalarValue,
+  CalcArray,
+} from '../values.ts';
 import { mean } from './stat-extra-moments.ts';
 
 export const STAT_EXTRA_FIT_FUNCTIONS: DefinedFunction[] = [
@@ -18,22 +25,37 @@ export const STAT_EXTRA_FIT_FUNCTIONS: DefinedFunction[] = [
     // answers #NUM! (LINEST(A1:A3,1,2)); a single pair is degenerate with slope 0 (LINEST(1,2) -> 0).
     if (argIs2D(args, 0) || argIs2D(args, 1)) return error(ErrorCode.value);
     const y = collectNumbers(args, ctx, 0);
-    const x = args.isMissing(1) ? y.map((_, index) => index + 1) : collectNumbers(args, ctx, 1);
+    const x = args.isMissing(1)
+      ? y.map((_, index) => index + 1)
+      : collectNumbers(args, ctx, 1);
     const constant = args.isMissing(2) ? true : toFlag(args, 2);
     const stats = args.isMissing(3) ? false : toFlag(args, 3);
     const regression = regress(x, y, constant);
     if (isError(regression)) return error(ErrorCode.num);
     const n = regression.points;
-    const rows: ScalarValue[][] = [[normalizeNumber(regression.slope), normalizeNumber(regression.intercept)]];
+    const rows: ScalarValue[][] = [
+      [
+        normalizeNumber(regression.slope),
+        normalizeNumber(regression.intercept),
+      ],
+    ];
     if (stats) {
-      const sey = n > 2 ? Math.sqrt(regression.sse / (n - 2)) : error(ErrorCode.na);
-      const sxx = x.reduce((sum, value) => sum + value * value, 0) - (n * mean(x) ** 2);
-      const seSlope = typeof sey === 'number' && sxx > 0 ? sey / Math.sqrt(sxx) : error(ErrorCode.na);
+      const sey =
+        n > 2 ? Math.sqrt(regression.sse / (n - 2)) : error(ErrorCode.na);
+      const sxx =
+        x.reduce((sum, value) => sum + value * value, 0) - n * mean(x) ** 2;
+      const seSlope =
+        typeof sey === 'number' && sxx > 0
+          ? sey / Math.sqrt(sxx)
+          : error(ErrorCode.na);
       const seIntercept =
         typeof sey === 'number'
           ? sey * Math.sqrt(1 / n + mean(x) ** 2 / (sxx || 1))
           : error(ErrorCode.na);
-      const r2 = regression.ssr + regression.sse !== 0 ? regression.ssr / (regression.ssr + regression.sse) : error(ErrorCode.na);
+      const r2 =
+        regression.ssr + regression.sse !== 0
+          ? regression.ssr / (regression.ssr + regression.sse)
+          : error(ErrorCode.na);
       rows.push([seSlope, seIntercept]);
       rows.push([r2, sey]);
       rows.push([n - 2, regression.ssr]);
@@ -56,7 +78,10 @@ export const STAT_EXTRA_FIT_FUNCTIONS: DefinedFunction[] = [
     const regression = regress(x, y, constant);
     if (isError(regression)) return regression;
     const rows: ScalarValue[][] = [
-      [normalizeNumber(Math.exp(regression.slope)), normalizeNumber(Math.exp(regression.intercept))],
+      [
+        normalizeNumber(Math.exp(regression.slope)),
+        normalizeNumber(Math.exp(regression.intercept)),
+      ],
     ];
     return new CalcArray(rows);
   }),

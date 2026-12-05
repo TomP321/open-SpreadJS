@@ -23,17 +23,45 @@ export function drawMenuComment(c: C2D, kind: string) {
   fr(c, 1, 11, 1, 2, '#b2a872');
   fr(c, 1, 12, 6, 1, '#b2a872');
   c.fillStyle = '#e9d155';
-  c.beginPath(); c.moveTo(7.5, 13); c.lineTo(14, 10); c.lineTo(14, 13); c.closePath(); c.fill();
+  c.beginPath();
+  c.moveTo(7.5, 13);
+  c.lineTo(14, 10);
+  c.lineTo(14, 13);
+  c.closePath();
+  c.fill();
   c.fillStyle = '#f3e791';
-  c.beginPath(); c.moveTo(8.4, 12.4); c.lineTo(13.2, 10.2); c.lineTo(13.2, 12.4); c.closePath(); c.fill();
+  c.beginPath();
+  c.moveTo(8.4, 12.4);
+  c.lineTo(13.2, 10.2);
+  c.lineTo(13.2, 12.4);
+  c.closePath();
+  c.fill();
   ln(c, '#5f5633', 1, 7.9, 13, 14, 10.2);
   // starburst: 1px rays in 8 directions with a bright cross core
   c.fillStyle = '#ffd81e';
-  for (const [x, y] of [[0, 0], [1, 1], [2, 2], [6, 0], [5, 1], [4, 2], [0, 6], [1, 5], [2, 4], [6, 6], [5, 5], [4, 4]]) c.fillRect(x, y, 1, 1);
+  for (const [x, y] of [
+    [0, 0],
+    [1, 1],
+    [2, 2],
+    [6, 0],
+    [5, 1],
+    [4, 2],
+    [0, 6],
+    [1, 5],
+    [2, 4],
+    [6, 6],
+    [5, 5],
+    [4, 4],
+  ])
+    c.fillRect(x, y, 1, 1);
   c.fillStyle = '#f7941d';
-  fr(c, 3, 0, 1, 2, '#f7941d'); fr(c, 3, 5, 1, 2, '#f7941d');
-  fr(c, 0, 3, 2, 1, '#f7941d'); fr(c, 5, 3, 2, 1, '#f7941d');
+  fr(c, 3, 0, 1, 2, '#f7941d');
+  fr(c, 3, 5, 1, 2, '#f7941d');
+  fr(c, 0, 3, 2, 1, '#f7941d');
+  fr(c, 5, 3, 2, 1, '#f7941d');
   c.fillStyle = '#ffdd33';
-  c.fillRect(3, 2, 1, 1); c.fillRect(2, 3, 3, 1); c.fillRect(3, 4, 1, 1);
+  c.fillRect(3, 2, 1, 1);
+  c.fillRect(2, 3, 3, 1);
+  c.fillRect(3, 4, 1, 1);
   return;
 }

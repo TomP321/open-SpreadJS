@@ -23,43 +23,90 @@ proto.setPointerCapture ??= () => {};
 proto.releasePointerCapture ??= () => {};
 proto.hasPointerCapture ??= () => false;
 
-const realPlatform = Object.getOwnPropertyDescriptor(Navigator.prototype, 'platform');
+const realPlatform = Object.getOwnPropertyDescriptor(
+  Navigator.prototype,
+  'platform',
+);
 function setPlatform(value: string): void {
-  Object.defineProperty(navigator, 'platform', { configurable: true, get: () => value });
+  Object.defineProperty(navigator, 'platform', {
+    configurable: true,
+    get: () => value,
+  });
 }
 afterEach(() => {
   delete (navigator as unknown as Record<string, unknown>).platform;
-  if (realPlatform) Object.defineProperty(Navigator.prototype, 'platform', realPlatform);
+  if (realPlatform)
+    Object.defineProperty(Navigator.prototype, 'platform', realPlatform);
 });
 
 function host() {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
   const view = workbook._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   view.layout();
   view.computeSlots();
   return {
-    workbook, sheet, view,
-    ranges: () => sheet.getSelections().map(r => [r.row, r.col, r.rowCount, r.colCount]),
+    workbook,
+    sheet,
+    view,
+    ranges: () =>
+      sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount]),
     active: () => [sheet.getActiveRowIndex(), sheet.getActiveColumnIndex()],
   };
 }
 type View = ReturnType<typeof host>;
 
-function key(h: View, k: string, opts: { shiftKey?: boolean; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean } = {}): void {
-  const special: Record<string, number> = { Enter: 13, Tab: 9, Escape: 27, Backspace: 8, ' ': 32, z: 90, y: 89, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 };
+function key(
+  h: View,
+  k: string,
+  opts: {
+    shiftKey?: boolean;
+    ctrlKey?: boolean;
+    metaKey?: boolean;
+    altKey?: boolean;
+  } = {},
+): void {
+  const special: Record<string, number> = {
+    Enter: 13,
+    Tab: 9,
+    Escape: 27,
+    Backspace: 8,
+    ' ': 32,
+    z: 90,
+    y: 89,
+    ArrowLeft: 37,
+    ArrowUp: 38,
+    ArrowRight: 39,
+    ArrowDown: 40,
+  };
   const code = special[k] ?? k.toUpperCase().charCodeAt(0);
   h.view.root.focus();
   // TASK 114: the printable-character edit starts on keypress (the browser event that carries the
   // typed character, so AltGr and dead-key input work); emulate the real keydown->keypress->keyup
   // order. keypress only fires for character-producing keys, never for Enter/Tab/arrows.
-  const types = k.length === 1 ? ['keydown', 'keypress', 'keyup'] : ['keydown', 'keyup'];
+  const types =
+    k.length === 1 ? ['keydown', 'keypress', 'keyup'] : ['keydown', 'keyup'];
   for (const type of types) {
-    const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, key: k, code: k, shiftKey: !!opts.shiftKey, ctrlKey: !!opts.ctrlKey, metaKey: !!opts.metaKey, altKey: !!opts.altKey });
+    const event = new KeyboardEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      key: k,
+      code: k,
+      shiftKey: !!opts.shiftKey,
+      ctrlKey: !!opts.ctrlKey,
+      metaKey: !!opts.metaKey,
+      altKey: !!opts.altKey,
+    });
     Object.defineProperty(event, 'keyCode', { get: () => code });
     Object.defineProperty(event, 'which', { get: () => code });
     h.view.root.dispatchEvent(event);
@@ -111,14 +158,18 @@ describe('Enter/Tab cycle the active cell through a block selection (official)',
 
   it('typing over a block replaces only the active cell, keeps the block, and Enter moves inside it', () => {
     const h = host();
-    for (let r = 12; r < 15; r++) for (let c = 6; c < 9; c++) h.sheet.setValue(r, c, null);
+    for (let r = 12; r < 15; r++)
+      for (let c = 6; c < 9; c++) h.sheet.setValue(r, c, null);
     h.sheet.setSelection(12, 6, 3, 3); // G13:I15
     key(h, 'x'); // type over the selection -> edits the active cell (G13)
     expect(h.sheet.isEditing()).toBe(true);
     key(h, 'Enter');
     expect(h.sheet.isEditing()).toBe(false);
     expect(h.sheet.getValue(12, 6)).toBe('x');
-    expect([h.sheet.getValue(12, 7), h.sheet.getValue(13, 6)]).toEqual([null, null]); // only active replaced
+    expect([h.sheet.getValue(12, 7), h.sheet.getValue(13, 6)]).toEqual([
+      null,
+      null,
+    ]); // only active replaced
     expect(h.ranges()).toEqual([[12, 6, 3, 3]]); // block preserved (official)
     expect(h.active()).toEqual([13, 6]); // active moved inside the block
   });

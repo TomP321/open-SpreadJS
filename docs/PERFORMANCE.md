@@ -15,22 +15,22 @@ rounds per side; the table shows the better round.
 JS heap via CDP `Performance.getMetrics` with `--enable-precise-memory-info`. Full JSON:
 `.probe/t59/perf-results.json` (the TASK 58 baseline is kept in `.probe/t58/`).
 
-| Metric | @sheetsmith | official trial 19.2.5 |
-| --- | ---: | ---: |
-| Open 1,000,000 x 16,384 virtual sheet (ms) | **0.3** | 1,164.4 |
-| Scroll 1000 rows, total (ms) | **1,660** | 2,905 |
-| — per step mean / p95 / max (ms) | **16.6 / 19.0 / 20.4** | 29.1 / 34.4 / 88.9 |
-| `setValue` 100k cells under `suspendPaint` (ms) | **309** | 6,633 |
-| Paint one viewport: `refresh()` sync part (ms) | 0.1 (rAF-scheduled) | 149.9 (paints synchronously) |
-| Paint one viewport: rAF settle (ms) | 34.6 | 19.8 |
-| Paint one viewport: total (ms) | **34.7** | 169.7 |
-| Write 100k formula chain, calc suspended (ms) | **318** | 7,112 |
-| `calculate(all)` + settle the 100k chain (ms) | **821** | 923 |
-| Formula chain: write + calculate total (ms, per run) | **1,145** | 8,035 |
-| Page ready: designer booted with the demo workbook (ms) | **2,026** | 4,101 |
-| JS heap at bench start (MiB) | **36.2** | 80.6 |
-| JS heap after 100k values (MiB) | **40.4** | 93.1 |
-| JS heap after the whole benchmark (MiB, CDP) | **131.1** | 245.9 |
+| Metric                                                  |            @sheetsmith |        official trial 19.2.5 |
+| ------------------------------------------------------- | ---------------------: | ---------------------------: |
+| Open 1,000,000 x 16,384 virtual sheet (ms)              |                **0.3** |                      1,164.4 |
+| Scroll 1000 rows, total (ms)                            |              **1,660** |                        2,905 |
+| — per step mean / p95 / max (ms)                        | **16.6 / 19.0 / 20.4** |           29.1 / 34.4 / 88.9 |
+| `setValue` 100k cells under `suspendPaint` (ms)         |                **309** |                        6,633 |
+| Paint one viewport: `refresh()` sync part (ms)          |    0.1 (rAF-scheduled) | 149.9 (paints synchronously) |
+| Paint one viewport: rAF settle (ms)                     |                   34.6 |                         19.8 |
+| Paint one viewport: total (ms)                          |               **34.7** |                        169.7 |
+| Write 100k formula chain, calc suspended (ms)           |                **318** |                        7,112 |
+| `calculate(all)` + settle the 100k chain (ms)           |                **821** |                          923 |
+| Formula chain: write + calculate total (ms, per run)    |              **1,145** |                        8,035 |
+| Page ready: designer booted with the demo workbook (ms) |              **2,026** |                        4,101 |
+| JS heap at bench start (MiB)                            |               **36.2** |                         80.6 |
+| JS heap after 100k values (MiB)                         |               **40.4** |                         93.1 |
+| JS heap after the whole benchmark (MiB, CDP)            |              **131.1** |                        245.9 |
 
 Notes:
 
@@ -128,21 +128,21 @@ round still beats the trial's best). Ratio = trial / ours (> 1 means we are
 faster). Correctness flags identical on both sides for every round: data verify,
 recalc, incremental flip, sort order check, hidden-row fraction 0.5, 201 finds.
 
-| Metric | @sheetsmith (ms) | official trial 19.2.5 (ms) | ours vs trial |
-| --- | ---: | ---: | ---: |
-| Page ready (designer + demo workbook) | **2,438** | 4,083 | 1.67x |
-| `setArray` 200,000 x 20 values (calc suspended) | **6,872.6** | 229,996.1 | 33.5x |
-| — JS heap after setArray (MiB) | **448.9** | 499.8 | — |
-| Write 50k SUM/IF/VLOOKUP formulas (`setFormula`) | **374.5** | 4,860.8 | 13.0x |
-| Full recalc: `calculate(all)` + resume flush + settle | **1,092.6** | 1,873.8 | 1.71x |
-| — JS heap after recalc (MiB) | **287.7** | 603.1 | — |
-| Incremental recalc: 1 input -> 16,667 IF formulas | **162.7** | 348.2 | 2.14x |
-| Scroll 2000 rows / 20 x 100-row steps, total | 310.7 | 312.0 | 1.00x (tied, see note) |
-| — per-step p50 / p95 / max (ms) | 16.6 / 16.9 / 16.9 | 16.6 / 16.9 / 17.1 | tied |
-| `sortRange` 200k rows x 18 cols | **6,522** | 16,440.7 | 2.52x |
-| Row filter over 200k rows (`addFilterItem` + `filter`) | **334.2** | 728.3 | 2.18x |
-| Find-all "Item 517" over 200k x 17 (`search` loop) | **11,799** | 19,988.4 | 1.69x |
-| JS heap at phase end (MiB) | 989.8 | 1,015.8 | — |
+| Metric                                                 |   @sheetsmith (ms) | official trial 19.2.5 (ms) |          ours vs trial |
+| ------------------------------------------------------ | -----------------: | -------------------------: | ---------------------: |
+| Page ready (designer + demo workbook)                  |          **2,438** |                      4,083 |                  1.67x |
+| `setArray` 200,000 x 20 values (calc suspended)        |        **6,872.6** |                  229,996.1 |                  33.5x |
+| — JS heap after setArray (MiB)                         |          **448.9** |                      499.8 |                      — |
+| Write 50k SUM/IF/VLOOKUP formulas (`setFormula`)       |          **374.5** |                    4,860.8 |                  13.0x |
+| Full recalc: `calculate(all)` + resume flush + settle  |        **1,092.6** |                    1,873.8 |                  1.71x |
+| — JS heap after recalc (MiB)                           |          **287.7** |                      603.1 |                      — |
+| Incremental recalc: 1 input -> 16,667 IF formulas      |          **162.7** |                      348.2 |                  2.14x |
+| Scroll 2000 rows / 20 x 100-row steps, total           |              310.7 |                      312.0 | 1.00x (tied, see note) |
+| — per-step p50 / p95 / max (ms)                        | 16.6 / 16.9 / 16.9 |         16.6 / 16.9 / 17.1 |                   tied |
+| `sortRange` 200k rows x 18 cols                        |          **6,522** |                   16,440.7 |                  2.52x |
+| Row filter over 200k rows (`addFilterItem` + `filter`) |          **334.2** |                      728.3 |                  2.18x |
+| Find-all "Item 517" over 200k x 17 (`search` loop)     |         **11,799** |                   19,988.4 |                  1.69x |
+| JS heap at phase end (MiB)                             |              989.8 |                    1,015.8 |                      — |
 
 Scroll note (honest): one step per animation frame makes this metric **rAF-floored**
 at 16.6 ms/step — both sides finish the work inside one frame, so the numbers are
@@ -155,14 +155,14 @@ Designer create+destroy x20, `gc()` + heap reading every 10 / 5 cycles, WeakRef
 survivors after the phase, detached DOM from a CDP heap snapshot. Both rounds of
 each side reproduce to 0.1 MiB.
 
-| Metric | @sheetsmith | official trial 19.2.5 |
-| --- | ---: | ---: |
-| Heap after GC, every 10 Workbook cycles (MiB) | 62.4, 62.4, 62.4, 62.4, **62.5** (flat) | 82.0, 82.1, 74.6, 74.7, **74.8** (flat/drops) |
-| Live WeakRefs after 50 Workbook cycles (wb / host) | **0 / 0** | 0 / 0 |
-| Heap after GC, every 5 Designer cycles (MiB) | 62.5, 62.6, 62.6, **62.6** (flat) | 81.1, 82.0, 82.5, **82.9** (+1.8 MiB) |
-| Live WeakRefs after 20 Designer cycles (designer / workbook / host) | **0 / 0 / 0** | 0 / **1** / **1** |
-| Detached DOM nodes (CDP heap snapshot after GC) | 0 | 0 |
-| Document DOM nodes at phase end | 545 | 478 |
+| Metric                                                              |                             @sheetsmith |                         official trial 19.2.5 |
+| ------------------------------------------------------------------- | --------------------------------------: | --------------------------------------------: |
+| Heap after GC, every 10 Workbook cycles (MiB)                       | 62.4, 62.4, 62.4, 62.4, **62.5** (flat) | 82.0, 82.1, 74.6, 74.7, **74.8** (flat/drops) |
+| Live WeakRefs after 50 Workbook cycles (wb / host)                  |                               **0 / 0** |                                         0 / 0 |
+| Heap after GC, every 5 Designer cycles (MiB)                        |       62.5, 62.6, 62.6, **62.6** (flat) |         81.1, 82.0, 82.5, **82.9** (+1.8 MiB) |
+| Live WeakRefs after 20 Designer cycles (designer / workbook / host) |                           **0 / 0 / 0** |                             0 / **1** / **1** |
+| Detached DOM nodes (CDP heap snapshot after GC)                     |                                       0 |                                             0 |
+| Document DOM nodes at phase end                                     |                                     545 |                                           478 |
 
 Verdict: **no leak either side** in the Workbook path. The official Designer keeps
 **one Workbook + one host element alive globally** across 20 create/destroy cycles
@@ -176,15 +176,15 @@ registry, not per-instance); ours collects every destroyed Designer completely.
 `showRow` + two rAFs, averaged over 5 steps; LoAF = long-animation-frame observer
 threshold 8 ms during a 12-step styled+CF scroll.
 
-| Metric | @sheetsmith (ms) | official trial 19.2.5 (ms) | ours vs trial |
-| --- | ---: | ---: | ---: |
-| 100k distinct `Style` + `setStyle` + `setValue` | **823.3** | 14,660 | 17.8x |
-| Paint one viewport, distinct styles (2-rAF settle) | **33.3** | 119.1 | 3.6x |
-| — `refresh()` sync / settle (ms) | **0.0 / 31.0** | 18.7 / 210.1 | — |
-| Add 2 CF rules over 200k cells | **0.7** | 1.3 | 1.9x |
-| Paint one viewport with CF active (2-rAF settle) | 33.3 | 31.7 | 0.95x (see note) |
-| LoAF frames > 8 ms during styled+CF scroll | **0** | 0 | — |
-| JS heap at phase end (MiB) | 164.6 | **120.2** | — (see note) |
+| Metric                                             | @sheetsmith (ms) | official trial 19.2.5 (ms) |    ours vs trial |
+| -------------------------------------------------- | ---------------: | -------------------------: | ---------------: |
+| 100k distinct `Style` + `setStyle` + `setValue`    |        **823.3** |                     14,660 |            17.8x |
+| Paint one viewport, distinct styles (2-rAF settle) |         **33.3** |                      119.1 |             3.6x |
+| — `refresh()` sync / settle (ms)                   |   **0.0 / 31.0** |               18.7 / 210.1 |                — |
+| Add 2 CF rules over 200k cells                     |          **0.7** |                        1.3 |             1.9x |
+| Paint one viewport with CF active (2-rAF settle)   |             33.3 |                       31.7 | 0.95x (see note) |
+| LoAF frames > 8 ms during styled+CF scroll         |            **0** |                          0 |                — |
+| JS heap at phase end (MiB)                         |            164.6 |                  **120.2** |     — (see note) |
 
 CF-paint note (honest): the trial's 31.7 vs our 33.3 is a **rAF-quantization
 tie-break**, not a real paint gap — 33.3 is exactly two frames (our paint
@@ -265,7 +265,7 @@ over our `dist/<file-prefix>.sheets.esm.js`); the trial was measured end-to-end 
    +1.8 MiB, identical in both rounds — a global registry, not per-instance); ours
    collects every destroyed Designer completely (0/0/0, flat). Documented in the
    Phase-2 table; nothing to fix in our code.
-7. **Known footprint gap (documented, not fixed):** 100k *pairwise-distinct* `Style`
+7. **Known footprint gap (documented, not fixed):** 100k _pairwise-distinct_ `Style`
    objects cost ~127 MiB (ours) vs ~34 MiB (trial) — we store the user's `Style` by
    reference to honour the `getStyle()` mutation contract, the trial compacts into
    internal storage. Stable, not a leak; closing it needs a copy-on-write style
@@ -303,19 +303,19 @@ opened — only their byte sizes. The official trial bundles additionally carry
 licence/watermark code; the official CSS files embed raster sprite images, which our
 vector-drawn UI does not need.
 
-| File | @sheetsmith (bytes / gzip) | reference trial (bytes / gzip) |
-| --- | ---: | ---: |
-| Core all-in browser bundle (`*.all.min.js`) | 2,281,282 / 558,512 | 6,184,504 / 1,856,832 |
-| Core ESM build (`*.esm.js`, unminified) | 3,915,608 / 740,862 | n/a (per-module files) |
-| Core sheet stylesheet (`<file-prefix>.sheets.css`) | 40,817 / 7,044 | 622,464 / 143,716 |
-| Core theme stylesheet (`<file-prefix>.sheets.excel2013white.css`) | 87 / 137 | 488,227 / 121,862 |
-| Designer bundle (`*.designer.all.min.js`) | 3,326,398 / 818,583 | 6,797,942 / 1,958,703 |
-| Designer ESM build (unminified) | 2,298,857 / 406,090 | n/a |
-| Designer stylesheet (`*.designer.min.css`) | 227,335 / 39,152 | 2,130,200 / 407,369 |
-| IO plugin (`*.io.min.js`) | 194,846 / 54,122 | 638,353 / 194,573 |
-| React wrapper (`*.react.min.js`) | 8,767 / 2,586 (index.js) | 21,719 / 5,162 |
-| Designer React wrapper (`*.designer.react.min.js`) | 1,003 / 492 (esm) | 3,775 / 1,381 |
-| Designer resources en (`*.resource.en.min.js`) | 145 / 172 | 252,299 / 74,005 |
+| File                                                              | @sheetsmith (bytes / gzip) | reference trial (bytes / gzip) |
+| ----------------------------------------------------------------- | -------------------------: | -----------------------------: |
+| Core all-in browser bundle (`*.all.min.js`)                       |        2,281,282 / 558,512 |          6,184,504 / 1,856,832 |
+| Core ESM build (`*.esm.js`, unminified)                           |        3,915,608 / 740,862 |         n/a (per-module files) |
+| Core sheet stylesheet (`<file-prefix>.sheets.css`)                |             40,817 / 7,044 |              622,464 / 143,716 |
+| Core theme stylesheet (`<file-prefix>.sheets.excel2013white.css`) |                   87 / 137 |              488,227 / 121,862 |
+| Designer bundle (`*.designer.all.min.js`)                         |        3,326,398 / 818,583 |          6,797,942 / 1,958,703 |
+| Designer ESM build (unminified)                                   |        2,298,857 / 406,090 |                            n/a |
+| Designer stylesheet (`*.designer.min.css`)                        |           227,335 / 39,152 |            2,130,200 / 407,369 |
+| IO plugin (`*.io.min.js`)                                         |           194,846 / 54,122 |              638,353 / 194,573 |
+| React wrapper (`*.react.min.js`)                                  |   8,767 / 2,586 (index.js) |                 21,719 / 5,162 |
+| Designer React wrapper (`*.designer.react.min.js`)                |          1,003 / 492 (esm) |                  3,775 / 1,381 |
+| Designer resources en (`*.resource.en.min.js`)                    |                  145 / 172 |               252,299 / 74,005 |
 
 Theme CSS file count: 7 per side with the same file names; designer stylesheet count: 3
 per side (base + light + dark, same names). Our theme entries are 87-byte
@@ -345,18 +345,18 @@ The `array`/`Map`/`Object` rows nest (one retainer chain through Worksheet ->
 CellStore -> SparseGrid), so the per-owner attribution (dominator -> node group)
 is what identifies the cost:
 
-| Retained/shallow signal (per 100k styled cells) | Size | What |
-| --- | ---: | --- |
-| `_Style` objects themselves | 100510 x ~12-40 B | user objects (kept by reference — see probe below) |
-| `(object properties)` backing stores | 101107, avg **224 B**, 21.4 MiB | dictionary-mode NameDictionaries: `setFont` installed a **per-instance** `font` accessor via `Object.defineProperty`, pushing every assigned Style into slow mode |
-| `closure get` / `closure set` | 101555 + 100382 JSFunctions, 5.4 MiB | the accessor's fresh function pair per `setFont` call |
-| `PropertyArray` + `fonts` WeakMap entries | ~4.3 MiB | dictionary overhead + per-object `{value, parts}` bookkeeping |
-| sliced font parts (`Calibri`/`bold`/`11px`/…) | ~5.0 MiB | regex results are cons-strings — one copy per cell |
-| per-cell `Map` row stores (`Map ==> array` + entries) | ~5.6 MiB | `SparseGrid` used a `Map<col, CellData>` per row: ~1.1 KiB for a 20-column row |
-| user strings (`rgb(...)` values) + CellData records | ~9 MiB | the strings are user-owned and kept identically by the trial |
+| Retained/shallow signal (per 100k styled cells)       |                                 Size | What                                                                                                                                                              |
+| ----------------------------------------------------- | -----------------------------------: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `_Style` objects themselves                           |                    100510 x ~12-40 B | user objects (kept by reference — see probe below)                                                                                                                |
+| `(object properties)` backing stores                  |      101107, avg **224 B**, 21.4 MiB | dictionary-mode NameDictionaries: `setFont` installed a **per-instance** `font` accessor via `Object.defineProperty`, pushing every assigned Style into slow mode |
+| `closure get` / `closure set`                         | 101555 + 100382 JSFunctions, 5.4 MiB | the accessor's fresh function pair per `setFont` call                                                                                                             |
+| `PropertyArray` + `fonts` WeakMap entries             |                             ~4.3 MiB | dictionary overhead + per-object `{value, parts}` bookkeeping                                                                                                     |
+| sliced font parts (`Calibri`/`bold`/`11px`/…)         |                             ~5.0 MiB | regex results are cons-strings — one copy per cell                                                                                                                |
+| per-cell `Map` row stores (`Map ==> array` + entries) |                             ~5.6 MiB | `SparseGrid` used a `Map<col, CellData>` per row: ~1.1 KiB for a 20-column row                                                                                    |
+| user strings (`rgb(...)` values) + CellData records   |                               ~9 MiB | the strings are user-owned and kept identically by the trial                                                                                                      |
 
 Control facts measured on the **trial** (black-box only): its `getStyle(r, c)`
-returns the *very object* passed to `setStyle` (identity true, border member
+returns the _very object_ passed to `setStyle` (identity true, border member
 identity true, mutating the object after `setStyle` re-styles the cell), and its
 Style class keeps `font` as a **prototype** accessor that fans out to own data
 fields — i.e. reference retention is trial behaviour too; the memory difference
@@ -404,14 +404,14 @@ rebuilt (same session, same page, base heap 62.7 vs 62.6 MiB), so before/after
 compare in-session; the restored fixed build was re-confirmed micro-identical
 afterwards (`micro-after-confirm.log` == `micro-final2.log`).
 
-| Benchmark slice (heap deltas over the loaded base) | @sheetsmith before -> after (MiB) | trial (MiB) |
-| --- | ---: | ---: |
-| styles-only 100k, heap delta over values-only baseline (gc) — ladder | 56.6 -> **17.7** | 15.9 |
-| styles + values + CF + paints, styled-heap delta (gc) — T78 phase | 58.2 -> **20.1** | 19.3 |
-| same, phase-end without forced gc (T78's metric) | 65-76 -> **29.4-29.8** | 25.2 |
-| 100k user Styles held in an array only (micro) | 40.9 -> **3.4** | 4.3 |
-| same styles kept only by cells (micro) | 47.7 -> **6.9** | 8.9 |
-| one shared Style in 100k cells — internal record cost (micro) | 5.0 -> **3.6** | 0.8 |
+| Benchmark slice (heap deltas over the loaded base)                   | @sheetsmith before -> after (MiB) | trial (MiB) |
+| -------------------------------------------------------------------- | --------------------------------: | ----------: |
+| styles-only 100k, heap delta over values-only baseline (gc) — ladder |                  56.6 -> **17.7** |        15.9 |
+| styles + values + CF + paints, styled-heap delta (gc) — T78 phase    |                  58.2 -> **20.1** |        19.3 |
+| same, phase-end without forced gc (T78's metric)                     |            65-76 -> **29.4-29.8** |        25.2 |
+| 100k user Styles held in an array only (micro)                       |                   40.9 -> **3.4** |         4.3 |
+| same styles kept only by cells (micro)                               |                   47.7 -> **6.9** |         8.9 |
+| one shared Style in 100k cells — internal record cost (micro)        |                    5.0 -> **3.6** |         0.8 |
 
 Honest residual (from the post-fix snapshot, `analyze-ours-S.fixed.txt`): the
 pairwise-distinct benchmark's **user objects** (100k `Style`s, 3.1 MiB shallow,

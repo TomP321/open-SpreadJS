@@ -1,6 +1,11 @@
 import { Args } from '../evaluate.ts';
 import { Value, isError, error, ErrorCode } from '../values.ts';
-import { textScalar, argValue, isReference, scalarToText } from './table-internal-scalar.ts';
+import {
+  textScalar,
+  argValue,
+  isReference,
+  scalarToText,
+} from './table-internal-scalar.ts';
 import { define, type DefinedFunction } from './common.ts';
 
 function prefixSuffix(args: Args, start: boolean): Value {
@@ -12,7 +17,8 @@ function prefixSuffix(args: Args, start: boolean): Value {
     const tail = argValue(args, 2);
     if (isError(tail)) return tail;
     if (isReference(tail)) return error(ErrorCode.value);
-    if (typeof tail === 'number' && Math.abs(tail) >= 1e10) return error(ErrorCode.na); // measured (0,-1,1e10) -> #N/A
+    if (typeof tail === 'number' && Math.abs(tail) >= 1e10)
+      return error(ErrorCode.na); // measured (0,-1,1e10) -> #N/A
   }
   const source = scalarToText(text.value);
   const search = scalarToText(pattern.value);
@@ -64,7 +70,8 @@ export const TABLE_INTERNAL_UTILITY_FUNCTIONS: DefinedFunction[] = [
   define('PROPERTY', 2, 2, (args) => {
     const first = argValue(args, 0);
     if (isError(first)) return first;
-    if (typeof first === 'string' && !isReference(first)) return error(ErrorCode.na);
+    if (typeof first === 'string' && !isReference(first))
+      return error(ErrorCode.na);
     return error(ErrorCode.value);
   }),
 ];

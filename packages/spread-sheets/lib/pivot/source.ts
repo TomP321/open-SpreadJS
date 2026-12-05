@@ -5,5 +5,9 @@
  * descriptor. The first row of the resolved range carries the field headers.
  */
 export type { ResolvedSource, PivotSheetLike } from './source-model.ts';
-export { parseRangeRef, indexToLetters, lettersToIndex } from './source-reference.ts';
+export {
+  parseRangeRef,
+  indexToLetters,
+  lettersToIndex,
+} from './source-reference.ts';
 export { resolveSource } from './source-resolve.ts';

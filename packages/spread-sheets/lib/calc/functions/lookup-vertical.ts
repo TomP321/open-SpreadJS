@@ -1,5 +1,13 @@
 import { Args, EvalContext, MAX_ARRAY_CELLS } from '../evaluate.ts';
-import { Value, isError, ReferenceValue, CalcArray, error, ErrorCode, ScalarValue } from '../values.ts';
+import {
+  Value,
+  isError,
+  ReferenceValue,
+  CalcArray,
+  error,
+  ErrorCode,
+  ScalarValue,
+} from '../values.ts';
 import { exactMatch, approximateIndex, matrixOf } from './lookup-compare.ts';
 
 export function lookupValue(args: Args, ctx: EvalContext): Value {
@@ -7,7 +15,8 @@ export function lookupValue(args: Args, ctx: EvalContext): Value {
   if (isError(lookup)) return lookup;
   const table = args.value(1);
   // TASK 124 (measured): table_array must be a reference or array (VLOOKUP(1,2,3) -> #VALUE!).
-  if (!(table instanceof ReferenceValue) && !(table instanceof CalcArray)) return error(ErrorCode.value);
+  if (!(table instanceof ReferenceValue) && !(table instanceof CalcArray))
+    return error(ErrorCode.value);
   // A plain single-area table reference never needs full materialisation: the
   // scan reads the first column only (and stops at the first exact hit), then
   // reads the one result cell. Same values and error order as the generic
@@ -24,18 +33,38 @@ export function lookupValue(args: Args, ctx: EvalContext): Value {
     const approximate = args.isMissing(3) ? true : args.boolean(3);
     if (!approximate) {
       for (let row = area.r1; row <= area.r2; row++) {
-        if (!exactMatch(ctx.host.getCellValue(area.sheet, row, area.c1), lookup, true)) continue;
+        if (
+          !exactMatch(
+            ctx.host.getCellValue(area.sheet, row, area.c1),
+            lookup,
+            true,
+          )
+        )
+          continue;
         if (columnIndexValue > colCount) return error(ErrorCode.ref);
-        return ctx.host.getCellValue(area.sheet, row, area.c1 + columnIndexValue - 1);
+        return ctx.host.getCellValue(
+          area.sheet,
+          row,
+          area.c1 + columnIndexValue - 1,
+        );
       }
       return error(ErrorCode.na);
     }
     const firstColumn: ScalarValue[] = new Array(rowCount);
-    for (let row = 0; row < rowCount; row++) firstColumn[row] = ctx.host.getCellValue(area.sheet, area.r1 + row, area.c1);
+    for (let row = 0; row < rowCount; row++)
+      firstColumn[row] = ctx.host.getCellValue(
+        area.sheet,
+        area.r1 + row,
+        area.c1,
+      );
     const found = approximateIndex(firstColumn, lookup, 'ascending');
     if (found < 0) return error(ErrorCode.na);
     if (columnIndexValue > colCount) return error(ErrorCode.ref);
-    return ctx.host.getCellValue(area.sheet, area.r1 + found, area.c1 + columnIndexValue - 1);
+    return ctx.host.getCellValue(
+      area.sheet,
+      area.r1 + found,
+      area.c1 + columnIndexValue - 1,
+    );
   }
   const matrix = matrixOf(args, ctx, 1);
   const rowCount = matrix.rowCount;

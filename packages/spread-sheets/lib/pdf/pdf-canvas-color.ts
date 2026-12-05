@@ -1,14 +1,26 @@
 import { parseColor, type RGBA } from '../colors.ts';
-import { PdfLinearGradient, PdfPattern, type PdfPaintStyle } from './pdf-resources.ts';
+import {
+  PdfLinearGradient,
+  PdfPattern,
+  type PdfPaintStyle,
+} from './pdf-resources.ts';
 import type { PdfCanvasCore } from './pdf-canvas-core.ts';
 
 /** Colour of a gradient where a single colour is needed: the middle of the ramp. */
-export function midColor(stops: { offset: number; rgb: number[]; alpha: number }[]): RGBA {
+export function midColor(
+  stops: { offset: number; rgb: number[]; alpha: number }[],
+): RGBA {
   if (!stops.length) return [0, 0, 0, 1];
-  const at = (index: number) => stops[Math.max(0, Math.min(stops.length - 1, index))]!;
+  const at = (index: number) =>
+    stops[Math.max(0, Math.min(stops.length - 1, index))]!;
   if (stops.length === 1) {
     const only = at(0);
-    return [only.rgb[0] * 255, only.rgb[1] * 255, only.rgb[2] * 255, only.alpha];
+    return [
+      only.rgb[0] * 255,
+      only.rgb[1] * 255,
+      only.rgb[2] * 255,
+      only.alpha,
+    ];
   }
   const left = at(Math.floor((stops.length - 1) / 2));
   const right = at(Math.ceil((stops.length - 1) / 2));
@@ -29,8 +41,13 @@ export function joinOf(value: string): number {
   return value === 'bevel' ? 2 : 0;
 }
 
-export function normalizeStyle(value: PdfPaintStyle, ctx: PdfCanvasCore, key: string): PdfPaintStyle {
-  if (value instanceof PdfLinearGradient || value instanceof PdfPattern) return value;
+export function normalizeStyle(
+  value: PdfPaintStyle,
+  ctx: PdfCanvasCore,
+  key: string,
+): PdfPaintStyle {
+  if (value instanceof PdfLinearGradient || value instanceof PdfPattern)
+    return value;
   const text = String(value ?? '');
   if (text && !parseColor(text)) {
     ctx.count(`${key}:invalid`);

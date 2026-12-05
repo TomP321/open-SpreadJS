@@ -15,7 +15,10 @@ interface DesignerStub {
 
 describe('Format Cells Merge cells (trial semantics)', () => {
   let sheet: any, d: DesignerStub;
-  const spans = () => (sheet.getSpans(new GC.Spread.Sheets.Range(0, 0, 100, 30)) || []).map((s: any) => [s.row, s.col, s.rowCount, s.colCount]);
+  const spans = () =>
+    (sheet.getSpans(new GC.Spread.Sheets.Range(0, 0, 100, 30)) || []).map(
+      (s: any) => [s.row, s.col, s.rowCount, s.colCount],
+    );
 
   beforeEach(() => {
     const workbook = new GC.Spread.Sheets.Workbook();

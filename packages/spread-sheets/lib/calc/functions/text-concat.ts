@@ -5,7 +5,8 @@ import { CalcArray, ReferenceValue, isError } from '../values.ts';
 export const TEXT_CONCAT_FUNCTIONS: DefinedFunction[] = [
   define('CONCATENATE', 1, 255, (args) => {
     const parts: string[] = [];
-    for (let index = 0; index < args.count; index++) parts.push(textArg(args, index));
+    for (let index = 0; index < args.count; index++)
+      parts.push(textArg(args, index));
     return parts.join('');
   }),
   define('CONCAT', 1, 255, (args, ctx) => flattenText(args, ctx, 0).join('')),
@@ -18,7 +19,10 @@ export const TEXT_CONCAT_FUNCTIONS: DefinedFunction[] = [
     if (rawDelimiter instanceof CalcArray) delimiter = '';
     else if (rawDelimiter instanceof ReferenceValue) {
       const areas = rawDelimiter.areas;
-      const single = areas.length === 1 && areas[0]!.r1 === areas[0]!.r2 && areas[0]!.c1 === areas[0]!.c2;
+      const single =
+        areas.length === 1 &&
+        areas[0]!.r1 === areas[0]!.r2 &&
+        areas[0]!.c1 === areas[0]!.c2;
       if (!single) delimiter = '';
       else {
         const area = areas[0]!;
@@ -28,7 +32,9 @@ export const TEXT_CONCAT_FUNCTIONS: DefinedFunction[] = [
       }
     } else delimiter = textArg(args, 0);
     const ignoreEmpty = args.boolean(1);
-    const parts = flattenText(args, ctx, 2).filter((part) => !ignoreEmpty || part !== '');
+    const parts = flattenText(args, ctx, 2).filter(
+      (part) => !ignoreEmpty || part !== '',
+    );
     return parts.join(delimiter);
   }),
 ];

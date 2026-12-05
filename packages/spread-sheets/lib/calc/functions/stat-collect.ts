@@ -43,13 +43,19 @@ export function collect(args: Args, ctx: EvalContext, mode: Mode): number[] {
   return result;
 }
 
-export function flattenValues(args: Args, ctx: EvalContext, index: number): number[] {
+export function flattenValues(
+  args: Args,
+  ctx: EvalContext,
+  index: number,
+): number[] {
   const array = args.array(index);
   // TASK 124 (measured): a DIRECT scalar text argument that does not parse answers
   // #VALUE! (CORREL("foo",1) -> #VALUE!), while unparseable text inside a reference is ignored.
   const direct = args.value(index);
   const isDirectScalar =
-    !(direct instanceof ReferenceValue) && !(direct instanceof CalcArray) && !direct === undefined;
+    !(direct instanceof ReferenceValue) &&
+    !(direct instanceof CalcArray) &&
+    !direct === undefined;
   const values: number[] = [];
   for (let row = 0; row < array.rowCount; row++)
     for (let col = 0; col < array.colCount; col++) {
@@ -64,7 +70,10 @@ export function flattenValues(args: Args, ctx: EvalContext, index: number): numb
   return values;
 }
 
-export function collectPairs(args: Args, ctx: EvalContext): { x: number[]; y: number[] } | CalcError {
+export function collectPairs(
+  args: Args,
+  ctx: EvalContext,
+): { x: number[]; y: number[] } | CalcError {
   const left = flattenValues(args, ctx, 0);
   const right = flattenValues(args, ctx, 1);
   // TASK 124 (measured): differently sized arguments answer #N/A (COVAR(A1:A3,1) -> #N/A).

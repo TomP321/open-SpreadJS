@@ -1,8 +1,19 @@
-import type { Designer } from "../designer.ts";
-import type { MessageBoxIcon, MessageBoxButtons } from "../types.ts";
-import type { MessageBoxCallback, DesignerEventHandler } from "../designer-api.ts";
+import type { Designer } from '../designer.ts';
+import type { MessageBoxIcon, MessageBoxButtons } from '../types.ts';
+import type {
+  MessageBoxCallback,
+  DesignerEventHandler,
+} from '../designer-api.ts';
 
-export function designerShowMessageBox(designer: Designer, text: string, title: string, icon: MessageBoxIcon, successCallback?: DesignerEventHandler, errCallback?: DesignerEventHandler, buttons?: MessageBoxButtons): void {
+export function designerShowMessageBox(
+  designer: Designer,
+  text: string,
+  title: string,
+  icon: MessageBoxIcon,
+  successCallback?: DesignerEventHandler,
+  errCallback?: DesignerEventHandler,
+  buttons?: MessageBoxButtons,
+): void {
   designer.messageBox = {
     text,
     title,
@@ -17,7 +28,10 @@ export function designerShowMessageBox(designer: Designer, text: string, title: 
   designer.invalidateNow();
 }
 
-export function designerCloseMessageBox(designer: Designer, result: number): void {
+export function designerCloseMessageBox(
+  designer: Designer,
+  result: number,
+): void {
   const box = designer.messageBox;
   if (!box) return;
   designer.messageBox = null;

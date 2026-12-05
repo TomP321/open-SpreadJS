@@ -8,22 +8,22 @@ The pixel gate measures four regions independently: the bounding box of the unio
 
 Every scenario runs at DPR 1 and 2 with viewport 1440 × 800. In addition to the percentage gates, the LineStyle scenarios require exact colored-border coordinates and exact RGB equality across their full horizontal/vertical border regions, including gaps. Header-selection scenarios require exact green accent coordinates on the bottom/right header edges. These checks cannot be diluted by blank cells. The region-metric unit tests cover a small-content failure, invalid bounds and glyph exclusion from content/header denominators. Original report images remain unmodified.
 
-| Observable metric | Default reference |
-| --- | --- |
-| Row header width | 40 px |
-| Column header height | 20 px |
-| Cell size | 62 × 20 px |
-| Public body font | 14.6667px Calibri (11pt) |
-| Header text | Calibri at the same size; browser fallback when unavailable |
-| Gridline | rgb(212, 212, 212) |
-| Header background | white; selected #e1e1e1 |
-| Header outer edge | #ababab; selected bottom/right edge #217346, 2 CSS px |
-| Active border / fill handle | #217346, 2 px active outline, 5 px handle |
-| Multi-range fill | #d0d0d0 on white; white inset around each range |
-| Tab strip | 28 px; #f6f6f6 background |
-| Scroll controls | 15 px, white handles, #ababab borders, #eaeaea track |
-| Scrollbar allocation | 22 px vertical; horizontal centered in the tab strip |
-| Runtime editor | 2 px #5292f7 border, 1px 2px 5px rgba(0,0,0,.4) shadow |
+| Observable metric           | Default reference                                           |
+| --------------------------- | ----------------------------------------------------------- |
+| Row header width            | 40 px                                                       |
+| Column header height        | 20 px                                                       |
+| Cell size                   | 62 × 20 px                                                  |
+| Public body font            | 14.6667px Calibri (11pt)                                    |
+| Header text                 | Calibri at the same size; browser fallback when unavailable |
+| Gridline                    | rgb(212, 212, 212)                                          |
+| Header background           | white; selected #e1e1e1                                     |
+| Header outer edge           | #ababab; selected bottom/right edge #217346, 2 CSS px       |
+| Active border / fill handle | #217346, 2 px active outline, 5 px handle                   |
+| Multi-range fill            | #d0d0d0 on white; white inset around each range             |
+| Tab strip                   | 28 px; #f6f6f6 background                                   |
+| Scroll controls             | 15 px, white handles, #ababab borders, #eaeaea track        |
+| Scrollbar allocation        | 22 px vertical; horizontal centered in the tab strip        |
+| Runtime editor              | 2 px #5292f7 border, 1px 2px 5px rgba(0,0,0,.4) shadow      |
 
 The trial uses a contenteditable editor. Ours uses the requested textarea, with independently measured width, matching font/zoom, and the observed border and shadow. Calibri is absent in this Linux Chromium environment: both canvases use the browser's serif fallback. Installing another font or changing browser/platform can alter rasterization and should trigger a new reference run.
 

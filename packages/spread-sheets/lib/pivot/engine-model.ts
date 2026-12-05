@@ -1,4 +1,12 @@
-import type { PivotDataType, PivotTableFieldType, SubtotalType, IPivotViewSortInfo, IPivotTextFilterInfo, IPivotConditionFilterInfo, IDimensionSubtotalsInfo } from './types.ts';
+import type {
+  PivotDataType,
+  PivotTableFieldType,
+  SubtotalType,
+  IPivotViewSortInfo,
+  IPivotTextFilterInfo,
+  IPivotConditionFilterInfo,
+  IDimensionSubtotalsInfo,
+} from './types.ts';
 export type AreaValue = PivotTableFieldType | -1;
 
 export interface PivotFieldModel {
@@ -8,14 +16,21 @@ export interface PivotFieldModel {
   index: number;
   subtotal?: SubtotalType;
   dataType: PivotDataType;
-  labelFilter?: (IPivotTextFilterInfo | IPivotConditionFilterInfo) & { kind: 'text' | 'condition' };
+  labelFilter?: (IPivotTextFilterInfo | IPivotConditionFilterInfo) & {
+    kind: 'text' | 'condition';
+  };
   valueFilter?: IPivotConditionFilterInfo & { kind: 'condition' };
   sortInfo?: IPivotViewSortInfo;
   isShowSubtotalTop: boolean;
   isShowSubtotal?: boolean;
   showNoData?: boolean;
   dimensionSubtotals?: IDimensionSubtotalsInfo;
-  showDataAsInfo?: { showDataAs: number; baseFieldName?: string; baseFieldItemType?: number; baseFieldItem?: string };
+  showDataAsInfo?: {
+    showDataAs: number;
+    baseFieldName?: string;
+    baseFieldItemType?: number;
+    baseFieldItem?: string;
+  };
   /** Explicit item order (restored from serialized `fields[].items`). */
   itemOrder?: string[];
   /** TASK 42: the field is a derived group field (`Years (Date)`...). */

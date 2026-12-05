@@ -28,18 +28,31 @@ interface Host {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   workbook: any;
   sheet: SheetLike;
-  view: { root: HTMLElement; editor: HTMLTextAreaElement; layout(): void; computeSlots(): void };
+  view: {
+    root: HTMLElement;
+    editor: HTMLTextAreaElement;
+    layout(): void;
+    computeSlots(): void;
+  };
 }
 
 function host(): Host {
   stubCanvas2d();
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0) as SheetLike;
-  const view = (workbook as unknown as { _renderer(): Host['view'] })._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  const view = (
+    workbook as unknown as { _renderer(): Host['view'] }
+  )._renderer()!;
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   view.layout();
   view.computeSlots();
   return { workbook, sheet, view };
@@ -50,7 +63,10 @@ describe('TASK 160: a workbook reseed while editing discards the pending edit (t
     const h = host();
     h.sheet.setValue(0, 0, 'old');
     const events: string[] = [];
-    for (const name of ['EditEnd', 'EditEnded', 'CellChanged', 'ValueChanged']) h.sheet.bind(Events[name as keyof typeof Events], () => events.push(name));
+    for (const name of ['EditEnd', 'EditEnded', 'CellChanged', 'ValueChanged'])
+      h.sheet.bind(Events[name as keyof typeof Events], () =>
+        events.push(name),
+      );
     // Open the editor with pending text (the battery types, then reseeds without committing).
     h.sheet.setActiveCell(0, 0);
     h.sheet.startEdit(true);
@@ -72,7 +88,11 @@ describe('TASK 160: a workbook reseed while editing discards the pending edit (t
   it('the load hook announces the reload (the Designer refreshes its chrome the way the trial shows Ready/old)', async () => {
     const h = host();
     let notified = 0;
-    (h.workbook as { _hooks?: { workbookReloaded?: () => void } })._hooks = { workbookReloaded: () => { notified++; } };
+    (h.workbook as { _hooks?: { workbookReloaded?: () => void } })._hooks = {
+      workbookReloaded: () => {
+        notified++;
+      },
+    };
     await h.workbook.fromJSON(JSON.parse(JSON.stringify(h.workbook.toJSON())));
     expect(notified).toBe(1);
   });
@@ -82,7 +102,9 @@ describe('TASK 160: a workbook reseed while editing discards the pending edit (t
     h.sheet.setActiveCell(2, 1);
     h.sheet.startEdit(true);
     h.view.editor.value = '42';
-    const interaction = (h.workbook as { _renderer(): { interaction: { endEdit(): boolean } } })._renderer().interaction;
+    const interaction = (
+      h.workbook as { _renderer(): { interaction: { endEdit(): boolean } } }
+    )._renderer().interaction;
     expect(interaction.endEdit()).toBe(true);
     expect(h.sheet.getValue(2, 1)).toBe(42);
   });

@@ -48,7 +48,12 @@ export class PivotCache {
   }
 
   /** Add (or replace) a derived cache field computed per source row. */
-  addDerivedField(name: string, column: (string | null)[], dataType: PivotDataType, itemsOverride?: string[]): void {
+  addDerivedField(
+    name: string,
+    column: (string | null)[],
+    dataType: PivotDataType,
+    itemsOverride?: string[],
+  ): void {
     addDerivedField.call(this, name, column, dataType, itemsOverride);
   }
 

@@ -5,7 +5,10 @@ import { useState, type FC } from 'react';
 import { resolveText } from '../resolve.ts';
 import { FormatTabStrip } from './FormatTabStrip.tsx';
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
-import { FormatDialogContext, type FormatDialogProps } from './format-dialog-context.ts';
+import {
+  FormatDialogContext,
+  type FormatDialogProps,
+} from './format-dialog-context.ts';
 import { NumberTab } from './NumberTab.tsx';
 import { AlignmentTab } from './AlignmentTab.tsx';
 import { FontTab } from './FontTab.tsx';
@@ -36,23 +39,45 @@ const TABS = [
   { key: 'mask', text: '${res.dialogs.mask}' },
 ];
 
-export const FormatDialogContent: FC<FormatDialogProps> = ({ designer, data, update }) => {
+export const FormatDialogContent: FC<FormatDialogProps> = ({
+  designer,
+  data,
+  update,
+}) => {
   // TASK 65: the trial's table-element format dialog offers only Font/Border/Fill;
   // `formatTabs` in the dialog data restricts the strip the same way.
-  const allowed: unknown[] | undefined = Array.isArray(data.formatTabs) ? data.formatTabs : undefined;
+  const allowed: unknown[] | undefined = Array.isArray(data.formatTabs)
+    ? data.formatTabs
+    : undefined;
   const tabs = allowed ? TABS.filter((tab) => allowed.includes(tab.key)) : TABS;
   const initial = designer.dialog?.initialTab;
-  const initialIndex = Math.max(0, tabs.findIndex((tab) => tab.key === initial));
+  const initialIndex = Math.max(
+    0,
+    tabs.findIndex((tab) => tab.key === initial),
+  );
   const [active, setActive] = useState(initialIndex);
   const tab = tabs[active] ?? tabs[0];
   const surfaceStyle = useDialogSurfaceStyle();
   return (
-    <div className={`gc-format-dialog-content gc-format-tab-${tab.key} gc-format-flow`} style={surfaceStyle}>
-      <FormatTabStrip active={tab.key} items={tabs.map((item) => ({
-        key: item.key, label: resolveText(item.text, designer.resources) || item.text,
-      }))} onSelect={(key) => setActive(tabs.findIndex((item) => item.key === key))} />
+    <div
+      className={`gc-format-dialog-content gc-format-tab-${tab.key} gc-format-flow`}
+      style={surfaceStyle}
+    >
+      <FormatTabStrip
+        active={tab.key}
+        items={tabs.map((item) => ({
+          key: item.key,
+          label: resolveText(item.text, designer.resources) || item.text,
+        }))}
+        onSelect={(key) =>
+          setActive(tabs.findIndex((item) => item.key === key))
+        }
+      />
       <FormatDialogContext.Provider value={{ designer, data, update }}>
-        <div className={`gc-format-tab-content${tab.key === 'mask' ? ' gc-format-mask-content' : ''}`} role="tabpanel">
+        <div
+          className={`gc-format-tab-content${tab.key === 'mask' ? ' gc-format-mask-content' : ''}`}
+          role="tabpanel"
+        >
           {tab.key === 'number' && <NumberTab />}
           {tab.key === 'alignment' && <AlignmentTab />}
           {tab.key === 'font' && <FontTab />}

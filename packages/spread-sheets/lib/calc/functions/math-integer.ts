@@ -13,7 +13,8 @@ export function factorial(value: number): number | CalcError {
 export function combinations(n: number, k: number): number {
   const count = Math.min(k, n - k);
   let result = 1;
-  for (let index = 1; index <= count; index++) result = (result * (n - count + index)) / index;
+  for (let index = 1; index <= count; index++)
+    result = (result * (n - count + index)) / index;
   return Math.round(result);
 }
 

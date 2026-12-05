@@ -1,4 +1,9 @@
-import type { GrandTotalPosition, SubtotalsPosition, DisplayFields, CalcItemAggregation } from './type-enums.ts';
+import type {
+  GrandTotalPosition,
+  SubtotalsPosition,
+  DisplayFields,
+  CalcItemAggregation,
+} from './type-enums.ts';
 export interface IPivotTableOption {
   allowMultipleFiltersPerField?: boolean;
   fillDownLabels?: boolean;

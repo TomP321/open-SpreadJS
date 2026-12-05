@@ -20,7 +20,12 @@ export class ConditionRuleBase {
   constructor(ruleType: number, style?: Style, ranges?: Range[]) {
     this.ruleTypeValue = Number(ruleType);
     this.styleValue = style;
-    this.rangesValue = ranges ? ranges.map((range) => new Range(range.row, range.col, range.rowCount, range.colCount)) : [];
+    this.rangesValue = ranges
+      ? ranges.map(
+          (range) =>
+            new Range(range.row, range.col, range.rowCount, range.colCount),
+        )
+      : [];
   }
   ruleType(value?: number): number | this {
     if (value === undefined) return this.ruleTypeValue;
@@ -37,7 +42,10 @@ export class ConditionRuleBase {
   ranges(value: Range[]): this;
   ranges(value?: Range[]): Range[] | this {
     if (value === undefined) return this.rangesValue;
-    this.rangesValue = value.map((range) => new Range(range.row, range.col, range.rowCount, range.colCount));
+    this.rangesValue = value.map(
+      (range) =>
+        new Range(range.row, range.col, range.rowCount, range.colCount),
+    );
     return this;
   }
   /** Chiave di ordinamento (i valori minori vengono eseguiti prima); assegnarla esplicitamente contrassegna la priorità come impostata. */
@@ -77,12 +85,22 @@ export class ConditionRuleBase {
     return this.rangesValue.some(
       (range) =>
         range.row === -1 ||
-        (row >= range.row && row < range.row + range.rowCount && column >= range.col && column < range.col + range.colCount),
+        (row >= range.row &&
+          row < range.row + range.rowCount &&
+          column >= range.col &&
+          column < range.col + range.colCount),
     );
   }
   /** Verifica la sovrapposizione con un rettangolo con indici a partire da 0 e il numero di righe e colonne specificato. */
-  intersects(row: number, column: number, rowCount: number, columnCount: number): boolean {
-    return this.rangesValue.some((range) => range.intersect(row, column, rowCount, columnCount));
+  intersects(
+    row: number,
+    column: number,
+    rowCount: number,
+    columnCount: number,
+  ): boolean {
+    return this.rangesValue.some((range) =>
+      range.intersect(row, column, rowCount, columnCount),
+    );
   }
   isScaleRule(): boolean {
     return (
@@ -96,9 +114,16 @@ export class ConditionRuleBase {
     return this.styleValue;
   }
   /** Restituisce lo stile associato (o uno Style vuoto) se la condizione è soddisfatta, altrimenti null. */
-  evaluate(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): Style | null {
+  evaluate(
+    evaluator: unknown,
+    baseRow: number,
+    baseColumn: number,
+    actual: unknown,
+  ): Style | null {
     if (!this.conditionValue) return null;
-    return this.conditionValue.evaluate(evaluator, baseRow, baseColumn, actual) ? (this.styleValue ?? new Style()) : null;
+    return this.conditionValue.evaluate(evaluator, baseRow, baseColumn, actual)
+      ? (this.styleValue ?? new Style())
+      : null;
   }
   /** Azzera condizione, flag di arresto e priorità esplicita senza rimuovere stile o intervalli. */
   reset(): void {
@@ -107,7 +132,12 @@ export class ConditionRuleBase {
     this.priorityValue = undefined;
     this.priorityExplicit = false;
   }
-  _shiftRanges(axis: 'row' | 'col', index: number, amount: number, remove: boolean): void {
+  _shiftRanges(
+    axis: 'row' | 'col',
+    index: number,
+    amount: number,
+    remove: boolean,
+  ): void {
     this.rangesValue = this.rangesValue
       .map((range) => shiftRangeOnAxis(range, axis, index, amount, remove))
       .filter((range): range is Range => range !== null);
@@ -124,7 +154,8 @@ export class ConditionRuleBase {
   }
   /** Writes `priority` (only when it left its implicit 1) and `stopIfTrue` in trial order. */
   protected writePriorityStop(result: JsonRecord): void {
-    if (this.priorityValue !== undefined && this.priorityValue !== 1) result.priority = this._priority();
+    if (this.priorityValue !== undefined && this.priorityValue !== 1)
+      result.priority = this._priority();
     if (this.stopValue) result.stopIfTrue = true;
   }
   readJSON(json: JsonRecord): void {
@@ -133,7 +164,9 @@ export class ConditionRuleBase {
       this.priorityExplicit = true;
     }
     if (json.stopIfTrue !== undefined) this.stopValue = !!json.stopIfTrue;
-    if (json.ranges !== undefined) this.rangesValue = rangesFromJSON(json.ranges);
-    if (json.style !== undefined) this.styleValue = styleOrUndefined(json.style);
+    if (json.ranges !== undefined)
+      this.rangesValue = rangesFromJSON(json.ranges);
+    if (json.style !== undefined)
+      this.styleValue = styleOrUndefined(json.style);
   }
 }

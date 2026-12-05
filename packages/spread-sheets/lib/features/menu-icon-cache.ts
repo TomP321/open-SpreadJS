@@ -13,20 +13,27 @@ import { drawMenuArt } from './menu-icon-dispatch.ts';
  */
 const artCache = new Map<string, HTMLCanvasElement>();
 
-export function menuIcon(kind: string, size = 16, dim = false): HTMLCanvasElement {
+export function menuIcon(
+  kind: string,
+  size = 16,
+  dim = false,
+): HTMLCanvasElement {
   const dpr = window.devicePixelRatio || 1;
   const key = `${kind}|${size}|${dim ? 1 : 0}`;
   let art = artCache.get(key);
   if (!art) {
     art = document.createElement('canvas');
-    art.width = size; art.height = size;
+    art.width = size;
+    art.height = size;
     const c = art.getContext('2d');
     if (c) drawMenuArt(c, kind, size, dim);
     artCache.set(key, art);
   }
   const canvas = document.createElement('canvas');
-  canvas.width = size * dpr; canvas.height = size * dpr;
-  canvas.style.width = `${size}px`; canvas.style.height = `${size}px`;
+  canvas.width = size * dpr;
+  canvas.height = size * dpr;
+  canvas.style.width = `${size}px`;
+  canvas.style.height = `${size}px`;
   canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d');
   if (ctx) ctx.drawImage(art, 0, 0, canvas.width, canvas.height);

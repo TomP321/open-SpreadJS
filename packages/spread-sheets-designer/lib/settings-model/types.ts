@@ -9,7 +9,10 @@ export interface WorksheetSettingOptions extends Record<string, unknown> {
   gridline?: Worksheet['options']['gridline'];
 }
 
-export interface SettingOption { text: string; value: SettingValue }
+export interface SettingOption {
+  text: string;
+  value: SettingValue;
+}
 
 /** One editable control of a settings dialog. */
 export interface SettingField {

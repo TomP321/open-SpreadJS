@@ -1,13 +1,23 @@
-import type { DesignerApi as Designer, FindSearchOptions as SearchOptions, FindSearchResult as SearchResult } from '../designer-api.ts';
+import type {
+  DesignerApi as Designer,
+  FindSearchOptions as SearchOptions,
+  FindSearchResult as SearchResult,
+} from '../designer-api.ts';
 import type { Workbook } from '../core-internals.ts';
 import { msg } from './messages.ts';
 import { regexFor } from './search-pattern.ts';
 import type { targetText, writeTarget } from './search-target.ts';
 
-export function replaceNext(designer: Designer, data: SearchOptions, readTarget: typeof targetText, writeMatch: typeof writeTarget): boolean {
+export function replaceNext(
+  designer: Designer,
+  data: SearchOptions,
+  readTarget: typeof targetText,
+  writeMatch: typeof writeTarget,
+): boolean {
   const wb: Workbook = designer.getWorkbook();
   const sheet = wb.getActiveSheet();
-  let row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
+  let row = sheet.getActiveRowIndex(),
+    col = sheet.getActiveColumnIndex();
   const text = String(data.searchText ?? '');
   const replacement = String(data.replaceText ?? '');
   if (!text) return false;
@@ -24,16 +34,33 @@ export function replaceNext(designer: Designer, data: SearchOptions, readTarget:
       return true;
     }
     col++;
-    if (col >= sheet.getColumnCount()) { col = 0; row++; }
+    if (col >= sheet.getColumnCount()) {
+      col = 0;
+      row++;
+    }
     if (row >= sheet.getRowCount()) row = 0;
     if (`${row}:${col}` === started) break;
   }
   // TASK 146 (find-go/replace): the trial's Replace reports "not found" with the same box as Find.
-  designer.showMessageBox(msg(designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 2);
+  designer.showMessageBox(
+    msg(
+      designer,
+      'cannotFind',
+      'Spread cannot find the data you are searching for.',
+    ),
+    'SpreadJS Designer',
+    2,
+  );
   return false;
 }
 
-export function replaceAll(designer: Designer, data: SearchOptions, collected: (data: SearchOptions) => SearchResult[], readTarget: typeof targetText, writeMatch: typeof writeTarget): number {
+export function replaceAll(
+  designer: Designer,
+  data: SearchOptions,
+  collected: (data: SearchOptions) => SearchResult[],
+  readTarget: typeof targetText,
+  writeMatch: typeof writeTarget,
+): number {
   /* TASK 160 (live trial probe): with an EMPTY `Find what` the trial DISABLES the Replace
    * and Replace All buttons (see the template's disabledWhen) — the command path stays
    * silent too. Non-empty with 0 matches answers the cannot-find box; success answers
@@ -61,9 +88,22 @@ export function replaceAll(designer: Designer, data: SearchOptions, collected: (
   // TASK 146 (find-go/replace OK): the trial reports Replace All through a message box —
   // "All done, We made N replacements." on success, the cannot-find text when nothing matched —
   // and leaves the Find and Replace dialog open.
-  designer.showMessageBox(count
-    ? msg(designer, 'replacementsMade', 'All done, We made {0} replacements.', count)
-    : msg(designer, 'cannotFind', 'Spread cannot find the data you are searching for.'), 'SpreadJS Designer', 2);
+  designer.showMessageBox(
+    count
+      ? msg(
+          designer,
+          'replacementsMade',
+          'All done, We made {0} replacements.',
+          count,
+        )
+      : msg(
+          designer,
+          'cannotFind',
+          'Spread cannot find the data you are searching for.',
+        ),
+    'SpreadJS Designer',
+    2,
+  );
   designer.invalidate();
   return count;
 }

@@ -8,13 +8,21 @@ import type { CalcEngine } from './engine.ts';
 export interface EngineHostFunctionsMethods {
   getCustomFunction(name: string, sheet: Worksheet): CalcFunction | undefined;
   /** A user-registered function only (sheet, workbook or global custom scope). */
-  getRegisteredFunction(name: string, sheet: Worksheet): CalcFunction | undefined;
+  getRegisteredFunction(
+    name: string,
+    sheet: Worksheet,
+  ): CalcFunction | undefined;
   /**
    * The user function the formula cell at this position resolved when its
    * formula was parsed, or `undefined` when the name was not a registered
    * custom function then (built-ins and later registrations resolve live).
    */
-  boundFunction(name: string, sheet: Worksheet, row: number, col: number): CalcFunction | undefined;
+  boundFunction(
+    name: string,
+    sheet: Worksheet,
+    row: number,
+    col: number,
+  ): CalcFunction | undefined;
   bindCustomFunctions(cell: FormulaCell): void;
   /**
    * Re-creates the function bindings of a cell whose formula text did not
@@ -24,7 +32,8 @@ export interface EngineHostFunctionsMethods {
   rebindFormula(sheet: Worksheet, row: number, col: number): void;
 }
 
-export const engineHostFunctionsMethods: EngineHostFunctionsMethods & ThisType<CalcEngine> = {
+export const engineHostFunctionsMethods: EngineHostFunctionsMethods &
+  ThisType<CalcEngine> = {
   getCustomFunction(name: string, sheet: Worksheet): CalcFunction | undefined {
     const upper = name.toUpperCase();
     return (
@@ -35,7 +44,10 @@ export const engineHostFunctionsMethods: EngineHostFunctionsMethods & ThisType<C
     );
   },
 
-  getRegisteredFunction(name: string, sheet: Worksheet): CalcFunction | undefined {
+  getRegisteredFunction(
+    name: string,
+    sheet: Worksheet,
+  ): CalcFunction | undefined {
     const upper = name.toUpperCase();
     return (
       this.sheetFunctions.get(sheet)?.get(upper) ??
@@ -44,8 +56,15 @@ export const engineHostFunctionsMethods: EngineHostFunctionsMethods & ThisType<C
     );
   },
 
-  boundFunction(name: string, sheet: Worksheet, row: number, col: number): CalcFunction | undefined {
-    return this.formulas.get(this.key(sheet, row, col))?.customs?.get(name.toUpperCase());
+  boundFunction(
+    name: string,
+    sheet: Worksheet,
+    row: number,
+    col: number,
+  ): CalcFunction | undefined {
+    return this.formulas
+      .get(this.key(sheet, row, col))
+      ?.customs?.get(name.toUpperCase());
   },
 
   bindCustomFunctions(cell: FormulaCell): void {

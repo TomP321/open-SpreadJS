@@ -13,7 +13,15 @@ export function functionDescription(name: string): string {
  * Dots in function names (`STDEV.P`) become underscores in the resource keys,
  * because the resource tree addresses leaves by dotted paths.
  */
-export function functionDescriptionLocalized(resources: unknown, name: string): string {
-  const found = getPath(resources, `functionDescriptions.${name.replace(/\./g, '_')}`);
-  return typeof found === 'string' && found !== '' ? found : functionDescription(name);
+export function functionDescriptionLocalized(
+  resources: unknown,
+  name: string,
+): string {
+  const found = getPath(
+    resources,
+    `functionDescriptions.${name.replace(/\./g, '_')}`,
+  );
+  return typeof found === 'string' && found !== ''
+    ? found
+    : functionDescription(name);
 }

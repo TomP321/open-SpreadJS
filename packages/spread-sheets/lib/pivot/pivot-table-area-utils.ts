@@ -23,7 +23,8 @@ export function areaParts(area: unknown): unknown[] {
   if (Array.isArray(area)) return area;
   if (typeof area === 'object') {
     const entries = Object.entries(area);
-    if (entries.length && entries.every(([key]) => /^\d+$/.test(key))) return entries.map(([, value]) => value);
+    if (entries.length && entries.every(([key]) => /^\d+$/.test(key)))
+      return entries.map(([, value]) => value);
   }
   return [area];
 }
@@ -32,7 +33,11 @@ export function areaParts(area: unknown): unknown[] {
 export function stableAreaKey(area: unknown): string {
   const walk = (value: unknown): unknown =>
     value && typeof value === 'object'
-      ? Object.fromEntries(Object.entries(value).sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => [k, walk(v)]))
+      ? Object.fromEntries(
+          Object.entries(value)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([k, v]) => [k, walk(v)]),
+        )
       : value;
   return JSON.stringify(walk(area ?? null));
 }
@@ -40,14 +45,21 @@ export function stableAreaKey(area: unknown): string {
 export function mergeRanges(ranges: Range[]): Range[] {
   const merged: Range[] = [];
   for (const range of ranges) {
-    const hit = merged.find(other =>
-      (other.row === range.row && other.col + other.colCount === range.col)
-      || (other.row === range.row && other.col - other.colCount === range.col)
+    const hit = merged.find(
+      (other) =>
+        (other.row === range.row && other.col + other.colCount === range.col) ||
+        (other.row === range.row && other.col - other.colCount === range.col),
     );
     if (hit && hit.row === range.row) {
       if (hit.col + hit.colCount === range.col) hit.colCount++;
-      else { hit.col = range.col; hit.colCount++; }
-    } else merged.push(new Range(range.row, range.col, range.rowCount, range.colCount));
+      else {
+        hit.col = range.col;
+        hit.colCount++;
+      }
+    } else
+      merged.push(
+        new Range(range.row, range.col, range.rowCount, range.colCount),
+      );
   }
   return merged;
 }

@@ -1,4 +1,8 @@
-import type { PastedCellStyle, DraftStyle, RuleMap } from './paste-excel-types.ts';
+import type {
+  PastedCellStyle,
+  DraftStyle,
+  RuleMap,
+} from './paste-excel-types.ts';
 import { applyDeclarations } from './paste-excel-declarations.ts';
 import { fontTagColor } from './paste-excel-color.ts';
 
@@ -14,7 +18,13 @@ export function cellText(cell: Element): string {
   return text.replace(/\r\n?/g, '\n');
 }
 
-export function pastedCellStyle(td: Element, elementRules: RuleMap, rules: RuleMap, flavor: boolean, pasteDefault: { size: string; family: string }): PastedCellStyle {
+export function pastedCellStyle(
+  td: Element,
+  elementRules: RuleMap,
+  rules: RuleMap,
+  flavor: boolean,
+  pasteDefault: { size: string; family: string },
+): PastedCellStyle {
   const draft: DraftStyle = {};
   // Element rule first (the trial merges the `td {}` font under everything), then the cell's
   // classes, then the inline `style` attribute.
@@ -29,8 +39,14 @@ export function pastedCellStyle(td: Element, elementRules: RuleMap, rules: RuleM
   if (color) draft.foreColor = color;
   // The trial writes an explicit font on every pasted cell: its size, the family from the
   // HTML when it has one, the document default otherwise (see `pasteDefault` above).
-  draft.font = [draft.fontWeight === '700' ? '700' : '', draft.fontStyle ?? '', `${draft.sizePx ?? pasteDefault.size}px`, draft.family ?? pasteDefault.family]
-    .filter(Boolean).join(' ');
+  draft.font = [
+    draft.fontWeight === '700' ? '700' : '',
+    draft.fontStyle ?? '',
+    `${draft.sizePx ?? pasteDefault.size}px`,
+    draft.family ?? pasteDefault.family,
+  ]
+    .filter(Boolean)
+    .join(' ');
   const style = { ...draft };
   delete style.family;
   delete style.sizePx;

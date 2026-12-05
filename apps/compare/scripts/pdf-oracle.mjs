@@ -47,9 +47,18 @@ const SCENARIOS = [
   { name: 'images', font: 'Arial', images: true },
 ];
 const VARIANTS = SCENARIOS.filter((scenario) =>
-  (process.env.PDF_ORACLE_VARIANTS ?? SCENARIOS.map((item) => item.name).join(',')).split(',').includes(scenario.name));
+  (
+    process.env.PDF_ORACLE_VARIANTS ??
+    SCENARIOS.map((item) => item.name).join(',')
+  )
+    .split(',')
+    .includes(scenario.name),
+);
 // Same browser location as playwright.config.ts (downloaded by `npm run setup:compare`).
-process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(ROOT, '.playwright-browsers');
+process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.join(
+  ROOT,
+  '.playwright-browsers',
+);
 
 /** True only when `url` really serves our oracle page (a stale server answers with index.html). */
 async function reachable(url) {
@@ -64,14 +73,19 @@ async function reachable(url) {
 
 async function serve() {
   const existing = process.env.CMP_BASE_URL ?? 'http://127.0.0.1:5174';
-  if (await reachable(`${existing}/pdf-oracle.html`)) return { base: existing, child: null };
+  if (await reachable(`${existing}/pdf-oracle.html`))
+    return { base: existing, child: null };
   const port = Number(process.env.PDF_ORACLE_PORT ?? 5198);
   const base = `http://127.0.0.1:${port}`;
-  const child = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], {
-    cwd: APP,
-    stdio: 'ignore',
-    detached: true,
-  });
+  const child = spawn(
+    'npx',
+    ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort'],
+    {
+      cwd: APP,
+      stdio: 'ignore',
+      detached: true,
+    },
+  );
   for (let i = 0; i < 60; i++) {
     if (await reachable(`${base}/pdf-oracle.html`)) return { base, child };
     await new Promise((resolve) => setTimeout(resolve, 500));
@@ -86,44 +100,77 @@ function validate(pdfPath, expectedPages) {
   const table = /xref\n0 (\d+)\n/.exec(text);
   if (!table) throw new Error(`${pdfPath}: no xref table`);
   const startxref = Number(/startxref\n(\d+)\n%%EOF/.exec(text)?.[1]);
-  if (text.slice(startxref, startxref + 4) !== 'xref') throw new Error(`${pdfPath}: startxref does not point at the table`);
+  if (text.slice(startxref, startxref + 4) !== 'xref')
+    throw new Error(`${pdfPath}: startxref does not point at the table`);
   const size = Number(table[1]);
   // `/Type /Pages` (the tree) never matches `/Type /Page[\s/>]`.
   const counts = (text.match(/\/Type \/Page[\s/>]/g) ?? []).length;
   const tree = (text.match(/\/Type \/Pages/g) ?? []).length;
-  if (tree !== 1) throw new Error(`${pdfPath}: ${tree} /Type /Pages objects, expected 1`);
-  if (counts !== expectedPages) throw new Error(`${pdfPath}: ${counts} /Type /Page objects, expected ${expectedPages}`);
+  if (tree !== 1)
+    throw new Error(`${pdfPath}: ${tree} /Type /Pages objects, expected 1`);
+  if (counts !== expectedPages)
+    throw new Error(
+      `${pdfPath}: ${counts} /Type /Page objects, expected ${expectedPages}`,
+    );
   void size;
   return { objects: size, pages: counts };
 }
 
 /** Rasterise with pymupdf and return its per-page description (JSON lines). */
 function rasterise(pdfPath, outDir) {
-  const result = spawnSync('python3', [path.join(HERE, 'pdf-raster.py'), pdfPath, outDir, String(DPI)], { encoding: 'utf8' });
-  if (result.status !== 0) throw new Error(`pdf-raster.py failed: ${result.stderr}`);
-  const parsed = result.stdout.trim().split('\n').map((line) => JSON.parse(line));
+  const result = spawnSync(
+    'python3',
+    [path.join(HERE, 'pdf-raster.py'), pdfPath, outDir, String(DPI)],
+    { encoding: 'utf8' },
+  );
+  if (result.status !== 0)
+    throw new Error(`pdf-raster.py failed: ${result.stderr}`);
+  const parsed = result.stdout
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
   const document = parsed.find((item) => item.kind === 'document');
-  const pages = parsed.filter((item) => item.kind === 'page').map((item) => ({
-    index: item.page,
-    width: item.mediaBox[0],
-    height: item.mediaBox[1],
-    px: item.raster[0],
-    py: item.raster[1],
-    images: item.images,
-    textChars: item.textChars,
-  }));
+  const pages = parsed
+    .filter((item) => item.kind === 'page')
+    .map((item) => ({
+      index: item.page,
+      width: item.mediaBox[0],
+      height: item.mediaBox[1],
+      px: item.raster[0],
+      py: item.raster[1],
+      images: item.images,
+      textChars: item.textChars,
+    }));
   return { document, pages };
 }
 
 function compare(pageDir, index) {
-  const canvas = PNG.sync.read(fs.readFileSync(path.join(pageDir, `canvas-${index}.png`)));
-  const pdf = PNG.sync.read(fs.readFileSync(path.join(pageDir, `page-${index}.png`)));
+  const canvas = PNG.sync.read(
+    fs.readFileSync(path.join(pageDir, `canvas-${index}.png`)),
+  );
+  const pdf = PNG.sync.read(
+    fs.readFileSync(path.join(pageDir, `page-${index}.png`)),
+  );
   if (canvas.width !== pdf.width || canvas.height !== pdf.height) {
-    return { index, size: `${canvas.width}x${canvas.height} vs ${pdf.width}x${pdf.height}`, mismatch: null };
+    return {
+      index,
+      size: `${canvas.width}x${canvas.height} vs ${pdf.width}x${pdf.height}`,
+      mismatch: null,
+    };
   }
   const diff = new PNG({ width: canvas.width, height: canvas.height });
-  const changed = pixelmatch(canvas.data, pdf.data, diff.data, canvas.width, canvas.height, { threshold: THRESHOLD, alpha: 0, diffColor: [255, 0, 255] });
-  fs.writeFileSync(path.join(pageDir, `diff-${index}.png`), PNG.sync.write(diff));
+  const changed = pixelmatch(
+    canvas.data,
+    pdf.data,
+    diff.data,
+    canvas.width,
+    canvas.height,
+    { threshold: THRESHOLD, alpha: 0, diffColor: [255, 0, 255] },
+  );
+  fs.writeFileSync(
+    path.join(pageDir, `diff-${index}.png`),
+    PNG.sync.write(diff),
+  );
   return {
     index,
     size: `${canvas.width}x${canvas.height}`,
@@ -147,7 +194,8 @@ function longLines(file, limit = 0.6, dark = 230) {
     let run = 0;
     for (let i = 0; i < count; i++) {
       const index = at(i);
-      const isDark = (data[index] + data[index + 1] + data[index + 2]) / 3 < dark;
+      const isDark =
+        (data[index] + data[index + 1] + data[index + 2]) / 3 < dark;
       run = isDark ? run + 1 : 0;
       if (run > best) best = run;
     }
@@ -155,11 +203,13 @@ function longLines(file, limit = 0.6, dark = 230) {
   };
   const rows = [];
   for (let y = 0; y < height; y++) {
-    if (longest(width, (x) => (y * width + x) * 4) > width * limit) rows.push(y);
+    if (longest(width, (x) => (y * width + x) * 4) > width * limit)
+      rows.push(y);
   }
   const cols = [];
   for (let x = 0; x < width; x++) {
-    if (longest(height, (y) => (y * width + x) * 4) > height * limit) cols.push(x);
+    if (longest(height, (y) => (y * width + x) * 4) > height * limit)
+      cols.push(x);
   }
   return { rows: groupLines(rows), cols: groupLines(cols) };
 }
@@ -171,15 +221,20 @@ function groupLines(values) {
     if (last && value - last[last.length - 1] <= 2) last.push(value);
     else groups.push([value]);
   }
-  return groups.map((group) => group.reduce((sum, value) => sum + value, 0) / group.length);
+  return groups.map(
+    (group) => group.reduce((sum, value) => sum + value, 0) / group.length,
+  );
 }
 
 function matchLines(source, other) {
-  if (!source.length || !other.length) return { matched: source.length, total: source.length, worst: 0 };
+  if (!source.length || !other.length)
+    return { matched: source.length, total: source.length, worst: 0 };
   let matched = 0;
   let worst = 0;
   for (const value of source) {
-    const distance = Math.min(...other.map((other2) => Math.abs(value - other2)));
+    const distance = Math.min(
+      ...other.map((other2) => Math.abs(value - other2)),
+    );
     if (distance <= 1.5) matched++;
     worst = Math.max(worst, distance);
   }
@@ -192,7 +247,12 @@ function dataUrlToPng(dataUrl) {
 
 /* ------------------------------------------------- canvas font resolution */
 
-const FONT_STYLES = { normal: '', bold: 'font-weight:bold;', italic: 'font-style:italic;', boldItalic: 'font-weight:bold;font-style:italic;' };
+const FONT_STYLES = {
+  normal: '',
+  bold: 'font-weight:bold;',
+  italic: 'font-style:italic;',
+  boldItalic: 'font-weight:bold;font-style:italic;',
+};
 
 /** TrueType faces Chromium itself uses to draw `family`, as base64 (task 17). */
 async function canvasFontFaces(browser, family) {
@@ -201,20 +261,32 @@ async function canvasFontFaces(browser, family) {
   await cdp.send('DOM.enable');
   await cdp.send('CSS.enable');
   const spans = Object.values(FONT_STYLES)
-    .map((css) => `<span style="${css}">Hamburgefons 0123456789</span>`).join('');
-  await probe.setContent(`<style>span{display:block;font-size:40px;font-family:"${family.replace(/["\\]/g, '')}"}</style>${spans}`);
+    .map((css) => `<span style="${css}">Hamburgefons 0123456789</span>`)
+    .join('');
+  await probe.setContent(
+    `<style>span{display:block;font-size:40px;font-family:"${family.replace(/["\\]/g, '')}"}</style>${spans}`,
+  );
   const doc = await cdp.send('DOM.getDocument', { depth: -1 });
-  const { nodeIds } = await cdp.send('DOM.querySelectorAll', { nodeId: doc.root.nodeId, selector: 'span' });
+  const { nodeIds } = await cdp.send('DOM.querySelectorAll', {
+    nodeId: doc.root.nodeId,
+    selector: 'span',
+  });
   const names = {};
   const keys = Object.keys(FONT_STYLES);
   for (let i = 0; i < nodeIds.length && i < keys.length; i++) {
-    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId: nodeIds[i] });
+    const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', {
+      nodeId: nodeIds[i],
+    });
     const used = [...fonts].sort((a, b) => b.glyphCount - a.glyphCount)[0];
     if (used?.postScriptName) names[keys[i]] = used.postScriptName;
   }
   await probe.close();
   // PostScript name -> file on disk (fc-list can print both).
-  const listing = spawnSync('fc-list', ['--format', '%{file}\t%{postscriptname}\n'], { encoding: 'utf8' });
+  const listing = spawnSync(
+    'fc-list',
+    ['--format', '%{file}\t%{postscriptname}\n'],
+    { encoding: 'utf8' },
+  );
   const fileFor = new Map();
   for (const line of String(listing.stdout).split('\n')) {
     const [file, postScript] = line.split('\t');
@@ -223,7 +295,8 @@ async function canvasFontFaces(browser, family) {
   const faces = {};
   for (const [style, postScript] of Object.entries(names)) {
     const file = fileFor.get(postScript);
-    if (file && fs.existsSync(file)) faces[style] = { file, base64: fs.readFileSync(file).toString('base64') };
+    if (file && fs.existsSync(file))
+      faces[style] = { file, base64: fs.readFileSync(file).toString('base64') };
   }
   return faces;
 }
@@ -233,11 +306,23 @@ async function registerCanvasFonts(browser, page, families) {
     const faces = await canvasFontFaces(browser, family);
     const entries = Object.entries(faces);
     if (!entries.length) {
-      console.log(`${family}: Chromium reported no TrueType file to register; the base-14 mapping stays.`);
+      console.log(
+        `${family}: Chromium reported no TrueType file to register; the base-14 mapping stays.`,
+      );
       continue;
     }
-    await page.evaluate((args) => window.__pdfOracle.registerFont(args[0], args[1]), [family, Object.fromEntries(entries.map(([style, face]) => [style, face.base64]))]);
-    console.log(`${family}: registered canvas faces ${entries.map(([style, face]) => `${style}=${path.basename(face.file)}`).join(', ')}`);
+    await page.evaluate(
+      (args) => window.__pdfOracle.registerFont(args[0], args[1]),
+      [
+        family,
+        Object.fromEntries(
+          entries.map(([style, face]) => [style, face.base64]),
+        ),
+      ],
+    );
+    console.log(
+      `${family}: registered canvas faces ${entries.map(([style, face]) => `${style}=${path.basename(face.file)}`).join(', ')}`,
+    );
   }
 }
 
@@ -250,17 +335,33 @@ async function main() {
   const rows = [];
   const warnings = [];
   try {
-    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
-    page.on('console', (message) => {
-      if (message.type() === 'warning' || message.type() === 'error') warnings.push(message.text());
+    const page = await browser.newPage({
+      viewport: { width: 1280, height: 800 },
     });
-    page.on('pageerror', (error) => warnings.push(`pageerror: ${error.message}`));
+    page.on('console', (message) => {
+      if (message.type() === 'warning' || message.type() === 'error')
+        warnings.push(message.text());
+    });
+    page.on('pageerror', (error) =>
+      warnings.push(`pageerror: ${error.message}`),
+    );
     await page.goto(`${base}/pdf-oracle.html`, { waitUntil: 'load' });
-    await page.waitForFunction(() => window.__pdfOracle && window.__pdfOracle.ready === true, null, { timeout: 30000 });
+    await page.waitForFunction(
+      () => window.__pdfOracle && window.__pdfOracle.ready === true,
+      null,
+      { timeout: 30000 },
+    );
     // Task 17: embed exactly the fonts the canvas reference draws with.
-    await registerCanvasFonts(browser, page, VARIANTS.map((variant) => variant.font));
+    await registerCanvasFonts(
+      browser,
+      page,
+      VARIANTS.map((variant) => variant.font),
+    );
     for (const { name: variant, font, images } of VARIANTS) {
-      const info = await page.evaluate((value) => window.__pdfOracle.build(value[0], value[1]), [font, images]);
+      const info = await page.evaluate(
+        (value) => window.__pdfOracle.build(value[0], value[1]),
+        [font, images],
+      );
       const dir = path.join(OUT, variant);
       fs.mkdirSync(dir, { recursive: true });
       const pdfPath = path.join(dir, `${variant}.pdf`);
@@ -270,19 +371,40 @@ async function main() {
       const pdfMs = Date.now() - started;
       const structure = validate(pdfPath, info.pages);
       const { pages: pdfPages } = rasterise(pdfPath, dir);
-      if (pdfPages.length !== info.pages) throw new Error(`${variant}: pymupdf sees ${pdfPages.length} pages, we painted ${info.pages}`);
+      if (pdfPages.length !== info.pages)
+        throw new Error(
+          `${variant}: pymupdf sees ${pdfPages.length} pages, we painted ${info.pages}`,
+        );
       for (const item of pdfPages) {
         const expectedWidth = (item.width / PT_PER_INCH) * DPI;
         const expectedHeight = (item.height / PT_PER_INCH) * DPI;
-        if (Math.abs(item.px - expectedWidth) > 1 || Math.abs(item.py - expectedHeight) > 1) {
-          throw new Error(`${variant} page ${item.index}: raster ${item.px}x${item.py} does not match MediaBox ${item.width}x${item.height}pt at ${DPI} dpi`);
+        if (
+          Math.abs(item.px - expectedWidth) > 1 ||
+          Math.abs(item.py - expectedHeight) > 1
+        ) {
+          throw new Error(
+            `${variant} page ${item.index}: raster ${item.px}x${item.py} does not match MediaBox ${item.width}x${item.height}pt at ${DPI} dpi`,
+          );
         }
       }
       for (let index = 0; index < info.pages; index++) {
-        const dataUrl = await page.evaluate((value) => window.__pdfOracle.canvasPng(value), index);
-        fs.writeFileSync(path.join(dir, `canvas-${index}.png`), dataUrlToPng(dataUrl));
+        const dataUrl = await page.evaluate(
+          (value) => window.__pdfOracle.canvasPng(value),
+          index,
+        );
+        fs.writeFileSync(
+          path.join(dir, `canvas-${index}.png`),
+          dataUrlToPng(dataUrl),
+        );
       }
-      fs.writeFileSync(path.join(dir, 'meta.json'), JSON.stringify({ variant, pages: info.pages, paperPx: info.size, scale: info.scale }, null, 2));
+      fs.writeFileSync(
+        path.join(dir, 'meta.json'),
+        JSON.stringify(
+          { variant, pages: info.pages, paperPx: info.size, scale: info.scale },
+          null,
+          2,
+        ),
+      );
       for (let index = 0; index < info.pages; index++) {
         const page = compare(dir, index);
         const canvasLines = longLines(path.join(dir, `canvas-${index}.png`));
@@ -291,11 +413,23 @@ async function main() {
           rows: matchLines(canvasLines.rows, pdfLines.rows),
           cols: matchLines(canvasLines.cols, pdfLines.cols),
         };
-        rows.push({ variant, bytes: fs.statSync(pdfPath).size, pdfMs, ...page });
+        rows.push({
+          variant,
+          bytes: fs.statSync(pdfPath).size,
+          pdfMs,
+          ...page,
+        });
       }
       const imageSummary = pdfPages.map((item) => item.images.length).join('/');
-      const firstImages = pdfPages[0].images.map((image) => `${image.width}x${image.height}@${JSON.stringify(image.bbox)}`).join(' ');
-      console.log(`${variant}: ${info.pages} print page(s), paper ${info.size.width}x${info.size.height}px, scale ${info.scale}, PDF ${fs.statSync(pdfPath).size} bytes in ${pdfMs}ms, ${structure.objects} objects, images/page ${imageSummary}${firstImages ? ` [${firstImages}]` : ''}`);
+      const firstImages = pdfPages[0].images
+        .map(
+          (image) =>
+            `${image.width}x${image.height}@${JSON.stringify(image.bbox)}`,
+        )
+        .join(' ');
+      console.log(
+        `${variant}: ${info.pages} print page(s), paper ${info.size.width}x${info.size.height}px, scale ${info.scale}, PDF ${fs.statSync(pdfPath).size} bytes in ${pdfMs}ms, ${structure.objects} objects, images/page ${imageSummary}${firstImages ? ` [${firstImages}]` : ''}`,
+      );
     }
   } finally {
     await browser.close();
@@ -320,15 +454,37 @@ async function main() {
       const b = path.join(OUT, second, `canvas-${index}.png`);
       const canvasA = PNG.sync.read(fs.readFileSync(a));
       const canvasB = PNG.sync.read(fs.readFileSync(b));
-      const changed = pixelmatch(canvasA.data, canvasB.data, null, canvasA.width, canvasA.height, { threshold: THRESHOLD, alpha: 0 });
-      const pdfA = PNG.sync.read(fs.readFileSync(path.join(OUT, first, `page-${index}.png`)));
-      const pdfB = PNG.sync.read(fs.readFileSync(path.join(OUT, second, `page-${index}.png`)));
-      const pdfChanged = pixelmatch(pdfA.data, pdfB.data, null, pdfA.width, pdfA.height, { threshold: THRESHOLD, alpha: 0 });
-      console.log(`control page ${index + 1}: canvas ${first} vs ${second} = ${(100 * changed / (canvasA.width * canvasA.height)).toFixed(3)} %, pdf vs pdf = ${(100 * pdfChanged / (pdfA.width * pdfA.height)).toFixed(3)} %`);
+      const changed = pixelmatch(
+        canvasA.data,
+        canvasB.data,
+        null,
+        canvasA.width,
+        canvasA.height,
+        { threshold: THRESHOLD, alpha: 0 },
+      );
+      const pdfA = PNG.sync.read(
+        fs.readFileSync(path.join(OUT, first, `page-${index}.png`)),
+      );
+      const pdfB = PNG.sync.read(
+        fs.readFileSync(path.join(OUT, second, `page-${index}.png`)),
+      );
+      const pdfChanged = pixelmatch(
+        pdfA.data,
+        pdfB.data,
+        null,
+        pdfA.width,
+        pdfA.height,
+        { threshold: THRESHOLD, alpha: 0 },
+      );
+      console.log(
+        `control page ${index + 1}: canvas ${first} vs ${second} = ${((100 * changed) / (canvasA.width * canvasA.height)).toFixed(3)} %, pdf vs pdf = ${((100 * pdfChanged) / (pdfA.width * pdfA.height)).toFixed(3)} %`,
+      );
     }
   }
   console.log('');
-  console.log(`page                       size        differing px    % (> ${THRESHOLD.toFixed(3)} per channel ignored)`);
+  console.log(
+    `page                       size        differing px    % (> ${THRESHOLD.toFixed(3)} per channel ignored)`,
+  );
   let worst = 0;
   for (const row of rows) {
     const label = `${row.variant} page ${String(row.index + 1).padStart(2, '0')}`;
@@ -340,15 +496,38 @@ async function main() {
     const geometry = row.geometry
       ? `lines rows ${row.geometry.rows.matched}/${row.geometry.rows.total} cols ${row.geometry.cols.matched}/${row.geometry.cols.total} (max ${Math.max(row.geometry.rows.worst, row.geometry.cols.worst).toFixed(1)}px)`
       : '';
-    console.log(`${label.padEnd(26)} ${row.size.padEnd(11)} ${String(row.changed).padStart(9)}  ${row.percent.toFixed(3)} %  ${geometry}`);
+    console.log(
+      `${label.padEnd(26)} ${row.size.padEnd(11)} ${String(row.changed).padStart(9)}  ${row.percent.toFixed(3)} %  ${geometry}`,
+    );
   }
   console.log('');
   console.log(`worst page: ${worst.toFixed(3)} % (target < 3 %)`);
-  const relevant = [...new Set(warnings.filter((text) => text.includes('savePDF') || text.includes('Oracle') || text.startsWith('pageerror')))];
-  if (relevant.length) console.log(`\nbrowser warnings:\n${relevant.map((text) => `  ${text}`).join('\n')}`);
-  const failing = rows.some((row) => row.changed === null || row.percent > 3) || worst > 3;
-  console.log(failing ? '\nRESULT: below/above target, see the numbers above.' : '\nRESULT: every page within target.');
-  if (!fs.existsSync(path.join(OUT, 'keep'))) fs.writeFileSync(path.join(OUT, 'keep'), 'artefacts of scripts/pdf-oracle.mjs\n');
+  const relevant = [
+    ...new Set(
+      warnings.filter(
+        (text) =>
+          text.includes('savePDF') ||
+          text.includes('Oracle') ||
+          text.startsWith('pageerror'),
+      ),
+    ),
+  ];
+  if (relevant.length)
+    console.log(
+      `\nbrowser warnings:\n${relevant.map((text) => `  ${text}`).join('\n')}`,
+    );
+  const failing =
+    rows.some((row) => row.changed === null || row.percent > 3) || worst > 3;
+  console.log(
+    failing
+      ? '\nRESULT: below/above target, see the numbers above.'
+      : '\nRESULT: every page within target.',
+  );
+  if (!fs.existsSync(path.join(OUT, 'keep')))
+    fs.writeFileSync(
+      path.join(OUT, 'keep'),
+      'artefacts of scripts/pdf-oracle.mjs\n',
+    );
 }
 
 main().catch((error) => {

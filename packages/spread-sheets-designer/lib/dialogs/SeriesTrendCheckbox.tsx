@@ -8,6 +8,13 @@ interface SeriesTrendCheckboxProps {
 }
 
 /** Keep Trend's row as the keyboard stop, rather than its inner checkbox. */
-export const SeriesTrendCheckbox: FC<SeriesTrendCheckboxProps> = ({ checked, onChange }) => (
-  <RowCheckbox label={T('trend', 'Trend')} checked={checked} onChange={onChange} />
+export const SeriesTrendCheckbox: FC<SeriesTrendCheckboxProps> = ({
+  checked,
+  onChange,
+}) => (
+  <RowCheckbox
+    label={T('trend', 'Trend')}
+    checked={checked}
+    onChange={onChange}
+  />
 );

@@ -38,7 +38,11 @@ istanza del core (`instanceof` e `findControl` mantengono l'identità).
 Nel tuo componente React usa le colonne come figli del foglio:
 
 ```tsx
-import { SpreadSheets, Worksheet, Column } from '<spread-sheets-react esistente>';
+import {
+  SpreadSheets,
+  Worksheet,
+  Column,
+} from '<spread-sheets-react esistente>';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
 

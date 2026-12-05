@@ -9,7 +9,9 @@ interface TemplateRenderState {
   rerender: () => void;
 }
 
-export const TemplateRenderContext = createContext<TemplateRenderState | null>(null);
+export const TemplateRenderContext = createContext<TemplateRenderState | null>(
+  null,
+);
 
 export function useTemplateRenderContext(): TemplateRenderState {
   const state = useContext(TemplateRenderContext);

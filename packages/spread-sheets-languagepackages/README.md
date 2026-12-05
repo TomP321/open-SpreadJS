@@ -91,12 +91,12 @@ L’add-on non esporta componenti React propri.
 
 Usa `GC.Spread.CalcEngine.LanguagePackages.languagePackages` dal core.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `languagePackages()` | Legge il nome attivo | `undefined` se nessuna lingua selezionata; non restituisce un elenco |
-| `languagePackages('it')` | Seleziona l’italiano | Restituisce `'it'` |
-| `languagePackages('')` | Azzera la selezione | Torna alle formule in inglese |
-| `languagePackages('de')` | Richiede una lingua non registrata | Restituisce `undefined` senza cambiare la selezione |
+| Export / API             | Che cosa fa                        | Note                                                                 |
+| ------------------------ | ---------------------------------- | -------------------------------------------------------------------- |
+| `languagePackages()`     | Legge il nome attivo               | `undefined` se nessuna lingua selezionata; non restituisce un elenco |
+| `languagePackages('it')` | Seleziona l’italiano               | Restituisce `'it'`                                                   |
+| `languagePackages('')`   | Azzera la selezione                | Torna alle formule in inglese                                        |
+| `languagePackages('de')` | Richiede una lingua non registrata | Restituisce `undefined` senza cambiare la selezione                  |
 
 ## Migrazione dagli import precedenti
 
@@ -122,12 +122,12 @@ import '@sheetsmith/spread-sheets-languagepackages';
 Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
 installato: i nomi dei file sono quelli del componente di riferimento.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.calcengine.languagepackages.esm.js` | ESM |
-| `dist/<file-prefix>.calcengine.languagepackages.cjs` | CommonJS |
-| `dist/<file-prefix>.calcengine.languagepackages.min.js` | Script tag (compatibile AMD/CommonJS) |
-| `dist/<file-prefix>.calcengine.languagepackages.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| Percorso                                                         | Formato                               |
+| ---------------------------------------------------------------- | ------------------------------------- |
+| `dist/<file-prefix>.calcengine.languagepackages.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.calcengine.languagepackages.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.calcengine.languagepackages.min.js`          | Script tag (compatibile AMD/CommonJS) |
+| `dist/<file-prefix>.calcengine.languagepackages.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
 
 Per gli script tag, carica prima il core, poi l’add-on (adatta i percorsi
 agli alias installati):

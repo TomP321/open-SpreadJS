@@ -10,7 +10,16 @@ import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 import { Padding } from '../lib/comments.ts';
 import { ScaleValue } from '../lib/features/conditional-formatting.ts';
-import { Base, Button, CheckBoxList, ComboBox, HyperLink, RadioButtonList, RangeTemplate, cellTypeFromJSON } from '../lib/features/cell-types.ts';
+import {
+  Base,
+  Button,
+  CheckBoxList,
+  ComboBox,
+  HyperLink,
+  RadioButtonList,
+  RangeTemplate,
+  cellTypeFromJSON,
+} from '../lib/features/cell-types.ts';
 
 const CellTypes = GC.Spread.Sheets.CellTypes;
 const ConditionalFormatting = GC.Spread.Sheets.ConditionalFormatting;
@@ -69,11 +78,15 @@ describe('CellTypes.Base.parse', () => {
 
   it('reads date-shaped text as a local Date and empty text as null', () => {
     expect(base.parse('2024-01-01', '')).toEqual(new Date(2024, 0, 1));
-    expect(base.parse('2024-01-01', 'yyyy-mm-dd')).toEqual(new Date(2024, 0, 1));
+    expect(base.parse('2024-01-01', 'yyyy-mm-dd')).toEqual(
+      new Date(2024, 0, 1),
+    );
     expect(base.parse('2024-1-2', '')).toEqual(new Date(2024, 0, 2));
     expect(base.parse('1/2/2024', 'm/d/yyyy')).toEqual(new Date(2024, 0, 2));
     expect(base.parse('2/29/2024', 'm/d/yyyy')).toEqual(new Date(2024, 1, 29));
-    expect(base.parse('2024-01-01T12:30:00', '')).toEqual(new Date(2024, 0, 1, 12, 30, 0));
+    expect(base.parse('2024-01-01T12:30:00', '')).toEqual(
+      new Date(2024, 0, 1, 12, 30, 0),
+    );
     // Trial value (probe f40ct3-parse2): a bare time lands on the Excel epoch day 1899-12-30.
     expect(base.parse('12:30', '')).toEqual(new Date(1899, 11, 30, 12, 30, 0));
     expect(base.parse('13/13/2024', 'm/d/yyyy')).toBe('13/13/2024');
@@ -112,10 +125,19 @@ describe('CellTypes.CheckBoxList mode and toggleOptions', () => {
     list.items(['a', 'b', 'c']);
     expect(list.mode()).toBe('checkbox');
     expect(list.toggleOptions()).toEqual({
-      width: 30, height: 15, trackColorOn: '#4CAF50', trackColorOff: '#bfbfbf',
-      sliderColorOn: '#ffffff', sliderColorOff: '#ffffff', sliderMargin: 2, animationDuration: 100, autoSize: false,
+      width: 30,
+      height: 15,
+      trackColorOn: '#4CAF50',
+      trackColorOff: '#bfbfbf',
+      sliderColorOn: '#ffffff',
+      sliderColorOff: '#ffffff',
+      sliderMargin: 2,
+      animationDuration: 100,
+      autoSize: false,
     });
-    expect(new CellTypes.CheckBox().toggleOptions()).toEqual(list.toggleOptions());
+    expect(new CellTypes.CheckBox().toggleOptions()).toEqual(
+      list.toggleOptions(),
+    );
   });
 
   it('chains the mode setter and ignores a mode the trial does not know', () => {
@@ -132,31 +154,59 @@ describe('CellTypes.CheckBoxList mode and toggleOptions', () => {
     const list = new CellTypes.CheckBoxList();
     list.items(['a', 'b']);
     expect(list.toggleOptions({ width: 20, height: 10 })).toBe(list);
-    expect(list.toggleOptions()).toMatchObject({ width: 20, height: 10, trackColorOn: '#4CAF50' });
+    expect(list.toggleOptions()).toMatchObject({
+      width: 20,
+      height: 10,
+      trackColorOn: '#4CAF50',
+    });
     list.mode('toggle');
     expect(list.toJSON()).toEqual({
       typeName: '12',
-      items: [{ text: 'a', value: 'a' }, { text: 'b', value: 'b' }],
+      items: [
+        { text: 'a', value: 'a' },
+        { text: 'b', value: 'b' },
+      ],
       mode: 'toggle',
       toggleOptions: {
-        width: 20, height: 10, trackColorOn: '#4CAF50', trackColorOff: '#bfbfbf',
-        sliderColorOn: '#ffffff', sliderColorOff: '#ffffff', sliderMargin: 2, animationDuration: 100, autoSize: false,
+        width: 20,
+        height: 10,
+        trackColorOn: '#4CAF50',
+        trackColorOff: '#bfbfbf',
+        sliderColorOn: '#ffffff',
+        sliderColorOff: '#ffffff',
+        sliderMargin: 2,
+        animationDuration: 100,
+        autoSize: false,
       },
     });
-    expect(JSON.stringify(list.toJSON())).toBe(JSON.stringify({
-      typeName: '12',
-      items: [{ text: 'a', value: 'a' }, { text: 'b', value: 'b' }],
-      mode: 'toggle',
-      toggleOptions: {
-        width: 20, height: 10, trackColorOn: '#4CAF50', trackColorOff: '#bfbfbf',
-        sliderColorOn: '#ffffff', sliderColorOff: '#ffffff', sliderMargin: 2, animationDuration: 100, autoSize: false,
-      },
-    }));
+    expect(JSON.stringify(list.toJSON())).toBe(
+      JSON.stringify({
+        typeName: '12',
+        items: [
+          { text: 'a', value: 'a' },
+          { text: 'b', value: 'b' },
+        ],
+        mode: 'toggle',
+        toggleOptions: {
+          width: 20,
+          height: 10,
+          trackColorOn: '#4CAF50',
+          trackColorOff: '#bfbfbf',
+          sliderColorOn: '#ffffff',
+          sliderColorOff: '#ffffff',
+          sliderMargin: 2,
+          animationDuration: 100,
+          autoSize: false,
+        },
+      }),
+    );
   });
 
   it('rejects a null artwork, like the trial', () => {
     const list = new CellTypes.CheckBoxList();
-    expect(() => list.toggleOptions(null as unknown as Record<string, unknown>)).toThrow(/null/);
+    expect(() =>
+      list.toggleOptions(null as unknown as Record<string, unknown>),
+    ).toThrow(/null/);
   });
 
   it('round-trips mode and toggleOptions through the cell type JSON', () => {
@@ -167,13 +217,18 @@ describe('CellTypes.CheckBoxList mode and toggleOptions', () => {
     const restored = cellTypeFromJSON(list.toJSON()) as CheckBoxList;
     expect(restored.mode()).toBe('modern');
     expect(restored.toggleOptions()).toMatchObject({ width: 20, height: 15 });
-    expect(restored.items()).toEqual([{ text: 'a', value: 'a' }, { text: 'b', value: 'b' }]);
+    expect(restored.items()).toEqual([
+      { text: 'a', value: 'a' },
+      { text: 'b', value: 'b' },
+    ]);
   });
 
   it('does not serialise untouched defaults', () => {
     expect(new CellTypes.CheckBoxList().toJSON()).toEqual({ typeName: '12' });
     expect(new CellTypes.CheckBox().toJSON()).toEqual({ typeName: '5' });
-    expect(new CellTypes.RadioButtonList().toJSON()).toEqual({ typeName: '11' });
+    expect(new CellTypes.RadioButtonList().toJSON()).toEqual({
+      typeName: '11',
+    });
     expect(new CellTypes.Button().toJSON()).toEqual({ typeName: '6' });
     expect(new CellTypes.ComboBox().toJSON()).toEqual({ typeName: '7' });
     expect(new CellTypes.HyperLink().toJSON()).toEqual({ typeName: '8' });
@@ -184,8 +239,17 @@ describe('CellTypes.FileUpload', () => {
   it('carries the trial defaults', () => {
     const upload = new CellTypes.FileUpload();
     expect(upload.accept()).toBe('');
-    expect([upload.isClearEnabled(), upload.isDownloadEnabled(), upload.isPreviewEnabled()]).toEqual([true, true, true]);
-    expect([upload.marginTop(), upload.marginRight(), upload.marginBottom(), upload.marginLeft()]).toEqual([2, 2, 2, 2]);
+    expect([
+      upload.isClearEnabled(),
+      upload.isDownloadEnabled(),
+      upload.isPreviewEnabled(),
+    ]).toEqual([true, true, true]);
+    expect([
+      upload.marginTop(),
+      upload.marginRight(),
+      upload.marginBottom(),
+      upload.marginLeft(),
+    ]).toEqual([2, 2, 2, 2]);
     expect(upload.maxSize()).toBe(2048);
     expect(upload.valuePath()).toBe('dataUrl');
     expect(upload.previewCommand).toBeUndefined();
@@ -194,14 +258,36 @@ describe('CellTypes.FileUpload', () => {
   it('chains every accessor and reads the stored value back', () => {
     const upload = new CellTypes.FileUpload();
     const calls: [string, unknown][] = [
-      ['accept', 'image/*'], ['isClearEnabled', false], ['isDownloadEnabled', false], ['isPreviewEnabled', false],
-      ['marginBottom', 1], ['marginLeft', 2], ['marginRight', 3], ['marginTop', 4], ['maxSize', 1024], ['valuePath', 'blob'],
+      ['accept', 'image/*'],
+      ['isClearEnabled', false],
+      ['isDownloadEnabled', false],
+      ['isPreviewEnabled', false],
+      ['marginBottom', 1],
+      ['marginLeft', 2],
+      ['marginRight', 3],
+      ['marginTop', 4],
+      ['maxSize', 1024],
+      ['valuePath', 'blob'],
     ];
     for (const [key, value] of calls)
-      expect((upload as unknown as Record<string, (v: unknown) => unknown>)[key](value), key).toBe(upload);
+      expect(
+        (upload as unknown as Record<string, (v: unknown) => unknown>)[key](
+          value,
+        ),
+        key,
+      ).toBe(upload);
     expect(upload.accept()).toBe('image/*');
-    expect([upload.isClearEnabled(), upload.isDownloadEnabled(), upload.isPreviewEnabled()]).toEqual([false, false, false]);
-    expect([upload.marginTop(), upload.marginRight(), upload.marginBottom(), upload.marginLeft()]).toEqual([4, 3, 1, 2]);
+    expect([
+      upload.isClearEnabled(),
+      upload.isDownloadEnabled(),
+      upload.isPreviewEnabled(),
+    ]).toEqual([false, false, false]);
+    expect([
+      upload.marginTop(),
+      upload.marginRight(),
+      upload.marginBottom(),
+      upload.marginLeft(),
+    ]).toEqual([4, 3, 1, 2]);
     expect(upload.maxSize()).toBe(1024);
     expect(upload.valuePath()).toBe('blob');
   });
@@ -242,25 +328,34 @@ describe('CellTypes.FileUpload', () => {
     upload.isClearEnabled(false);
     upload.valuePath(undefined);
     upload.previewCommand = 'openPreviewDialog';
-    expect(JSON.stringify(upload.toJSON())).toBe(JSON.stringify({
-      typeName: '19',
-      marginTop: -5,
-      marginRight: 3,
-      marginBottom: 1,
-      maxSize: 0,
-      accept: 'image/*',
-      isPreviewEnabled: false,
-      isDownloadEnabled: false,
-      isClearEnabled: false,
-      valuePath: null,
-      previewCommand: 'openPreviewDialog',
-    }));
-    expect(JSON.stringify(new CellTypes.FileUpload().toJSON())).toBe('{"typeName":"19"}');
+    expect(JSON.stringify(upload.toJSON())).toBe(
+      JSON.stringify({
+        typeName: '19',
+        marginTop: -5,
+        marginRight: 3,
+        marginBottom: 1,
+        maxSize: 0,
+        accept: 'image/*',
+        isPreviewEnabled: false,
+        isDownloadEnabled: false,
+        isClearEnabled: false,
+        valuePath: null,
+        previewCommand: 'openPreviewDialog',
+      }),
+    );
+    expect(JSON.stringify(new CellTypes.FileUpload().toJSON())).toBe(
+      '{"typeName":"19"}',
+    );
   });
 
   it('reads its settings back from JSON', () => {
     const upload = new CellTypes.FileUpload();
-    upload.fromJSON({ typeName: '19', accept: 'image/*', maxSize: 4096, isClearEnabled: false });
+    upload.fromJSON({
+      typeName: '19',
+      accept: 'image/*',
+      maxSize: 4096,
+      isClearEnabled: false,
+    });
     expect(upload.accept()).toBe('image/*');
     expect(upload.maxSize()).toBe(4096);
     expect(upload.isClearEnabled()).toBe(false);
@@ -289,7 +384,10 @@ describe('ConditionalFormatting.ScaleValue', () => {
 
   it('is exposed on the public namespace and keeps the formula value verbatim', () => {
     expect(ConditionalFormatting.ScaleValue).toBe(ScaleValue);
-    const formula = new ConditionalFormatting.ScaleValue(ConditionalFormatting.ScaleValueType.formula, '=A1');
+    const formula = new ConditionalFormatting.ScaleValue(
+      ConditionalFormatting.ScaleValueType.formula,
+      '=A1',
+    );
     expect(formula.type).toBe(6);
     expect(formula.value).toBe('=A1');
   });
@@ -298,10 +396,19 @@ describe('ConditionalFormatting.ScaleValue', () => {
 describe('Comments.Padding', () => {
   it('stores the four sides, defaulting to zero', () => {
     const padding = new Comments.Padding(1, 2, 3, 4);
-    expect([padding.top, padding.right, padding.bottom, padding.left]).toEqual([1, 2, 3, 4]);
-    expect(Object.keys(padding).sort()).toEqual(['bottom', 'left', 'right', 'top']);
+    expect([padding.top, padding.right, padding.bottom, padding.left]).toEqual([
+      1, 2, 3, 4,
+    ]);
+    expect(Object.keys(padding).sort()).toEqual([
+      'bottom',
+      'left',
+      'right',
+      'top',
+    ]);
     const bare = new Comments.Padding();
-    expect([bare.top, bare.right, bare.bottom, bare.left]).toEqual([0, 0, 0, 0]);
+    expect([bare.top, bare.right, bare.bottom, bare.left]).toEqual([
+      0, 0, 0, 0,
+    ]);
   });
 
   it('clones into a distinct Padding and prints the CSS shorthand', () => {
@@ -309,7 +416,9 @@ describe('Comments.Padding', () => {
     const copy = padding.clone();
     expect(copy).not.toBe(padding);
     expect(copy).toBeInstanceOf(Padding);
-    expect([copy.top, copy.right, copy.bottom, copy.left]).toEqual([1, 2, 3, 4]);
+    expect([copy.top, copy.right, copy.bottom, copy.left]).toEqual([
+      1, 2, 3, 4,
+    ]);
     expect(String(padding)).toBe('1px 2px 3px 4px');
   });
 
@@ -326,11 +435,16 @@ describe('Comments.Padding', () => {
     comment.padding({ top: 5, right: 6, bottom: 7, left: 8 });
     expect(comment.padding()).toEqual({ top: 5, right: 6, bottom: 7, left: 8 });
     const json = comment.toJSON() as Record<string, unknown>;
-    expect(JSON.stringify(json)).toBe(JSON.stringify({
-      rowIndex: 0, colIndex: 0, text: 'hello',
-      padding: { top: 5, right: 6, bottom: 7, left: 8 },
-      commentState: 3, zIndex: 898,
-    }));
+    expect(JSON.stringify(json)).toBe(
+      JSON.stringify({
+        rowIndex: 0,
+        colIndex: 0,
+        text: 'hello',
+        padding: { top: 5, right: 6, bottom: 7, left: 8 },
+        commentState: 3,
+        zIndex: 898,
+      }),
+    );
     comment.padding(null);
     expect(comment.padding()).toBeNull();
     workbook.destroy?.();
@@ -358,18 +472,36 @@ describe('cell type ids (trial probe f40ct6-registry)', () => {
   });
 
   it('reads a serialised cell type back by its reference id', () => {
-    expect(cellTypeFromJSON({ typeName: '19' })).toBeInstanceOf(CellTypes.FileUpload);
-    expect(cellTypeFromJSON({ typeName: '16' })).toBeInstanceOf(CellTypes.RangeTemplate);
-    expect(cellTypeFromJSON({ typeName: '20' })).toBeInstanceOf(CellTypes.Diagonal);
-    expect(cellTypeFromJSON({ typeName: '18' })).toBeInstanceOf(CellTypes.DataObject);
-    expect(cellTypeFromJSON({ typeName: '12' })).toBeInstanceOf(CellTypes.CheckBoxList);
+    expect(cellTypeFromJSON({ typeName: '19' })).toBeInstanceOf(
+      CellTypes.FileUpload,
+    );
+    expect(cellTypeFromJSON({ typeName: '16' })).toBeInstanceOf(
+      CellTypes.RangeTemplate,
+    );
+    expect(cellTypeFromJSON({ typeName: '20' })).toBeInstanceOf(
+      CellTypes.Diagonal,
+    );
+    expect(cellTypeFromJSON({ typeName: '18' })).toBeInstanceOf(
+      CellTypes.DataObject,
+    );
+    expect(cellTypeFromJSON({ typeName: '12' })).toBeInstanceOf(
+      CellTypes.CheckBoxList,
+    );
   });
 
   it('keeps the trial key order for the header and text cell types', () => {
-    expect(JSON.stringify(new CellTypes.Text().toJSON())).toBe(JSON.stringify({ allowOverflow: true, typeName: '1', editorType: 1 }));
-    expect(JSON.stringify(new CellTypes.ColumnHeader().toJSON())).toBe(JSON.stringify({ allowOverflow: false, typeName: '2' }));
-    expect(JSON.stringify(new CellTypes.RowHeader().toJSON())).toBe(JSON.stringify({ allowOverflow: false, typeName: '3' }));
-    expect(JSON.stringify(new CellTypes.Corner().toJSON())).toBe(JSON.stringify({ allowOverflow: false, typeName: '4' }));
+    expect(JSON.stringify(new CellTypes.Text().toJSON())).toBe(
+      JSON.stringify({ allowOverflow: true, typeName: '1', editorType: 1 }),
+    );
+    expect(JSON.stringify(new CellTypes.ColumnHeader().toJSON())).toBe(
+      JSON.stringify({ allowOverflow: false, typeName: '2' }),
+    );
+    expect(JSON.stringify(new CellTypes.RowHeader().toJSON())).toBe(
+      JSON.stringify({ allowOverflow: false, typeName: '3' }),
+    );
+    expect(JSON.stringify(new CellTypes.Corner().toJSON())).toBe(
+      JSON.stringify({ allowOverflow: false, typeName: '4' }),
+    );
   });
 
   it('keeps the constructor types working for the classes the sweep touched', () => {

@@ -39,11 +39,13 @@ Il tema dei controlli è quello di Ant Design. `setTheme` conserva lo stato
 storico e le variabili CSS per le estensioni, non governa la UI integrata.
 
 **Wrong:**
+
 ```ts
 designer.setTheme({ colorForeground: '#123456' });
 ```
 
 **Correct:**
+
 ```ts
 import { theme } from 'antd';
 
@@ -62,6 +64,7 @@ indipendente dai token della UI.
 ## Failure Mode: mutare la configurazione condivisa
 
 **Wrong:**
+
 ```ts
 import { DefaultConfig } from '@sheetsmith/spread-sheets-designer';
 
@@ -69,8 +72,12 @@ DefaultConfig.ribbon = [];
 ```
 
 **Correct:**
+
 ```ts
-import { CommandNames, type IDesignerConfig } from '@sheetsmith/spread-sheets-designer';
+import {
+  CommandNames,
+  type IDesignerConfig,
+} from '@sheetsmith/spread-sheets-designer';
 
 const config: IDesignerConfig = {
   commandMap: {
@@ -85,13 +92,18 @@ const config: IDesignerConfig = {
     },
   },
   ribbon: {
-    panels: [{
-      id: 'custom', text: 'Azioni',
-      buttonGroups: [{
-        label: 'Foglio',
-        commandGroup: { commands: ['writeCell', CommandNames.FontWeight] },
-      }],
-    }],
+    panels: [
+      {
+        id: 'custom',
+        text: 'Azioni',
+        buttonGroups: [
+          {
+            label: 'Foglio',
+            commandGroup: { commands: ['writeCell', CommandNames.FontWeight] },
+          },
+        ],
+      },
+    ],
   },
 };
 designer.setConfig(config);
@@ -115,7 +127,10 @@ all'ultimo Designer attivo, anche se nell'app ne hai creati più di uno.
 Registra prima il dialogo con un nome univoco.
 
 ```ts
-import { registerTemplate, type IDialogTemplate } from '@sheetsmith/spread-sheets-designer';
+import {
+  registerTemplate,
+  type IDialogTemplate,
+} from '@sheetsmith/spread-sheets-designer';
 
 const editName: IDialogTemplate = {
   templateName: 'editName',
@@ -127,19 +142,27 @@ registerTemplate(editName.templateName, editName);
 ```
 
 **Wrong:**
+
 ```ts
 import { showDialog } from '@sheetsmith/spread-sheets-designer';
 
-showDialog('editName', { name: 'Ada' }, data => {
+showDialog('editName', { name: 'Ada' }, (data) => {
   designer.getWorkbook().getActiveSheet().setValue(0, 0, String(data.name));
 });
 ```
 
 **Correct:**
+
 ```ts
-designer.showDialog('editName', { name: 'Ada' }, data => {
-  designer.getWorkbook().getActiveSheet().setValue(0, 0, String(data.name));
-}, error => console.log(error), data => String(data.name).trim().length > 0);
+designer.showDialog(
+  'editName',
+  { name: 'Ada' },
+  (data) => {
+    designer.getWorkbook().getActiveSheet().setValue(0, 0, String(data.name));
+  },
+  (error) => console.log(error),
+  (data) => String(data.name).trim().length > 0,
+);
 ```
 
 I dati iniziali vengono copiati; usa quelli ricevuti alla conferma.
@@ -152,17 +175,23 @@ Cancel e chiusura passano alla callback di errore.
 ## Failure Mode: confondere il selettore con il caricamento del file
 
 **Wrong:**
+
 ```ts
 await designer.openFile(); // non attende la scelta dell'utente
 designer.saveFile();
 ```
 
 **Correct:**
+
 ```ts
 import { Events } from '@sheetsmith/spread-sheets-designer';
 
 function observeFiles() {
-  const onLoaded = (event: { designer: Designer; fileName: string; error?: unknown }) => {
+  const onLoaded = (event: {
+    designer: Designer;
+    fileName: string;
+    error?: unknown;
+  }) => {
     if (event.designer !== designer) return;
     if (event.error) console.error(event.error);
     else console.log(event.fileName);
@@ -197,6 +226,7 @@ conferma: usa il menu File se ti serve un passaggio interattivo.
 ## Failure Mode: usare gli hook senza un provider
 
 **Wrong:**
+
 ```tsx
 import { useDesignerControls } from '@sheetsmith/spread-sheets-designer';
 
@@ -207,22 +237,35 @@ function Screen() {
 ```
 
 **Correct:**
+
 ```tsx
 import { Button } from 'antd';
-import { DesignerProvider, useDesignerControls, useDesignerVersion } from '@sheetsmith/spread-sheets-designer';
+import {
+  DesignerProvider,
+  useDesignerControls,
+  useDesignerVersion,
+} from '@sheetsmith/spread-sheets-designer';
 
 function Actions() {
   const controls = useDesignerControls();
   const revision = useDesignerVersion();
   return (
-    <Button onClick={() => controls.getWorkbook().getActiveSheet().setValue(0, 0, 'Ciao')}>
+    <Button
+      onClick={() =>
+        controls.getWorkbook().getActiveSheet().setValue(0, 0, 'Ciao')
+      }
+    >
       Scrivi (rev. {revision})
     </Button>
   );
 }
 
 function Screen() {
-  return <DesignerProvider designer={designer}><Actions /></DesignerProvider>;
+  return (
+    <DesignerProvider designer={designer}>
+      <Actions />
+    </DesignerProvider>
+  );
 }
 ```
 

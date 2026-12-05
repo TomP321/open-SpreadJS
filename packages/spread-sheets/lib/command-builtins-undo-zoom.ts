@@ -17,7 +17,10 @@ export const undoZoomCommands: Record<string, SweepCommand> = {
       const sheet = sheetAt(context, options);
       const factor = num(options.zoomFactor);
       if (!sheet || factor === undefined || factor <= 0) return false;
-      if (isUndo) { sheet.zoom(Number(options._previousZoom)); return true; }
+      if (isUndo) {
+        sheet.zoom(Number(options._previousZoom));
+        return true;
+      }
       options._previousZoom = sheet.zoom();
       sheet.zoom(factor);
       return true; // trial: true and the zoom factor is applied (probe `cmd:isolated`)

@@ -1,5 +1,10 @@
 import { parseColor, type RGBA } from '../colors.ts';
-import { BASE14_FONTS, firstFontFamily, selectFont, winAnsiByteFor } from './pdf-fonts.ts';
+import {
+  BASE14_FONTS,
+  firstFontFamily,
+  selectFont,
+  winAnsiByteFor,
+} from './pdf-fonts.ts';
 import { resolveEmbeddedFont } from './fonts-manager.ts';
 import type { EmbeddedTrueTypeFont } from './pdf-embedded.ts';
 import type { TrueTypeFont } from './truetype.ts';
@@ -19,11 +24,24 @@ export abstract class PdfCanvasTextMetrics extends PdfCanvasPaint {
    */
   protected textFont(): EmbeddedTrueTypeFont | Base14Key {
     const { fontFamily, bold, italic } = this.state;
-    if (this.textFontCache && this.textFontKey === `${bold}|${italic}|${fontFamily}`) return this.textFontCache;
-    const font: TrueTypeFont | null = resolveEmbeddedFont(fontFamily, bold, italic);
+    if (
+      this.textFontCache &&
+      this.textFontKey === `${bold}|${italic}|${fontFamily}`
+    )
+      return this.textFontCache;
+    const font: TrueTypeFont | null = resolveEmbeddedFont(
+      fontFamily,
+      bold,
+      italic,
+    );
     const resolved: EmbeddedTrueTypeFont | Base14Key = font
       ? this.pool.embeddedFont(font)
-      : selectFont(firstFontFamily(fontFamily), this.state.fontSize, bold, italic).fontKey;
+      : selectFont(
+          firstFontFamily(fontFamily),
+          this.state.fontSize,
+          bold,
+          italic,
+        ).fontKey;
     this.textFontCache = resolved;
     this.textFontKey = `${bold}|${italic}|${fontFamily}`;
     return resolved;
@@ -41,24 +59,34 @@ export abstract class PdfCanvasTextMetrics extends PdfCanvasPaint {
     const baseline = this.state.textBaseline;
     if (typeof font !== 'string') {
       switch (baseline) {
-        case 'top': return font.font.canvasBaselineOffset(size, 'top');
-        case 'middle': return font.font.canvasBaselineOffset(size, 'middle');
+        case 'top':
+          return font.font.canvasBaselineOffset(size, 'top');
+        case 'middle':
+          return font.font.canvasBaselineOffset(size, 'middle');
         case 'bottom':
-        case 'ideographic': return font.font.canvasBaselineOffset(size, 'bottom');
-        case 'hanging': return 0.8 * font.font.canvasBaselineOffset(size, 'top'); // Blink's documented fallback
-        default: return 0;
+        case 'ideographic':
+          return font.font.canvasBaselineOffset(size, 'bottom');
+        case 'hanging':
+          return 0.8 * font.font.canvasBaselineOffset(size, 'top'); // Blink's documented fallback
+        default:
+          return 0;
       }
     }
     const metrics = BASE14_FONTS[font];
     const ascent = (metrics.ascender / 1000) * size;
     const descent = (-metrics.descender / 1000) * size;
     switch (baseline) {
-      case 'top': return ascent;
-      case 'hanging': return ascent - 0.05 * size;
-      case 'middle': return (ascent - descent) / 2;
+      case 'top':
+        return ascent;
+      case 'hanging':
+        return ascent - 0.05 * size;
+      case 'middle':
+        return (ascent - descent) / 2;
       case 'bottom':
-      case 'ideographic': return -descent;
-      default: return 0;
+      case 'ideographic':
+        return -descent;
+      default:
+        return 0;
     }
   }
 

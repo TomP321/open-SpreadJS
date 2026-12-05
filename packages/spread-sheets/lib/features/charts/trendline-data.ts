@@ -1,5 +1,8 @@
 /** Drop null / non-finite pairs, keeping x and y aligned. */
-export function clean(xs: (number | null)[], ys: (number | null)[]): { xs: number[]; ys: number[] } {
+export function clean(
+  xs: (number | null)[],
+  ys: (number | null)[],
+): { xs: number[]; ys: number[] } {
   const cx: number[] = [];
   const cy: number[] = [];
   for (let i = 0; i < ys.length; i++) {
@@ -14,7 +17,11 @@ export function clean(xs: (number | null)[], ys: (number | null)[]): { xs: numbe
 }
 
 /** Sum-of-squares R^2 for a fitted predictor. */
-export function rSquared(xs: number[], ys: number[], predict: (x: number) => number | null): number | null {
+export function rSquared(
+  xs: number[],
+  ys: number[],
+  predict: (x: number) => number | null,
+): number | null {
   const n = ys.length;
   if (n < 2) return null;
   const mean = ys.reduce((s, y) => s + y, 0) / n;

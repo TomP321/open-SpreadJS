@@ -13,11 +13,17 @@ import type { Plot } from './paint-series-coordinates.ts';
  * (VHLC/VOHLC) is a separate bar group painted by the bar path; the stock
  * group here sits on the secondary scale.
  */
-export function drawStock(pc: PaintContext, group: PaintGroup, plot: Plot): void {
+export function drawStock(
+  pc: PaintContext,
+  group: PaintGroup,
+  plot: Plot,
+): void {
   const { ctx } = pc;
-  const secondary = group.axisGroup !== 0 && pc.model.secondaryScale !== undefined;
+  const secondary =
+    group.axisGroup !== 0 && pc.model.secondaryScale !== undefined;
   const scale = secondary ? pc.model.secondaryScale! : pc.model.scale;
-  const yOf = (v: number) => plot.y + plot.height * (1 - (v - scale.min) / (scale.max - scale.min));
+  const yOf = (v: number) =>
+    plot.y + plot.height * (1 - (v - scale.min) / (scale.max - scale.min));
   const count = Math.max(1, group.categories.length);
   const slot = plot.width / count;
   // Trial hard-codes the glyph colours: HiLo-Close in green (32,140,52),
@@ -28,8 +34,8 @@ export function drawStock(pc: PaintContext, group: PaintGroup, plot: Plot): void
   ctx.fillStyle = color;
   ctx.lineWidth = 1;
   group.categories.forEach((_, i) => {
-    const vals = group.series.map(ser => ser.values[i] ?? null);
-    if (vals.every(v => v === null)) return;
+    const vals = group.series.map((ser) => ser.values[i] ?? null);
+    if (vals.every((v) => v === null)) return;
     const cx = plot.x + slot * i + slot / 2;
     if (n >= 4) {
       // Missing open/close values keep the raw JS arithmetic coercion in yOf; narrowing would skip these candles.
@@ -42,10 +48,16 @@ export function drawStock(pc: PaintContext, group: PaintGroup, plot: Plot): void
       // min..max of all four values; the lines are grey rgb(115,115,115).
       const half = slot * 0.35;
       ctx.beginPath();
-      ctx.moveTo(cx, top); ctx.lineTo(cx, bot);
+      ctx.moveTo(cx, top);
+      ctx.lineTo(cx, bot);
       ctx.stroke();
       const bTop = Math.min(yOf(open), yOf(close));
-      ctx.strokeRect(cx - half, bTop, half * 2, Math.max(1, Math.abs(yOf(open) - yOf(close))));
+      ctx.strokeRect(
+        cx - half,
+        bTop,
+        half * 2,
+        Math.max(1, Math.abs(yOf(open) - yOf(close))),
+      );
       return;
     }
     const present = vals.filter((v): v is number => v !== null);
@@ -54,8 +66,10 @@ export function drawStock(pc: PaintContext, group: PaintGroup, plot: Plot): void
     const close = present[present.length - 1];
     const half = Math.min(9, slot * 0.14);
     ctx.beginPath();
-    ctx.moveTo(cx, yOf(high)); ctx.lineTo(cx, yOf(low));
-    ctx.moveTo(cx, yOf(close)); ctx.lineTo(cx + half, yOf(close));
+    ctx.moveTo(cx, yOf(high));
+    ctx.lineTo(cx, yOf(low));
+    ctx.moveTo(cx, yOf(close));
+    ctx.lineTo(cx + half, yOf(close));
     ctx.stroke();
   });
 }

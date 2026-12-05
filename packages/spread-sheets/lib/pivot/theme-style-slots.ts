@@ -55,29 +55,79 @@ export interface ThemeStyleSlots {
 }
 
 export const themeStyleSlots = {
-  blankRowStyle(value?: PivotTableStyle): unknown { return this._slot('blankRowStyle', value); },
-  columnSubheading1Style(value?: PivotTableStyle): unknown { return this._slot('columnSubheading1Style', value); },
-  columnSubheading2Style(value?: PivotTableStyle): unknown { return this._slot('columnSubheading2Style', value); },
-  columnSubheading3Style(value?: PivotTableStyle): unknown { return this._slot('columnSubheading3Style', value); },
-  firstColumnStripeStyle(value?: PivotTableStyle): unknown { return this._slot('firstColumnStripeStyle', value); },
-  firstColumnStyle(value?: PivotTableStyle): unknown { return this._slot('firstColumnStyle', value); },
-  firstHeaderCellStyle(value?: PivotTableStyle): unknown { return this._slot('firstHeaderCellStyle', value); },
-  firstRowStripeStyle(value?: PivotTableStyle): unknown { return this._slot('firstRowStripeStyle', value); },
-  grandTotalColumnStyle(value?: PivotTableStyle): unknown { return this._slot('grandTotalColumnStyle', value); },
-  grandTotalRowStyle(value?: PivotTableStyle): unknown { return this._slot('grandTotalRowStyle', value); },
-  headerRowStyle(value?: PivotTableStyle): unknown { return this._slot('headerRowStyle', value); },
-  reportFilterLabelsStyle(value?: PivotTableStyle): unknown { return this._slot('reportFilterLabelsStyle', value); },
-  reportFilterValuesStyle(value?: PivotTableStyle): unknown { return this._slot('reportFilterValuesStyle', value); },
-  rowSubheading1Style(value?: PivotTableStyle): unknown { return this._slot('rowSubheading1Style', value); },
-  rowSubheading2Style(value?: PivotTableStyle): unknown { return this._slot('rowSubheading2Style', value); },
-  rowSubheading3Style(value?: PivotTableStyle): unknown { return this._slot('rowSubheading3Style', value); },
-  secondColumnStripeStyle(value?: PivotTableStyle): unknown { return this._slot('secondColumnStripeStyle', value); },
-  secondRowStripeStyle(value?: PivotTableStyle): unknown { return this._slot('secondRowStripeStyle', value); },
-  subtotalColumn1Style(value?: PivotTableStyle): unknown { return this._slot('subtotalColumn1Style', value); },
-  subtotalColumn2Style(value?: PivotTableStyle): unknown { return this._slot('subtotalColumn2Style', value); },
-  subtotalColumn3Style(value?: PivotTableStyle): unknown { return this._slot('subtotalColumn3Style', value); },
-  subtotalRow1Style(value?: PivotTableStyle): unknown { return this._slot('subtotalRow1Style', value); },
-  subtotalRow2Style(value?: PivotTableStyle): unknown { return this._slot('subtotalRow2Style', value); },
-  subtotalRow3Style(value?: PivotTableStyle): unknown { return this._slot('subtotalRow3Style', value); },
-  wholeTableStyle(value?: PivotTableStyle): unknown { return this._slot('wholeTableStyle', value); },
+  blankRowStyle(value?: PivotTableStyle): unknown {
+    return this._slot('blankRowStyle', value);
+  },
+  columnSubheading1Style(value?: PivotTableStyle): unknown {
+    return this._slot('columnSubheading1Style', value);
+  },
+  columnSubheading2Style(value?: PivotTableStyle): unknown {
+    return this._slot('columnSubheading2Style', value);
+  },
+  columnSubheading3Style(value?: PivotTableStyle): unknown {
+    return this._slot('columnSubheading3Style', value);
+  },
+  firstColumnStripeStyle(value?: PivotTableStyle): unknown {
+    return this._slot('firstColumnStripeStyle', value);
+  },
+  firstColumnStyle(value?: PivotTableStyle): unknown {
+    return this._slot('firstColumnStyle', value);
+  },
+  firstHeaderCellStyle(value?: PivotTableStyle): unknown {
+    return this._slot('firstHeaderCellStyle', value);
+  },
+  firstRowStripeStyle(value?: PivotTableStyle): unknown {
+    return this._slot('firstRowStripeStyle', value);
+  },
+  grandTotalColumnStyle(value?: PivotTableStyle): unknown {
+    return this._slot('grandTotalColumnStyle', value);
+  },
+  grandTotalRowStyle(value?: PivotTableStyle): unknown {
+    return this._slot('grandTotalRowStyle', value);
+  },
+  headerRowStyle(value?: PivotTableStyle): unknown {
+    return this._slot('headerRowStyle', value);
+  },
+  reportFilterLabelsStyle(value?: PivotTableStyle): unknown {
+    return this._slot('reportFilterLabelsStyle', value);
+  },
+  reportFilterValuesStyle(value?: PivotTableStyle): unknown {
+    return this._slot('reportFilterValuesStyle', value);
+  },
+  rowSubheading1Style(value?: PivotTableStyle): unknown {
+    return this._slot('rowSubheading1Style', value);
+  },
+  rowSubheading2Style(value?: PivotTableStyle): unknown {
+    return this._slot('rowSubheading2Style', value);
+  },
+  rowSubheading3Style(value?: PivotTableStyle): unknown {
+    return this._slot('rowSubheading3Style', value);
+  },
+  secondColumnStripeStyle(value?: PivotTableStyle): unknown {
+    return this._slot('secondColumnStripeStyle', value);
+  },
+  secondRowStripeStyle(value?: PivotTableStyle): unknown {
+    return this._slot('secondRowStripeStyle', value);
+  },
+  subtotalColumn1Style(value?: PivotTableStyle): unknown {
+    return this._slot('subtotalColumn1Style', value);
+  },
+  subtotalColumn2Style(value?: PivotTableStyle): unknown {
+    return this._slot('subtotalColumn2Style', value);
+  },
+  subtotalColumn3Style(value?: PivotTableStyle): unknown {
+    return this._slot('subtotalColumn3Style', value);
+  },
+  subtotalRow1Style(value?: PivotTableStyle): unknown {
+    return this._slot('subtotalRow1Style', value);
+  },
+  subtotalRow2Style(value?: PivotTableStyle): unknown {
+    return this._slot('subtotalRow2Style', value);
+  },
+  subtotalRow3Style(value?: PivotTableStyle): unknown {
+    return this._slot('subtotalRow3Style', value);
+  },
+  wholeTableStyle(value?: PivotTableStyle): unknown {
+    return this._slot('wholeTableStyle', value);
+  },
 } satisfies ThisType<PivotTableTheme>;

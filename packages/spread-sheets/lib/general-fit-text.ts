@@ -1,4 +1,8 @@
-import { currentDecimalSeparator, roundDecimal, scientific } from './general-fit-numeric.ts';
+import {
+  currentDecimalSeparator,
+  roundDecimal,
+  scientific,
+} from './general-fit-numeric.ts';
 
 /**
  * The text a General numeric cell paints when `base` does not fit `avail` pixels, or `null` when
@@ -13,7 +17,8 @@ export function generalFitText(
 ): string | null {
   if (!Number.isFinite(value)) return null;
   const dec = currentDecimalSeparator();
-  const localize = (text: string): string => (dec === '.' ? text : text.replace('.', dec));
+  const localize = (text: string): string =>
+    dec === '.' ? text : text.replace('.', dec);
   const fits = (text: string): boolean => measure(text) <= avail;
   const raw = String(value);
   const sign = raw.startsWith('-') ? '-' : '';
@@ -33,8 +38,10 @@ export function generalFitText(
     const expDigits = Math.abs(Number(exponent[3]));
     if (expDigits >= 10) {
       const canonical = scientific(Number(from), 5);
-      if (canonical !== null && fits(localize(canonical))) return localize(sign + canonical);
-      for (let decimals = 4; decimals >= 0; decimals--) push(scientific(Number(from), decimals));
+      if (canonical !== null && fits(localize(canonical)))
+        return localize(sign + canonical);
+      for (let decimals = 4; decimals >= 0; decimals--)
+        push(scientific(Number(from), decimals));
     } else {
       // A shorter (|exponent| < 10) JS `e` base (`1e-7`, `1.5e-7`) is NOT shown as soon as it
       // fits — the trial paints the scientific chain instead (`1E-07`, `1.00E-07`...) and falls
@@ -43,8 +50,10 @@ export function generalFitText(
       // The gate `avail >= w(base) + w(d0 scientific) + 3` (62 px / 73 px) matches both series.
       const base = localize(sign + absRaw);
       const d0 = scientific(Number(from), 0);
-      if (d0 !== null && avail >= measure(base) + measure(localize(d0)) + 3) return base;
-      for (let decimals = 5; decimals >= 0; decimals--) push(scientific(Number(from), decimals));
+      if (d0 !== null && avail >= measure(base) + measure(localize(d0)) + 3)
+        return base;
+      for (let decimals = 5; decimals >= 0; decimals--)
+        push(scientific(Number(from), decimals));
     }
     const wholeText = String(roundDecimal(Math.abs(value), 0));
     if (!wholeText.includes('e')) push(wholeText);

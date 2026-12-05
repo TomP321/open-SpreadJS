@@ -8,16 +8,29 @@ export const pivotCalcItemApiMethods = {
     if (!model || !name || !src) return;
     model.calcItems ??= new Map();
     if (!model.calcItems.has(name))
-      model.calcItems.set(name, { formula: src, priority: model.calcItems.size + 1 });
+      model.calcItems.set(name, {
+        formula: src,
+        priority: model.calcItems.size + 1,
+      });
     this._materialiseCalcItems(model);
     this._apply();
   },
   getCalcItems(sourceName?: string): ICalcItemInfo[] {
     const out: ICalcItemInfo[] = [];
     for (const model of this.models) {
-      if (sourceName !== undefined && model.sourceName !== sourceName && model.displayName !== sourceName) continue;
+      if (
+        sourceName !== undefined &&
+        model.sourceName !== sourceName &&
+        model.displayName !== sourceName
+      )
+        continue;
       for (const [calcItemName, info] of model.calcItems ?? [])
-        out.push({ sourceName: model.sourceName, calcItemName, formula: info.formula, priority: info.priority });
+        out.push({
+          sourceName: model.sourceName,
+          calcItemName,
+          formula: info.formula,
+          priority: info.priority,
+        });
     }
     return out;
   },
@@ -28,7 +41,12 @@ export const pivotCalcItemApiMethods = {
     this._apply();
   },
   /** Aggiorna la formula di un elemento esistente; il parametro priority non viene applicato. */
-  updateCalcItem(sourceName: string, calcItemName: string, formula: string, priority?: number): void {
+  updateCalcItem(
+    sourceName: string,
+    calcItemName: string,
+    formula: string,
+    priority?: number,
+  ): void {
     const model = this.fieldFor(sourceName);
     const existing = model?.calcItems?.get(calcItemName);
     if (!model || !existing) return;
@@ -43,5 +61,10 @@ export interface PivotCalcItemApiApi {
   getCalcItems(sourceName?: string): ICalcItemInfo[];
   removeCalcItem(sourceName: string, calcItemName: string): void;
   /** Aggiorna la formula di un elemento esistente; il parametro priority non viene applicato. */
-  updateCalcItem(sourceName: string, calcItemName: string, formula: string, priority?: number): void;
+  updateCalcItem(
+    sourceName: string,
+    calcItemName: string,
+    formula: string,
+    priority?: number,
+  ): void;
 }

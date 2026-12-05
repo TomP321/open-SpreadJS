@@ -1,9 +1,12 @@
 import type { ReactNode } from 'react';
 
-export function cellTypeControlGlyph(name: string, stroke: { stroke: string; strokeWidth: number; fill: string }): ReactNode {
+export function cellTypeControlGlyph(
+  name: string,
+  stroke: { stroke: string; strokeWidth: number; fill: string },
+): ReactNode {
   let body: ReactNode;
   switch (name) {
-    case "Slider":
+    case 'Slider':
       body = (
         <g>
           <path d="M1.5 8h13" {...stroke} />
@@ -19,7 +22,7 @@ export function cellTypeControlGlyph(name: string, stroke: { stroke: string; str
         </g>
       );
       break;
-    case "NumberRange":
+    case 'NumberRange':
       body = (
         <g>
           <path d="M1.5 8h13" {...stroke} />
@@ -43,7 +46,7 @@ export function cellTypeControlGlyph(name: string, stroke: { stroke: string; str
         </g>
       );
       break;
-    case "OKCancel":
+    case 'OKCancel':
       body = (
         <g>
           <path
@@ -61,7 +64,7 @@ export function cellTypeControlGlyph(name: string, stroke: { stroke: string; str
         </g>
       );
       break;
-    case "Clear":
+    case 'Clear':
       body = (
         <g>
           <path d="M4 13.5L1 10.5 8.5 3l5 5-6.5 6.5H14" {...stroke} />

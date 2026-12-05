@@ -6,4 +6,5 @@
  */
 
 /** Unchecked dynamic property view of any value (JSON-ish config objects). */
-export const asRecord = (value: unknown): Record<string, unknown> => value as Record<string, unknown>;
+export const asRecord = (value: unknown): Record<string, unknown> =>
+  value as Record<string, unknown>;

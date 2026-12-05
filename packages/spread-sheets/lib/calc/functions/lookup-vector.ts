@@ -7,8 +7,12 @@ export function lookupVector(args: Args, ctx: EvalContext): Value {
   if (isError(lookup)) return lookup;
   const vector = matrixOf(args, ctx, 1);
   const values: ScalarValue[] = [];
-  if (vector.rowCount === 1) for (let col = 0; col < vector.colCount; col++) values.push(vector.at(0, col));
-  else for (let row = 0; row < vector.rowCount; row++) values.push(vector.at(row, 0));
+  if (vector.rowCount === 1)
+    for (let col = 0; col < vector.colCount; col++)
+      values.push(vector.at(0, col));
+  else
+    for (let row = 0; row < vector.rowCount; row++)
+      values.push(vector.at(row, 0));
   const found = approximateIndex(values, lookup, 'ascending');
   if (found < 0) return error(ErrorCode.na);
   if (args.count < 3) return values[found]!;

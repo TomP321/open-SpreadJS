@@ -62,17 +62,17 @@ Questo file è rigenerato a ogni sync: non aggiungere note del progetto qui. Met
 9. Logica pura e hook testabili hanno un test `vitest` scritto nello stesso task — vedi
    `riskapp-task-types`.
 10. Lint e build (`npm run lint`, `npm run build`) puliti prima di considerare finito
-   qualunque task.
+    qualunque task.
 
 ## Quale skill usare
 
-| Situazione | Skill                                     |
-| --- |-------------------------------------------|
-| Inizio di un task non banale | `riskapp-workflow` + `riskapp-task-types` |
-| Creare una cartella, un file, un export, un hook, un context | `riskapp-structure`                       |
-| Scrivere un componente | `riskapp-components`                      |
-| Stile, colori, personalizzazione dei componenti | `riskapp-theme`                           |
-| TypeScript, naming, hook, date/valute | `riskapp-code-style`                      |
-| Documentare un export, contratti non ovvi | `riskapp-lib-docs`                        |
+| Situazione                                                              | Skill                                     |
+| ----------------------------------------------------------------------- | ----------------------------------------- |
+| Inizio di un task non banale                                            | `riskapp-workflow` + `riskapp-task-types` |
+| Creare una cartella, un file, un export, un hook, un context            | `riskapp-structure`                       |
+| Scrivere un componente                                                  | `riskapp-components`                      |
+| Stile, colori, personalizzazione dei componenti                         | `riskapp-theme`                           |
+| TypeScript, naming, hook, date/valute                                   | `riskapp-code-style`                      |
+| Documentare un export, contratti non ovvi                               | `riskapp-lib-docs`                        |
 | CHANGELOG, classificare major/minor/patch, provare il pacchetto altrove | `riskapp-lib-release`                     |
-| Scrivere un messaggio di commit | `riskapp-commits`                         |
+| Scrivere un messaggio di commit                                         | `riskapp-commits`                         |

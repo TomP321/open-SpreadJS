@@ -5,6 +5,7 @@ Leggi [AGENTS.md](../../../AGENTS.md), [CLAUDE.md](../../../CLAUDE.md)
 [ALIGNMENT-PLAN.md](../../../docs/ALIGNMENT-PLAN.md).
 
 ## Mappa del codice
+
 - `main.ts`, `install.ts`, `designer.ts`, `designer-api.ts`: entry point,
   registrazione nel namespace, API e ciclo di vita del Designer.
 - `config.ts`, `config-merge.ts`, `names-generated.ts`, `types.ts`:
@@ -19,6 +20,7 @@ Leggi [AGENTS.md](../../../AGENTS.md), [CLAUDE.md](../../../CLAUDE.md)
   `useSyncExternalStore`. `resources.ts`: risorse e risoluzione delle label.
 
 ## Come aggiungere un comando o dialogo
+
 1. Individua ID, contratto e risorsa testuale; definisci il comando nella
    tabella esistente e inseriscilo nella configurazione solo dove richiesto.
    Non importare o serializzare config/template del prodotto ufficiale.

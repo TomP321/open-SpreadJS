@@ -8,7 +8,11 @@ function seriesRecord(type: number): Recorder {
     const setting: SparklineOptions = { ...sparklineDefaults };
     const raw = scalarAt(slots, 4);
     if (typeof raw === 'string' && raw) {
-      try { Object.assign(setting, JSON.parse(raw)); } catch { /* unrecognised settings use defaults, as the trial */ }
+      try {
+        Object.assign(setting, JSON.parse(raw));
+      } catch {
+        /* unrecognised settings use defaults, as the trial */
+      }
     }
     const dateRows = slots.rows(2);
     return {
@@ -17,7 +21,9 @@ function seriesRecord(type: number): Recorder {
       data: slots.area(0),
       dataSheetName: slots.sheetName(0) ?? ctx?.sheet.name(),
       dateAxisData: dateRows ?? null,
-      dateAxisDataSheetName: dateRows ? slots.sheetName(2) ?? ctx?.sheet.name() : null,
+      dateAxisDataSheetName: dateRows
+        ? (slots.sheetName(2) ?? ctx?.sheet.name())
+        : null,
       dateAxisOrientation: scalarAt(slots, 3) ?? null,
       dateValues: numericOf(flatAt(slots, 2)),
       displayDateAxis: dateRows ? true : null,

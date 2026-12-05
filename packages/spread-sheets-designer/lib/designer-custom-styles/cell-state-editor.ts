@@ -12,9 +12,16 @@ function keepCreateCellState(designer: Designer): void {
   const merged = { ...current.style, ...(dialog?.data.style ?? {}) };
   const state = Number(dialog?.data.state ?? current.state);
   const range = String(dialog?.data.range ?? rangeText(current));
-  designer.showDialog(CELL_STATE_TEMPLATE, { state, range, style: merged },
-    (data) => { dialog?.success?.(data); },
-    () => { dialog?.error?.(new Error('Cancelled')); });
+  designer.showDialog(
+    CELL_STATE_TEMPLATE,
+    { state, range, style: merged },
+    (data) => {
+      dialog?.success?.(data);
+    },
+    () => {
+      dialog?.error?.(new Error('Cancelled'));
+    },
+  );
 }
 
 /** Format... of the Create dialog: the full Format Cells dialog for the state style. */
@@ -37,7 +44,12 @@ export function pickCellStateRange(designer: Designer): void {
   const dialog = designer.dialog;
   if (!current || !dialog || dialog.name !== CELL_STATE_TEMPLATE) return;
   const bounds = selectionBounds(activeSheet(designer));
-  const row = { row: Math.max(0, bounds.row), col: Math.max(0, bounds.col), rowCount: Math.max(1, bounds.rowCount), colCount: Math.max(1, bounds.colCount) };
+  const row = {
+    row: Math.max(0, bounds.row),
+    col: Math.max(0, bounds.col),
+    rowCount: Math.max(1, bounds.rowCount),
+    colCount: Math.max(1, bounds.colCount),
+  };
   Object.assign(current, row);
   dialog.data = { ...dialog.data, range: rangeText(row) };
   designer.invalidate();

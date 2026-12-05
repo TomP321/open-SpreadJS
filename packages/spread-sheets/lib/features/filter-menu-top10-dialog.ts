@@ -3,7 +3,11 @@ import { Range } from '../primitives.ts';
 import { CF, ftext } from './filter-menu-conditions.ts';
 
 /** Top 10 dialog (trial "Top 10 Auto Filter"): Show top/bottom N Items/Percent. */
-export function top10Dialog(rect: Range, apply: (conditions: Condition[]) => void, close: () => void): HTMLElement {
+export function top10Dialog(
+  rect: Range,
+  apply: (conditions: Condition[]) => void,
+  close: () => void,
+): HTMLElement {
   const dialog = document.createElement('div');
   dialog.className = 'sheetsmith-custom-filter sheetsmith-top10-dialog';
   dialog.setAttribute('role', 'dialog');
@@ -50,9 +54,14 @@ export function top10Dialog(rect: Range, apply: (conditions: Condition[]) => voi
   ok.value = ftext('ok', 'OK');
   ok.addEventListener('click', () => {
     const rank = Math.max(1, Math.trunc(Number(count.value)) || 10);
-    const args: Record<string, unknown> = { expected: rank, type: order.value === '1' ? 1 : 0 };
+    const args: Record<string, unknown> = {
+      expected: rank,
+      type: order.value === '1' ? 1 : 0,
+    };
     if (unit.value === '1') args.isPercent = true; // trial stores isPercent only for Percent mode
-    apply([new Condition(CF.ConditionType.top10Condition, args).ranges([rect])]);
+    apply([
+      new Condition(CF.ConditionType.top10Condition, args).ranges([rect]),
+    ]);
     close();
   });
   const cancel = document.createElement('input');
@@ -61,9 +70,11 @@ export function top10Dialog(rect: Range, apply: (conditions: Condition[]) => voi
   cancel.addEventListener('click', close);
   footer.append(ok, cancel);
   dialog.append(footer);
-  dialog.addEventListener('keydown', e => {
-    if (e.key === 'Escape') { e.stopPropagation(); close(); }
-    else if (e.key === 'Enter') ok.click();
+  dialog.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation();
+      close();
+    } else if (e.key === 'Enter') ok.click();
   });
   return dialog;
 }

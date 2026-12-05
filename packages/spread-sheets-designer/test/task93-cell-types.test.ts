@@ -34,10 +34,21 @@ beforeEach(() => {
   sheet.setValue(0, 0, 'x');
   sheet.setSelection(0, 0, 2, 2);
   d = Object.assign(Object.create(Designer.prototype), {
-    gc: GC, getWorkbook: () => workbook, invalidate: () => undefined, resources: englishResources,
-    showMessageBox: (text: string) => { boxes.push(String(text)); },
-    showFormatCells: () => { formatCells++; },
-    showDialog: (template: string, _data: any, success: (submitted: any) => void) => {
+    gc: GC,
+    getWorkbook: () => workbook,
+    invalidate: () => undefined,
+    resources: englishResources,
+    showMessageBox: (text: string) => {
+      boxes.push(String(text));
+    },
+    showFormatCells: () => {
+      formatCells++;
+    },
+    showDialog: (
+      template: string,
+      _data: any,
+      success: (submitted: any) => void,
+    ) => {
       dialogs.push({ template, success });
     },
   });

@@ -40,12 +40,26 @@ describe('zoomSliderX (battery status.zoom)', () => {
 describe('tabStripMenuTarget (battery menus.tabStripEmpty)', () => {
   const wb = (hit: unknown) => ({ hitTest: () => hit });
   it('returns the sheet index only when the hit lands on a sheet tab', () => {
-    expect(tabStripMenuTarget(wb({ tabStripHitInfo: { sheetTab: { sheetIndex: 2 } } }), 10, 400)).toBe(2);
+    expect(
+      tabStripMenuTarget(
+        wb({ tabStripHitInfo: { sheetTab: { sheetIndex: 2 } } }),
+        10,
+        400,
+      ),
+    ).toBe(2);
   });
   it('returns null for the empty strip area, the nav buttons and the scrollbar', () => {
-    expect(tabStripMenuTarget(wb({ tabStripHitInfo: {} }), 300, 400)).toBeNull();
+    expect(
+      tabStripMenuTarget(wb({ tabStripHitInfo: {} }), 300, 400),
+    ).toBeNull();
     expect(tabStripMenuTarget(wb({}), 5, 400)).toBeNull();
-    expect(tabStripMenuTarget(wb({ tabStripHitInfo: { sheetTab: { sheetIndex: -1 } } }), 260, 400)).toBeNull();
+    expect(
+      tabStripMenuTarget(
+        wb({ tabStripHitInfo: { sheetTab: { sheetIndex: -1 } } }),
+        260,
+        400,
+      ),
+    ).toBeNull();
     expect(tabStripMenuTarget({}, 300, 400)).toBeNull();
   });
 });

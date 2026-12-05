@@ -16,21 +16,22 @@ import type { InteractionCellButtonApi } from './interaction-cell-button.ts';
 import type { InteractionDestroyApi } from './interaction-destroy.ts';
 // Public method groups installed on the original Interaction prototype.
 declare module './interaction.ts' {
-  interface Interaction extends
-    InteractionEditingStatusApi,
-    InteractionAutoSumApi,
-    InteractionStartEditApi,
-    InteractionPositionEditorApi,
-    InteractionEndEditApi,
-    InteractionAbandonEditApi,
-    InteractionNavigateApi,
-    InteractionValidationDropdownApi,
-    InteractionValidationRetryApi,
-    InteractionClipboardApiApi,
-    InteractionPasteValuesApi,
-    InteractionPasteSpecialApi,
-    InteractionFocusKeyboardApi,
-    InteractionOpenFilterApi,
-    InteractionCellButtonApi,
-    InteractionDestroyApi {}
+  interface Interaction
+    extends
+      InteractionEditingStatusApi,
+      InteractionAutoSumApi,
+      InteractionStartEditApi,
+      InteractionPositionEditorApi,
+      InteractionEndEditApi,
+      InteractionAbandonEditApi,
+      InteractionNavigateApi,
+      InteractionValidationDropdownApi,
+      InteractionValidationRetryApi,
+      InteractionClipboardApiApi,
+      InteractionPasteValuesApi,
+      InteractionPasteSpecialApi,
+      InteractionFocusKeyboardApi,
+      InteractionOpenFilterApi,
+      InteractionCellButtonApi,
+      InteractionDestroyApi {}
 }

@@ -1,7 +1,11 @@
-import type { DesignerApi as Designer } from "../../designer-api.ts";
-import type { ICommandGroup } from "../../types.ts";
-import { selectedCharts } from "../../contextual-actions.ts";
-import { chartElementDataLabelItems, chartElementMenuRows, chartHasSecondaryAxis } from "../../contextual-ribbon.ts";
+import type { DesignerApi as Designer } from '../../designer-api.ts';
+import type { ICommandGroup } from '../../types.ts';
+import { selectedCharts } from '../../contextual-actions.ts';
+import {
+  chartElementDataLabelItems,
+  chartElementMenuRows,
+  chartHasSecondaryAxis,
+} from '../../contextual-ribbon.ts';
 
 /**
  * TASK 116: the trial prunes the "Add Chart Element" flyout to what the SELECTED chart can
@@ -17,42 +21,37 @@ export function pruneAddChartElementMenu(
   node?: ICommandGroup | string,
 ): ICommandGroup | string | undefined {
   const chart = selectedCharts(designer)[0];
-  if (!chart || typeof node !== "object" || !node) return node;
+  if (!chart || typeof node !== 'object' || !node) return node;
   const chartType = Number(chart.chartType());
   const rows = chartElementMenuRows(chartType);
   const labelItems = chartElementDataLabelItems(chartType);
   const secondary = chartHasSecondaryAxis(chart);
   const rowOf = (name: string): string => {
-    if (name.startsWith("axisTitles")) return "axisTitles";
-    if (name.startsWith("axes")) return "axes";
-    if (name.startsWith("chartTitle")) return "chartTitle";
-    if (name.startsWith("errorBar")) return "errorBars";
-    if (name.startsWith("gridLines")) return "gridLines";
-    if (name.startsWith("dataLabel")) return "dataLabels";
-    if (name.startsWith("legend")) return "legend";
-    if (name.startsWith("trendline")) return "trendline";
+    if (name.startsWith('axisTitles')) return 'axisTitles';
+    if (name.startsWith('axes')) return 'axes';
+    if (name.startsWith('chartTitle')) return 'chartTitle';
+    if (name.startsWith('errorBar')) return 'errorBars';
+    if (name.startsWith('gridLines')) return 'gridLines';
+    if (name.startsWith('dataLabel')) return 'dataLabels';
+    if (name.startsWith('legend')) return 'legend';
+    if (name.startsWith('trendline')) return 'trendline';
     return name;
   };
   const isSeparator = (item: ICommandGroup | string): boolean =>
-    item === "separator" ||
-    (typeof item === "object" &&
-      !!item &&
-      item.type === "separator");
+    item === 'separator' ||
+    (typeof item === 'object' && !!item && item.type === 'separator');
   const keep = (item: ICommandGroup | string): boolean => {
     if (isSeparator(item)) return true;
-    const name =
-      typeof item === "string"
-        ? item
-        : String(item.command ?? "");
+    const name = typeof item === 'string' ? item : String(item.command ?? '');
     if (/Secondary/.test(name)) return secondary;
     const row = rowOf(name);
     if (!rows.includes(row)) return false;
     if (
-      row === "dataLabels" &&
+      row === 'dataLabels' &&
       ![
-        "dataLabels",
-        "dataLabelsNone",
-        "dataLabelsMoreDataLabelsOption",
+        'dataLabels',
+        'dataLabelsNone',
+        'dataLabelsMoreDataLabelsOption',
       ].includes(name) &&
       !labelItems.includes(name)
     )
@@ -74,12 +73,10 @@ export function pruneAddChartElementMenu(
     if (!Array.isArray(group.children)) return group;
     return {
       ...group,
-      children: tidy(group.children).map(
-        (child) =>
-          typeof child === "object" &&
-          Array.isArray(child.children)
-            ? mapChildren(child)
-            : child,
+      children: tidy(group.children).map((child) =>
+        typeof child === 'object' && Array.isArray(child.children)
+          ? mapChildren(child)
+          : child,
       ),
     };
   };

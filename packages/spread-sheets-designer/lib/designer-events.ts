@@ -3,7 +3,10 @@
  * and the format-painter / range-pick SelectionChanged handler. The class
  * method is a thin wrapper around `bindDesignerWorkbookEvents`. */
 import type { DesignerApi as Designer } from './designer-api.ts';
-import { installProtectedCellAlert, installTabRenameAlert } from './designer-sheet-dialogs.ts';
+import {
+  installProtectedCellAlert,
+  installTabRenameAlert,
+} from './designer-sheet-dialogs.ts';
 import { invalidateChartLauncherState } from './commands/insert.ts';
 import { bindRefreshEvents } from './designer-events/refresh.ts';
 import { bindFileModifiedEvents } from './designer-events/file-modified.ts';
@@ -20,20 +23,37 @@ export function bindDesignerWorkbookEvents(d: Designer): void {
   // protected-sheet alert when an edit lands on a locked cell.
   installProtectedCellAlert(d);
   for (const [type, handler] of d._workbookHandlers) {
-    try { d.getWorkbook().unbind(type, handler); } catch { /* ignore */ }
+    try {
+      d.getWorkbook().unbind(type, handler);
+    } catch {
+      /* ignore */
+    }
   }
   d._workbookHandlers = [];
   const events = d.gc.Spread.Sheets.Events;
   bindRefreshEvents(d, events);
   bindFileModifiedEvents(d, events);
   // TASK 70: an active-sheet switch always takes the new sheet's selection into the chart rule.
-  try { d.getWorkbook().bind(events.ActiveSheetChanged, () => { invalidateChartLauncherState(d); installProtectedCellAlert(d); }); } catch { /* ignore */ }
+  try {
+    d.getWorkbook().bind(events.ActiveSheetChanged, () => {
+      invalidateChartLauncherState(d);
+      installProtectedCellAlert(d);
+    });
+  } catch {
+    /* ignore */
+  }
   bindCommentHistory(d, events);
   // TASK 110: when the core's inline sheet-tab rename editor opens (double-click or the
   // context-menu Rename), make sure the renderer carries the alert hook — an invalid commit must
   // show the "SpreadJS Designer" message. The view may not exist yet at Designer construction,
   // so the hook is (re)installed here as well.
-  try { d.getWorkbook().bind(events.SheetTabDoubleClick, () => { installTabRenameAlert(d); }); } catch { /* ignore */ }
+  try {
+    d.getWorkbook().bind(events.SheetTabDoubleClick, () => {
+      installTabRenameAlert(d);
+    });
+  } catch {
+    /* ignore */
+  }
   bindPivotEvents(d, events);
   bindShapeAndButtonEvents(d, events);
   bindSelectionEvents(d, events);

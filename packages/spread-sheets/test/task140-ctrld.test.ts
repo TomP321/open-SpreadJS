@@ -26,23 +26,40 @@ function host() {
   stubCanvas2d();
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
   sheet.setRowCount(60);
   sheet.setColumnCount(12);
   const view = (workbook as any)._renderer();
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   view.layout();
   view.computeSlots();
   return { workbook, sheet, view };
 }
 
-function key(h: any, name: string, modifiers: { ctrlKey?: boolean; shiftKey?: boolean } = {}): void {
+function key(
+  h: any,
+  name: string,
+  modifiers: { ctrlKey?: boolean; shiftKey?: boolean } = {},
+): void {
   const code = name.toUpperCase().charCodeAt(0);
   h.view.root.focus();
   for (const type of ['keydown', 'keyup']) {
-    const event = new KeyboardEvent(type, { bubbles: true, cancelable: true, key: name, code: name, shiftKey: !!modifiers.shiftKey, ctrlKey: !!modifiers.ctrlKey });
+    const event = new KeyboardEvent(type, {
+      bubbles: true,
+      cancelable: true,
+      key: name,
+      code: name,
+      shiftKey: !!modifiers.shiftKey,
+      ctrlKey: !!modifiers.ctrlKey,
+    });
     Object.defineProperty(event, 'keyCode', { get: () => code });
     Object.defineProperty(event, 'which', { get: () => code });
     h.view.root.dispatchEvent(event);
@@ -100,11 +117,18 @@ describe('TASK 140 single-cell Ctrl+D/Ctrl+R (ctrld-probe)', () => {
     h.sheet.setActiveCell(5, 2);
     h.sheet.setSelection(5, 2, 1, 1);
     const fired: string[] = [];
-    for (const ev of [Events.CellChanged, Events.ValueChanged, Events.RangeChanged])
+    for (const ev of [
+      Events.CellChanged,
+      Events.ValueChanged,
+      Events.RangeChanged,
+    ])
       h.sheet.bind(ev, () => fired.push(ev as string));
     key(h, 'D', { ctrlKey: true });
     expect(h.sheet.getValue(5, 2)).toBe(7);
     expect(fired).toEqual([]);
-    expect([h.sheet.getActiveRowIndex(), h.sheet.getActiveColumnIndex()]).toEqual([5, 2]);
+    expect([
+      h.sheet.getActiveRowIndex(),
+      h.sheet.getActiveColumnIndex(),
+    ]).toEqual([5, 2]);
   });
 });

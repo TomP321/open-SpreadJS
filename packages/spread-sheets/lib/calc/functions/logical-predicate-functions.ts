@@ -14,10 +14,30 @@ export const LOGICAL_PREDICATE_FUNCTIONS: DefinedFunction[] = [
     const value = args.scalar(0);
     return isError(value) && value.error === ErrorCode.na;
   }),
-  define('ISNUMBER', 1, 1, (args, ctx) => typeof scalarOf(ctx, args.value(0)) === 'number'),
-  define('ISTEXT', 1, 1, (args, ctx) => typeof scalarOf(ctx, args.value(0)) === 'string'),
-  define('ISNONTEXT', 1, 1, (args, ctx) => typeof scalarOf(ctx, args.value(0)) !== 'string'),
-  define('ISLOGICAL', 1, 1, (args, ctx) => typeof scalarOf(ctx, args.value(0)) === 'boolean'),
+  define(
+    'ISNUMBER',
+    1,
+    1,
+    (args, ctx) => typeof scalarOf(ctx, args.value(0)) === 'number',
+  ),
+  define(
+    'ISTEXT',
+    1,
+    1,
+    (args, ctx) => typeof scalarOf(ctx, args.value(0)) === 'string',
+  ),
+  define(
+    'ISNONTEXT',
+    1,
+    1,
+    (args, ctx) => typeof scalarOf(ctx, args.value(0)) !== 'string',
+  ),
+  define(
+    'ISLOGICAL',
+    1,
+    1,
+    (args, ctx) => typeof scalarOf(ctx, args.value(0)) === 'boolean',
+  ),
   define('ISEVEN', 1, 1, (args) => {
     const value = args.number(0);
     return Math.trunc(value) % 2 === 0;
@@ -31,7 +51,8 @@ export const LOGICAL_PREDICATE_FUNCTIONS: DefinedFunction[] = [
     // TASK 124 (measured): ISFORMULA requires a reference (ISFORMULA(1) -> #VALUE!);
     // a range tests its top-left cell.
     const value = args.value(0);
-    if (!(value instanceof ReferenceValue) || !value.areas.length) return error(ErrorCode.value);
+    if (!(value instanceof ReferenceValue) || !value.areas.length)
+      return error(ErrorCode.value);
     const area = value.areas[0]!;
     return ctx.host.hasFormula(area.sheet, area.r1, area.c1);
   }),

@@ -76,17 +76,17 @@ Il pacchetto non esporta componenti React o provider propri.
 
 Gli ultimi metodi della tabella appartengono al core.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `cultureName` | Chiave di registrazione | `'it-it'` |
-| `cultureDisplayName` | Nome della cultura | `'it-IT'` |
-| `culture` | Dati di cultura, convenzioni e formati predefiniti | Sola lettura |
-| `resources` | Testi UI per namespace | Es. contextMenu, filter, comments; sola lettura |
-| `registerItalian(gc)` | Registra su un namespace esplicito | true se registrato, false con avviso se manca un manager compatibile; può lanciare |
-| `GC.Spread.Common.CultureManager.culture('it-it')` | Seleziona la cultura UI | Chiavi non sensibili a maiuscole/minuscole |
-| `CultureManager.getCultureInfo('it-it')` | Legge la cultura registrata | Formati e convenzioni |
-| `CultureManager.getResources('it-it')` | Legge i testi registrati | |
-| `GC.Spread.CalcEngine.LanguagePackages.languagePackages('it')` | Seleziona le formule italiane | Stringa vuota per ripristinare l’inglese |
+| Export / API                                                   | Che cosa fa                                        | Note                                                                               |
+| -------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `cultureName`                                                  | Chiave di registrazione                            | `'it-it'`                                                                          |
+| `cultureDisplayName`                                           | Nome della cultura                                 | `'it-IT'`                                                                          |
+| `culture`                                                      | Dati di cultura, convenzioni e formati predefiniti | Sola lettura                                                                       |
+| `resources`                                                    | Testi UI per namespace                             | Es. contextMenu, filter, comments; sola lettura                                    |
+| `registerItalian(gc)`                                          | Registra su un namespace esplicito                 | true se registrato, false con avviso se manca un manager compatibile; può lanciare |
+| `GC.Spread.Common.CultureManager.culture('it-it')`             | Seleziona la cultura UI                            | Chiavi non sensibili a maiuscole/minuscole                                         |
+| `CultureManager.getCultureInfo('it-it')`                       | Legge la cultura registrata                        | Formati e convenzioni                                                              |
+| `CultureManager.getResources('it-it')`                         | Legge i testi registrati                           |                                                                                    |
+| `GC.Spread.CalcEngine.LanguagePackages.languagePackages('it')` | Seleziona le formule italiane                      | Stringa vuota per ripristinare l’inglese                                           |
 
 ## Migrazione dagli import precedenti
 
@@ -114,17 +114,19 @@ Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
 alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
 di ordine di caricamento. Seleziona poi la cultura della UI prima di creare i controlli.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/index.js` | ESM |
-| `dist/index.cjs` | CommonJS |
-| `dist/index.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| Percorso                                        | Formato                               |
+| ----------------------------------------------- | ------------------------------------- |
+| `dist/index.js`                                 | ESM                                   |
+| `dist/index.cjs`                                | CommonJS                              |
+| `dist/index.d.ts` / `.d.cts`                    | Dichiarazioni dei tipi                |
 | `dist/<file-prefix>.sheets.resources.it.min.js` | Script tag (compatibile AMD/CommonJS) |
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="./node_modules/@sheetsmith/spread-sheets-resources-it/dist/<file-prefix>.sheets.resources.it.min.js"></script>
-<script>GC.Spread.Common.CultureManager.culture('it-it');</script>
+<script>
+  GC.Spread.Common.CultureManager.culture('it-it');
+</script>
 ```
 
 ## Sviluppo e manutenzione della libreria

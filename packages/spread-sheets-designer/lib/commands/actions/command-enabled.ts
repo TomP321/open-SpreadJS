@@ -7,8 +7,15 @@ import { activeSheet, topCell } from '../base.ts';
 
 /** Paste modes the trial shows but never enables (see commandEnabled below). */
 const PERMANENTLY_DISABLED_PASTE = new Set([
-  'pasteFormulaAndNumberFormat', 'pasteKeepSourceFormatting', 'pasteNoBorders', 'pasteColumnWidth', 'pasteTranspose',
-  'pasteValueAndNumberFormat', 'pasteValueAndSourceFormat', 'pasteLink', 'pasteLinkedPicture',
+  'pasteFormulaAndNumberFormat',
+  'pasteKeepSourceFormatting',
+  'pasteNoBorders',
+  'pasteColumnWidth',
+  'pasteTranspose',
+  'pasteValueAndNumberFormat',
+  'pasteValueAndSourceFormat',
+  'pasteLink',
+  'pasteLinkedPicture',
 ]);
 
 export function commandEnabled(d: Designer, name: string): boolean {
@@ -24,16 +31,27 @@ export function commandEnabled(d: Designer, name: string): boolean {
   // (`?plugins=none` on the trial greys all eight out) and the selection must be usable as a
   // chart source: any multi-cell range (even a fully empty block) or a single cell that holds
   // a value. A single empty cell greys all eight of them out.
-  if (name === 'insertChart' || /ChartPreview$/.test(name)) return chartCommandsEnabled(d);
+  if (name === 'insertChart' || /ChartPreview$/.test(name))
+    return chartCommandsEnabled(d);
   if (name === 'undo') return wb.undoManager().canUndo();
   if (name === 'redo') return wb.undoManager().canRedo();
-  if (name === 'deleteSheet' || name === 'deleteSheetRows' || name === 'deleteSheetColumns') return true;
+  if (
+    name === 'deleteSheet' ||
+    name === 'deleteSheetRows' ||
+    name === 'deleteSheetColumns'
+  )
+    return true;
   const pageLayoutSheet = activeSheet(d);
-  if (name === 'clearPrintArea') return Number(printInfoOf(pageLayoutSheet).rowStart()) >= 0;
+  if (name === 'clearPrintArea')
+    return Number(printInfoOf(pageLayoutSheet).rowStart()) >= 0;
   // Task 55 pair check: the trial greys the gallery's "Paste Special..." row only while the
   // clipboard is empty (verified live: aria-disabled=true with no copy, clean class with one).
-  if (name === 'openPasteSpecialDialog') return internals(activeSheet(d))._clipboardMode() !== 'none';
-  if (name === 'insertPageBreak') { const p = topCell(pageLayoutSheet); return Math.max(0, p.row) > 0 || Math.max(0, p.col) > 0; }
+  if (name === 'openPasteSpecialDialog')
+    return internals(activeSheet(d))._clipboardMode() !== 'none';
+  if (name === 'insertPageBreak') {
+    const p = topCell(pageLayoutSheet);
+    return Math.max(0, p.row) > 0 || Math.max(0, p.col) > 0;
+  }
   /* TASK 160 (live probe both sides, fresh sheet no breaks): the trial keeps Remove Page
    * Break and Reset All Page Breaks ALWAYS enabled (running them without breaks is a no-op);
    * only Insert Page Break is gated (at the origin). Our old break-count gating was removed. */

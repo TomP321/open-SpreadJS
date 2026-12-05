@@ -167,7 +167,6 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
 
   - Decisione supervisore 2026-12-04 03:15 applicata (risolta): esclusi dal perimetro anche `data/`, `report/`, `tablesheet/` e i file di radice P–Z, assegnati a core3. I moduli originali rimangono punti di import; nessun file core2/core3 è stato modificato.
 
-
   - Esito: 7 moduli originali mantenuti come punti di ingresso e 40 moduli interni estratti (47 file sorgente, 1.706 righe finali, massimo 99 righe). Separati modello, tokenizer, grammatica e valutazione delle formule pivot, costruzione cache e campi derivati, aggregazione, filtri e ordinamento, raggruppamenti per tipo, decorazioni canvas e registrazione hook, risoluzione sorgenti e riferimenti, tipi per dominio e manager (creazione, ripristino, contatori per workbook e query). Le classi conservano stato, costruttori, ordine e firme dei membri; le deleghe ai blocchi estratti non aggiungono allocazioni per riga o cella. Le identità degli enum restano quelle del registro generato. Barrel pubblico invariato; nessun cambio visibile al consumer, quindi nessuna voce changelog. Nessun test, soglia, configurazione o file assegnato a core2/core3 modificato; nessuna nuova eccezione.
   - Evidenza meccanica: confronto AST con HEAD prima della tranche, 180 dichiarazioni/membri identici (salvo export interni e indentazione dell'estrazione), 8 corpi di metodo conservati nelle funzioni estratte (le due query del manager ricevono direttamente la lista originale anziché leggere `this.tables`); tutte e quattro le classi mantengono ordine e nomi dei membri. Una verifica typecheck preliminare ha rilevato il delimitatore iniziale mancante di un commento spostato, corretto prima delle verifiche finali.
   - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
@@ -182,7 +181,6 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
   - Prossima sessione: proseguire STD-07 nel perimetro aggiornato (ad esempio moduli dei commenti, collaborazione ed eventi, o resto del pivot). Restano 18 file da fare; non anticipare STD-09. Nessuna nuova richiesta al supervisore.
 
 - [x] 12 – commenti e overlay DOM, collaborazione, comandi ed eventi (`comments.ts`, `comment-ui.ts`, `collaboration.ts`, `commands.ts`, `events.ts`; 1.900 righe iniziali). Suddividere modelli, serializzazione, azioni, overlay per note/thread, gestione batch, undo/redo e dispatch eventi; isolare il catalogo statico dei nomi evento (eccezione B7). Conservare punti di ingresso, firme, stato, ordine e descrittori dei membri; niente modifiche a test, configurazioni, barrel pubblico o perimetri core2/core3. Baseline tranche 11: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
-
 
   - Esito: 5 moduli originali mantenuti come punti di ingresso e 43 moduli interni estratti (48 file sorgente, 2.326 righe finali; massimo 88 righe di codice). Separati modello, proprietà, serializzazione e azioni undo dei commenti, overlay (layer, puntatore, connettori, box classico, titoli, reply, menu e editor dei thread), collaborazione (tipi, modello, batch/snapshot), tipi comandi, undo manager e dispatch, catalogo eventi e hub. Il catalogo statico `event-names.ts` (173 righe) è l'unica nuova eccezione B7. I metodi estratti sono installati una tantum sui prototipi con ordine e descrittori originali, senza nuove allocazioni per istanza. Stato, firme e nomi di export originali conservati; barrel pubblico, test, soglie, configurazioni e file core2/core3 invariati. Nessuna voce changelog (nessun effetto visibile al consumer).
   - Evidenza meccanica: confronto AST con HEAD prima della tranche, 149 corpi dei metodi e 224 dichiarazioni/inizializzazioni identici. Confronto esbuild in memoria con HEAD: stessi export runtime, nomi, arità, ordine e descrittori dei prototipi, valori e ordine delle costanti evento, chiavi delle istanze; coincidenti gli scenari di serializzazione/clone commenti, range e record sheet, formattazione e padding, undo/redo, binding/dispatch eventi, batch/snapshot e parsing menzioni. Verifica preliminare typecheck: corretti tre auto-import generati dalla prima estrazione e i tipi dei default numerici di `commit`; nessun intervento sui consumer.
@@ -276,206 +274,206 @@ Regole: B1/B7, una tranche per sessione; solo refactor interno, API e ordine di 
 
 Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite `wc -l` sui file di codice tracciati e aggiunti: 64 divisi, 0 da fare, 8 eccezioni motivate B7, 95 assegnati a core2 e 31 assegnati a core3 (esclusi dal conteggio della traccia). Tutti i file di codice estratti nelle tranche concluse sono sotto soglia; restano sopra soglia solo i cataloghi statici esentati e i gusci nominali di PivotTable e Interaction, motivati nelle eccezioni. STD-07 concluso. Soglia indicativa ~100 confermata anche dopo STD-09: stat-criteria.ts 103, panel-class.ts ed evaluate-reference.ts 101 righe (già trattati nelle tranche STD-09 precedenti).
 
-| File | Righe (wc -l) | Stato |
-| --- | ---: | --- |
-| `auto-format.ts` | 87 | diviso |
-| `calc/api.ts` | 79 | diviso |
-| `calc/ast.ts` | 10 | diviso |
-| `calc/custom-names.ts` | 76 | diviso |
-| `calc/engine-ast.ts` | 11 | diviso |
-| `calc/engine-deps.ts` | 23 | diviso |
-| `calc/engine-eval.ts` | 17 | diviso |
-| `calc/engine-introspect.ts` | 15 | diviso |
-| `calc/engine-structured.ts` | 13 | diviso |
-| `calc/engine.ts` | 92 | diviso |
-| `calc/evaluate.ts` | 17 | diviso |
-| `calc/function-catalog.ts` | 613 | eccezione motivata |
-| `calc/functions-api.ts` | 6 | diviso |
-| `calc/functions/common-number-modes.ts` | 121 | eccezione motivata |
-| `calc/functions/common.ts` | 13 | diviso |
-| `calc/functions/database.ts` | 20 | diviso |
-| `calc/functions/date.ts` | 26 | diviso |
-| `calc/functions/dynamic.ts` | 38 | diviso |
-| `calc/functions/engineering-unit-data.ts` | 171 | eccezione motivata |
-| `calc/functions/engineering.ts` | 31 | diviso |
-| `calc/functions/financial-extra.ts` | 26 | diviso |
-| `calc/functions/financial.ts` | 32 | diviso |
-| `calc/functions/logical.ts` | 24 | diviso |
-| `calc/functions/lookup.ts` | 22 | diviso |
-| `calc/functions/math.ts` | 37 | diviso |
-| `calc/functions/special.ts` | 26 | diviso |
-| `calc/functions/stat-extra.ts` | 32 | diviso |
-| `calc/functions/stat.ts` | 46 | diviso |
-| `calc/functions/table-internal.ts` | 30 | diviso |
-| `calc/functions/text-extra.ts` | 18 | diviso |
-| `calc/functions/text.ts` | 26 | diviso |
-| `calc/italian-language-data.ts` | 451 | eccezione motivata |
-| `calc/italian-language-package.ts` | 18 | diviso |
-| `calc/language-packages.ts` | 75 | diviso |
-| `calc/lexer.ts` | 87 | diviso |
-| `calc/parser.ts` | 42 | diviso |
-| `calc/sheet-name.ts` | 58 | diviso |
-| `calc/values.ts` | 23 | diviso |
-| `collaboration.ts` | 20 | diviso |
-| `command-constants.ts` | 100 | diviso |
-| `commands.ts` | 4 | diviso |
-| `comment-ui.ts` | 54 | diviso |
-| `comments.ts` | 9 | diviso |
-| `csv.ts` | 76 | diviso |
-| `culture.ts` | 4 | diviso |
-| `data/index.ts` | 1221 | assegnato a core3 |
-| `datacharts/binding.ts` | 436 | assegnato a core2 |
-| `datacharts/config-panel.ts` | 193 | assegnato a core2 |
-| `datacharts/data-chart.ts` | 512 | assegnato a core2 |
-| `datacharts/manager.ts` | 127 | assegnato a core2 |
-| `datacharts/paint-extra.ts` | 471 | assegnato a core2 |
-| `datacharts/paint.ts` | 1128 | assegnato a core2 |
-| `datacharts/types.ts` | 465 | assegnato a core2 |
-| `event-names.ts` | 173 | eccezione motivata |
-| `events.ts` | 4 | diviso |
-| `external-refs.ts` | 100 | diviso |
-| `features/barcode-args.ts` | 324 | assegnato a core2 |
-| `features/barcode-datamatrix.ts` | 400 | assegnato a core2 |
-| `features/barcode-ex.ts` | 166 | assegnato a core2 |
-| `features/barcode-linear.ts` | 437 | assegnato a core2 |
-| `features/barcode-pdf417.ts` | 328 | assegnato a core2 |
-| `features/barcode.ts` | 625 | assegnato a core2 |
-| `features/cell-extras.ts` | 375 | assegnato a core2 |
-| `features/cell-types.ts` | 1191 | assegnato a core2 |
-| `features/cf-base.ts` | 185 | assegnato a core2 |
-| `features/charts/accessors.ts` | 293 | assegnato a core2 |
-| `features/charts/chart-space.ts` | 446 | assegnato a core2 |
-| `features/charts/chart.ts` | 685 | assegnato a core2 |
-| `features/charts/color-schemes.ts` | 107 | assegnato a core2 |
-| `features/charts/data-charts.ts` | 238 | assegnato a core2 |
-| `features/charts/defaults.ts` | 122 | assegnato a core2 |
-| `features/charts/dlabels.ts` | 141 | assegnato a core2 |
-| `features/charts/paint-data-charts.ts` | 322 | assegnato a core2 |
-| `features/charts/paint-decorations.ts` | 383 | assegnato a core2 |
-| `features/charts/paint-model.ts` | 284 | assegnato a core2 |
-| `features/charts/paint-series.ts` | 559 | assegnato a core2 |
-| `features/charts/paint.ts` | 470 | assegnato a core2 |
-| `features/charts/series.ts` | 572 | assegnato a core2 |
-| `features/charts/trendlines.ts` | 334 | assegnato a core2 |
-| `features/conditional-formatting.ts` | 1466 | assegnato a core2 |
-| `features/conditions.ts` | 658 | assegnato a core2 |
-| `features/context-menu.ts` | 101 | assegnato a core2 |
-| `features/controls.ts` | 263 | assegnato a core2 |
-| `features/data-ranges.ts` | 274 | assegnato a core2 |
-| `features/data-validation.ts` | 368 | assegnato a core2 |
-| `features/filter-menu.ts` | 384 | assegnato a core2 |
-| `features/filters.ts` | 631 | assegnato a core2 |
-| `features/floating-objects.ts` | 217 | assegnato a core2 |
-| `features/formula-color.ts` | 106 | assegnato a core2 |
-| `features/formula-hints.ts` | 113 | assegnato a core2 |
-| `features/formula-panel.ts` | 266 | assegnato a core2 |
-| `features/glyphs.ts` | 742 | assegnato a core2 |
-| `features/input-mask.ts` | 189 | assegnato a core2 |
-| `features/menu-icons.ts` | 382 | assegnato a core2 |
-| `features/outline-column.ts` | 213 | assegnato a core2 |
-| `features/outlines.ts` | 501 | assegnato a core2 |
-| `features/paste-excel.ts` | 475 | assegnato a core2 |
-| `features/scenario-panel.ts` | 305 | assegnato a core2 |
-| `features/scenarios.ts` | 394 | assegnato a core2 |
-| `features/shape-geometry.ts` | 1431 | assegnato a core2 |
-| `features/shapes.ts` | 1827 | assegnato a core2 |
-| `features/slicers/collection.ts` | 224 | assegnato a core2 |
-| `features/slicers/dom-slicer.ts` | 164 | assegnato a core2 |
-| `features/slicers/general-data.ts` | 438 | assegnato a core2 |
-| `features/slicers/install.ts` | 192 | assegnato a core2 |
-| `features/slicers/paint.ts` | 475 | assegnato a core2 |
-| `features/slicers/pivot-slicer.ts` | 666 | assegnato a core2 |
-| `features/slicers/slicer.ts` | 264 | assegnato a core2 |
-| `features/slicers/state.ts` | 176 | assegnato a core2 |
-| `features/slicers/styles.ts` | 243 | assegnato a core2 |
-| `features/slicers/table-data.ts` | 186 | assegnato a core2 |
-| `features/slicers/timeline-view.ts` | 658 | assegnato a core2 |
-| `features/slicers/view.ts` | 425 | assegnato a core2 |
-| `features/sparkline-draw.ts` | 712 | assegnato a core2 |
-| `features/sparkline-ex.ts` | 780 | assegnato a core2 |
-| `features/sparklines.ts` | 222 | assegnato a core2 |
-| `features/table-ops.ts` | 294 | assegnato a core2 |
-| `features/table-style.ts` | 422 | assegnato a core2 |
-| `features/table-theme-dark.ts` | 585 | assegnato a core2 |
-| `features/table-theme-data.ts` | 160 | assegnato a core2 |
-| `features/table-theme-light.ts` | 1392 | assegnato a core2 |
-| `features/table-theme-medium.ts` | 2155 | assegnato a core2 |
-| `features/table-theme-professional.ts` | 604 | assegnato a core2 |
-| `features/tables.ts` | 1146 | assegnato a core2 |
-| `features/threaded-comment-panel.ts` | 735 | assegnato a core2 |
-| `features/used-range.ts` | 101 | assegnato a core2 |
-| `features/workbook-managers.ts` | 318 | assegnato a core2 |
-| `fill-auto.ts` | 100 | diviso |
-| `fill-objects.ts` | 36 | diviso |
-| `formatter.ts` | 14 | diviso |
-| `gantt/appearance.ts` | 234 | assegnato a core2 |
-| `gantt/mapping.ts` | 109 | assegnato a core2 |
-| `gantt/project.ts` | 804 | assegnato a core2 |
-| `gantt/sheet/index.ts` | 919 | assegnato a core2 |
-| `gantt/view/arrows.ts` | 226 | assegnato a core2 |
-| `gantt/view/chart.ts` | 617 | assegnato a core2 |
-| `gantt/view/tiers.ts` | 199 | assegnato a core2 |
-| `gantt/work-time.ts` | 130 | assegnato a core2 |
-| `general-fit.ts` | 33 | diviso |
-| `generated/enums.ts` | 3678 | eccezione motivata |
-| `interaction.ts` | 216 | eccezione motivata |
-| `io-core.ts` | 46 | diviso |
-| `named-cell-templates.ts` | 55 | diviso |
-| `namespace.ts` | 47 | diviso |
-| `not-implemented.ts` | 91 | diviso |
-| `pdf/export.ts` | 209 | assegnato a core2 |
-| `pdf/fonts-manager.ts` | 319 | assegnato a core2 |
-| `pdf/pdf-context.ts` | 690 | assegnato a core2 |
-| `pdf/pdf-embedded.ts` | 243 | assegnato a core2 |
-| `pdf/pdf-fonts.ts` | 232 | assegnato a core2 |
-| `pdf/pdf-resources.ts` | 329 | assegnato a core2 |
-| `pdf/pdf-writer.ts` | 299 | assegnato a core2 |
-| `pdf/truetype-subset.ts` | 465 | assegnato a core2 |
-| `pdf/truetype.ts` | 422 | assegnato a core2 |
-| `pivot/calc.ts` | 10 | diviso |
-| `pivot/engine.ts` | 13 | diviso |
-| `pivot/grouping.ts` | 18 | diviso |
-| `pivot/hooks.ts` | 24 | diviso |
-| `pivot/interaction.ts` | 61 | diviso |
-| `pivot/manager.ts` | 96 | diviso |
-| `pivot/panel.ts` | 12 | diviso |
-| `pivot/pivot-table.ts` | 168 | eccezione motivata |
-| `pivot/source.ts` | 9 | diviso |
-| `pivot/theme.ts` | 12 | diviso |
-| `pivot/types.ts` | 13 | diviso |
-| `primitives.ts` | 29 | diviso |
-| `print-doc.ts` | 892 | assegnato a core3 |
-| `print.ts` | 1079 | assegnato a core3 |
-| `range.ts` | 563 | assegnato a core3 |
-| `rendering-draw.ts` | 1062 | assegnato a core3 |
-| `rendering-geometry.ts` | 210 | assegnato a core3 |
-| `rendering-tabs.ts` | 678 | assegnato a core3 |
-| `rendering.ts` | 747 | assegnato a core3 |
-| `report/axes.ts` | 359 | assegnato a core3 |
-| `report/changes.ts` | 279 | assegnato a core3 |
-| `report/report.ts` | 1031 | assegnato a core3 |
-| `search.ts` | 277 | assegnato a core3 |
-| `serialization.ts` | 498 | assegnato a core3 |
-| `sheet-cells.ts` | 1177 | assegnato a core3 |
-| `sheet-common.ts` | 167 | assegnato a core3 |
-| `sheet-layout.ts` | 307 | assegnato a core3 |
-| `sheet-print.ts` | 256 | assegnato a core3 |
-| `sheet-selection.ts` | 287 | assegnato a core3 |
-| `sheet-serialization.ts` | 793 | assegnato a core3 |
-| `sheet-shared-formulas.ts` | 101 | assegnato a core3 |
-| `sheet-shifts.ts` | 868 | assegnato a core3 |
-| `sheet-state.ts` | 404 | assegnato a core3 |
-| `sheet-styles.ts` | 20 | diviso |
-| `structures.ts` | 654 | assegnato a core3 |
-| `tablesheet/index.ts` | 834 | assegnato a core3 |
-| `tablesheet/panel.ts` | 684 | assegnato a core3 |
-| `tablesheet/rendering.ts` | 269 | assegnato a core3 |
-| `themes.ts` | 23 | diviso |
-| `threaded-comments.ts` | 658 | assegnato a core3 |
-| `touch.ts` | 402 | assegnato a core3 |
-| `transactions.ts` | 158 | assegnato a core3 |
-| `workbook.ts` | 1654 | assegnato a core3 |
-| `worksheet.ts` | 1467 | assegnato a core3 |
+| File                                      | Righe (wc -l) | Stato              |
+| ----------------------------------------- | ------------: | ------------------ |
+| `auto-format.ts`                          |            87 | diviso             |
+| `calc/api.ts`                             |            79 | diviso             |
+| `calc/ast.ts`                             |            10 | diviso             |
+| `calc/custom-names.ts`                    |            76 | diviso             |
+| `calc/engine-ast.ts`                      |            11 | diviso             |
+| `calc/engine-deps.ts`                     |            23 | diviso             |
+| `calc/engine-eval.ts`                     |            17 | diviso             |
+| `calc/engine-introspect.ts`               |            15 | diviso             |
+| `calc/engine-structured.ts`               |            13 | diviso             |
+| `calc/engine.ts`                          |            92 | diviso             |
+| `calc/evaluate.ts`                        |            17 | diviso             |
+| `calc/function-catalog.ts`                |           613 | eccezione motivata |
+| `calc/functions-api.ts`                   |             6 | diviso             |
+| `calc/functions/common-number-modes.ts`   |           121 | eccezione motivata |
+| `calc/functions/common.ts`                |            13 | diviso             |
+| `calc/functions/database.ts`              |            20 | diviso             |
+| `calc/functions/date.ts`                  |            26 | diviso             |
+| `calc/functions/dynamic.ts`               |            38 | diviso             |
+| `calc/functions/engineering-unit-data.ts` |           171 | eccezione motivata |
+| `calc/functions/engineering.ts`           |            31 | diviso             |
+| `calc/functions/financial-extra.ts`       |            26 | diviso             |
+| `calc/functions/financial.ts`             |            32 | diviso             |
+| `calc/functions/logical.ts`               |            24 | diviso             |
+| `calc/functions/lookup.ts`                |            22 | diviso             |
+| `calc/functions/math.ts`                  |            37 | diviso             |
+| `calc/functions/special.ts`               |            26 | diviso             |
+| `calc/functions/stat-extra.ts`            |            32 | diviso             |
+| `calc/functions/stat.ts`                  |            46 | diviso             |
+| `calc/functions/table-internal.ts`        |            30 | diviso             |
+| `calc/functions/text-extra.ts`            |            18 | diviso             |
+| `calc/functions/text.ts`                  |            26 | diviso             |
+| `calc/italian-language-data.ts`           |           451 | eccezione motivata |
+| `calc/italian-language-package.ts`        |            18 | diviso             |
+| `calc/language-packages.ts`               |            75 | diviso             |
+| `calc/lexer.ts`                           |            87 | diviso             |
+| `calc/parser.ts`                          |            42 | diviso             |
+| `calc/sheet-name.ts`                      |            58 | diviso             |
+| `calc/values.ts`                          |            23 | diviso             |
+| `collaboration.ts`                        |            20 | diviso             |
+| `command-constants.ts`                    |           100 | diviso             |
+| `commands.ts`                             |             4 | diviso             |
+| `comment-ui.ts`                           |            54 | diviso             |
+| `comments.ts`                             |             9 | diviso             |
+| `csv.ts`                                  |            76 | diviso             |
+| `culture.ts`                              |             4 | diviso             |
+| `data/index.ts`                           |          1221 | assegnato a core3  |
+| `datacharts/binding.ts`                   |           436 | assegnato a core2  |
+| `datacharts/config-panel.ts`              |           193 | assegnato a core2  |
+| `datacharts/data-chart.ts`                |           512 | assegnato a core2  |
+| `datacharts/manager.ts`                   |           127 | assegnato a core2  |
+| `datacharts/paint-extra.ts`               |           471 | assegnato a core2  |
+| `datacharts/paint.ts`                     |          1128 | assegnato a core2  |
+| `datacharts/types.ts`                     |           465 | assegnato a core2  |
+| `event-names.ts`                          |           173 | eccezione motivata |
+| `events.ts`                               |             4 | diviso             |
+| `external-refs.ts`                        |           100 | diviso             |
+| `features/barcode-args.ts`                |           324 | assegnato a core2  |
+| `features/barcode-datamatrix.ts`          |           400 | assegnato a core2  |
+| `features/barcode-ex.ts`                  |           166 | assegnato a core2  |
+| `features/barcode-linear.ts`              |           437 | assegnato a core2  |
+| `features/barcode-pdf417.ts`              |           328 | assegnato a core2  |
+| `features/barcode.ts`                     |           625 | assegnato a core2  |
+| `features/cell-extras.ts`                 |           375 | assegnato a core2  |
+| `features/cell-types.ts`                  |          1191 | assegnato a core2  |
+| `features/cf-base.ts`                     |           185 | assegnato a core2  |
+| `features/charts/accessors.ts`            |           293 | assegnato a core2  |
+| `features/charts/chart-space.ts`          |           446 | assegnato a core2  |
+| `features/charts/chart.ts`                |           685 | assegnato a core2  |
+| `features/charts/color-schemes.ts`        |           107 | assegnato a core2  |
+| `features/charts/data-charts.ts`          |           238 | assegnato a core2  |
+| `features/charts/defaults.ts`             |           122 | assegnato a core2  |
+| `features/charts/dlabels.ts`              |           141 | assegnato a core2  |
+| `features/charts/paint-data-charts.ts`    |           322 | assegnato a core2  |
+| `features/charts/paint-decorations.ts`    |           383 | assegnato a core2  |
+| `features/charts/paint-model.ts`          |           284 | assegnato a core2  |
+| `features/charts/paint-series.ts`         |           559 | assegnato a core2  |
+| `features/charts/paint.ts`                |           470 | assegnato a core2  |
+| `features/charts/series.ts`               |           572 | assegnato a core2  |
+| `features/charts/trendlines.ts`           |           334 | assegnato a core2  |
+| `features/conditional-formatting.ts`      |          1466 | assegnato a core2  |
+| `features/conditions.ts`                  |           658 | assegnato a core2  |
+| `features/context-menu.ts`                |           101 | assegnato a core2  |
+| `features/controls.ts`                    |           263 | assegnato a core2  |
+| `features/data-ranges.ts`                 |           274 | assegnato a core2  |
+| `features/data-validation.ts`             |           368 | assegnato a core2  |
+| `features/filter-menu.ts`                 |           384 | assegnato a core2  |
+| `features/filters.ts`                     |           631 | assegnato a core2  |
+| `features/floating-objects.ts`            |           217 | assegnato a core2  |
+| `features/formula-color.ts`               |           106 | assegnato a core2  |
+| `features/formula-hints.ts`               |           113 | assegnato a core2  |
+| `features/formula-panel.ts`               |           266 | assegnato a core2  |
+| `features/glyphs.ts`                      |           742 | assegnato a core2  |
+| `features/input-mask.ts`                  |           189 | assegnato a core2  |
+| `features/menu-icons.ts`                  |           382 | assegnato a core2  |
+| `features/outline-column.ts`              |           213 | assegnato a core2  |
+| `features/outlines.ts`                    |           501 | assegnato a core2  |
+| `features/paste-excel.ts`                 |           475 | assegnato a core2  |
+| `features/scenario-panel.ts`              |           305 | assegnato a core2  |
+| `features/scenarios.ts`                   |           394 | assegnato a core2  |
+| `features/shape-geometry.ts`              |          1431 | assegnato a core2  |
+| `features/shapes.ts`                      |          1827 | assegnato a core2  |
+| `features/slicers/collection.ts`          |           224 | assegnato a core2  |
+| `features/slicers/dom-slicer.ts`          |           164 | assegnato a core2  |
+| `features/slicers/general-data.ts`        |           438 | assegnato a core2  |
+| `features/slicers/install.ts`             |           192 | assegnato a core2  |
+| `features/slicers/paint.ts`               |           475 | assegnato a core2  |
+| `features/slicers/pivot-slicer.ts`        |           666 | assegnato a core2  |
+| `features/slicers/slicer.ts`              |           264 | assegnato a core2  |
+| `features/slicers/state.ts`               |           176 | assegnato a core2  |
+| `features/slicers/styles.ts`              |           243 | assegnato a core2  |
+| `features/slicers/table-data.ts`          |           186 | assegnato a core2  |
+| `features/slicers/timeline-view.ts`       |           658 | assegnato a core2  |
+| `features/slicers/view.ts`                |           425 | assegnato a core2  |
+| `features/sparkline-draw.ts`              |           712 | assegnato a core2  |
+| `features/sparkline-ex.ts`                |           780 | assegnato a core2  |
+| `features/sparklines.ts`                  |           222 | assegnato a core2  |
+| `features/table-ops.ts`                   |           294 | assegnato a core2  |
+| `features/table-style.ts`                 |           422 | assegnato a core2  |
+| `features/table-theme-dark.ts`            |           585 | assegnato a core2  |
+| `features/table-theme-data.ts`            |           160 | assegnato a core2  |
+| `features/table-theme-light.ts`           |          1392 | assegnato a core2  |
+| `features/table-theme-medium.ts`          |          2155 | assegnato a core2  |
+| `features/table-theme-professional.ts`    |           604 | assegnato a core2  |
+| `features/tables.ts`                      |          1146 | assegnato a core2  |
+| `features/threaded-comment-panel.ts`      |           735 | assegnato a core2  |
+| `features/used-range.ts`                  |           101 | assegnato a core2  |
+| `features/workbook-managers.ts`           |           318 | assegnato a core2  |
+| `fill-auto.ts`                            |           100 | diviso             |
+| `fill-objects.ts`                         |            36 | diviso             |
+| `formatter.ts`                            |            14 | diviso             |
+| `gantt/appearance.ts`                     |           234 | assegnato a core2  |
+| `gantt/mapping.ts`                        |           109 | assegnato a core2  |
+| `gantt/project.ts`                        |           804 | assegnato a core2  |
+| `gantt/sheet/index.ts`                    |           919 | assegnato a core2  |
+| `gantt/view/arrows.ts`                    |           226 | assegnato a core2  |
+| `gantt/view/chart.ts`                     |           617 | assegnato a core2  |
+| `gantt/view/tiers.ts`                     |           199 | assegnato a core2  |
+| `gantt/work-time.ts`                      |           130 | assegnato a core2  |
+| `general-fit.ts`                          |            33 | diviso             |
+| `generated/enums.ts`                      |          3678 | eccezione motivata |
+| `interaction.ts`                          |           216 | eccezione motivata |
+| `io-core.ts`                              |            46 | diviso             |
+| `named-cell-templates.ts`                 |            55 | diviso             |
+| `namespace.ts`                            |            47 | diviso             |
+| `not-implemented.ts`                      |            91 | diviso             |
+| `pdf/export.ts`                           |           209 | assegnato a core2  |
+| `pdf/fonts-manager.ts`                    |           319 | assegnato a core2  |
+| `pdf/pdf-context.ts`                      |           690 | assegnato a core2  |
+| `pdf/pdf-embedded.ts`                     |           243 | assegnato a core2  |
+| `pdf/pdf-fonts.ts`                        |           232 | assegnato a core2  |
+| `pdf/pdf-resources.ts`                    |           329 | assegnato a core2  |
+| `pdf/pdf-writer.ts`                       |           299 | assegnato a core2  |
+| `pdf/truetype-subset.ts`                  |           465 | assegnato a core2  |
+| `pdf/truetype.ts`                         |           422 | assegnato a core2  |
+| `pivot/calc.ts`                           |            10 | diviso             |
+| `pivot/engine.ts`                         |            13 | diviso             |
+| `pivot/grouping.ts`                       |            18 | diviso             |
+| `pivot/hooks.ts`                          |            24 | diviso             |
+| `pivot/interaction.ts`                    |            61 | diviso             |
+| `pivot/manager.ts`                        |            96 | diviso             |
+| `pivot/panel.ts`                          |            12 | diviso             |
+| `pivot/pivot-table.ts`                    |           168 | eccezione motivata |
+| `pivot/source.ts`                         |             9 | diviso             |
+| `pivot/theme.ts`                          |            12 | diviso             |
+| `pivot/types.ts`                          |            13 | diviso             |
+| `primitives.ts`                           |            29 | diviso             |
+| `print-doc.ts`                            |           892 | assegnato a core3  |
+| `print.ts`                                |          1079 | assegnato a core3  |
+| `range.ts`                                |           563 | assegnato a core3  |
+| `rendering-draw.ts`                       |          1062 | assegnato a core3  |
+| `rendering-geometry.ts`                   |           210 | assegnato a core3  |
+| `rendering-tabs.ts`                       |           678 | assegnato a core3  |
+| `rendering.ts`                            |           747 | assegnato a core3  |
+| `report/axes.ts`                          |           359 | assegnato a core3  |
+| `report/changes.ts`                       |           279 | assegnato a core3  |
+| `report/report.ts`                        |          1031 | assegnato a core3  |
+| `search.ts`                               |           277 | assegnato a core3  |
+| `serialization.ts`                        |           498 | assegnato a core3  |
+| `sheet-cells.ts`                          |          1177 | assegnato a core3  |
+| `sheet-common.ts`                         |           167 | assegnato a core3  |
+| `sheet-layout.ts`                         |           307 | assegnato a core3  |
+| `sheet-print.ts`                          |           256 | assegnato a core3  |
+| `sheet-selection.ts`                      |           287 | assegnato a core3  |
+| `sheet-serialization.ts`                  |           793 | assegnato a core3  |
+| `sheet-shared-formulas.ts`                |           101 | assegnato a core3  |
+| `sheet-shifts.ts`                         |           868 | assegnato a core3  |
+| `sheet-state.ts`                          |           404 | assegnato a core3  |
+| `sheet-styles.ts`                         |            20 | diviso             |
+| `structures.ts`                           |           654 | assegnato a core3  |
+| `tablesheet/index.ts`                     |           834 | assegnato a core3  |
+| `tablesheet/panel.ts`                     |           684 | assegnato a core3  |
+| `tablesheet/rendering.ts`                 |           269 | assegnato a core3  |
+| `themes.ts`                               |            23 | diviso             |
+| `threaded-comments.ts`                    |           658 | assegnato a core3  |
+| `touch.ts`                                |           402 | assegnato a core3  |
+| `transactions.ts`                         |           158 | assegnato a core3  |
+| `workbook.ts`                             |          1654 | assegnato a core3  |
+| `worksheet.ts`                            |          1467 | assegnato a core3  |
 
 ## Tranche STD-09
 
@@ -631,7 +629,6 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 
 - [x] 11 – Servizi di radice residui esclusa interazione: cultura, formatter, colori, adattamento General, IO, template, localizzazione, namespace e fallback (69 moduli A–N, 3.222 righe iniziali). Revisione STD-09 di cast, condizionali e naming mantenendo semantica Excel, firme, payload e ordine dei controlli. Nessuna modifica a test, configurazioni, barrel o altre tracce. Baseline STD-09/10: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4.
 
-
   - Esito: 69 moduli revisionati, 26 modificati (3.276 righe finali, massimo 99 in `formatter-base.ts`). Rimossi cast ridondanti con annotazioni e tipi di cache aderenti ai valori effettivi; motivati i cast residui per tuple, costruttori callable, payload legacy, tipi dinamici del namespace e prototipi. Eliminati ternari annidati e catene oltre tre rami, mantenendo i rami lazy, ordine dei controlli, semantica dei seriali e formati Excel, registrazione del namespace e descriptor. Resi espliciti nomi locali nel confronto delle entry dei fallback e nel conteggio delle cifre del denominatore. Convertito l'alias oggetto interno Tok in interface; mantenuto l'alias di contratto NamedCellTemplate con eccezione documentata. Nessuna modifica visibile al consumer, ai test, al barrel, alle configurazioni o alle altre tracce; nessuna voce changelog.
   - Evidenza AST (TypeScript, 69 moduli, confronto HEAD/working tree): `AnyKeyword` 0 → 0, `AsExpression` 44 → 28 (motivati), condizionali annidati 20 → 0, alias oggetto 2 → 1 (eccezione di contratto), catene if/else oltre tre rami 2 → 0. Confermata soglia ~100 tramite `wc -l`; inventario STD-07 aggiornato per i moduli originari modificati. Il typecheck preliminare ha individuato un refuso meccanico nella rimozione del cast di Math.abs, corretto prima dei gate finali.
   - Verifiche sequenziali finali (Node 20.20.2, npm 10.8.2):
@@ -660,7 +657,6 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
     - `git diff --check`: exit 0. Nessun retry delle suite necessario; nessun server avviato.
   - Prossima sessione: completare STD-09 nei 63 moduli interaction residui (2.780 righe), ossia puntatori, tastiera/navigazione, touch, tab, scroll, registrazione dei comandi e guscio/state/metodi. Il gruppo della tranche 12 è identificabile con i file `interaction-{abandon-edit,api,auto-sum,bind-clipboard,bind-editor,cell-button,cell-control-hit,clipboard*,comment-copy-reset,commit-fill,context-menu,copy*,date-chord,edit*,end-edit,fill*,formula*,handle-cell-type-hit,handle-editing-key,menu-command,open-filter,paste*,position-editor,prepare-paste-cells,series,show-menu,start-edit,store-clipboard,translate-formula,undoable-mutation,validation*,write-fill-selection}.ts`. Nessuna richiesta nuova al supervisore.
 
-
 - [x] 13 – Puntatori, tastiera, touch, tab e infrastruttura residua di interaction (63 moduli, 2.780 righe iniziali). Revisione STD-09 di cast, condizionali, alias e naming, preservando ordine di valutazione, eventi, firme e percorsi caldi. Nessuna modifica a test, barrel, configurazioni o file delle altre tracce. Baseline STD-09/12: core 6.768 test/256 file + 1 skip, Designer 1.106/125, compat 255/4. L’audit AST conclusivo su tutti gli 875 moduli del perimetro ha inoltre rilevato una sola catena a quattro rami sfuggita alla tranche 1, in `calc/functions/text-search.ts`: correggerla puntualmente prima della chiusura di STD-09, senza ampliare la revisione agli altri gruppi.
 
   - Esito: 63 moduli interaction revisionati (2.859 righe finali), 26 modificati; aggiunta la sola correzione di chiusura di text-search.ts (49 righe), per 27 file sorgente modificati complessivi. Rimossi cast ridondanti con tipi esistenti, tuple e annotazioni strutturali; motivati quelli residui per target DOM, estensioni add-on, record dinamici degli stili, hook Designer e vista dei campi privati. Convertiti due alias oggetto interni in interface; eliminati ternari annidati e catene condizionali oltre tre rami per navigazione, puntatori, touch, tab e registrazione comandi. Nomi espliciti per coordinate, margini e selezioni. Conservati ordine delle guardie e fallback lazy, payload/eventi, identità delle istanze, semantica legacy, firme pubbliche e allocazioni dei percorsi caldi. Nessuna modifica ai test, al barrel pubblico, alle configurazioni o ai file delle altre tracce; nessuna voce changelog o nuova eccezione.
@@ -680,22 +676,22 @@ Percorsi relativi a `packages/spread-sheets/lib/`. Inventario aggiornato tramite
 
 Rilevazione AST sulla variante finale della tranche 13 sui sorgenti TypeScript tracciati del perimetro 03:15; esclusi `generated/` (dati generati), core2 e core3. I contatori `as` includono anche asserzioni già motivate e `as const`: vanno revisionati, non sono automaticamente tutti violazioni. I ternari contano i nodi condizionali interni, non le catene. Naming e condizionali a più rami richiedono review manuale.
 
-| Gruppo | File | Righe | any espliciti | as | ternari interni | alias oggetto | Stato |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
-| calc/functions (data, finanza, testo) | 56 | 2708 | 0 | 0 | 0 | 0 | revisionato (tranche 1; correzione puntuale finale nella tranche 13) |
-| calc/functions (matematica, statistica, speciali) | 79 | 3621 | 0 | 0 | 0 | 0 | revisionato (tranche 2) |
-| calc/functions (condivise, database, dinamiche, ingegneria, logica, ricerca e add-on) | 75 | 3868 | 0 | 8 | 0 | 0 | revisionato (tranche 3; cast motivati) |
-| calc/functions (table-internal) | 12 | 539 | 0 | 3 | 0 | 0 | revisionato (tranche 4; cast motivati) |
-| calc (valutazione, coercizione, valori e structured) | 52 | 2328 | 0 | 23 | 0 | 0 | revisionato (tranche 4; cast motivati) |
-| calc (motore, dipendenze, introspezione) | 53 | 2732 | 0 | 2 | 0 | 0 | revisionato (tranche 5; cast motivati) |
-| calc (lexer, parser, AST, API, nomi e lingua) | 71 | 4550 | 0 | 33 | 0 | 0 | revisionato (tranche 6; cast motivati) |
-| pivot (infrastruttura: esclusi pivot-table*) | 83 | 3524 | 0 | 44 | 0 | 2 | revisionato (tranche 7; cast motivati, 2 alias di contratto esentati) |
-| pivot (pivot-table*) | 91 | 4181 | 0 | 72 | 0 | 0 | revisionato (tranche 8; cast motivati) |
-| radice (comandi e collaborazione) | 63 | 2839 | 0 | 76 | 0 | 0 | revisionato (tranche 9; cast motivati) |
-| radice (commenti, eventi, CSV, riferimenti esterni e riempimento/formati automatici) | 62 | 3161 | 0 | 24 | 0 | 0 | revisionato (tranche 10; cast motivati) |
-| radice (servizi residui tranne interaction) | 69 | 3276 | 0 | 28 | 0 | 1 | revisionato (tranche 11; cast motivati, alias di contratto esentato) |
-| radice (interaction: editing, clipboard, controlli cella, menu e fill) | 46 | 2009 | 0 | 20 | 0 | 0 | revisionato (tranche 12; cast motivati) |
-| radice (interaction: puntatori, tastiera, touch e infrastruttura residua) | 63 | 2859 | 0 | 14 | 0 | 0 | revisionato (tranche 13; cast motivati) |
+| Gruppo                                                                                | File | Righe | any espliciti |  as | ternari interni | alias oggetto | Stato                                                                 |
+| ------------------------------------------------------------------------------------- | ---: | ----: | ------------: | --: | --------------: | ------------: | --------------------------------------------------------------------- |
+| calc/functions (data, finanza, testo)                                                 |   56 |  2708 |             0 |   0 |               0 |             0 | revisionato (tranche 1; correzione puntuale finale nella tranche 13)  |
+| calc/functions (matematica, statistica, speciali)                                     |   79 |  3621 |             0 |   0 |               0 |             0 | revisionato (tranche 2)                                               |
+| calc/functions (condivise, database, dinamiche, ingegneria, logica, ricerca e add-on) |   75 |  3868 |             0 |   8 |               0 |             0 | revisionato (tranche 3; cast motivati)                                |
+| calc/functions (table-internal)                                                       |   12 |   539 |             0 |   3 |               0 |             0 | revisionato (tranche 4; cast motivati)                                |
+| calc (valutazione, coercizione, valori e structured)                                  |   52 |  2328 |             0 |  23 |               0 |             0 | revisionato (tranche 4; cast motivati)                                |
+| calc (motore, dipendenze, introspezione)                                              |   53 |  2732 |             0 |   2 |               0 |             0 | revisionato (tranche 5; cast motivati)                                |
+| calc (lexer, parser, AST, API, nomi e lingua)                                         |   71 |  4550 |             0 |  33 |               0 |             0 | revisionato (tranche 6; cast motivati)                                |
+| pivot (infrastruttura: esclusi pivot-table*)                                          |   83 |  3524 |             0 |  44 |               0 |             2 | revisionato (tranche 7; cast motivati, 2 alias di contratto esentati) |
+| pivot (pivot-table*)                                                                  |   91 |  4181 |             0 |  72 |               0 |             0 | revisionato (tranche 8; cast motivati)                                |
+| radice (comandi e collaborazione)                                                     |   63 |  2839 |             0 |  76 |               0 |             0 | revisionato (tranche 9; cast motivati)                                |
+| radice (commenti, eventi, CSV, riferimenti esterni e riempimento/formati automatici)  |   62 |  3161 |             0 |  24 |               0 |             0 | revisionato (tranche 10; cast motivati)                               |
+| radice (servizi residui tranne interaction)                                           |   69 |  3276 |             0 |  28 |               0 |             1 | revisionato (tranche 11; cast motivati, alias di contratto esentato)  |
+| radice (interaction: editing, clipboard, controlli cella, menu e fill)                |   46 |  2009 |             0 |  20 |               0 |             0 | revisionato (tranche 12; cast motivati)                               |
+| radice (interaction: puntatori, tastiera, touch e infrastruttura residua)             |   63 |  2859 |             0 |  14 |               0 |             0 | revisionato (tranche 13; cast motivati)                               |
 
 Totale del perimetro 03:15 (esclusi i dati generati e le altre tracce): 875 moduli, 42.195 righe, 0 any espliciti, 347 cast revisionati/motivati, 0 ternari annidati, 3 alias oggetto già esentati per contratto pubblico. Audit AST delle catene if/else oltre tre rami: 1 residua prima della correzione puntuale di text-search.ts → 0.
 

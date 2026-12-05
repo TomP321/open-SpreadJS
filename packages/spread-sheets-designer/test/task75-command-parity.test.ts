@@ -5,13 +5,21 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
 import { builtinCommandSpecs } from '../lib/commands/index.ts';
 import { applyBuiltin } from '../lib/commands/actions.ts';
-import { insertChartPreview, insertComboChart } from '../lib/commands/insert.ts';
+import {
+  insertChartPreview,
+  insertComboChart,
+} from '../lib/commands/insert.ts';
 import { Designer } from '../lib/designer.ts';
 
 describe('TASK 75 command parity (trial sweep)', () => {
   let sheet: any, d: any, workbook: any;
   const exec = (name: string, propertyName?: string, value?: unknown): void => {
-    (Designer.prototype as any).executeBuiltin.call(d, name, propertyName, value);
+    (Designer.prototype as any).executeBuiltin.call(
+      d,
+      name,
+      propertyName,
+      value,
+    );
   };
   const json = (): string => JSON.stringify(sheet.toJSON());
 
@@ -29,33 +37,64 @@ describe('TASK 75 command parity (trial sweep)', () => {
       gc: GC,
       getWorkbook: () => workbook,
       invalidate: () => undefined,
-      runUndoable: (name: string, args: any) => applyBuiltin(d, name, args ?? {}),
-      applyUndoableAction: (name: string, args: any) => { applyBuiltin(d, name, args ?? {}); },
+      runUndoable: (name: string, args: any) =>
+        applyBuiltin(d, name, args ?? {}),
+      applyUndoableAction: (name: string, args: any) => {
+        applyBuiltin(d, name, args ?? {});
+      },
       showMessageBox: () => undefined,
       // TASK 135: the dropdown-editor gallery types now open the Format Cells dialog on
       // execute (measured official) — the stub counts the calls so the assertion below
       // proves it, while the JSON-unchanged assertion keeps the no-side-effect guarantee.
-      showFormatCells: () => { d._formatCells = (d._formatCells || 0) + 1; },
+      showFormatCells: () => {
+        d._formatCells = (d._formatCells || 0) + 1;
+      },
     });
   });
 
   it('registers every trial command name the sweep enumerated', () => {
     const names = [
-      'contextMenuCopy', 'contextMenuCut', 'contextMenuPaste', 'contextMenuUnhideSheet',
-      'insertCopiedCells', 'insertCutCells', 'sort',
-      'designerPasteAll', 'designerPasteFormatting', 'designerPasteValues',
-      'columnWidth', 'rowHeight', 'defineName', 'link', 'editHyperlink', 'removeHyperlink',
-      'protectSheet', 'unprotectSheet', 'showTabColor', 'fileMenuPanel', 'formulaBarPanel', 'statusBarPanel',
-      'gc.spread.contextMenu.insertRows', 'gc.spread.contextMenu.deleteRows',
-      'gc.spread.contextMenu.insertColumns', 'gc.spread.contextMenu.deleteColumns',
-      'gc.spread.contextMenu.hideRows', 'gc.spread.contextMenu.unhideRows',
-      'gc.spread.contextMenu.hideColumns', 'gc.spread.contextMenu.unhideColumns',
-      'gc.spread.contextMenu.clearContents', 'gc.spread.contextMenu.insertSheet',
-      'gc.spread.contextMenu.deleteSheet', 'gc.spread.contextMenu.hideSheet',
-      'gc.spread.contextMenu.filter', 'gc.spread.contextMenu.insertComment',
-      'gc.spread.contextMenu.deleteComment', 'gc.spread.contextMenu.toggleComment',
+      'contextMenuCopy',
+      'contextMenuCut',
+      'contextMenuPaste',
+      'contextMenuUnhideSheet',
+      'insertCopiedCells',
+      'insertCutCells',
+      'sort',
+      'designerPasteAll',
+      'designerPasteFormatting',
+      'designerPasteValues',
+      'columnWidth',
+      'rowHeight',
+      'defineName',
+      'link',
+      'editHyperlink',
+      'removeHyperlink',
+      'protectSheet',
+      'unprotectSheet',
+      'showTabColor',
+      'fileMenuPanel',
+      'formulaBarPanel',
+      'statusBarPanel',
+      'gc.spread.contextMenu.insertRows',
+      'gc.spread.contextMenu.deleteRows',
+      'gc.spread.contextMenu.insertColumns',
+      'gc.spread.contextMenu.deleteColumns',
+      'gc.spread.contextMenu.hideRows',
+      'gc.spread.contextMenu.unhideRows',
+      'gc.spread.contextMenu.hideColumns',
+      'gc.spread.contextMenu.unhideColumns',
+      'gc.spread.contextMenu.clearContents',
+      'gc.spread.contextMenu.insertSheet',
+      'gc.spread.contextMenu.deleteSheet',
+      'gc.spread.contextMenu.hideSheet',
+      'gc.spread.contextMenu.filter',
+      'gc.spread.contextMenu.insertComment',
+      'gc.spread.contextMenu.deleteComment',
+      'gc.spread.contextMenu.toggleComment',
     ];
-    for (const name of names) expect(builtinCommandSpecs, name).toHaveProperty(name);
+    for (const name of names)
+      expect(builtinCommandSpecs, name).toHaveProperty(name);
   });
 
   it('keeps the trial-inert context-menu commands free of model side effects', () => {
@@ -63,11 +102,18 @@ describe('TASK 75 command parity (trial sweep)', () => {
     sheet.setSelection(1, 1, 2, 2);
     const snapshot = json();
     for (const name of [
-      'contextMenuPaste', 'insertCopiedCells', 'insertCutCells', 'sort',
-      'gc.spread.contextMenu.insertRows', 'gc.spread.contextMenu.deleteRows',
-      'gc.spread.contextMenu.hideColumns', 'gc.spread.contextMenu.clearContents',
-      'gc.spread.contextMenu.filter', 'gc.spread.contextMenu.toggleComment',
-    ]) exec(name);
+      'contextMenuPaste',
+      'insertCopiedCells',
+      'insertCutCells',
+      'sort',
+      'gc.spread.contextMenu.insertRows',
+      'gc.spread.contextMenu.deleteRows',
+      'gc.spread.contextMenu.hideColumns',
+      'gc.spread.contextMenu.clearContents',
+      'gc.spread.contextMenu.filter',
+      'gc.spread.contextMenu.toggleComment',
+    ])
+      exec(name);
     expect(json()).toBe(snapshot);
   });
 
@@ -100,7 +146,14 @@ describe('TASK 75 command parity (trial sweep)', () => {
   it('treats bare Cell Types gallery executes as data no-ops and applies types on the ribbon path', () => {
     sheet.setSelection(1, 1, 2, 2);
     const snapshot = json();
-    for (const name of ['checkboxCellType', 'comboBoxCellType', 'hyperlinkCellType', 'sliderCellType', 'diagonalCellType']) exec(name);
+    for (const name of [
+      'checkboxCellType',
+      'comboBoxCellType',
+      'hyperlinkCellType',
+      'sliderCellType',
+      'diagonalCellType',
+    ])
+      exec(name);
     expect(json()).toBe(snapshot);
     // TASK 135 battery: `sliderCellType` (a dropdown-editor type) opens the Format Cells
     // dialog on the official; the dedicated-type gallery items change no data either.
@@ -119,16 +172,25 @@ describe('TASK 75 command parity (trial sweep)', () => {
     sheet.getViewportWidth = () => 578;
     sheet.getViewportHeight = () => 471;
     let scrolled: number[] = [];
-    sheet.showCell = (row: number, col: number, v: number, h: number) => { scrolled = [row, col, v, h]; };
+    sheet.showCell = (row: number, col: number, v: number, h: number) => {
+      scrolled = [row, col, v, h];
+    };
     sheet.setSelection(1, 1, 2, 2); // B2:C3 -> W=124 H=40 at the default widths
     let applied = 0;
     const realZoom = sheet.zoom.bind(sheet);
-    sheet.zoom = (value?: number) => { if (value === undefined) return applied; applied = value as number; return sheet; };
+    sheet.zoom = (value?: number) => {
+      if (value === undefined) return applied;
+      applied = value as number;
+      return sheet;
+    };
     exec('zoomSelection');
     sheet.zoom = realZoom;
     const width = sheet.getColumnWidth(1) + sheet.getColumnWidth(2);
     const height = sheet.getRowHeight(1) + sheet.getRowHeight(2);
-    expect(applied).toBeCloseTo(Math.min((578 + 40) / (width + 40), (471 + 20) / (height + 20)), 6);
+    expect(applied).toBeCloseTo(
+      Math.min((578 + 40) / (width + 40), (471 + 20) / (height + 20)),
+      6,
+    );
     expect(scrolled).toEqual([1, 1, 0, 0]);
   });
 
@@ -150,22 +212,36 @@ describe('TASK 75 command parity (trial sweep)', () => {
     sheet.setRowVisible(6, false);
     sheet.setSelection(6, 0, 2, 1);
     exec('unHideColumns');
-    const cols = JSON.parse(json()).columns as ({ visible?: boolean } | null | undefined)[];
+    const cols = JSON.parse(json()).columns as (
+      { visible?: boolean } | null | undefined
+    )[];
     expect(cols[0]).toEqual({ visible: true });
     expect(cols[7]).toMatchObject({ visible: false });
-    expect((JSON.parse(json()).rows as ({ visible?: boolean } | null | undefined)[])[6]).toMatchObject({ visible: false });
+    expect(
+      (
+        JSON.parse(json()).rows as ({ visible?: boolean } | null | undefined)[]
+      )[6],
+    ).toMatchObject({ visible: false });
     // The columns/rows that ARE hidden still get their explicit `visible: true` record.
     sheet.setSelection(0, 7, 1, 1);
     exec('unHideColumns');
-    expect((JSON.parse(json()).columns as ({ visible?: boolean } | null)[])[7]).toMatchObject({ visible: true });
+    expect(
+      (JSON.parse(json()).columns as ({ visible?: boolean } | null)[])[7],
+    ).toMatchObject({ visible: true });
     sheet.setSelection(6, 0, 2, 1);
     exec('unHideRows');
-    expect((JSON.parse(json()).rows as ({ visible?: boolean } | null)[])[6]).toMatchObject({ visible: true });
+    expect(
+      (JSON.parse(json()).rows as ({ visible?: boolean } | null)[])[6],
+    ).toMatchObject({ visible: true });
   });
 
   it('clearing the filter leaves no row records (Clear Filter)', () => {
     // Trial (TASK 75 r5 filter probe): the rows a filter hid are restored silently.
-    sheet.rowFilter(new (GC.Spread.Sheets as any).Filter.HideRowFilter(new (GC.Spread.Sheets as any).Range(0, 1, 5, 4)));
+    sheet.rowFilter(
+      new (GC.Spread.Sheets as any).Filter.HideRowFilter(
+        new (GC.Spread.Sheets as any).Range(0, 1, 5, 4),
+      ),
+    );
     exec('setFilter');
     sheet.setSelection(0, 1, 5, 1);
     exec('clearFilter');
@@ -177,7 +253,9 @@ describe('TASK 75 command parity (trial sweep)', () => {
     // fill; bar series a black zero-width line plus the dataObject `extLst`; area series only
     // the line; and the chart's blank policy is `dispBlanksAs: 1`.
     const at = { row: 1, col: 1, rowCount: 3, colCount: 4 }; // B2:E4 — headless 3x4 grid
-    expect(insertComboChart(d, 'comboChartColumnAndLine', undefined, at)).toBe(true);
+    expect(insertComboChart(d, 'comboChartColumnAndLine', undefined, at)).toBe(
+      true,
+    );
     const chart = sheet.charts.all()[0] as any;
     const groups = chart._space.chart.plotArea.chartGroups;
     expect(chart._space.chart.dispBlanksAs).toBe(1);
@@ -185,20 +263,32 @@ describe('TASK 75 command parity (trial sweep)', () => {
       { solidFill: { srgbClr: { val: [0, 0, 0] } }, w: 0, prstDash: 0 },
       { solidFill: { srgbClr: { val: [0, 0, 0] } }, w: 0, prstDash: 0 },
     ]);
-    expect(groups[0].ser[0].extLst.ext[0].dataObject.spPr).toEqual({ solidFill: { srgbClr: { val: [255, 255, 255] } }, ln: { noFill: true } });
+    expect(groups[0].ser[0].extLst.ext[0].dataObject.spPr).toEqual({
+      solidFill: { srgbClr: { val: [255, 255, 255] } },
+      ln: { noFill: true },
+    });
     const line = groups[1].ser[0];
-    expect(line.spPr).toEqual({ solidFill: { schemeClr: { val: 6 } }, ln: { w: 2 } });
+    expect(line.spPr).toEqual({
+      solidFill: { schemeClr: { val: 6 } },
+      ln: { w: 2 },
+    });
     // The preset series carry no name/category reference at all on a headless grid.
     expect(line.tx).toBeUndefined();
     expect(line.cat).toBeUndefined();
     sheet.charts.remove(String(chart.name()));
-    expect(insertComboChart(d, 'comboChartColumnAndArea', undefined, at)).toBe(true);
+    expect(insertComboChart(d, 'comboChartColumnAndArea', undefined, at)).toBe(
+      true,
+    );
     const areaChart = sheet.charts.all()[0] as any;
     const areaGroups = areaChart._space.chart.plotArea.chartGroups;
     expect(areaChart._space.chart.dispBlanksAs).toBe(1);
-    expect(areaGroups[0].ser[0].spPr.ln).toEqual({ solidFill: { srgbClr: { val: [0, 0, 0] } }, w: 0, prstDash: 0 });
+    expect(areaGroups[0].ser[0].spPr.ln).toEqual({
+      solidFill: { srgbClr: { val: [0, 0, 0] } },
+      w: 0,
+      prstDash: 0,
+    });
     expect(areaGroups[0].ser[0].extLst).toBeUndefined(); // the line lives on the area series…
-    expect(areaGroups[1].ser[0].extLst).toBeTruthy();    // …the dataObject only on the bar one
+    expect(areaGroups[1].ser[0].extLst).toBeTruthy(); // …the dataObject only on the bar one
   });
 
   it('skips a gallery chart whose data does not fit the type, silently (stock)', () => {
@@ -212,7 +302,8 @@ describe('TASK 75 command parity (trial sweep)', () => {
     expect(sheet.charts.all().length).toBe(1);
   });
 
-  it('registers the trial context-menu name pasteFormula next to pasteFormulas', () => {    // TASK 75 r5 sweep: `missing-ours` — the executor accepted the name, the registry did not.
+  it('registers the trial context-menu name pasteFormula next to pasteFormulas', () => {
+    // TASK 75 r5 sweep: `missing-ours` — the executor accepted the name, the registry did not.
     expect(builtinCommandSpecs).toHaveProperty('pasteFormula');
     sheet.setSelection(0, 1, 2, 4);
     exec('copy');
@@ -230,16 +321,38 @@ describe('TASK 75 command parity (trial sweep)', () => {
     sheetLocal.getRange(0, 1, 1, 4).backColor('#dce6f1');
     // The core owns the internal clipboard the paste reads (the `copy` command fills it in the
     // running app); stub it the way `paste-modes.test.ts` does.
-    const clipboard = (row: number, col: number, rowCount: number, colCount: number): void => {
-      sheetLocal._clipboardSource = () => ({ sheetName: sheetLocal.name(), row, col, rowCount, colCount });
+    const clipboard = (
+      row: number,
+      col: number,
+      rowCount: number,
+      colCount: number,
+    ): void => {
+      sheetLocal._clipboardSource = () => ({
+        sheetName: sheetLocal.name(),
+        row,
+        col,
+        rowCount,
+        colCount,
+      });
       sheetLocal._clipboardMode = () => 'copy';
     };
     clipboard(0, 1, 2, 4);
     sheetLocal.setSelection(4, 1, 2, 4);
     exec('pasteAll');
     const node = () => JSON.parse(json()).data.dataTable;
-    expect(node()['4']['1'].style).toMatchObject({ backColor: '#dce6f1', hAlign: 3, vAlign: 0, themeFont: 'Body', imeMode: 1 });
-    expect(node()['5']['1'].style).toMatchObject({ hAlign: 3, vAlign: 0, themeFont: 'Body', imeMode: 1 });
+    expect(node()['4']['1'].style).toMatchObject({
+      backColor: '#dce6f1',
+      hAlign: 3,
+      vAlign: 0,
+      themeFont: 'Body',
+      imeMode: 1,
+    });
+    expect(node()['5']['1'].style).toMatchObject({
+      hAlign: 3,
+      vAlign: 0,
+      themeFont: 'Body',
+      imeMode: 1,
+    });
     // Number-format-only paste over a fresh target leaves no style record.
     clipboard(0, 1, 1, 4);
     sheetLocal.setSelection(12, 1, 1, 1);
@@ -252,13 +365,25 @@ describe('TASK 75 command parity (trial sweep)', () => {
     // values and formulas too — ours used to write styles (or widths) only.
     const sheetLocal = sheet as any;
     sheetLocal.getRange(0, 1, 1, 4).backColor('#dce6f1');
-    sheetLocal._clipboardSource = () => ({ sheetName: sheetLocal.name(), row: 0, col: 1, rowCount: 1, colCount: 4 });
+    sheetLocal._clipboardSource = () => ({
+      sheetName: sheetLocal.name(),
+      row: 0,
+      col: 1,
+      rowCount: 1,
+      colCount: 4,
+    });
     sheetLocal._clipboardMode = () => 'copy';
     sheetLocal.setSelection(9, 1, 1, 4);
     exec('pasteKeepSourceFormatting');
     expect(sheetLocal.getValue(9, 1)).toBe('Q1');
     const style = JSON.parse(json()).data.dataTable['9']['1'].style;
-    expect(style).toMatchObject({ backColor: '#dce6f1', hAlign: 3, vAlign: 0, imeMode: 1, locked: true });
+    expect(style).toMatchObject({
+      backColor: '#dce6f1',
+      hAlign: 3,
+      vAlign: 0,
+      imeMode: 1,
+      locked: true,
+    });
     expect(style.themeFont).toBeUndefined();
     expect(style.font).toBeTruthy();
     sheetLocal.setSelection(9, 1, 1, 4);
@@ -277,15 +402,20 @@ describe('TASK 75 command parity (trial sweep)', () => {
     expect(json()).toBe(snapshot);
   });
 
-  it('keeps the trial\'s execute-less Pivot dropdown names inert', () => {
+  it("keeps the trial's execute-less Pivot dropdown names inert", () => {
     // Trial (TASK 75 r5 probe .probe/t75r5/p6.json): these six Pivot-tab names are registered
     // WITHOUT an `execute` (they are dropdown hosts), so nothing may happen or be thrown here.
     sheet.setSelection(8, 1, 1, 1);
     const snapshot = json();
     for (const name of [
-      'pivotTableGrandTotals', 'pivotTableSubtotals', 'pivotTableReportLayout',
-      'pivotTableBlankRows', 'pivotTableClearList', 'pivotTableFieldsItemsSets',
-    ]) expect(() => exec(name), name).not.toThrow();
+      'pivotTableGrandTotals',
+      'pivotTableSubtotals',
+      'pivotTableReportLayout',
+      'pivotTableBlankRows',
+      'pivotTableClearList',
+      'pivotTableFieldsItemsSets',
+    ])
+      expect(() => exec(name), name).not.toThrow();
     expect(json()).toBe(snapshot);
   });
 });

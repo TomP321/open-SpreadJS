@@ -24,9 +24,16 @@ export function argValue(args: BarcodeArgsSource, index: number): unknown {
 }
 
 export const asNumber = (value: unknown): number | undefined => {
-  if (typeof value === 'number') return Number.isFinite(value) ? value : undefined;
-  if (typeof value === 'string' && value.trim() !== '' && !Number.isNaN(Number(value))) return Number(value);
+  if (typeof value === 'number')
+    return Number.isFinite(value) ? value : undefined;
+  if (
+    typeof value === 'string' &&
+    value.trim() !== '' &&
+    !Number.isNaN(Number(value))
+  )
+    return Number(value);
   return undefined;
 };
 
-export const asText = (value: unknown): string => value === undefined || value === null ? '' : String(value);
+export const asText = (value: unknown): string =>
+  value === undefined || value === null ? '' : String(value);

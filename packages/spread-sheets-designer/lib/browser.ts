@@ -1,5 +1,9 @@
 import { installDesigner } from './install.ts';
-import { sheetsNamespace, designerCore, type GCRoot } from './core-internals.ts';
+import {
+  sheetsNamespace,
+  designerCore,
+  type GCRoot,
+} from './core-internals.ts';
 import { englishResources } from './resources.ts';
 
 /**

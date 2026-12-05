@@ -20,17 +20,36 @@ import { assertCustomFunction } from './calc/functions-api.ts';
 import type { CellsInfo } from './calc/engine-introspect.ts';
 import { ExternalReferenceStore } from './external-refs.ts';
 import { SearchCondition, SearchResult, searchWorkbook } from './search.ts';
-import { CustomTableThemeManager, TableTheme, themeByName } from './features/tables.ts';
-import { CustomPivotTableThemeManager, PivotTableTheme } from './pivot/theme.ts';
+import {
+  CustomTableThemeManager,
+  TableTheme,
+  themeByName,
+} from './features/tables.ts';
+import {
+  CustomPivotTableThemeManager,
+  PivotTableTheme,
+} from './pivot/theme.ts';
 import { SlicerStyle, TimelineStyle } from './features/slicers/styles.ts';
 import { ScenarioManager } from './features/scenarios.ts';
-import { registeredSparklineFor, type SparklineExObject } from './features/sparkline-ex.ts';
-import { DocProps, SheetTabStyleManager } from './features/workbook-managers.ts';
+import {
+  registeredSparklineFor,
+  type SparklineExObject,
+} from './features/sparkline-ex.ts';
+import {
+  DocProps,
+  SheetTabStyleManager,
+} from './features/workbook-managers.ts';
 import { registerWorkbookHost } from './features/controls.ts';
 import { attachHostMarkers } from './features/host-markers.ts';
 import { list, object, type JsonRecord } from './serialization.ts';
 import workbookDefaults from './workbook-defaults.json';
-import { type LiveWorkbookOptions, type SerializationOptions, type WorkbookOptions, Batching, count } from './sheet-common.ts';
+import {
+  type LiveWorkbookOptions,
+  type SerializationOptions,
+  type WorkbookOptions,
+  Batching,
+  count,
+} from './sheet-common.ts';
 import { activateWorksheet } from './workbook/active-sheet.ts';
 import { registerWorkbookName } from './workbook/custom-names.ts';
 import { resolvedDefaultThemes } from './workbook/default-themes.ts';
@@ -51,10 +70,25 @@ import { restorePivotTables } from './workbook/restore-pivots.ts';
 import { sheetSettingsFromJSON } from './workbook/restore-sheet-settings.ts';
 import { restoreTableSheet } from './workbook/restore-table-sheet.ts';
 import type { ImportedViewExtras } from './workbook/restore-view-types.ts';
-import { insertWorksheet, removeWorksheet, resizeSheetCollection } from './workbook/sheet-collection.ts';
-import { moveSheetPosition, moveWorksheetIndex } from './workbook/sheet-order.ts';
-import { insertSheetTab, activateSheetTab, clearWorkbookSheetTabs, removeWorkbookSheetTab } from './workbook/sheet-tabs.ts';
-import { registerWorkbookSparkline, unregisterWorkbookSparkline } from './workbook/sparkline-functions.ts';
+import {
+  insertWorksheet,
+  removeWorksheet,
+  resizeSheetCollection,
+} from './workbook/sheet-collection.ts';
+import {
+  moveSheetPosition,
+  moveWorksheetIndex,
+} from './workbook/sheet-order.ts';
+import {
+  insertSheetTab,
+  activateSheetTab,
+  clearWorkbookSheetTabs,
+  removeWorkbookSheetTab,
+} from './workbook/sheet-tabs.ts';
+import {
+  registerWorkbookSparkline,
+  unregisterWorkbookSparkline,
+} from './workbook/sparkline-functions.ts';
 import { isTabSheet } from './workbook/tab-kind.ts';
 
 /**
@@ -115,12 +149,42 @@ export class Workbook {
    * the reference `spread-sheets-io` package (ours: `@sheetsmith/spread-sheets-io`) patches them;
    * `index.ts` installs the `undefined` placeholders, the IO package replaces them.
    */
-  declare import: ((file: unknown, successCallback?: (data?: unknown) => void, errorCallback?: (error?: unknown) => void, importOptions?: unknown) => void) | undefined;
-  declare export: ((successCallBack?: (data?: unknown) => void, errorCallBack?: (error?: unknown) => void, exportOptions?: unknown) => void) | undefined;
-  declare open: ((file: unknown, successCallback?: (data?: unknown) => void, errorCallback?: (error?: unknown) => void, openOptions?: unknown) => void) | undefined;
-  declare save: ((successCallBack?: (data?: unknown) => void, errorCallBack?: (error?: unknown) => void, saveOptions?: unknown) => void) | undefined;
+  declare import:
+    | ((
+        file: unknown,
+        successCallback?: (data?: unknown) => void,
+        errorCallback?: (error?: unknown) => void,
+        importOptions?: unknown,
+      ) => void)
+    | undefined;
+  declare export:
+    | ((
+        successCallBack?: (data?: unknown) => void,
+        errorCallBack?: (error?: unknown) => void,
+        exportOptions?: unknown,
+      ) => void)
+    | undefined;
+  declare open:
+    | ((
+        file: unknown,
+        successCallback?: (data?: unknown) => void,
+        errorCallback?: (error?: unknown) => void,
+        openOptions?: unknown,
+      ) => void)
+    | undefined;
+  declare save:
+    | ((
+        successCallBack?: (data?: unknown) => void,
+        errorCallBack?: (error?: unknown) => void,
+        saveOptions?: unknown,
+      ) => void)
+    | undefined;
   /** TASK 46: workbook.defaultPivotTableTheme/defaultSlicerTheme/defaultTimelineTheme storage. */
-  private _defaultThemes: { pivot?: PivotTableTheme | string; slicer?: SlicerStyle | string; timeline?: TimelineStyle | string } = {};
+  private _defaultThemes: {
+    pivot?: PivotTableTheme | string;
+    slicer?: SlicerStyle | string;
+    timeline?: TimelineStyle | string;
+  } = {};
   /** TASK 46: workbook.injectAI configuration (no request is issued offline). */
   private _aiSettings: unknown;
   /**
@@ -164,7 +228,8 @@ export class Workbook {
     this.options = new Proxy(Object.assign(clone(workbookDefaults), options), {
       set: (target, key, value) => {
         Reflect.set(target, key, value);
-        if (key === 'referenceStyle' || key === 'allowDynamicArray') this.calc?.optionsChanged();
+        if (key === 'referenceStyle' || key === 'allowDynamicArray')
+          this.calc?.optionsChanged();
         if (key === 'calculationMode') this.applyCalculationMode();
         this.invalidateLayout();
         return true;
@@ -172,7 +237,8 @@ export class Workbook {
     });
     delete this.options.sheetCount;
     if (typeof host === 'string') {
-      const element = typeof document === 'undefined' ? null : document.getElementById(host);
+      const element =
+        typeof document === 'undefined' ? null : document.getElementById(host);
       if (!element) throw new Error(`Workbook host not found: ${host}`);
       this.host = element;
     } else this.host = host;
@@ -193,21 +259,32 @@ export class Workbook {
     // workbook level so `commandManager().execute({ cmd })` works headless;
     // the interactive view re-registers the names it owns (navigation, Delete,
     // Ctrl+Z, ...) when a renderer is attached.
-    for (const [name, command] of Object.entries(commandConstants)) this.manager.register(name, command);
-    for (const [name, command] of Object.entries(tableSheetCommands)) this.manager.register(name, command);
+    for (const [name, command] of Object.entries(commandConstants))
+      this.manager.register(name, command);
+    for (const [name, command] of Object.entries(tableSheetCommands))
+      this.manager.register(name, command);
     this.setSheetCount(sheetCount);
     this.events.unbindAll();
     if (this.host && typeof CanvasRenderingContext2D !== 'undefined') {
       this.renderer = new WorkbookRenderer(this, this.host);
-      this.batch.onInvalidate = layout => this.renderer?.schedule(layout);
+      this.batch.onInvalidate = (layout) => this.renderer?.schedule(layout);
     }
-    if (this.host) this.touchToolStrip = createWorkbookTouchToolStrip(this, this.host);
+    if (this.host)
+      this.touchToolStrip = createWorkbookTouchToolStrip(this, this.host);
   }
-  _renderer(): WorkbookRenderer | undefined { return this.renderer; }
-  _formulaFunctionNames(sheet: Worksheet): string[] { return this.calc?.formulaFunctionNames(sheet) ?? []; }
-  _calcEngine(): CalcEngine | undefined { return this.calc; }
+  _renderer(): WorkbookRenderer | undefined {
+    return this.renderer;
+  }
+  _formulaFunctionNames(sheet: Worksheet): string[] {
+    return this.calc?.formulaFunctionNames(sheet) ?? [];
+  }
+  _calcEngine(): CalcEngine | undefined {
+    return this.calc;
+  }
   /** Richiede esplicitamente il calcolo, anche quando il calcolo automatico è disabilitato. */
-  calculate(type = 0, address?: string): void { this.calc?.calculate(type, address); }
+  calculate(type = 0, address?: string): void {
+    this.calc?.calculate(type, address);
+  }
   addCustomFunction(fn: import('./calc/functions-api.ts').CalcFunction): void {
     assertCustomFunction(fn);
     this.calc?.addFunction(fn);
@@ -238,7 +315,7 @@ export class Workbook {
   _sparklineFor(name: string): SparklineExObject | undefined {
     return registeredSparklineFor(this, name);
   }
- /**
+  /**
    * The other workbooks this workbook's formulas read. Without the detail flag
    * the trial answers only `{ name, filePath }`; with it each entry also lists
    * the reading cell (`target`) and the range it reads (`source`).
@@ -248,13 +325,26 @@ export class Workbook {
     filePath: string;
     items?: {
       target: { row: number; col: number; sheetName: string };
-      source: { row: number; col: number; rowCount: number; colCount: number; sheetName: string };
+      source: {
+        row: number;
+        col: number;
+        rowCount: number;
+        colCount: number;
+        sheetName: string;
+      };
     }[];
   }[] {
     return this.externalRefs.entries().map((entry) => ({
       name: entry.name,
       filePath: entry.path,
-      ...(includeItemDetail ? { items: entry.items.map((item) => ({ target: { ...item.target }, source: { ...item.source } })) } : {}),
+      ...(includeItemDetail
+        ? {
+            items: entry.items.map((item) => ({
+              target: { ...item.target },
+              source: { ...item.source },
+            })),
+          }
+        : {}),
     }));
   }
   /**
@@ -285,7 +375,8 @@ export class Workbook {
    */
   search(searchCondition: SearchCondition): SearchResult {
     // Null input returns null at runtime despite the public non-null SearchResult signature.
-    if (searchCondition === undefined || searchCondition === null) return null as unknown as SearchResult;
+    if (searchCondition === undefined || searchCondition === null)
+      return null as unknown as SearchResult;
     return searchWorkbook(this, searchCondition);
   }
   /**
@@ -318,7 +409,8 @@ export class Workbook {
    */
   private _syncSheetSelection(): void {
     const active = this.sheets[this.active];
-    for (const sheet of this.sheets) sheet.settings.isSelected = sheet === active;
+    for (const sheet of this.sheets)
+      sheet.settings.isSelected = sheet === active;
   }
   /** Elemento host; a runtime è undefined se il workbook è stato creato senza host. */
   getHost(): HTMLElement {
@@ -326,9 +418,13 @@ export class Workbook {
   }
   private dataManagerInstance = new DataManager();
   /** Restituisce il registro dati del workbook condiviso dai suoi TableSheet. */
-  dataManager(): DataManager { return this.dataManagerInstance; }
+  dataManager(): DataManager {
+    return this.dataManagerInstance;
+  }
   /** The sheet tabs in strip order. */
-  private tabSheets(): SheetTab[] { return this.sheets.filter(isTabSheet); }
+  private tabSheets(): SheetTab[] {
+    return this.sheets.filter(isTabSheet);
+  }
   /**
    * Adds a sheet tab (`TableSheet`, `GanttSheet` or `ReportSheet`) at tab index
    * `index` and returns it. The trial keeps the tab collection separate from
@@ -342,21 +438,33 @@ export class Workbook {
   getSheetTab(indexOrName: number | string): SheetTab | null {
     const tabs = this.tabSheets();
     if (typeof indexOrName === 'number')
-      return indexOrName >= 0 && indexOrName < tabs.length ? tabs[indexOrName] : null;
-    return tabs.find((sheet) => sheet.name().toLowerCase() === String(indexOrName).toLowerCase()) ?? null;
+      return indexOrName >= 0 && indexOrName < tabs.length
+        ? tabs[indexOrName]
+        : null;
+    return (
+      tabs.find(
+        (sheet) =>
+          sheet.name().toLowerCase() === String(indexOrName).toLowerCase(),
+      ) ?? null
+    );
   }
   /** Number of sheet tabs; worksheets are not sheet tabs (trial `getSheetTabCount`). */
-  getSheetTabCount(): number { return this.tabSheets().length; }
+  getSheetTabCount(): number {
+    return this.tabSheets().length;
+  }
   /** Index of the named sheet tab in the tab collection, `null` for worksheets and unknown names. */
   getSheetTabIndex(name: string): number {
-    const index = this.tabSheets()
-      .findIndex((sheet) => sheet.name().toLowerCase() === String(name).toLowerCase());
+    const index = this.tabSheets().findIndex(
+      (sheet) => sheet.name().toLowerCase() === String(name).toLowerCase(),
+    );
     // The trial answers `null` here, although the declaration types the result as a number.
     return index < 0 ? (null as unknown as number) : index;
   }
   /** Position of the named worksheet or sheet tab in the sheet strip, -1 when it is unknown. */
   getSheetPosition(name: string): number {
-    return this.sheets.findIndex((sheet) => sheet.name().toLowerCase() === String(name).toLowerCase());
+    return this.sheets.findIndex(
+      (sheet) => sheet.name().toLowerCase() === String(name).toLowerCase(),
+    );
   }
   /**
    * Moves the named worksheet or sheet tab to position `target` of the sheet
@@ -449,7 +557,10 @@ export class Workbook {
    */
   savePDF(
     successCallback: (blob: Blob) => void,
-    errorCallback?: (error: { errorCode: number; errorMessage: string }) => void,
+    errorCallback?: (error: {
+      errorCode: number;
+      errorMessage: string;
+    }) => void,
     options?: SavePdfOptions,
     sheetIndex?: number,
   ): void {
@@ -500,7 +611,9 @@ export class Workbook {
     this.setSheetCount(0);
   }
   /** The DOM element hosting this workbook (same name the trial exposes). */
-  get el(): HTMLElement | undefined { return this.host; }
+  get el(): HTMLElement | undefined {
+    return this.host;
+  }
   /**
    * Hit-tests workbook-relative pixels (like the trial's `Workbook#hitTest`).
    * Returns `worksheetHitInfo` (with `hitTestType`: 0 corner, 1 colHeader, 2 rowHeader, 3 viewport),
@@ -549,7 +662,10 @@ export class Workbook {
   startSheetIndex(value?: number): number | this {
     if (value === undefined) return this.start;
     // The trial keeps an out-of-range index as 0 rather than clamping it to the last sheet.
-    this.start = Number.isInteger(value) && value >= 0 && value < this.sheets.length ? value : 0;
+    this.start =
+      Number.isInteger(value) && value >= 0 && value < this.sheets.length
+        ? value
+        : 0;
     this.repaint();
     return this;
   }
@@ -557,7 +673,8 @@ export class Workbook {
     return moveWorksheetIndex.call(this, name, index);
   }
   addNamedStyle(style: Style): void {
-    if (typeof style.name !== 'string' || !style.name) throw new Error('Named style requires a name');
+    if (typeof style.name !== 'string' || !style.name)
+      throw new Error('Named style requires a name');
     this.namedStyles.set(style.name.toLowerCase(), style);
     for (const sheet of this.sheets) sheet._formatterEpoch++;
   }
@@ -579,24 +696,34 @@ export class Workbook {
    */
   defaultPivotTableTheme(): PivotTableTheme | undefined;
   defaultPivotTableTheme(themeName: string | PivotTableTheme | null): void;
-  defaultPivotTableTheme(value?: string | PivotTableTheme | null): PivotTableTheme | undefined | void {
+  defaultPivotTableTheme(
+    value?: string | PivotTableTheme | null,
+  ): PivotTableTheme | undefined | void {
     if (value === undefined) return this._resolvedDefaultThemes().pivot;
     this._defaultThemes.pivot = value === null ? undefined : value;
   }
   defaultSlicerTheme(): SlicerStyle | undefined;
   defaultSlicerTheme(themeName: string | SlicerStyle | null): void;
-  defaultSlicerTheme(value?: string | SlicerStyle | null): SlicerStyle | undefined | void {
+  defaultSlicerTheme(
+    value?: string | SlicerStyle | null,
+  ): SlicerStyle | undefined | void {
     if (value === undefined) return this._resolvedDefaultThemes().slicer;
     this._defaultThemes.slicer = value === null ? undefined : value;
   }
   defaultTimelineTheme(): TimelineStyle | undefined;
   defaultTimelineTheme(themeName: string | TimelineStyle | null): void;
-  defaultTimelineTheme(value?: string | TimelineStyle | null): TimelineStyle | undefined | void {
+  defaultTimelineTheme(
+    value?: string | TimelineStyle | null,
+  ): TimelineStyle | undefined | void {
     if (value === undefined) return this._resolvedDefaultThemes().timeline;
     this._defaultThemes.timeline = value === null ? undefined : value;
   }
   /** Resolved theme objects for serialization and the getters (TASK 46). */
-  private _resolvedDefaultThemes(): { pivot?: PivotTableTheme; slicer?: SlicerStyle; timeline?: TimelineStyle } {
+  private _resolvedDefaultThemes(): {
+    pivot?: PivotTableTheme;
+    slicer?: SlicerStyle;
+    timeline?: TimelineStyle;
+  } {
     return resolvedDefaultThemes.call(this);
   }
   /**
@@ -605,8 +732,13 @@ export class Workbook {
    * argument the trial answers with the per-sheet objects of the whole workbook.
    */
   pageInfo(sheetIndex?: number): unknown {
-    if (sheetIndex === undefined) return this.sheets.map(sheet => ({ pages: sheetPageInfos(sheet) }));
-    if (!Number.isSafeInteger(sheetIndex) || sheetIndex < 0 || sheetIndex >= this.getSheetCount())
+    if (sheetIndex === undefined)
+      return this.sheets.map((sheet) => ({ pages: sheetPageInfos(sheet) }));
+    if (
+      !Number.isSafeInteger(sheetIndex) ||
+      sheetIndex < 0 ||
+      sheetIndex >= this.getSheetCount()
+    )
       // Trial message (verbatim, including the double space): 'Invalid  sheet index.'
       throw new Error('Invalid  sheet index.');
     return { pages: sheetPageInfos(this.getSheet(sheetIndex)) };
@@ -620,11 +752,18 @@ export class Workbook {
    * @throws {TypeError} Se l’argomento non è una funzione o un oggetto non nullo.
    */
   injectAI(callbackOrEnv: AIRequestCallbackLike | AIEnvironmentLike): void {
-    if (typeof callbackOrEnv === 'function' || (callbackOrEnv !== null && typeof callbackOrEnv === 'object' && callbackOrEnv !== undefined)) {
+    if (
+      typeof callbackOrEnv === 'function' ||
+      (callbackOrEnv !== null &&
+        typeof callbackOrEnv === 'object' &&
+        callbackOrEnv !== undefined)
+    ) {
       this._aiSettings = callbackOrEnv;
       return;
     }
-    throw new TypeError('injectAI expects an AIRequestCallback function or an IAIEnvironment object.');
+    throw new TypeError(
+      'injectAI expects an AIRequestCallback function or an IAIEnvironment object.',
+    );
   }
   addCustomName(
     name: string,
@@ -634,7 +773,15 @@ export class Workbook {
     comment?: string,
     isReadOnly?: boolean,
   ): void {
-    registerWorkbookName.call(this, name, formula, baseRow, baseCol, comment, isReadOnly);
+    registerWorkbookName.call(
+      this,
+      name,
+      formula,
+      baseRow,
+      baseCol,
+      comment,
+      isReadOnly,
+    );
   }
   getCustomName(name: string): NameInfo {
     return this.names.get(name.toLowerCase())!;
@@ -664,7 +811,9 @@ export class Workbook {
   _emit(type: string, info: EventInfo): void {
     this.events.emit(type, info);
   }
-  _hasEvent(type: string): boolean { return this.events.has(type); }
+  _hasEvent(type: string): boolean {
+    return this.events.has(type);
+  }
   _isEventSuspended(): boolean {
     return this.events.depth > 0;
   }
@@ -706,7 +855,8 @@ export class Workbook {
   /** Rilascia una sospensione del calcolo; l’ultima ripresa esegue il lavoro in attesa oppure ricalcola tutti i fogli. */
   resumeCalcService(recalcAll = false): void {
     this.batch.calc = Math.max(0, this.batch.calc - 1);
-    if (!this.batch.calc) for (const sheet of this.sheets) sheet._resumeWorkbookCalc(recalcAll);
+    if (!this.batch.calc)
+      for (const sheet of this.sheets) sheet._resumeWorkbookCalc(recalcAll);
   }
   _isCalcSuspended(): boolean {
     return this.batch.calc > 0;
@@ -751,13 +901,15 @@ export class Workbook {
   }
   /** Focuses a `nextControl`/`previousControl` element; true when it had the focus method called. */
   _focusWorkbookControl(direction: number): boolean {
-    const element = direction > 0 ? this._nextControlEl : this._previousControlEl;
+    const element =
+      direction > 0 ? this._nextControlEl : this._previousControlEl;
     if (!element || typeof element.focus !== 'function') return false;
     element.focus();
     return true;
   }
   focus(focusIn = true): void {
-    if (focusIn) (this.renderer?.root ?? this.host)?.focus();    else this.host?.blur();
+    if (focusIn) (this.renderer?.root ?? this.host)?.focus();
+    else this.host?.blur();
   }
   /**
    * Serializza il workbook ed elabora i valori calcolati in attesa.
@@ -778,7 +930,11 @@ export class Workbook {
    */
   async fromJSON(data: object, options: JsonRecord = {}): Promise<void> {
     this.assertAlive();
-    for (const key of ['frozenColumnsAsRowHeaders', 'frozenRowsAsColumnHeaders', 'incrementalLoading'])
+    for (const key of [
+      'frozenColumnsAsRowHeaders',
+      'frozenRowsAsColumnHeaders',
+      'incrementalLoading',
+    ])
       if (options[key]) notImplemented(`Workbook.fromJSON(${key})`);
     const json = object(data);
     /* Trial (TASK 75 sweep): loading a document resets the workbook to its serialised
@@ -805,47 +961,89 @@ export class Workbook {
       const importedViewExtras = new WeakMap<View, ImportedViewExtras>();
       for (const entry of list(object(json.dataManager).tables)) {
         const settings = object(entry);
-        const table = this.dataManagerInstance.addTable(String(settings.name), object(settings.dataSourceOption));
+        const table = this.dataManagerInstance.addTable(
+          String(settings.name),
+          object(settings.dataSourceOption),
+        );
         if (!list(settings.views).length) {
           // Inline-data tables need one fetch so their rows are readable.
           // Fire-and-forget: sheet restore stays synchronous; the repaint when
           // the rows land is scheduled by the fetch callback.
-          try { void Promise.resolve(table.fetch()).then(() => this.repaint()); } catch { /* ignore */ }
+          try {
+            void Promise.resolve(table.fetch()).then(() => this.repaint());
+          } catch {
+            /* ignore */
+          }
         }
         for (const rawView of list(settings.views)) {
           const viewSettings = object(rawView);
           // View columns are imported verbatim from the serialized array.
-          const view = table.addView(String(viewSettings.name), list(viewSettings.columns) as Record<string, unknown>[]);
+          const view = table.addView(
+            String(viewSettings.name),
+            list(viewSettings.columns) as Record<string, unknown>[],
+          );
           await view.fetch();
-          if (Array.isArray(viewSettings.sortInfo)) importedViewSorts.set(view, viewSettings.sortInfo);
+          if (Array.isArray(viewSettings.sortInfo))
+            importedViewSorts.set(view, viewSettings.sortInfo);
           importedViewExtras.set(view, {
-            groups: Array.isArray(viewSettings.groupInfo) ? viewSettings.groupInfo : undefined,
-            pinnedRows: Array.isArray(viewSettings.pinnedRows) ? viewSettings.pinnedRows : undefined,
-            pinnedColumns: Array.isArray(viewSettings.pinnedColumns) ? viewSettings.pinnedColumns : undefined,
+            groups: Array.isArray(viewSettings.groupInfo)
+              ? viewSettings.groupInfo
+              : undefined,
+            pinnedRows: Array.isArray(viewSettings.pinnedRows)
+              ? viewSettings.pinnedRows
+              : undefined,
+            pinnedColumns: Array.isArray(viewSettings.pinnedColumns)
+              ? viewSettings.pinnedColumns
+              : undefined,
             // Keep incoming filter records intact, including condition-only entries.
-            filters: Array.isArray(viewSettings.filterInfo) ? viewSettings.filterInfo as { field: string; value: unknown }[] : undefined,
+            filters: Array.isArray(viewSettings.filterInfo)
+              ? (viewSettings.filterInfo as { field: string; value: unknown }[])
+              : undefined,
           });
         }
       }
       const sheetEntries = [
-        ...Object.entries(object(json.sheets)).map(([name, raw]) => ({ name, raw, table: false })),
-        ...Object.entries(object(json.sheetTabs)).map(([name, raw]) => ({ name, raw, table: true })),
-      ].sort((a, b) => Number(object(a.raw).index ?? 0) - Number(object(b.raw).index ?? 0));
+        ...Object.entries(object(json.sheets)).map(([name, raw]) => ({
+          name,
+          raw,
+          table: false,
+        })),
+        ...Object.entries(object(json.sheetTabs)).map(([name, raw]) => ({
+          name,
+          raw,
+          table: true,
+        })),
+      ].sort(
+        (a, b) =>
+          Number(object(a.raw).index ?? 0) - Number(object(b.raw).index ?? 0),
+      );
       // Pivot slicers restore their binding/selection from this section once
       // the pivot tables themselves have been rebuilt (see _restorePivotTables).
-      this._pendingPivotSlicerCaches =
-        Array.isArray(json.slicerCaches) ? json.slicerCaches : [];
+      this._pendingPivotSlicerCaches = Array.isArray(json.slicerCaches)
+        ? json.slicerCaches
+        : [];
       for (const { name, raw, table } of sheetEntries) {
         const settings = sheetSettingsFromJSON(raw, options);
         const sheet = table ? new TableSheet(name) : new Worksheet(name);
         sheet._attach(this);
         sheet.fromJSON(settings);
         if (sheet instanceof TableSheet) {
-          restoreTableSheet.call(this, sheet, settings, importedViewSorts, importedViewExtras);
+          restoreTableSheet.call(
+            this,
+            sheet,
+            settings,
+            importedViewSorts,
+            importedViewExtras,
+          );
         }
         this.sheets.push(sheet);
       }
-      restoreWorkbookFeatures.call(this, json, options, Boolean(sheetEntries.length));
+      restoreWorkbookFeatures.call(
+        this,
+        json,
+        options,
+        Boolean(sheetEntries.length),
+      );
       restoreExtraMetadata.call(this, json);
       this._jsonLoading = false;
       this.calc?.loadFormulas();
@@ -859,7 +1057,9 @@ export class Workbook {
       // Ready). The load announces no public events, so the host UI learns through this hook —
       // the Designer installs `workbookReloaded` and re-renders.
       // The Designer adds this optional hook dynamically, outside the public Workbook type.
-      (this as unknown as { _hooks?: { workbookReloaded?: () => void } })._hooks?.workbookReloaded?.();
+      (
+        this as unknown as { _hooks?: { workbookReloaded?: () => void } }
+      )._hooks?.workbookReloaded?.();
     }
   }
   /** Rebuild `sheet.pivotTables` from the serialized trial-shape entries. */
@@ -878,7 +1078,23 @@ export class Workbook {
 // constructors own the real values on every instance; these prototype accessors
 // give each declared member its own descriptor (TASK 105, same pattern as
 // `Range.row`), so no `NotImplemented` fallback is installed for Workbook.
-instanceProperties(Workbook, 'collaboration', 'contextMenu', 'customPivotTableThemes', 'customSlicerThemes', 'customTableThemes', 'customTimelineThemes', 'docProps', 'name', 'namedCellTemplates', 'options', 'scenarioManager', 'sheets', 'sheetTabStyles', 'touchToolStrip');
+instanceProperties(
+  Workbook,
+  'collaboration',
+  'contextMenu',
+  'customPivotTableThemes',
+  'customSlicerThemes',
+  'customTableThemes',
+  'customTimelineThemes',
+  'docProps',
+  'name',
+  'namedCellTemplates',
+  'options',
+  'scenarioManager',
+  'sheets',
+  'sheetTabStyles',
+  'touchToolStrip',
+);
 
 /** Structural aliases for injectAI's contract types (TASK 46; the d.ts types are ambient). */
 type AIRequestCallbackLike = (...args: unknown[]) => unknown;

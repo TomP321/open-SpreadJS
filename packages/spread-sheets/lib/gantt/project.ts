@@ -2,19 +2,49 @@ import { Calendar, CalendarSettings } from './calendar.ts';
 import { GanttMapping, type Duration } from './mapping.ts';
 import { addTaskTime, workingSlot } from './work-time.ts';
 import { TaskDependency } from './dependency.ts';
-import { createDefaultTaskStyleRules, TaskbarLayout, TaskbarStyleRule, Timescale } from './appearance.ts';
+import {
+  createDefaultTaskStyleRules,
+  TaskbarLayout,
+  TaskbarStyleRule,
+  Timescale,
+} from './appearance.ts';
 import { instanceProperties } from '../not-implemented.ts';
 import type { Collection } from './collection.ts';
 import { Task } from './task.ts';
-import { hasDate, type OptionalDate, type TaskData, type ITaskDependency } from './project-types.ts';
+import {
+  hasDate,
+  type OptionalDate,
+  type TaskData,
+  type ITaskDependency,
+} from './project-types.ts';
 import { runAddAt } from './project-insert.ts';
-import { runAddDependency, runRemoveDependency, runSetLinks } from './project-links.ts';
-import { runValidateLink, runFindLink, runAddLink, runDropLink, runReindexLinks } from './project-link-index.ts';
-import { runTaskNumbers, runRemoveTasks, runIndentTasks, runOutdentTasks, runRebuild } from './project-outline.ts';
+import {
+  runAddDependency,
+  runRemoveDependency,
+  runSetLinks,
+} from './project-links.ts';
+import {
+  runValidateLink,
+  runFindLink,
+  runAddLink,
+  runDropLink,
+  runReindexLinks,
+} from './project-link-index.ts';
+import {
+  runTaskNumbers,
+  runRemoveTasks,
+  runIndentTasks,
+  runOutdentTasks,
+  runRebuild,
+} from './project-outline.ts';
 import { runSort } from './project-sort.ts';
 import { runSchedule } from './project-schedule.ts';
 export { Task } from './task.ts';
-export type { TaskData, TaskScheduleMode, ITaskDependency } from './project-types.ts';
+export type {
+  TaskData,
+  TaskScheduleMode,
+  ITaskDependency,
+} from './project-types.ts';
 /**
  * Contiene la gerarchia delle attività e pianifica le dipendenze in base a un calendario lavorativo.
  * @example
@@ -32,22 +62,33 @@ export class Project {
   taskStyleRules: Collection<TaskbarStyleRule>;
   readonly timescale = new Timescale();
   private calendarValue = Calendar.standard.copyTo('Standard');
-  get calendar(): Calendar { return this.calendarValue; }
+  get calendar(): Calendar {
+    return this.calendarValue;
+  }
   /** Sostituisce il calendario lavorativo e avvia un ciclo di pianificazione. */
-  set calendar(value: Calendar) { this.calendarValue = value; this.schedule(true); }
+  set calendar(value: Calendar) {
+    this.calendarValue = value;
+    this.schedule(true);
+  }
   readonly calendarSettings = new CalendarSettings();
   readonly mapping = new GanttMapping(this.calendarSettings);
   readonly root: Task;
   private _tasks: Task[];
   private sortedValue = false;
-  get sorted(): boolean { return this.sortedValue; }
+  get sorted(): boolean {
+    return this.sortedValue;
+  }
   /** A cloned array, as declared by the official d.ts. */
-  get tasks(): Task[] { return this._tasks.slice(); }
+  get tasks(): Task[] {
+    return this._tasks.slice();
+  }
   private linkList: TaskDependency<Task>[] = [];
   /** Successor adjacency index kept in sync with `linkList` for O(1) graph walks. */
   private linkIndex = new Map<Task, TaskDependency<Task>[]>();
   /** Copia superficiale delle dipendenze; gli oggetti delle dipendenze rimangono condivisi. */
-  get dependencies(): TaskDependency<Task>[] { return this.linkList.slice(); }
+  get dependencies(): TaskDependency<Task>[] {
+    return this.linkList.slice();
+  }
   private startValue = new Date(new Date().setHours(8, 0, 0, 0));
   /** Row order of tasks after `sort`; null entries are blank rows the trial shows in grids. */
   private rowOrder: (Task | null)[] = [];
@@ -67,27 +108,55 @@ export class Project {
     // `root.isMilestone` is true and `finishDate` reads that same date.
     this.schedule(true);
   }
-  get startDate(): Date { return this.startValue; }
+  get startDate(): Date {
+    return this.startValue;
+  }
   /** Modifica la data di origine della pianificazione e avvia un ciclo di ricalcolo. */
-  set startDate(value: Date) { this.startValue = value; this.schedule(true); }
-  get finishDate(): OptionalDate { return this.root.finish; }
+  set startDate(value: Date) {
+    this.startValue = value;
+    this.schedule(true);
+  }
+  get finishDate(): OptionalDate {
+    return this.root.finish;
+  }
   /** Include l'attività di riepilogo radice all'indice 0. */
-  get count(): number { return this._tasks.length; }
-  get tasksSorted(): (Task | null)[] { return this.sortedValue ? this.rowOrder.slice() : this._tasks.slice(); }
+  get count(): number {
+    return this._tasks.length;
+  }
+  get tasksSorted(): (Task | null)[] {
+    return this.sortedValue ? this.rowOrder.slice() : this._tasks.slice();
+  }
   /** Cerca un'attività per numero nella gerarchia (0 è la radice), non per posizione della riga dopo l'ordinamento. */
-  getTask(taskNumber: number): Task { return this._tasks[taskNumber]; }
+  getTask(taskNumber: number): Task {
+    return this._tasks[taskNumber];
+  }
   /** Cerca la riga visualizzata con indice a partire da 0; per righe vuote o mancanti restituisce undefined a runtime. */
   getTaskByRow(rowIndex: number): Task {
     // Public lookup is typed Task even when the runtime returns undefined for a missing row.
-    return ((this.sortedValue ? this.rowOrder : this._tasks)[rowIndex] ?? undefined) as Task;
+    return ((this.sortedValue ? this.rowOrder : this._tasks)[rowIndex] ??
+      undefined) as Task;
   }
-  parseDuration(value: unknown): Duration | null { return this.mapping.parseDuration(value); }
-  formatDuration(value: unknown): string { return this.mapping.formatDuration(value); }
+  parseDuration(value: unknown): Duration | null {
+    return this.mapping.parseDuration(value);
+  }
+  formatDuration(value: unknown): string {
+    return this.mapping.formatDuration(value);
+  }
   /** First working instant at or after the given date (trial snap behavior). */
-  workingSlot(date: Date): Date { return workingSlot(this.calendarValue, date); }
+  workingSlot(date: Date): Date {
+    return workingSlot(this.calendarValue, date);
+  }
   /** A date at the given default time on the same local day as `date`. */
   dayTime(date: Date, time: { hour: number; minute: number }): Date {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), time.hour, time.minute, 0, 0);
+    return new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate(),
+      time.hour,
+      time.minute,
+      0,
+      0,
+    );
   }
   /** Aggiunge in coda record di attività o un numero di attività predefinite; restituisce le attività inserite. */
   addTasks(data: number | TaskData | TaskData[] = 1, level?: number): Task[] {
@@ -98,32 +167,78 @@ export class Project {
    * lands on: its level may not exceed the level of the row above it, and with no level given it
    * takes over the level of the row it pushes down (`invalidLevel` otherwise).
    */
-  private addAt(position: number, data: number | TaskData | TaskData[], level?: number): Task[] { return runAddAt.call(this, position, data, level); }
+  private addAt(
+    position: number,
+    data: number | TaskData | TaskData[],
+    level?: number,
+  ): Task[] {
+    return runAddAt.call(this, position, data, level);
+  }
   /** Aggiunge dipendenze dopo la validazione; rifiuta dipendenze da sé stesse, da antenati, da attività esterne o cicliche. Il ritardo non viene pianificato. */
-  addDependency(dependencies: TaskDependency<Task> | ITaskDependency | Array<TaskDependency<Task> | ITaskDependency>): void { runAddDependency.call(this, dependencies); }
-  removeDependency(dependencies: TaskDependency<Task> | TaskDependency<Task>[]): void { runRemoveDependency.call(this, dependencies); }
+  addDependency(
+    dependencies:
+      | TaskDependency<Task>
+      | ITaskDependency
+      | Array<TaskDependency<Task> | ITaskDependency>,
+  ): void {
+    runAddDependency.call(this, dependencies);
+  }
+  removeDependency(
+    dependencies: TaskDependency<Task> | TaskDependency<Task>[],
+  ): void {
+    runRemoveDependency.call(this, dependencies);
+  }
   /**
    * Replaces the dependencies of one task from the trial string grammar. The schedule is
    * deferred exactly like the trial: reads keep stale dates until a forcing change or
    * `resumeSchedule()` runs the scheduler again.
    */
-  setLinks(task: Task, text: string, predecessor: boolean): void { runSetLinks.call(this, task, text, predecessor); }
+  setLinks(task: Task, text: string, predecessor: boolean): void {
+    runSetLinks.call(this, task, text, predecessor);
+  }
   /** Dependency validation observed on the trial: no self, ancestor, unknown or cyclic links. */
-  private validateLink(link: TaskDependency<Task>, batch: readonly TaskDependency<Task>[], excluding?: ReadonlySet<TaskDependency<Task>>): void { runValidateLink.call(this, link, batch, excluding); }
+  private validateLink(
+    link: TaskDependency<Task>,
+    batch: readonly TaskDependency<Task>[],
+    excluding?: ReadonlySet<TaskDependency<Task>>,
+  ): void {
+    runValidateLink.call(this, link, batch, excluding);
+  }
   private owns(task: Task | undefined): task is Task {
     return !!task && this._tasks[task.taskNumber] === task;
   }
-  private findLink(from: Task, to: Task): TaskDependency<Task> | undefined { return runFindLink.call(this, from, to); }
-  private addLink(link: TaskDependency<Task>): void { runAddLink.call(this, link); }
-  private dropLink(link: TaskDependency<Task>): void { runDropLink.call(this, link); }
-  private reindexLinks(): void { runReindexLinks.call(this); }
+  private findLink(from: Task, to: Task): TaskDependency<Task> | undefined {
+    return runFindLink.call(this, from, to);
+  }
+  private addLink(link: TaskDependency<Task>): void {
+    runAddLink.call(this, link);
+  }
+  private dropLink(link: TaskDependency<Task>): void {
+    runDropLink.call(this, link);
+  }
+  private reindexLinks(): void {
+    runReindexLinks.call(this);
+  }
   /** Inserisce prima di un numero di attività positivo, o aggiunge in coda in corrispondenza di count; la radice non può essere spostata. */
-  insertTasks(taskNumber: number, data: number | TaskData | TaskData[] = 1, level?: number): Task[] {
-    if (!Number.isInteger(taskNumber) || taskNumber < 1 || taskNumber > this._tasks.length) throw new Error('invalidId');
+  insertTasks(
+    taskNumber: number,
+    data: number | TaskData | TaskData[] = 1,
+    level?: number,
+  ): Task[] {
+    if (
+      !Number.isInteger(taskNumber) ||
+      taskNumber < 1 ||
+      taskNumber > this._tasks.length
+    )
+      throw new Error('invalidId');
     return this.addAt(taskNumber, data, level);
   }
   /** @remarks Usa direttamente il numero nella gerarchia, anche se le righe visualizzate sono ordinate. */
-  insertTasksByRow(rowIndex: number, data: number | TaskData | TaskData[] = 1, level?: number): Task[] {
+  insertTasksByRow(
+    rowIndex: number,
+    data: number | TaskData | TaskData[] = 1,
+    level?: number,
+  ): Task[] {
     return this.insertTasks(rowIndex, data, level);
   }
   /**
@@ -131,30 +246,55 @@ export class Project {
    * (`removeTasks(['1'])` removes task 1), anything that is not a positive whole number is
    * `invalidId`.
    */
-  private taskNumbers(values: unknown): number[] { return runTaskNumbers(values); }
-  removeTasks(taskNumbers: number | number[]): void { runRemoveTasks.call(this, taskNumbers); }
+  private taskNumbers(values: unknown): number[] {
+    return runTaskNumbers(values);
+  }
+  removeTasks(taskNumbers: number | number[]): void {
+    runRemoveTasks.call(this, taskNumbers);
+  }
   removeTasksByRange(taskNumber: number, count = 1): void {
     // Trial-observed: a range that reaches past the last task is `invalidCount`; the start row is
     // validated like a task number (`invalidId`).
     if (!Number.isInteger(count) || count < 1) throw new Error('invalidCount');
-    if (!Number.isInteger(taskNumber) || taskNumber < 1 || taskNumber >= this._tasks.length) throw new Error('invalidId');
-    if (taskNumber + count - 1 >= this._tasks.length) throw new Error('invalidCount');
+    if (
+      !Number.isInteger(taskNumber) ||
+      taskNumber < 1 ||
+      taskNumber >= this._tasks.length
+    )
+      throw new Error('invalidId');
+    if (taskNumber + count - 1 >= this._tasks.length)
+      throw new Error('invalidCount');
     this.removeTasks(Array.from({ length: count }, (_, i) => taskNumber + i));
   }
-  indentTasks(taskNumbers: number | number[]): void { runIndentTasks.call(this, taskNumbers); }
+  indentTasks(taskNumbers: number | number[]): void {
+    runIndentTasks.call(this, taskNumbers);
+  }
   indentTasksByRange(taskNumber: number, count = 1): void {
     this.indentTasks(Array.from({ length: count }, (_, i) => taskNumber + i));
   }
-  outdentTasks(taskNumbers: number | number[]): void { runOutdentTasks.call(this, taskNumbers); }
+  outdentTasks(taskNumbers: number | number[]): void {
+    runOutdentTasks.call(this, taskNumbers);
+  }
   outdentTasksByRange(taskNumber: number, count = 1): void {
     this.outdentTasks(Array.from({ length: count }, (_, i) => taskNumber + i));
   }
   /** Ordina le righe visualizzate; renumber riscrive l'ordine della gerarchia e richiede keepStructure. */
-  sort(fields: string[], ascendingStates?: boolean[], keepStructure = true, renumber = false): void { runSort.call(this, fields, ascendingStates, keepStructure, renumber); }
+  sort(
+    fields: string[],
+    ascendingStates?: boolean[],
+    keepStructure = true,
+    renumber = false,
+  ): void {
+    runSort.call(this, fields, ascendingStates, keepStructure, renumber);
+  }
   /** Rebuilds parent links, numbering and rows from the level column, then schedules. */
-  private rebuild(force: boolean): void { runRebuild.call(this, force); }
+  private rebuild(force: boolean): void {
+    runRebuild.call(this, force);
+  }
   /** Sospensione annidabile della propagazione delle dipendenze; la geometria delle singole attività modificate può comunque aggiornarsi. */
-  suspendSchedule(): void { this.suspended++; }
+  suspendSchedule(): void {
+    this.suspended++;
+  }
   /** Rilascia un livello di sospensione; a profondità zero forza un ciclo di pianificazione, incluse le modifiche differite alle dipendenze. */
   resumeSchedule(): void {
     if (this.suspended > 0) this.suspended--;
@@ -169,7 +309,10 @@ export class Project {
     if (task === this.root) return;
     const time = task.duration?.time;
     if (time === undefined || !hasDate(task.start)) return;
-    task._setDates(task.start, addTaskTime(this.calendarValue, task.start, time));
+    task._setDates(
+      task.start,
+      addTaskTime(this.calendarValue, task.start, time),
+    );
     task._setLayout(task.start);
   }
   /**
@@ -181,8 +324,19 @@ export class Project {
    * down), pushed by its predecessor constraints; a summary without a pinned edge rolls its bar
    * up over every task below it.
    */
-  schedule(force = false, self?: Task): void { runSchedule.call(this, force, self); }
+  schedule(force = false, self?: Task): void {
+    runSchedule.call(this, force, self);
+  }
 }
 
 // TASK 102: declared data properties; the constructor stores the real values on every instance.
-instanceProperties(Project, 'calendarSettings', 'currentDate', 'layout', 'root', 'statusDate', 'taskStyleRules', 'timescale');
+instanceProperties(
+  Project,
+  'calendarSettings',
+  'currentDate',
+  'layout',
+  'root',
+  'statusDate',
+  'taskStyleRules',
+  'timescale',
+);

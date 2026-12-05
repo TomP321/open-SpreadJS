@@ -12,22 +12,40 @@ import type { PaintModelState } from './paint-model-state.ts';
 import { collectPaintGroup } from './paint-model-group.ts';
 import { finishPaintModel } from './paint-model-scale.ts';
 
-export type { PaintSeries, PaintGroup, PaintModel } from './paint-model-types.ts';
+export type {
+  PaintSeries,
+  PaintGroup,
+  PaintModel,
+} from './paint-model-types.ts';
 
 /** Unique chartGroups of the chartSpace, in serialised order. */
 function flattenSeriesUnique(chart: ChartLike): { group: JsonRecord }[] {
-  return groupsOf(chart).map(group => ({ group }));
+  return groupsOf(chart).map((group) => ({ group }));
 }
 
 /** Collect live data for painting. */
-export function buildPaintModel(chart: ChartLike, sheet: Worksheet): PaintModel {
+export function buildPaintModel(
+  chart: ChartLike,
+  sheet: Worksheet,
+): PaintModel {
   const space = chart._space;
   const blanksAs = Number(space.chart.dispBlanksAs ?? 1);
   const state: PaintModelState = {
-    model: [], dataMin: 0, dataMax: Number.NaN, xMin: 0, xMax: Number.NaN,
-    primaryValueAxis: {}, primaryPercent: false, primaryAreaStacked: false,
-    secMin: 0, secMax: Number.NaN, primaryCategoryAxis: {},
-    scatter: false, radar: false, secondaryStockSeen: false, bubbleMax: Number.NaN,
+    model: [],
+    dataMin: 0,
+    dataMax: Number.NaN,
+    xMin: 0,
+    xMax: Number.NaN,
+    primaryValueAxis: {},
+    primaryPercent: false,
+    primaryAreaStacked: false,
+    secMin: 0,
+    secMax: Number.NaN,
+    primaryCategoryAxis: {},
+    scatter: false,
+    radar: false,
+    secondaryStockSeen: false,
+    bubbleMax: Number.NaN,
   };
   for (const { group } of flattenSeriesUnique(chart)) {
     collectPaintGroup(chart, sheet, space, group, blanksAs, state);

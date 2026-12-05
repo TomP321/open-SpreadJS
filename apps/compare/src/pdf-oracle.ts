@@ -8,7 +8,12 @@ import { GC as Sheetsmith } from '@sheetsmith/spread-sheets';
 // The oracle renders exactly the print pipeline's own code: `collectPrintPages`
 // and `paintPrintPage` are internal (not part of the GC namespace), so the page
 // imports them from the core's sources — the same modules the built bundle uses.
-import { collectPrintImages, collectPrintPages, loadPrintImages, paintPrintPage } from '../../../packages/spread-sheets/lib/print-doc.ts';
+import {
+  collectPrintImages,
+  collectPrintPages,
+  loadPrintImages,
+  paintPrintPage,
+} from '../../../packages/spread-sheets/lib/print-doc.ts';
 import type { PageModel } from '../../../packages/spread-sheets/lib/print.ts';
 
 type PrintPage = PageModel;
@@ -37,11 +42,27 @@ interface OracleSheet {
   setValue(row: number, col: number, value: unknown): unknown;
   setRowHeight(row: number, value: number): unknown;
   setColumnWidth(col: number, value: number): unknown;
-  addSpan(row: number, col: number, rowCount: number, colCount: number): unknown;
-  backgroundImage(src: string | null, option?: { layout?: string; paintOrder?: string }): unknown;
+  addSpan(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ): unknown;
+  backgroundImage(
+    src: string | null,
+    option?: { layout?: string; paintOrder?: string },
+  ): unknown;
   setStyle(row: number, col: number, style: unknown): unknown;
-  getRange(row: number, col: number, rowCount: number, colCount: number): Record<string, (...args: unknown[]) => unknown>;
-  getCell(row: number, col: number): Record<string, (...args: unknown[]) => unknown>;
+  getRange(
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ): Record<string, (...args: unknown[]) => unknown>;
+  getCell(
+    row: number,
+    col: number,
+  ): Record<string, (...args: unknown[]) => unknown>;
   printInfo(): Record<string, (...args: unknown[]) => unknown>;
   visible(value?: number): unknown;
 }
@@ -101,7 +122,10 @@ interface Built {
   images: Record<string, HTMLImageElement>;
 }
 
-async function buildScenario(fontFamily: string, withImages: boolean): Promise<Built> {
+async function buildScenario(
+  fontFamily: string,
+  withImages: boolean,
+): Promise<Built> {
   const sheets = GC.Spread.Sheets;
   const workbook = new sheets.Workbook();
   const sheet = workbook.getSheet(0);
@@ -109,20 +133,28 @@ async function buildScenario(fontFamily: string, withImages: boolean): Promise<B
   const headers = ['Item', 'Quantity', 'Price', 'Total', 'Note', 'Share'];
   headers.forEach((title, col) => {
     sheet.setValue(0, col, title);
-    sheet.setStyle(0, col, new sheets.Style({
-      font: `bold 11pt ${fontFamily}`,
-      backColor: '#d9e1f2',
-      foreColor: '#1f3864',
-      hAlign: col === 0 ? 1 : 2,
-      borderLeft: new sheets.LineBorder('#4472c4', 1),
-      borderRight: new sheets.LineBorder('#4472c4', 1),
-      borderTop: new sheets.LineBorder('#4472c4', 1),
-      borderBottom: new sheets.LineBorder('#4472c4', 1),
-    }));
+    sheet.setStyle(
+      0,
+      col,
+      new sheets.Style({
+        font: `bold 11pt ${fontFamily}`,
+        backColor: '#d9e1f2',
+        foreColor: '#1f3864',
+        hAlign: col === 0 ? 1 : 2,
+        borderLeft: new sheets.LineBorder('#4472c4', 1),
+        borderRight: new sheets.LineBorder('#4472c4', 1),
+        borderTop: new sheets.LineBorder('#4472c4', 1),
+        borderBottom: new sheets.LineBorder('#4472c4', 1),
+      }),
+    );
   });
   for (let row = 1; row <= 48; row++) {
     const item = ITEMS[row % ITEMS.length]!;
-    sheet.setValue(row, 0, `${String(row).padStart(3, '0')} ${String(item[0])}`);
+    sheet.setValue(
+      row,
+      0,
+      `${String(row).padStart(3, '0')} ${String(item[0])}`,
+    );
     sheet.setValue(row, 1, item[1]);
     sheet.setValue(row, 2, item[2]);
     sheet.setValue(row, 3, item[3]);
@@ -133,7 +165,9 @@ async function buildScenario(fontFamily: string, withImages: boolean): Promise<B
     sheet.getCell(row, 2).formatter('$#,##0.00');
     sheet.getCell(row, 3).formatter('$#,##0.00;[Red]-$#,##0.00');
     sheet.getCell(row, 5).formatter('0.0%');
-    sheet.getCell(row, 0).setBorder(new sheets.LineBorder('#808080', 1), { bottom: true });
+    sheet
+      .getCell(row, 0)
+      .setBorder(new sheets.LineBorder('#808080', 1), { bottom: true });
     if (row % 4 === 0) sheet.getCell(row, 3).backColor('#fff2cc');
     if (row % 7 === 0) {
       // Merged, word-wrapped note across the last two columns.
@@ -148,7 +182,9 @@ async function buildScenario(fontFamily: string, withImages: boolean): Promise<B
       sheet.setValue(row, 4, undefined);
       sheet.getCell(row, 4).font(`italic bold 10pt ${fontFamily}`);
       sheet.getCell(row, 4).foreColor('#c00000');
-      sheet.getCell(row, 4).setBorder(new sheets.LineBorder('#c00000', 8), { outline: true });
+      sheet
+        .getCell(row, 4)
+        .setBorder(new sheets.LineBorder('#c00000', 8), { outline: true });
       sheet.setValue(row, 4, 'dashed');
     }
     if (row === 24) sheet.setValue(row, 2, new Date(2026, 10, 12));
@@ -160,8 +196,16 @@ async function buildScenario(fontFamily: string, withImages: boolean): Promise<B
   printInfo.showBorder(true);
   printInfo.pageHeaderFooter({
     normal: {
-      header: { left: '&A', center: '&BQuarterly Report&b &I(continued)&i', right: '&D' },
-      footer: { left: 'Prepared by Sheetsmith', center: 'Page &P of &N', right: '&T' },
+      header: {
+        left: '&A',
+        center: '&BQuarterly Report&b &I(continued)&i',
+        right: '&D',
+      },
+      footer: {
+        left: 'Prepared by Sheetsmith',
+        center: 'Page &P of &N',
+        right: '&T',
+      },
     },
   });
   const run = collectPrintPages(workbook as never, [0])[0]!;
@@ -173,10 +217,16 @@ async function buildScenario(fontFamily: string, withImages: boolean): Promise<B
     const tile = testImageSource(24);
     const mark = testImageSource(64);
     const printInfoForImages = sheet.printInfo();
-    printInfoForImages.watermark([{ x: 240, y: 480, width: 160, height: 160, imageSrc: mark, page: 'all' }]);
+    printInfoForImages.watermark([
+      { x: 240, y: 480, width: 160, height: 160, imageSrc: mark, page: 'all' },
+    ]);
     printInfoForImages.pageHeaderFooter({
       normal: {
-        header: { left: '&A', center: '&BQuarterly Report&b &I(continued)&i', right: '&D' },
+        header: {
+          left: '&A',
+          center: '&BQuarterly Report&b &I(continued)&i',
+          right: '&D',
+        },
         footer: {
           left: 'Prepared by Sheetsmith',
           center: 'Page &P of &N',
@@ -186,14 +236,28 @@ async function buildScenario(fontFamily: string, withImages: boolean): Promise<B
       },
     });
   }
-  const images = await loadPrintImages(collectPrintImages(run.sheet as unknown as PrintSheet));
-  return { workbook, sheet: run.sheet as unknown as PrintSheet, pages: run.pages, images };
+  const images = await loadPrintImages(
+    collectPrintImages(run.sheet as unknown as PrintSheet),
+  );
+  return {
+    workbook,
+    sheet: run.sheet as unknown as PrintSheet,
+    pages: run.pages,
+    images,
+  };
 }
 
 interface OracleApi {
   ready: boolean;
   error: string | null;
-  build(fontFamily: string, withImages?: boolean): Promise<{ pages: number; size: { width: number; height: number }; scale: number }>;
+  build(
+    fontFamily: string,
+    withImages?: boolean,
+  ): Promise<{
+    pages: number;
+    size: { width: number; height: number };
+    scale: number;
+  }>;
   /**
    * Register TrueType faces (base64) for one CSS family with the PDF writer
    * (task 17). `scripts/pdf-oracle.mjs` passes the font files Chromium itself
@@ -232,14 +296,19 @@ const api: OracleApi = {
   async build(fontFamily, withImages) {
     current = await buildScenario(fontFamily, Boolean(withImages));
     const first = current.pages[0]!;
-    return { pages: current.pages.length, size: first.paperSize, scale: first.scale };
+    return {
+      pages: current.pages.length,
+      size: first.paperSize,
+      scale: first.scale,
+    };
   },
   pageCount() {
     return current?.pages.length ?? 0;
   },
   registerFont(name, faces) {
     const pdf = GC.Spread.Sheets.PDF;
-    if (!pdf || !pdf.PDFFontsManager) throw new Error('GC.Spread.Sheets.PDF.PDFFontsManager is missing');
+    if (!pdf || !pdf.PDFFontsManager)
+      throw new Error('GC.Spread.Sheets.PDF.PDFFontsManager is missing');
     pdf.PDFFontsManager.registerFont(name, faces);
   },
   canvasPng(index) {
@@ -250,18 +319,31 @@ const api: OracleApi = {
     canvas.height = Math.round(model.paperSize.height * factor);
     const context = canvas.getContext('2d')!;
     context.scale(factor, factor);
-    paintPrintPage(context, current!.sheet, current!.pages[index]!, current!.images, current!.pages.length);
+    paintPrintPage(
+      context,
+      current!.sheet,
+      current!.pages[index]!,
+      current!.images,
+      current!.pages.length,
+    );
     return canvas.toDataURL('image/png');
   },
   pdfBase64() {
     return new Promise<string>((resolve, reject) => {
       current!.workbook.savePDF(
-        async (blob) => resolve(base64(new Uint8Array(await blob.arrayBuffer()))),
+        async (blob) =>
+          resolve(base64(new Uint8Array(await blob.arrayBuffer()))),
         (error) => {
           api.pdfError = error;
           reject(new Error(`${error.errorCode}: ${error.errorMessage}`));
         },
-        { title: 'Oracle', author: 'Sheetsmith', creator: 'pdf-oracle', subject: 'task 16', keywords: 'pdf,oracle' },
+        {
+          title: 'Oracle',
+          author: 'Sheetsmith',
+          creator: 'pdf-oracle',
+          subject: 'task 16',
+          keywords: 'pdf,oracle',
+        },
         0,
       );
     });

@@ -3,7 +3,9 @@ import type { DefinedNameEntry } from '../defined-names.ts';
 import type { NameColumn, NameSort } from './name-manager-columns.ts';
 
 export function useNameManagerTableColumns(
-  columns: NameColumn[], sort: NameSort | undefined, onSort: (key: string) => void,
+  columns: NameColumn[],
+  sort: NameSort | undefined,
+  onSort: (key: string) => void,
 ): TableColumnsType<DefinedNameEntry> {
   return columns.map((column) => {
     const active = sort?.key === column.key;
@@ -13,10 +15,12 @@ export function useNameManagerTableColumns(
     // Table's built-in sorter adds five Tab stops and overrides the header's
     // accessible name. Keep the Name Manager click-to-sort keyboard contract.
     return {
-      title: <Flex align="center" justify="space-between" gap="small">
-        <Typography.Text ellipsis>{column.label}</Typography.Text>
-        <span aria-hidden="true">{active && !descending ? '▴' : '▾'}</span>
-      </Flex>,
+      title: (
+        <Flex align="center" justify="space-between" gap="small">
+          <Typography.Text ellipsis>{column.label}</Typography.Text>
+          <span aria-hidden="true">{active && !descending ? '▴' : '▾'}</span>
+        </Flex>
+      ),
       key: column.key,
       ellipsis: true,
       render: (_value, entry) => column.text(entry),

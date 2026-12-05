@@ -38,7 +38,8 @@ function makeDesigner(formatter?: string): { d: any; sheet: any } {
 function formatCode(sheet: any): string | null {
   const fm = sheet.getActualStyle(0, 0).formatter;
   if (fm === undefined || fm === null) return null;
-  if (typeof fm === 'object') return fm.formatString ? fm.formatString() : JSON.stringify(fm);
+  if (typeof fm === 'object')
+    return fm.formatString ? fm.formatString() : JSON.stringify(fm);
   return String(fm);
 }
 
@@ -93,7 +94,9 @@ describe('TASK 156: Increase/Decrease Decimal (trial parity)', () => {
   });
 
   it('shifts every numeric section and the accounting ?? padding (probes `accounting`, `neg-section`)', () => {
-    set('_([$$-409]* #,##0.00_);_([$$-409]* (#,##0.00);_([$$-409]* "-"??_);_(@_)');
+    set(
+      '_([$$-409]* #,##0.00_);_([$$-409]* (#,##0.00);_([$$-409]* "-"??_);_(@_)',
+    );
     expect(step('increaseDecimal', 1)).toEqual([
       '_([$$-409]* #,##0.000_);_([$$-409]* (#,##0.000);_([$$-409]* "-"???_);_(@_)',
     ]);
@@ -108,7 +111,12 @@ describe('TASK 156: Increase/Decrease Decimal (trial parity)', () => {
   });
 
   it('leaves dates, fractions and text formats untouched (probes `date`, `fraction`, `text`)', () => {
-    for (const code of ['m/d/yyyy', '[$-409]dddd, mmmm dd, yyyy', '# ?/?', '@']) {
+    for (const code of [
+      'm/d/yyyy',
+      '[$-409]dddd, mmmm dd, yyyy',
+      '# ?/?',
+      '@',
+    ]) {
       set(code);
       applyBuiltin(d, 'increaseDecimal');
       applyBuiltin(d, 'increaseDecimal');

@@ -14,4 +14,8 @@ export { Diagonal } from './cell-type-diagonal.ts';
 export { FileUpload } from './cell-type-file-upload.ts';
 export { RangeTemplate } from './cell-type-range-template.ts';
 export { Picture } from './cell-type-picture.ts';
-export { cellTypeFromJSON, defaultCellType, isDefaultCellType } from './cell-type-registry.ts';
+export {
+  cellTypeFromJSON,
+  defaultCellType,
+  isDefaultCellType,
+} from './cell-type-registry.ts';

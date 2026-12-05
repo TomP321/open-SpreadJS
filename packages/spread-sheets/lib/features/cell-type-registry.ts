@@ -41,7 +41,8 @@ export function cellTypeFromJSON(value: unknown): Base | null {
   const typeName = String(json.typeName ?? '1');
   const factory = REGISTRY[typeName] ?? (() => new Text());
   const instance = factory();
-  if (instance instanceof Text && json.allowOverflow === false) instance.allowOverflow = false;
+  if (instance instanceof Text && json.allowOverflow === false)
+    instance.allowOverflow = false;
   instance.fromJSON(value);
   return instance;
 }

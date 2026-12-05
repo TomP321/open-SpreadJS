@@ -15,8 +15,18 @@ import { drawTrendlines } from './paint-trendline.ts';
  * Draw all trendlines and error bars of a group (called after the series glyphs
  * so the decorations sit on top). Supported on column/bar/line/area/scatter.
  */
-export function drawSeriesDecorations(pc: PaintContext, group: PaintGroup): void {
-  if (group.kind !== 'bar' && group.kind !== 'line' && group.kind !== 'area' && group.kind !== 'scatter' && group.kind !== 'bubble') return;
+export function drawSeriesDecorations(
+  pc: PaintContext,
+  group: PaintGroup,
+): void {
+  if (
+    group.kind !== 'bar' &&
+    group.kind !== 'line' &&
+    group.kind !== 'area' &&
+    group.kind !== 'scatter' &&
+    group.kind !== 'bubble'
+  )
+    return;
   group.series.forEach((ser, index) => {
     drawErrorBars(pc, group, ser, index);
     drawTrendlines(pc, group, ser);

@@ -11,10 +11,25 @@ export { Slicer } from './slicer.ts';
 export { SlicerCollection } from './collection.ts';
 export { ItemSlicer, DOMTableSlicer } from './dom-slicer.ts';
 export {
-  SlicerBorder, SlicerStyle, SlicerStyleInfo, SlicerStyles, TimelineStyle, TimelineStyles, resolveSlicerColor,
+  SlicerBorder,
+  SlicerStyle,
+  SlicerStyleInfo,
+  SlicerStyles,
+  TimelineStyle,
+  TimelineStyles,
+  resolveSlicerColor,
 } from './styles.ts';
-export { CustomSlicerThemeManager, CustomTimelineThemeManager } from './themes-manager.ts';
+export {
+  CustomSlicerThemeManager,
+  CustomTimelineThemeManager,
+} from './themes-manager.ts';
 export type {
-  ISlicerConditional, ISlicerDataItem, ISlicerFilteredData, ISlicerListener, ISlicerRangeConditional,
-  SlicerItem, SlicerBorderStyle, ISlicerChangedEventArgs,
+  ISlicerConditional,
+  ISlicerDataItem,
+  ISlicerFilteredData,
+  ISlicerListener,
+  ISlicerRangeConditional,
+  SlicerItem,
+  SlicerBorderStyle,
+  ISlicerChangedEventArgs,
 } from './types.ts';

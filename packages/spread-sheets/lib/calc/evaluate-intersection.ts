@@ -1,10 +1,23 @@
-import { CalcArray, Value, ScalarValue, isReference, error, ErrorCode, isError, AreaRef, ReferenceValue } from './values.ts';
+import {
+  CalcArray,
+  Value,
+  ScalarValue,
+  isReference,
+  error,
+  ErrorCode,
+  isError,
+  AreaRef,
+  ReferenceValue,
+} from './values.ts';
 import { type EvalContext } from './evaluate-types.ts';
 
 /** A loaded external-workbook range (`[Book1.xlsx]Sheet1!A1:B2`); its bounds
  * drive implicit intersection in scalar position, like internal references. */
 export class ExternalRangeArray extends CalcArray {
-  constructor(readonly bounds: { r1: number; c1: number; r2: number; c2: number }, array: Value[][]) {
+  constructor(
+    readonly bounds: { r1: number; c1: number; r2: number; c2: number },
+    array: Value[][],
+  ) {
     super(array);
   }
 }
@@ -30,7 +43,8 @@ export function implicitIntersect(ctx: EvalContext, value: Value): ScalarValue {
 }
 
 function intersectArea(ctx: EvalContext, area: AreaRef): ScalarValue {
-  if (area.r1 === area.r2 && area.c1 === area.c2) return ctx.host.getCellValue(area.sheet, area.r1, area.c1);
+  if (area.r1 === area.r2 && area.c1 === area.c2)
+    return ctx.host.getCellValue(area.sheet, area.r1, area.c1);
   if (area.r1 === area.r2) {
     if (ctx.col < area.c1 || ctx.col > area.c2) return error(ErrorCode.value);
     return ctx.host.getCellValue(area.sheet, area.r1, ctx.col);
@@ -43,7 +57,10 @@ function intersectArea(ctx: EvalContext, area: AreaRef): ScalarValue {
 }
 
 /** Intersection of two reference values (used by the space operator). */
-export function intersectReferences(left: ReferenceValue, right: ReferenceValue): AreaRef[] {
+export function intersectReferences(
+  left: ReferenceValue,
+  right: ReferenceValue,
+): AreaRef[] {
   const result: AreaRef[] = [];
   for (const a of left.areas) {
     for (const b of right.areas) {

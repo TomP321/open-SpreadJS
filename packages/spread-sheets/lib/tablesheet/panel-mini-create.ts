@@ -1,7 +1,14 @@
 import { Workbook } from '../workbook.ts';
-import { clearWorkbookHost, registerWorkbookHost } from '../features/controls.ts';
+import {
+  clearWorkbookHost,
+  registerWorkbookHost,
+} from '../features/controls.ts';
 import { Events } from '../events.ts';
-import { MINI_ROW_HEIGHT, MINI_CHECK_WIDTH, MINI_DEFAULT_SIZE } from './panel-constants.ts';
+import {
+  MINI_ROW_HEIGHT,
+  MINI_CHECK_WIDTH,
+  MINI_DEFAULT_SIZE,
+} from './panel-constants.ts';
 import { type PanelState } from './panel-state.ts';
 
 export function createMini(this: PanelState): void {
@@ -44,7 +51,11 @@ export function createMini(this: PanelState): void {
   // Mini-sheet setup observed from the reference implementation.
   mini.options.rowHeaderVisible = false;
   mini.options.colHeaderVisible = false;
-  mini.options.gridline = { color: 'rgb(212, 212, 212)', showHorizontalGridline: false, showVerticalGridline: false };
+  mini.options.gridline = {
+    color: 'rgb(212, 212, 212)',
+    showHorizontalGridline: false,
+    showVerticalGridline: false,
+  };
   mini.options.showFormulas = true;
   mini.frozenRowCount(1);
   mini.selectionUnit(1); // rows
@@ -54,7 +65,12 @@ export function createMini(this: PanelState): void {
   let updating = false;
   workbook.bind(Events.ValueChanged, (...args: unknown[]) => {
     // ValueChanged supplies its cell-change descriptor as the last callback argument.
-    const info = args[args.length - 1] as { sheet?: unknown; row?: number; col?: number; newValue?: unknown };
+    const info = args[args.length - 1] as {
+      sheet?: unknown;
+      row?: number;
+      col?: number;
+      newValue?: unknown;
+    };
     if (updating || info.sheet !== mini) return;
     updating = true;
     try {
@@ -65,7 +81,11 @@ export function createMini(this: PanelState): void {
       } else if (info.col === 1 && typeof info.row === 'number') {
         const value = info.newValue;
         // A formula typed into the trailing empty "+" row becomes a calculated field.
-        if (info.row === mini.getRowCount() - 1 && typeof value === 'string' && value.startsWith('=')) {
+        if (
+          info.row === mini.getRowCount() - 1 &&
+          typeof value === 'string' &&
+          value.startsWith('=')
+        ) {
           view.addColumn({ value, caption: value });
           this.summaryDrafts = [];
         }
@@ -80,7 +100,12 @@ export function createMini(this: PanelState): void {
   miniHost.addEventListener('mousedown', (event: MouseEvent) => {
     const canvas = miniHost.querySelector('canvas');
     // A mousedown on this host targets an element; restrict it to the canvas.
-    if (!canvas || !event.target || !(event.target as Element).closest('canvas')) return;
+    if (
+      !canvas ||
+      !event.target ||
+      !(event.target as Element).closest('canvas')
+    )
+      return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width < 1) return;
     const row = Math.floor((event.clientY - rect.top) / MINI_ROW_HEIGHT);
@@ -91,7 +116,14 @@ export function createMini(this: PanelState): void {
     if (column !== 1) return;
     const field = this.fieldName(this.columns()[row - 1]);
     if (row >= 1 && row <= this.columns().length && field)
-      this.pointerDrag = { field, index: row - 1, group: false, x: event.clientX, y: event.clientY, active: false };
+      this.pointerDrag = {
+        field,
+        index: row - 1,
+        group: false,
+        x: event.clientX,
+        y: event.clientY,
+        active: false,
+      };
   });
   // The reference starts with the view-name row fully selected (spanning both columns)
   // and renders selections with its gray Office-style lines instead of our defaults.

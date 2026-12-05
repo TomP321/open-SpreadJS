@@ -9,7 +9,11 @@ export interface SerializationOptions {
 
 export type LiveWorkbookOptions = Omit<
   typeof workbookDefaults,
-  'backgroundImage' | 'grayAreaBackColor' | 'showHorizontalScrollbar' | 'showVerticalScrollbar' | 'customList'
+  | 'backgroundImage'
+  | 'grayAreaBackColor'
+  | 'showHorizontalScrollbar'
+  | 'showVerticalScrollbar'
+  | 'customList'
 > & {
   backgroundImage: string | null;
   grayAreaBackColor: string | null;
@@ -20,7 +24,9 @@ export type LiveWorkbookOptions = Omit<
   [key: string]: unknown;
 };
 
-export type WorkbookOptions = Partial<LiveWorkbookOptions> & { sheetCount?: number };
+export type WorkbookOptions = Partial<LiveWorkbookOptions> & {
+  sheetCount?: number;
+};
 
 export type WorksheetOptions = typeof worksheetDefaults & {
   sheetTabColor?: string;

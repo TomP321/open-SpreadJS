@@ -12,7 +12,8 @@ export const pivotCalcFieldApiMethods = {
   addCalcField(fieldName: string, formula: string): void {
     const name = String(fieldName ?? '').trim();
     const src = String(formula ?? '').trim();
-    if (!name || !src || this.fieldFor(name) || this.cache.fieldIndex.has(name)) return;
+    if (!name || !src || this.fieldFor(name) || this.cache.fieldIndex.has(name))
+      return;
     if (!parseCalcFormula(src)) return;
     for (const ref of calcFormulaFieldNames(src))
       if (!this.cache.fieldIndex.has(ref) && !this.calcFields.has(ref)) return;
@@ -22,13 +23,15 @@ export const pivotCalcFieldApiMethods = {
   },
   getCalcFields(): ICalcFieldInfo[] {
     return [...this.calcFields.entries()].map(([fieldName, formula]) => {
-      const model = this.models.find(m => m.sourceName === fieldName && m.area !== -1);
+      const model = this.models.find(
+        (m) => m.sourceName === fieldName && m.area !== -1,
+      );
       return { fieldName: model?.displayName ?? fieldName, formula };
     });
   },
   removeCalcField(fieldName: string): void {
     this.calcFields.delete(fieldName);
-    this.models = this.models.filter(model => model.sourceName !== fieldName);
+    this.models = this.models.filter((model) => model.sourceName !== fieldName);
     this._buildCache();
     this._apply();
   },

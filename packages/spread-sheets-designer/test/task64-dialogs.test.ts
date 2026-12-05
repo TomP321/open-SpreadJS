@@ -20,14 +20,30 @@ import { GC } from '@mescius/spread-sheets';
 import { DesignerContext } from '../lib/store.ts';
 import { FormulaBar } from '../lib/app.tsx';
 import { executeDesignerSpecial } from '../lib/designer-commands.ts';
-import { showGoTo, showGoToSpecial, showInsertFunction, showSeries } from '../lib/designer-data-dialogs.ts';
-import { insertFormula, openFunctionArguments } from '../lib/designer-data-dialogs.ts';
 import {
-  computeSpecialSelection, gotoNameItems, parseReference, resolveReference, specialScope, type GoToSpecialData,
+  showGoTo,
+  showGoToSpecial,
+  showInsertFunction,
+  showSeries,
+} from '../lib/designer-data-dialogs.ts';
+import {
+  insertFormula,
+  openFunctionArguments,
+} from '../lib/designer-data-dialogs.ts';
+import {
+  computeSpecialSelection,
+  gotoNameItems,
+  parseReference,
+  resolveReference,
+  specialScope,
+  type GoToSpecialData,
 } from '../lib/dialogs/GoToDialogs.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: () => null,
+  configurable: true,
+});
 
 function makeSheet(workbook: GC.Spread.Sheets.Workbook) {
   const sheet = workbook.getActiveSheet();
@@ -38,13 +54,22 @@ function makeSheet(workbook: GC.Spread.Sheets.Workbook) {
     ['East', 75, 80, 90, 100, null],
     ['West', 110, 115, 105, 130, null],
   ];
-  rows.forEach((row, r) => row.forEach((value, c) => { if (value !== null) sheet.setValue(r, c, value); }));
-  for (let r = 1; r <= 4; r++) sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
+  rows.forEach((row, r) =>
+    row.forEach((value, c) => {
+      if (value !== null) sheet.setValue(r, c, value);
+    }),
+  );
+  for (let r = 1; r <= 4; r++)
+    sheet.setFormula(r, 5, `=SUM(B${r + 1}:E${r + 1})`);
   workbook.calculate();
   return sheet;
 }
 
-interface Recorded { name: string; data: any; ok: (data: any) => void }
+interface Recorded {
+  name: string;
+  data: any;
+  ok: (data: any) => void;
+}
 
 function makeDesigner(workbook: GC.Spread.Sheets.Workbook) {
   const opened: Recorded[] = [];
@@ -61,31 +86,64 @@ function makeDesigner(workbook: GC.Spread.Sheets.Workbook) {
       opened.push(record);
       return record;
     },
-    showMessageBox: (text: string, title: string) => { boxes.push({ text, title }); },
+    showMessageBox: (text: string, title: string) => {
+      boxes.push({ text, title });
+    },
     closeDialog: () => undefined,
-    setNameBoxSelection: (name: string, row: number, col: number) => { d._nameBox = { name, row, col }; },
+    setNameBoxSelection: (name: string, row: number, col: number) => {
+      d._nameBox = { name, row, col };
+    },
     getNameBoxSelection: () => d._nameBox ?? null,
     _nameBox: null as { name: string; row: number; col: number } | null,
     showGoTo: () => showGoTo(d),
     showGoToSpecial: () => showGoToSpecial(d),
     showSeries: () => showSeries(d),
-    findController: { open: (mode: string) => { d.findMode = mode; } },
+    findController: {
+      open: (mode: string) => {
+        d.findMode = mode;
+      },
+    },
   };
   return d;
 }
 
-const special = (data: Partial<GoToSpecialData>): GoToSpecialData =>
-  ({ option: 'notes', numbers: true, text: true, logicals: true, errors: true, level: 'direct', ...data });
+const special = (data: Partial<GoToSpecialData>): GoToSpecialData => ({
+  option: 'notes',
+  numbers: true,
+  text: true,
+  logicals: true,
+  errors: true,
+  level: 'direct',
+  ...data,
+});
 
 describe('parseReference / resolveReference', () => {
   let workbook: GC.Spread.Sheets.Workbook;
-  beforeEach(() => { workbook = new GC.Spread.Sheets.Workbook(); workbook.setSheetCount(2); });
+  beforeEach(() => {
+    workbook = new GC.Spread.Sheets.Workbook();
+    workbook.setSheetCount(2);
+  });
   afterEach(() => workbook.destroy?.());
 
   it('parses plain and absolute references', () => {
-    expect(parseReference('B2')).toEqual({ row: 1, col: 1, rowCount: 1, colCount: 1 });
-    expect(parseReference('$B$2:$B$5')).toEqual({ row: 1, col: 1, rowCount: 4, colCount: 1 });
-    expect(parseReference('sheet2!C3:D4')).toEqual({ row: 2, col: 2, rowCount: 2, colCount: 2 });
+    expect(parseReference('B2')).toEqual({
+      row: 1,
+      col: 1,
+      rowCount: 1,
+      colCount: 1,
+    });
+    expect(parseReference('$B$2:$B$5')).toEqual({
+      row: 1,
+      col: 1,
+      rowCount: 4,
+      colCount: 1,
+    });
+    expect(parseReference('sheet2!C3:D4')).toEqual({
+      row: 2,
+      col: 2,
+      rowCount: 2,
+      colCount: 2,
+    });
     expect(parseReference('not a ref')).toBeNull();
   });
 
@@ -93,9 +151,17 @@ describe('parseReference / resolveReference', () => {
     workbook.addCustomName('Sales', "='Sheet1'!$B$2:$B$5", 0, 0);
     workbook.getSheet(0).addCustomName('NorthCell', "='Sheet1'!$B$2", 0, 0);
     const d = makeDesigner(workbook);
-    expect(resolveReference(d, 'Sales')).toMatchObject({ bounds: { row: 1, col: 1, rowCount: 4, colCount: 1 }, name: 'Sales' });
-    expect(resolveReference(d, 'NorthCell')).toMatchObject({ bounds: { row: 1, col: 1, rowCount: 1, colCount: 1 }, name: 'NorthCell' });
-    expect(resolveReference(d, 'D3')).toMatchObject({ bounds: { row: 2, col: 3, rowCount: 1, colCount: 1 } });
+    expect(resolveReference(d, 'Sales')).toMatchObject({
+      bounds: { row: 1, col: 1, rowCount: 4, colCount: 1 },
+      name: 'Sales',
+    });
+    expect(resolveReference(d, 'NorthCell')).toMatchObject({
+      bounds: { row: 1, col: 1, rowCount: 1, colCount: 1 },
+      name: 'NorthCell',
+    });
+    expect(resolveReference(d, 'D3')).toMatchObject({
+      bounds: { row: 2, col: 3, rowCount: 1, colCount: 1 },
+    });
     expect(resolveReference(d, '')).toBeNull();
   });
 
@@ -103,7 +169,11 @@ describe('parseReference / resolveReference', () => {
     workbook.addCustomName('zeta', '=$A$1', 0, 0);
     workbook.getSheet(0).addCustomName('alpha', '=$B$2', 0, 0);
     workbook.addCustomName('beta', '=$A$2', 0, 0);
-    expect(gotoNameItems(makeDesigner(workbook))).toEqual(['zeta', 'beta', 'alpha']);
+    expect(gotoNameItems(makeDesigner(workbook))).toEqual([
+      'zeta',
+      'beta',
+      'alpha',
+    ]);
   });
 });
 
@@ -129,14 +199,18 @@ describe('Go To dialog', () => {
     workbook.addCustomName('Sales', "='Sheet1'!$B$2:$B$5", 0, 0);
     showGoTo(d);
     d.opened[0].ok({ reference: 'Sales' });
-    expect(sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount])).toEqual([[1, 1, 4, 1]]);
+    expect(
+      sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount]),
+    ).toEqual([[1, 1, 4, 1]]);
     expect(d._nameBox).toEqual({ name: 'Sales', row: 1, col: 1 });
   });
 
   it('OK with a plain reference selects it; an invalid one reports', () => {
     showGoTo(d);
     d.opened[0].ok({ reference: 'D2:E3' });
-    expect(sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount])).toEqual([[1, 3, 2, 2]]);
+    expect(
+      sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount]),
+    ).toEqual([[1, 3, 2, 2]]);
     showGoTo(d);
     d.opened[1].ok({ reference: '???' });
     // TASK 149b (live official probe, ?side=official Go To + `???` + OK): the trial answers a
@@ -159,21 +233,37 @@ describe('Go To Special selection semantics (trial-measured)', () => {
   });
   afterEach(() => workbook.destroy?.());
 
-  const run = (data: Partial<GoToSpecialData>) => computeSpecialSelection(d, special(data));
+  const run = (data: Partial<GoToSpecialData>) =>
+    computeSpecialSelection(d, special(data));
 
   it('a lone-cell scope searches the whole sheet, larger selections stay inside', () => {
     sheet.setSelection(1, 1, 1, 1);
-    expect(specialScope(sheet)).toMatchObject({ row: 0, col: 0, rowCount: 200, colCount: 20 });
+    expect(specialScope(sheet)).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 200,
+      colCount: 20,
+    });
     sheet.setSelection(0, 0, 5, 6);
-    expect(specialScope(sheet)).toEqual({ row: 0, col: 0, rowCount: 5, colCount: 6 });
+    expect(specialScope(sheet)).toEqual({
+      row: 0,
+      col: 0,
+      rowCount: 5,
+      colCount: 6,
+    });
   });
 
   it('Formulas selects the formula block (F2:F5, active F2)', () => {
-    expect(run({ option: 'formulas' })).toMatchObject({ ranges: [{ row: 1, col: 5, rowCount: 4, colCount: 1 }], active: { row: 1, col: 5 } });
+    expect(run({ option: 'formulas' })).toMatchObject({
+      ranges: [{ row: 1, col: 5, rowCount: 4, colCount: 1 }],
+      active: { row: 1, col: 5 },
+    });
   });
 
   it('Constants Numbers-only skips text and formula cells', () => {
-    expect(run({ option: 'constants', text: false, logicals: false, errors: false })).toMatchObject({ ranges: [{ row: 1, col: 1, rowCount: 4, colCount: 4 }] });
+    expect(
+      run({ option: 'constants', text: false, logicals: false, errors: false }),
+    ).toMatchObject({ ranges: [{ row: 1, col: 1, rowCount: 4, colCount: 4 }] });
   });
 
   it('Blanks, Last cell and Current region', () => {
@@ -181,37 +271,81 @@ describe('Go To Special selection semantics (trial-measured)', () => {
     sheet.setValue(4, 4, null);
     // TASK 111 re-measured on the live trial: diagonal blanks are NOT merged into a 2x2 bounding
     // box (that would also select the non-blank (3,4)/(4,3)); each isolated blank is its own range.
-    expect(run({ option: 'blanks' })).toMatchObject({ ranges: [{ row: 3, col: 3, rowCount: 1, colCount: 1 }, { row: 4, col: 4, rowCount: 1, colCount: 1 }] });
+    expect(run({ option: 'blanks' })).toMatchObject({
+      ranges: [
+        { row: 3, col: 3, rowCount: 1, colCount: 1 },
+        { row: 4, col: 4, rowCount: 1, colCount: 1 },
+      ],
+    });
     sheet.setActiveCell(1, 1);
-    expect(run({ option: 'lastCell' })).toMatchObject({ ranges: [{ row: 4, col: 5, rowCount: 1, colCount: 1 }], active: { row: 4, col: 5 } });
-    expect(run({ option: 'currentRegion' })).toMatchObject({ ranges: [{ row: 0, col: 0, rowCount: 5, colCount: 6 }] });
+    expect(run({ option: 'lastCell' })).toMatchObject({
+      ranges: [{ row: 4, col: 5, rowCount: 1, colCount: 1 }],
+      active: { row: 4, col: 5 },
+    });
+    expect(run({ option: 'currentRegion' })).toMatchObject({
+      ranges: [{ row: 0, col: 0, rowCount: 5, colCount: 6 }],
+    });
   });
 
   it('Precedents (direct) of F2 are B2:E2; All levels walks further', () => {
     sheet.setActiveCell(1, 5);
-    expect(run({ option: 'precedents' })).toMatchObject({ ranges: [{ row: 1, col: 1, rowCount: 1, colCount: 4 }] });
+    expect(run({ option: 'precedents' })).toMatchObject({
+      ranges: [{ row: 1, col: 1, rowCount: 1, colCount: 4 }],
+    });
     sheet.setActiveCell(1, 1);
     const dependents = run({ option: 'dependents' });
-    expect(dependents!.ranges.some((r) => r.col === 5 && r.row === 1)).toBe(true);
+    expect(dependents!.ranges.some((r) => r.col === 5 && r.row === 1)).toBe(
+      true,
+    );
   });
 
   it('Row differences picks the changed rows; Data validation the validated cells', () => {
     sheet.setValue(2, 0, 'North'); // row 3 now equals row 2 in column A
     const rowDiff = run({ option: 'rowDifferences' });
     expect(rowDiff!.ranges.length).toBeGreaterThan(0);
-    const between = (GC.Spread.Sheets as any).ConditionalFormatting.ComparisonOperators.between;
-    sheet.setDataValidator(2, 1, GC.Spread.Sheets.DataValidation.createNumberValidator(between, '0', '1000', true));
-    sheet.setDataValidator(4, 1, GC.Spread.Sheets.DataValidation.createNumberValidator(between, '0', '1000', true));
+    const between = (GC.Spread.Sheets as any).ConditionalFormatting
+      .ComparisonOperators.between;
+    sheet.setDataValidator(
+      2,
+      1,
+      GC.Spread.Sheets.DataValidation.createNumberValidator(
+        between,
+        '0',
+        '1000',
+        true,
+      ),
+    );
+    sheet.setDataValidator(
+      4,
+      1,
+      GC.Spread.Sheets.DataValidation.createNumberValidator(
+        between,
+        '0',
+        '1000',
+        true,
+      ),
+    );
     const validated = run({ option: 'dataValidation' });
-    expect(validated).toMatchObject({ ranges: [{ row: 2, col: 1, rowCount: 3, colCount: 1 }] });
+    expect(validated).toMatchObject({
+      ranges: [{ row: 2, col: 1, rowCount: 3, colCount: 1 }],
+    });
   });
 
   it('Notes finds commented cells; Objects selects the shapes', () => {
     expect(run({ option: 'notes' })).toBeNull();
     sheet.comments.add(1, 1, 'hi');
-    expect(run({ option: 'notes' })).toMatchObject({ ranges: [{ row: 1, col: 1, rowCount: 1, colCount: 1 }] });
+    expect(run({ option: 'notes' })).toMatchObject({
+      ranges: [{ row: 1, col: 1, rowCount: 1, colCount: 1 }],
+    });
     expect(run({ option: 'objects' })).toBeNull();
-    sheet.shapes.add('S1', GC.Spread.Sheets.Shapes.AutoShapeType.rectangle, 10, 10, 30, 30);
+    sheet.shapes.add(
+      'S1',
+      GC.Spread.Sheets.Shapes.AutoShapeType.rectangle,
+      10,
+      10,
+      30,
+      30,
+    );
     run({ option: 'objects' });
     expect(sheet.shapes.all()[0].isSelected()).toBe(true);
   });
@@ -219,11 +353,23 @@ describe('Go To Special selection semantics (trial-measured)', () => {
   it('the gotoSpecial command opens the template and OK with no match reports No cells were found.', () => {
     sheet.setSelection(1, 1, 1, 1);
     sheet.setActiveCell(0, 0);
-    for (let r = 0; r < 200; r++) for (let c = 0; c < 40; c++) sheet.clear(r, c, 1, 1, GC.Spread.Sheets.SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
+    for (let r = 0; r < 200; r++)
+      for (let c = 0; c < 40; c++)
+        sheet.clear(
+          r,
+          c,
+          1,
+          1,
+          GC.Spread.Sheets.SheetArea.viewport,
+          GC.Spread.Sheets.StorageType.data,
+        );
     expect(executeDesignerSpecial(d, 'gotoSpecial', undefined)).toBe(true);
     expect(d.opened[0].name).toBe('gotoSpecialDialogTemplate');
     d.opened[0].ok(special({ option: 'formulas' }));
-    expect(d.boxes[0]).toEqual({ text: 'No cells were found.', title: 'SpreadJS Designer' });
+    expect(d.boxes[0]).toEqual({
+      text: 'No cells were found.',
+      title: 'SpreadJS Designer',
+    });
   });
 });
 
@@ -237,9 +383,19 @@ describe('Insert Function -> Function Arguments', () => {
     const opened: Recorded[] = [];
     const edits: { command: string; arg: any }[] = [];
     const d: any = {
-      gc: GC, getWorkbook: () => workbook, invalidate: () => undefined, _rangePick: null, opened,
-      showDialog: (name: string, data: any, ok: (data: any) => void) => { const r = { name, data, ok }; opened.push(r); return r; },
-      runUndoable: (command: string, arg: any) => { edits.push({ command, arg }); },
+      gc: GC,
+      getWorkbook: () => workbook,
+      invalidate: () => undefined,
+      _rangePick: null,
+      opened,
+      showDialog: (name: string, data: any, ok: (data: any) => void) => {
+        const r = { name, data, ok };
+        opened.push(r);
+        return r;
+      },
+      runUndoable: (command: string, arg: any) => {
+        edits.push({ command, arg });
+      },
       openFunctionArguments: (name: string) => openFunctionArguments(d, name),
       insertFormula: (formula: string) => insertFormula(d, formula),
     };
@@ -249,7 +405,9 @@ describe('Insert Function -> Function Arguments', () => {
     expect(d.opened[1].name).toBe('moreFunctionDialogTemplate');
     d.opened[1].ok({ args: ['=B1', '=D1'] });
     // The trial's `Insert Function -> Function Arguments -> OK` chain lands as one undoable cell edit.
-    expect(edits).toEqual([{ command: 'editCell', arg: { row: 0, col: 0, value: '=SUM(B1,D1)' } }]);
+    expect(edits).toEqual([
+      { command: 'editCell', arg: { row: 0, col: 0, value: '=SUM(B1,D1)' } },
+    ]);
     workbook.destroy?.();
   });
 });
@@ -271,34 +429,76 @@ describe('Series dialog', () => {
   it('the series command opens fillSeriesDialogTemplate defaulting to Columns/Linear', () => {
     expect(executeDesignerSpecial(d, 'series', undefined)).toBe(true);
     expect(d.opened[0].name).toBe('fillSeriesDialogTemplate');
-    expect(d.opened[0].data).toMatchObject({ seriesIn: 'columns', type: 'linear', step: '1' });
+    expect(d.opened[0].data).toMatchObject({
+      seriesIn: 'columns',
+      type: 'linear',
+      step: '1',
+    });
   });
 
   it('Linear step 1 fills 120..126 down the selection (trial parity)', () => {
     showSeries(d);
-    d.opened[0].ok({ seriesIn: 'columns', type: 'linear', unit: 'day', trend: false, step: '1', stop: '' });
-    expect(Array.from({ length: 7 }, (_, i) => sheet.getValue(1 + i, 1))).toEqual([120, 121, 122, 123, 124, 125, 126]);
+    d.opened[0].ok({
+      seriesIn: 'columns',
+      type: 'linear',
+      unit: 'day',
+      trend: false,
+      step: '1',
+      stop: '',
+    });
+    expect(
+      Array.from({ length: 7 }, (_, i) => sheet.getValue(1 + i, 1)),
+    ).toEqual([120, 121, 122, 123, 124, 125, 126]);
   });
 
   it('Growth step 2 and a Stop Value stop the fill before the first value past it', () => {
     showSeries(d);
-    d.opened[0].ok({ seriesIn: 'columns', type: 'growth', unit: 'day', trend: false, step: '2', stop: '400' });
-    expect(Array.from({ length: 7 }, (_, i) => sheet.getValue(1 + i, 1))).toEqual([120, 240, null, null, null, null, null]);
+    d.opened[0].ok({
+      seriesIn: 'columns',
+      type: 'growth',
+      unit: 'day',
+      trend: false,
+      step: '2',
+      stop: '400',
+    });
+    expect(
+      Array.from({ length: 7 }, (_, i) => sheet.getValue(1 + i, 1)),
+    ).toEqual([120, 240, null, null, null, null, null]);
   });
 
   it('Rows fills to the right', () => {
     sheet.setSelection(1, 1, 1, 4);
     showSeries(d);
-    d.opened[0].ok({ seriesIn: 'rows', type: 'linear', unit: 'day', trend: false, step: '5', stop: '' });
-    expect(Array.from({ length: 4 }, (_, i) => sheet.getValue(1, 1 + i))).toEqual([120, 125, 130, 135]);
+    d.opened[0].ok({
+      seriesIn: 'rows',
+      type: 'linear',
+      unit: 'day',
+      trend: false,
+      step: '5',
+      stop: '',
+    });
+    expect(
+      Array.from({ length: 4 }, (_, i) => sheet.getValue(1, 1 + i)),
+    ).toEqual([120, 125, 130, 135]);
   });
 
   it('the trial keeps the last dialog options: after a column fill a 1x4 selection still opens on Columns', () => {
     showSeries(d);
-    d.opened[0].ok({ seriesIn: 'columns', type: 'linear', unit: 'day', trend: false, step: '1', stop: '' });
+    d.opened[0].ok({
+      seriesIn: 'columns',
+      type: 'linear',
+      unit: 'day',
+      trend: false,
+      step: '1',
+      stop: '',
+    });
     sheet.setSelection(1, 1, 1, 4);
     showSeries(d);
-    expect(d.opened[1].data).toMatchObject({ seriesIn: 'columns', type: 'linear', step: '1' });
+    expect(d.opened[1].data).toMatchObject({
+      seriesIn: 'columns',
+      type: 'linear',
+      step: '1',
+    });
   });
 });
 
@@ -317,22 +517,42 @@ describe('formula bar: fx button and name box dropdown', () => {
     designer = {
       gc: GC,
       getWorkbook: () => workbook,
-      subscribe: (cb: () => void) => { listeners.add(cb); return (): void => { listeners.delete(cb); }; },
+      subscribe: (cb: () => void) => {
+        listeners.add(cb);
+        return (): void => {
+          listeners.delete(cb);
+        };
+      },
       getVersion: () => version,
-      invalidate: () => { version++; for (const cb of listeners) cb(); },
+      invalidate: () => {
+        version++;
+        for (const cb of listeners) cb();
+      },
       commitReference: () => undefined,
       commitFormula: () => undefined,
       showMessageBox: () => undefined,
-      showInsertFunction: () => { designer.insertFunctionCalls = (designer.insertFunctionCalls ?? 0) + 1; },
+      showInsertFunction: () => {
+        designer.insertFunctionCalls = (designer.insertFunctionCalls ?? 0) + 1;
+      },
       insertFunctionCalls: 0,
-      setNameBoxSelection: (name: string, row: number, col: number) => { designer._nameBox = { name, row, col }; },
+      setNameBoxSelection: (name: string, row: number, col: number) => {
+        designer._nameBox = { name, row, col };
+      },
       getNameBoxSelection: () => designer._nameBox ?? null,
       _formulaInsertion: null,
     };
     host = document.createElement('div');
     document.body.append(host);
     root = createRoot(host);
-    act(() => root.render(React.createElement(DesignerContext.Provider, { value: designer }, React.createElement(FormulaBar))));
+    act(() =>
+      root.render(
+        React.createElement(
+          DesignerContext.Provider,
+          { value: designer },
+          React.createElement(FormulaBar),
+        ),
+      ),
+    );
   });
 
   afterEach(() => {
@@ -342,7 +562,13 @@ describe('formula bar: fx button and name box dropdown', () => {
   });
 
   it('the fx button opens the Insert Function dialog', () => {
-    act(() => host.querySelector<HTMLButtonElement>('button[aria-label="Insert Function"]')!.click());
+    act(() =>
+      host
+        .querySelector<HTMLButtonElement>(
+          'button[aria-label="Insert Function"]',
+        )!
+        .click(),
+    );
     expect(designer.insertFunctionCalls).toBe(1);
   });
 
@@ -352,13 +578,32 @@ describe('formula bar: fx button and name box dropdown', () => {
     workbook.addCustomName('Sales', "='Sheet1'!$B$2:$B$5", 0, 0);
     sheet.addCustomName('NorthCell', "='Sheet1'!$B$2", 0, 0);
     act(() => designer.invalidate());
-    expect(document.querySelector('[role="listbox"][aria-label="Name Box Dropdown"]')).toBeNull();
-    await act(async () => { host.querySelector<HTMLElement>('button[aria-label="Name Box Dropdown"]')!.click(); });
-    const items = [...document.querySelectorAll('[role="listbox"][aria-label="Name Box Dropdown"] [role="option"]')];
-    expect(items.map((item) => item.textContent)).toEqual(['NorthCell', 'Sales']);
+    expect(
+      document.querySelector(
+        '[role="listbox"][aria-label="Name Box Dropdown"]',
+      ),
+    ).toBeNull();
+    await act(async () => {
+      host
+        .querySelector<HTMLElement>('button[aria-label="Name Box Dropdown"]')!
+        .click();
+    });
+    const items = [
+      ...document.querySelectorAll(
+        '[role="listbox"][aria-label="Name Box Dropdown"] [role="option"]',
+      ),
+    ];
+    expect(items.map((item) => item.textContent)).toEqual([
+      'NorthCell',
+      'Sales',
+    ]);
     act(() => (items[1] as HTMLElement).click());
-    expect(sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount])).toEqual([[1, 1, 4, 1]]);
+    expect(
+      sheet.getSelections().map((r) => [r.row, r.col, r.rowCount, r.colCount]),
+    ).toEqual([[1, 1, 4, 1]]);
     expect(designer._nameBox).toEqual({ name: 'Sales', row: 1, col: 1 });
-    expect(host.querySelector<HTMLInputElement>('.gc-name-box-selector')!.value).toBe('Sales');
+    expect(
+      host.querySelector<HTMLInputElement>('.gc-name-box-selector')!.value,
+    ).toBe('Sales');
   });
 });

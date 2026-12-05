@@ -7,7 +7,12 @@ import { ribbonMenuTheme } from './ribbon-menu-theme.ts';
 import { RIBBON_ICON } from '../shell/icon-sizes.ts';
 
 const functionCategoryCommands = new Set([
-  'formulaFinancial', 'logicalFormula', 'formulaText', 'formulaDateTime', 'formulaLookupReference', 'formulaMathTrig',
+  'formulaFinancial',
+  'logicalFormula',
+  'formulaText',
+  'formulaDateTime',
+  'formulaLookupReference',
+  'formulaMathTrig',
 ]);
 
 interface ListDropdownMenuProps {
@@ -26,14 +31,25 @@ export const ListDropdownMenu: FC<ListDropdownMenuProps> = ({ command }) => {
     const label = resource(designer, String(entry.text ?? value));
     if (String(state.value ?? '') === value) selectedKeys.push(key);
     return {
-      key, label, 'aria-label': label,
+      key,
+      label,
+      'aria-label': label,
       // The wrapper keeps the menu library's icon class off the svg, whose class names the artwork.
-      icon: entry.iconClass ? <span className="os-ribbon-menu-icon"><DesignerIcon className={entry.iconClass} size={Math.max(RIBBON_ICON, token.fontSizeLG)} /></span> : undefined,
+      icon: entry.iconClass ? (
+        <span className="os-ribbon-menu-icon">
+          <DesignerIcon
+            className={entry.iconClass}
+            size={Math.max(RIBBON_ICON, token.fontSizeLG)}
+          />
+        </span>
+      ) : undefined,
       onClick: () => {
         designer.openMenu = null;
-        if (functionCategoryCommands.has(command)) designer.insertFunctionText(value);
+        if (functionCategoryCommands.has(command))
+          designer.insertFunctionText(value);
         else if (command === 'moreFunctions') designer.showInsertFunction();
-        else designer.executeCommand(command, command, entry.value ?? entry.text);
+        else
+          designer.executeCommand(command, command, entry.value ?? entry.text);
         designer.invalidate();
       },
     };
@@ -41,7 +57,12 @@ export const ListDropdownMenu: FC<ListDropdownMenuProps> = ({ command }) => {
   return (
     <div className="os-ribbon-command-menu">
       <ConfigProvider theme={ribbonMenuTheme}>
-        <Menu mode="vertical" items={items} selectedKeys={selectedKeys} style={{ borderInlineEnd: 0 }} />
+        <Menu
+          mode="vertical"
+          items={items}
+          selectedKeys={selectedKeys}
+          style={{ borderInlineEnd: 0 }}
+        />
       </ConfigProvider>
     </div>
   );

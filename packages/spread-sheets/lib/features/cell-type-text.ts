@@ -19,11 +19,17 @@ export class Text extends Base {
   }
   override fromJSON(settings: unknown): void {
     const json = asRecord(deserializeValue(settings));
-    if (json.allowOverflow !== undefined) this.allowOverflow = !!json.allowOverflow;
-    if (json.editorType !== undefined) this.editorType = Number(json.editorType);
+    if (json.allowOverflow !== undefined)
+      this.allowOverflow = !!json.allowOverflow;
+    if (json.editorType !== undefined)
+      this.editorType = Number(json.editorType);
   }
   override toJSON(): JsonRecord {
     // Trial key order (probe f40ct6-registry): `allowOverflow` comes before the type id.
-    return { allowOverflow: this.allowOverflow, typeName: this.typeName, editorType: this.editorType };
+    return {
+      allowOverflow: this.allowOverflow,
+      typeName: this.typeName,
+      editorType: this.editorType,
+    };
   }
 }

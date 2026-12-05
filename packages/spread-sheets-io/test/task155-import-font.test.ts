@@ -29,17 +29,59 @@ const WRITTEN: [string, Record<string, unknown>][] = [
 ];
 
 const EXPECTED: Record<string, [string, string, string, string, string]> = {
-  'bold 11pt Calibri': ['normal bold 14.6667px Calibri', '14.6667px', 'bold', 'normal', 'Calibri'],
-  '20px Arial': ['normal normal 20px Arial', '20px', 'normal', 'normal', 'Arial'],
-  'italic 12pt "Times New Roman"': ['italic normal 16px \'Times New Roman\'', '16px', 'normal', 'italic', '\'Times New Roman\''],
-  bold: ['normal bold 14.6667px Calibri', '14.6667px', 'bold', 'normal', 'Calibri'],
-  '14pt': ['normal normal 18.6667px Calibri', '18.6667px', 'normal', 'normal', 'Calibri'],
-  Georgia: ['normal normal 14.6667px Georgia', '14.6667px', 'normal', 'normal', 'Georgia'],
-  'normal normal 11pt Calibri': ['normal normal 14.6667px Calibri', '14.6667px', 'normal', 'normal', 'Calibri'],
+  'bold 11pt Calibri': [
+    'normal bold 14.6667px Calibri',
+    '14.6667px',
+    'bold',
+    'normal',
+    'Calibri',
+  ],
+  '20px Arial': [
+    'normal normal 20px Arial',
+    '20px',
+    'normal',
+    'normal',
+    'Arial',
+  ],
+  'italic 12pt "Times New Roman"': [
+    "italic normal 16px 'Times New Roman'",
+    '16px',
+    'normal',
+    'italic',
+    "'Times New Roman'",
+  ],
+  bold: [
+    'normal bold 14.6667px Calibri',
+    '14.6667px',
+    'bold',
+    'normal',
+    'Calibri',
+  ],
+  '14pt': [
+    'normal normal 18.6667px Calibri',
+    '18.6667px',
+    'normal',
+    'normal',
+    'Calibri',
+  ],
+  Georgia: [
+    'normal normal 14.6667px Georgia',
+    '14.6667px',
+    'normal',
+    'normal',
+    'Georgia',
+  ],
+  'normal normal 11pt Calibri': [
+    'normal normal 14.6667px Calibri',
+    '14.6667px',
+    'normal',
+    'normal',
+    'Calibri',
+  ],
 };
 
 describe('TASK 155 item 10: the imported XLSX font', () => {
-  it('reads back the trial\'s resolved long-hands (px sizes, defaults filled in)', async () => {
+  it("reads back the trial's resolved long-hands (px sizes, defaults filled in)", async () => {
     const source = new Workbook();
     const sheet = source.getActiveSheet();
     WRITTEN.forEach(([label, members], row) => {

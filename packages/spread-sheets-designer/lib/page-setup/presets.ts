@@ -1,7 +1,24 @@
 /** Margins presets (hundredths of an inch) as shown by the trial's menu. */
-export const MARGIN_PRESETS: Record<'Normal' | 'Wide' | 'Narrow', { top: number; bottom: number; left: number; right: number; header: number; footer: number }> = {
+export const MARGIN_PRESETS: Record<
+  'Normal' | 'Wide' | 'Narrow',
+  {
+    top: number;
+    bottom: number;
+    left: number;
+    right: number;
+    header: number;
+    footer: number;
+  }
+> = {
   Normal: { top: 75, bottom: 75, left: 70, right: 70, header: 30, footer: 30 },
-  Wide: { top: 100, bottom: 100, left: 100, right: 100, header: 50, footer: 50 },
+  Wide: {
+    top: 100,
+    bottom: 100,
+    left: 100,
+    right: 100,
+    header: 50,
+    footer: 50,
+  },
   Narrow: { top: 75, bottom: 75, left: 25, right: 25, header: 30, footer: 30 },
 };
 

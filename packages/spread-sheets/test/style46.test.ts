@@ -9,16 +9,58 @@
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 
-const { Style, Workbook, ImageLayout, HorizontalAlign, VerticalAlign } = GC.Spread.Sheets;
+const { Style, Workbook, ImageLayout, HorizontalAlign, VerticalAlign } =
+  GC.Spread.Sheets;
 
 const trialMembers = [
-  'allowEditInCell', 'applyAlignment', 'applyBorder', 'applyFill', 'applyFont', 'applyNumberFormat',
-  'applyProtection', 'backColor', 'backgroundImage', 'backgroundImageLayout', 'borderBottom', 'borderLeft',
-  'borderRadius', 'borderRight', 'borderTop', 'cellButtons', 'cellPadding', 'cellType', 'decoration',
-  'diagonalDown', 'diagonalUp', 'dropDowns', 'fontFamily', 'fontSize', 'fontStyle', 'fontWeight',
-  'foreColor', 'formatter', 'hAlign', 'hidden', 'imeMode', 'isVerticalText', 'labelOptions', 'locked',
-  'mask', 'name', 'parentName', 'showEllipsis', 'shrinkToFit', 'tabStop', 'textDecoration', 'textDirection',
-  'textIndent', 'textOrientation', 'themeFont', 'vAlign', 'watermark', 'wordWrap',
+  'allowEditInCell',
+  'applyAlignment',
+  'applyBorder',
+  'applyFill',
+  'applyFont',
+  'applyNumberFormat',
+  'applyProtection',
+  'backColor',
+  'backgroundImage',
+  'backgroundImageLayout',
+  'borderBottom',
+  'borderLeft',
+  'borderRadius',
+  'borderRight',
+  'borderTop',
+  'cellButtons',
+  'cellPadding',
+  'cellType',
+  'decoration',
+  'diagonalDown',
+  'diagonalUp',
+  'dropDowns',
+  'fontFamily',
+  'fontSize',
+  'fontStyle',
+  'fontWeight',
+  'foreColor',
+  'formatter',
+  'hAlign',
+  'hidden',
+  'imeMode',
+  'isVerticalText',
+  'labelOptions',
+  'locked',
+  'mask',
+  'name',
+  'parentName',
+  'showEllipsis',
+  'shrinkToFit',
+  'tabStop',
+  'textDecoration',
+  'textDirection',
+  'textIndent',
+  'textOrientation',
+  'themeFont',
+  'vAlign',
+  'watermark',
+  'wordWrap',
 ];
 
 describe('Style members behave like the trial (TASK 46 probe)', () => {
@@ -70,7 +112,13 @@ describe('Style members behave like the trial (TASK 46 probe)', () => {
   });
 
   it('keeps the constructor positional-argument shape and writes the composite font', () => {
-    const style = new Style('red', 'blue', HorizontalAlign.left, VerticalAlign.top, '12px Arial');
+    const style = new Style(
+      'red',
+      'blue',
+      HorizontalAlign.left,
+      VerticalAlign.top,
+      '12px Arial',
+    );
     expect(HorizontalAlign.left).toBe(0);
     expect(VerticalAlign.top).toBe(0);
     expect(style.toJSON()).toEqual({
@@ -96,20 +144,93 @@ describe('Style members behave like the trial (TASK 46 probe)', () => {
   });
 
   it('accepts the single-options-object constructor like the trial', () => {
-    const style = new Style({ backColor: 'green', applyFill: false, name: 'optstyle' });
-    expect(style.toJSON()).toEqual({ backColor: 'green', name: 'optstyle', applyFill: false });
+    const style = new Style({
+      backColor: 'green',
+      applyFill: false,
+      name: 'optstyle',
+    });
+    expect(style.toJSON()).toEqual({
+      backColor: 'green',
+      name: 'optstyle',
+      applyFill: false,
+    });
   });
 
   it('composes the font shorthand from any subset of the font parts (trial values)', () => {
-    const cases: [string, (style: InstanceType<typeof Style>) => void, Record<string, unknown>][] = [
-      ['sizeOnly', (s) => { s.fontSize = '11pt'; }, { font: '11pt', fontSize: '11pt' }],
-      ['styleOnly', (s) => { s.fontStyle = 'italic'; }, { font: 'italic', fontStyle: 'italic' }],
-      ['weightOnly', (s) => { s.fontWeight = 'bold'; }, { font: 'bold', fontWeight: 'bold' }],
-      ['sizeFamily', (s) => { s.fontSize = '11pt'; s.fontFamily = 'Calibri'; }, { font: '11pt Calibri', fontSize: '11pt', fontFamily: 'Calibri' }],
-      ['fullCombo', (s) => { s.fontStyle = 'italic'; s.fontWeight = 'bold'; s.fontSize = '11pt'; s.fontFamily = 'Calibri'; }, { font: 'italic bold 11pt Calibri', fontStyle: 'italic', fontWeight: 'bold', fontSize: '11pt', fontFamily: 'Calibri' }],
-      ['fontThenFamily', (s) => { s.font = '12px Arial'; s.fontFamily = 'Georgia'; }, { font: '12px Georgia', fontSize: '12px', fontFamily: 'Georgia' }],
-      ['fontThenSize', (s) => { s.font = '12px Arial'; s.fontSize = '20px'; }, { font: '20px Arial', fontSize: '20px', fontFamily: 'Arial' }],
-      ['familyThenFont', (s) => { s.fontFamily = 'Georgia'; s.font = '12px Arial'; }, { font: '12px Arial', fontSize: '12px', fontFamily: 'Arial' }],
+    const cases: [
+      string,
+      (style: InstanceType<typeof Style>) => void,
+      Record<string, unknown>,
+    ][] = [
+      [
+        'sizeOnly',
+        (s) => {
+          s.fontSize = '11pt';
+        },
+        { font: '11pt', fontSize: '11pt' },
+      ],
+      [
+        'styleOnly',
+        (s) => {
+          s.fontStyle = 'italic';
+        },
+        { font: 'italic', fontStyle: 'italic' },
+      ],
+      [
+        'weightOnly',
+        (s) => {
+          s.fontWeight = 'bold';
+        },
+        { font: 'bold', fontWeight: 'bold' },
+      ],
+      [
+        'sizeFamily',
+        (s) => {
+          s.fontSize = '11pt';
+          s.fontFamily = 'Calibri';
+        },
+        { font: '11pt Calibri', fontSize: '11pt', fontFamily: 'Calibri' },
+      ],
+      [
+        'fullCombo',
+        (s) => {
+          s.fontStyle = 'italic';
+          s.fontWeight = 'bold';
+          s.fontSize = '11pt';
+          s.fontFamily = 'Calibri';
+        },
+        {
+          font: 'italic bold 11pt Calibri',
+          fontStyle: 'italic',
+          fontWeight: 'bold',
+          fontSize: '11pt',
+          fontFamily: 'Calibri',
+        },
+      ],
+      [
+        'fontThenFamily',
+        (s) => {
+          s.font = '12px Arial';
+          s.fontFamily = 'Georgia';
+        },
+        { font: '12px Georgia', fontSize: '12px', fontFamily: 'Georgia' },
+      ],
+      [
+        'fontThenSize',
+        (s) => {
+          s.font = '12px Arial';
+          s.fontSize = '20px';
+        },
+        { font: '20px Arial', fontSize: '20px', fontFamily: 'Arial' },
+      ],
+      [
+        'familyThenFont',
+        (s) => {
+          s.fontFamily = 'Georgia';
+          s.font = '12px Arial';
+        },
+        { font: '12px Arial', fontSize: '12px', fontFamily: 'Arial' },
+      ],
     ];
     for (const [name, setup, expected] of cases) {
       const style = new Style();
@@ -128,13 +249,28 @@ describe('Style members behave like the trial (TASK 46 probe)', () => {
     b.backColor = 'blue';
     b.fontFamily = 'Arial';
     expect(a.compose(b)).toBeUndefined();
-    expect(a.toJSON()).toEqual({ backColor: 'red', hAlign: 1, font: 'Arial', fontFamily: 'Arial' });
-    expect(b.toJSON()).toEqual({ backColor: 'blue', font: 'Arial', fontFamily: 'Arial' });
+    expect(a.toJSON()).toEqual({
+      backColor: 'red',
+      hAlign: 1,
+      font: 'Arial',
+      fontFamily: 'Arial',
+    });
+    expect(b.toJSON()).toEqual({
+      backColor: 'blue',
+      font: 'Arial',
+      fontFamily: 'Arial',
+    });
     const a4 = new Style();
     a4.backColor = 'red';
     a4.compose(b, new Style({ foreColor: 'green' })); // truthy second argument: source wins
-    expect(a4.toJSON()).toEqual({ backColor: 'blue', font: 'Arial', fontFamily: 'Arial' });
-    expect(() => (a as unknown as { compose(): void }).compose()).toThrow(/labelOptions/);
+    expect(a4.toJSON()).toEqual({
+      backColor: 'blue',
+      font: 'Arial',
+      fontFamily: 'Arial',
+    });
+    expect(() => (a as unknown as { compose(): void }).compose()).toThrow(
+      /labelOptions/,
+    );
     const a3 = new Style();
     a3.backColor = 'red';
     a3.compose([b] as unknown as InstanceType<typeof Style>);
@@ -145,7 +281,13 @@ describe('Style members behave like the trial (TASK 46 probe)', () => {
   });
 
   it('clones like the trial (shorthand font kept, prototype preserved)', () => {
-    const style = new Style('red', 'blue', HorizontalAlign.center, VerticalAlign.center, '12px Arial');
+    const style = new Style(
+      'red',
+      'blue',
+      HorizontalAlign.center,
+      VerticalAlign.center,
+      '12px Arial',
+    );
     const copy = style.clone();
     expect(Object.getPrototypeOf(copy)).toBe(Style.prototype);
     expect(copy.toJSON()).toEqual({
@@ -192,7 +334,12 @@ describe('Style members behave like the trial (TASK 46 probe)', () => {
     ns1.applyFill = true;
     ns1.allowEditInCell = false;
     wb.addNamedStyle(ns1);
-    expect(wb.getNamedStyle('NS1').toJSON()).toEqual({ backColor: 'lime', name: 'NS1', allowEditInCell: false, applyFill: true });
+    expect(wb.getNamedStyle('NS1').toJSON()).toEqual({
+      backColor: 'lime',
+      name: 'NS1',
+      allowEditInCell: false,
+      applyFill: true,
+    });
     const parent = new Style();
     parent.name = 'P1';
     parent.foreColor = 'navy';
@@ -205,10 +352,21 @@ describe('Style members behave like the trial (TASK 46 probe)', () => {
     const sheet = wb.getSheet(0);
     sheet.setStyle(1, 1, 'C1' as unknown as InstanceType<typeof Style>);
     // Trial: getStyle on a named-style reference returns the named style itself.
-    expect(sheet.getStyle(1, 1)!.toJSON()).toEqual({ hAlign: 1, name: 'C1', parentName: 'P1' });
-    const named = (wb.toJSON().namedStyles as Record<string, unknown>[]).map((entry) => ({ ...entry }));
+    expect(sheet.getStyle(1, 1)!.toJSON()).toEqual({
+      hAlign: 1,
+      name: 'C1',
+      parentName: 'P1',
+    });
+    const named = (wb.toJSON().namedStyles as Record<string, unknown>[]).map(
+      (entry) => ({ ...entry }),
+    );
     expect(named).toEqual([
-      { backColor: 'lime', name: 'NS1', allowEditInCell: false, applyFill: true },
+      {
+        backColor: 'lime',
+        name: 'NS1',
+        allowEditInCell: false,
+        applyFill: true,
+      },
       { foreColor: 'navy', name: 'P1' },
       { hAlign: 1, name: 'C1', parentName: 'P1' },
     ]);
@@ -229,10 +387,17 @@ describe('Style members behave like the trial (TASK 46 probe)', () => {
     wb.addNamedStyle(local);
     sheet.setStyleName(1, 2, 'Local46');
     expect(sheet.getStyleName(1, 2)).toBe('Local46');
-    expect(sheet.getStyle(1, 2)!.toJSON()).toEqual({ formatter: '0.00', name: 'Local46', parentName: 'Base46' });
+    expect(sheet.getStyle(1, 2)!.toJSON()).toEqual({
+      formatter: '0.00',
+      name: 'Local46',
+      parentName: 'Base46',
+    });
     sheet.setStyleName(-1, 3, 'Base46');
     expect(sheet.getStyleName(-1, 3)).toBe('Base46');
-    expect(sheet.getStyle(-1, 3)!.toJSON()).toEqual({ foreColor: 'navy', name: 'Base46' });
+    expect(sheet.getStyle(-1, 3)!.toJSON()).toEqual({
+      foreColor: 'navy',
+      name: 'Base46',
+    });
     expect(sheet.getActualStyle(1, 2).toJSON()).toEqual({
       foreColor: 'navy',
       hAlign: 3,
@@ -267,12 +432,21 @@ describe('Style members behave like the trial (TASK 46 probe)', () => {
     const sheet = wb.getSheet(0);
     const cell = sheet.getCell(4, 4);
     // style3:getname probe: `c.applyAlignment is not a function` on the trial.
-    expect((cell as unknown as Record<string, unknown>).applyAlignment).toBeUndefined();
-    expect((cell as unknown as Record<string, unknown>).applyFill).toBeUndefined();
-    expect((cell as unknown as Record<string, unknown>).allowEditInCell).toBeTypeOf('function'); // declared by the contract
+    expect(
+      (cell as unknown as Record<string, unknown>).applyAlignment,
+    ).toBeUndefined();
+    expect(
+      (cell as unknown as Record<string, unknown>).applyFill,
+    ).toBeUndefined();
+    expect(
+      (cell as unknown as Record<string, unknown>).allowEditInCell,
+    ).toBeTypeOf('function'); // declared by the contract
     expect(cell.backColor('green')).toBe(cell);
     expect(cell.backgroundImage('x1')).toBe(cell);
     expect(cell.backgroundImage()).toBe('x1');
-    expect(sheet.getStyle(4, 4)!.toJSON()).toEqual({ backColor: 'green', backgroundImage: 'x1' });
+    expect(sheet.getStyle(4, 4)!.toJSON()).toEqual({
+      backColor: 'green',
+      backgroundImage: 'x1',
+    });
   });
 });

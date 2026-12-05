@@ -4,6 +4,7 @@ Ramo `align/designer2`, base `bdcaef4`, working tree iniziale pulito.
 Perimetro: risposta del supervisore del 2026-12-04 03:10 (commands e 22 file radice indicati); nessuna modifica a UI o barrel pubblico. Applico B7: refactor meccanico, moduli originali aggregatori, nessuna modifica di contratto, test invariati. Registro separato dalle altre tracce.
 
 ## STD-07 — [x] suddivisione
+
 - [x] Tranche 1: comandi foglio, stili, clipboard, data tools e gallery cell styles (`style-actions.ts`, `sheet-actions.ts`, `clipboard-actions.ts`, `data-actions.ts`, `cell-styles.ts`: 1.848 righe). Estratti 47 moduli (max 98 righe) per responsabilità; i cinque file originali sono ora aggregatori espliciti. Separati font, formati, bordi, merge, tab del Format Cells, azioni foglio, paste e stili, data tools, template e gallery stili. Ordine delle operazioni invariato; 82 nomi di export dei cinque aggregatori confrontati prima/dopo, nessuna differenza. Nessuna modifica UI, API, test o gate; nessuna voce di changelog (refactor interno).
   - Baseline: `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` → exit 0, 125 file / 1.106 test.
   - Gate sequenziali dopo il refactor: `npm run build -w @sheetsmith/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @sheetsmith/spread-sheets-designer` → 0; `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
@@ -36,48 +37,50 @@ Perimetro: risposta del supervisore del 2026-12-04 03:10 (commands e 22 file rad
   - Gate sequenziali dopo il refactor: `npm run build -w @sheetsmith/spread-sheets-designer` → 0 (warning bundler sulle direttive di Ant Design); `npm run typecheck -w @sheetsmith/spread-sheets-designer` → 0; `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
 
 ### Inventario STD-07 (wc -l, >100 righe)
+
 Percorsi relativi a `packages/spread-sheets-designer/lib/`.
 
-| File | Righe iniziali | Righe attuali (wc -l) | Stato |
-| --- | ---: | ---: | --- |
-| `commands/actions.ts` | 953 | 11 | diviso |
-| `commands/cell-styles.ts` | 234 | 6 | diviso |
-| `commands/clipboard-actions.ts` | 264 | 6 | diviso |
-| `commands/data-actions.ts` | 240 | 6 | diviso |
-| `commands/index.ts` | 2169 | 57 | diviso |
-| `commands/insert-shape-aspect.ts` | 194 | 194 | eccezione motivata |
-| `commands/insert.ts` | 801 | 20 | diviso |
-| `commands/sheet-actions.ts` | 454 | 12 | diviso |
-| `commands/style-actions.ts` | 656 | 13 | diviso |
-| `context-menu-items.ts` | 494 | 14 | diviso |
-| `context-menu-registry.ts` | 178 | 37 | diviso |
-| `context-menu-registry/entries.ts` | — | 144 | eccezione motivata |
-| `contextual-actions.ts` | 992 | 41 | diviso |
-| `contextual-ribbon.ts` | 430 | 31 | diviso |
-| `core-internals.ts` | 706 | 49 | diviso |
-| `data-engine.ts` | 653 | 18 | diviso |
-| `defined-names.ts` | 161 | 6 | diviso |
-| `designer-api.ts` | 513 | 47 | diviso |
-| `designer-commands.ts` | 909 | 8 | diviso |
-| `designer-conditional-formatting.ts` | 557 | 24 | diviso |
-| `designer-custom-styles.ts` | 386 | 18 | diviso |
-| `designer-events.ts` | 256 | 41 | diviso |
-| `designer-file.ts` | 388 | 21 | diviso |
-| `designer-shapes.ts` | 662 | 19 | diviso |
-| `designer-state.ts` | 673 | 13 | diviso |
-| `designer-undo.ts` | 237 | 10 | diviso |
-| `find.ts` | 247 | 86 | diviso |
-| `function-library.ts` | 575 | 24 | diviso |
-| `function-library/category-functions.ts` | — | 112 | eccezione motivata |
-| `function-library/ribbon-category-functions.ts` | — | 107 | eccezione motivata |
-| `page-setup.ts` | 326 | 14 | diviso |
-| `pivot-designer.ts` | 1266 | 65 | diviso |
-| `pivot-ribbon.ts` | 562 | 13 | diviso |
-| `settings-model.ts` | 579 | 19 | diviso |
+| File                                            | Righe iniziali | Righe attuali (wc -l) | Stato              |
+| ----------------------------------------------- | -------------: | --------------------: | ------------------ |
+| `commands/actions.ts`                           |            953 |                    11 | diviso             |
+| `commands/cell-styles.ts`                       |            234 |                     6 | diviso             |
+| `commands/clipboard-actions.ts`                 |            264 |                     6 | diviso             |
+| `commands/data-actions.ts`                      |            240 |                     6 | diviso             |
+| `commands/index.ts`                             |           2169 |                    57 | diviso             |
+| `commands/insert-shape-aspect.ts`               |            194 |                   194 | eccezione motivata |
+| `commands/insert.ts`                            |            801 |                    20 | diviso             |
+| `commands/sheet-actions.ts`                     |            454 |                    12 | diviso             |
+| `commands/style-actions.ts`                     |            656 |                    13 | diviso             |
+| `context-menu-items.ts`                         |            494 |                    14 | diviso             |
+| `context-menu-registry.ts`                      |            178 |                    37 | diviso             |
+| `context-menu-registry/entries.ts`              |              — |                   144 | eccezione motivata |
+| `contextual-actions.ts`                         |            992 |                    41 | diviso             |
+| `contextual-ribbon.ts`                          |            430 |                    31 | diviso             |
+| `core-internals.ts`                             |            706 |                    49 | diviso             |
+| `data-engine.ts`                                |            653 |                    18 | diviso             |
+| `defined-names.ts`                              |            161 |                     6 | diviso             |
+| `designer-api.ts`                               |            513 |                    47 | diviso             |
+| `designer-commands.ts`                          |            909 |                     8 | diviso             |
+| `designer-conditional-formatting.ts`            |            557 |                    24 | diviso             |
+| `designer-custom-styles.ts`                     |            386 |                    18 | diviso             |
+| `designer-events.ts`                            |            256 |                    41 | diviso             |
+| `designer-file.ts`                              |            388 |                    21 | diviso             |
+| `designer-shapes.ts`                            |            662 |                    19 | diviso             |
+| `designer-state.ts`                             |            673 |                    13 | diviso             |
+| `designer-undo.ts`                              |            237 |                    10 | diviso             |
+| `find.ts`                                       |            247 |                    86 | diviso             |
+| `function-library.ts`                           |            575 |                    24 | diviso             |
+| `function-library/category-functions.ts`        |              — |                   112 | eccezione motivata |
+| `function-library/ribbon-category-functions.ts` |              — |                   107 | eccezione motivata |
+| `page-setup.ts`                                 |            326 |                    14 | diviso             |
+| `pivot-designer.ts`                             |           1266 |                    65 | diviso             |
+| `pivot-ribbon.ts`                               |            562 |                    13 | diviso             |
+| `settings-model.ts`                             |            579 |                    19 | diviso             |
 
 Riepilogo finale STD-07: 30 divisi, 4 eccezioni motivate, 0 da fare. Controllo wc -l sull’intero perimetro (aggregatori e sottocartelle): tutti i file di codice sono entro le 100 righe; superano la soglia solo i quattro cataloghi documentati (194, 144, 112, 107 righe). STD-07 concluso. Riprendere da STD-09 nella prossima sessione.
 
 ## STD-09 — [x] stile TypeScript
+
 - [x] Tranche 1: comandi stile, foglio, clipboard, dati e gallery stili (`commands/{style-actions,sheet-actions,clipboard-actions,data-actions,cell-styles}/`, inclusi gli aggregatori; 52 file, 2.020 righe esaminate, 25 sorgenti modificati). Inventario AST prima/dopo: 0 → 0 `any` espliciti, 49 → 26 cast (restanti motivati inline), 19 → 0 nodi di ternari annidati, 4 → 0 catene if/else oltre tre rami. Rimossi cast ridondanti a enum e tipi già noti; tipizzati i confini dei draft, mantenute le forme runtime dei payload (in particolare il range clipboard parziale, i null di cancellazione e le maschere StorageType), usati switch/helper per i rami senza alterare fallback, valutazione e letture del workbook. Naming locale mirato; conservata la notazione convenzionale row/col e r/c delle coordinate del foglio, senza rinomine cosmetiche. Le date restano STD-10/B6. Confronto AST delle 55 dichiarazioni esportate nei 25 sorgenti modificati: firme e nomi identici. Tutti i file di codice trattati restano entro 100 righe (max 98). Nessun cambio UI, API, test o gate; nessuna voce di changelog (refactor interno).
   - Baseline: `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test.
   - Gate sequenziali finali: `npm run build -w @sheetsmith/spread-sheets-designer` → 0 (warning bundler sulle direttive Ant Design, nessun errore TS); `npm run typecheck -w @sheetsmith/spread-sheets-designer` → 0; `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
@@ -110,9 +113,11 @@ Riepilogo finale STD-07: 30 divisi, 4 eccezioni motivate, 0 da fare. Controllo w
   - Gate sequenziali finali: `npm run build -w @sheetsmith/spread-sheets-designer` → 0 (warning bundler sulle direttive Ant Design, nessun errore TS); `npm run typecheck -w @sheetsmith/spread-sheets-designer` → 0; `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` → 0, 125 file / 1.106 test (conteggi identici); `npm run lint` → 0. Nessun test modificato, core non toccato.
 
 ### Riepilogo finale della traccia
+
 Inventario AST e wc -l su tutto il perimetro a fine STD-09: 488 file TypeScript, 20.855 righe, zero `any` espliciti, zero catene di ternari diretti e zero catene if/else oltre tre rami. Restano 139 cast motivati nelle rispettive tranche; tre condizionali indipendenti per gli spread delle proprietà opzionali di `mask` in `commands/style-actions/format-cell-options.ts` sono contenuti nel ramo oggetto di un altro condizionale, non sono una catena di decisioni annidate (conservati per mantenere la costruzione condizionale del payload). I soli file oltre 100 righe sono i quattro cataloghi di dati già esentati: 194, 144, 112, 107 righe; codice max 100. STD-07 e STD-09 conclusi, nessuna modifica ai test né al barrel pubblico lungo la traccia. La richiesta prestazionale sotto è non bloccante, preesistente e fuori dal refactor.
 
 ## Richieste al supervisore
+
 - Non bloccante — prestazioni Find/Replace: in `find/collect-results.ts` l'ordine di visita materializza già alla baseline tutte le coppie riga/colonna con due `Array.from(...).flat()`, O(righe×colonne). Questa tranche modifica esclusivamente la tipizzazione delle tuple (token JS identici), senza introdurre ulteriori allocazioni. Da valutare un intervento prestazionale dedicato con visita incrementale e verifica su fogli virtuali grandi, fuori dal refactor di stile STD-09.
 
 STATO: TRACCIA COMPLETATA

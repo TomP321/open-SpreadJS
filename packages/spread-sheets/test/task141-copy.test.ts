@@ -17,11 +17,19 @@ const { Workbook } = GC.Spread.Sheets;
 
 stubCanvas2d();
 
-type ViewLike = { root: HTMLElement; copiedRange?: unknown; interaction?: Interaction; sheet?: unknown };
+type ViewLike = {
+  root: HTMLElement;
+  copiedRange?: unknown;
+  interaction?: Interaction;
+  sheet?: unknown;
+};
 
 function attached() {
   const host = document.createElement('div');
-  Object.defineProperties(host, { clientWidth: { configurable: true, value: 640 }, clientHeight: { configurable: true, value: 480 } });
+  Object.defineProperties(host, {
+    clientWidth: { configurable: true, value: 640 },
+    clientHeight: { configurable: true, value: 480 },
+  });
   document.body.append(host);
   const wb = new Workbook(host);
   const sheet = wb.getActiveSheet();
@@ -33,7 +41,10 @@ function clipboardEvent(type: string, data: Record<string, string> = {}) {
   const store = new Map<string, string>(Object.entries(data));
   const event = new Event(type, { bubbles: true, cancelable: true });
   Object.defineProperty(event, 'clipboardData', {
-    value: { setData: (t: string, v: string) => void store.set(t, v), getData: (t: string) => store.get(t) ?? '' },
+    value: {
+      setData: (t: string, v: string) => void store.set(t, v),
+      getData: (t: string) => store.get(t) ?? '',
+    },
   });
   return event;
 }
@@ -59,7 +70,14 @@ it('keyboard-copies a 1000x20 formatted block in one payload pass within budget 
   interaction.focusKeyboard();
   const sink = interaction.keyboardSink;
   const t0 = performance.now();
-  sink.dispatchEvent(new KeyboardEvent('keydown', { key: 'c', code: 'KeyC', ctrlKey: true, bubbles: true })); // the chord pass
+  sink.dispatchEvent(
+    new KeyboardEvent('keydown', {
+      key: 'c',
+      code: 'KeyC',
+      ctrlKey: true,
+      bubbles: true,
+    }),
+  ); // the chord pass
   const tKey = performance.now() - t0;
   const event = clipboardEvent('copy');
   const t1 = performance.now();
@@ -68,7 +86,9 @@ it('keyboard-copies a 1000x20 formatted block in one payload pass within budget 
   const ms = performance.now() - t0;
   wb.resumeEvent();
   expect(event.defaultPrevented).toBe(true);
-  const data = (event as unknown as { clipboardData: { getData: (t: string) => string } }).clipboardData;
+  const data = (
+    event as unknown as { clipboardData: { getData: (t: string) => string } }
+  ).clipboardData;
   const text = data.getData('text/plain');
   const lines = text.split('\r\n');
   expect(lines.length).toBe(1001); // every row + the trailing CRLF (TASK 125 contract)

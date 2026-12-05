@@ -9,7 +9,10 @@ import type { DesignerApi } from '../lib/designer-api.ts';
 import { extendView } from '../lib/core-internals.ts';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: () => null,
+  configurable: true,
+});
 
 function makeDesigner(workbook: GC.Spread.Sheets.Workbook) {
   let version = 0;
@@ -19,9 +22,14 @@ function makeDesigner(workbook: GC.Spread.Sheets.Workbook) {
     getVersion: () => version,
     subscribe: (callback: () => void) => {
       listeners.add(callback);
-      return (): void => { listeners.delete(callback); };
+      return (): void => {
+        listeners.delete(callback);
+      };
     },
-    invalidate: () => { version++; for (const callback of listeners) callback(); },
+    invalidate: () => {
+      version++;
+      for (const callback of listeners) callback();
+    },
     resources: {},
     _formulaInsertion: null as { text: string; nonce: number } | null,
   };
@@ -33,10 +41,25 @@ describe('formula bar lifecycle', () => {
   let host: HTMLDivElement;
   let root: ReturnType<typeof createRoot>;
   const events = GC.Spread.Sheets.Events;
-  const input = () => host.querySelector<HTMLInputElement | HTMLTextAreaElement>('.gc-designer-formula-input')!;
-  const mount = () => act(() => root.render(createElement(StrictMode, null,
-    // Only the workbook store and insertion state of the Designer are needed by the bar.
-    createElement(DesignerContext.Provider, { value: designer as unknown as DesignerApi }, createElement(FormulaBar)))));
+  const input = () =>
+    host.querySelector<HTMLInputElement | HTMLTextAreaElement>(
+      '.gc-designer-formula-input',
+    )!;
+  const mount = () =>
+    act(() =>
+      root.render(
+        createElement(
+          StrictMode,
+          null,
+          // Only the workbook store and insertion state of the Designer are needed by the bar.
+          createElement(
+            DesignerContext.Provider,
+            { value: designer as unknown as DesignerApi },
+            createElement(FormulaBar),
+          ),
+        ),
+      ),
+    );
 
   beforeEach(() => {
     workbook = new GC.Spread.Sheets.Workbook();
@@ -57,19 +80,36 @@ describe('formula bar lifecycle', () => {
     const bind = vi.spyOn(workbook, 'bind');
     const unbind = vi.spyOn(workbook, 'unbind');
     mount();
-    const activeBindings = () => bind.mock.calls.filter(([event, handler]) =>
-      !unbind.mock.calls.some(([removedEvent, removedHandler]) => removedEvent === event && removedHandler === handler));
+    const activeBindings = () =>
+      bind.mock.calls.filter(
+        ([event, handler]) =>
+          !unbind.mock.calls.some(
+            ([removedEvent, removedHandler]) =>
+              removedEvent === event && removedHandler === handler,
+          ),
+      );
     const subscribed = activeBindings();
     expect(subscribed.map(([event]) => event)).toEqual([
-      events.EditChange, events.EditEnded, events.SelectionChanged, events.ActiveSheetChanged,
-      events.ValueChanged, events.EnterCell, 'EnterCellInternal', 'ActiveSheetChangedInternal',
+      events.EditChange,
+      events.EditEnded,
+      events.SelectionChanged,
+      events.ActiveSheetChanged,
+      events.ValueChanged,
+      events.EnterCell,
+      'EnterCellInternal',
+      'ActiveSheetChangedInternal',
     ]);
     const sheet = workbook.getActiveSheet();
     act(() => sheet.setActiveCell(15, 2));
-    expect(host.querySelector<HTMLInputElement>('.gc-name-box-selector')!.value).toBe('C16');
+    expect(
+      host.querySelector<HTMLInputElement>('.gc-name-box-selector')!.value,
+    ).toBe('C16');
     vi.spyOn(sheet, 'isEditing').mockReturnValue(true);
     // The core emits this internal event as the cell editor updates its text.
-    const emitter = extendView<{ _emit(event: string, info: { editingText: string }): void }, object>(workbook);
+    const emitter = extendView<
+      { _emit(event: string, info: { editingText: string }): void },
+      object
+    >(workbook);
     act(() => emitter._emit(events.EditChange, { editingText: '=SUM(A1:A3)' }));
     expect(input().value).toBe('=SUM(A1:A3)');
     act(() => designer.invalidate());
@@ -86,9 +126,14 @@ describe('formula bar lifecycle', () => {
     const replacement = new GC.Spread.Sheets.Workbook();
     replacement.getActiveSheet().setFormula(0, 0, 'A2+B2');
     try {
-      act(() => { workbook.fromJSON(replacement.toJSON()); designer.invalidate(); });
+      act(() => {
+        workbook.fromJSON(replacement.toJSON());
+        designer.invalidate();
+      });
       expect(input().value).toBe('=A2+B2');
-      const layer = host.querySelector<HTMLDivElement>('.gc-designer-formula-color-layer')!;
+      const layer = host.querySelector<HTMLDivElement>(
+        '.gc-designer-formula-color-layer',
+      )!;
       input().scrollLeft = 31;
       act(() => designer.invalidate());
       expect(layer.scrollLeft).toBe(31);
@@ -100,7 +145,11 @@ describe('formula bar lifecycle', () => {
   it('applies a pending function insertion and caret during StrictMode replay, cancelling on detach', async () => {
     designer._formulaInsertion = { text: '=SUM(', nonce: 1 };
     mount();
-    await act(async () => { await new Promise<void>(resolve => requestAnimationFrame(() => resolve())); });
+    await act(async () => {
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => resolve()),
+      );
+    });
     expect(input().value).toBe('=SUM(');
     expect(document.activeElement).toBe(input());
     expect([input().selectionStart, input().selectionEnd]).toEqual([5, 5]);

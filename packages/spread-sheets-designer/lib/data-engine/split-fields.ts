@@ -2,12 +2,20 @@ import type { TextToColumnsData } from './types.ts';
 
 /* ------------------------------------------------------ text to columns -- */
 
-const DELIMITER_CHARS: { key: keyof Omit<TextToColumnsData['delimiters'], 'other'>; char: string }[] = [
-  { key: 'tab', char: '\t' }, { key: 'semicolon', char: ';' }, { key: 'comma', char: ',' }, { key: 'space', char: ' ' },
+const DELIMITER_CHARS: {
+  key: keyof Omit<TextToColumnsData['delimiters'], 'other'>;
+  char: string;
+}[] = [
+  { key: 'tab', char: '\t' },
+  { key: 'semicolon', char: ';' },
+  { key: 'comma', char: ',' },
+  { key: 'space', char: ' ' },
 ];
 
 export function delimiterChars(data: TextToColumnsData): string[] {
-  const chars = DELIMITER_CHARS.filter((entry) => data.delimiters[entry.key]).map((entry) => entry.char);
+  const chars = DELIMITER_CHARS.filter(
+    (entry) => data.delimiters[entry.key],
+  ).map((entry) => entry.char);
   if (data.delimiters.other) chars.push(data.delimiters.other);
   return chars;
 }
@@ -24,7 +32,12 @@ export function delimiterChars(data: TextToColumnsData): string[] {
  *    `a` | `b`), and the delimiter that then follows is kept as the first
  *    character of the next field (`"a""b",c` -> `a` | `b` | `,c`).
  */
-export function parseDelimited(text: string, chars: string[], qualifier: string, consecutive: boolean): string[] {
+export function parseDelimited(
+  text: string,
+  chars: string[],
+  qualifier: string,
+  consecutive: boolean,
+): string[] {
   if (!chars.length) return [text];
   const fields: string[] = [];
   const isDelim = (char: string): boolean => chars.includes(char);
@@ -40,7 +53,10 @@ export function parseDelimited(text: string, chars: string[], qualifier: string,
     if (qualifier && char === qualifier) {
       if (!quoted) {
         // A quote after text closes that field and opens a qualified one.
-        if (field !== '') { fields.push(field); field = ''; }
+        if (field !== '') {
+          fields.push(field);
+          field = '';
+        }
         if (afterQuote) afterAdjacentQuote = true;
         quoted = true;
       } else if (afterAdjacentQuote) {
@@ -55,11 +71,16 @@ export function parseDelimited(text: string, chars: string[], qualifier: string,
     }
     afterQuote = false;
     if (!quoted && isDelim(char)) {
-      if (afterAdjacentQuote) { field += char; index++; continue; }
+      if (afterAdjacentQuote) {
+        field += char;
+        index++;
+        continue;
+      }
       fields.push(field);
       field = '';
       index++;
-      if (consecutive) while (index < text.length && isDelim(text[index]!)) index++;
+      if (consecutive)
+        while (index < text.length && isDelim(text[index]!)) index++;
       continue;
     }
     field += char;
@@ -71,17 +92,28 @@ export function parseDelimited(text: string, chars: string[], qualifier: string,
 }
 
 export function parseFixedWidth(text: string, breaks: number[]): string[] {
-  const sorted = [...new Set(breaks)].filter((n) => n > 0 && n < text.length).sort((a, b) => a - b);
+  const sorted = [...new Set(breaks)]
+    .filter((n) => n > 0 && n < text.length)
+    .sort((a, b) => a - b);
   const parts: string[] = [];
   let previous = 0;
-  for (const at of sorted) { parts.push(text.slice(previous, at)); previous = at; }
+  for (const at of sorted) {
+    parts.push(text.slice(previous, at));
+    previous = at;
+  }
   parts.push(text.slice(previous));
   return parts;
 }
 
 /** Split every source row into fields (before per-column formatting). */
-export function splitRows(data: TextToColumnsData, texts: string[]): string[][] {
-  if (data.mode === 'Fixed width') return texts.map((text) => parseFixedWidth(text, data.breaks));
+export function splitRows(
+  data: TextToColumnsData,
+  texts: string[],
+): string[][] {
+  if (data.mode === 'Fixed width')
+    return texts.map((text) => parseFixedWidth(text, data.breaks));
   const chars = delimiterChars(data);
-  return texts.map((text) => parseDelimited(text, chars, data.qualifier, data.consecutive));
+  return texts.map((text) =>
+    parseDelimited(text, chars, data.qualifier, data.consecutive),
+  );
 }

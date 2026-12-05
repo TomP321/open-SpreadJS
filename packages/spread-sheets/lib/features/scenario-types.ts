@@ -18,9 +18,11 @@
 //   removes the scenario from the applied list; the scenario itself stays.
 // - The trial does not fire `ScenarioChanging`/`ScenarioChanged` for any of
 //   these calls (probe f40sc6-sc-events recorded an empty log); we match.
-export type ScenarioOverrideValue = string | number | boolean | Date | null | undefined | Record<string, unknown>;
+export type ScenarioOverrideValue =
+  string | number | boolean | Date | null | undefined | Record<string, unknown>;
 
-export type ScenarioActionType = 'add' | 'update' | 'remove' | 'apply' | 'restore' | 'activate' | 'deactivate';
+export type ScenarioActionType =
+  'add' | 'update' | 'remove' | 'apply' | 'restore' | 'activate' | 'deactivate';
 
 export interface IScenarioOverride {
   ref: string;

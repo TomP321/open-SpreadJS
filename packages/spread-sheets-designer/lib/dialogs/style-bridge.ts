@@ -12,7 +12,10 @@ import { recordView } from '../core-internals.ts';
 import { formatDataForStyle } from './format-data-for-style.ts';
 export { formatDataForStyle } from './format-data-for-style.ts';
 export { resolveColor } from './resolve-format-color.ts';
-export { styleFromFormatData, elementStyleFromRecord } from './style-from-format-data.ts';
+export {
+  styleFromFormatData,
+  elementStyleFromRecord,
+} from './style-from-format-data.ts';
 
 /** One pending Format Cells edit owned by a dialog instead of the sheet. */
 export type FormatStyleTarget = {
@@ -26,7 +29,12 @@ export type FormatStyleTarget = {
 let pendingTarget: FormatStyleTarget | undefined;
 
 /** Registers a pick and answers its initial dialog data (`base` = the sheet's record). */
-export function beginFormatStylePick(target: FormatStyleTarget, base: DialogData, style?: Record<string, unknown>, tabs?: string[]): DialogData {
+export function beginFormatStylePick(
+  target: FormatStyleTarget,
+  base: DialogData,
+  style?: Record<string, unknown>,
+  tabs?: string[],
+): DialogData {
   pendingTarget = target;
   const data = formatDataForStyle(base, style);
   if (tabs ?? target.tabs) recordView(data).formatTabs = tabs ?? target.tabs;

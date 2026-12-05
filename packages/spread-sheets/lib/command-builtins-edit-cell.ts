@@ -15,9 +15,13 @@ export const editCellCommands: Record<string, SweepCommand> = {
     execute(context, options, isUndo) {
       // Built-ins receive the owning workbook via the public unknown command context.
       const workbook = context as Workbook;
-      const sheet = typeof options.sheetName === 'string' ? workbook.getSheetFromName(options.sheetName) : workbook.getActiveSheet();
+      const sheet =
+        typeof options.sheetName === 'string'
+          ? workbook.getSheetFromName(options.sheetName)
+          : workbook.getActiveSheet();
       if (!sheet) return false;
-      const row = Number(options.row), col = Number(options.col);
+      const row = Number(options.row),
+        col = Number(options.col);
       coordinate(row);
       coordinate(col);
       const previousValue = sheet.getValue(row, col);
@@ -43,7 +47,10 @@ export const editCellCommands: Record<string, SweepCommand> = {
        * `autoFormat: false` is the documented switch OFF: the raw text is stored and no marker is
        * written (`{"value":"50%"}`, no style). A non-string value (number, Date) is stored verbatim
        * with no marker (battery `g1.editCell_number`). */
-      const editAsText = typeof options.newValue === 'string' && options.newValue.length > 0 && options.autoFormat !== false;
+      const editAsText =
+        typeof options.newValue === 'string' &&
+        options.newValue.length > 0 &&
+        options.autoFormat !== false;
       const textForFormat = editAsText ? options.newValue : undefined;
       /* TASK 138 (battery `e-type-formula-commit`, Windows): a FORMULA commit announces the cell's
        * evaluation (`RangeChanged` action=6) BEFORE the write's `CellChanged` (measured live:
@@ -53,7 +60,10 @@ export const editCellCommands: Record<string, SweepCommand> = {
        * (battery `e-type-commit-tab`/`e-type-commit-enter`: `CellChanged → ValueChanged → the
        * dependent recalculation's `RangeChanged` — suspending the queue around the write is what
        * holds the dependent notification back until after the `ValueChanged` emit). */
-      const formulaCommit = !isUndo && typeof options.newValue === 'string' && options.newValue.startsWith('=');
+      const formulaCommit =
+        !isUndo &&
+        typeof options.newValue === 'string' &&
+        options.newValue.startsWith('=');
       if (!formulaCommit) sheet.suspendCalcService();
       try {
         if (isUndo) {
@@ -63,15 +73,32 @@ export const editCellCommands: Record<string, SweepCommand> = {
           // TASK 139 (battery `g1.editCell_value` official `u1.dJson` `style (missing)`): the slot
           // the execute materialised is dropped again, so the cell serializes as it did before.
           // The open edit snapshot stores the original style record captured before execution.
-          if (options._autoFormatted) restoreEditStyle(sheet, row, col, before.style as Style | string | undefined);
+          if (options._autoFormatted)
+            restoreEditStyle(
+              sheet,
+              row,
+              col,
+              before.style as Style | string | undefined,
+            );
           if (typeof before.formula === 'string') {
             sheet.setFormula(row, col, before.formula);
             sheet._setCalculatedValue(row, col, before.value);
-          } else { sheet.setFormula(row, col, null); sheet.setValue(row, col, before.value); }
-        } else if (formulaCommit) sheet.setFormula(row, col, options.newValue as string); // formulaCommit records the earlier string guard.
+          } else {
+            sheet.setFormula(row, col, null);
+            sheet.setValue(row, col, before.value);
+          }
+        } else if (formulaCommit)
+          sheet.setFormula(row, col, options.newValue as string); // formulaCommit records the earlier string guard.
         else {
-          if (sheet.getFormula(row, col) !== null) sheet.setFormula(row, col, null);
-          sheet.setValue(row, col, editAsText ? parseEditText(sheet, row, col, options.newValue as string) : options.newValue); // editAsText records the earlier string guard.
+          if (sheet.getFormula(row, col) !== null)
+            sheet.setFormula(row, col, null);
+          sheet.setValue(
+            row,
+            col,
+            editAsText
+              ? parseEditText(sheet, row, col, options.newValue as string)
+              : options.newValue,
+          ); // editAsText records the earlier string guard.
           sheet._autoExpandTables(row, col, previousValue);
         }
         if (!isUndo && replayed) restoreEditState(workbook, sheet, options); // TASK 139 (`g1.editCell_value` official `r1`): the redo replay re-applies the recorded selection
@@ -79,7 +106,15 @@ export const editCellCommands: Record<string, SweepCommand> = {
         const newValue = sheet.getValue(row, col);
         // A formula commit announces the result as the evaluation's `RangeChanged` only — the
         // trial fires no `ValueChanged` for it (the user set a formula, not a value).
-        if (!formulaCommit && !Object.is(previousValue, newValue)) sheet._emit(Events.ValueChanged, { sheet, sheetName: sheet.name(), row, col, oldValue: previousValue, newValue });
+        if (!formulaCommit && !Object.is(previousValue, newValue))
+          sheet._emit(Events.ValueChanged, {
+            sheet,
+            sheetName: sheet.name(),
+            row,
+            col,
+            oldValue: previousValue,
+            newValue,
+          });
         sheet.resumeCalcService();
         if (!isUndo && !formulaCommit && options.autoFormat !== false) {
           // TASK 138 (`e-type-*-commit`): the trial's second write — the cell's automatic number
@@ -87,10 +122,29 @@ export const editCellCommands: Record<string, SweepCommand> = {
           // TASK 139 (`g1.editCell_number` vs `g1.editCell_value`/`ui.type_enter`): the trial writes
           // that marker only for a TEXT commit, so a command-level number leaves the cell style-free.
           // TASK 155 item 1 (`c-trial` probe): `autoFormat:false` writes no marker either.
-          options._autoFormatted = writeAutoFormatter(sheet, row, col, typeof options.editText === 'string' ? options.editText : textForFormat, newValue);
+          options._autoFormatted = writeAutoFormatter(
+            sheet,
+            row,
+            col,
+            typeof options.editText === 'string'
+              ? options.editText
+              : textForFormat,
+            newValue,
+          );
         }
-        if (!isUndo && sheet.getDataValidator(row, col) && !sheet.isValid(row, col, newValue))
-          sheet._emit(Events.ValidationError, { sheet, sheetName: sheet.name(), row, col, validator: sheet.getDataValidator(row, col), value: newValue });
+        if (
+          !isUndo &&
+          sheet.getDataValidator(row, col) &&
+          !sheet.isValid(row, col, newValue)
+        )
+          sheet._emit(Events.ValidationError, {
+            sheet,
+            sheetName: sheet.name(),
+            row,
+            col,
+            validator: sheet.getDataValidator(row, col),
+            value: newValue,
+          });
       } finally {
         sheet.resumeCalcService();
       }

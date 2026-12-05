@@ -1,12 +1,23 @@
 import type { Worksheet } from '../model.ts';
 import { Value, ReferenceValue } from './values.ts';
-import { registerStructuredDependencies, registerTableNameDependencies } from './engine-structured.ts';
+import {
+  registerStructuredDependencies,
+  registerTableNameDependencies,
+} from './engine-structured.ts';
 import { addRangeDependency } from './engine-deps.ts';
 import type { FormulaCell } from './engine-types.ts';
 import type { CalcEngine } from './engine.ts';
 
 export interface EngineTableDependenciesMethods {
-  addRangeDependency(cell: FormulaCell, sheet: Worksheet, r1: number, c1: number, r2: number, c2: number, whole?: 'col' | 'row'): void;
+  addRangeDependency(
+    cell: FormulaCell,
+    sheet: Worksheet,
+    r1: number,
+    c1: number,
+    r2: number,
+    c2: number,
+    whole?: 'col' | 'row',
+  ): void;
   /** Resolves a bare table name to its data range. */
   resolveTableName(name: string, sheet: Worksheet): Value | undefined;
   registerTableNameDependencies(cell: FormulaCell): void;
@@ -15,8 +26,17 @@ export interface EngineTableDependenciesMethods {
   tablesChanged(): void;
 }
 
-export const engineTableDependenciesMethods: EngineTableDependenciesMethods & ThisType<CalcEngine> = {
-  addRangeDependency(cell: FormulaCell, sheet: Worksheet, r1: number, c1: number, r2: number, c2: number, whole?: 'col' | 'row'): void {
+export const engineTableDependenciesMethods: EngineTableDependenciesMethods &
+  ThisType<CalcEngine> = {
+  addRangeDependency(
+    cell: FormulaCell,
+    sheet: Worksheet,
+    r1: number,
+    c1: number,
+    r2: number,
+    c2: number,
+    whole?: 'col' | 'row',
+  ): void {
     addRangeDependency(this, cell, sheet, r1, c1, r2, c2, whole);
   },
 
@@ -24,7 +44,15 @@ export const engineTableDependenciesMethods: EngineTableDependenciesMethods & Th
     const table = sheet.tables?.findByName(name);
     if (!table) return undefined;
     const data = table.dataRange();
-    return new ReferenceValue([{ sheet, r1: data.row, c1: data.col, r2: data.row + data.rowCount - 1, c2: data.col + data.colCount - 1 }]);
+    return new ReferenceValue([
+      {
+        sheet,
+        r1: data.row,
+        c1: data.col,
+        r2: data.row + data.rowCount - 1,
+        c2: data.col + data.colCount - 1,
+      },
+    ]);
   },
 
   registerTableNameDependencies(cell: FormulaCell): void {

@@ -1,26 +1,26 @@
-import { commandId, dropdown, group } from "./builders.ts";
+import { commandId, dropdown, group } from './builders.ts';
 
 export const dataBarMenu = dropdown(
-  "dataBar",
+  'dataBar',
   [
-    group("gradientFill", [
-      "gradientFillBlueDataBar",
-      "gradientFillGreenDataBar",
-      "gradientFillRedDataBar",
-      "gradientFillOrangeDataBar",
-      "gradientFillLightBlueDataBar",
-      "gradientFillPurpleDataBar",
+    group('gradientFill', [
+      'gradientFillBlueDataBar',
+      'gradientFillGreenDataBar',
+      'gradientFillRedDataBar',
+      'gradientFillOrangeDataBar',
+      'gradientFillLightBlueDataBar',
+      'gradientFillPurpleDataBar',
     ]),
-    group("solidFill", [
-      "solidFillBlueDataBar",
-      "solidFillGreenDataBar",
-      "solidFillRedDataBar",
-      "solidFillOrangeDataBar",
-      "solidFillLightBlueDataBar",
-      "solidFillPurpleDataBar",
+    group('solidFill', [
+      'solidFillBlueDataBar',
+      'solidFillGreenDataBar',
+      'solidFillRedDataBar',
+      'solidFillOrangeDataBar',
+      'solidFillLightBlueDataBar',
+      'solidFillPurpleDataBar',
     ]),
-    commandId("separator"),
-    commandId("moreDataBarRules"),
+    commandId('separator'),
+    commandId('moreDataBarRules'),
   ],
   { dropdownMaxWidth: 126 },
 );

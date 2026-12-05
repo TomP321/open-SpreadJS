@@ -1,4 +1,7 @@
-import { GANTT_DEFAULT_ROW_HEIGHT, GANTT_HEADER_HEIGHT } from './chart-constants.ts';
+import {
+  GANTT_DEFAULT_ROW_HEIGHT,
+  GANTT_HEADER_HEIGHT,
+} from './chart-constants.ts';
 import { dayWidthFor, ganttChartGeometry } from './chart-geometry.ts';
 import type { GanttChartDrawOptions } from './chart-options.ts';
 import { drawChartTaskRows } from './chart-task-rows.ts';
@@ -13,10 +16,27 @@ import { drawChartHeader } from './chart-header.ts';
  * every position/colour below comes from black-box observation of the trial rendering.
  */
 
-export { GANTT_BASE_DAY_WIDTH, GANTT_TIER_HEIGHT, GANTT_HEADER_HEIGHT, GANTT_DEFAULT_ROW_HEIGHT, GANTT_COLORS, GANTT_TIER_FONT } from './chart-constants.ts';
-export { weekLabel, barDateLabel, ceilToDayForArrows, taskBarSpan, projectDateRange } from './chart-dates.ts';
+export {
+  GANTT_BASE_DAY_WIDTH,
+  GANTT_TIER_HEIGHT,
+  GANTT_HEADER_HEIGHT,
+  GANTT_DEFAULT_ROW_HEIGHT,
+  GANTT_COLORS,
+  GANTT_TIER_FONT,
+} from './chart-constants.ts';
+export {
+  weekLabel,
+  barDateLabel,
+  ceilToDayForArrows,
+  taskBarSpan,
+  projectDateRange,
+} from './chart-dates.ts';
 export type { GanttChartTask, GanttChartDrawOptions } from './chart-options.ts';
-export { dayWidthFor, ganttChartGeometry, type GanttChartGeometry } from './chart-geometry.ts';
+export {
+  dayWidthFor,
+  ganttChartGeometry,
+  type GanttChartGeometry,
+} from './chart-geometry.ts';
 export { ganttBarKind, type GanttBarKind } from './taskbar-kind.ts';
 export { drawTaskbar } from './taskbar-paint.ts';
 
@@ -32,10 +52,16 @@ export { drawTaskbar } from './taskbar-paint.ts';
  */
 export function drawGanttChart(options: GanttChartDrawOptions): void {
   const { ctx, x, y, width, height, timescale, tasks, rowHeight } = options;
-  const dayWidth = dayWidthFor(timescale) * (rowHeight / GANTT_DEFAULT_ROW_HEIGHT);
+  const dayWidth =
+    dayWidthFor(timescale) * (rowHeight / GANTT_DEFAULT_ROW_HEIGHT);
   const scrollX = options.scrollX ?? 0;
   const scrollY = options.scrollY ?? 0;
-  const geometry = ganttChartGeometry({ x, scrollX, dayWidth, originDate: options.originDate });
+  const geometry = ganttChartGeometry({
+    x,
+    scrollX,
+    dayWidth,
+    originDate: options.originDate,
+  });
   const { dateToX } = geometry;
 
   const headerHeight = options.headerHeight ?? GANTT_HEADER_HEIGHT;
@@ -43,7 +69,10 @@ export function drawGanttChart(options: GanttChartDrawOptions): void {
   const bodyBottom = y + height;
   // The trial fills the body white down to the viewport bottom but paints the weekend strips and
   // every vertical body line only through the task-row band (ending just above its bottom border).
-  const rowsEnd = Math.min(bodyBottom, options.rowsTop + options.rowCount * rowHeight - scrollY);
+  const rowsEnd = Math.min(
+    bodyBottom,
+    options.rowsTop + options.rowCount * rowHeight - scrollY,
+  );
 
   const firstColumn = Math.max(0, Math.floor((scrollX - 1) / dayWidth));
   const lastColumn = firstColumn + Math.ceil(width / dayWidth) + 1;
@@ -55,21 +84,81 @@ export function drawGanttChart(options: GanttChartDrawOptions): void {
   ctx.rect(x, y, width + 2, height + 2);
   ctx.clip();
 
-  drawChartBackground(ctx, x, width, timescale, geometry, bodyTop, bodyBottom, rowsEnd, firstColumn, lastColumn);
-  drawChartGridlines(ctx, options, x, width, rowHeight, scrollY, bodyTop, bodyBottom, rowsEnd, dateToX);
+  drawChartBackground(
+    ctx,
+    x,
+    width,
+    timescale,
+    geometry,
+    bodyTop,
+    bodyBottom,
+    rowsEnd,
+    firstColumn,
+    lastColumn,
+  );
+  drawChartGridlines(
+    ctx,
+    options,
+    x,
+    width,
+    rowHeight,
+    scrollY,
+    bodyTop,
+    bodyBottom,
+    rowsEnd,
+    dateToX,
+  );
 
   // --- progress line (only when the sheet configures one with `display`) ------
-  if (options.progressLine?.display && options.progressLine.lineStyle?.lineColor
-    && options.progressLine.lineStyle.lineType !== 0) {
-    const reference = options.progressLine.referenceDate === 'statusDate' && options.statusDate
-      ? options.statusDate
-      : options.currentDate;
-    if (reference) drawProgressLine(ctx, options, geometry, bodyTop, rowsEnd, reference, options.progressLine);
+  if (
+    options.progressLine?.display &&
+    options.progressLine.lineStyle?.lineColor &&
+    options.progressLine.lineStyle.lineType !== 0
+  ) {
+    const reference =
+      options.progressLine.referenceDate === 'statusDate' && options.statusDate
+        ? options.statusDate
+        : options.currentDate;
+    if (reference)
+      drawProgressLine(
+        ctx,
+        options,
+        geometry,
+        bodyTop,
+        rowsEnd,
+        reference,
+        options.progressLine,
+      );
   }
 
-  drawChartTaskRows(ctx, options, tasks, x, width, rowHeight, scrollY, bodyTop, bodyBottom, rowsEnd, dateToX);
+  drawChartTaskRows(
+    ctx,
+    options,
+    tasks,
+    x,
+    width,
+    rowHeight,
+    scrollY,
+    bodyTop,
+    bodyBottom,
+    rowsEnd,
+    dateToX,
+  );
 
-  drawChartHeader(ctx, options, timescale, x, y, width, headerHeight, scrollX, geometry, firstColumn, lastColumn, dayWidth);
+  drawChartHeader(
+    ctx,
+    options,
+    timescale,
+    x,
+    y,
+    width,
+    headerHeight,
+    scrollX,
+    geometry,
+    firstColumn,
+    lastColumn,
+    dayWidth,
+  );
 
   ctx.restore();
 }

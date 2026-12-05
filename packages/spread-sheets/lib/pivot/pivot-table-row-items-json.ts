@@ -1,4 +1,8 @@
-import { GrandTotalPosition, PivotTableFieldType, PivotTableLayoutType } from './types.ts';
+import {
+  GrandTotalPosition,
+  PivotTableFieldType,
+  PivotTableLayoutType,
+} from './types.ts';
 import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotRowItemsJsonMethods = {
   rowItemsJson(): unknown[] {
@@ -17,33 +21,43 @@ export const pivotRowItemsJsonMethods = {
      * one grid row per group there).
      */
     const emit = (path: string[], level: number, type?: 'default'): void => {
-      const indexes = path.map((item, l) => this.axisItemIndex(fields[l]!, item));
+      const indexes = path.map((item, l) =>
+        this.axisItemIndex(fields[l]!, item),
+      );
       let k = 0;
       while (k < level && indexes[k] === prev[k]) k++;
       if (tabular || k === level) {
-        const entry: Record<string, unknown> = k === level && level > 0 && k > 0
-          ? { pivotItemIndexes: [indexes[level]!], repeatCount: level }
-          : { pivotItemIndexes: indexes.slice(k, level + 1) };
+        const entry: Record<string, unknown> =
+          k === level && level > 0 && k > 0
+            ? { pivotItemIndexes: [indexes[level]!], repeatCount: level }
+            : { pivotItemIndexes: indexes.slice(k, level + 1) };
         if (type) entry.type = type;
         out.push(entry);
       } else {
         for (let l = k; l <= level; l++) {
-          const entry: Record<string, unknown> = { pivotItemIndexes: [indexes[l]!] };
+          const entry: Record<string, unknown> = {
+            pivotItemIndexes: [indexes[l]!],
+          };
           if (l > 0) entry.repeatCount = l;
           if (l === level && type) entry.type = type;
           out.push(entry);
         }
       }
       prev.length = 0;
-      indexes.slice(0, level + 1).forEach((idx, l) => { prev[l] = idx; });
+      indexes.slice(0, level + 1).forEach((idx, l) => {
+        prev[l] = idx;
+      });
     };
     const walk = (level: number, path: string[]): void => {
       const model = fields[level]!;
-      const under = path.map((item, i) => [fields[i]!.sourceName, item] as const); // Fixed readonly field/item tuple required by the path type.
+      const under = path.map(
+        (item, i) => [fields[i]!.sourceName, item] as const,
+      ); // Fixed readonly field/item tuple required by the path type.
       const isLeaf = level === fields.length - 1;
       for (const item of this.visibleItems(model, under)) {
         const itemPath = [...path, item];
-        const collapsed = !isLeaf && showDrill && this.isCollapsedItem(model.sourceName, item);
+        const collapsed =
+          !isLeaf && showDrill && this.isCollapsedItem(model.sourceName, item);
         const showSub = !isLeaf && this.subtotalShown(model);
         const onTop = showSub && model.isShowSubtotalTop === true;
         if (onTop) emit(itemPath, level, 'default');
@@ -53,7 +67,10 @@ export const pivotRowItemsJsonMethods = {
       }
     };
     walk(0, []);
-    const grandRow = ((this.options.grandTotalPosition ?? GrandTotalPosition.both) & GrandTotalPosition.row) !== 0;
+    const grandRow =
+      ((this.options.grandTotalPosition ?? GrandTotalPosition.both) &
+        GrandTotalPosition.row) !==
+      0;
     if (grandRow) out.push({ pivotItemIndexes: [null], type: 'grand' });
     return out;
   },

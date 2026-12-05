@@ -195,7 +195,6 @@
   `setTheme/getTheme` e il CSS legacy delle altre tracce restano separati
   fino all'integrazione; non sono la fonte dei token della UI migrata.
 
-
 - STD-05, fix gate — `packages/spread-sheets-designer-resources-en/tsconfig.json`
   e `packages/spread-sheets-designer-resources-it/tsconfig.json`: risposta 14
   estende la deroga della risposta 4 (`skipLibCheck: true` locale) per il TS2430

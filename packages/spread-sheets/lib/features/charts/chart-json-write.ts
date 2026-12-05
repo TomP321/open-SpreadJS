@@ -21,22 +21,42 @@ export function chartToJSON(receiver: Chart): JsonRecord {
     shapeData: {
       anchorType: 0,
       startPoint: { row: a.row, col: a.col, rowOffset: a.dy, colOffset: a.dx },
-      endPoint: { row: a.endRow, col: a.endCol, rowOffset: a.endDy, colOffset: a.endDx },
+      endPoint: {
+        row: a.endRow,
+        col: a.endCol,
+        rowOffset: a.endDy,
+        colOffset: a.endDx,
+      },
       editAs: 0,
       graphicFrame: {
         shapeType: CT_SHAPE_TYPE,
         nvGraphicFramePr: {
           // TASK 144 (battery, every chart key): the trial always serialises the empty
           // hyperlink slot on the chart frame's `cNvPr`.
-          cNvPr: { id: state._shapeId, name, hidden: false, title: '', hlinkClick: null },
+          cNvPr: {
+            id: state._shapeId,
+            name,
+            hidden: false,
+            title: '',
+            hlinkClick: null,
+          },
           cNvGraphicFramePr: { graphicFrameLocks: { noChangeAspect: false } },
         },
         xfrm: {
-          flipH: false, flipV: false, rot: 0,
+          flipH: false,
+          flipV: false,
+          rot: 0,
           off: { x: Number(props.x), y: Number(props.y) },
           ext: { cx: Number(props.width), cy: Number(props.height) },
         },
-        graphic: { graphicData: { chart: { chartSpace: state._space, useAnimation: !!state._useAnimation } } },
+        graphic: {
+          graphicData: {
+            chart: {
+              chartSpace: state._space,
+              useAnimation: !!state._useAnimation,
+            },
+          },
+        },
       },
     },
     name,

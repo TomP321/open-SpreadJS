@@ -1,13 +1,23 @@
-import { SLICER_BLANK_TEXT, slicerBlankLabel, SLICER_BUTTON_RADIUS } from './types.ts';
+import {
+  SLICER_BLANK_TEXT,
+  slicerBlankLabel,
+  SLICER_BUTTON_RADIUS,
+} from './types.ts';
 import type { SlicerItem } from './types.ts';
 import type { ItemRect } from './slicer-grid-layout.ts';
 import { mixHex } from './slicer-paint-style.ts';
 
 export function itemDisplay(item: SlicerItem): string {
-  return item.text === '' || item.text === SLICER_BLANK_TEXT ? slicerBlankLabel() : item.text;
+  return item.text === '' || item.text === SLICER_BLANK_TEXT
+    ? slicerBlankLabel()
+    : item.text;
 }
 
-export function itemKey(item: SlicerItem, hovered: boolean, visualNoData = true): string {
+export function itemKey(
+  item: SlicerItem,
+  hovered: boolean,
+  visualNoData = true,
+): string {
   // Style slot names: selectedItemWithDataStyle / unSelectedItemWithDataStyle /
   // hoveredSelectedItemWithDataStyle / ... (capital only after the "hovered" prefix).
   // Trial: with visuallyNoDataItems(false) the no-data slots are not applied.
@@ -27,8 +37,15 @@ export function itemKey(item: SlicerItem, hovered: boolean, visualNoData = true)
  * are left to the rounded-corner anti-aliasing — no full inner stroke (that
  * painted an extra light column along both sides).
  */
-export function paintItemBox(ctx: CanvasRenderingContext2D, rect: ItemRect, row: number,
-  fill: string | CanvasGradient, fillColorTop: string, fillColorBottom: string, border: string): void {
+export function paintItemBox(
+  ctx: CanvasRenderingContext2D,
+  rect: ItemRect,
+  row: number,
+  fill: string | CanvasGradient,
+  fillColorTop: string,
+  fillColorBottom: string,
+  border: string,
+): void {
   const { x, width } = rect;
   const y = Math.round(rect.y);
   const h = rect.height;
@@ -74,7 +91,14 @@ export function paintItemBox(ctx: CanvasRenderingContext2D, rect: ItemRect, row:
   }
 }
 
-function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number): void {
+function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number,
+): void {
   const radius = Math.min(r, w / 2, h / 2);
   ctx.beginPath();
   ctx.moveTo(x + radius, y);

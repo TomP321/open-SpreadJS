@@ -21,11 +21,17 @@ proto.hasPointerCapture ??= () => false;
 function host() {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
   const view = workbook._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   view.layout();
   view.computeSlots();
   return { workbook, sheet, view };
@@ -35,7 +41,12 @@ function host() {
 function dblclickFillHandle(h: ReturnType<typeof host>): void {
   const range = h.sheet.getSelections().at(-1)!;
   const rect = h.view.rangeRect(range);
-  const event = new MouseEvent('dblclick', { bubbles: true, cancelable: true, clientX: rect.x + rect.width, clientY: rect.y + rect.height });
+  const event = new MouseEvent('dblclick', {
+    bubbles: true,
+    cancelable: true,
+    clientX: rect.x + rect.width,
+    clientY: rect.y + rect.height,
+  });
   h.view.overlay.dispatchEvent(event);
 }
 
@@ -47,18 +58,30 @@ describe('double-click the fill handle fills down to the adjacent column (offici
     h.sheet.setActiveCell(6, 6);
     h.sheet.setSelection(6, 6, 1, 1);
     dblclickFillHandle(h);
-    expect([h.sheet.getValue(6, 6), h.sheet.getValue(7, 6), h.sheet.getValue(8, 6), h.sheet.getValue(9, 6)]).toEqual(['X', 'X', 'X', 'X']);
+    expect([
+      h.sheet.getValue(6, 6),
+      h.sheet.getValue(7, 6),
+      h.sheet.getValue(8, 6),
+      h.sheet.getValue(9, 6),
+    ]).toEqual(['X', 'X', 'X', 'X']);
     expect(h.sheet.getValue(10, 6)).toBe(null); // stops at the adjacent data extent
   });
 
   it('continues an arithmetic series to the adjacent extent', () => {
     const h = host();
-    h.sheet.setValue(6, 6, 10); h.sheet.setValue(7, 6, 20); // G7:G8
+    h.sheet.setValue(6, 6, 10);
+    h.sheet.setValue(7, 6, 20); // G7:G8
     for (let r = 6; r < 11; r++) h.sheet.setValue(r, 7, 1); // H7:H11
     h.sheet.setActiveCell(6, 6);
     h.sheet.setSelection(6, 6, 2, 1);
     dblclickFillHandle(h);
-    expect([h.sheet.getValue(6, 6), h.sheet.getValue(7, 6), h.sheet.getValue(8, 6), h.sheet.getValue(9, 6), h.sheet.getValue(10, 6)]).toEqual([10, 20, 30, 40, 50]);
+    expect([
+      h.sheet.getValue(6, 6),
+      h.sheet.getValue(7, 6),
+      h.sheet.getValue(8, 6),
+      h.sheet.getValue(9, 6),
+      h.sheet.getValue(10, 6),
+    ]).toEqual([10, 20, 30, 40, 50]);
   });
 
   it('does nothing when the adjacent columns are empty', () => {

@@ -9,8 +9,13 @@ import { fractionParts } from './formatter-fraction-parts.ts';
  * (`?/?` on 0.99999 -> 1/1). A one-`?` denominator field limits the scan to 9: 0.1 -> 1/9,
  * 0.0625 -> 1/9, 0.7 -> 5/7 (the SSF engine's own search answers 2/3 — measured on the trial).
  */
-export function fractionCandidate(target: number, denLimit: number): { num: number; den: number } {
-  let bestNum = 0, bestDen = 1, bestErr = Math.abs(target);
+export function fractionCandidate(
+  target: number,
+  denLimit: number,
+): { num: number; den: number } {
+  let bestNum = 0,
+    bestDen = 1,
+    bestErr = Math.abs(target);
   for (let den = 1; den <= denLimit; den++) {
     const num = Math.round(target * den);
     const err = Math.abs(target - num / den);
@@ -44,8 +49,17 @@ export function fractionCandidate(target: number, denLimit: number): { num: numb
  * `showSign` is false when the value was routed to a dedicated negative section
  * (`# ?/?;[Red]# ?/?` -0.333333 -> "1/3"). Returns null for sections this does not cover.
  */
-export function fractionText(section: string, value: number, showSign = true): string | null {
-  const part = fractionParts(section.replace(/\[(?:Black|Blue|Cyan|Green|Magenta|Red|White|Yellow|Color\d+)\]/gi, ''));
+export function fractionText(
+  section: string,
+  value: number,
+  showSign = true,
+): string | null {
+  const part = fractionParts(
+    section.replace(
+      /\[(?:Black|Blue|Cyan|Green|Magenta|Red|White|Yellow|Color\d+)\]/gi,
+      '',
+    ),
+  );
   if (!part) return null;
   const { groups, placeholder, numDigits, denDigits, fixedDen, tail } = part;
   const slotLess = groups.length === 0;
@@ -56,25 +70,35 @@ export function fractionText(section: string, value: number, showSign = true): s
   const frac = abs - mag;
   /* A fixed denominator (`# ?/4`, `# ?/8`) is never reduced: the numerator is simply the fraction
    * rounded to that denominator, and it may round over the whole unit (`# ?/4` on 1.99). */
-  const cand = fixedDen > 0 ? { num: Math.round(frac * fixedDen), den: fixedDen } : fractionCandidate(frac, denLimit);
+  const cand =
+    fixedDen > 0
+      ? { num: Math.round(frac * fixedDen), den: fixedDen }
+      : fractionCandidate(frac, denLimit);
   let num = cand.num;
   let den = cand.den;
 
   if (slotLess) {
-    if (num >= den) { num = mag > 0 ? mag * den + num : 1; den = 1; }
-    else if (mag > 0) num = Math.abs(mag * den + (sign ? -num : num));
+    if (num >= den) {
+      num = mag > 0 ? mag * den + num : 1;
+      den = 1;
+    } else if (mag > 0) num = Math.abs(mag * den + (sign ? -num : num));
     if (num === 0) return '0';
     const out = `${String(num).padStart(numDigits, ' ')}/${String(den).padEnd(denDigits, ' ')}`;
     return `${mag > 0 ? sign : ''}${out}${tail}`;
   }
 
   let intVal = mag;
-  if (num >= den) { intVal = mag + 1; num = 0; }
+  if (num >= den) {
+    intVal = mag + 1;
+    num = 0;
+  }
   let intText = '0';
-  if (intVal > 0) intText = String(intVal).padStart(placeholder ? groups[0] : 1, ' ');
+  if (intVal > 0)
+    intText = String(intVal).padStart(placeholder ? groups[0] : 1, ' ');
   if (num === 0)
     return `${sign}${intText} ${' '.repeat(numDigits)} ${' '.repeat(denDigits)}${tail}`;
   const fraction = `${String(num).padStart(numDigits, ' ')}/${String(den).padEnd(denDigits, ' ')}`;
-  if (intVal === 0) return `${placeholder ? ' '.repeat(groups[0]) + ' ' : ''}${sign}${fraction}${tail}`;
+  if (intVal === 0)
+    return `${placeholder ? ' '.repeat(groups[0]) + ' ' : ''}${sign}${fraction}${tail}`;
   return `${sign}${intText} ${fraction}${tail}`;
 }

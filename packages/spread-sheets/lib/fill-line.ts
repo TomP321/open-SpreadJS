@@ -34,21 +34,25 @@ export function fillLine(
   wholeHi: number,
   fillType: number,
 ): void {
-  const at = (pos: number): [number, number] => (axis === 0 ? [pos, lineIndex] : [lineIndex, pos]);
+  const at = (pos: number): [number, number] =>
+    axis === 0 ? [pos, lineIndex] : [lineIndex, pos];
   const values: unknown[] = [];
   const formulas: (string | undefined)[] = [];
   for (let i = 0; i < lineLength; i++) {
     const [r, c] = at(startEdge + i);
     values.push(sheet.getValue(r, c));
     const formula = sheet.getFormula(r, c);
-    formulas.push(typeof formula === 'string' && formula.length ? formula : undefined);
+    formulas.push(
+      typeof formula === 'string' && formula.length ? formula : undefined,
+    );
   }
-  const hasFormula = formulas.some(f => f !== undefined);
+  const hasFormula = formulas.some((f) => f !== undefined);
   const plain = values.filter((_, i) => formulas[i] === undefined);
   const detected = detectSeries(hasFormula ? plain : values, fillType);
   const bottomExclusive = startEdge + lineLength;
 
-  const overlap = Math.min(wholeHi, bottomExclusive - 1) - Math.max(wholeLo, startEdge) + 1;
+  const overlap =
+    Math.min(wholeHi, bottomExclusive - 1) - Math.max(wholeLo, startEdge) + 1;
   const count = wholeHi - wholeLo + 1 - Math.max(0, overlap);
   if (count <= 0) return;
   // The side is geometry, not the `direction` option (see the probe list above): the line runs
@@ -63,16 +67,31 @@ export function fillLine(
       // plain cells advance by (lineLength - 1) per full repeat of the block.
       const d = forward ? pos - bottomExclusive : startEdge - 1 - pos;
       if (d < 0) return;
-      const offset = forward ? mod(d, lineLength) : lineLength - 1 - mod(d, lineLength);
+      const offset = forward
+        ? mod(d, lineLength)
+        : lineLength - 1 - mod(d, lineLength);
       const repeat = Math.floor(d / lineLength) + 1;
       const formula = formulas[offset];
       if (formula !== undefined) {
         const shift = pos - (startEdge + offset);
-        sheet.setFormula(r, c, adjustFormula(formula, axis === 0 ? shift : 0, axis === 0 ? 0 : shift));
+        sheet.setFormula(
+          r,
+          c,
+          adjustFormula(
+            formula,
+            axis === 0 ? shift : 0,
+            axis === 0 ? 0 : shift,
+          ),
+        );
         return;
       }
       const base = values[offset];
-      if (typeof base === 'number') sheet.setValue(r, c, base + (forward ? 1 : -1) * (lineLength - 1) * repeat);
+      if (typeof base === 'number')
+        sheet.setValue(
+          r,
+          c,
+          base + (forward ? 1 : -1) * (lineLength - 1) * repeat,
+        );
       else sheet.setValue(r, c, base);
       return;
     }
@@ -84,7 +103,9 @@ export function fillLine(
   for (let i = 0; i < count; i++) {
     const pos = forward ? bottomExclusive + i : startEdge - 1 - i;
     if (pos > limit - 1 || pos < -1)
-      throw new Error(`Invalid to ${axis === 0 ? 'row' : 'column'} index: ${pos} (must be between -1 and ${limit - 1}).`);
+      throw new Error(
+        `Invalid to ${axis === 0 ? 'row' : 'column'} index: ${pos} (must be between -1 and ${limit - 1}).`,
+      );
     if (pos < 0) continue; // the header slot (-1): the trial walks over it without writing
     put(pos);
   }

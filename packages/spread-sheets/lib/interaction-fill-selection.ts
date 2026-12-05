@@ -32,9 +32,28 @@ export const interactionFillSelectionMethods = {
     // TASK 139 (battery `ui.ctrl_d_fill` official `after.um.cmds ["copyCellDown"]`): the trial labels
     // the Ctrl+D / Ctrl+R entries `copyCellDown` / `copyCellRight` (the `fillDown`/`fillRight` chords
     // only dispatch them), and undoes the whole block as ONE step.
-    this.undoableMutation(vertical ? 'copyCellDown' : 'copyCellRight', [new Range(r0, c0, rn, cn)], () => { try {
-      writeFillSelection.call(this, s, wb, vertical, fromOutside, r0, c0, rn, cn, srcRow, srcCol);
-    } finally { wb.resumePaint(); }
-    });
+    this.undoableMutation(
+      vertical ? 'copyCellDown' : 'copyCellRight',
+      [new Range(r0, c0, rn, cn)],
+      () => {
+        try {
+          writeFillSelection.call(
+            this,
+            s,
+            wb,
+            vertical,
+            fromOutside,
+            r0,
+            c0,
+            rn,
+            cn,
+            srcRow,
+            srcCol,
+          );
+        } finally {
+          wb.resumePaint();
+        }
+      },
+    );
   },
 } satisfies ThisType<InteractionState>;

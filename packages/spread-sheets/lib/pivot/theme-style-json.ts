@@ -7,9 +7,22 @@ export const styleJsonMethods = {
   toJSON(): Record<string, unknown> {
     const out: Record<string, unknown> = {};
     // Literal property names keep the serialisation field list typed.
-    for (const key of ['backColor', 'foreColor', 'borderLeft', 'borderTop', 'borderRight', 'borderBottom',
-      'borderHorizontal', 'borderVertical', 'textDecoration', 'fontStyle', 'fontWeight', 'fontSize', 'fontFamily'] as const) {
-      const value = (asRecord(this))[key];
+    for (const key of [
+      'backColor',
+      'foreColor',
+      'borderLeft',
+      'borderTop',
+      'borderRight',
+      'borderBottom',
+      'borderHorizontal',
+      'borderVertical',
+      'textDecoration',
+      'fontStyle',
+      'fontWeight',
+      'fontSize',
+      'fontFamily',
+    ] as const) {
+      const value = asRecord(this)[key];
       if (value !== undefined) out[key] = value;
     }
     if (this.font !== undefined) out.font = this.font;
@@ -31,10 +44,10 @@ export const styleJsonMethods = {
         case 'backColor':
         case 'foreColor':
         case 'textDecoration':
-          (asRecord(this))[key] = value;
+          asRecord(this)[key] = value;
           break;
         default:
-          if (key.startsWith('border')) (asRecord(this))[key] = value;
+          if (key.startsWith('border')) asRecord(this)[key] = value;
       }
     }
   },
@@ -43,8 +56,22 @@ export const styleJsonMethods = {
   _toJSON(): PivotStyleJSON {
     const out: Record<string, unknown> = {};
     // Literal property names keep the serialisation field list typed.
-    for (const key of ['backColor', 'foreColor', 'borderHorizontal', 'borderVertical', 'borderLeft', 'borderTop', 'borderRight', 'borderBottom', 'fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'textDecoration'] as const) {
-      const value = (asRecord(this))[key];
+    for (const key of [
+      'backColor',
+      'foreColor',
+      'borderHorizontal',
+      'borderVertical',
+      'borderLeft',
+      'borderTop',
+      'borderRight',
+      'borderBottom',
+      'fontFamily',
+      'fontSize',
+      'fontStyle',
+      'fontWeight',
+      'textDecoration',
+    ] as const) {
+      const value = asRecord(this)[key];
       if (value !== undefined) out[key] = value;
     }
     if (this.font !== undefined) out.font = this.font;

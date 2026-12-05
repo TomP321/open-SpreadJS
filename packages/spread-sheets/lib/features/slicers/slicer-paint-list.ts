@@ -29,10 +29,21 @@ export interface PaintState {
   caption: string;
 }
 
-export function paintSlicer(ctx: CanvasRenderingContext2D, style: SlicerStyle, state: PaintState): void {
+export function paintSlicer(
+  ctx: CanvasRenderingContext2D,
+  style: SlicerStyle,
+  state: PaintState,
+): void {
   const { zoom, width, height } = state;
   const whole = resolveParts(style, 'wholeSlicerStyle');
-  const layout = slicerLayout(width, height, state.itemHeight, state.columnCount, state.items.length, state.showHeader);
+  const layout = slicerLayout(
+    width,
+    height,
+    state.itemHeight,
+    state.columnCount,
+    state.items.length,
+    state.showHeader,
+  );
   ctx.save();
   ctx.fillStyle = fillStyle(ctx, whole.back, { x: 0, y: 0, width, height });
   ctx.fillRect(0, 0, width, height);
@@ -47,21 +58,39 @@ export function paintSlicer(ctx: CanvasRenderingContext2D, style: SlicerStyle, s
   const visible = state.items.slice(state.first, state.first + layout.capacity);
   visible.forEach((item, index) => {
     const rect = layout.button(index);
-    const key = itemKey(item, state.hoverItem === state.first + index, state.visualNoData !== false);
+    const key = itemKey(
+      item,
+      state.hoverItem === state.first + index,
+      state.visualNoData !== false,
+    );
     const parts = resolveParts(style, key);
     const rawBack = parts.back;
     const isGrad = !!rawBack && typeof rawBack === 'object';
     // Raw gradient stops retain their original optional array shape.
-    const stops = isGrad ? (rawBack as { stops?: { color: string }[] }).stops ?? [] : [];
-    const solidColor = isGrad ? undefined : resolveSlicerColor(rawBack ?? 'transparent') || '#ffffff';
-    const topColor = isGrad ? stops[0]?.color ?? '#ffffff' : solidColor;
-    const bottomColor = isGrad ? stops[stops.length - 1]?.color ?? '#ffffff' : solidColor;
+    const stops = isGrad
+      ? ((rawBack as { stops?: { color: string }[] }).stops ?? [])
+      : [];
+    const solidColor = isGrad
+      ? undefined
+      : resolveSlicerColor(rawBack ?? 'transparent') || '#ffffff';
+    const topColor = isGrad ? (stops[0]?.color ?? '#ffffff') : solidColor;
+    const bottomColor = isGrad
+      ? (stops[stops.length - 1]?.color ?? '#ffffff')
+      : solidColor;
     // mixHex needs #rrggbb: named/transparent/rgb() backgrounds (unselected items)
     // mix against white in the trial, not against black (that darkened the inner rings).
-    const clean = (c?: string) => (c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#ffffff');
+    const clean = (c?: string) =>
+      c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : '#ffffff';
     const rowIndex = Math.floor(index / layout.columns);
-    paintItemBox(ctx, rect, rowIndex, fillStyle(ctx, parts.back, rect),
-      clean(topColor), clean(bottomColor), parts.border);
+    paintItemBox(
+      ctx,
+      rect,
+      rowIndex,
+      fillStyle(ctx, parts.back, rect),
+      clean(topColor),
+      clean(bottomColor),
+      parts.border,
+    );
     const font = canvasFont(style.info(key)?.raw(), zoom);
     ctx.font = font;
     ctx.fillStyle = parts.fore;
@@ -70,7 +99,12 @@ export function paintSlicer(ctx: CanvasRenderingContext2D, style: SlicerStyle, s
     // Trial text region (pixel scan, 2-column ellipsis): ~8px is reserved on the
     // right of the item text — "Washington" gets cut to "Washingt..." in a 79px box.
     const textMax = rect.width - SLICER_TEXT_INSET - 8;
-    const text = ellipsis(ctx, itemDisplay(item), rect.x + SLICER_TEXT_INSET, textMax);
+    const text = ellipsis(
+      ctx,
+      itemDisplay(item),
+      rect.x + SLICER_TEXT_INSET,
+      textMax,
+    );
     // Trial scans (itemHeight 21/32, rows 0 and 1): the text centre sits at
     // boxTop + (itemHeight+3)/2 for the first row and + (itemHeight+5)/2 below
     // (the first box is one pixel shorter), i.e. always the box's centre minus
@@ -79,11 +113,23 @@ export function paintSlicer(ctx: CanvasRenderingContext2D, style: SlicerStyle, s
     ctx.fillText(text, rect.x + SLICER_TEXT_INSET, textY);
     // Trial: visuallyNoDataItems(true) draws a 1px strike-through over no-data item text.
     if (item.noData && state.visualNoData !== false) {
-      ctx.fillRect(rect.x + SLICER_TEXT_INSET - 1, Math.round(textY), ctx.measureText(text).width + 2, 1);
+      ctx.fillRect(
+        rect.x + SLICER_TEXT_INSET - 1,
+        Math.round(textY),
+        ctx.measureText(text).width + 2,
+        1,
+      );
     }
   });
   ctx.restore();
-  if (layout.scrollbar) paintScrollbar(ctx, layout.scrollbar, state.first, state.items.length, layout.capacity);
+  if (layout.scrollbar)
+    paintScrollbar(
+      ctx,
+      layout.scrollbar,
+      state.first,
+      state.items.length,
+      layout.capacity,
+    );
   paintOuterBorder(ctx, style, width, height, state.selected === true);
   ctx.restore();
 }

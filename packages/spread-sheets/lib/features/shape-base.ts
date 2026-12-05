@@ -3,13 +3,36 @@ import { type AxisLayout } from '../structures.ts';
 import { type JsonRecord } from '../serialization.ts';
 import { type ShapeHyperlink } from './shape-style.ts';
 import { type AnchorSide, type ShapeAnchor } from './shape-anchor-types.ts';
-import { SHAPE_FORMULA_PATHS, type GeomKey, GEOM_KEYS } from './shape-formula-paths.ts';
-import { shapeBaseSpan, shapeBasePosition, shapeBasePublish } from './shape-base-anchor-read.ts';
+import {
+  SHAPE_FORMULA_PATHS,
+  type GeomKey,
+  GEOM_KEYS,
+} from './shape-formula-paths.ts';
+import {
+  shapeBaseSpan,
+  shapeBasePosition,
+  shapeBasePublish,
+} from './shape-base-anchor-read.ts';
 import { shapeBaseCaptureAnchors } from './shape-base-anchor-initialize.ts';
-import { shapeBaseMoveStart, shapeBaseMoveEnd, shapeBaseRederiveEnd, shapeBaseSetStartPx } from './shape-base-anchor-move.ts';
-import { shapeBaseReadGeom, shapeBaseWriteGeom, shapeBaseApplyNumber } from './shape-base-geometry.ts';
-import { shapeBaseEvaluate, shapeBaseSetFormula } from './shape-base-formulas.ts';
-import { shapeBaseBaseJSON, shapeBaseApplyBaseJSON } from './shape-base-json.ts';
+import {
+  shapeBaseMoveStart,
+  shapeBaseMoveEnd,
+  shapeBaseRederiveEnd,
+  shapeBaseSetStartPx,
+} from './shape-base-anchor-move.ts';
+import {
+  shapeBaseReadGeom,
+  shapeBaseWriteGeom,
+  shapeBaseApplyNumber,
+} from './shape-base-geometry.ts';
+import {
+  shapeBaseEvaluate,
+  shapeBaseSetFormula,
+} from './shape-base-formulas.ts';
+import {
+  shapeBaseBaseJSON,
+  shapeBaseApplyBaseJSON,
+} from './shape-base-json.ts';
 import { shapeBaseToImageSrc } from './shape-base-snapshot.ts';
 
 /**
@@ -23,15 +46,38 @@ import { shapeBaseToImageSrc } from './shape-base-snapshot.ts';
 export class ShapeBase extends FloatingObject {
   // TASK 101: the trial declares these FloatingObject flags on `ShapeBase` too;
   // re-declared here so `ShapeBase.prototype` owns them, delegating to the base.
-  override allowMove(value?: boolean): unknown { return super.allowMove(value); }
-  override allowResize(value?: boolean): unknown { return super.allowResize(value); }
-  override dynamicMove(value?: boolean): unknown { return super.dynamicMove(value); }
-  override dynamicSize(value?: boolean): unknown { return super.dynamicSize(value); }
-  override isLocked(value?: boolean): unknown { return super.isLocked(value); }
-  override isSelected(value?: boolean): unknown { return super.isSelected(value); }
-  override isVisible(value?: boolean): unknown { return super.isVisible(value); }
+  override allowMove(value?: boolean): unknown {
+    return super.allowMove(value);
+  }
+  override allowResize(value?: boolean): unknown {
+    return super.allowResize(value);
+  }
+  override dynamicMove(value?: boolean): unknown {
+    return super.dynamicMove(value);
+  }
+  override dynamicSize(value?: boolean): unknown {
+    return super.dynamicSize(value);
+  }
+  override isLocked(value?: boolean): unknown {
+    return super.isLocked(value);
+  }
+  override isSelected(value?: boolean): unknown {
+    return super.isSelected(value);
+  }
+  override isVisible(value?: boolean): unknown {
+    return super.isVisible(value);
+  }
   /** Anchor exactly as the accessors report it (uncapped index and offset). */
-  private anchor: ShapeAnchor = { row: -1, col: -1, rowOffset: 0, colOffset: 0, endRow: -1, endCol: -1, endRowOffset: 0, endColumnOffset: 0 };
+  private anchor: ShapeAnchor = {
+    row: -1,
+    col: -1,
+    rowOffset: 0,
+    colOffset: 0,
+    endRow: -1,
+    endCol: -1,
+    endRowOffset: 0,
+    endColumnOffset: 0,
+  };
   /** Size preserved while a start anchor moves; a size set directly (also a negative one) is kept. */
   private size = { width: 0, height: 0 };
   /** Base-class flags: alternative text, print/rotation/handle flags, hyperlink. */
@@ -43,7 +89,13 @@ export class ShapeBase extends FloatingObject {
   protected bound = false;
 
   /** `new ShapeBase()` builds an unattached handle, exactly like the trial. */
-  constructor(name?: string, left?: number, top?: number, width?: number, height?: number) {
+  constructor(
+    name?: string,
+    left?: number,
+    top?: number,
+    width?: number,
+    height?: number,
+  ) {
     super(name, left, top, width, height);
     if (name === undefined) {
       for (const key of GEOM_KEYS) delete this.props[key];
@@ -58,7 +110,11 @@ export class ShapeBase extends FloatingObject {
     return kind === 'row' ? sheet._rowLayout() : sheet._columnLayout();
   }
   /** Pixel position of an anchor side: cell prefix plus the offset, capped at the cell size. */
-  private static side(axis: AxisLayout | undefined, index: number, offset: number): number | undefined {
+  private static side(
+    axis: AxisLayout | undefined,
+    index: number,
+    offset: number,
+  ): number | undefined {
     if (!axis) return undefined;
     if (index >= axis.count) return axis.prefixSum(axis.count);
     const clamped = Math.max(0, index);
@@ -89,10 +145,16 @@ export class ShapeBase extends FloatingObject {
     shapeBaseCaptureAnchors(this);
   }
   /** Anchor snapshot for the internal object layout (row/col plus dx/dy pixel offsets). */
-  _anchorState(): ShapeAnchor { return { ...this.anchor }; }
+  _anchorState(): ShapeAnchor {
+    return { ...this.anchor };
+  }
 
   /** Moves a start side and keeps the size, shifting the end anchor with it (trial rule). */
-  private moveStart(kind: 'row' | 'column', index: number, offset: number): this {
+  private moveStart(
+    kind: 'row' | 'column',
+    index: number,
+    offset: number,
+  ): this {
     return shapeBaseMoveStart(this, kind, index, offset);
   }
   /** Moves an end side and re-reads the size from the new span (trial rule). */
@@ -193,7 +255,8 @@ export class ShapeBase extends FloatingObject {
   }
   /** Alternative text; unset answers the empty string, `alt(null)` reads back `null`. */
   override alt(value?: string): unknown {
-    if (value === undefined) return this.flags.alt === undefined ? '' : this.flags.alt;
+    if (value === undefined)
+      return this.flags.alt === undefined ? '' : this.flags.alt;
     this.flags.alt = value;
     this._sheet?._view()?.schedule();
     return this;
@@ -243,9 +306,21 @@ export class ShapeBase extends FloatingObject {
     return shapeBaseToImageSrc(this);
   }
   /** Risolve la stessa immagine di toImageSrc; non attende il completamento del caricamento delle bitmap. */
-  toImageSrcAsync(): Promise<string> { return Promise.resolve(this.toImageSrc()); }
+  toImageSrcAsync(): Promise<string> {
+    return Promise.resolve(this.toImageSrc());
+  }
   /** Paints the handle into a caller-owned context; shapes override it, groups compose members. */
-  protected paintTo(_context: CanvasRenderingContext2D, _width: number, _height: number): void {}
+  protected paintTo(
+    _context: CanvasRenderingContext2D,
+    _width: number,
+    _height: number,
+  ): void {}
   /** Public door to the painting code (used by `GroupShape` snapshots and its own canvas render). */
-  paintShapeTo(context: CanvasRenderingContext2D, width: number, height: number): void { this.paintTo(context, width, height); }
+  paintShapeTo(
+    context: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+  ): void {
+    this.paintTo(context, width, height);
+  }
 }

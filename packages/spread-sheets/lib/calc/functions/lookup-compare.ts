@@ -1,8 +1,20 @@
 import { Args, EvalContext, raiseError } from '../evaluate.ts';
-import { CalcArray, ScalarValue, compareText, dateToSerial, isError, numberToText, parseNumberText } from '../values.ts';
+import {
+  CalcArray,
+  ScalarValue,
+  compareText,
+  dateToSerial,
+  isError,
+  numberToText,
+  parseNumberText,
+} from '../values.ts';
 import { wildcardToRegExp } from './common.ts';
 
-export function matrixOf(args: Args, ctx: EvalContext, index: number): CalcArray {
+export function matrixOf(
+  args: Args,
+  ctx: EvalContext,
+  index: number,
+): CalcArray {
   return args.array(index);
 }
 
@@ -36,14 +48,20 @@ export function lookupCompare(a: ScalarValue, b: ScalarValue): number {
   return 0;
 }
 
-export function exactMatch(candidate: ScalarValue, lookup: ScalarValue, wildcard: boolean): boolean {
+export function exactMatch(
+  candidate: ScalarValue,
+  lookup: ScalarValue,
+  wildcard: boolean,
+): boolean {
   if (isError(candidate) || isError(lookup)) return false;
   if (lookup === null) return candidate === null;
   if (typeof lookup === 'string' && wildcard && /[*?~]/.test(lookup)) {
     const regexp = wildcardToRegExp(lookup);
     if (typeof candidate === 'string') return regexp.test(candidate);
-    if (typeof candidate === 'number') return regexp.test(numberToText(candidate));
-    if (typeof candidate === 'boolean') return regexp.test(candidate ? 'TRUE' : 'FALSE');
+    if (typeof candidate === 'number')
+      return regexp.test(numberToText(candidate));
+    if (typeof candidate === 'boolean')
+      return regexp.test(candidate ? 'TRUE' : 'FALSE');
     return false;
   }
   if (typeof lookup === 'number') {
@@ -56,8 +74,10 @@ export function exactMatch(candidate: ScalarValue, lookup: ScalarValue, wildcard
     return false;
   }
   if (typeof lookup === 'string') {
-    if (typeof candidate === 'string') return candidate.toLowerCase() === lookup.toLowerCase();
-    if (typeof candidate === 'number') return numberToText(candidate).toLowerCase() === lookup.toLowerCase();
+    if (typeof candidate === 'string')
+      return candidate.toLowerCase() === lookup.toLowerCase();
+    if (typeof candidate === 'number')
+      return numberToText(candidate).toLowerCase() === lookup.toLowerCase();
     return false;
   }
   if (typeof lookup === 'boolean') return candidate === lookup;

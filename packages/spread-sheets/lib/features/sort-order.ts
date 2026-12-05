@@ -3,7 +3,13 @@ import { Range } from '../primitives.ts';
 import type { SortRangeOptions } from './sort-types.ts';
 import { compareValues, isBlankSortValue } from './sort-values.ts';
 
-export function sortOrder(sheet: Worksheet, range: Range, byRows: boolean, sortInfo: SortRangeOptions['sortInfo'], count: number): number[] {
+export function sortOrder(
+  sheet: Worksheet,
+  range: Range,
+  byRows: boolean,
+  sortInfo: SortRangeOptions['sortInfo'],
+  count: number,
+): number[] {
   const order = Array.from({ length: count }, (_, index) => index);
   /**
    * The trial accepts both condition shapes: the flat `{ index, ascending }`
@@ -11,10 +17,16 @@ export function sortOrder(sheet: Worksheet, range: Range, byRows: boolean, sortI
    * Designer writes the second one). Only the sort keys are read; `rowTop` has
    * no effect on the trial either (verified by the probe).
    */
-  const keysOf = (item: SortRangeOptions['sortInfo'][number]): { index: number; ascending?: boolean }[] => {
+  const keysOf = (
+    item: SortRangeOptions['sortInfo'][number],
+  ): { index: number; ascending?: boolean }[] => {
     // Runtime accepts a wrapper with sortBy, not represented by the flat public type.
-    const nested = (item as { sortBy?: { index: number; ascending?: boolean }[] }).sortBy;
-    return nested?.length ? nested : [{ index: item.index, ascending: item.ascending }];
+    const nested = (
+      item as { sortBy?: { index: number; ascending?: boolean }[] }
+    ).sortBy;
+    return nested?.length
+      ? nested
+      : [{ index: item.index, ascending: item.ascending }];
   };
   // sortInfo.index is a SHEET column (byRows) or SHEET row (by columns), not an offset into
   // the range: the trial sorts sortRange(0, 10, n, 1, true, [{ index: 10 }]) by column K.
@@ -22,7 +34,11 @@ export function sortOrder(sheet: Worksheet, range: Range, byRows: boolean, sortI
     byRows
       ? sheet.getValue(range.row + position, item.index)
       : sheet.getValue(item.index, range.col + position);
-  const colorFor = (position: number, kind: 'backColor' | 'foreColor', item: { index: number }): string | undefined => {
+  const colorFor = (
+    position: number,
+    kind: 'backColor' | 'foreColor',
+    item: { index: number },
+  ): string | undefined => {
     // Rows carry their color in the sorted column, columns in the sorted row.
     const style = byRows
       ? sheet.getStyle(range.row + position, item.index)
@@ -38,17 +54,21 @@ export function sortOrder(sheet: Worksheet, range: Range, byRows: boolean, sortI
     kind: 'value' | 'backColor' | 'foreColor';
   }
   const keySpecs: KeySpec[] = [];
-  for (const item of sortInfo) for (const key of keysOf(item)) {
-    let kind: KeySpec['kind'] = 'value';
-    if (item.backColor !== undefined) kind = 'backColor';
-    else if (item.fontColor !== undefined) kind = 'foreColor';
-    keySpecs.push({ item, key, kind });
-  }
+  for (const item of sortInfo)
+    for (const key of keysOf(item)) {
+      let kind: KeySpec['kind'] = 'value';
+      if (item.backColor !== undefined) kind = 'backColor';
+      else if (item.fontColor !== undefined) kind = 'foreColor';
+      keySpecs.push({ item, key, kind });
+    }
   const keyCache = keySpecs.map(() => new Array<unknown>(count));
   for (let position = 0; position < count; position++)
     for (let keyIndex = 0; keyIndex < keySpecs.length; keyIndex++) {
       const spec = keySpecs[keyIndex]!;
-      keyCache[keyIndex]![position] = spec.kind === 'value' ? valueFor(position, spec.key) : colorFor(position, spec.kind, spec.key);
+      keyCache[keyIndex]![position] =
+        spec.kind === 'value'
+          ? valueFor(position, spec.key)
+          : colorFor(position, spec.kind, spec.key);
     }
   const compare = (a: number, b: number): number => {
     for (let keyIndex = 0; keyIndex < keySpecs.length; keyIndex++) {
@@ -62,7 +82,9 @@ export function sortOrder(sheet: Worksheet, range: Range, byRows: boolean, sortI
         const colorA = keyCache[keyIndex]![a];
         const colorB = keyCache[keyIndex]![b];
         // An empty wanted color selects cells with no explicit fill/font color.
-        const matches = (color: unknown): boolean => color === wanted || (color === undefined && (wanted === '' || wanted === undefined));
+        const matches = (color: unknown): boolean =>
+          color === wanted ||
+          (color === undefined && (wanted === '' || wanted === undefined));
         if (matches(colorA)) result = matches(colorB) ? 0 : -1;
         else result = matches(colorB) ? 1 : 0;
         if (item.order === 'bottom') result = -result;
@@ -76,7 +98,10 @@ export function sortOrder(sheet: Worksheet, range: Range, byRows: boolean, sortI
         }
         result = compareValues(keyCache[keyIndex]![a], keyCache[keyIndex]![b]);
       }
-      if (result) return (spec.key.ascending ?? item.ascending) === false ? -result : result;
+      if (result)
+        return (spec.key.ascending ?? item.ascending) === false
+          ? -result
+          : result;
     }
     return 0;
   };

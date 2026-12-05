@@ -13,14 +13,24 @@ import { describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
 import {
-  pickConditionalQuickRuleStyle, showQuickConditionalRule,
+  pickConditionalQuickRuleStyle,
+  showQuickConditionalRule,
 } from '../lib/designer-conditional-formatting.ts';
 import {
-  CF_DATE_OCCURRING_OPTIONS, CF_QUICK_SPECS, CF_QUICK_STYLES, quickRuleData, quickRuleKind,
+  CF_DATE_OCCURRING_OPTIONS,
+  CF_QUICK_SPECS,
+  CF_QUICK_STYLES,
+  quickRuleData,
+  quickRuleKind,
 } from '../lib/dialogs/CfQuickRuleDialog.tsx';
 import { CF_QUICK_RULE_TEMPLATE } from '../lib/dialogs/extra-templates.ts';
 
-interface Recorded { name: string; data: any; ok: (data: any) => void; cancel: () => void }
+interface Recorded {
+  name: string;
+  data: any;
+  ok: (data: any) => void;
+  cancel: () => void;
+}
 
 function makeDesigner(): { d: any; sheet: any; opened: Recorded[] } {
   const workbook = new GC.Spread.Sheets.Workbook();
@@ -32,7 +42,9 @@ function makeDesigner(): { d: any; sheet: any; opened: Recorded[] } {
     ['East', 75, 80, 90, 100, 345],
     ['West', 110, 115, 105, 130, 460],
   ];
-  rows.forEach((row, r) => row.forEach((value, c) => sheet.setValue(r, c, value)));
+  rows.forEach((row, r) =>
+    row.forEach((value, c) => sheet.setValue(r, c, value)),
+  );
   const opened: Recorded[] = [];
   const d: any = {
     gc: GC,
@@ -41,18 +53,26 @@ function makeDesigner(): { d: any; sheet: any; opened: Recorded[] } {
     invalidate: () => undefined,
     dialog: null as any,
     opened,
-    showDialog: (name: string, data: any, success: (data: any) => void, error: () => void) => {
+    showDialog: (
+      name: string,
+      data: any,
+      success: (data: any) => void,
+      error: () => void,
+    ) => {
       const record: Recorded = { name, data, ok: success, cancel: error };
       opened.push(record);
       d.dialog = { name, data, success, error };
       return record;
     },
-    closeDialog: () => { d.dialog = null; },
+    closeDialog: () => {
+      d.dialog = null;
+    },
     showMessageBox: () => undefined,
     executeCommand: () => undefined,
     selection: () => ({ row: 1, col: 1, rowCount: 4, colCount: 5 }),
   };
-  d.showQuickConditionalRuleDialog = (kind: string) => showQuickConditionalRule(d, kind as never);
+  d.showQuickConditionalRuleDialog = (kind: string) =>
+    showQuickConditionalRule(d, kind as never);
   d.pickConditionalQuickRuleStyle = () => pickConditionalQuickRuleStyle(d);
   sheet.setSelection(1, 1, 4, 5);
   return { d, sheet, opened };
@@ -67,24 +87,36 @@ const submit = (opened: Recorded[], fields: Record<string, unknown>): void => {
 /** The JSON of the single rule the trial-style flow produced. */
 const ruleJson = (workbook: any, index = 0): any => {
   const json = workbook.toJSON();
-  const sheets = Array.isArray(json.sheets) ? json.sheets : Object.values(json.sheets);
+  const sheets = Array.isArray(json.sheets)
+    ? json.sheets
+    : Object.values(json.sheets);
   return ((sheets[0].conditionalFormats ?? {}).rules ?? [])[index];
 };
 
 describe('Conditional Format quick dialogs (TASK 109)', () => {
   it('maps every gallery command to its own quick rule', () => {
     const expected: Record<string, string> = {
-      highlightCellsRulesGreaterThan: 'greaterThan', highlightCellsRulesLessThan: 'lessThan',
-      highlightCellsRulesBetween: 'between', highlightCellsRulesEqualTo: 'equalTo',
-      highlightCellsRulesContains: 'textContains', highlightCellsRulesDateOccurring: 'dateOccurring',
+      highlightCellsRulesGreaterThan: 'greaterThan',
+      highlightCellsRulesLessThan: 'lessThan',
+      highlightCellsRulesBetween: 'between',
+      highlightCellsRulesEqualTo: 'equalTo',
+      highlightCellsRulesContains: 'textContains',
+      highlightCellsRulesDateOccurring: 'dateOccurring',
       highlightCellsRulesDuplicateValues: 'duplicate',
-      topBottomRulesTop10: 'top10', topBottomRulesTop10Percent: 'top10Percent',
-      topBottomRulesBottom10: 'bottom10', topBottomRulesBottom10Percent: 'bottom10Percent',
-      topBottomRulesAboveAverage: 'aboveAverage', topBottomRulesBelowAverage: 'belowAverage',
+      topBottomRulesTop10: 'top10',
+      topBottomRulesTop10Percent: 'top10Percent',
+      topBottomRulesBottom10: 'bottom10',
+      topBottomRulesBottom10Percent: 'bottom10Percent',
+      topBottomRulesAboveAverage: 'aboveAverage',
+      topBottomRulesBelowAverage: 'belowAverage',
     };
-    const mismatches = Object.entries(expected).filter(([name, kind]) => quickRuleKind(name) !== kind);
+    const mismatches = Object.entries(expected).filter(
+      ([name, kind]) => quickRuleKind(name) !== kind,
+    );
     expect(mismatches).toEqual([]);
-    expect([...Object.keys(CF_QUICK_SPECS)].sort()).toEqual(Object.values(expected).sort());
+    expect([...Object.keys(CF_QUICK_SPECS)].sort()).toEqual(
+      Object.values(expected).sort(),
+    );
   });
 
   it('opens the trial dialog with its caption instead of the New Formatting Rule dialog', () => {
@@ -107,8 +139,12 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
     showQuickConditionalRule(d, 'greaterThan');
     submit(opened, { value1: '100' });
     const rule = sheet.conditionalFormats.getRules()[0];
-    expect(rule.ruleType()).toBe(GC.Spread.Sheets.ConditionalFormatting.RuleType.cellValueRule);
-    expect(rule.operator()).toBe(GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators.greaterThan);
+    expect(rule.ruleType()).toBe(
+      GC.Spread.Sheets.ConditionalFormatting.RuleType.cellValueRule,
+    );
+    expect(rule.operator()).toBe(
+      GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators.greaterThan,
+    );
     // TASK 146 battery (cf/highlightCellsRulesGreaterThan, official probe): the trial's quick rule
     // answers `value1()==="=100"` and `formula()==="100"` — the dialog bound is a formula string.
     expect(rule.value1()).toBe('=100');
@@ -117,7 +153,9 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
     expect(json.ruleType).toBe(1);
     expect(json.operator).toBe(2);
     /* The trial carries the operand as `formula:"100"` and `value1:"=100"`. */
-    expect(Number(String(json.formula ?? json.value1).replace(/^=/, ''))).toBe(100);
+    expect(Number(String(json.formula ?? json.value1).replace(/^=/, ''))).toBe(
+      100,
+    );
     expect(json.ranges).toEqual([{ row: 1, col: 1, rowCount: 4, colCount: 5 }]);
     /* Trial-measured preset colours (read from the trial's own rule JSON). */
     expect(json.style).toEqual({ backColor: '#FFB6C1', foreColor: '#8B0000' });
@@ -133,7 +171,9 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
     submit(second.opened, { value1: '120' });
     const json = ruleJson(second.d.getWorkbook());
     expect(json.operator).toBe(0);
-    expect(Number(String(json.formula ?? json.value1).replace(/^=/, ''))).toBe(120);
+    expect(Number(String(json.formula ?? json.value1).replace(/^=/, ''))).toBe(
+      120,
+    );
   });
 
   it('Between writes one rule with both operands (trial: between 0 and 200)', () => {
@@ -143,9 +183,13 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
     const json = ruleJson(d.getWorkbook());
     expect(json.ruleType).toBe(1);
     expect(json.operator).toBe(6);
-    expect(Number(String(json.formula ?? json.value1).replace(/^=/, ''))).toBe(100);
+    expect(Number(String(json.formula ?? json.value1).replace(/^=/, ''))).toBe(
+      100,
+    );
     expect(Number(String(json.value2).replace(/^=/, ''))).toBe(200);
-    expect(d.getWorkbook().getActiveSheet().conditionalFormats.getRules()).toHaveLength(1);
+    expect(
+      d.getWorkbook().getActiveSheet().conditionalFormats.getRules(),
+    ).toHaveLength(1);
   });
 
   it('Text That Contains writes a specific-text rule with the typed text', () => {
@@ -160,8 +204,16 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
 
   it('A Date Occurring keeps the trial combo order and writes the trial type number', () => {
     expect(CF_DATE_OCCURRING_OPTIONS.map((item) => item.label)).toEqual([
-      'Yesterday', 'Today', 'Tomorrow', 'In the last 7 days', 'Last week', 'This week',
-      'Next week', 'Last month', 'This month', 'Next month',
+      'Yesterday',
+      'Today',
+      'Tomorrow',
+      'In the last 7 days',
+      'Last week',
+      'This week',
+      'Next week',
+      'Last month',
+      'This month',
+      'Next month',
     ]);
     const { d, opened } = makeDesigner();
     showQuickConditionalRule(d, 'dateOccurring');
@@ -186,7 +238,10 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
 
   it('Top/Bottom Items and % variants write the trial top10 rule shape', () => {
     const cases: [string, number, boolean][] = [
-      ['top10', 0, false], ['top10Percent', 0, true], ['bottom10', 1, false], ['bottom10Percent', 1, true],
+      ['top10', 0, false],
+      ['top10Percent', 0, true],
+      ['bottom10', 1, false],
+      ['bottom10Percent', 1, true],
     ];
     for (const [kind, direction, percent] of cases) {
       const { d, opened } = makeDesigner();
@@ -201,7 +256,10 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
   });
 
   it('Above/Below Average write the trial average rule (0 / 1)', () => {
-    for (const [kind, type] of [['aboveAverage', 0], ['belowAverage', 1]] as const) {
+    for (const [kind, type] of [
+      ['aboveAverage', 0],
+      ['belowAverage', 1],
+    ] as const) {
       const { d, opened } = makeDesigner();
       showQuickConditionalRule(d, kind);
       submit(opened, {});
@@ -213,18 +271,30 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
 
   it('the "with" combo holds the trial presets in its order, Custom Format last', () => {
     expect(CF_QUICK_STYLES.map((item) => item.label)).toEqual([
-      'Light Red Fill with Dark Red Text', 'Yellow Fill with Dark Yellow Text',
-      'Green Fill with Dark Green Text', 'Light Red Fill', 'Red Text', 'Red Border',
+      'Light Red Fill with Dark Red Text',
+      'Yellow Fill with Dark Yellow Text',
+      'Green Fill with Dark Green Text',
+      'Light Red Fill',
+      'Red Text',
+      'Red Border',
       'Custom Format...',
     ]);
     /* Colours read from the trial's own rules when each preset is picked. */
-    expect(CF_QUICK_STYLES[1].style).toEqual({ backColor: '#F0E68C', foreColor: '#BDB76B' });
-    expect(CF_QUICK_STYLES[2].style).toEqual({ backColor: '#90EE90', foreColor: '#006400' });
+    expect(CF_QUICK_STYLES[1].style).toEqual({
+      backColor: '#F0E68C',
+      foreColor: '#BDB76B',
+    });
+    expect(CF_QUICK_STYLES[2].style).toEqual({
+      backColor: '#90EE90',
+      foreColor: '#006400',
+    });
     expect(CF_QUICK_STYLES[3].style).toEqual({ backColor: '#FFB6C1' });
     expect(CF_QUICK_STYLES[4].style).toEqual({ foreColor: '#8B0000' });
     expect(CF_QUICK_STYLES[5].style).toEqual({
-      borderLeft: { style: 1, color: '#8B0000' }, borderTop: { style: 1, color: '#8B0000' },
-      borderRight: { style: 1, color: '#8B0000' }, borderBottom: { style: 1, color: '#8B0000' },
+      borderLeft: { style: 1, color: '#8B0000' },
+      borderTop: { style: 1, color: '#8B0000' },
+      borderRight: { style: 1, color: '#8B0000' },
+      borderBottom: { style: 1, color: '#8B0000' },
     });
   });
 
@@ -243,7 +313,10 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
     const border = makeDesigner();
     showQuickConditionalRule(border.d, 'greaterThan');
     submit(border.opened, { value1: '100', preset: 5 });
-    expect(ruleJson(border.d.getWorkbook()).style.borderLeft).toEqual({ style: 1, color: '#8B0000' });
+    expect(ruleJson(border.d.getWorkbook()).style.borderLeft).toEqual({
+      style: 1,
+      color: '#8B0000',
+    });
   });
 
   it('Custom Format... stacks the Format Cells dialog and keeps the picked style', () => {
@@ -257,7 +330,9 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
     /* Back in the quick dialog with the picked style, then OK commits it. */
     const again = opened[opened.length - 1];
     expect(again.name).toBe(CF_QUICK_RULE_TEMPLATE);
-    expect(again.data.style).toEqual(expect.objectContaining({ backColor: '#00ff00', foreColor: '#0000ff' }));
+    expect(again.data.style).toEqual(
+      expect.objectContaining({ backColor: '#00ff00', foreColor: '#0000ff' }),
+    );
     submit(opened, { value1: '100' });
     const style = ruleJson(d.getWorkbook()).style;
     expect(style.backColor).toBe('#00ff00');
@@ -273,14 +348,28 @@ describe('Conditional Format quick dialogs (TASK 109)', () => {
   });
 
   it('the dialog specs carry the trial wording of every item', () => {
-    expect(CF_QUICK_SPECS.greaterThan.prompt).toBe('Format cells that are GREATER THAN:');
-    expect(CF_QUICK_SPECS.between.prompt).toBe('Format cells that are BETWEEN:');
-    expect(CF_QUICK_SPECS.textContains.prompt).toBe('Format cells that contain the text:');
-    expect(CF_QUICK_SPECS.dateOccurring.prompt).toBe('Format cells that contain a date occurring:');
+    expect(CF_QUICK_SPECS.greaterThan.prompt).toBe(
+      'Format cells that are GREATER THAN:',
+    );
+    expect(CF_QUICK_SPECS.between.prompt).toBe(
+      'Format cells that are BETWEEN:',
+    );
+    expect(CF_QUICK_SPECS.textContains.prompt).toBe(
+      'Format cells that contain the text:',
+    );
+    expect(CF_QUICK_SPECS.dateOccurring.prompt).toBe(
+      'Format cells that contain a date occurring:',
+    );
     expect(CF_QUICK_SPECS.duplicate.prompt).toBe('Format cells that contain:');
-    expect(CF_QUICK_SPECS.top10.prompt).toBe('Format cells that rank in the TOP:');
-    expect(CF_QUICK_SPECS.bottom10Percent.prompt).toBe('Format cells that rank in the BOTTOM:');
-    expect(CF_QUICK_SPECS.aboveAverage.prompt).toBe('Format cells that are ABOVE AVERAGE:');
+    expect(CF_QUICK_SPECS.top10.prompt).toBe(
+      'Format cells that rank in the TOP:',
+    );
+    expect(CF_QUICK_SPECS.bottom10Percent.prompt).toBe(
+      'Format cells that rank in the BOTTOM:',
+    );
+    expect(CF_QUICK_SPECS.aboveAverage.prompt).toBe(
+      'Format cells that are ABOVE AVERAGE:',
+    );
     expect(CF_QUICK_SPECS.greaterThan.title).toBe('Greater Than');
     expect(CF_QUICK_SPECS.top10Percent.title).toBe('Top 10%');
     expect(CF_QUICK_SPECS.duplicate.title).toBe('Duplicate Values');

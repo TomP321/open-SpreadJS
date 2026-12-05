@@ -1,13 +1,24 @@
-export function adjustFormula(formula: string, rows: number, columns: number): string {
+export function adjustFormula(
+  formula: string,
+  rows: number,
+  columns: number,
+): string {
   return formula
     .split(/("(?:[^"]|"")*")/)
     .map((part, index) => {
       if (index % 2) return part;
       return part.replace(
         /(?<![\w.])([\$]?)([A-Za-z]{1,3})([\$]?)(\d+)(?![\w(])/g,
-        (_all, colAnchor: string, colLabel: string, rowAnchor: string, rowLabel: string) => {
+        (
+          _all,
+          colAnchor: string,
+          colLabel: string,
+          rowAnchor: string,
+          rowLabel: string,
+        ) => {
           let col = 0;
-          for (const ch of colLabel.toUpperCase()) col = col * 26 + ch.charCodeAt(0) - 64;
+          for (const ch of colLabel.toUpperCase())
+            col = col * 26 + ch.charCodeAt(0) - 64;
           col += colAnchor ? 0 : columns;
           const row = Number(rowLabel) + (rowAnchor ? 0 : rows);
           if (col < 1 || row < 1) return '#REF!';

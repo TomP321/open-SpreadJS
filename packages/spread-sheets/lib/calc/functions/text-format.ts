@@ -1,5 +1,12 @@
 import { define, type DefinedFunction } from './common.ts';
-import { isError, dateToSerial, error, ErrorCode, parseNumberText, numberToText } from '../values.ts';
+import {
+  isError,
+  dateToSerial,
+  error,
+  ErrorCode,
+  parseNumberText,
+  numberToText,
+} from '../values.ts';
 import { textArg, integerArg } from './text-arguments.ts';
 import { parseDateText } from './text-date-parser.ts';
 import { GeneralFormatter } from '../../formatter.ts';
@@ -28,7 +35,8 @@ export const TEXT_FORMAT_FUNCTIONS: DefinedFunction[] = [
       if (parsed === undefined) return value;
     }
     const format = textArg(args, 1);
-    const numeric = value instanceof Date ? dateToSerial(value) : args.number(0);
+    const numeric =
+      value instanceof Date ? dateToSerial(value) : args.number(0);
     if (/^general$/i.test(format)) return numberToText(numeric);
     if (!format) return '';
     try {
@@ -50,13 +58,19 @@ export const TEXT_FORMAT_FUNCTIONS: DefinedFunction[] = [
     const decimals = integerArg(args, 1, 2);
     // TASK 124 (measured): a negative decimals argument formats with zero decimals (DOLLAR(0,-1) -> "$0").
     if (decimals < 0) {
-      return new GeneralFormatter('$#,##0').format(value).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+      return new GeneralFormatter('$#,##0')
+        .format(value)
+        .replace(/(\.\d*?)0+$/, '$1')
+        .replace(/\.$/, '');
     }
     const format = `$#,##0${decimals ? '.' + '0'.repeat(decimals) : ''}`;
     try {
       /* TASK 124 (measured): the trial's DOLLAR drops trailing fraction zeros (`1` -> "$1",
        * not "$1.00"). */
-      return new GeneralFormatter(format).format(value).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '');
+      return new GeneralFormatter(format)
+        .format(value)
+        .replace(/(\.\d*?)0+$/, '$1')
+        .replace(/\.$/, '');
     } catch {
       return error(ErrorCode.value);
     }

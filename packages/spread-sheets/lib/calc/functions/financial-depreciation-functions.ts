@@ -1,7 +1,11 @@
 import { define, type DefinedFunction } from './common.ts';
 import { error, ErrorCode } from '../values.ts';
 import { numericOrError, optional } from './financial-arguments.ts';
-import { ddbDepreciation, dbDepreciation, vdbDepreciation } from './financial-depreciation.ts';
+import {
+  ddbDepreciation,
+  dbDepreciation,
+  vdbDepreciation,
+} from './financial-depreciation.ts';
 
 export const FINANCIAL_DEPRECIATION_FUNCTIONS: DefinedFunction[] = [
   define('SLN', 3, 3, (args) => {
@@ -17,7 +21,9 @@ export const FINANCIAL_DEPRECIATION_FUNCTIONS: DefinedFunction[] = [
     // TASK 124 (measured): life must be > 0 and period an integer 1..life.
     if (life <= 0) return error(ErrorCode.num);
     if (period < 1 || period > life) return error(ErrorCode.num);
-    return numericOrError(((cost - salvage) * (life - period + 1) * 2) / (life * (life + 1)));
+    return numericOrError(
+      ((cost - salvage) * (life - period + 1) * 2) / (life * (life + 1)),
+    );
   }),
   define('DDB', 4, 5, (args) => {
     const cost = args.number(0);
@@ -41,7 +47,8 @@ export const FINANCIAL_DEPRECIATION_FUNCTIONS: DefinedFunction[] = [
     // cost 0 answers 0.
     if (life <= 0) return error(ErrorCode.num);
     if (month < 1 || month > 12) return error(ErrorCode.num);
-    if (period < 1 || period > life + (month < 12 ? 1 : 0)) return error(ErrorCode.num);
+    if (period < 1 || period > life + (month < 12 ? 1 : 0))
+      return error(ErrorCode.num);
     if (cost === 0) return 0;
     return numericOrError(dbDepreciation(cost, salvage, life, period, month));
   }),
@@ -53,9 +60,26 @@ export const FINANCIAL_DEPRECIATION_FUNCTIONS: DefinedFunction[] = [
     const end = args.number(4);
     // TASK 124 (measured): start >= 0, start <= end <= life; start or end beyond life answer #NUM!;
     // negative cost/salvage answer #NUM! (VDB(0,-1,10000000000,0.5,1) -> #NUM!).
-    if (cost < 0 || salvage < 0 || life <= 0 || start < 0 || end < start || end > life || start > life) return error(ErrorCode.num);
+    if (
+      cost < 0 ||
+      salvage < 0 ||
+      life <= 0 ||
+      start < 0 ||
+      end < start ||
+      end > life ||
+      start > life
+    )
+      return error(ErrorCode.num);
     return numericOrError(
-      vdbDepreciation(cost, salvage, life, start, end, optional(args, 5, 2), args.isMissing(6) ? false : args.boolean(6)),
+      vdbDepreciation(
+        cost,
+        salvage,
+        life,
+        start,
+        end,
+        optional(args, 5, 2),
+        args.isMissing(6) ? false : args.boolean(6),
+      ),
     );
   }),
 ];

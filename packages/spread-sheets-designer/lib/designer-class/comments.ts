@@ -1,7 +1,7 @@
-import type { Designer } from "../designer.ts";
-import type { CommentUiFacade } from "../designer-api.ts";
-import { activeSheet } from "../commands/actions.ts";
-import { internals, legacyCommentsOf } from "../core-internals.ts";
+import type { Designer } from '../designer.ts';
+import type { CommentUiFacade } from '../designer-api.ts';
+import { activeSheet } from '../commands/actions.ts';
+import { internals, legacyCommentsOf } from '../core-internals.ts';
 
 export function designerCommentUi(designer: Designer): CommentUiFacade {
   const view = internals(activeSheet(designer))._view?.();
@@ -20,7 +20,10 @@ export function designerCommentUi(designer: Designer): CommentUiFacade {
   );
 }
 
-export function designerNavigateComment(designer: Designer, direction: number): void {
+export function designerNavigateComment(
+  designer: Designer,
+  direction: number,
+): void {
   const sheet = activeSheet(designer);
   const comments = legacyCommentsOf(sheet);
   comments.sort(

@@ -1,4 +1,10 @@
-import { FontView, type TableRef, TAG_OS2, TAG_POST, TAG_NAME } from './truetype-view.ts';
+import {
+  FontView,
+  type TableRef,
+  TAG_OS2,
+  TAG_POST,
+  TAG_NAME,
+} from './truetype-view.ts';
 
 /** Read the `name` table's PostScript name (id 6), preferring a Unicode record. */
 function postScriptName(view: FontView, table: TableRef | undefined): string {
@@ -20,7 +26,8 @@ function postScriptName(view: FontView, table: TableRef | undefined): string {
     if (platform === 3 || platform === 0) score = 2;
     else if (platform === 1) score = 1;
     if (score <= bestScore) continue;
-    const text = score >= 2 ? view.utf16(offset, length) : view.latin1(offset, length);
+    const text =
+      score >= 2 ? view.utf16(offset, length) : view.latin1(offset, length);
     if (text) {
       best = text;
       bestScore = score;
@@ -29,7 +36,13 @@ function postScriptName(view: FontView, table: TableRef | undefined): string {
   return best;
 }
 
-export function readFontMetadata(view: FontView, tables: Map<number, TableRef>, unitsPerEm: number, numGlyphs: number, advances: Uint16Array) {
+export function readFontMetadata(
+  view: FontView,
+  tables: Map<number, TableRef>,
+  unitsPerEm: number,
+  numGlyphs: number,
+  advances: Uint16Array,
+) {
   // OS/2 (optional): weight, italic flag, cap height, serif class, typo metrics.
   let weight = 400;
   let os2Italic = false;
@@ -49,7 +62,8 @@ export function readFontMetadata(view: FontView, tables: Map<number, TableRef>, 
     typoAscender = view.i16(os2.offset + 68);
     typoDescender = view.i16(os2.offset + 70);
     // Version 2 added sxHeight (86) and sCapHeight (88).
-    if (view.u16(os2.offset) >= 2 && os2.length >= 90) capHeight = view.i16(os2.offset + 88);
+    if (view.u16(os2.offset) >= 2 && os2.length >= 90)
+      capHeight = view.i16(os2.offset + 88);
   }
 
   // post (optional): italic angle and fixed-pitch flag.
@@ -73,9 +87,23 @@ export function readFontMetadata(view: FontView, tables: Map<number, TableRef>, 
     for (let gid = 1; gid < Math.min(numGlyphs, 64); gid++) {
       const advance = advances[gid]!;
       if (first === 0) first = advance;
-      else if (advance !== first) { uniform = false; break; }
+      else if (advance !== first) {
+        uniform = false;
+        break;
+      }
     }
     fixedPitch = uniform && first > 0;
   }
-  return { weight, os2Italic, os2Bold, serif, capHeight, typoAscender, typoDescender, italicAngle, fixedPitch, name };
+  return {
+    weight,
+    os2Italic,
+    os2Bold,
+    serif,
+    capHeight,
+    typoAscender,
+    typoDescender,
+    italicAngle,
+    fixedPitch,
+    name,
+  };
 }

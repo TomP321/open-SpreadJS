@@ -6,7 +6,9 @@ import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 // A license key call is accepted and ignored by Sheetsmith (docs/MIGRATION.md § 3).
 GC.Spread.Sheets.LicenseKey = 'your-key-here';
 
-const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet') as HTMLDivElement);
+const workbook = new GC.Spread.Sheets.Workbook(
+  document.getElementById('sheet') as HTMLDivElement,
+);
 const sheet = workbook.getActiveSheet();
 sheet.name('Sales');
 
@@ -41,10 +43,13 @@ sheet.setFormula(5, 2, '=SUMPRODUCT(B2:B5,C2:C5)');
 sheet.setFormatter(5, 2, '$#,##0.00');
 
 // Events, selection, undo all behave like the official package.
-workbook.bind(GC.Spread.Sheets.Events.SelectionChanged, (_s: unknown, e: GC.Spread.Sheets.ISelectionChangedEventArgs) => {
-  if (e.newSelections.length) {
-    const sel = e.newSelections[0]!;
-    console.log(`selection row=${sel.row} col=${sel.col}`);
-  }
-});
+workbook.bind(
+  GC.Spread.Sheets.Events.SelectionChanged,
+  (_s: unknown, e: GC.Spread.Sheets.ISelectionChangedEventArgs) => {
+    if (e.newSelections.length) {
+      const sel = e.newSelections[0]!;
+      console.log(`selection row=${sel.row} col=${sel.col}`);
+    }
+  },
+);
 sheet.setSelection(1, 0, 1, 3);

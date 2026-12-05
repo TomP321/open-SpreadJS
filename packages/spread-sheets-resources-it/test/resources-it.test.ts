@@ -6,7 +6,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
-import { culture, cultureName, registerItalian, resources } from '../lib/register.ts';
+import {
+  culture,
+  cultureName,
+  registerItalian,
+  resources,
+} from '../lib/register.ts';
 
 const { CultureManager } = GC.Spread.Common;
 
@@ -14,13 +19,36 @@ describe('it-it resources package', () => {
   it('exports the culture data and the string table', () => {
     expect(cultureName).toBe('it-it');
     expect(culture.id).toBe(1040);
-    expect((culture.DateTimeFormat as Record<string, unknown>).shortDatePattern).toBe('dd/MM/yyyy');
-    expect((culture.NumberFormat as Record<string, unknown>).numberDecimalSeparator).toBe(',');
-    expect(Object.keys(resources)).toEqual(expect.arrayContaining([
-      'contextMenu', 'filter', 'comments', 'pivotPanel', 'pivotMenu', 'tablePanel', 'scenarios', 'controls', 'status', 'sheets', 'slicer', 'dataChart',
-    ]));
-    expect(resources.contextMenu).toMatchObject({ 'gc.spread.copy': 'Copia', 'gc.spread.pasteOptions': 'Opzioni di incollaggio:' });
-    expect(resources.filter).toMatchObject({ checkAll: 'Seleziona tutto', blanks: '(Vuote)' });
+    expect(
+      (culture.DateTimeFormat as Record<string, unknown>).shortDatePattern,
+    ).toBe('dd/MM/yyyy');
+    expect(
+      (culture.NumberFormat as Record<string, unknown>).numberDecimalSeparator,
+    ).toBe(',');
+    expect(Object.keys(resources)).toEqual(
+      expect.arrayContaining([
+        'contextMenu',
+        'filter',
+        'comments',
+        'pivotPanel',
+        'pivotMenu',
+        'tablePanel',
+        'scenarios',
+        'controls',
+        'status',
+        'sheets',
+        'slicer',
+        'dataChart',
+      ]),
+    );
+    expect(resources.contextMenu).toMatchObject({
+      'gc.spread.copy': 'Copia',
+      'gc.spread.pasteOptions': 'Opzioni di incollaggio:',
+    });
+    expect(resources.filter).toMatchObject({
+      checkAll: 'Seleziona tutto',
+      blanks: '(Vuote)',
+    });
   });
 
   it('registers the culture and its language object on the core', () => {
@@ -29,7 +57,9 @@ describe('it-it resources package', () => {
     const info = CultureManager.getCultureInfo('it-it')!;
     expect(info.name()).toBe('it-IT');
     expect(info.NumberFormat.currencySymbol).toBe('€');
-    expect(CultureManager.getResources('it-it')).toMatchObject({ contextMenu: { 'gc.spread.copy': 'Copia' } });
+    expect(CultureManager.getResources('it-it')).toMatchObject({
+      contextMenu: { 'gc.spread.copy': 'Copia' },
+    });
     // English stays the default until the culture is switched.
     expect(CultureManager.culture()).toBe('en-US');
     expect(CultureManager.culture('it-it')).toBe('it-IT');
@@ -52,11 +82,14 @@ describe('it-it resources package', () => {
     LP.languagePackages(null);
   });
 
-  it('is idempotent and keeps the core built-in culture instance', () => {    const before = CultureManager.getCultureInfo('it-it');
+  it('is idempotent and keeps the core built-in culture instance', () => {
+    const before = CultureManager.getCultureInfo('it-it');
     expect(registerItalian(GC)).toBe(true);
     expect(registerItalian(GC)).toBe(true);
     expect(CultureManager.getCultureInfo('it-it')).toBe(before);
-    expect(Object.keys(CultureManager.getResources('it-it'))).toEqual(Object.keys(resources));
+    expect(Object.keys(CultureManager.getResources('it-it'))).toEqual(
+      Object.keys(resources),
+    );
   });
 
   it('registers a built culture from scratch when the core does not know it-it', () => {
@@ -66,14 +99,23 @@ describe('it-it resources package', () => {
       displayName = '';
       paperKind = 1;
       instanceType = 'CultureInfo';
-      DateTimeFormat: Record<string, unknown> = { shortDatePattern: 'MM/dd/yyyy' };
-      NumberFormat: Record<string, unknown> = { numberDecimalSeparator: '.', currencySymbol: '¤' };
+      DateTimeFormat: Record<string, unknown> = {
+        shortDatePattern: 'MM/dd/yyyy',
+      };
+      NumberFormat: Record<string, unknown> = {
+        numberDecimalSeparator: '.',
+        currencySymbol: '¤',
+      };
       TextFormat: Record<string, unknown> = { lineBreakingChar: [' '] };
       LocalNumberFormat: Record<string, unknown> = {};
       predefinedFormats: Record<string, unknown> = {};
       private cultureId = '';
-      name(): string { return this.cultureId; }
-      _setName(name: string): void { this.cultureId = name; }
+      name(): string {
+        return this.cultureId;
+      }
+      _setName(name: string): void {
+        this.cultureId = name;
+      }
     }
     const cultures = new Map<string, CultureInfoStub>();
     const languages = new Map<string, object>();
@@ -83,12 +125,20 @@ describe('it-it resources package', () => {
         Common: {
           CultureInfo: CultureInfoStub,
           CultureManager: {
-            addCultureInfo(name: string, cultureInfo: object, language: object = {}): void {
+            addCultureInfo(
+              name: string,
+              cultureInfo: object,
+              language: object = {},
+            ): void {
               cultures.set(name.toLowerCase(), cultureInfo as CultureInfoStub);
               languages.set(name.toLowerCase(), language);
             },
-            getCultureInfo(name: string): CultureInfoStub | null { return cultures.get(name.toLowerCase()) ?? null; },
-            getResources(name: string): object { return languages.get(name.toLowerCase()) ?? {}; },
+            getCultureInfo(name: string): CultureInfoStub | null {
+              return cultures.get(name.toLowerCase()) ?? null;
+            },
+            getResources(name: string): object {
+              return languages.get(name.toLowerCase()) ?? {};
+            },
           },
         },
       },
@@ -100,8 +150,18 @@ describe('it-it resources package', () => {
     expect(info.displayName).toBe('Italian (Italy)');
     expect(info.NumberFormat.numberGroupSeparator).toBe('.');
     expect(info.DateTimeFormat.shortDatePattern).toBe('dd/MM/yyyy');
-    expect(Object.keys(info.predefinedFormats).sort()).toEqual(['Accounting', 'Comma', 'Currency', 'Date', 'Special', 'Time', 'shortcut']);
-    expect(languages.get('it-it')).toMatchObject({ comments: { title: 'Commenti con thread' } });
+    expect(Object.keys(info.predefinedFormats).sort()).toEqual([
+      'Accounting',
+      'Comma',
+      'Currency',
+      'Date',
+      'Special',
+      'Time',
+      'shortcut',
+    ]);
+    expect(languages.get('it-it')).toMatchObject({
+      comments: { title: 'Commenti con thread' },
+    });
   });
 
   it('warns instead of breaking a host that loaded no core', () => {

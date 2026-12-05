@@ -18,31 +18,67 @@ function stubCanvas2d(): void {
       get: (t, prop) => {
         if (typeof prop === 'symbol') return undefined;
         if (prop in t) return t[prop as string];
-        if (prop === 'measureText') return () => ({ width: 8, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2, fontBoundingBoxAscent: 14, fontBoundingBoxDescent: 3 });
-        if (prop === 'createLinearGradient' || prop === 'createRadialGradient' || prop === 'createPattern') return () => ({ addColorStop: () => undefined });
-        if (prop === 'getImageData') return () => ({ data: new Uint8ClampedArray(4), width: 1, height: 1 });
+        if (prop === 'measureText')
+          return () => ({
+            width: 8,
+            actualBoundingBoxAscent: 8,
+            actualBoundingBoxDescent: 2,
+            fontBoundingBoxAscent: 14,
+            fontBoundingBoxDescent: 3,
+          });
+        if (
+          prop === 'createLinearGradient' ||
+          prop === 'createRadialGradient' ||
+          prop === 'createPattern'
+        )
+          return () => ({ addColorStop: () => undefined });
+        if (prop === 'getImageData')
+          return () => ({
+            data: new Uint8ClampedArray(4),
+            width: 1,
+            height: 1,
+          });
         return () => undefined;
       },
-      set: (t, prop, value) => { t[prop as string] = value; return true; },
+      set: (t, prop, value) => {
+        t[prop as string] = value;
+        return true;
+      },
     }) as unknown as CanvasRenderingContext2D;
   };
-  HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, id?: string) {
+  HTMLCanvasElement.prototype.getContext = function (
+    this: HTMLCanvasElement,
+    id?: string,
+  ) {
     return id === '2d' ? makeContext(this) : null;
   } as HTMLCanvasElement['getContext'];
 }
 stubCanvas2d();
 // jsdom lacks pointer-capture; the interaction calls it on pointerdown.
 if (!Element.prototype.setPointerCapture) {
-  Element.prototype.setPointerCapture = function () { /* noop */ } as Element['setPointerCapture'];
-  Element.prototype.releasePointerCapture = function () { /* noop */ } as Element['releasePointerCapture'];
-  Element.prototype.hasPointerCapture = function () { return false; } as Element['hasPointerCapture'];
+  Element.prototype.setPointerCapture = function () {
+    /* noop */
+  } as Element['setPointerCapture'];
+  Element.prototype.releasePointerCapture = function () {
+    /* noop */
+  } as Element['releasePointerCapture'];
+  Element.prototype.hasPointerCapture = function () {
+    return false;
+  } as Element['hasPointerCapture'];
 }
 
 const { Workbook } = GC.Spread.Sheets;
 const { Touch } = GC.Spread.Sheets;
-const { TouchToolStrip: Strip, TouchToolStripItem: Item, TouchToolStripSeparator: Separator } = Touch;
+const {
+  TouchToolStrip: Strip,
+  TouchToolStripItem: Item,
+  TouchToolStripSeparator: Separator,
+} = Touch;
 
-interface Harness { host: HTMLElement; wb: InstanceType<typeof Workbook> }
+interface Harness {
+  host: HTMLElement;
+  wb: InstanceType<typeof Workbook>;
+}
 function makeWorkbook(): Harness {
   const host = document.createElement('div');
   host.style.width = '400px';
@@ -63,7 +99,9 @@ function wrapper(host: HTMLElement): HTMLElement {
   return host.querySelector<HTMLElement>('.gc-toolstrip-default')!;
 }
 
-afterEach(() => { document.body.innerHTML = ''; });
+afterEach(() => {
+  document.body.innerHTML = '';
+});
 
 describe('Touch namespace shape (trial probe `touch:ns`)', () => {
   it('exposes the three toolstrip classes with the trial constructor arity', () => {
@@ -77,11 +115,24 @@ describe('Touch namespace shape (trial probe `touch:ns`)', () => {
 
   it('declares the prototype members the trial declares (public ones)', () => {
     const stripProto = Object.getOwnPropertyNames(Strip.prototype);
-    for (const name of ['add', 'clear', 'close', 'getItem', 'getItems', 'imageAreaHeight', 'itemHeight', 'itemWidth', 'open', 'remove', 'separatorHeight']) {
+    for (const name of [
+      'add',
+      'clear',
+      'close',
+      'getItem',
+      'getItems',
+      'imageAreaHeight',
+      'itemHeight',
+      'itemWidth',
+      'open',
+      'remove',
+      'separatorHeight',
+    ]) {
       expect(stripProto, name).toContain(name);
     }
     const itemProto = Object.getOwnPropertyNames(Item.prototype);
-    for (const name of ['font', 'foreColor', 'image', 'name', 'text']) expect(itemProto, name).toContain(name);
+    for (const name of ['font', 'foreColor', 'image', 'name', 'text'])
+      expect(itemProto, name).toContain(name);
     expect(Object.getOwnPropertyNames(Separator.prototype)).toContain('name');
   });
 });
@@ -100,7 +151,13 @@ describe('Workbook.touchToolStrip (trial probes `touch:ns`, `touch:default-items
       'separator0',
       'wijspread_toolstrip_autofill0',
     ]);
-    expect(items.map((i) => (i instanceof Item ? i.text() : null))).toEqual(['Paste', 'Cut', 'Copy', null, 'AutoFill']);
+    expect(items.map((i) => (i instanceof Item ? i.text() : null))).toEqual([
+      'Paste',
+      'Cut',
+      'Copy',
+      null,
+      'AutoFill',
+    ]);
   });
 
   it('has the trial default geometry (itemHeight null, itemWidth 60, imageAreaHeight 32, separatorHeight 45)', () => {
@@ -119,7 +176,12 @@ describe('Workbook.touchToolStrip (trial probes `touch:ns`, `touch:default-items
     expect(strip.itemWidth(50)).toBe(strip);
     expect(strip.imageAreaHeight(30)).toBe(strip);
     expect(strip.separatorHeight(10)).toBe(strip);
-    expect([strip.itemHeight(), strip.itemWidth(), strip.imageAreaHeight(), strip.separatorHeight()]).toEqual([80, 50, 30, 10]);
+    expect([
+      strip.itemHeight(),
+      strip.itemWidth(),
+      strip.imageAreaHeight(),
+      strip.separatorHeight(),
+    ]).toEqual([80, 50, 30, 10]);
   });
 
   it('add/getItem/getItems/remove/clear behave like the trial (probes `touch4:id`, `touch5:remove-builtin`, `touch6:remove-null`)', () => {
@@ -163,7 +225,9 @@ describe('Workbook.touchToolStrip (trial probes `touch:ns`, `touch:default-items
     const copy = buttons(strip, h.host).find((b) => b.textContent === 'Copy')!;
     h.wb.getActiveSheet().setValue(0, 0, 'A');
     h.wb.getActiveSheet().setSelection(0, 0, 2, 1);
-    copy.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    copy.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
     expect(wrap.style.display).toBe('none'); // trial closes on tap (probe `touch6:strip-click`)
     expect(h.wb.getActiveSheet().getValue(1, 0)).toBeNull(); // trial: strip Copy changes no model data
   });
@@ -178,7 +242,9 @@ describe('Workbook.touchToolStrip (trial probes `touch:ns`, `touch:default-items
     const click = (label: string) => {
       strip.open(20, 20);
       const btn = buttons(strip, h.host).find((b) => b.textContent === label)!;
-      btn.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+      btn.dispatchEvent(
+        new MouseEvent('click', { bubbles: true, cancelable: true }),
+      );
     };
     click('Copy');
     sheet.setSelection(2, 0, 1, 1);
@@ -201,7 +267,9 @@ describe('Workbook.touchToolStrip (trial probes `touch:ns`, `touch:default-items
 describe('TouchToolStripItem (trial probes `touch:item`, `touch4:seps`)', () => {
   it('reads back the constructor values with the trial font and null foreColor', () => {
     let ran = 0;
-    const item = new Item('C', 'Delete', 'tsoutline.png', () => { ran += 1; });
+    const item = new Item('C', 'Delete', 'tsoutline.png', () => {
+      ran += 1;
+    });
     expect(item.name()).toBe('C');
     expect(item.text()).toBe('Delete');
     expect(item.image()).toBe('tsoutline.png');
@@ -241,7 +309,11 @@ describe('TouchToolStripSeparator + naming counters (trial probes `touch4:seps`,
     expect(a.name()).toBe('separator1');
     stripOf(h).add(b);
     expect(b.name()).toBe('separator2');
-    expect(stripOf(h).getItems()!.map((i) => i.name())).toEqual([
+    expect(
+      stripOf(h)
+        .getItems()!
+        .map((i) => i.name()),
+    ).toEqual([
       'wijspread_toolstrip_paste0',
       'wijspread_toolstrip_cut0',
       'wijspread_toolstrip_copy0',
@@ -281,7 +353,9 @@ describe('TouchToolStripSeparator + naming counters (trial probes `touch4:seps`,
     const hidden = new Separator(() => false);
     strip.add(hidden);
     strip.open(0, 0);
-    const line = wrapper(h.host).querySelector<HTMLElement>('div.gc-touch-sperate-line')!;
+    const line = wrapper(h.host).querySelector<HTMLElement>(
+      'div.gc-touch-sperate-line',
+    )!;
     expect(line.style.display).toBe('none');
   });
 });
@@ -294,8 +368,34 @@ describe('canExecute gating + render timing (trial probes `touch4:canexec`, `tou
     let gates = 0;
     let gatesBlocked = 0;
     let ran = 0;
-    strip.add(new Item('RU', 'Run', 'r.png', () => { ran += 1; }, () => { gates += 1; return true; }));
-    strip.add(new Item('BL', 'Blocked', 'b.png', () => { ran += 100; }, () => { gatesBlocked += 1; return false; }));
+    strip.add(
+      new Item(
+        'RU',
+        'Run',
+        'r.png',
+        () => {
+          ran += 1;
+        },
+        () => {
+          gates += 1;
+          return true;
+        },
+      ),
+    );
+    strip.add(
+      new Item(
+        'BL',
+        'Blocked',
+        'b.png',
+        () => {
+          ran += 100;
+        },
+        () => {
+          gatesBlocked += 1;
+          return false;
+        },
+      ),
+    );
     expect(gates).toBe(0); // add() on a closed strip does not paint (trial `cAfterAdd` 0)
     strip.open(20, 20);
     expect(gates).toBe(1);
@@ -304,7 +404,9 @@ describe('canExecute gating + render timing (trial probes `touch4:canexec`, `tou
     expect(btns.map((b) => b.textContent)).toEqual(['Run', 'Blocked']);
     const blocked = btns[1];
     expect(blocked.style.display).toBe('none'); // hidden but present (trial `touch4:canexec`)
-    blocked.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    blocked.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
     expect(ran).toBe(100); // trial executes a hidden item's command when clicked
     expect(gatesBlocked).toBe(1); // click does not re-evaluate the gate
     strip.close();
@@ -317,7 +419,12 @@ describe('canExecute gating + render timing (trial probes `touch4:canexec`, `tou
     const strip = stripOf(h);
     strip.clear();
     let gates = 0;
-    strip.add(new Item('GA', 'A', 'a.png', undefined, () => { gates += 1; return true; }));
+    strip.add(
+      new Item('GA', 'A', 'a.png', undefined, () => {
+        gates += 1;
+        return true;
+      }),
+    );
     strip.open(10, 10);
     strip.itemWidth(70);
     strip.itemHeight(80);
@@ -333,7 +440,10 @@ describe('canExecute gating + render timing (trial probes `touch4:canexec`, `tou
     strip.open(0, 0);
     expect(buttons(strip, h.host).map((b) => b.textContent)).toEqual(['One']);
     strip.add(new Item('O2', 'Two', 'o2.png'));
-    expect(buttons(strip, h.host).map((b) => b.textContent)).toEqual(['One', 'Two']);
+    expect(buttons(strip, h.host).map((b) => b.textContent)).toEqual([
+      'One',
+      'Two',
+    ]);
   });
 });
 
@@ -380,7 +490,9 @@ describe('touch long-press opens the strip like the trial (`touchreal`)', () => 
    * 900 ms hold, none at 450/600 ms, cancelled by movement).
    */
   function press(h: Harness) {
-    const interaction = (h.wb._renderer() as unknown as { interaction: object }) as { interaction: object };
+    const interaction = h.wb._renderer() as unknown as {
+      interaction: object;
+    } as { interaction: object };
     const it = interaction.interaction as unknown as {
       startTouchPress(x: number, y: number): void;
       cancelTouchPress(): void;
@@ -392,8 +504,11 @@ describe('touch long-press opens the strip like the trial (`touchreal`)', () => 
     try {
       const h = makeWorkbook();
       const events: { x?: number; y?: number; handled?: boolean }[] = [];
-      h.wb.bind(GC.Spread.Sheets.Events.TouchToolStripOpening, (_s, e) => events.push(e as never));
-      const target = (h.wb._renderer() as unknown as { overlay: HTMLElement }).overlay;
+      h.wb.bind(GC.Spread.Sheets.Events.TouchToolStripOpening, (_s, e) =>
+        events.push(e as never),
+      );
+      const target = (h.wb._renderer() as unknown as { overlay: HTMLElement })
+        .overlay;
       void target;
       const it = press(h);
       it.startTouchPress(90, 60); // trial CDP touch tap at canvas-relative (90, 60)
@@ -415,7 +530,9 @@ describe('touch long-press opens the strip like the trial (`touchreal`)', () => 
     vi.useFakeTimers();
     try {
       const h = makeWorkbook();
-      h.wb.bind(GC.Spread.Sheets.Events.TouchToolStripOpening, (_s, e) => { (e as Record<string, unknown>).handled = true; });
+      h.wb.bind(GC.Spread.Sheets.Events.TouchToolStripOpening, (_s, e) => {
+        (e as Record<string, unknown>).handled = true;
+      });
       press(h).startTouchPress(40, 30);
       vi.advanceTimersByTime(700);
       expect(wrapper(h.host).style.display).toBe('none');
@@ -429,7 +546,9 @@ describe('touch long-press opens the strip like the trial (`touchreal`)', () => 
     try {
       const h = makeWorkbook();
       const events: unknown[] = [];
-      h.wb.bind(GC.Spread.Sheets.Events.TouchToolStripOpening, (_s, e) => events.push(e));
+      h.wb.bind(GC.Spread.Sheets.Events.TouchToolStripOpening, (_s, e) =>
+        events.push(e),
+      );
       const it = press(h);
       it.startTouchPress(90, 60);
       vi.advanceTimersByTime(450);
@@ -447,7 +566,9 @@ describe('touch long-press opens the strip like the trial (`touchreal`)', () => 
     try {
       const h = makeWorkbook();
       const events: unknown[] = [];
-      h.wb.bind(GC.Spread.Sheets.Events.TouchToolStripOpening, (_s, e) => events.push(e));
+      h.wb.bind(GC.Spread.Sheets.Events.TouchToolStripOpening, (_s, e) =>
+        events.push(e),
+      );
       const it = press(h);
       it.startTouchPress(60, 50);
       vi.advanceTimersByTime(120);

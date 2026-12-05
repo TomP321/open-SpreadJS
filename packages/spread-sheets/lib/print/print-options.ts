@@ -1,18 +1,46 @@
-import type { PageSectionOptions, PageHeaderFooterInput, PageHeaderFooterOptions, WatermarkItem, PrintMargins } from './print-option-types.ts';
-export type { PrintInfoPlain, PageSectionOptions, PageHeaderFooterInput, PageHeaderFooterOptions, PageCustomHeaderFooterOptions, WatermarkItem, PrintMargins } from './print-option-types.ts';
+import type {
+  PageSectionOptions,
+  PageHeaderFooterInput,
+  PageHeaderFooterOptions,
+  WatermarkItem,
+  PrintMargins,
+} from './print-option-types.ts';
+export type {
+  PrintInfoPlain,
+  PageSectionOptions,
+  PageHeaderFooterInput,
+  PageHeaderFooterOptions,
+  PageCustomHeaderFooterOptions,
+  WatermarkItem,
+  PrintMargins,
+} from './print-option-types.ts';
 import { GC } from '../generated/enums.ts';
 
 const Print = GC.Spread.Sheets.Print;
 
-const SECTION_KEYS: (keyof PageSectionOptions)[] = ['left', 'center', 'right', 'leftImage', 'centerImage', 'rightImage'];
-function cloneSection(section: Partial<PageSectionOptions> | undefined): PageSectionOptions {
+const SECTION_KEYS: (keyof PageSectionOptions)[] = [
+  'left',
+  'center',
+  'right',
+  'leftImage',
+  'centerImage',
+  'rightImage',
+];
+function cloneSection(
+  section: Partial<PageSectionOptions> | undefined,
+): PageSectionOptions {
   // Every required section key is assigned by the loop below before returning.
   const base = {} as PageSectionOptions;
   for (const key of SECTION_KEYS) base[key] = String(section?.[key] ?? '');
   return base;
 }
-export function cloneHeaderFooter(value: PageHeaderFooterInput | undefined): PageHeaderFooterOptions {
-  return { header: cloneSection(value?.header), footer: cloneSection(value?.footer) };
+export function cloneHeaderFooter(
+  value: PageHeaderFooterInput | undefined,
+): PageHeaderFooterOptions {
+  return {
+    header: cloneSection(value?.header),
+    footer: cloneSection(value?.footer),
+  };
 }
 
 /** Defaults verified against the trial (fresh sheet, `new PrintInfo()`). */
@@ -43,7 +71,14 @@ export const PRINT_INFO_DEFAULTS = {
   // Preserve the published element type even though the default array is empty.
   watermark: [] as WatermarkItem[],
   // Retain the exported defaults' named PrintMargins type.
-  margin: { top: 75, bottom: 75, left: 70, right: 70, header: 30, footer: 30 } as PrintMargins,
+  margin: {
+    top: 75,
+    bottom: 75,
+    left: 70,
+    right: 70,
+    header: 30,
+    footer: 30,
+  } as PrintMargins,
 };
 
 /** The print area persists as this sheet-scoped defined name. */

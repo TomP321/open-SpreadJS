@@ -23,29 +23,80 @@ export const ThemeGalleryMenu: FC<ThemeGalleryMenuProps> = ({ command }) => {
   if (command === 'ThemeSetting') {
     // The public statics are typed as classes, but their enumerable values are theme instances;
     // the display-name index signature is absent from the API type.
-    const themes = sheets.Themes as unknown as Record<string, GC.Spread.Sheets.Theme>;
+    const themes = sheets.Themes as unknown as Record<
+      string,
+      GC.Spread.Sheets.Theme
+    >;
     return (
-      <Flex vertical role="menu" aria-label={resource(designer, '${res.ribbon.commands.ThemeSetting}') || 'Themes'} gap={token.paddingXXS}>
+      <Flex
+        vertical
+        role="menu"
+        aria-label={
+          resource(designer, '${res.ribbon.commands.ThemeSetting}') || 'Themes'
+        }
+        gap={token.paddingXXS}
+      >
         {Object.entries(themes).map(([name, workbookTheme]) => (
-          <ThemePreviewTile key={name} name={name} colors={workbookTheme.colors()} font={workbookTheme.font()} onPick={handlePick} />
+          <ThemePreviewTile
+            key={name}
+            name={name}
+            colors={workbookTheme.colors()}
+            font={workbookTheme.font()}
+            onPick={handlePick}
+          />
         ))}
       </Flex>
     );
   }
   if (command === 'ThemeColors') {
     // The class type omits the display-name index signature for enumerable ColorScheme instances.
-    const colors = sheets.ThemeColors as unknown as Record<string, GC.Spread.Sheets.ColorScheme>;
+    const colors = sheets.ThemeColors as unknown as Record<
+      string,
+      GC.Spread.Sheets.ColorScheme
+    >;
     return (
-      <Flex vertical role="menu" aria-label={resource(designer, '${res.ribbon.commands.ThemeColors}') || 'Theme Colors'} gap={token.paddingXXS}>
-        {Object.entries(colors).map(([name, scheme]) => <ThemePreviewTile key={name} name={name} colors={scheme} onPick={handlePick} />)}
+      <Flex
+        vertical
+        role="menu"
+        aria-label={
+          resource(designer, '${res.ribbon.commands.ThemeColors}') ||
+          'Theme Colors'
+        }
+        gap={token.paddingXXS}
+      >
+        {Object.entries(colors).map(([name, scheme]) => (
+          <ThemePreviewTile
+            key={name}
+            name={name}
+            colors={scheme}
+            onPick={handlePick}
+          />
+        ))}
       </Flex>
     );
   }
   // The class type omits the display-name index signature for enumerable ThemeFont instances.
-  const fonts = sheets.ThemeFonts as unknown as Record<string, GC.Spread.Sheets.ThemeFont>;
+  const fonts = sheets.ThemeFonts as unknown as Record<
+    string,
+    GC.Spread.Sheets.ThemeFont
+  >;
   return (
-    <Flex vertical role="menu" aria-label={resource(designer, '${res.ribbon.commands.ThemeFonts}') || 'Theme Fonts'} gap={token.paddingXXS}>
-      {Object.entries(fonts).map(([name, font]) => <ThemePreviewTile key={name} name={name} font={font} onPick={handlePick} />)}
+    <Flex
+      vertical
+      role="menu"
+      aria-label={
+        resource(designer, '${res.ribbon.commands.ThemeFonts}') || 'Theme Fonts'
+      }
+      gap={token.paddingXXS}
+    >
+      {Object.entries(fonts).map(([name, font]) => (
+        <ThemePreviewTile
+          key={name}
+          name={name}
+          font={font}
+          onPick={handlePick}
+        />
+      ))}
     </Flex>
   );
 };

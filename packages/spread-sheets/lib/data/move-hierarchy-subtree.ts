@@ -1,6 +1,13 @@
 import type { Row } from './types.ts';
 
-export function moveHierarchySubtree(operation: string, index: number, rows: Row[], parents: Map<Row, Row>, siblings: Row[], siblingIndex: number): void {
+export function moveHierarchySubtree(
+  operation: string,
+  index: number,
+  rows: Row[],
+  parents: Map<Row, Row>,
+  siblings: Row[],
+  siblingIndex: number,
+): void {
   const isDescendant = (row: Row, ancestor: Row): boolean => {
     const visited = new Set<Row>();
     let current = parents.get(row);
@@ -20,5 +27,9 @@ export function moveHierarchySubtree(operation: string, index: number, rows: Row
   const moved = rows.splice(index, end - index);
   const target = siblings[siblingIndex + (operation === 'up' ? -1 : 1)]!;
   const targetIndex = rows.indexOf(target);
-  rows.splice(operation === 'up' ? targetIndex : subtreeEnd(targetIndex), 0, ...moved);
+  rows.splice(
+    operation === 'up' ? targetIndex : subtreeEnd(targetIndex),
+    0,
+    ...moved,
+  );
 }

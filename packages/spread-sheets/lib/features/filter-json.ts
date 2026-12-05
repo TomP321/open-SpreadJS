@@ -1,10 +1,17 @@
 import { asRecord } from '../object-access.ts';
-import { serializeValue, deserializeValue, type JsonRecord } from '../serialization.ts';
+import {
+  serializeValue,
+  deserializeValue,
+  type JsonRecord,
+} from '../serialization.ts';
 
 import { RowFilterBase, HideRowFilter } from './filters.ts';
 
 /** Returns the row-filter representation persisted in a table's JSON. */
-export function filterToJSON(filter: RowFilterBase, tableName?: string): JsonRecord {
+export function filterToJSON(
+  filter: RowFilterBase,
+  tableName?: string,
+): JsonRecord {
   const json = filter.toJSON();
   if (tableName) {
     json.range = { ...asRecord(json.range) };
@@ -14,7 +21,8 @@ export function filterToJSON(filter: RowFilterBase, tableName?: string): JsonRec
       typeName: json.typeName,
       dialogVisibleInfo: json.dialogVisibleInfo,
     };
-    if (json.filterButtonVisibleInfo) result.filterButtonVisibleInfo = json.filterButtonVisibleInfo;
+    if (json.filterButtonVisibleInfo)
+      result.filterButtonVisibleInfo = json.filterButtonVisibleInfo;
     result.showFilterButton = json.showFilterButton;
     result.filteredOutRows = json.filteredOutRows;
     result.tableName = tableName;

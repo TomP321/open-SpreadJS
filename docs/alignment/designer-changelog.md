@@ -12,11 +12,13 @@
   Migrazione (esempio Designer standalone via npm):
 
   Prima:
+
   ```sh
   npm install @sheetsmith/spread-sheets-designer
   ```
 
   Dopo:
+
   ```sh
   npm install @sheetsmith/spread-sheets-designer react react-dom antd dayjs
   ```
@@ -346,7 +348,7 @@
   e le schede possono andare a capo, i contenitori non eccedono la viewport.
   Prima: colori del body determinati da `Designer.setTheme(...)` e dal foglio CSS
   storico. Dopo: nelle shell React sotto un `ConfigProvider theme={{ token: {
-  colorPrimary: '#2457ab', fontSize: 17 } }}` il body segue il provider, senza
+colorPrimary: '#2457ab', fontSize: 17 } }}` il body segue il provider, senza
   riscrivere i token del workbook/host. Firme API e modello tastiera invariati;
   `setTheme/getTheme` restano per le parti legacy. La propagazione del provider
   dal consumer al Designer costruito in una root React separata è un intervento
@@ -527,7 +529,7 @@
   non impone più font e misura globali propri.
   Prima: shell con font Segoe UI/12px e fondi CSS fissi; dopo: la stessa
   UI React segue `<ConfigProvider theme={{ token: { fontFamily: 'serif',
-  fontSize: 18, colorBgLayout: '#efefef' } }}>` quando renderizzata
+fontSize: 18, colorBgLayout: '#efefef' } }}>` quando renderizzata
   nel suo albero. Nessun cambio alle firme pubbliche, ai dati o al
   rendering canvas. La propagazione del provider attraverso la root
   React indipendente rimane da integrare con la traccia wrappers.
@@ -548,17 +550,21 @@
   il tema predefinito Ant Design. `getTheme/setTheme` rimangono separati.
 
   Prima:
+
   ```ts
   const designer = new Designer(host);
   // Il ConfigProvider esterno non raggiunge la root imperativa.
   ```
+
   Dopo:
+
   ```ts
   const designer = new Designer(host);
   designer.setConfigProviderTheme({ algorithm: theme.darkAlgorithm });
   // Ripristino del default Ant Design:
   designer.setConfigProviderTheme();
   ```
+
   Il wrapper React dovrà passare il valore di
   `useContext(ConfigProvider.ConfigContext).theme` alla creazione
   dell'istanza e a ogni cambio del tema (integrazione della traccia wrappers).
@@ -573,16 +579,25 @@
   preesistenti rimangono invariate.
 
   Prima (passaggio esplicito via prop):
+
   ```tsx
   <DesignerActions designer={designer} />
   // Nel componente: designer.getWorkbook()
   ```
+
   Dopo (accesso all'istanza nello scope del provider):
+
   ```tsx
-  import { DesignerProvider, useDesignerControls } from '@sheetsmith/spread-sheets-designer';
-  <DesignerProvider designer={designer}><DesignerActions /></DesignerProvider>
+  import {
+    DesignerProvider,
+    useDesignerControls,
+  } from '@sheetsmith/spread-sheets-designer';
+  <DesignerProvider designer={designer}>
+    <DesignerActions />
+  </DesignerProvider>;
   // Nel componente: useDesignerControls().getWorkbook()
   ```
+
   Opzionale: `useDesignerVersion()` per aggiornare un componente alla
   revisione della UI. Entrambi i hook lanciano un errore fuori dal context.
   Nessuna migrazione obbligatoria (aggiunta retrocompatibile).

@@ -2,7 +2,10 @@ import { asRecord } from '../object-access.ts';
 import { canvasColor as resolveColor } from '../colors.ts';
 import { Style, canvasFont } from '../primitives.ts';
 import type { JsonRecord } from '../serialization.ts';
-import { drawCheckBox, drawModernCheckBox } from './cell-type-checkbox-glyphs.ts';
+import {
+  drawCheckBox,
+  drawModernCheckBox,
+} from './cell-type-checkbox-glyphs.ts';
 import { drawToggle } from './cell-type-toggle-paint.ts';
 
 /** Normal line box of a cell font (matches the renderer's `fontMetrics().height`, which measures
@@ -12,7 +15,16 @@ function fontLineHeight(font: string): number {
   return Math.round(size * 1.3);
 }
 
-export function paintCheckBox(ctx: CanvasRenderingContext2D, value: unknown, x: number, y: number, w: number, h: number, style: Style, props: JsonRecord): void {
+export function paintCheckBox(
+  ctx: CanvasRenderingContext2D,
+  value: unknown,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  style: Style,
+  props: JsonRecord,
+): void {
   let state: boolean | null;
   if (value === true || value === false) state = value;
   else state = props.isThreeState ? null : false;
@@ -20,7 +32,8 @@ export function paintCheckBox(ctx: CanvasRenderingContext2D, value: unknown, x: 
     // Modern box (measured from the reference field list): a black rounded 12x12
     // square with a white check at (x + 11, y + 5) in the 28 px checkbox column.
     const size = Number(props.boxSize) || 12;
-    const left = x + Math.round((w - size) / 2) + 3, top = y + 5;
+    const left = x + Math.round((w - size) / 2) + 3,
+      top = y + 5;
     drawModernCheckBox(ctx, left, top, size, state, '#000000', '#ffffff');
     return;
   }
@@ -33,25 +46,50 @@ export function paintCheckBox(ctx: CanvasRenderingContext2D, value: unknown, x: 
   const inset = 5 + Math.max(0, Math.floor((boxSize - 13) / 2));
   const left = x + inset;
   const top = y + inset;
-  let boxWidth = size, boxHeight = size;
+  let boxWidth = size,
+    boxHeight = size;
   if (String(props.mode) === 'toggle') {
-    const box = drawToggle(ctx, left, top, asRecord(props.toggleOptions) ?? {}, state === true);
+    const box = drawToggle(
+      ctx,
+      left,
+      top,
+      asRecord(props.toggleOptions) ?? {},
+      state === true,
+    );
     boxWidth = box.width;
     boxHeight = box.height;
   } else {
-    drawCheckBox(ctx, left, top, size, state, '#ffffff', String(style.foreColor ?? '#000000'));
+    drawCheckBox(
+      ctx,
+      left,
+      top,
+      size,
+      state,
+      '#ffffff',
+      String(style.foreColor ?? '#000000'),
+    );
   }
   const caption = props.caption ? String(props.caption) : '';
   let stateText: string;
   switch (state) {
-    case true: stateText = String(props.textTrue ?? ''); break;
-    case false: stateText = String(props.textFalse ?? ''); break;
-    default: stateText = String(props.textIndeterminate ?? '');
+    case true:
+      stateText = String(props.textTrue ?? '');
+      break;
+    case false:
+      stateText = String(props.textFalse ?? '');
+      break;
+    default:
+      stateText = String(props.textIndeterminate ?? '');
   }
   // Unlike a plain cell, a checkbox never prints its raw boolean value as text.
-  const hasStateText = Boolean(caption) || String(props.textTrue ?? '') !== ''
-    || String(props.textFalse ?? '') !== '' || String(props.textIndeterminate ?? '') !== '';
-  const text = hasStateText ? [caption, stateText].filter(Boolean).join(' ') : '';
+  const hasStateText =
+    Boolean(caption) ||
+    String(props.textTrue ?? '') !== '' ||
+    String(props.textFalse ?? '') !== '' ||
+    String(props.textIndeterminate ?? '') !== '';
+  const text = hasStateText
+    ? [caption, stateText].filter(Boolean).join(' ')
+    : '';
   if (text) {
     ctx.save();
     // The cell type paints inside the cell: the trial clips a caption that runs past the row
@@ -68,11 +106,30 @@ export function paintCheckBox(ctx: CanvasRenderingContext2D, value: unknown, x: 
     // (measured: the ink of a caption under a box at 75..87 starts at row 93).
     const align = Number(props.textAlign ?? 2);
     switch (align) {
-      case 0: ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(text, left, top - 2 - line / 2); break;
-      case 1: ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(text, left, top + boxHeight + 2 + line / 2); break;
-      case 3: ctx.textBaseline = 'middle'; ctx.textAlign = 'right'; ctx.fillText(text, left - 3, top + boxHeight / 2 + 1); break;
-      case 4: ctx.textBaseline = 'middle'; ctx.textAlign = 'center'; ctx.fillText(text, left + boxWidth / 2, top + boxHeight / 2 + 1); break;
-      default: ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.fillText(text, left + boxWidth + 2, top + boxHeight / 2 + 1);
+      case 0:
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(text, left, top - 2 - line / 2);
+        break;
+      case 1:
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(text, left, top + boxHeight + 2 + line / 2);
+        break;
+      case 3:
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'right';
+        ctx.fillText(text, left - 3, top + boxHeight / 2 + 1);
+        break;
+      case 4:
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, left + boxWidth / 2, top + boxHeight / 2 + 1);
+        break;
+      default:
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(text, left + boxWidth + 2, top + boxHeight / 2 + 1);
     }
     ctx.restore();
   }

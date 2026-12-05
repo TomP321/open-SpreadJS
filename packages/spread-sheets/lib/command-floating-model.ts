@@ -4,21 +4,42 @@ import type { Workbook } from './workbook.ts';
 
 // --- shared command helpers -------------------------------------------------
 
-export const floatingClipboard = new WeakMap<Workbook, Record<string, unknown>[]>();
+export const floatingClipboard = new WeakMap<
+  Workbook,
+  Record<string, unknown>[]
+>();
 
 export function uniqueFloatingName(sheet: Worksheet, base: string): string {
   // TASK 139 (battery `g3.shape_dragCopy_named` + trial probe: copies of 'shape1' come back as
   // 'FloatingObject1', then 'FloatingObject2' — a sheet-wide sequence, independent of the source name).
   void base;
   let name = 'FloatingObject1';
-  for (let n = 1; sheet.floatingObjects.get(name); n++) name = `FloatingObject${n}`;
+  for (let n = 1; sheet.floatingObjects.get(name); n++)
+    name = `FloatingObject${n}`;
   return name;
 }
 
-export function readdFloating(sheet: Worksheet, data: Record<string, unknown>): FloatingObject | undefined {
-  const item = data.src !== undefined
-    ? new Picture(String(data.name), String(data.src), Number(data.x), Number(data.y), Number(data.width), Number(data.height))
-    : new FloatingObject(String(data.name), Number(data.x), Number(data.y), Number(data.width), Number(data.height));
+export function readdFloating(
+  sheet: Worksheet,
+  data: Record<string, unknown>,
+): FloatingObject | undefined {
+  const item =
+    data.src !== undefined
+      ? new Picture(
+          String(data.name),
+          String(data.src),
+          Number(data.x),
+          Number(data.y),
+          Number(data.width),
+          Number(data.height),
+        )
+      : new FloatingObject(
+          String(data.name),
+          Number(data.x),
+          Number(data.y),
+          Number(data.width),
+          Number(data.height),
+        );
   item.fromJSON(data);
   sheet.floatingObjects.add(item);
   return item;

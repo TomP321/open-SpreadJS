@@ -8,7 +8,8 @@ export const outlineExpandCommands: Record<string, SweepCommand> = {
     execute(context, options, isUndo) {
       const sheet = sheetAt(context, options);
       if (!sheet) return false;
-      const index = num(options.index), level = num(options.level);
+      const index = num(options.index),
+        level = num(options.level);
       if (index === undefined && level === undefined) return false;
       return outlineExpand(sheet.columnOutlines, index, level, isUndo, options);
     },
@@ -19,7 +20,13 @@ export const outlineExpandCommands: Record<string, SweepCommand> = {
       const sheet = sheetAt(context, options);
       const level = num(options.level);
       if (!sheet || level === undefined) return false;
-      return outlineExpand(sheet.columnOutlines, undefined, level, isUndo, options);
+      return outlineExpand(
+        sheet.columnOutlines,
+        undefined,
+        level,
+        isUndo,
+        options,
+      );
     },
   },
   expandRowOutline: {
@@ -27,7 +34,8 @@ export const outlineExpandCommands: Record<string, SweepCommand> = {
     execute(context, options, isUndo) {
       const sheet = sheetAt(context, options);
       if (!sheet) return false;
-      const index = num(options.index), level = num(options.level);
+      const index = num(options.index),
+        level = num(options.level);
       if (index === undefined && level === undefined) return false;
       return outlineExpand(sheet.rowOutlines, index, level, isUndo, options);
     },
@@ -38,7 +46,13 @@ export const outlineExpandCommands: Record<string, SweepCommand> = {
       const sheet = sheetAt(context, options);
       const level = num(options.level);
       if (!sheet || level === undefined) return false;
-      return outlineExpand(sheet.rowOutlines, undefined, level, isUndo, options);
+      return outlineExpand(
+        sheet.rowOutlines,
+        undefined,
+        level,
+        isUndo,
+        options,
+      );
     },
   },
 };

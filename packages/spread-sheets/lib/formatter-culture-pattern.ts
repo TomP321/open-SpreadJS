@@ -10,7 +10,10 @@ import { splitSections } from './formatter-sections.ts';
  * SSF engine expects. A pattern already in canonical shape ("#,##0.00") is unchanged, so
  * formats stored by the dialog never ping-pong.
  */
-export function cultureLocalFormat(format: string, culture: CultureInfo): string {
+export function cultureLocalFormat(
+  format: string,
+  culture: CultureInfo,
+): string {
   const nf = culture.NumberFormat;
   const group = nf?.numberGroupSeparator ?? ',';
   const decimal = nf?.numberDecimalSeparator ?? '.';
@@ -22,7 +25,11 @@ export function cultureLocalFormat(format: string, culture: CultureInfo): string
       const swapped = swappedCore(core.text);
       if (!swapped) return section;
       const canonical = `${swapped.groups.join(',')}.${swapped.decimals}`;
-      return section.slice(0, core.index) + canonical + section.slice(core.index + core.text.length);
+      return (
+        section.slice(0, core.index) +
+        canonical +
+        section.slice(core.index + core.text.length)
+      );
     })
     .join(';');
 }
@@ -41,9 +48,12 @@ function canonicalCore(core: string): boolean {
 
 /** The same core read with swapped punctuation: every '.' groups (three placeholders), the
  * last separator is the decimal point. */
-function swappedCore(core: string): { groups: string[]; decimals: string } | null {
+function swappedCore(
+  core: string,
+): { groups: string[]; decimals: string } | null {
   const positions: number[] = [];
-  for (let i = 0; i < core.length; i++) if (core[i] === '.' || core[i] === ',') positions.push(i);
+  for (let i = 0; i < core.length; i++)
+    if (core[i] === '.' || core[i] === ',') positions.push(i);
   if (!positions.length) return null;
   const last = positions[positions.length - 1];
   const head = core.slice(0, last);
@@ -51,13 +61,15 @@ function swappedCore(core: string): { groups: string[]; decimals: string } | nul
   if (!decimals || !/^[0#?]+$/.test(decimals)) return null;
   const groups = head.split(/[.,]/);
   if (!groups.length || !/^[0#?]+$/.test(groups[0])) return null;
-  if (groups.slice(1).some((g) => !g.length || !/^[0#?]+$/.test(g))) return null;
+  if (groups.slice(1).some((g) => !g.length || !/^[0#?]+$/.test(g)))
+    return null;
   return { groups, decimals };
 }
 
-
 /** The first run of digit placeholders (and the punctuation between them) in a section. */
-export function digitCore(section: string): { index: number; text: string } | null {
+export function digitCore(
+  section: string,
+): { index: number; text: string } | null {
   const start = section.search(/[0#?]/);
   if (start < 0) return null;
   let end = start;

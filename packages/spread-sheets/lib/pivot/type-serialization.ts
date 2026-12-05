@@ -1,8 +1,19 @@
 import type { SubtotalType, PivotTableLayoutType } from './type-enums.ts';
-import type { IPivotTextFilterInfo, IPivotConditionFilterInfo, IPivotViewSortInfo } from './type-filters.ts';
-import type { IDataPosition, IPivotShowDataAsInfo, IDimensionSubtotalsInfo } from './type-fields.ts';
+import type {
+  IPivotTextFilterInfo,
+  IPivotConditionFilterInfo,
+  IPivotViewSortInfo,
+} from './type-filters.ts';
+import type {
+  IDataPosition,
+  IPivotShowDataAsInfo,
+  IDimensionSubtotalsInfo,
+} from './type-fields.ts';
 import type { IPivotStyle } from './type-areas.ts';
-export interface IPivotTableView { name: string; config: ISerializeInfo }
+export interface IPivotTableView {
+  name: string;
+  config: ISerializeInfo;
+}
 export interface ISerializeFieldInfo {
   sourceName: string;
   displayName: string;
@@ -23,8 +34,14 @@ export interface ISerializeInfo {
   fieldsInfo?: ISerializeFieldInfo[][];
   styles?: IPivotStyle[];
   collapseItems?: Record<string, unknown>;
-  showDataAsList?: { valueFieldName: string; showDataAsInfo: IPivotShowDataAsInfo }[];
+  showDataAsList?: {
+    valueFieldName: string;
+    showDataAsInfo: IPivotShowDataAsInfo;
+  }[];
   dimensionSubtotalsInfo?: Record<string, IDimensionSubtotalsInfo>;
   showNoDataInfo?: Record<string, unknown>;
-  fieldSortMap?: { sortMaps: Record<string, unknown>; sortTypes: Record<string, unknown> };
+  fieldSortMap?: {
+    sortMaps: Record<string, unknown>;
+    sortTypes: Record<string, unknown>;
+  };
 }

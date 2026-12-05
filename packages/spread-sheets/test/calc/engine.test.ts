@@ -216,7 +216,10 @@ describe('calculation engine', () => {
         return value * 2;
       }
     }
-    GC.Spread.CalcEngine.Functions.defineGlobalCustomFunction('DOUBLE', new Double());
+    GC.Spread.CalcEngine.Functions.defineGlobalCustomFunction(
+      'DOUBLE',
+      new Double(),
+    );
     const workbook = new Workbook();
     const worksheet = workbook.getSheet(0);
     worksheet.setFormula(0, 0, '=DOUBLE(4)');
@@ -284,15 +287,28 @@ describe('calculation engine', () => {
     ]);
     const expression = api.formulaToExpression(worksheet, '=SUM(A1:B2)', 0, 0);
     expect(expression.type).toBe(GC.Spread.CalcEngine.ExpressionType.function);
-    expect((expression as unknown as { functionName: string }).functionName).toBe('SUM');
-    expect(api.expressionToFormula(worksheet, expression, 0, 0)).toBe('SUM(A1:B2)');
+    expect(
+      (expression as unknown as { functionName: string }).functionName,
+    ).toBe('SUM');
+    expect(api.expressionToFormula(worksheet, expression, 0, 0)).toBe(
+      'SUM(A1:B2)',
+    );
     const ranges = api.formulaToRanges(worksheet, 'SUM(A1:B2)+A4', 0, 0);
     expect(ranges.length).toBe(2);
     const range = new W.Range(1, 1, 2, 2);
     expect(api.rangeToFormula(range, 0, 0)).toBe('$B$2:$C$3');
-    expect(api.rangeToFormula(range, 0, 0, W.CalcEngine.RangeReferenceRelative.endRowRelative)).toBe('$B$2:$C3');
+    expect(
+      api.rangeToFormula(
+        range,
+        0,
+        0,
+        W.CalcEngine.RangeReferenceRelative.endRowRelative,
+      ),
+    ).toBe('$B$2:$C3');
     expect(api.rangeToFormula(range, 0, 0, 0, true)).toBe('R2C2:R3C3');
-    expect(api.rangesToFormula([range, new W.Range(0, 0, 1, 1)])).toBe('$B$2:$C$3,$A$1');
+    expect(api.rangesToFormula([range, new W.Range(0, 0, 1, 1)])).toBe(
+      '$B$2:$C$3,$A$1',
+    );
     workbook.destroy();
   });
 
@@ -332,7 +348,9 @@ describe('calculation engine', () => {
     }
     worksheet.setArrayFormula(0, 3, 4, 1, 'B1:B4*C1:C4');
     expect(worksheet.getFormula(0, 3)).toBe('B1:B4*C1:C4');
-    expect([0, 1, 2, 3].map((row) => worksheet.getValue(row, 3))).toEqual([10, 20, 30, 40]);
+    expect([0, 1, 2, 3].map((row) => worksheet.getValue(row, 3))).toEqual([
+      10, 20, 30, 40,
+    ]);
     workbook.destroy();
   });
 
@@ -342,7 +360,18 @@ describe('calculation engine', () => {
     worksheet.setValue(0, 0, 2);
     worksheet.setFormula(1, 0, '=A1*3');
     const json = workbook.toJSON();
-    expect((json.sheets as Record<string, { data: { dataTable: Record<number, Record<number, { formula: string }>> } }>).Sheet1.data.dataTable[1]![0]!.formula).toBe('A1*3');
+    expect(
+      (
+        json.sheets as Record<
+          string,
+          {
+            data: {
+              dataTable: Record<number, Record<number, { formula: string }>>;
+            };
+          }
+        >
+      ).Sheet1.data.dataTable[1]![0]!.formula,
+    ).toBe('A1*3');
     const restored = new Workbook();
     await restored.fromJSON(json);
     expect(restored.getSheet(0).getFormula(1, 0)).toBe('A1*3');

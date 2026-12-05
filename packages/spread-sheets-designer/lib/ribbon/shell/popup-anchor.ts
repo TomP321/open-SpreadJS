@@ -1,4 +1,7 @@
-import type { DesignerApi as Designer, RibbonMenuState } from "../../designer-api.ts";
+import type {
+  DesignerApi as Designer,
+  RibbonMenuState,
+} from '../../designer-api.ts';
 
 export function popupAnchor(designer: Designer, menu: RibbonMenuState) {
   const hostRect = designer.host.getBoundingClientRect();

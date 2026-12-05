@@ -4,15 +4,23 @@ import { chartsOf } from '../core-internals.ts';
 import { readRangeTexts, refBounds, A1 } from './select-data-references.ts';
 
 /** The draft the dialog starts from, read through the public chart API. */
-export function selectDataDraft(designer: Designer, chartName: string): SelectDataDraft {
+export function selectDataDraft(
+  designer: Designer,
+  chartName: string,
+): SelectDataDraft {
   const sheet = designer.getWorkbook().getActiveSheet();
   const chart = chartsOf(sheet).get(chartName);
   const raw = String(chart?.dataRange?.() ?? '');
   // The command opens Select Data for an existing chart; preserve that precondition.
   const list = chart!.series().get() ?? [];
   const items = Array.isArray(list) ? list : [list];
-  const series = items.map((item) => ({ name: String(item.name ?? ''), values: String(item.values ?? item.yValues ?? '') }));
-  const categoryRange = String(items[0]?.xValues ?? (raw ? headOfRange(raw) : ''));
+  const series = items.map((item) => ({
+    name: String(item.name ?? ''),
+    values: String(item.values ?? item.yValues ?? ''),
+  }));
+  const categoryRange = String(
+    items[0]?.xValues ?? (raw ? headOfRange(raw) : ''),
+  );
   return {
     chartName,
     range: raw && !raw.startsWith('=') ? `=${raw}` : raw,
@@ -29,10 +37,15 @@ function headOfRange(range: string): string {
   const bounds = refBounds(range);
   if (!bounds) return '';
   const prefix = bounds.sheet ? `${bounds.sheet}!` : '';
-  return bounds.rowCount >= bounds.colCount ? `${prefix}${A1(bounds.row, bounds.col)}:${A1(bounds.row, bounds.col + bounds.colCount - 1)}` : `${prefix}${A1(bounds.row, bounds.col)}:${A1(bounds.row + bounds.rowCount - 1, bounds.col)}`;
+  return bounds.rowCount >= bounds.colCount
+    ? `${prefix}${A1(bounds.row, bounds.col)}:${A1(bounds.row, bounds.col + bounds.colCount - 1)}`
+    : `${prefix}${A1(bounds.row, bounds.col)}:${A1(bounds.row + bounds.rowCount - 1, bounds.col)}`;
 }
 
-function isRowSeries(item: { xValues?: string; yValues?: string; values?: string } | undefined, range: string): boolean {
+function isRowSeries(
+  item: { xValues?: string; yValues?: string; values?: string } | undefined,
+  range: string,
+): boolean {
   const values = refBounds(item?.yValues ?? item?.values ?? '');
   if (!values) return true;
   const rowSeries = values.rowCount === 1;
@@ -41,15 +54,26 @@ function isRowSeries(item: { xValues?: string; yValues?: string; values?: string
 }
 
 /** OK: write the draft back through the public API. */
-export function applySelectData(designer: Designer, data: SelectDataDraft): void {
+export function applySelectData(
+  designer: Designer,
+  data: SelectDataDraft,
+): void {
   const sheet = designer.getWorkbook().getActiveSheet();
   const chart = chartsOf(sheet).get(data.chartName);
   if (!chart) return;
-  const range = String(data.range ?? '').trim().replace(/^=/, '');
+  const range = String(data.range ?? '')
+    .trim()
+    .replace(/^=/, '');
   if (range) chart.dataRange(range);
   const host = chart.series();
   const current = host.get() ?? [];
   for (let i = current.length - 1; i >= 0; i--) host.remove(i);
-  host.add((data.series ?? []).map((item) => ({ name: item.name, values: item.values, xValues: data.categoryRange })));
+  host.add(
+    (data.series ?? []).map((item) => ({
+      name: item.name,
+      values: item.values,
+      xValues: data.categoryRange,
+    })),
+  );
   designer.invalidate();
 }

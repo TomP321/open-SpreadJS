@@ -18,7 +18,9 @@ export function renderGroups(this: PanelState): void {
   if (this.selectedGroup >= groups.length) this.selectedGroup = 0;
   groups.forEach((group, index) => {
     const item = document.createElement('li');
-    item.className = 'gc-table-sheet-group-item' + (index === this.selectedGroup ? ' selected' : '');
+    item.className =
+      'gc-table-sheet-group-item' +
+      (index === this.selectedGroup ? ' selected' : '');
     item.setAttribute('role', 'option');
     item.setAttribute('aria-label', String(group.caption ?? group.field));
     item.setAttribute('aria-selected', String(index === this.selectedGroup));
@@ -31,7 +33,7 @@ export function renderGroups(this: PanelState): void {
     remove.setAttribute('role', 'button');
     remove.setAttribute('aria-label', ttext('remove', 'Remove'));
     remove.title = ttext('remove', 'Remove');
-    remove.addEventListener('click', event => {
+    remove.addEventListener('click', (event) => {
       event.stopPropagation();
       this.removeGroup(group.field);
       this.renderGroups();
@@ -47,22 +49,35 @@ export function renderGroups(this: PanelState): void {
       this.renderGroups();
       this.renderSummary();
     });
-    item.addEventListener('dblclick', () => this.beginRename(input, group, index));
-    item.addEventListener('keydown', event => {
+    item.addEventListener('dblclick', () =>
+      this.beginRename(input, group, index),
+    );
+    item.addEventListener('keydown', (event) => {
       if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
       event.preventDefault();
-      const next = Math.min(Math.max(this.selectedGroup + (event.key === 'ArrowDown' ? 1 : -1), 0), groups.length - 1);
+      const next = Math.min(
+        Math.max(this.selectedGroup + (event.key === 'ArrowDown' ? 1 : -1), 0),
+        groups.length - 1,
+      );
       this.selectedGroup = next;
       this.summaryDrafts = [];
       this.renderGroups();
       this.renderSummary();
-      this.groupList.querySelectorAll<HTMLElement>('.gc-table-sheet-group-item')[next]?.focus();
+      this.groupList
+        .querySelectorAll<HTMLElement>('.gc-table-sheet-group-item')
+        [next]?.focus();
     });
     // HTML5 drag support (kept for programmatic and assistive drag flows).
-    item.addEventListener('dragstart', () => { this.drag = { field: group.field, index, group: true }; });
-    item.addEventListener('dragend', () => { this.drag = undefined; });
-    item.addEventListener('dragover', event => { if (this.drag?.group) event.preventDefault(); });
-    item.addEventListener('drop', event => {
+    item.addEventListener('dragstart', () => {
+      this.drag = { field: group.field, index, group: true };
+    });
+    item.addEventListener('dragend', () => {
+      this.drag = undefined;
+    });
+    item.addEventListener('dragover', (event) => {
+      if (this.drag?.group) event.preventDefault();
+    });
+    item.addEventListener('drop', (event) => {
       event.preventDefault();
       event.stopPropagation();
       if (!this.drag) return;
@@ -75,16 +90,30 @@ export function renderGroups(this: PanelState): void {
         }
       } else if (this.hasGroup(this.drag.field) === -1) {
         this.addGroup(this.drag.field);
-        this.markMoveSpan(String(this.columns()[this.drag.index]?.caption ?? this.drag.field));
+        this.markMoveSpan(
+          String(this.columns()[this.drag.index]?.caption ?? this.drag.field),
+        );
       }
       this.drag = undefined;
       this.renderGroups();
       this.renderSummary();
     });
-    item.addEventListener('mousedown', event => {
+    item.addEventListener('mousedown', (event) => {
       // The group item's mouse handler receives the clicked DOM element.
-      if ((event.target as Element).classList.contains('gc-table-sheet-group-item-remove')) return;
-      this.pointerDrag = { field: group.field, index, group: true, x: event.clientX, y: event.clientY, active: false };
+      if (
+        (event.target as Element).classList.contains(
+          'gc-table-sheet-group-item-remove',
+        )
+      )
+        return;
+      this.pointerDrag = {
+        field: group.field,
+        index,
+        group: true,
+        x: event.clientX,
+        y: event.clientY,
+        active: false,
+      };
     });
     this.groupList.append(item, input);
   });

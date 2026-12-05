@@ -9,5 +9,5 @@
  * API (users customize the designer through these names); every icon is drawn
  * by our own code.
  */
-export { pivotCommandSpecs } from "./pivot-ribbon/specs.ts";
-export { pivotContextualTabs } from "./pivot-ribbon/tabs.ts";
+export { pivotCommandSpecs } from './pivot-ribbon/specs.ts';
+export { pivotContextualTabs } from './pivot-ribbon/tabs.ts';

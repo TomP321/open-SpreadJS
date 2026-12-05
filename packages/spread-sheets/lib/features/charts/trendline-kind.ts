@@ -14,9 +14,16 @@ export const TRENDLINE_TYPE = {
  * entries carry `name` only when the user set one, so paint and the series
  * getter derive it the same way.
  */
-export function autoTrendlineName(type: number, period: number | undefined, seriesName: string): string {
-  const label = Number(type) === TRENDLINE_TYPE.movingAverage
-    ? `${Number(period ?? 2)}period MovingAverage`
-    : ['', 'Linear', 'Logarithmic', '', 'Polynomial', 'Power'][Number(type)] || 'Exponential';
+export function autoTrendlineName(
+  type: number,
+  period: number | undefined,
+  seriesName: string,
+): string {
+  const label =
+    Number(type) === TRENDLINE_TYPE.movingAverage
+      ? `${Number(period ?? 2)}period MovingAverage`
+      : ['', 'Linear', 'Logarithmic', '', 'Polynomial', 'Power'][
+          Number(type)
+        ] || 'Exponential';
   return `${label}(${seriesName || 'Series'})`;
 }

@@ -16,7 +16,11 @@ export type IProgressLinePathType = {
   pointConnectionType: 'orthogonal' | 'diagonal';
 };
 /** The style of the progress-line date label. */
-export type IProgressLineDateLabelStyle = { display: boolean; format: string; font: string };
+export type IProgressLineDateLabelStyle = {
+  display: boolean;
+  format: string;
+  font: string;
+};
 /** Configuration of the progress line drawn across the chart. */
 export type IProgressLine = {
   display: boolean;

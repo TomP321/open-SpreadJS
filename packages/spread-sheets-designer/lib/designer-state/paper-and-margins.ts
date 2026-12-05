@@ -1,6 +1,6 @@
-import type { Worksheet } from "../core-internals.ts";
-import { printInfoInternals, printInfoOf } from "../core-internals.ts";
-import { MARGIN_PRESETS, PAPER_ITEMS } from "../page-setup.ts";
+import type { Worksheet } from '../core-internals.ts';
+import { printInfoInternals, printInfoOf } from '../core-internals.ts';
+import { MARGIN_PRESETS, PAPER_ITEMS } from '../page-setup.ts';
 
 /** The margin preset matching the sheet's print margins ('Custom' if none). */
 export function currentMarginPreset(sheet: Worksheet): string {
@@ -12,13 +12,13 @@ export function currentMarginPreset(sheet: Worksheet): string {
       )
     )
       return name;
-  return "Custom";
+  return 'Custom';
 }
 /** The paper display name from the sheet's printInfo ('Custom' if unknown). */
 export function currentPaperName(sheet: Worksheet): string {
   return (
     PAPER_ITEMS.find(
       (item) => Number(printInfoOf(sheet).paperSize().kind()) === item.kind,
-    )?.text ?? "Custom"
+    )?.text ?? 'Custom'
   );
 }

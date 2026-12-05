@@ -1,5 +1,10 @@
 import type { ByteSink } from './pdf-byte-sink.ts';
-import type { PdfName, PdfRef, PdfTextString, PdfHexString } from './pdf-scalar-values.ts';
+import type {
+  PdfName,
+  PdfRef,
+  PdfTextString,
+  PdfHexString,
+} from './pdf-scalar-values.ts';
 import { pdfNumberText } from './pdf-number.ts';
 
 /** A PDF array. */
@@ -7,7 +12,10 @@ export class PdfArray {
   constructor(readonly items: PdfValue[] = []) {}
   write(out: ByteSink): void {
     out.pushByte(0x5b); // '['
-    for (const item of this.items) { writeValue(item, out); out.pushByte(0x20); }
+    for (const item of this.items) {
+      writeValue(item, out);
+      out.pushByte(0x20);
+    }
     out.pushByte(0x5d); // ']'
   }
 }
@@ -20,8 +28,12 @@ export class PdfDict {
     else this.entries.set(key, value);
     return this;
   }
-  get(key: string): PdfValue | undefined { return this.entries.get(key); }
-  get size(): number { return this.entries.size; }
+  get(key: string): PdfValue | undefined {
+    return this.entries.get(key);
+  }
+  get size(): number {
+    return this.entries.size;
+  }
   write(out: ByteSink): void {
     out.pushAscii('<< ');
     for (const [key, value] of this.entries) {
@@ -35,14 +47,36 @@ export class PdfDict {
   }
 }
 
-export type PdfValue = number | boolean | null | readonly PdfValue[] | PdfName | PdfRef | PdfArray | PdfDict | PdfTextString | PdfHexString;
+export type PdfValue =
+  | number
+  | boolean
+  | null
+  | readonly PdfValue[]
+  | PdfName
+  | PdfRef
+  | PdfArray
+  | PdfDict
+  | PdfTextString
+  | PdfHexString;
 
 /** Write any value (plain JS numbers/booleans/null/arrays included). */
 export function writeValue(value: PdfValue, out: ByteSink): void {
-  if (value === null) { out.pushAscii('null'); return; }
-  if (typeof value === 'number') { writeNumber(value, out); return; }
-  if (typeof value === 'boolean') { out.pushAscii(value ? 'true' : 'false'); return; }
-  if (Array.isArray(value)) { new PdfArray([...value]).write(out); return; }
+  if (value === null) {
+    out.pushAscii('null');
+    return;
+  }
+  if (typeof value === 'number') {
+    writeNumber(value, out);
+    return;
+  }
+  if (typeof value === 'boolean') {
+    out.pushAscii(value ? 'true' : 'false');
+    return;
+  }
+  if (Array.isArray(value)) {
+    new PdfArray([...value]).write(out);
+    return;
+  }
   // Array.isArray does not narrow readonly arrays; all remaining PDF objects expose write().
   (value as Pick<PdfName, 'write'>).write(out);
 }

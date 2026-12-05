@@ -28,14 +28,17 @@ export interface DesignerFormattingCommands {
   createCustomCellStyle(name: string): void;
   /* TASK 65: Format Table gallery footers and the Cell Styles gallery's manager. */
   /** Working copy of the New Table Style dialog (kept across the Format... round-trip). */
-  _tableStyleDraft: import('../dialogs/TableStyleDialogs.tsx').TableStyleDraft | undefined;
+  _tableStyleDraft:
+    import('../dialogs/TableStyleDialogs.tsx').TableStyleDraft | undefined;
   /** Working copy of the Manage Cell States list (committed on OK). */
-  _cellStatesDraft: import('../designer-custom-styles.ts').CellStatesDraft | null;
+  _cellStatesDraft:
+    import('../designer-custom-styles.ts').CellStatesDraft | null;
   showNewTableStyleDialog(): void;
   editTableStyleElement(key: string): void;
   clearTableStyleElement(key: string): void;
   /* TASK 93: the PivotTable Styles gallery's New Pivot Table Style... dialog. */
-  _pivotStyleDraft: import('../designer-custom-styles.ts').PivotStyleDraft | undefined;
+  _pivotStyleDraft:
+    import('../designer-custom-styles.ts').PivotStyleDraft | undefined;
   showNewPivotTableStyleDialog(name?: string): void;
   editPivotStyleElement(key: string): void;
   clearPivotStyleElement(key: string): void;
@@ -51,7 +54,9 @@ export interface DesignerFormattingCommands {
   pickCellStateRange(): void;
   /* TASK 65 item 4: the conditional-formatting rule dialogs. */
   /** Draft of the New Formatting Rule dialog (kept across the Format... round-trip). */
-  _conditionalRuleDraft: import('../designer-conditional-formatting.ts').ConditionalRuleDraft | undefined;
+  _conditionalRuleDraft:
+    | import('../designer-conditional-formatting.ts').ConditionalRuleDraft
+    | undefined;
   showNewFormattingRuleDialog(preset?: string): void;
   showConditionalRuleManager(): void;
   newConditionalRule(): void;
@@ -64,7 +69,9 @@ export interface DesignerFormattingCommands {
   toggleConditionalRuleStop(index: number, stop: boolean): void;
   editConditionalRuleStyle(): void;
   /** TASK 109: opens the trial's small dialog for one Conditional Format gallery item. */
-  showQuickConditionalRuleDialog(kind: import('../dialogs/CfQuickRuleDialog.tsx').QuickRuleKind): void;
+  showQuickConditionalRuleDialog(
+    kind: import('../dialogs/CfQuickRuleDialog.tsx').QuickRuleKind,
+  ): void;
   /** TASK 109: the quick dialog's "Custom Format..." entry. */
   pickConditionalQuickRuleStyle(): void;
   showInsertTable(): void;

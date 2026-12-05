@@ -35,15 +35,32 @@ async function boot() {
   sheet.setValue(2, 1, 900);
   sheet.setValue(3, 0, 'Total');
   sheet.setFormula(3, 1, '=SUM(B2:B3)');
-  sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 420, 60, 420, 260, 'A1:B3');
+  sheet.charts.add(
+    'UnitsChart',
+    GC.Spread.Sheets.Charts.ChartType.columnClustered,
+    420,
+    60,
+    420,
+    260,
+    'A1:B3',
+  );
   sheet.resumePaint();
 
   const commands = GC.Spread.Sheets.Designer.getCommand();
-  const resources = GC.Spread.Sheets.DesignerResources ?? (GC.Spread.Sheets.Designer.getResources ? GC.Spread.Sheets.Designer.getResources() : null);
+  const resources =
+    GC.Spread.Sheets.DesignerResources ??
+    (GC.Spread.Sheets.Designer.getResources
+      ? GC.Spread.Sheets.Designer.getResources()
+      : null);
   window.__RESULT__ = {
-    designerInstalledOnAppGC: typeof GC.Spread.Sheets.Designer === 'object' && typeof GC.Spread.Sheets.Designer.Designer === 'function',
+    designerInstalledOnAppGC:
+      typeof GC.Spread.Sheets.Designer === 'object' &&
+      typeof GC.Spread.Sheets.Designer.Designer === 'function',
     hostedWorkbookIsCoreWorkbook: workbook instanceof GC.Spread.Sheets.Workbook,
-    commandCount: commands && typeof commands === 'object' ? Object.keys(commands).length : 0,
+    commandCount:
+      commands && typeof commands === 'object'
+        ? Object.keys(commands).length
+        : 0,
     sheetName: sheet.name(),
     formulaValue: sheet.getValue(3, 1),
     chartCount: sheet.charts.all().length,

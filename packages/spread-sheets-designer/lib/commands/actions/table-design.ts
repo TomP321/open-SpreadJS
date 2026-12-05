@@ -1,11 +1,21 @@
 import { setTableFlag } from '../../contextual-actions.ts';
-import { designerCore, newStyle, tableInternals } from '../../core-internals.ts';
+import {
+  designerCore,
+  newStyle,
+  tableInternals,
+} from '../../core-internals.ts';
 import type { GC } from '@mescius/spread-sheets';
 import { activeSheet } from '../base.ts';
 import { unhandledAction } from './action-handler.ts';
 import type { BuiltinAction } from './action-handler.ts';
 
-export const applyTableDesignCommands: BuiltinAction = (d, name, args, _sheet, _value) => {
+export const applyTableDesignCommands: BuiltinAction = (
+  d,
+  name,
+  args,
+  _sheet,
+  _value,
+) => {
   switch (name) {
     case 'convertTableToRange': {
       // Trial keeps the cells (values and styles) and only drops the table object.
@@ -14,7 +24,12 @@ export const applyTableDesignCommands: BuiltinAction = (d, name, args, _sheet, _
       // theme's bold (`getStyle(1,1).fontWeight === 'bold'` on the trial), so materialise the
       // resolved style of every table cell into the cell's own style before detaching the table.
       const sheet = activeSheet(d);
-      const table = sheet.tables.findByName(String(args.table ?? '')) ?? sheet.tables.find(sheet.getActiveRowIndex(), sheet.getActiveColumnIndex());
+      const table =
+        sheet.tables.findByName(String(args.table ?? '')) ??
+        sheet.tables.find(
+          sheet.getActiveRowIndex(),
+          sheet.getActiveColumnIndex(),
+        );
       if (table) {
         const range = table.range();
         const gc = d.gc ?? designerCore();
@@ -30,7 +45,10 @@ export const applyTableDesignCommands: BuiltinAction = (d, name, args, _sheet, _
         }
       }
       // The remove options are a bitmask; the combination 3 is not a named contract enum member.
-      sheet.tables.remove(String(args.table ?? ''), 3 as GC.Spread.Sheets.Tables.TableRemoveOptions);
+      sheet.tables.remove(
+        String(args.table ?? ''),
+        3 as GC.Spread.Sheets.Tables.TableRemoveOptions,
+      );
       return;
     }
     /* TASK 74: Table Design tab. `applyTableFlag` writes one style-option
@@ -38,7 +56,8 @@ export const applyTableDesignCommands: BuiltinAction = (d, name, args, _sheet, _
      * has already validated that the header row and the overlap hold). */
     case 'applyTableFlag': {
       const table = activeSheet(d).tables.findByName(String(args.table ?? ''));
-      if (table) setTableFlag(table, String(args.flag ?? ''), args.value === true);
+      if (table)
+        setTableFlag(table, String(args.flag ?? ''), args.value === true);
       return;
     }
     case 'resizeTableRange': {
@@ -52,6 +71,7 @@ export const applyTableDesignCommands: BuiltinAction = (d, name, args, _sheet, _
       });
       return;
     }
-    default: return unhandledAction;
+    default:
+      return unhandledAction;
   }
 };

@@ -8,7 +8,10 @@ export const { SheetArea, CopyToOptions } = GC.Spread.Sheets;
 
 export const VIEW = SheetArea.viewport;
 
-export function sheetAt(commandContext: unknown, options: CommandOptions): Worksheet | undefined {
+export function sheetAt(
+  commandContext: unknown,
+  options: CommandOptions,
+): Worksheet | undefined {
   // Built-ins receive the manager's workbook through the public unknown command context.
   const context = commandContext as Workbook;
   const name = options.sheetName;
@@ -18,7 +21,9 @@ export function sheetAt(commandContext: unknown, options: CommandOptions): Works
 }
 
 export function num(value: unknown): number | undefined {
-  return typeof value === 'number' && Number.isFinite(value) ? value : undefined;
+  return typeof value === 'number' && Number.isFinite(value)
+    ? value
+    : undefined;
 }
 
 export function isRange(value: unknown): value is Range {

@@ -9,7 +9,10 @@
 const MAX_CACHED_IMAGES = 64;
 const cache = new Map<string, HTMLImageElement>();
 
-export function cachedImage(src: string, onLoaded: () => void): HTMLImageElement | null {
+export function cachedImage(
+  src: string,
+  onLoaded: () => void,
+): HTMLImageElement | null {
   const existing = cache.get(src);
   if (existing) {
     // refresh LRU position
@@ -32,7 +35,11 @@ export function cachedImage(src: string, onLoaded: () => void): HTMLImageElement
 }
 
 /** @internal test hook: current number of cached images. */
-export function _cachedImageCount(): number { return cache.size; }
+export function _cachedImageCount(): number {
+  return cache.size;
+}
 
 /** @internal test hook: drop every cached image (not used by product code). */
-export function _clearCachedImages(): void { cache.clear(); }
+export function _clearCachedImages(): void {
+  cache.clear();
+}

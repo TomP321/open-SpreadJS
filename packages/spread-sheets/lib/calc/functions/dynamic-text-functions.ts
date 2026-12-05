@@ -16,7 +16,9 @@ export const DYNAMIC_TEXT_FUNCTIONS: DefinedFunction[] = [
     let width = 0;
     for (const line of rows) {
       const cells = colDelimiter ? line.split(colDelimiter) : [line];
-      const filtered = ignoreEmpty ? cells.filter((cell) => cell !== '') : cells;
+      const filtered = ignoreEmpty
+        ? cells.filter((cell) => cell !== '')
+        : cells;
       width = Math.max(width, filtered.length);
       matrix.push(filtered);
     }

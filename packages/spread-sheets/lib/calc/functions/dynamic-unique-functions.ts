@@ -12,7 +12,11 @@ export const DYNAMIC_UNIQUE_FUNCTIONS: DefinedFunction[] = [
     if (byColumn) {
       const columns: ScalarValue[][] = [];
       for (let col = 0; col < array.colCount; col++)
-        columns.push(Array.from({ length: array.rowCount }, (_, row) => array.at(row, col)));
+        columns.push(
+          Array.from({ length: array.rowCount }, (_, row) =>
+            array.at(row, col),
+          ),
+        );
       const counts = new Map<string, number>();
       for (const column of columns) {
         const key = JSON.stringify(column);
@@ -31,15 +35,20 @@ export const DYNAMIC_UNIQUE_FUNCTIONS: DefinedFunction[] = [
         seen.add(key);
         result.push(column);
       }
-      const rows: ScalarValue[][] = Array.from({ length: array.rowCount }, () => []);
+      const rows: ScalarValue[][] = Array.from(
+        { length: array.rowCount },
+        () => [],
+      );
       for (const column of result)
-        for (let row = 0; row < array.rowCount; row++) rows[row]!.push(column[row]!);
+        for (let row = 0; row < array.rowCount; row++)
+          rows[row]!.push(column[row]!);
       return new CalcArray(rows);
     }
     const rows: ScalarValue[][] = [];
     for (let row = 0; row < array.rowCount; row++) {
       const line: ScalarValue[] = [];
-      for (let col = 0; col < array.colCount; col++) line.push(array.at(row, col));
+      for (let col = 0; col < array.colCount; col++)
+        line.push(array.at(row, col));
       rows.push(line);
     }
     const counts = new Map<string, number>();

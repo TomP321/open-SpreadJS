@@ -1,12 +1,19 @@
 import type { BarcodePaintSpec } from './barcode-types.ts';
-import { infoForSymbology, symbologyKey, LINEAR_SYMBOLOGIES } from './barcode-info.ts';
+import {
+  infoForSymbology,
+  symbologyKey,
+  LINEAR_SYMBOLOGIES,
+} from './barcode-info.ts';
 import { asText, asNumber } from './barcode-arg-values.ts';
 /**
  * Turn the trial's argument record into our paint record.  Everything the trial stores is
  * kept; the paint defaults (colours, label visibility, quiet zone) are applied here so the
  * renderer keeps its own defaults exactly as before.
  */
-export function barcodePaintSpec(symbology: string, record: Record<string, unknown>): BarcodePaintSpec {
+export function barcodePaintSpec(
+  symbology: string,
+  record: Record<string, unknown>,
+): BarcodePaintSpec {
   const info = infoForSymbology(symbology);
   const key = symbologyKey(info?.type ?? symbology);
   const spec: BarcodePaintSpec = {
@@ -22,7 +29,8 @@ export function barcodePaintSpec(symbology: string, record: Record<string, unkno
     bottom: asNumber(record.quietZoneBottom) ?? 0,
   };
   if (key === 'QRCODE') {
-    spec.showLabel = typeof record.showLabel === 'boolean' ? record.showLabel : false;
+    spec.showLabel =
+      typeof record.showLabel === 'boolean' ? record.showLabel : false;
     spec.errorLevel = asText(record.errorCorrectionLevel) || 'L';
     const version = asNumber(record.version);
     spec.version = version === undefined ? 'auto' : version;
@@ -32,7 +40,8 @@ export function barcodePaintSpec(symbology: string, record: Record<string, unkno
     return spec;
   }
   const linear = LINEAR_SYMBOLOGIES.includes(key);
-  spec.showLabel = typeof record.showLabel === 'boolean' ? record.showLabel : linear;
+  spec.showLabel =
+    typeof record.showLabel === 'boolean' ? record.showLabel : linear;
   spec.labelPosition = asText(record.labelPosition) || 'bottom';
   if (record.checkDigit !== undefined) spec.checkDigit = !!record.checkDigit;
   const ratio = asNumber(record.nwRatio);

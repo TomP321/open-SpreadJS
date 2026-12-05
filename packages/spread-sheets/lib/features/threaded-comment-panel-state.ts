@@ -1,11 +1,24 @@
 import type { Workbook } from '../workbook.ts';
 import type { Worksheet } from '../worksheet.ts';
-import type { ThreadedCommentFilterType, ThreadedComment, ThreadedCommentManager } from '../threaded-comments.ts';
+import type {
+  ThreadedCommentFilterType,
+  ThreadedComment,
+  ThreadedCommentManager,
+} from '../threaded-comments.ts';
 import type { ModelEvent, EventInfo } from '../events.ts';
 
-export interface DraftCard { row: number; col: number; element: HTMLElement }
+export interface DraftCard {
+  row: number;
+  col: number;
+  element: HTMLElement;
+}
 
-export interface CardSpec { row: number; col: number; thread?: ThreadedComment; draft?: boolean }
+export interface CardSpec {
+  row: number;
+  col: number;
+  thread?: ThreadedComment;
+  draft?: boolean;
+}
 
 export interface PanelState {
   host: HTMLElement;
@@ -30,9 +43,17 @@ export interface PanelState {
   detachEvents(): void;
   updateFilterUi(): void;
   openDraftCard(): void;
-  post(editor: HTMLElement, thread: ThreadedComment | undefined, draft: { row: number; col: number } | undefined): void;
+  post(
+    editor: HTMLElement,
+    thread: ThreadedComment | undefined,
+    draft: { row: number; col: number } | undefined,
+  ): void;
   buildCard(spec: CardSpec): HTMLElement;
-  updateMentions(editor: HTMLElement, list: HTMLElement, hide: () => void): void;
+  updateMentions(
+    editor: HTMLElement,
+    list: HTMLElement,
+    hide: () => void,
+  ): void;
   insertMention(editor: HTMLElement, userId: string, name: string): void;
   hideButtons(editor: HTMLElement): void;
   render(): void;

@@ -2,7 +2,10 @@ import { type FC } from 'react';
 import { theme } from 'antd';
 import { gridIcon } from './border-grid-icon.tsx';
 
-interface PresetIconProps { kind: 'none' | 'outline' | 'inside'; disabled?: boolean }
+interface PresetIconProps {
+  kind: 'none' | 'outline' | 'inside';
+  disabled?: boolean;
+}
 
 export const PresetIcon: FC<PresetIconProps> = ({ kind, disabled }) => {
   const { token } = theme.useToken();

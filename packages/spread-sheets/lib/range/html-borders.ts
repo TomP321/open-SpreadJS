@@ -19,15 +19,24 @@ const BORDER_CSS: [string, string][] = [
   ['1', 'dashed'],
 ];
 const BORDER_EDGES = ['top', 'bottom', 'left', 'right'];
-const OPPOSITE: Record<string, string> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' };
+const OPPOSITE: Record<string, string> = {
+  top: 'bottom',
+  bottom: 'top',
+  left: 'right',
+  right: 'left',
+};
 
-export function appendHtmlBorders(parts: string[], sheet: Worksheet, style: Style, isHeader: boolean): void {
+export function appendHtmlBorders(
+  parts: string[],
+  sheet: Worksheet,
+  style: Style,
+  isHeader: boolean,
+): void {
   const borders: Record<string, LineBorder | undefined> = {};
   // Style exposes dynamic slots as unknown; border slots carry LineBorder instances.
   for (const edge of BORDER_EDGES)
-    borders[edge] = style[
-      `border${edge[0].toUpperCase()}${edge.slice(1)}`
-    ] as LineBorder | undefined;
+    borders[edge] = style[`border${edge[0].toUpperCase()}${edge.slice(1)}`] as
+      LineBorder | undefined;
   for (const edge of ['left', 'right', 'top', 'bottom']) {
     const border = borders[edge];
     if (!border) continue;
@@ -44,6 +53,8 @@ export function appendHtmlBorders(parts: string[], sheet: Worksheet, style: Styl
         ? sheet.options.gridline.showHorizontalGridline
         : sheet.options.gridline.showVerticalGridline);
     if (!shown || (!header && style.backColor != null)) continue;
-    parts.push(`border-${edge}: 1px solid ${header ? '#d4d4d4' : String(sheet.options.gridline.color)}; `);
+    parts.push(
+      `border-${edge}: 1px solid ${header ? '#d4d4d4' : String(sheet.options.gridline.color)}; `,
+    );
   }
 }

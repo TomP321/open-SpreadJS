@@ -10,7 +10,12 @@ import { colorScaleVisual } from './cf-visual-color-scale.ts';
 import { dataBarVisual } from './cf-visual-data-bar.ts';
 import { iconSetVisual } from './cf-visual-icon-set.ts';
 
-export function conditionalVisualFor(this: ConditionalFormats, row: number, column: number, value: unknown): CFRuleVisual | null {
+export function conditionalVisualFor(
+  this: ConditionalFormats,
+  row: number,
+  column: number,
+  value: unknown,
+): CFRuleVisual | null {
   const state = conditionalFormatsState(this);
   if (!state.rules.length || column < 0) return null;
   const matching = state.rules
@@ -24,10 +29,36 @@ export function conditionalVisualFor(this: ConditionalFormats, row: number, colu
       const scale = rule as ScaleRule;
       const values = numericValues(state.sheet, scale.ranges());
       if (!values.length || typeof value !== 'number') continue;
-      const min = scaleValue(state.sheet, scale, values, Number(scale.minType()), scale.minValue(), true);
-      const max = scaleValue(state.sheet, scale, values, Number(scale.maxType()), scale.maxValue(), false);
-      if (max === min) { visual = { ...(visual ?? {}), backColor: String(scale.minColor()) }; continue; }
-      visual = colorScaleVisual.call(this, type, scale, values, value, min, max, visual);
+      const min = scaleValue(
+        state.sheet,
+        scale,
+        values,
+        Number(scale.minType()),
+        scale.minValue(),
+        true,
+      );
+      const max = scaleValue(
+        state.sheet,
+        scale,
+        values,
+        Number(scale.maxType()),
+        scale.maxValue(),
+        false,
+      );
+      if (max === min) {
+        visual = { ...(visual ?? {}), backColor: String(scale.minColor()) };
+        continue;
+      }
+      visual = colorScaleVisual.call(
+        this,
+        type,
+        scale,
+        values,
+        value,
+        min,
+        max,
+        visual,
+      );
     } else if (type === RuleType.dataBarRule) {
       // The rule discriminator selects the data-bar contract, including custom subclasses.
       const barRule = rule as DataBarRule;

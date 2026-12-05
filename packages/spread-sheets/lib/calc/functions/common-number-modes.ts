@@ -109,7 +109,12 @@ export const NUMBER_MODES = {
     directText: 'coerce',
     directBool: 'coerce',
   },
-  count: { refText: 'ignore', refBool: 'ignore', directText: 'ignore', directBool: 'ignore' },
+  count: {
+    refText: 'ignore',
+    refBool: 'ignore',
+    directText: 'ignore',
+    directBool: 'ignore',
+  },
   sumsq: {
     refText: 'coerce',
     refBool: 'coerce',

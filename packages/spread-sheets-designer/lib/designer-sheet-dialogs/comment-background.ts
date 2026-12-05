@@ -8,10 +8,14 @@ export function showFormatComment(d: Designer): void {
   const sheet = activeSheet(d);
   const { row, col } = topCell(sheet);
   const existing = sheet.comments.get(row, col);
-  d.showDialog(TemplateNames.FormatCommentDialogTemplate ?? 'formatCommentDialogTemplate', { text: existing?.text() ?? '', author: 'Author' }, (data) => {
-    sheet.comments.add(row, col, String(data.text ?? ''));
-    d.invalidate();
-  });
+  d.showDialog(
+    TemplateNames.FormatCommentDialogTemplate ?? 'formatCommentDialogTemplate',
+    { text: existing?.text() ?? '', author: 'Author' },
+    (data) => {
+      sheet.comments.add(row, col, String(data.text ?? ''));
+      d.invalidate();
+    },
+  );
 }
 /** Sheet Background: opens the native file picker and stores the image URL. */
 export function pickWorksheetBackground(d: Designer): void {
@@ -27,7 +31,10 @@ export function pickWorksheetBackground(d: Designer): void {
     const reader = new FileReader();
     reader.onload = () => {
       const option = internals(sheet).getBackgroundImageInfo().option;
-      sheet.backgroundImage(String(reader.result ?? ''), { layout: option.layout, paintOrder: option.paintOrder });
+      sheet.backgroundImage(String(reader.result ?? ''), {
+        layout: option.layout,
+        paintOrder: option.paintOrder,
+      });
       d.invalidate();
     };
     reader.readAsDataURL(file);

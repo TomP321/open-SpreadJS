@@ -12,7 +12,10 @@
  * message box instead of failing silently. */
 export { downloadBlob } from './designer-file/download.ts';
 export { hasIoPlugin } from './designer-file/io-workbook.ts';
-export { confirmNewWorkbook, newWorkbook } from './designer-file/new-workbook.ts';
+export {
+  confirmNewWorkbook,
+  newWorkbook,
+} from './designer-file/new-workbook.ts';
 export { openSpreadJsFile } from './designer-file/open-spreadjs.ts';
 export { importWorkbook } from './designer-file/import-workbook.ts';
 export { exportWorkbook } from './designer-file/export-workbook.ts';

@@ -1,6 +1,8 @@
 import { Args } from '../evaluate.ts';
 
-export function complexParts(text: string): { re: number; im: number; suffix: string } | undefined {
+export function complexParts(
+  text: string,
+): { re: number; im: number; suffix: string } | undefined {
   const trimmed = text.trim().replace(/\s+/g, '');
   if (!trimmed) return undefined;
   const suffixMatch = /([ij])$/i.exec(trimmed);
@@ -18,7 +20,9 @@ export function complexParts(text: string): { re: number; im: number; suffix: st
   const pure = Number(body);
   if (!Number.isNaN(pure)) {
     // A bare number is the real part unless it ends with the suffix.
-    return suffixMatch ? { re: 0, im: pure, suffix } : { re: pure, im: 0, suffix };
+    return suffixMatch
+      ? { re: 0, im: pure, suffix }
+      : { re: pure, im: 0, suffix };
   }
   return undefined;
 }
@@ -29,14 +33,18 @@ export function formatComplex(re: number, im: number, suffix = 'i'): string {
   if (roundedIm === 0) return String(roundedRe);
   const imaginary =
     Math.abs(roundedIm) === 1 ? suffix : `${roundedIm}${suffix}`;
-  if (roundedRe === 0) return roundedIm < 0 ? `-${imaginary.replace('-', '')}` : imaginary;
+  if (roundedRe === 0)
+    return roundedIm < 0 ? `-${imaginary.replace('-', '')}` : imaginary;
   const sign = roundedIm >= 0 ? '+' : '-';
   const magnitude = Math.abs(roundedIm);
   const imagText = magnitude === 1 ? suffix : `${magnitude}${suffix}`;
   return `${roundedRe}${sign}${imagText}`;
 }
 
-export function complexArg(args: Args, index: number): { re: number; im: number; suffix: string } | undefined {
+export function complexArg(
+  args: Args,
+  index: number,
+): { re: number; im: number; suffix: string } | undefined {
   const text = args.text(index);
   return complexParts(text);
 }

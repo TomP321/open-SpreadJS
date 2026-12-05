@@ -22,18 +22,34 @@ export const TableGallery: FC = () => {
     <Flex vertical className="os-gallery">
       {customs.length > 0 && (
         <StyleGalleryGroup title={label('Custom')}>
-          {customs.map(tile => <TableThemeTile key={tile.name} name={tile.name} preview={tile.theme} />)}
+          {customs.map((tile) => (
+            <TableThemeTile
+              key={tile.name}
+              name={tile.name}
+              preview={tile.theme}
+            />
+          ))}
         </StyleGalleryGroup>
       )}
-      {sections.map(section => (
+      {sections.map((section) => (
         <StyleGalleryGroup key={section.name} title={label(section.name)}>
-          {Array.from({ length: section.count }, (_, index) => `${section.name.toLowerCase()}${index + 1}`)
-            .map(name => <TableThemeTile key={name} name={name} />)}
+          {Array.from(
+            { length: section.count },
+            (_, index) => `${section.name.toLowerCase()}${index + 1}`,
+          ).map((name) => (
+            <TableThemeTile key={name} name={name} />
+          ))}
         </StyleGalleryGroup>
       ))}
       <Divider className="os-gallery-divider" />
-      <StyleGalleryAction label={resource(designer, '${res.ribbon.home.newTableStyle}') || 'New Table Style...'}
-        icon="ribbon-button-new-table-style-element" action={() => designer.showNewTableStyleDialog()} />
+      <StyleGalleryAction
+        label={
+          resource(designer, '${res.ribbon.home.newTableStyle}') ||
+          'New Table Style...'
+        }
+        icon="ribbon-button-new-table-style-element"
+        action={() => designer.showNewTableStyleDialog()}
+      />
     </Flex>
   );
 };

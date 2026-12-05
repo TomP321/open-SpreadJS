@@ -37,7 +37,12 @@ export function boolean(input: unknown, fallback = false): boolean {
 /** A palette option may be a range of cells or a `a-b-c` colour list. */
 export function schemeColors(input: unknown): string[] {
   const list = texts(input);
-  if (list.length === 1 && list[0] && !list[0].includes(',') && !list[0].startsWith('#')) {
+  if (
+    list.length === 1 &&
+    list[0] &&
+    !list[0].includes(',') &&
+    !list[0].startsWith('#')
+  ) {
     const parts = list[0].split(/[-,]/).filter(Boolean);
     if (parts.length > 1) return parts;
   }

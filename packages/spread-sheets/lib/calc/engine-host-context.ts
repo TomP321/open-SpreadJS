@@ -13,7 +13,8 @@ export interface EngineHostContextMethods {
   leaveName(): void;
 }
 
-export const engineHostContextMethods: EngineHostContextMethods & ThisType<CalcEngine> = {
+export const engineHostContextMethods: EngineHostContextMethods &
+  ThisType<CalcEngine> = {
   optionsChanged(): void {
     this.r1c1Cache = undefined;
     this.dynamicCache = undefined;

@@ -27,7 +27,10 @@ const ruleSources = {
 export function conditionalFormattingContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [name, file] of Object.entries(ruleSources)) {
-    docs.set(`GC.Spread.Sheets.ConditionalFormatting.${name}`, originalDeclarationDoc(name, file));
+    docs.set(
+      `GC.Spread.Sheets.ConditionalFormatting.${name}`,
+      originalDeclarationDoc(name, file),
+    );
   }
   return docs;
 }

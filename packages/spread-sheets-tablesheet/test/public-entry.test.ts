@@ -9,11 +9,16 @@ it('binds, sorts and filters a TableSheet through the typed public entry', async
   const workbook = new Workbook(undefined, { sheetCount: 0 });
   try {
     const table = workbook.dataManager().addTable('people', {
-      data: [{ id: 1, name: 'Ada' }, { id: 2, name: 'Ben' }],
-      schema: { columns: {
-        id: { dataType: 'number' },
-        name: { dataType: 'string' },
-      } },
+      data: [
+        { id: 1, name: 'Ada' },
+        { id: 2, name: 'Ben' },
+      ],
+      schema: {
+        columns: {
+          id: { dataType: 'number' },
+          name: { dataType: 'string' },
+        },
+      },
     });
     const view = table.addView('directory', ['id', 'name']);
     await view.fetch();
@@ -22,7 +27,11 @@ it('binds, sorts and filters a TableSheet through the typed public entry', async
       throw new Error('Expected a bound record reader');
     }
 
-    const sheet: unknown = workbook.addSheetTab(0, 'People', SheetType.tableSheet);
+    const sheet: unknown = workbook.addSheetTab(
+      0,
+      'People',
+      SheetType.tableSheet,
+    );
     expect(sheet).toBeInstanceOf(TableSheet.TableSheet);
     if (!(sheet instanceof TableSheet.TableSheet)) {
       throw new Error('Expected a table sheet');

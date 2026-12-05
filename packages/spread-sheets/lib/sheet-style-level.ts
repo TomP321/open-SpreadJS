@@ -2,7 +2,11 @@ import type { Worksheet } from './worksheet.ts';
 import type { JsonRecord } from './serialization.ts';
 import { Style, composeFont, getFont } from './primitives.ts';
 
-export function resolveStyleLevel(sheet: Worksheet, style: Style | string | undefined, seen = new Set<string>()): JsonRecord {
+export function resolveStyleLevel(
+  sheet: Worksheet,
+  style: Style | string | undefined,
+  seen = new Set<string>(),
+): JsonRecord {
   if (!style) return {};
   const parentName =
     typeof style === 'string'
@@ -13,7 +17,12 @@ export function resolveStyleLevel(sheet: Worksheet, style: Style | string | unde
   let parent: JsonRecord = {};
   if (parentName && !seen.has(parentName.toLowerCase())) {
     seen.add(parentName.toLowerCase());
-    parent = resolveStyleLevel(sheet, sheet.getNamedStyle(parentName) ?? sheet.parent?.getNamedStyle(parentName), seen);
+    parent = resolveStyleLevel(
+      sheet,
+      sheet.getNamedStyle(parentName) ??
+        sheet.parent?.getNamedStyle(parentName),
+      seen,
+    );
   }
   if (typeof style === 'string') return { ...parent };
   // `font` is a prototype accessor (TASK 79), invisible to Object.entries: read it through
@@ -44,7 +53,13 @@ export function resolveStyleLevel(sheet: Worksheet, style: Style | string | unde
     // TASK 138 (`e-type-*-commit`): the typed value's automatic-format cache is NOT part of the
     // resolved style — the trial's `getActualStyle()` carries no `autoFormatter` (live probe:
     // `undefined`); only the cell's text/paint path uses it.
-    if (value === undefined || key === 'font' || key === 'autoFormatter' || key === '_autoFormatter') continue;
+    if (
+      value === undefined ||
+      key === 'font' ||
+      key === 'autoFormatter' ||
+      key === '_autoFormatter'
+    )
+      continue;
     own[key] = value;
   }
   if (rawFont !== undefined) own.font = rawFont; // a value the members cannot express stays verbatim
@@ -54,8 +69,14 @@ export function resolveStyleLevel(sheet: Worksheet, style: Style | string | unde
   // it into the cascade so getFormatter/getText see it, but never write it back as a formatter.
   // Only the PASTE slot (`autoFormatter`) resolves; the typed-value cache (`_autoFormatter`,
   // TASK 138) stays out of getFormatter like the trial. Both keys stay out of the actual style.
-  const auto = (style as { autoFormatter?: unknown }).autoFormatter as { formatCached?: unknown } | undefined;
-  if (merged.formatter === undefined && auto && typeof auto === 'object' && typeof auto.formatCached === 'string')
+  const auto = (style as { autoFormatter?: unknown }).autoFormatter as
+    { formatCached?: unknown } | undefined;
+  if (
+    merged.formatter === undefined &&
+    auto &&
+    typeof auto === 'object' &&
+    typeof auto.formatCached === 'string'
+  )
     merged.formatter = auto.formatCached;
   return merged;
 }

@@ -5,7 +5,10 @@ import { infoForSymbology } from './barcode-info.ts';
  * The trial's argument record: the passed properties keyed by the descriptor names, in
  * descriptor order, followed by `type` and `isBarcode`.
  */
-export function barcodeRecord(symbology: string, args: BarcodeArgsSource): Record<string, unknown> {
+export function barcodeRecord(
+  symbology: string,
+  args: BarcodeArgsSource,
+): Record<string, unknown> {
   const info = infoForSymbology(symbology);
   if (!info) return { text: asText(argValue(args, 0)), isBarcode: true };
   const record: Record<string, unknown> = { text: asText(argValue(args, 0)) };

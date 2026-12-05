@@ -20,10 +20,14 @@ it('publishes cell-adornment, editor and mask documentation without changing syn
   expect(documented.match(/\/\*\*/g)).toHaveLength(19);
   expect(documented).toContain('il selettore non si apre automaticamente');
   expect(documented).toContain('La registrazione non valida il pattern');
-  expect(documented).toContain('declare namespace Other { enum ButtonPosition {} function validatePattern(): void; }');
+  expect(documented).toContain(
+    'declare namespace Other { enum ButtonPosition {} function validatePattern(): void; }',
+  );
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

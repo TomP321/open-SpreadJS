@@ -14,7 +14,11 @@ export { text } from './rendering/cell-text.ts';
 export { drawBorders } from './rendering/borders.ts';
 export { drawDataBar } from './rendering/data-bar.ts';
 export { drawCommentIndicator } from './rendering/comment-indicator.ts';
-export { hasValidationDropdown, validationDropdownRect, drawValidationUI } from './rendering/validation-ui.ts';
+export {
+  hasValidationDropdown,
+  validationDropdownRect,
+  drawValidationUI,
+} from './rendering/validation-ui.ts';
 export { drawValidationTip } from './rendering/validation-tip.ts';
 export { drawValidationHighlight } from './rendering/validation-highlight.ts';
 export { drawFilterButtons } from './rendering/filter-buttons.ts';

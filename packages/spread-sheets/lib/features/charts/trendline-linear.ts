@@ -1,5 +1,9 @@
 /** Ordinary least-squares line y = m x + b; when `fixedIntercept` is finite b is pinned and only the slope is fitted. */
-export function linearFit(xs: number[], ys: number[], fixedIntercept?: number): { m: number; b: number } | null {
+export function linearFit(
+  xs: number[],
+  ys: number[],
+  fixedIntercept?: number,
+): { m: number; b: number } | null {
   const n = xs.length;
   if (n === 0) return null;
   if (fixedIntercept !== undefined && Number.isFinite(fixedIntercept)) {

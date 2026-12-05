@@ -18,7 +18,12 @@
  * (`features/barcode-args.ts`), so a class instance and the formula produce the identical
  * stored record and the identical painted modules for the same inputs.
  */
-import { BarcodeExBase, asClass, barcodeClass, type BarcodeClass } from './barcode-class.ts';
+import {
+  BarcodeExBase,
+  asClass,
+  barcodeClass,
+  type BarcodeClass,
+} from './barcode-class.ts';
 export interface BarcodeNamespace {
   BarcodeBase: BarcodeClass;
   Codabar: BarcodeClass;

@@ -16,7 +16,8 @@ export const classicCommentCommands: Record<string, SweepCommand> = {
     canUndo: true,
     execute(context, options, isUndo) {
       const sheet = sheetAt(context, options);
-      const row = num(options.row), col = num(options.col);
+      const row = num(options.row),
+        col = num(options.col);
       if (!sheet || row === undefined || col === undefined) return false;
       const comment = sheet.comments.get(row, col);
       if (!comment) return false; // trial: false when the cell has no comment
@@ -25,7 +26,10 @@ export const classicCommentCommands: Record<string, SweepCommand> = {
       // The Designer recorder passes the pre-commit state (`previous`); a plain command call reads
       // it off the live comment and stores it in `options` so the shared entry replays correctly
       // (the CommandManager hands the SAME options object to undo and redo).
-      const previous = typeof options.previous === 'string' ? new Comment(options.previous) : comment.clone();
+      const previous =
+        typeof options.previous === 'string'
+          ? new Comment(options.previous)
+          : comment.clone();
       if (isUndo === true) {
         if (typeof options.previous !== 'string') return false;
         sheet.comments.set(row, col, new Comment(options.previous));
@@ -44,13 +48,23 @@ export const classicCommentCommands: Record<string, SweepCommand> = {
     canUndo: true,
     execute(context, options, isUndo) {
       const sheet = sheetAt(context, options);
-      const row = num(options.row), col = num(options.col);
+      const row = num(options.row),
+        col = num(options.col);
       // Headless (no UI session): the trial's `insertComment` changes nothing and records NOTHING
       // (`.probe/t157/k47-comment-commands.mjs` D_insertComment, `k56` A_plain: the trial's undo
       // stack stays empty). `false` is our CommandManager's "no change" answer. The Designer's
       // comment menu runs the same command through its own recording path (`viaDesigner`).
-      if (!sheet || row === undefined || col === undefined || options.viaDesigner !== true) return false;
-      if (isUndo === true) { sheet.comments.remove(row, col); return true; }
+      if (
+        !sheet ||
+        row === undefined ||
+        col === undefined ||
+        options.viaDesigner !== true
+      )
+        return false;
+      if (isUndo === true) {
+        sheet.comments.remove(row, col);
+        return true;
+      }
       if (sheet.comments.get(row, col)) return false;
       sheet.comments.add(row, col, '');
       return true;
@@ -60,11 +74,13 @@ export const classicCommentCommands: Record<string, SweepCommand> = {
     canUndo: true,
     execute(context, options, isUndo) {
       const sheet = sheetAt(context, options);
-      const row = num(options.row), col = num(options.col);
+      const row = num(options.row),
+        col = num(options.col);
       if (!sheet || row === undefined || col === undefined) return false;
       const comment = sheet.comments.get(row, col);
       if (isUndo === true) {
-        const snapshot = typeof options.text === 'string' ? new Comment(options.text) : null;
+        const snapshot =
+          typeof options.text === 'string' ? new Comment(options.text) : null;
         if (snapshot) sheet.comments.set(row, col, snapshot);
         return true;
       }

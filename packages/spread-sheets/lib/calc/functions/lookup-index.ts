@@ -24,7 +24,8 @@ export function indexFunction(args: Args, ctx: EvalContext): Value {
     } else if (args.isMissing(2)) {
       return error(ErrorCode.ref);
     }
-    if (args.count > 3 && Math.trunc(args.number(3)) !== 1) return error(ErrorCode.ref);
+    if (args.count > 3 && Math.trunc(args.number(3)) !== 1)
+      return error(ErrorCode.ref);
     if (row < 0 || col < 0) return error(ErrorCode.value);
     if (row === 0 && col === 0) return error(ErrorCode.value);
     if (row > rowCount || col > colCount) return error(ErrorCode.ref);
@@ -61,9 +62,11 @@ export function indexFunction(args: Args, ctx: EvalContext): Value {
   if (row === 0 && col === 0) return error(ErrorCode.value);
   // TASK 124 (measured): row/col beyond the sheet grid answer #VALUE! (INDEX(0,-1,1e10,0.5)).
   if (row > 1048576 || col > 16384) return error(ErrorCode.value);
-  if (args.count > 3 && Math.trunc(args.number(3)) !== 1) return error(ErrorCode.ref);
+  if (args.count > 3 && Math.trunc(args.number(3)) !== 1)
+    return error(ErrorCode.ref);
   if (row > table.rowCount || col > table.colCount) return error(ErrorCode.ref);
   if (row === 0) return table.at(0, col - 1);
-  if (col === 0) return table.rowCount === 1 ? table.at(0, row - 1) : error(ErrorCode.ref);
+  if (col === 0)
+    return table.rowCount === 1 ? table.at(0, row - 1) : error(ErrorCode.ref);
   return table.at(row - 1, col - 1);
 }

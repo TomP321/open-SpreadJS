@@ -8,13 +8,22 @@ import type { WorkbookRenderer } from '../rendering.ts';
 export function drawValidationTip(renderer: WorkbookRenderer): void {
   const sheet = renderer.sheet;
   if (!sheet) return;
-  const row = sheet.getActiveRowIndex(), col = sheet.getActiveColumnIndex();
+  const row = sheet.getActiveRowIndex(),
+    col = sheet.getActiveColumnIndex();
   if (row < 0 || col < 0) return;
   if (renderer.interaction?.editingAt(row, col)) return; // official: no tip while the cell is being edited
   // Worksheet returns unknown for validator extensions; keep their optional message hooks.
-  const validator = sheet.getDataValidator(row, col) as { showInputMessage?: () => boolean; inputTitle?: () => string; inputMessage?: () => string } | null;
+  const validator = sheet.getDataValidator(row, col) as {
+    showInputMessage?: () => boolean;
+    inputTitle?: () => string;
+    inputMessage?: () => string;
+  } | null;
   if (!validator) return;
-  if (typeof validator.showInputMessage === 'function' && !validator.showInputMessage()) return;
+  if (
+    typeof validator.showInputMessage === 'function' &&
+    !validator.showInputMessage()
+  )
+    return;
   const message = String(validator.inputMessage?.() ?? '');
   if (!message) return;
   const title = String(validator.inputTitle?.() ?? '');
@@ -24,13 +33,18 @@ export function drawValidationTip(renderer: WorkbookRenderer): void {
   const lines: { text: string; bold: boolean }[] = [];
   if (title) lines.push({ text: title, bold: true });
   lines.push({ text: message, bold: false });
-  const padX = 5 * zoom, padY = 3 * zoom, lineH = 15 * zoom;
+  const padX = 5 * zoom,
+    padY = 3 * zoom,
+    lineH = 15 * zoom;
   ctx.save();
   ctx.font = `${12 * zoom}px Calibri, 'Segoe UI', Arial, sans-serif`;
   let width = 0;
-  for (const line of lines) width = Math.max(width, ctx.measureText(line.text).width);
-  const boxWidth = Math.ceil(width) + padX * 2, boxHeight = lines.length * lineH + padY * 2;
-  const x = Math.round(rect.x + rect.width / 2), y = Math.round(rect.y + rect.height + 2);
+  for (const line of lines)
+    width = Math.max(width, ctx.measureText(line.text).width);
+  const boxWidth = Math.ceil(width) + padX * 2,
+    boxHeight = lines.length * lineH + padY * 2;
+  const x = Math.round(rect.x + rect.width / 2),
+    y = Math.round(rect.y + rect.height + 2);
   ctx.fillStyle = '#ffffe1';
   ctx.fillRect(x, y, boxWidth, boxHeight);
   ctx.strokeStyle = '#000';

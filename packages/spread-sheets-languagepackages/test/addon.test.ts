@@ -13,11 +13,16 @@ const require = createRequire(import.meta.url);
 const core = require('../../spread-sheets/dist/gc.spread.sheets.cjs');
 
 /** Feature probe: exercises the calc-engine language-package layer end to end against a given GC namespace. */
-const PROBE = new Function('GC', `return (({ callable: typeof GC.Spread.CalcEngine.LanguagePackages.languagePackages === 'function' }));`) as (gc: unknown) => Record<string, unknown>;
+const PROBE = new Function(
+  'GC',
+  `return (({ callable: typeof GC.Spread.CalcEngine.LanguagePackages.languagePackages === 'function' }));`,
+) as (gc: unknown) => Record<string, unknown>;
 const EXPECTED = { callable: true } as Record<string, unknown>;
 
 /** TASK 89: full round trip of the built-in Italian package on a given GC namespace. */
-const IT_PROBE = new Function('GC', `
+const IT_PROBE = new Function(
+  'GC',
+  `
   const LP = GC.Spread.CalcEngine.LanguagePackages;
   const workbook = new GC.Spread.Sheets.Workbook();
   const sheet = workbook.getActiveSheet();
@@ -31,8 +36,14 @@ const IT_PROBE = new Function('GC', `
   result.restored = LP.languagePackages() === before;
   workbook.destroy();
   return result;
-`) as (gc: unknown) => Record<string, unknown>;
-const EXPECTED_IT = { active: 'it', value: 3, display: 'SOMMA(A1;A2)', restored: true } as Record<string, unknown>;
+`,
+) as (gc: unknown) => Record<string, unknown>;
+const EXPECTED_IT = {
+  active: 'it',
+  value: 3,
+  display: 'SOMMA(A1;A2)',
+  restored: true,
+} as Record<string, unknown>;
 
 it('a CJS require of the add-in loads twice without touching a healthy core', () => {
   const warnings: unknown[] = [];
@@ -41,8 +52,7 @@ it('a CJS require of the add-in loads twice without touching a healthy core', ()
   try {
     require('../dist/gc.spread.calcengine.languagepackages.cjs');
     require('../dist/gc.spread.calcengine.languagepackages.cjs'); // second load: module cache hit, still no error
-  }
-  finally {
+  } finally {
     console.warn = original;
   }
   expect(warnings, 'a real core must not produce warnings').toEqual([]);
@@ -73,12 +83,40 @@ it('an ESM import of the add-in loads twice on the core the app itself imported'
 
 it('the script-tag build loads twice onto window.GC without breaking the core', () => {
   // This is our own browser build, never the vendor's opaque bundle.
-  const coreScript = readFileSync(new URL('../../spread-sheets/dist/gc.spread.sheets.all.min.js', import.meta.url), 'utf8');
-  const plugin = readFileSync(new URL('../dist/gc.spread.calcengine.languagepackages.min.js', import.meta.url), 'utf8');
+  const coreScript = readFileSync(
+    new URL(
+      '../../spread-sheets/dist/gc.spread.sheets.all.min.js',
+      import.meta.url,
+    ),
+    'utf8',
+  );
+  const plugin = readFileSync(
+    new URL(
+      '../dist/gc.spread.calcengine.languagepackages.min.js',
+      import.meta.url,
+    ),
+    'utf8',
+  );
   // Node's injected TextEncoder returns host typed arrays; keep the VM's binary constructors
   // in that same realm, as they would be in an actual browser.
-  const context = { Blob, TextEncoder, TextDecoder, Uint8Array, Uint16Array, Uint32Array, Int32Array, ArrayBuffer, queueMicrotask, console, setTimeout, clearTimeout, performance, JSON };
-  const out = runInNewContext(`
+  const context = {
+    Blob,
+    TextEncoder,
+    TextDecoder,
+    Uint8Array,
+    Uint16Array,
+    Uint32Array,
+    Int32Array,
+    ArrayBuffer,
+    queueMicrotask,
+    console,
+    setTimeout,
+    clearTimeout,
+    performance,
+    JSON,
+  };
+  const out = runInNewContext(
+    `
     ${coreScript}
     const keysBefore = Object.keys(GC.Spread.Sheets).length;
     ${plugin}
@@ -105,7 +143,9 @@ it('the script-tag build loads twice onto window.GC without breaking the core', 
     };
     wb.destroy();
     JSON.stringify(result);
-  `, context);
+  `,
+    context,
+  );
   expect(JSON.parse(out)).toEqual({
     formula: 3,
     keysStable: true,
@@ -122,10 +162,23 @@ it('warns instead of breaking when the host core is missing', () => {
     // Re-evaluate the entry without any core behind the require (a page that forgot the
     // core script or the alias): no throw, one actionable warning.
     const module = { exports: {} as Record<string, unknown> };
-    const factory = new Function('module', 'exports', 'require', 'console', readFileSync(new URL('../dist/gc.spread.calcengine.languagepackages.cjs', import.meta.url), 'utf8'));
-    factory(module, module.exports, () => undefined, { warn: (...args: unknown[]) => void warnings.push(args[0]) });
-  }
-  finally {
+    const factory = new Function(
+      'module',
+      'exports',
+      'require',
+      'console',
+      readFileSync(
+        new URL(
+          '../dist/gc.spread.calcengine.languagepackages.cjs',
+          import.meta.url,
+        ),
+        'utf8',
+      ),
+    );
+    factory(module, module.exports, () => undefined, {
+      warn: (...args: unknown[]) => void warnings.push(args[0]),
+    });
+  } finally {
     console.warn = original;
   }
   expect(warnings.length).toBe(1);

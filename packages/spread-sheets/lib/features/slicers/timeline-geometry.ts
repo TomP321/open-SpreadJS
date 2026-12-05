@@ -30,6 +30,8 @@ export const ICON_SIZE = 16;
 
 /** Block pitch per level, measured from the trial (months: ~52.5px). */
 export const BLOCK_WIDTH: Record<number, number> = {
-  [TimelineLevel.years]: 172, [TimelineLevel.quarters]: 84,
-  [TimelineLevel.months]: 52.5, [TimelineLevel.days]: 22,
+  [TimelineLevel.years]: 172,
+  [TimelineLevel.quarters]: 84,
+  [TimelineLevel.months]: 52.5,
+  [TimelineLevel.days]: 22,
 };

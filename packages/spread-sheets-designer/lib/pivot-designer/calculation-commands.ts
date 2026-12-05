@@ -1,8 +1,11 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { CommandNames } from "../names-generated.ts";
-import { listPivotFormulas } from "./list-formulas.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import { CommandNames } from '../names-generated.ts';
+import { listPivotFormulas } from './list-formulas.ts';
 
-export function executePivotCalculation(d: Designer, name: string): boolean | undefined {
+export function executePivotCalculation(
+  d: Designer,
+  name: string,
+): boolean | undefined {
   switch (name) {
     case CommandNames.PivotTableOptions:
       d.showPivotTableOptions();

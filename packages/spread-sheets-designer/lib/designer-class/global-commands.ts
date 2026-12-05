@@ -1,13 +1,16 @@
-import type { Designer } from "../designer.ts";
-import type { ICommand } from "../types.ts";
-import { OFFICIAL_EMPTY_RECORD_COMMANDS, OFFICIAL_GETSTATE_COMMANDS, OFFICIAL_NO_EXECUTE_COMMANDS, OFFICIAL_STATE_NO_VALUE } from "../commands/index.ts";
-import { designerPrivateState } from "./private-state.ts";
+import type { Designer } from '../designer.ts';
+import type { ICommand } from '../types.ts';
+import {
+  OFFICIAL_EMPTY_RECORD_COMMANDS,
+  OFFICIAL_GETSTATE_COMMANDS,
+  OFFICIAL_NO_EXECUTE_COMMANDS,
+  OFFICIAL_STATE_NO_VALUE,
+} from '../commands/index.ts';
+import { designerPrivateState } from './private-state.ts';
 
 export function designerUpdateGlobalCommands(designer: Designer): void {
   const state = designerPrivateState(designer);
-  for (const [name, command] of Object.entries(
-    state.config.commandMap ?? {},
-  )) {
+  for (const [name, command] of Object.entries(state.config.commandMap ?? {})) {
     // TASK 135: mirror the official registry surface — `execute` exists on every command
     // EXCEPT the measured official no-execute list (dropdown parents, labels, separators,
     // the margin/paper template rows), and `getState` exists only on the measured list.
@@ -21,12 +24,13 @@ export function designerUpdateGlobalCommands(designer: Designer): void {
       };
     if (!command.getState && OFFICIAL_GETSTATE_COMMANDS.has(name)) {
       const getState = (
-        context: Parameters<NonNullable<ICommand["getState"]>>[0],
+        context: Parameters<NonNullable<ICommand['getState']>>[0],
       ) => {
         const commandState = context.getCommandState(name);
         /* TASK 135 battery: the official getState result carries NO `value` for the
          * display combos (their text flows through the internal ribbon state). */
-        if (!OFFICIAL_STATE_NO_VALUE.has(name) || !("value" in commandState)) return commandState;
+        if (!OFFICIAL_STATE_NO_VALUE.has(name) || !('value' in commandState))
+          return commandState;
         const rest = { ...commandState };
         delete rest.value;
         return rest;

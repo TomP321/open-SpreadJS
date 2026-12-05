@@ -39,7 +39,11 @@ npm install "react@>=18.3.1" "react-dom@>=18.3.1" "antd@^6.7.2" "dayjs@^1.11.23"
 Sostituisci il segnaposto negli import CSS con il nome dell'alias che hai installato.
 
 ```tsx
-import { SpreadSheets, Worksheet, Column } from '@sheetsmith/spread-sheets-react';
+import {
+  SpreadSheets,
+  Worksheet,
+  Column,
+} from '@sheetsmith/spread-sheets-react';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
 
@@ -92,24 +96,39 @@ const wrapperRef = React.createRef<SpreadSheets>();
 Accedi al workbook sottostante tramite la callback di inizializzazione:
 
 ```tsx
-<SpreadSheets workbookInitialized={workbook => workbook.getSheet(0).setValue(0, 0, 'Ready')} />;
+<SpreadSheets
+  workbookInitialized={(workbook) =>
+    workbook.getSheet(0).setValue(0, 0, 'Ready')
+  }
+/>
 ```
 
 Se anche un componente fratello dell'host deve accedere al workbook, usa il provider
 e l'hook (l'esempio presuppone gli import CSS del Quick start):
 
 ```tsx
-import { SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets } from '@sheetsmith/spread-sheets-react';
+import {
+  SpreadSheets,
+  SpreadSheetsProvider,
+  Worksheet,
+  useSpreadSheets,
+} from '@sheetsmith/spread-sheets-react';
 
 function WorkbookConsumer() {
   const workbook = useSpreadSheets();
-  return <button disabled={!workbook} onClick={() => workbook?.refresh()}>Refresh</button>;
+  return (
+    <button disabled={!workbook} onClick={() => workbook?.refresh()}>
+      Refresh
+    </button>
+  );
 }
 
 export function Spreadsheet() {
   return (
     <SpreadSheetsProvider>
-      <SpreadSheets hostStyle={{ height: 300 }}><Worksheet name="Data" /></SpreadSheets>
+      <SpreadSheets hostStyle={{ height: 300 }}>
+        <Worksheet name="Data" />
+      </SpreadSheets>
       <WorkbookConsumer />
     </SpreadSheetsProvider>
   );
@@ -118,14 +137,14 @@ export function Spreadsheet() {
 
 ## API principali
 
-| Export | Che cosa fa | Note |
-| --- | --- | --- |
-| `SpreadSheets`, `SpreadSheetsProp` | Ospita il workbook, configura opzioni e callback. | `hostStyle` per le dimensioni; `workbookInitialized` per l'accesso al workbook. |
-| `Worksheet`, `WorksheetProp` | Configura un foglio e l'eventuale origine dati. | Usa chiavi stabili per il riordino. |
-| `Column`, `ColumnProp` | Configura la colonna, associazione dati, larghezza in pixel e intestazione. | Posizionale. |
-| `IEventTypeObj` | Primo argomento dei gestori degli eventi del modello. | `type` è il nome dell'evento; il secondo argomento contiene i dettagli. |
-| `SpreadSheetsProvider`, `SpreadSheetsProviderProps` | Condivide il workbook dell'host con i discendenti. | Un host per provider. |
-| `useSpreadSheets`, `SpreadSheetsContext` | Leggono il workbook condiviso. | L'hook verifica la presenza del provider. |
+| Export                                              | Che cosa fa                                                                 | Note                                                                            |
+| --------------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `SpreadSheets`, `SpreadSheetsProp`                  | Ospita il workbook, configura opzioni e callback.                           | `hostStyle` per le dimensioni; `workbookInitialized` per l'accesso al workbook. |
+| `Worksheet`, `WorksheetProp`                        | Configura un foglio e l'eventuale origine dati.                             | Usa chiavi stabili per il riordino.                                             |
+| `Column`, `ColumnProp`                              | Configura la colonna, associazione dati, larghezza in pixel e intestazione. | Posizionale.                                                                    |
+| `IEventTypeObj`                                     | Primo argomento dei gestori degli eventi del modello.                       | `type` è il nome dell'evento; il secondo argomento contiene i dettagli.         |
+| `SpreadSheetsProvider`, `SpreadSheetsProviderProps` | Condivide il workbook dell'host con i discendenti.                          | Un host per provider.                                                           |
+| `useSpreadSheets`, `SpreadSheetsContext`            | Leggono il workbook condiviso.                                              | L'hook verifica la presenza del provider.                                       |
 
 ## Script tag (senza bundler)
 
@@ -138,8 +157,14 @@ Con questi percorsi HTML servi direttamente i pacchetti installati sotto
 `@sheetsmith/...`; se usi alias, adatta i percorsi ai nomi installati.
 
 ```html
-<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.css" />
-<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
+<link
+  rel="stylesheet"
+  href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.css"
+/>
+<link
+  rel="stylesheet"
+  href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css"
+/>
 <div id="sheet" style="width: 900px; height: 460px"></div>
 <script src="/node_modules/react/umd/react.production.min.js"></script>
 <script src="/node_modules/react-dom/umd/react-dom.production.min.js"></script>
@@ -148,7 +173,11 @@ Con questi percorsi HTML servi direttamente i pacchetti installati sotto
 <script>
   var R = GC.Spread.Sheets.React; // { SpreadSheets, Worksheet, Column }
   ReactDOM.createRoot(document.getElementById('sheet')).render(
-    React.createElement(R.SpreadSheets, null, React.createElement(R.Worksheet, { name: 'Sheet1' }))
+    React.createElement(
+      R.SpreadSheets,
+      null,
+      React.createElement(R.Worksheet, { name: 'Sheet1' }),
+    ),
   );
 </script>
 ```

@@ -22,10 +22,14 @@ it('publishes the report, merged view namespace, registry, panel, themes and sli
   expect(documented).toContain('Riepiloga i record sorgente');
   expect(documented).toContain('Snapshot con nome');
   expect(documented).toContain('Registro dei report pivot del singolo foglio');
-  expect(documented).toContain('declare namespace GC.Pivot { class PivotTable {} }');
+  expect(documented).toContain(
+    'declare namespace GC.Pivot { class PivotTable {} }',
+  );
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

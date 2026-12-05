@@ -4,7 +4,10 @@ export const TAB_ROW_STEP = 63;
 /** Custom property the stylesheet turns into the translation of the tab list. */
 export const TAB_ROW_OFFSET_PROPERTY = '--designer-tab-row-offset';
 
-interface TabRowParts { wrap: HTMLElement; list: HTMLElement }
+interface TabRowParts {
+  wrap: HTMLElement;
+  list: HTMLElement;
+}
 
 function partsOf(nav: Element): TabRowParts | null {
   const wrap = nav.querySelector<HTMLElement>('.ant-tabs-nav-wrap');
@@ -14,7 +17,9 @@ function partsOf(nav: Element): TabRowParts | null {
 
 /** Current offset of the row in px, 0 when unscrolled. */
 function offsetOf(nav: HTMLElement): number {
-  return Number.parseFloat(nav.style.getPropertyValue(TAB_ROW_OFFSET_PROPERTY)) || 0;
+  return (
+    Number.parseFloat(nav.style.getPropertyValue(TAB_ROW_OFFSET_PROPERTY)) || 0
+  );
 }
 
 /** How far the row can move: the part of the tab list that does not fit its window. */
@@ -40,7 +45,8 @@ export function syncTabRowArrows(nav: Element): void {
 /** Moves the row by whole steps (positive = towards the end) and refreshes the arrows. */
 export function scrollTabRow(nav: Element, direction: 1 | -1): void {
   const parts = partsOf(nav);
-  if (parts && nav instanceof HTMLElement) setOffset(nav, parts, offsetOf(nav) + direction * TAB_ROW_STEP);
+  if (parts && nav instanceof HTMLElement)
+    setOffset(nav, parts, offsetOf(nav) + direction * TAB_ROW_STEP);
 }
 
 /** Watches a tab row so the arrows follow its size; returns the disconnect function. */

@@ -15,7 +15,8 @@ export interface EngineTopologicalMethods {
   evaluateTopologicalRun(dirty: Set<string>, type?: number): boolean;
 }
 
-export const engineTopologicalMethods: EngineTopologicalMethods & ThisType<CalcEngine> = {
+export const engineTopologicalMethods: EngineTopologicalMethods &
+  ThisType<CalcEngine> = {
   evaluateTopologicalRun(dirty: Set<string>, type?: number): boolean {
     const order = this.topoOrder;
     if (!order || this.topoVersion !== this.graphVersion) return false;

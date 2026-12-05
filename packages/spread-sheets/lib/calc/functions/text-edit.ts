@@ -32,7 +32,11 @@ export const TEXT_EDIT_FUNCTIONS: DefinedFunction[] = [
     const newText = textArg(args, 3);
     if (start < 1 || count < 0) return error(ErrorCode.value);
     const chars = [...text];
-    return chars.slice(0, start - 1).join('') + newText + chars.slice(start - 1 + count).join('');
+    return (
+      chars.slice(0, start - 1).join('') +
+      newText +
+      chars.slice(start - 1 + count).join('')
+    );
   }),
   define('REPT', 2, 2, (args) => {
     const text = textArg(args, 0);
@@ -40,7 +44,5 @@ export const TEXT_EDIT_FUNCTIONS: DefinedFunction[] = [
     if (count < 0) return error(ErrorCode.value);
     return text.repeat(count);
   }),
-  define('EXACT', 2, 2, (args) =>
-    textArg(args, 0) === textArg(args, 1),
-  ),
+  define('EXACT', 2, 2, (args) => textArg(args, 0) === textArg(args, 1)),
 ];

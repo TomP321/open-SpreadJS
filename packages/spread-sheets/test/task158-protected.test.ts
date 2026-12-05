@@ -28,26 +28,43 @@ stubCanvas2d();
 
 function protectedSheet() {
   const host = document.createElement('div');
-  Object.defineProperties(host, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(host, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   document.body.append(host);
   const workbook = new Workbook(host);
   const sheet = workbook.getActiveSheet();
   const view = workbook._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   view.layout();
   sheet.setValue(0, 0, 'locked');
   sheet.setValue(1, 0, 'open');
   sheet.getCell(1, 0).locked(false);
   sheet.protect();
   const alerts: number[] = [];
-  view.protectedCellAlert = (): void => { alerts.push(1); };
+  view.protectedCellAlert = (): void => {
+    alerts.push(1);
+  };
   return { workbook, sheet, view, alerts };
 }
 
 /** The real keyboard pipeline: `keydown`/`keypress`/`keyup` on the renderer root. */
-const key = (view: any, init: KeyboardEventInit & { keyCode?: number }): void => {
+const key = (
+  view: any,
+  init: KeyboardEventInit & { keyCode?: number },
+): void => {
   for (const type of ['keydown', 'keypress', 'keyup']) {
-    view.root.dispatchEvent(new KeyboardEvent(type, { bubbles: true, cancelable: true, ...init }) as KeyboardEvent);
+    view.root.dispatchEvent(
+      new KeyboardEvent(type, {
+        bubbles: true,
+        cancelable: true,
+        ...init,
+      }) as KeyboardEvent,
+    );
   }
 };
 
@@ -74,7 +91,17 @@ describe('protected sheet keeps locked cells (TASK 158)', () => {
     const { sheet } = protectedSheet();
     const before = sheet.getValue(0, 0);
     // Through the command manager (what the ribbon Clear ▸ Contents and the Delete chord run).
-    (sheet.parent as unknown as { commandManager(): { execute(command: Record<string, unknown>): void } }).commandManager().execute({ cmd: 'clearValues', sheetName: sheet.name(), ranges: [{ row: 0, col: 0, rowCount: 1, colCount: 1 }] } as never);
+    (
+      sheet.parent as unknown as {
+        commandManager(): { execute(command: Record<string, unknown>): void };
+      }
+    )
+      .commandManager()
+      .execute({
+        cmd: 'clearValues',
+        sheetName: sheet.name(),
+        ranges: [{ row: 0, col: 0, rowCount: 1, colCount: 1 }],
+      } as never);
     expect(sheet.getValue(0, 0)).toBe(before);
   });
 
@@ -84,7 +111,10 @@ describe('protected sheet keeps locked cells (TASK 158)', () => {
     expect(plain.options.isProtected).toBe(false);
 
     const host = document.createElement('div');
-    Object.defineProperties(host, { clientWidth: { configurable: true, value: 400 }, clientHeight: { configurable: true, value: 300 } });
+    Object.defineProperties(host, {
+      clientWidth: { configurable: true, value: 400 },
+      clientHeight: { configurable: true, value: 300 },
+    });
     const workbook = new Workbook(host);
     const sheet = workbook.getActiveSheet();
     sheet.protect('pw');
@@ -96,11 +126,17 @@ describe('protected sheet keeps locked cells (TASK 158)', () => {
 
   it('a sheet added after binding still raises the alert via the workbook `_hooks` fallback (v6 `protect_locked`)', () => {
     const hostEl = document.createElement('div');
-    Object.defineProperties(hostEl, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+    Object.defineProperties(hostEl, {
+      clientWidth: { configurable: true, value: 600 },
+      clientHeight: { configurable: true, value: 400 },
+    });
     document.body.append(hostEl);
     const workbook = new Workbook(hostEl);
     const view = workbook._renderer()!;
-    Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+    Object.defineProperties(view.root, {
+      clientWidth: { configurable: true, value: 600 },
+      clientHeight: { configurable: true, value: 400 },
+    });
     view.layout();
     workbook.setSheetCount(2);
     const later = workbook.getSheet(1);
@@ -111,7 +147,11 @@ describe('protected sheet keeps locked cells (TASK 158)', () => {
     later.setSelection(0, 0, 1, 1);
     later.protect();
     const fired: number[] = [];
-    (workbook as unknown as { _hooks: Record<string, unknown> })._hooks = { protectedCellAlert: (): void => { fired.push(1); } };
+    (workbook as unknown as { _hooks: Record<string, unknown> })._hooks = {
+      protectedCellAlert: (): void => {
+        fired.push(1);
+      },
+    };
     // No per-view hook was ever installed for this sheet — the fallback must answer.
     key(view, { key: 'Delete', keyCode: 46 });
     expect(later.getValue(0, 0)).toBe('locked');
@@ -121,27 +161,64 @@ describe('protected sheet keeps locked cells (TASK 158)', () => {
 
   it('double-clicking a text shape host announces ShapeDoubleClickInternal; a chart host does not', () => {
     const hostEl = document.createElement('div');
-    Object.defineProperties(hostEl, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+    Object.defineProperties(hostEl, {
+      clientWidth: { configurable: true, value: 600 },
+      clientHeight: { configurable: true, value: 400 },
+    });
     document.body.append(hostEl);
     const workbook = new Workbook(hostEl);
     const sheet = workbook.getActiveSheet();
     const view = workbook._renderer()!;
-    Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+    Object.defineProperties(view.root, {
+      clientWidth: { configurable: true, value: 600 },
+      clientHeight: { configurable: true, value: 400 },
+    });
     view.layout();
     sheet.shapes.add('rectangle', 10, 10, 80, 40);
-    sheet.charts.add('c1', GC.Spread.Sheets.Charts.ChartType.columnClustered, 10, 200, 200, 120);
+    sheet.charts.add(
+      'c1',
+      GC.Spread.Sheets.Charts.ChartType.columnClustered,
+      10,
+      200,
+      200,
+      120,
+    );
     view.schedule();
     view.paint();
-    const shape = sheet.shapes.all()[0] as unknown as { getHost(): HTMLElement[]; text(value?: string): unknown };
-    const chart = sheet.charts.all()[0] as unknown as { getHost(): HTMLElement[] };
+    const shape = sheet.shapes.all()[0] as unknown as {
+      getHost(): HTMLElement[];
+      text(value?: string): unknown;
+    };
+    const chart = sheet.charts.all()[0] as unknown as {
+      getHost(): HTMLElement[];
+    };
     expect(shape.getHost().length).toBe(1);
     let count = 0;
-    sheet.bind(GC.Spread.Sheets.Events.ShapeDoubleClickInternal, () => { count++; });
-    shape.getHost()[0].dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, button: 0 }));
+    sheet.bind(GC.Spread.Sheets.Events.ShapeDoubleClickInternal, () => {
+      count++;
+    });
+    shape.getHost()[0].dispatchEvent(
+      new MouseEvent('dblclick', {
+        bubbles: true,
+        cancelable: true,
+        button: 0,
+      }),
+    );
     expect(count).toBe(1);
     let chartHost: HTMLElement | undefined;
-    try { chartHost = chart.getHost()[0]; } catch { /* the trial: getHost throws for charts (v20 probe) — inert by design */ }
-    if (chartHost) chartHost.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, button: 0 }));
+    try {
+      chartHost = chart.getHost()[0];
+    } catch {
+      /* the trial: getHost throws for charts (v20 probe) — inert by design */
+    }
+    if (chartHost)
+      chartHost.dispatchEvent(
+        new MouseEvent('dblclick', {
+          bubbles: true,
+          cancelable: true,
+          button: 0,
+        }),
+      );
     expect(count).toBe(1); // charts carry no `text` accessor → the trial opens its chart editor, not the shape one
     workbook.destroy?.();
   });

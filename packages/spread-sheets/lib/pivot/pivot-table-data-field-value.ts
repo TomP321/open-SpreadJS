@@ -19,8 +19,13 @@ export const pivotDataFieldValueMethods = {
     refCol?: number,
   ): number | null | undefined {
     if (!this.layoutModel) return undefined;
-    const cells = this.layoutModel.cells.filter(cell => cell.node
-      && (cell.kind === 'value' || cell.kind === 'subtotalValue' || cell.kind === 'grandValue'));
+    const cells = this.layoutModel.cells.filter(
+      (cell) =>
+        cell.node &&
+        (cell.kind === 'value' ||
+          cell.kind === 'subtotalValue' ||
+          cell.kind === 'grandValue'),
+    );
     if (!cells.length) return undefined;
 
     let data = String(dataName ?? '');
@@ -28,37 +33,56 @@ export const pivotDataFieldValueMethods = {
     for (const [rawField, rawItem] of pairs) {
       if (typeof rawItem !== 'string') return undefined; // the trial rejects numeric items
       const fieldName = String(rawField);
-      const model = this.models.find(m =>
-        (m.area === PivotTableFieldType.rowField || m.area === PivotTableFieldType.columnField)
-        && (m.displayName === fieldName || m.sourceName === fieldName));
+      const model = this.models.find(
+        (m) =>
+          (m.area === PivotTableFieldType.rowField ||
+            m.area === PivotTableFieldType.columnField) &&
+          (m.displayName === fieldName || m.sourceName === fieldName),
+      );
       if (!model) return undefined;
       wanted.push({ model, item: rawItem });
     }
 
-    const refCell = refRow !== undefined && refCol !== undefined ? this.cellAt(refRow, refCol) : undefined;
-    const implicit = wanted.length === 0 && refCell?.node
-      && (refCell.kind === 'value' || refCell.kind === 'subtotalValue' || refCell.kind === 'grandValue')
-      ? refCell.node : undefined;
+    const refCell =
+      refRow !== undefined && refCol !== undefined
+        ? this.cellAt(refRow, refCol)
+        : undefined;
+    const implicit =
+      wanted.length === 0 &&
+      refCell?.node &&
+      (refCell.kind === 'value' ||
+        refCell.kind === 'subtotalValue' ||
+        refCell.kind === 'grandValue')
+        ? refCell.node
+        : undefined;
     if (implicit && !data) data = implicit.valueInfo.sourceName;
     if (!data) return undefined;
 
-    const axis = [...this.areaFields(PivotTableFieldType.rowField), ...this.areaFields(PivotTableFieldType.columnField)];
-    const hit = cells.find(cell => {
+    const axis = [
+      ...this.areaFields(PivotTableFieldType.rowField),
+      ...this.areaFields(PivotTableFieldType.columnField),
+    ];
+    const hit = cells.find((cell) => {
       const node = cell.node!;
       if (!this._matchesDataCaption(node.valueInfo, data)) return false;
       for (const { model, item } of wanted) {
-        const entry = node.fieldInfos.find(info => info.fieldName === model.sourceName);
+        const entry = node.fieldInfos.find(
+          (info) => info.fieldName === model.sourceName,
+        );
         if (!entry || String(entry.fieldItem) !== item) return false;
       }
       if (implicit) return node === implicit;
       for (const model of axis) {
-        if (wanted.some(w => w.model === model)) continue;
-        if (node.fieldInfos.some(info => info.fieldName === model.sourceName)) return false;
+        if (wanted.some((w) => w.model === model)) continue;
+        if (node.fieldInfos.some((info) => info.fieldName === model.sourceName))
+          return false;
       }
       return true;
     });
     if (!hit) return undefined;
-    const over = this.overwrite.get(this.nodeKey(hit.node!.fieldInfos, hit.node!.valueInfo));
+    const over = this.overwrite.get(
+      this.nodeKey(hit.node!.fieldInfos, hit.node!.valueInfo),
+    );
     if (over !== undefined) return over;
     return hit.value === undefined ? 0 : hit.value;
   },

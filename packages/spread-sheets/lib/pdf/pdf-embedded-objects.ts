@@ -24,7 +24,14 @@
  * pages already reference stay valid. The embedded program's name carries the
  * standard 6-letter subset tag (`ABCDEF+PostScriptName`).
  */
-import { PdfDict, PdfName, PdfRef, PdfTextString, PdfWriter, pdfNumber } from './pdf-writer.ts';
+import {
+  PdfDict,
+  PdfName,
+  PdfRef,
+  PdfTextString,
+  PdfWriter,
+  pdfNumber,
+} from './pdf-writer.ts';
 import { type TrueTypeFont } from './truetype.ts';
 import { type EmbeddedStreamSink } from './pdf-embedded.ts';
 
@@ -36,53 +43,65 @@ export interface PendingObjects {
   fontFile: number;
 }
 
-export function writeFontObjects(font: TrueTypeFont, program: { bytes: Uint8Array; name: string }, writer: PdfWriter, sink: EmbeddedStreamSink, pending: PendingObjects, widthsArray: () => (number | number[])[], toUnicodeCMap: () => Uint8Array): void {
-    const toEm = (value: number): number => pdfNumber((value * 1000) / font.unitsPerEm);
+export function writeFontObjects(
+  font: TrueTypeFont,
+  program: { bytes: Uint8Array; name: string },
+  writer: PdfWriter,
+  sink: EmbeddedStreamSink,
+  pending: PendingObjects,
+  widthsArray: () => (number | number[])[],
+  toUnicodeCMap: () => Uint8Array,
+): void {
+  const toEm = (value: number): number =>
+    pdfNumber((value * 1000) / font.unitsPerEm);
 
-    const fontFile = new PdfDict();
-    fontFile.set('Length1', program.bytes.length);
-    sink.addPending(pending.fontFile, fontFile, program.bytes);
+  const fontFile = new PdfDict();
+  fontFile.set('Length1', program.bytes.length);
+  sink.addPending(pending.fontFile, fontFile, program.bytes);
 
-    let flags = 32; // NonSymbolic: a CID font drawn with Identity-H.
-    if (font.fixedPitch) flags |= 1;
-    if (font.serif) flags |= 2;
-    if (font.italic) flags |= 64;
-    const descriptor = new PdfDict()
-      .set('Type', new PdfName('FontDescriptor'))
-      .set('FontName', new PdfName(program.name))
-      .set('Flags', flags)
-      .set('FontBBox', font.bbox.map(toEm))
-      .set('ItalicAngle', pdfNumber(font.italicAngle))
-      .set('Ascent', toEm(font.ascender))
-      .set('Descent', toEm(font.descender))
-      .set('CapHeight', toEm(font.capHeight || Math.round(font.ascender * 0.7)))
-      .set('StemV', Math.max(40, Math.round(40 + font.weight / 12)))
-      .set('FontFile2', new PdfRef(pending.fontFile));
-    writer.setObject(pending.descriptor, descriptor);
+  let flags = 32; // NonSymbolic: a CID font drawn with Identity-H.
+  if (font.fixedPitch) flags |= 1;
+  if (font.serif) flags |= 2;
+  if (font.italic) flags |= 64;
+  const descriptor = new PdfDict()
+    .set('Type', new PdfName('FontDescriptor'))
+    .set('FontName', new PdfName(program.name))
+    .set('Flags', flags)
+    .set('FontBBox', font.bbox.map(toEm))
+    .set('ItalicAngle', pdfNumber(font.italicAngle))
+    .set('Ascent', toEm(font.ascender))
+    .set('Descent', toEm(font.descender))
+    .set('CapHeight', toEm(font.capHeight || Math.round(font.ascender * 0.7)))
+    .set('StemV', Math.max(40, Math.round(40 + font.weight / 12)))
+    .set('FontFile2', new PdfRef(pending.fontFile));
+  writer.setObject(pending.descriptor, descriptor);
 
-    const cidFont = new PdfDict()
-      .set('Type', new PdfName('Font'))
-      .set('Subtype', new PdfName('CIDFontType2'))
-      .set('BaseFont', new PdfName(program.name))
-      .set('CIDSystemInfo', new PdfDict()
+  const cidFont = new PdfDict()
+    .set('Type', new PdfName('Font'))
+    .set('Subtype', new PdfName('CIDFontType2'))
+    .set('BaseFont', new PdfName(program.name))
+    .set(
+      'CIDSystemInfo',
+      new PdfDict()
         .set('Registry', new PdfTextString('Adobe'))
         .set('Ordering', new PdfTextString('Identity'))
-        .set('Supplement', 0))
-      .set('FontDescriptor', new PdfRef(pending.descriptor))
-      .set('DW', 1000)
-      .set('W', widthsArray())
-      .set('CIDToGIDMap', new PdfName('Identity'));
-    writer.setObject(pending.cidFont, cidFont);
+        .set('Supplement', 0),
+    )
+    .set('FontDescriptor', new PdfRef(pending.descriptor))
+    .set('DW', 1000)
+    .set('W', widthsArray())
+    .set('CIDToGIDMap', new PdfName('Identity'));
+  writer.setObject(pending.cidFont, cidFont);
 
-    const toUnicodeDict = new PdfDict();
-    sink.addPending(pending.toUnicode, toUnicodeDict, toUnicodeCMap());
+  const toUnicodeDict = new PdfDict();
+  sink.addPending(pending.toUnicode, toUnicodeDict, toUnicodeCMap());
 
-    const type0 = new PdfDict()
-      .set('Type', new PdfName('Font'))
-      .set('Subtype', new PdfName('Type0'))
-      .set('BaseFont', new PdfName(program.name))
-      .set('Encoding', new PdfName('Identity-H'))
-      .set('DescendantFonts', [new PdfRef(pending.cidFont)])
-      .set('ToUnicode', new PdfRef(pending.toUnicode));
-    writer.setObject(pending.type0, type0);
+  const type0 = new PdfDict()
+    .set('Type', new PdfName('Font'))
+    .set('Subtype', new PdfName('Type0'))
+    .set('BaseFont', new PdfName(program.name))
+    .set('Encoding', new PdfName('Identity-H'))
+    .set('DescendantFonts', [new PdfRef(pending.cidFont)])
+    .set('ToUnicode', new PdfRef(pending.toUnicode));
+  writer.setObject(pending.type0, type0);
 }

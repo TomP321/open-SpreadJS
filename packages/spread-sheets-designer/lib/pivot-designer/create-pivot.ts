@@ -1,10 +1,10 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { normalizeSourceRef } from "./source-reference.ts";
-import { nextPivotName } from "./active-pivot.ts";
-import type { Worksheet } from "../core-internals.ts";
-import { parseLocation } from "./reference-address.ts";
-import { messageText } from "../resolve.ts";
-import { setDockPane } from "../dock-panes.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import { normalizeSourceRef } from './source-reference.ts';
+import { nextPivotName } from './active-pivot.ts';
+import type { Worksheet } from '../core-internals.ts';
+import { parseLocation } from './reference-address.ts';
+import { messageText } from '../resolve.ts';
+import { setDockPane } from '../dock-panes.ts';
 
 /* --------------------------------------------------------- create / move --- */
 
@@ -13,7 +13,10 @@ import { setDockPane } from "../dock-panes.ts";
 export const PIVOT_DIALOG_DEFAULTS = { layout: 1, theme: 'light16' } as const;
 
 /** Create the pivot described by the Create PivotTable dialog payload. */
-export function createPivot(d: Designer, data: { source: string; placement: string; location: string }): void {
+export function createPivot(
+  d: Designer,
+  data: { source: string; placement: string; location: string },
+): void {
   const wb = d.getWorkbook();
   const source = normalizeSourceRef(d, data.source) ?? data.source;
   const name = nextPivotName(d);
@@ -25,7 +28,14 @@ export function createPivot(d: Designer, data: { source: string; placement: stri
      * the dialog closes and the trial says "Destination reference is not valid" in an
      * Error Alert box — not a silent no-op, not a fallback to A1. */
     const at = parseLocation(d, data.location);
-    if (!at) throw new Error(messageText(d, 'destinationNotValid', 'Destination reference is not valid'));
+    if (!at)
+      throw new Error(
+        messageText(
+          d,
+          'destinationNotValid',
+          'Destination reference is not valid',
+        ),
+      );
     sheet = wb.getSheetFromName(at.sheet) ?? wb.getActiveSheet();
     row = at.row;
     col = at.col;
@@ -37,7 +47,14 @@ export function createPivot(d: Designer, data: { source: string; placement: stri
     row = 2;
     col = 0;
   }
-  sheet.pivotTables.add(name, source, row, col, PIVOT_DIALOG_DEFAULTS.layout, PIVOT_DIALOG_DEFAULTS.theme);
+  sheet.pivotTables.add(
+    name,
+    source,
+    row,
+    col,
+    PIVOT_DIALOG_DEFAULTS.layout,
+    PIVOT_DIALOG_DEFAULTS.theme,
+  );
   wb.setActiveSheet(sheet.name());
   // The trial leaves the selection on the pivot's top-left cell (contextual tabs appear).
   sheet.setActiveCell(row, col);

@@ -20,11 +20,21 @@ export const MISC_FUNCTIONS: DefinedFunction[] = [
     if (!text) return error(ErrorCode.num);
     const value = parseComplex(text);
     if (!value) return error(ErrorCode.num);
-    const sin = { re: Math.sin(value.re) * Math.cosh(value.im), im: Math.cos(value.re) * Math.sinh(value.im) };
-    const cos = { re: Math.cos(value.re) * Math.cosh(value.im), im: -Math.sin(value.re) * Math.sinh(value.im) };
+    const sin = {
+      re: Math.sin(value.re) * Math.cosh(value.im),
+      im: Math.cos(value.re) * Math.sinh(value.im),
+    };
+    const cos = {
+      re: Math.cos(value.re) * Math.cosh(value.im),
+      im: -Math.sin(value.re) * Math.sinh(value.im),
+    };
     const denominator = sin.re * sin.re + sin.im * sin.im;
     if (denominator === 0) return error(ErrorCode.num);
-    return formatComplex((cos.re * sin.re + cos.im * sin.im) / denominator, (cos.im * sin.re - cos.re * sin.im) / denominator, value.suffix);
+    return formatComplex(
+      (cos.re * sin.re + cos.im * sin.im) / denominator,
+      (cos.im * sin.re - cos.re * sin.im) / denominator,
+      value.suffix,
+    );
   }),
   define('IMCSCH', 1, 1, (args) => {
     const text = args.text(0).trim();
@@ -37,10 +47,17 @@ export const MISC_FUNCTIONS: DefinedFunction[] = [
       if (sinh === 0) return error(ErrorCode.num);
       return formatComplex(1 / sinh, 0, value.suffix);
     }
-    const sinh = { re: Math.sinh(value.re) * Math.cos(value.im), im: Math.cosh(value.re) * Math.sin(value.im) };
+    const sinh = {
+      re: Math.sinh(value.re) * Math.cos(value.im),
+      im: Math.cosh(value.re) * Math.sin(value.im),
+    };
     const denominator = sinh.re * sinh.re + sinh.im * sinh.im;
     if (denominator === 0) return error(ErrorCode.num);
-    return formatComplex(sinh.re / denominator, -sinh.im / denominator, value.suffix);
+    return formatComplex(
+      sinh.re / denominator,
+      -sinh.im / denominator,
+      value.suffix,
+    );
   }),
   define('IMSECH', 1, 1, (args) => {
     const text = args.text(0).trim();
@@ -52,15 +69,27 @@ export const MISC_FUNCTIONS: DefinedFunction[] = [
       if (cosh === 0) return error(ErrorCode.num); // measured: IMSECH(1) -> "0.6480542736638855"
       return formatComplex(1 / cosh, 0, value.suffix);
     }
-    const cosh = { re: Math.cosh(value.re) * Math.cos(value.im), im: Math.sinh(value.re) * Math.sin(value.im) };
+    const cosh = {
+      re: Math.cosh(value.re) * Math.cos(value.im),
+      im: Math.sinh(value.re) * Math.sin(value.im),
+    };
     const denominator = cosh.re * cosh.re + cosh.im * cosh.im;
     if (denominator === 0) return error(ErrorCode.num);
-    return formatComplex(cosh.re / denominator, -cosh.im / denominator, value.suffix);
+    return formatComplex(
+      cosh.re / denominator,
+      -cosh.im / denominator,
+      value.suffix,
+    );
   }),
 ];
 
-function parseComplex(text: string): { re: number; im: number; suffix: string } | undefined {
-  const match = /^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*([+-]\s*(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)?([ij])$/i.exec(text);
+function parseComplex(
+  text: string,
+): { re: number; im: number; suffix: string } | undefined {
+  const match =
+    /^([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*([+-]\s*(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)?([ij])$/i.exec(
+      text,
+    );
   if (match) {
     const re = Number(match[1]);
     const imaginary = match[2] ? Number(match[2].replace(/\s+/g, '')) : 1;

@@ -18,7 +18,8 @@ export const Ribbon: FC = () => {
   const surface = useRibbonThemeStyle();
   const { panels, ribbonHeight } = currentRibbon(designer);
   const activateContextualTab = useContextualTabActivation(panels);
-  const active = panels.find(panel => panel.id === designer.activeTab) ?? panels[0];
+  const active =
+    panels.find((panel) => panel.id === designer.activeTab) ?? panels[0];
   const toolbar = ribbonHeight < 115;
   // The fixed group layout is part of the ribbon container, not the theme of its controls.
   const expandedHeight = toolbar ? Math.max(60, ribbonHeight + 44) : 142;
@@ -29,23 +30,55 @@ export const Ribbon: FC = () => {
     designer.openMenu = null;
     designer.invalidate();
   };
-  const items: TabsProps['items'] = panels.map(panel => ({
+  const items: TabsProps['items'] = panels.map((panel) => ({
     key: panel.id,
-    label: <RibbonTabLabel text={(ribbonTabLabelResources[panel.id] && resource(designer,
-      `\${res.${ribbonTabLabelResources[panel.id]}}`)) || panel.text} contextual={!!panel.contextual} />,
-    children: !designer.collapsed && active?.id === panel.id
-      ? <RibbonPanelContent panel={panel} toolbar={toolbar} /> : null,
+    label: (
+      <RibbonTabLabel
+        text={
+          (ribbonTabLabelResources[panel.id] &&
+            resource(
+              designer,
+              `\${res.${ribbonTabLabelResources[panel.id]}}`,
+            )) ||
+          panel.text
+        }
+        contextual={!!panel.contextual}
+      />
+    ),
+    children:
+      !designer.collapsed && active?.id === panel.id ? (
+        <RibbonPanelContent panel={panel} toolbar={toolbar} />
+      ) : null,
   }));
   return (
-    <div ref={activateContextualTab} className={`gc-designer-ribbon gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default${designer.collapsed ? ' gc-designer-ribbon-collapsed' : ''}${toolbar ? ' gc-designer-ribbon-toolbar' : ''}`}
-      data-ribbon-mode={toolbar ? 'Toolbar' : 'Classic'} data-active-tab={designer.activeTab}
-      role="toolbar" style={{ ...surface, height, padding: `${token.paddingXXS}px ${token.paddingXS}px` }}>
-      <Tabs className="gc-designer-ribbon-tabs" size="small" activeKey={active?.id}
-        items={items} destroyOnHidden
-        tabBarExtraContent={{ left: <RibbonFileButton />, right: <RibbonTabArrows /> }}
+    <div
+      ref={activateContextualTab}
+      className={`gc-designer-ribbon gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default${designer.collapsed ? ' gc-designer-ribbon-collapsed' : ''}${toolbar ? ' gc-designer-ribbon-toolbar' : ''}`}
+      data-ribbon-mode={toolbar ? 'Toolbar' : 'Classic'}
+      data-active-tab={designer.activeTab}
+      role="toolbar"
+      style={{
+        ...surface,
+        height,
+        padding: `${token.paddingXXS}px ${token.paddingXS}px`,
+      }}
+    >
+      <Tabs
+        className="gc-designer-ribbon-tabs"
+        size="small"
+        activeKey={active?.id}
+        items={items}
+        destroyOnHidden
+        tabBarExtraContent={{
+          left: <RibbonFileButton />,
+          right: <RibbonTabArrows />,
+        }}
         onTabClick={handleActivate}
-        onChange={(id) => { if (designer.activeTab !== id) handleActivate(id); }}
-        styles={{ header: { margin: 0 } }} />
+        onChange={(id) => {
+          if (designer.activeTab !== id) handleActivate(id);
+        }}
+        styles={{ header: { margin: 0 } }}
+      />
     </div>
   );
 };

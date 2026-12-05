@@ -53,14 +53,32 @@ export const EXPORT_EXCEL_FLAGS: readonly (readonly [string, string])[] = [
 
 /** Defaults observed on the official backstage (TASK 108 black-box pass). */
 export const DEFAULT_FLAGS: Record<string, Record<string, boolean>> = {
-  open: { includeStyles: true, includeFormulas: true, includeUnusedStyles: true },
+  open: {
+    includeStyles: true,
+    includeFormulas: true,
+    includeUnusedStyles: true,
+  },
   save: { includeStyles: true, includeFormulas: true },
-  importExcel: { includeStyles: true, includeFormulas: true, includeUnusedStyles: true },
+  importExcel: {
+    includeStyles: true,
+    includeFormulas: true,
+    includeUnusedStyles: true,
+  },
   exportExcel: { includeStyles: true, includeFormulas: true },
 };
 
 /** The first flag of each group after the first: the backstage leaves a gap before it. */
-export const OPEN_GROUP_STARTS = ['includeStyles', 'includeUnusedStyles'] as const;
+export const OPEN_GROUP_STARTS = [
+  'includeStyles',
+  'includeUnusedStyles',
+] as const;
 export const SAVE_GROUP_STARTS = ['saveAsView'] as const;
-export const IMPORT_EXCEL_GROUP_STARTS = ['includeStyles', 'includeUnusedStyles', 'frozenRowsAsColumnHeaders'] as const;
-export const EXPORT_EXCEL_GROUP_STARTS = ['saveAsView', 'rowHeadersAsFrozenColumns'] as const;
+export const IMPORT_EXCEL_GROUP_STARTS = [
+  'includeStyles',
+  'includeUnusedStyles',
+  'frozenRowsAsColumnHeaders',
+] as const;
+export const EXPORT_EXCEL_GROUP_STARTS = [
+  'saveAsView',
+  'rowHeadersAsFrozenColumns',
+] as const;

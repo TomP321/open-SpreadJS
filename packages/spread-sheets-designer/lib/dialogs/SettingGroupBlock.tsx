@@ -12,7 +12,18 @@ interface GroupBlockProps {
 
 export const GroupBlock: FC<GroupBlockProps> = ({ group }) => {
   const { designer } = useSettingsDialogContext();
-  const body = group.fields.map((field) => <FieldRow key={field.key} field={field} />);
-  if (!group.title) return <Flex vertical gap="small" className="gc-setting-group gc-setting-plain">{body}</Flex>;
-  return <SettingsGroup title={rt(designer, group.title)} bordered={group.bordered}>{body}</SettingsGroup>;
+  const body = group.fields.map((field) => (
+    <FieldRow key={field.key} field={field} />
+  ));
+  if (!group.title)
+    return (
+      <Flex vertical gap="small" className="gc-setting-group gc-setting-plain">
+        {body}
+      </Flex>
+    );
+  return (
+    <SettingsGroup title={rt(designer, group.title)} bordered={group.bordered}>
+      {body}
+    </SettingsGroup>
+  );
 };

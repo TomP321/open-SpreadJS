@@ -30,7 +30,9 @@ function threadedText(thread: { all(): { message?: unknown }[] }): string {
       const record = node as Record<string, unknown>;
       // A text block is `{ type: ContentType.text, value: 'the text' }`.
       if (typeof record.value === 'string') parts.push(record.value);
-      else for (const key of ['text', 'blocks', 'elements']) if (key in record) walk(record[key]);
+      else
+        for (const key of ['text', 'blocks', 'elements'])
+          if (key in record) walk(record[key]);
     }
   };
   for (const reply of thread.all()) walk(reply?.message);
@@ -49,21 +51,35 @@ export function cellTargets(
   const area = condition.sheetArea ?? SheetArea.viewport;
   const text = getText(sheet, row, col, area);
   const out: CellTarget[] = [];
-  if (target & SearchFoundFlags.cellText) out.push({ flag: SearchFoundFlags.cellText, text });
+  if (target & SearchFoundFlags.cellText)
+    out.push({ flag: SearchFoundFlags.cellText, text });
   if (target & SearchFoundFlags.cellTag) {
     const tag = cell?.tag ?? sheet.areas.get(area)?.tag;
-    out.push({ flag: SearchFoundFlags.cellTag, text: tag === undefined || tag === null ? '' : String(tag) });
+    out.push({
+      flag: SearchFoundFlags.cellTag,
+      text: tag === undefined || tag === null ? '' : String(tag),
+    });
   }
   // The trial reads the formula of a cell with its `=`, and the text the cell
   // displays when it has no formula at all (probe items `formulaText`, `formula`).
-  if (target & SearchFoundFlags.cellFormula) out.push({ flag: SearchFoundFlags.cellFormula, text: cell?.formula ? `=${cell.formula}` : text });
+  if (target & SearchFoundFlags.cellFormula)
+    out.push({
+      flag: SearchFoundFlags.cellFormula,
+      text: cell?.formula ? `=${cell.formula}` : text,
+    });
   if (target & SearchFoundFlags.cellComment) {
     const comment = sheet.comments.get(row, col);
-    out.push({ flag: SearchFoundFlags.cellComment, text: comment ? comment.text() : '' });
+    out.push({
+      flag: SearchFoundFlags.cellComment,
+      text: comment ? comment.text() : '',
+    });
   }
   if (target & SearchFoundFlags.cellThreadedComment) {
     const thread = sheet.threadedComments.get(row, col);
-    out.push({ flag: SearchFoundFlags.cellThreadedComment, text: thread ? threadedText(thread) : '' });
+    out.push({
+      flag: SearchFoundFlags.cellThreadedComment,
+      text: thread ? threadedText(thread) : '',
+    });
   }
   return out;
 }

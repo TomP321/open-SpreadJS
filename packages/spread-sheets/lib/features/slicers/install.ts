@@ -11,7 +11,10 @@
  */
 import type { WorkbookRenderer } from '../../rendering.ts';
 import type { Workbook } from '../../workbook.ts';
-import { CustomSlicerThemeManager, CustomTimelineThemeManager } from './themes-manager.ts';
+import {
+  CustomSlicerThemeManager,
+  CustomTimelineThemeManager,
+} from './themes-manager.ts';
 import type { JsonRecord } from '../../serialization.ts';
 import { asRecord } from '../../object-access.ts';
 import { applySlicerCaches, collectSlicerCaches } from './install-caches.ts';
@@ -23,7 +26,10 @@ let RendererClass: typeof WorkbookRenderer | undefined;
 let WorkbookClass: typeof Workbook | undefined;
 
 /** Called once from index.ts after the core modules are evaluated (avoids an import cycle). */
-export function bindSlicerHosts(workbook: typeof Workbook, renderer: typeof WorkbookRenderer): void {
+export function bindSlicerHosts(
+  workbook: typeof Workbook,
+  renderer: typeof WorkbookRenderer,
+): void {
   WorkbookClass = workbook;
   RendererClass = renderer;
   installSlicers();
@@ -63,7 +69,10 @@ function installWorkbookMembers(): void {
   if (workbookProto.__slicersInstalled) return;
   workbookProto.__slicersInstalled = true;
   // Preserve each literal key / constructor pair for lazy prototype getters.
-  for (const [key, Ctor] of [['customSlicerThemes', CustomSlicerThemeManager], ['customTimelineThemes', CustomTimelineThemeManager]] as const)
+  for (const [key, Ctor] of [
+    ['customSlicerThemes', CustomSlicerThemeManager],
+    ['customTimelineThemes', CustomTimelineThemeManager],
+  ] as const)
     Object.defineProperty(workbookProto, key, {
       configurable: true,
       get(this: Workbook): unknown {
@@ -73,16 +82,28 @@ function installWorkbookMembers(): void {
       },
     });
   // The dynamic prototype wrapper forwards all original arguments and receiver.
-  const originalToJSON = workbookProto.toJSON as (this: Workbook, ...args: unknown[]) => JsonRecord;
-  workbookProto.toJSON = function patchedToJSON(this: Workbook, ...args: unknown[]): JsonRecord {
+  const originalToJSON = workbookProto.toJSON as (
+    this: Workbook,
+    ...args: unknown[]
+  ) => JsonRecord;
+  workbookProto.toJSON = function patchedToJSON(
+    this: Workbook,
+    ...args: unknown[]
+  ): JsonRecord {
     const json = originalToJSON.apply(this, args);
     const caches = collectSlicerCaches(this);
     if (caches.length) json.tableSlicerCaches = caches;
     return json;
   };
   // Preserve the original return value and variadic dispatch of the restore hook.
-  const originalFromJSON = workbookProto.fromJSON as (this: Workbook, ...args: unknown[]) => unknown;
-  workbookProto.fromJSON = function patchedFromJSON(this: Workbook, ...args: unknown[]): unknown {
+  const originalFromJSON = workbookProto.fromJSON as (
+    this: Workbook,
+    ...args: unknown[]
+  ) => unknown;
+  workbookProto.fromJSON = function patchedFromJSON(
+    this: Workbook,
+    ...args: unknown[]
+  ): unknown {
     const result = originalFromJSON.apply(this, args);
     applySlicerCaches(this, asRecord(args[0]));
     return result;

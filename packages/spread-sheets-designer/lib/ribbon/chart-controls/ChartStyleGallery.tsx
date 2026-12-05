@@ -15,8 +15,14 @@ export const ChartStyleGallery: FC = () => {
   return (
     <Flex wrap="wrap">
       {chartStylePresets.map((preset, index) => (
-        <ChartGalleryTile key={index} role="option" label={`style${index + 1}`}
-          data-command="ribbon.chartStyle" data-value={`style${index}`} onClick={() => handlePick(index + 1)}>
+        <ChartGalleryTile
+          key={index}
+          role="option"
+          label={`style${index + 1}`}
+          data-command="ribbon.chartStyle"
+          data-value={`style${index}`}
+          onClick={() => handlePick(index + 1)}
+        >
           <ChartStyleThumb preset={preset} />
         </ChartGalleryTile>
       ))}

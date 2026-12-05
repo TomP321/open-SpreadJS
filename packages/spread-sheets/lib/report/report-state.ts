@@ -23,18 +23,33 @@ export interface ReportState extends Worksheet {
   collapsed: Set<string>;
   contextExtents: Map<string, number>;
   columnExtents: Map<string, number>;
-  phantomOrigins: Map<string, { value: unknown; rowCount: number; colCount: number }[]>;
+  phantomOrigins: Map<
+    string,
+    { value: unknown; rowCount: number; colCount: number }[]
+  >;
   collapseHiddenRows: Map<number, boolean>;
   collapseHiddenColumns: Map<number, boolean>;
   collapseModes: Map<string, 'toggle' | 'descendant' | 'initial'>;
   contextParents(): Map<TemplateCell, Set<TemplateCell>>;
   templateOf(row: number, col: number): [number, number] | undefined;
   boundDataRows(): number[];
-  resolveRecord(row: number, fields: Field[], forDelete: boolean): RecordRef | undefined;
-  resolveCovering(row: number, field: { dbColumnName: string; formula: string }): unknown;
+  resolveRecord(
+    row: number,
+    fields: Field[],
+    forDelete: boolean,
+  ): RecordRef | undefined;
+  resolveCovering(
+    row: number,
+    field: { dbColumnName: string; formula: string },
+  ): unknown;
   applyCollapse(): void;
   recordOrigin(row: number, col: number, r: number, c: number): void;
-  singleColumnPageRange(page: number, chunks: number, recordCount: number, perPage: number): [number, number];
+  singleColumnPageRange(
+    page: number,
+    chunks: number,
+    recordCount: number,
+    perPage: number,
+  ): [number, number];
 }
 
 export function reportState(report: ReportSheet): ReportState {

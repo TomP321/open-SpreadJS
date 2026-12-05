@@ -33,15 +33,57 @@ import { barcodeContractDocs } from './barcode-contract-docs.ts';
 
 // Vite's single-entry declaration bundling uses package.json's types path.
 for (const ext of ['d.ts', 'd.cts']) {
-  fs.renameSync(`dist/gc.spread.sheets.${ext}`, `dist/gc.spread.sheets.internals.${ext}`);
+  fs.renameSync(
+    `dist/gc.spread.sheets.${ext}`,
+    `dist/gc.spread.sheets.internals.${ext}`,
+  );
 }
-const contract = annotateContract(fs.readFileSync('lib/generated/contract.txt', 'utf8'), new Map([...modelContractDocs(), ...formattingContractDocs(), ...commandContractDocs(), ...validationContractDocs(), ...conditionalFormattingContractDocs(), ...filterOutlineContractDocs(), ...tableBindingContractDocs(), ...commentContractDocs(), ...cellTypeContractDocs(), ...cellExtrasContractDocs(), ...drawingContractDocs(), ...shapeEnumContractDocs(), ...rangeOperationsContractDocs(), ...domControlsContractDocs(), ...slicerContractDocs(), ...dataContractDocs(), ...tableSheetContractDocs(), ...pivotClassContractDocs(), ...pivotEnumContractDocs(), ...calcContractDocs(), ...reportScenarioContractDocs(), ...printContractDocs(), ...sparklineContractDocs(), ...dataChartContractDocs(), ...ganttContractDocs(), ...workbookMetadataContractDocs(), ...styleEnumContractDocs(), ...cellMutationContractDocs(), ...integrationContractDocs(), ...barcodeContractDocs(), ...chartContractDocs()]));
+const contract = annotateContract(
+  fs.readFileSync('lib/generated/contract.txt', 'utf8'),
+  new Map([
+    ...modelContractDocs(),
+    ...formattingContractDocs(),
+    ...commandContractDocs(),
+    ...validationContractDocs(),
+    ...conditionalFormattingContractDocs(),
+    ...filterOutlineContractDocs(),
+    ...tableBindingContractDocs(),
+    ...commentContractDocs(),
+    ...cellTypeContractDocs(),
+    ...cellExtrasContractDocs(),
+    ...drawingContractDocs(),
+    ...shapeEnumContractDocs(),
+    ...rangeOperationsContractDocs(),
+    ...domControlsContractDocs(),
+    ...slicerContractDocs(),
+    ...dataContractDocs(),
+    ...tableSheetContractDocs(),
+    ...pivotClassContractDocs(),
+    ...pivotEnumContractDocs(),
+    ...calcContractDocs(),
+    ...reportScenarioContractDocs(),
+    ...printContractDocs(),
+    ...sparklineContractDocs(),
+    ...dataChartContractDocs(),
+    ...ganttContractDocs(),
+    ...workbookMetadataContractDocs(),
+    ...styleEnumContractDocs(),
+    ...cellMutationContractDocs(),
+    ...integrationContractDocs(),
+    ...barcodeContractDocs(),
+    ...chartContractDocs(),
+  ]),
+);
 // Only `productInfo` is declared beyond the vendor contract (it is measured on the trial
 // runtime). The barcode layer's `_registerBarcodeFunctions` hook is deliberately undeclared
 // and non-enumerable so the public surface equals the d.ts (TASK 73).
 const extras =
   '\ndeclare namespace GC.Spread.Sheets {\n  const productInfo: { readonly name: string; readonly version: string };\n}\n';
-const namedExports = '\nexport { GC };\nexport import Spread = GC.Spread;\nexport import Data = GC.Data;\nexport import Pivot = GC.Pivot;\n';
+const namedExports =
+  '\nexport { GC };\nexport import Spread = GC.Spread;\nexport import Data = GC.Data;\nexport import Pivot = GC.Pivot;\n';
 for (const ext of ['d.ts', 'd.cts']) {
-  fs.writeFileSync(`dist/gc.spread.sheets.${ext}`, contract + extras + namedExports);
+  fs.writeFileSync(
+    `dist/gc.spread.sheets.${ext}`,
+    contract + extras + namedExports,
+  );
 }

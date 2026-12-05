@@ -6,7 +6,12 @@ import { instanceProperties } from './not-implemented.ts';
 import { applyNamedCellTemplate } from './named-cell-templates.ts';
 import { rangeToHtml } from './range/html-table.ts';
 import { setRangeBorder } from './range/set-border.ts';
-import { setRangeWidth, setRangeHeight, setRangeVisible, setRangeResizable } from './range/axis-setters.ts';
+import {
+  setRangeWidth,
+  setRangeHeight,
+  setRangeVisible,
+  setRangeResizable,
+} from './range/axis-setters.ts';
 import { installRangeStyleAccessors } from './range/style-accessors.ts';
 export { adjustFormula } from './range/adjust-formula.ts';
 
@@ -81,7 +86,12 @@ export class CellRange {
     public sheetArea: number = GC.Spread.Sheets.SheetArea.viewport,
   ) {}
   private extent(): Range {
-    return new Range(this.row, this.col, this.rowCount, this.colCount).normalized(
+    return new Range(
+      this.row,
+      this.col,
+      this.rowCount,
+      this.colCount,
+    ).normalized(
       this.sheet.getRowCount(this.sheetArea),
       this.sheet.getColumnCount(this.sheetArea),
     );
@@ -104,7 +114,8 @@ export class CellRange {
     this.sheet.suspendCalcService();
     try {
       for (let r = range.row; r < range.row + range.rowCount; r++)
-        for (let c = range.col; c < range.col + range.colCount; c++) callback(r, c);
+        for (let c = range.col; c < range.col + range.colCount; c++)
+          callback(r, c);
     } finally {
       this.sheet.resumeCalcService();
       this.sheet.resumePaint();
@@ -115,7 +126,11 @@ export class CellRange {
   value(value: unknown): this;
   value(value?: unknown): unknown {
     if (!arguments.length)
-      return this.sheet.getValue(Math.max(0, this.row), Math.max(0, this.col), this.sheetArea);
+      return this.sheet.getValue(
+        Math.max(0, this.row),
+        Math.max(0, this.col),
+        this.sheetArea,
+      );
     this._each((r, c) => this.sheet.setValue(r, c, value, this.sheetArea));
     return this;
   }
@@ -124,7 +139,11 @@ export class CellRange {
   text(value: string): this;
   text(value?: string): string | this {
     if (value === undefined)
-      return this.sheet.getText(Math.max(0, this.row), Math.max(0, this.col), this.sheetArea);
+      return this.sheet.getText(
+        Math.max(0, this.row),
+        Math.max(0, this.col),
+        this.sheetArea,
+      );
     this._each((r, c) => this.sheet.setText(r, c, value, this.sheetArea));
     return this;
   }
@@ -133,13 +152,21 @@ export class CellRange {
   formula(value: string, autoAdjustReference?: boolean): this;
   formula(value?: string, autoAdjustReference = false): string | null | this {
     if (value === undefined)
-      return this.sheet.getFormula(Math.max(0, this.row), Math.max(0, this.col), this.sheetArea);
+      return this.sheet.getFormula(
+        Math.max(0, this.row),
+        Math.max(0, this.col),
+        this.sheetArea,
+      );
     this._each((r, c) =>
       this.sheet.setFormula(
         r,
         c,
         autoAdjustReference
-          ? this.sheet._translateFormula(value, r - Math.max(0, this.row), c - Math.max(0, this.col))
+          ? this.sheet._translateFormula(
+              value,
+              r - Math.max(0, this.row),
+              c - Math.max(0, this.col),
+            )
           : value,
         this.sheetArea,
       ),
@@ -150,21 +177,33 @@ export class CellRange {
   tag(value: unknown): this;
   tag(value?: unknown): unknown {
     if (!arguments.length)
-      return this.sheet.getTag(Math.max(0, this.row), Math.max(0, this.col), this.sheetArea);
+      return this.sheet.getTag(
+        Math.max(0, this.row),
+        Math.max(0, this.col),
+        this.sheetArea,
+      );
     this._each((r, c) => this.sheet.setTag(r, c, value, this.sheetArea));
     return this;
   }
   comment(): Comment | null;
   comment(value: Comment): this;
   comment(value?: Comment): Comment | null | this {
-    if (value === undefined) return this.sheet.comments.get(Math.max(0, this.row), Math.max(0, this.col));
+    if (value === undefined)
+      return this.sheet.comments.get(
+        Math.max(0, this.row),
+        Math.max(0, this.col),
+      );
     this._each((r, c) => this.sheet.comments.add(r, c, value.text()));
     return this;
   }
   defaultValue(): unknown;
   defaultValue(value: unknown): this;
   defaultValue(value?: unknown): unknown {
-    if (!arguments.length) return this.sheet.getDefaultValue(Math.max(0, this.row), Math.max(0, this.col));
+    if (!arguments.length)
+      return this.sheet.getDefaultValue(
+        Math.max(0, this.row),
+        Math.max(0, this.col),
+      );
     this._each((r, c) => this.sheet.setDefaultValue(r, c, value));
     return this;
   }
@@ -172,14 +211,22 @@ export class CellRange {
   altText(value: string): this;
   altText(value?: string): unknown {
     if (value === undefined)
-      return this.sheet.getAltText(Math.max(0, this.row), Math.max(0, this.col), this.sheetArea);
+      return this.sheet.getAltText(
+        Math.max(0, this.row),
+        Math.max(0, this.col),
+        this.sheetArea,
+      );
     this._each((r, c) => this.sheet.setAltText(r, c, value, this.sheetArea));
     return this;
   }
   bindingPath(): string;
   bindingPath(value: string): this;
   bindingPath(value?: string): string | this {
-    if (value === undefined) return this.sheet.getBindingPath(Math.max(0, this.row), Math.max(0, this.col));
+    if (value === undefined)
+      return this.sheet.getBindingPath(
+        Math.max(0, this.row),
+        Math.max(0, this.col),
+      );
     this._each((r, c) => this.sheet.setBindingPath(r, c, value));
     return this;
   }
@@ -187,15 +234,22 @@ export class CellRange {
   validator(value: unknown): this;
   validator(value?: unknown): unknown {
     if (!arguments.length)
-      return this.sheet.getDataValidator(Math.max(0, this.row), Math.max(0, this.col), this.sheetArea);
-    this._each((r, c) => this.sheet.setDataValidator(r, c, value, this.sheetArea));
+      return this.sheet.getDataValidator(
+        Math.max(0, this.row),
+        Math.max(0, this.col),
+        this.sheetArea,
+      );
+    this._each((r, c) =>
+      this.sheet.setDataValidator(r, c, value, this.sheetArea),
+    );
     return this;
   }
   /** Legge o imposta la larghezza delle colonne in pixel. */
   width(): number | undefined;
   width(value: number): this;
   width(value?: number): number | undefined | this {
-    if (value === undefined) return this.sheet.getColumnWidth(Math.max(0, this.col), this.sheetArea);
+    if (value === undefined)
+      return this.sheet.getColumnWidth(Math.max(0, this.col), this.sheetArea);
     const range = this.extent();
     setRangeWidth.call(this, range, value);
     return this;
@@ -204,7 +258,8 @@ export class CellRange {
   height(): number | undefined;
   height(value: number): this;
   height(value?: number): number | undefined | this {
-    if (value === undefined) return this.sheet.getRowHeight(Math.max(0, this.row), this.sheetArea);
+    if (value === undefined)
+      return this.sheet.getRowHeight(Math.max(0, this.row), this.sheetArea);
     const range = this.extent();
     setRangeHeight.call(this, range, value);
     return this;
@@ -232,10 +287,16 @@ export class CellRange {
     return this;
   }
   setStyle(value: Style): void {
-    this._each((r, c) => this.sheet.setStyle(r, c, value, this.sheetArea), true);
+    this._each(
+      (r, c) => this.sheet.setStyle(r, c, value, this.sheetArea),
+      true,
+    );
   }
   setStyleName(value: string): void {
-    this._each((r, c) => this.sheet.setStyleName(r, c, value, this.sheetArea), true);
+    this._each(
+      (r, c) => this.sheet.setStyleName(r, c, value, this.sheetArea),
+      true,
+    );
   }
   setBorder(
     border: LineBorder,
@@ -255,14 +316,23 @@ export class CellRange {
   }
   /** Applica il raggio alle celle; il parametro options al momento è ignorato. */
   setBorderRadius(value: string | undefined, _options: object = {}): void {
-    this._each((r, c) => this.sheet._setStyleProperty(r, c, 'borderRadius', value, this.sheetArea));
+    this._each((r, c) =>
+      this.sheet._setStyleProperty(r, c, 'borderRadius', value, this.sheetArea),
+    );
   }
   /** Cancella solo i dati indicati dalla maschera StorageType; se omessa, non cancella nulla. */
   clear(type: number): void {
     // Trial probe: without a storage mask `CellRange.clear()` clears nothing
     // (`StorageType` has no `all` member in the trial either).
     if (type === undefined) return;
-    this.sheet.clear(this.row, this.col, this.rowCount, this.colCount, this.sheetArea, type);
+    this.sheet.clear(
+      this.row,
+      this.col,
+      this.rowCount,
+      this.colCount,
+      this.sheetArea,
+      type,
+    );
   }
   /**
    * Serialises the range as an HTML table (`CellRange.toHtml`), following the
@@ -277,8 +347,24 @@ export class CellRange {
   }
   /** Applies a registered named cell template to every cell of the range. */
   applyNamedCellTemplate(name: string): void {
-    applyNamedCellTemplate(this.sheet, name, this.row, this.col, this.rowCount, this.colCount, this.sheetArea);
+    applyNamedCellTemplate(
+      this.sheet,
+      name,
+      this.row,
+      this.col,
+      this.rowCount,
+      this.colCount,
+      this.sheetArea,
+    );
   }
 }
-instanceProperties(CellRange, 'sheet', 'row', 'col', 'rowCount', 'colCount', 'sheetArea');
+instanceProperties(
+  CellRange,
+  'sheet',
+  'row',
+  'col',
+  'rowCount',
+  'colCount',
+  'sheetArea',
+);
 installRangeStyleAccessors(CellRange);

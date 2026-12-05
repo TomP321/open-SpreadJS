@@ -17,4 +17,11 @@
 // remote clients) stay partial and are recorded in docs/STATUS.md.
 
 export { Collaboration } from './collaboration-model.ts';
-export type { CollaborationPermission, CollaborationPresence, CollaborationUser, ChangeSetOp, ChangeSet, CollaborationType } from './collaboration-types.ts';
+export type {
+  CollaborationPermission,
+  CollaborationPresence,
+  CollaborationUser,
+  ChangeSetOp,
+  ChangeSet,
+  CollaborationType,
+} from './collaboration-types.ts';

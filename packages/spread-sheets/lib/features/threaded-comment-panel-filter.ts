@@ -8,7 +8,10 @@ export function createFilter(this: PanelState): HTMLElement {
   const filterButton = document.createElement('button');
   filterButton.type = 'button';
   filterButton.className = 'sheetsmith-tc-filter';
-  filterButton.setAttribute('aria-label', ctext('filterAria', 'Filter threaded comments'));
+  filterButton.setAttribute(
+    'aria-label',
+    ctext('filterAria', 'Filter threaded comments'),
+  );
   filterButton.setAttribute('aria-haspopup', 'true');
   filterButton.setAttribute('aria-expanded', 'false');
   this.filterButton = filterButton;
@@ -37,14 +40,20 @@ export function createFilter(this: PanelState): HTMLElement {
   separator.className = 'sheetsmith-tc-filter-separator';
   separator.setAttribute('role', 'presentation');
   separator.textContent = ctext('filterBy', 'Filter By');
-  const option = (label: string, kind: ThreadedCommentFilterType): HTMLElement => {
+  const option = (
+    label: string,
+    kind: ThreadedCommentFilterType,
+  ): HTMLElement => {
     const row = document.createElement('div');
     row.className = 'sheetsmith-tc-filter-option';
     row.setAttribute('role', 'menuitemcheckbox');
     row.setAttribute('aria-label', label);
     const box = document.createElement('span');
     box.className = 'sheetsmith-tc-filter-checkbox';
-    row.append(box, Object.assign(document.createElement('span'), { textContent: label }));
+    row.append(
+      box,
+      Object.assign(document.createElement('span'), { textContent: label }),
+    );
     row.addEventListener('click', () => {
       this.filter ^= kind;
       this.updateFilterUi();
@@ -53,9 +62,18 @@ export function createFilter(this: PanelState): HTMLElement {
     return row;
   };
   const options = [
-    option(ctext('mentionsMe', '@mentions Me'), ThreadedCommentFilterType.MentionsMe),
-    option(ctext('activeOnly', 'Active Only'), ThreadedCommentFilterType.ActiveOnly),
-    option(ctext('resolvedOnly', 'Resolved Only'), ThreadedCommentFilterType.ResolvedOnly),
+    option(
+      ctext('mentionsMe', '@mentions Me'),
+      ThreadedCommentFilterType.MentionsMe,
+    ),
+    option(
+      ctext('activeOnly', 'Active Only'),
+      ThreadedCommentFilterType.ActiveOnly,
+    ),
+    option(
+      ctext('resolvedOnly', 'Resolved Only'),
+      ThreadedCommentFilterType.ResolvedOnly,
+    ),
   ];
   dropdown.append(reset, separator, ...options);
   filterButton.addEventListener('click', () => {

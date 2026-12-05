@@ -5,7 +5,11 @@ import { GeneralFormatter } from './formatter-general.ts';
 import { booleanText } from './formatter-boolean.ts';
 import { cultureLocalFormat } from './formatter-culture-pattern.ts';
 import { sectionFor, colors } from './formatter-sections.ts';
-import { dateToSerial, dateSerialForSSF, serialToDate } from './formatter-date-serial.ts';
+import {
+  dateToSerial,
+  dateSerialForSSF,
+  serialToDate,
+} from './formatter-date-serial.ts';
 import { formatGeneralDate } from './formatter-general-date.ts';
 import { renderNumberSection } from './formatter-render-number.ts';
 import { meridiemDateCode } from './formatter-meridiem.ts';
@@ -17,15 +21,21 @@ export const renderMethods = {
     if (typeof value === 'boolean') return booleanText(value);
     // SSF accepts primitive text/numbers, whereas the public formatter also
     // accepts calculation errors, arrays and arbitrary application objects.
-    if (typeof value === 'object' && !(value instanceof Date)) return String(value);
-    if (typeof value === 'number' && !Number.isFinite(value)) return String(value);
+    if (typeof value === 'object' && !(value instanceof Date))
+      return String(value);
+    if (typeof value === 'number' && !Number.isFinite(value))
+      return String(value);
     const culture = this.culture();
     // TASK 116: a swapped-separator culture (it-IT) reads its own code punctuation.
     const format = cultureLocalFormat(this.pattern, culture);
     const chosen = sectionFor(format, value);
     // TASK 155 item 5 (`so4` `condition_sections`): no conditional section matched — the trial shows
     // the value the General way (`5` with `[>1000]0;[<0]0` -> "5").
-    if (chosen === null) return new GeneralFormatter('General', this.cultureName).format(value, data);
+    if (chosen === null)
+      return new GeneralFormatter('General', this.cultureName).format(
+        value,
+        data,
+      );
     const section = chosen;
     const color = section.match(colors)?.[1];
     if (color && data) {
@@ -44,12 +54,10 @@ export const renderMethods = {
       // culture's separators are applied below by `localizeNumber`. A Date keeps the date text
       // below (its serial number must never leak into `getText`).
       text = String(raw);
-    }
-    else if (general && value instanceof Date) {
+    } else if (general && value instanceof Date) {
       // raw is the date serial when value is a Date; TS cannot correlate the two variables.
       text = formatGeneralDate(value, raw as number, culture);
-    }
-    else {
+    } else {
       try {
         if (typeof raw === 'number' && !SSF.is_date(section)) {
           text = renderNumberSection(format, section, raw);
@@ -61,7 +69,12 @@ export const renderMethods = {
           else if (typeof raw === 'number') date = serialToDate(raw);
           const code = meridiemDateCode(format, date, culture);
           // Legacy SSF path forwards the original primitive even when its declared type is narrower.
-          text = SSF.format(code ?? format, SSF.is_date(section) && typeof raw === 'number' ? dateSerialForSSF(raw, section) : (raw as number | string));
+          text = SSF.format(
+            code ?? format,
+            SSF.is_date(section) && typeof raw === 'number'
+              ? dateSerialForSSF(raw, section)
+              : (raw as number | string),
+          );
         }
       } catch {
         // TASK 116 (measured on the trial): a code the engine cannot parse still renders the
@@ -70,7 +83,10 @@ export const renderMethods = {
         warnUnparsable(format);
         if (value instanceof Date) {
           text = SSF.format(
-            (value.getHours() || value.getMinutes() || value.getSeconds() || value.getMilliseconds())
+            value.getHours() ||
+              value.getMinutes() ||
+              value.getSeconds() ||
+              value.getMilliseconds()
               ? 'm/d/yyyy h:mm:ss'
               : 'm/d/yyyy',
             // raw was computed from this Date, but its type is not correlated with value.
@@ -84,5 +100,5 @@ export const renderMethods = {
     else text = this.localizeNumber(text, culture, section, numericGeneral);
     if (data) data.content = this.content(text, culture);
     return text;
-  }
+  },
 };

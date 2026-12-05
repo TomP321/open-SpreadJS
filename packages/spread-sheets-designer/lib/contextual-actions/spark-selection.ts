@@ -7,10 +7,18 @@ import type { Spark } from './spark-types.ts';
 export function activeSparkline(d: Designer): Spark | null {
   const sheet = activeSheet(d);
   const { row, col } = cursor(d);
-  return (sheet.getSparkline(row, col) /* The core sparkline getter supplies the concrete Spark view. */ as Spark | null) ?? null;
+  return (
+    (sheet.getSparkline(
+      row,
+      col,
+    ) /* The core sparkline getter supplies the concrete Spark view. */ as Spark | null) ??
+    null
+  );
 }
 
-export function hasActiveSparkline(d: Designer): boolean { return activeSparkline(d) !== null; }
+export function hasActiveSparkline(d: Designer): boolean {
+  return activeSparkline(d) !== null;
+}
 
 /**
  * The sparkline function name of the active cell's formula (trial's
@@ -25,13 +33,18 @@ export function activeFormulaSparkline(d: Designer): string | null {
   if (!formula) return null;
   const names = formula.match(/([A-Z][A-Z0-9_.]*)\s*\(/gi) ?? [];
   for (const raw of names) {
-    const name = raw.replace(/\s*\($/, '').toUpperCase().replace(/^[^.]*\./, '');
+    const name = raw
+      .replace(/\s*\($/, '')
+      .toUpperCase()
+      .replace(/^[^.]*\./, '');
     if (/SPARKLINE/.test(name)) return name;
   }
   return null;
 }
 
-export function hasActiveFormulaSparkline(d: Designer): boolean { return activeFormulaSparkline(d) !== null; }
+export function hasActiveFormulaSparkline(d: Designer): boolean {
+  return activeFormulaSparkline(d) !== null;
+}
 /** Every sparkline whose cell falls inside the current selection (Group/Clear act on those). */
 export function selectedSparklines(d: Designer): Spark[] {
   const sheet = activeSheet(d);

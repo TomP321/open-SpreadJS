@@ -16,7 +16,10 @@ export const sparklineTypeCommands: Record<string, number> = {
 };
 
 /** Applies a setting change and hands the setting back so the core repaints. */
-export function updateSparkSetting(spark: Spark, patch: Record<string, string | number | boolean>): void {
+export function updateSparkSetting(
+  spark: Spark,
+  patch: Record<string, string | number | boolean>,
+): void {
   const setting = spark.setting();
   setting.options = { ...(setting.options ?? {}), ...patch };
   spark.setting(setting);

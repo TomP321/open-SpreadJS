@@ -26,13 +26,20 @@ function mountDesigner(): { d: any; sheet: any; edits: string[] } {
     disconnect(): void {}
   };
   const host = document.createElement('div');
-  Object.defineProperties(host, { clientWidth: { configurable: true, value: 800 }, clientHeight: { configurable: true, value: 500 } });
+  Object.defineProperties(host, {
+    clientWidth: { configurable: true, value: 800 },
+    clientHeight: { configurable: true, value: 500 },
+  });
   document.body.appendChild(host);
   const d = new Designer(host) as any;
   const sheet = d.getWorkbook().getActiveSheet();
-  for (let r = 0; r < 12; r++) for (let c = 0; c < 8; c++) sheet.setValue(r, c, r * 10 + c + 1);
+  for (let r = 0; r < 12; r++)
+    for (let c = 0; c < 8; c++) sheet.setValue(r, c, r * 10 + c + 1);
   const edits: string[] = [];
-  d.getWorkbook().bind(GC.Spread.Sheets.Events.EditChange, (_s: unknown, e: any) => edits.push(String(e.editingText ?? '')));
+  d.getWorkbook().bind(
+    GC.Spread.Sheets.Events.EditChange,
+    (_s: unknown, e: any) => edits.push(String(e.editingText ?? '')),
+  );
   return { d, sheet, edits };
 }
 
@@ -103,6 +110,10 @@ describe('TASK 157: ribbon AutoSum on a single empty cell types into the editor 
     expect(sheet.getValue(5, 1)).toBe(108);
     expect(sheet.getFormula(5, 2)).toBe('SUM(C2:C5)');
     expect(sheet.getValue(5, 2)).toBe(112);
-    expect(sheet.getSelections().map((r: any) => [r.row, r.col, r.rowCount, r.colCount])).toEqual([[1, 1, 4, 2]]);
+    expect(
+      sheet
+        .getSelections()
+        .map((r: any) => [r.row, r.col, r.rowCount, r.colCount]),
+    ).toEqual([[1, 1, 4, 2]]);
   });
 });

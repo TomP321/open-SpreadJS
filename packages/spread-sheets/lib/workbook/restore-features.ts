@@ -1,9 +1,19 @@
 import { TableSheet } from '../tablesheet/index.ts';
-import { list, object, styleFromJSON, type JsonRecord } from '../serialization.ts';
+import {
+  list,
+  object,
+  styleFromJSON,
+  type JsonRecord,
+} from '../serialization.ts';
 import type { Workbook } from '../workbook.ts';
 import { workbookState } from './state.ts';
 
-export function restoreWorkbookFeatures(this: Workbook, json: JsonRecord, options: JsonRecord, hasSheetEntries: boolean): void {
+export function restoreWorkbookFeatures(
+  this: Workbook,
+  json: JsonRecord,
+  options: JsonRecord,
+  hasSheetEntries: boolean,
+): void {
   const state = workbookState(this);
   // TASK 81 (probe t77-sheetnames.json + 2026-11-21 re-probe): the trial re-establishes the
   // per-workbook sheet-name counter on fromJSON — it restarts at the number of loaded sheets
@@ -32,7 +42,9 @@ export function restoreWorkbookFeatures(this: Workbook, json: JsonRecord, option
       Boolean(n.isReadOnly),
     );
   }
-  for (const [name, template] of Object.entries(object(json.namedCellTemplates))) {
+  for (const [name, template] of Object.entries(
+    object(json.namedCellTemplates),
+  )) {
     this.namedCellTemplates.add(name, object(template));
   }
   for (const sheet of this.sheets) {

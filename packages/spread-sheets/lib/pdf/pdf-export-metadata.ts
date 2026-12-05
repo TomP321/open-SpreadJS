@@ -2,7 +2,11 @@ import { PdfDict, PdfTextString, pdfDate } from './pdf-writer.ts';
 import type { SavePdfOptions } from './pdf-export-types.ts';
 import type { PdfReport } from './pdf-resources.ts';
 
-export function infoDictionary(options: SavePdfOptions, created: Date, report: PdfReport): PdfDict {
+export function infoDictionary(
+  options: SavePdfOptions,
+  created: Date,
+  report: PdfReport,
+): PdfDict {
   const dict = new PdfDict();
   // `/Info` strings are written in PDFDocEncoding-compatible WinAnsi too; a
   // character outside it is replaced by `?` and recorded like page text.

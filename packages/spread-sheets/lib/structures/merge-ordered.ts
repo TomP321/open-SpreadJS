@@ -9,7 +9,8 @@ export function* mergeOrdered<T, U>(
   while (!a.done && !b.done) {
     const [ar, ac] = a.value;
     const [br, bc] = b.value;
-    const takeLeft = ar * sign < br * sign || (ar === br && ac * sign <= bc * sign);
+    const takeLeft =
+      ar * sign < br * sign || (ar === br && ac * sign <= bc * sign);
     if (takeLeft) {
       yield a.value;
       a = left.next();

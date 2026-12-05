@@ -28,36 +28,72 @@ afterEach(() => {
 });
 
 const readRows = (table: HTMLTableElement): string[][] =>
-  Array.from(table.rows, (row) => Array.from(row.cells, (cell) => cell.textContent ?? ''));
+  Array.from(table.rows, (row) =>
+    Array.from(row.cells, (cell) => cell.textContent ?? ''),
+  );
 
 describe('Find/Replace result tables', () => {
   it('shows the count and ordered sheet, cell and value data only while results are visible', () => {
-    act(() => root.render(createElement(FindResultsSection, { data: { resultsShown: false, results: rows } })));
+    act(() =>
+      root.render(
+        createElement(FindResultsSection, {
+          data: { resultsShown: false, results: rows },
+        }),
+      ),
+    );
     expect(host.querySelector('table')).toBeNull();
 
-    act(() => root.render(createElement(FindResultsSection, {
-      data: { resultsShown: true, results: rows, resultsLabel: '3 cell(s) found' },
-    })));
+    act(() =>
+      root.render(
+        createElement(FindResultsSection, {
+          data: {
+            resultsShown: true,
+            results: rows,
+            resultsLabel: '3 cell(s) found',
+          },
+        }),
+      ),
+    );
     expect(host.textContent).toContain('3 cell(s) found');
-    const table = host.querySelector<HTMLTableElement>('table[aria-label="Search results"]')!;
+    const table = host.querySelector<HTMLTableElement>(
+      'table[aria-label="Search results"]',
+    )!;
     expect(table).not.toBeNull();
     expect(table.tHead).toBeNull();
-    expect(readRows(table)).toEqual(rows.map(({ sheet, cell, value }) => [sheet, cell, value]));
+    expect(readRows(table)).toEqual(
+      rows.map(({ sheet, cell, value }) => [sheet, cell, value]),
+    );
     expect(host.querySelector('button, input, a, [tabindex="0"]')).toBeNull();
 
-    act(() => root.render(createElement(FindResultsSection, {
-      data: { resultsShown: true, results: [], resultsLabel: '0 cell(s) found' },
-    })));
+    act(() =>
+      root.render(
+        createElement(FindResultsSection, {
+          data: {
+            resultsShown: true,
+            results: [],
+            resultsLabel: '0 cell(s) found',
+          },
+        }),
+      ),
+    );
     expect(host.textContent?.trim()).toBe('0 cell(s) found');
   });
 
   it('preserves the book column for the generic result-list template', () => {
-    act(() => root.render(createElement(FindResultsTable, {
-      rows, includeBook: true, className: 'gc-find-results-list',
-    })));
+    act(() =>
+      root.render(
+        createElement(FindResultsTable, {
+          rows,
+          includeBook: true,
+          className: 'gc-find-results-list',
+        }),
+      ),
+    );
     const table = host.querySelector('table')!;
     expect(table).not.toBeNull();
     expect(table.tHead).toBeNull();
-    expect(readRows(table)).toEqual(rows.map(({ book, sheet, cell, value }) => [book, sheet, cell, value]));
+    expect(readRows(table)).toEqual(
+      rows.map(({ book, sheet, cell, value }) => [book, sheet, cell, value]),
+    );
   });
 });

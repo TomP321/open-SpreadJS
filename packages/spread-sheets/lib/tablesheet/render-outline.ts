@@ -1,4 +1,10 @@
-export function drawOutline(ctx: CanvasRenderingContext2D, x: number, y: number, zoom: number, collapsed = false): void {
+export function drawOutline(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  zoom: number,
+  collapsed = false,
+): void {
   ctx.save();
   ctx.fillStyle = 'white';
   ctx.fillRect(x, y, 16 * zoom, 16 * zoom);

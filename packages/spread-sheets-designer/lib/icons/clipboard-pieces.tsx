@@ -34,21 +34,42 @@ export const pasteFace = (): React.ReactElement => (
 /** pasteAll document: grey-outlined white sheet, folded top-right corner. CSS 9.5..22 / 8..23.5. */
 export const pasteDocument = (): React.ReactElement => (
   <>
-    <path d="M12.7 31.3V10.7h12l4.6 4.6v16z" fill={P.white} stroke={P.gray} strokeWidth={1.7} strokeLinejoin="round" />
-    <path d="M24.7 10.7v4.6h4.6" fill={P.paleGray} stroke={P.gray} strokeWidth={1.3} strokeLinejoin="round" />
+    <path
+      d="M12.7 31.3V10.7h12l4.6 4.6v16z"
+      fill={P.white}
+      stroke={P.gray}
+      strokeWidth={1.7}
+      strokeLinejoin="round"
+    />
+    <path
+      d="M24.7 10.7v4.6h4.6"
+      fill={P.paleGray}
+      stroke={P.gray}
+      strokeWidth={1.3}
+      strokeLinejoin="round"
+    />
   </>
 );
 /** Serif-italic "f" (right shoulder hook, slanted stem, crossbar, bottom tail) + "x" beside it.
     Reference glyph box CSS 14..22.5 / 10..22.5 -> units 18.7..30 / 13.3..30. */
 export const fxGlyph = (): React.ReactElement => (
   <>
-    {g('M27.4 14.6C26.2 11.8 23 12 21.5 15.2L19.4 25.6c-.5 2.2-1 3.4-2.3 4.4', INK, 2)}
+    {g(
+      'M27.4 14.6C26.2 11.8 23 12 21.5 15.2L19.4 25.6c-.5 2.2-1 3.4-2.3 4.4',
+      INK,
+      2,
+    )}
     {g('M15.6 19h7.6', INK, 2)}
     {g('M23.8 20.4 28.8 26M28.8 20.4 23.8 26', INK, 2)}
   </>
 );
 /** Percent sign: two open circles + slash. Local box 15; tiles call it small (k~0.42). */
-export const percentGlyph = (x: number, y: number, k = 1, sw = 4.4): React.ReactElement => (
+export const percentGlyph = (
+  x: number,
+  y: number,
+  k = 1,
+  sw = 4.4,
+): React.ReactElement => (
   <g transform={`translate(${x} ${y}) scale(${k})`}>
     {circle(3.4, 3.4, 2.9, P.white, INK, sw)}
     {circle(11.6, 11.6, 2.9, P.white, INK, sw)}
@@ -58,8 +79,20 @@ export const percentGlyph = (x: number, y: number, k = 1, sw = 4.4): React.React
 /** "123" (values): condensed stroke digits, local box 22x10. Reference (24px glyph):
     full-size 123 spans CSS 9..21.5 / 16..23.5 -> units 12..28.7 / 21.3..31.3 (k 0.85);
     the small variant in the brush composites is CSS 8..16.5 / 6..11.5 → kx 0.58 ky 0.74. */
-export const digits123 = (x: number, y: number, kx = 1, ky = kx): React.ReactElement => (
-  <g transform={`translate(${x} ${y}) scale(${kx} ${ky})`} fill="none" stroke={INK} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+export const digits123 = (
+  x: number,
+  y: number,
+  kx = 1,
+  ky = kx,
+): React.ReactElement => (
+  <g
+    transform={`translate(${x} ${y}) scale(${kx} ${ky})`}
+    fill="none"
+    stroke={INK}
+    strokeWidth={2}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+  >
     <path d="M4.8 2.6 7.4 0.2V10" />
     <path d="M10 2.4a2.7 2.5 0 1 1 5 1.3L10 10h5.3" />
     <path d="M17.7 1h4.1M18 1c2.5 0 4 1 4 2.5 0 1.3-.9 2.2-2.4 2.4 1.6.2 2.6 1.1 2.6 2.6 0 1.7-1.6 2.7-4.2 2.7" />

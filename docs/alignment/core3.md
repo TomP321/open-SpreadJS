@@ -11,7 +11,6 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 
 - [x] 1 – stampa: modello, paginazione, disegno delle pagine e documento browser (`print.ts`, `print-doc.ts`, 1.971 righe iniziali). Separare le responsabilità in `lib/print/`, mantenere gli export e le classi originali nei punti di import; delegare la geometria e le operazioni interne. Nessuna modifica ai test, API o configurazioni. Baseline verificata nella traccia core: core 6.768 test/256 file + 1 skip preesistente, Designer 1.106/125, compat 255/4.
 
-
   - Esito: 2 moduli originari ridotti ad aggregatori (22 e 39 righe), 40 moduli interni estratti (42 file sorgente, 2.170 righe finali). Separati formati carta e opzioni, gestione dell'area e del contenuto, suddivisione per assi e modelli pagina, layout della stampa, disegno dei bordi, celle e overflow, intestazioni, immagini, documento browser, cache print-line e hook di preview. Tutti i moduli estratti ≤88 righe tranne `print/print-info.ts` (287 righe), eccezione motivata nel registro dedicato: mantiene i membri e lo stato privato della classe; delega coercizione, geometria, serializzazione e lettura area.
   - Evidenza AST prima/dopo rispetto a HEAD iniziale: 26 export di `print.ts` e 18 di `print-doc.ts` identici per nome; firme e ordine dei membri di PaperSize (16), PrintInfo (61), SheetPageInfo (16), WorksheetPaginator (17), WorkbookPaginator (8) invariati. Ordine dei passaggi di disegno mantenuto; nessuna modifica ai percorsi caldi del renderer a schermo, nessuna nuova allocazione per cella di strutture dati. Nessuna modifica al barrel pubblico, configurazioni o test (nemmeno import), nessuna voce di changelog necessaria (nessun cambiamento visibile al consumer).
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
@@ -177,52 +176,52 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 
 ## Inventario STD-07 (wc -l, perimetro core3)
 
-| File (relativo a lib/) | Righe | Stato |
-|---|---:|---|
-| `data/index.ts` | 38 | diviso |
-| `data/hierarchy-edit.ts` | 119 | eccezione motivata |
-| `data/table.ts` | 159 | eccezione motivata |
-| `data/view.ts` | 250 | eccezione motivata |
-| `print-doc.ts` | 39 | diviso |
-| `print.ts` | 22 | diviso |
-| `print/print-info.ts` | 300 | eccezione motivata |
-| `range.ts` | 264 | eccezione motivata |
-| `rendering-draw.ts` | 20 | diviso |
-| `rendering-geometry.ts` | 10 | diviso |
-| `rendering-tabs.ts` | 11 | diviso |
-| `rendering.ts` | 522 | eccezione motivata |
-| `rendering/draw-text.ts` | 121 | eccezione motivata |
-| `rendering/borders.ts` | 110 | eccezione motivata |
-| `report/axes.ts` | 82 | diviso |
-| `report/changes.ts` | 100 | diviso |
-| `report/report.ts` | 388 | eccezione motivata |
-| `search.ts` | 28 | diviso |
-| `serialization.ts` | 10 | diviso |
-| `sheet-cells.ts` | 54 | diviso |
-| `sheet-common.ts` | 14 | diviso |
-| `sheet-layout.ts` | 13 | diviso |
-| `sheet-print.ts` | 16 | diviso |
-| `sheet-selection.ts` | 14 | diviso |
-| `sheet-serialization.ts` | 48 | diviso |
-| `sheet-serialization/reset-for-load.ts` | 103 | eccezione motivata |
-| `sheet-shared-formulas.ts` | 13 | diviso |
-| `sheet-shifts.ts` | 13 | diviso |
-| `sheet-state.ts` | 19 | diviso |
-| `structures.ts` | 5 | diviso |
-| `structures/axis-layout.ts` | 138 | eccezione motivata |
-| `structures/column-value-grid.ts` | 117 | eccezione motivata |
-| `structures/value-grid.ts` | 122 | eccezione motivata |
-| `tablesheet/index.ts` | 535 | eccezione motivata |
-| `tablesheet/panel.ts` | 233 | eccezione motivata |
-| `tablesheet/panel-mini-create.ts` | 102 | eccezione motivata |
-| `tablesheet/rendering.ts` | 30 | diviso |
-| `threaded-comments.ts` | 17 | diviso |
-| `threaded-comments/manager.ts` | 102 | eccezione motivata |
-| `touch.ts` | 13 | diviso |
-| `touch/strip.ts` | 133 | eccezione motivata |
-| `transactions.ts` | 31 | diviso |
-| `workbook.ts` | 839 | eccezione motivata |
-| `worksheet.ts` | 1401 | eccezione motivata |
+| File (relativo a lib/)                  | Righe | Stato              |
+| --------------------------------------- | ----: | ------------------ |
+| `data/index.ts`                         |    38 | diviso             |
+| `data/hierarchy-edit.ts`                |   119 | eccezione motivata |
+| `data/table.ts`                         |   159 | eccezione motivata |
+| `data/view.ts`                          |   250 | eccezione motivata |
+| `print-doc.ts`                          |    39 | diviso             |
+| `print.ts`                              |    22 | diviso             |
+| `print/print-info.ts`                   |   300 | eccezione motivata |
+| `range.ts`                              |   264 | eccezione motivata |
+| `rendering-draw.ts`                     |    20 | diviso             |
+| `rendering-geometry.ts`                 |    10 | diviso             |
+| `rendering-tabs.ts`                     |    11 | diviso             |
+| `rendering.ts`                          |   522 | eccezione motivata |
+| `rendering/draw-text.ts`                |   121 | eccezione motivata |
+| `rendering/borders.ts`                  |   110 | eccezione motivata |
+| `report/axes.ts`                        |    82 | diviso             |
+| `report/changes.ts`                     |   100 | diviso             |
+| `report/report.ts`                      |   388 | eccezione motivata |
+| `search.ts`                             |    28 | diviso             |
+| `serialization.ts`                      |    10 | diviso             |
+| `sheet-cells.ts`                        |    54 | diviso             |
+| `sheet-common.ts`                       |    14 | diviso             |
+| `sheet-layout.ts`                       |    13 | diviso             |
+| `sheet-print.ts`                        |    16 | diviso             |
+| `sheet-selection.ts`                    |    14 | diviso             |
+| `sheet-serialization.ts`                |    48 | diviso             |
+| `sheet-serialization/reset-for-load.ts` |   103 | eccezione motivata |
+| `sheet-shared-formulas.ts`              |    13 | diviso             |
+| `sheet-shifts.ts`                       |    13 | diviso             |
+| `sheet-state.ts`                        |    19 | diviso             |
+| `structures.ts`                         |     5 | diviso             |
+| `structures/axis-layout.ts`             |   138 | eccezione motivata |
+| `structures/column-value-grid.ts`       |   117 | eccezione motivata |
+| `structures/value-grid.ts`              |   122 | eccezione motivata |
+| `tablesheet/index.ts`                   |   535 | eccezione motivata |
+| `tablesheet/panel.ts`                   |   233 | eccezione motivata |
+| `tablesheet/panel-mini-create.ts`       |   102 | eccezione motivata |
+| `tablesheet/rendering.ts`               |    30 | diviso             |
+| `threaded-comments.ts`                  |    17 | diviso             |
+| `threaded-comments/manager.ts`          |   102 | eccezione motivata |
+| `touch.ts`                              |    13 | diviso             |
+| `touch/strip.ts`                        |   133 | eccezione motivata |
+| `transactions.ts`                       |    31 | diviso             |
+| `workbook.ts`                           |   839 | eccezione motivata |
+| `worksheet.ts`                          |  1401 | eccezione motivata |
 
 ## Tranche STD-09
 
@@ -242,7 +241,6 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
   - Prossima sessione: continuare STD-09 con report (ed eventualmente tablesheet, entro una tranche coerente). Restano report, tablesheet e gli altri file P–Z e relativi moduli estratti (eccetto search). Nessuna nuova richiesta al supervisore.
 
 - [x] 2 – report: `report/` (41 moduli, 2.241 righe). Audit AST di any, assertion, ternari annidati e catene di condizionali; chiarire i nomi locali nei blocchi interessati e adeguare i tipi oggetto esclusivamente interni. Conservare firme, layout, ordine di valutazione, coercizioni e identità dei dati. Baseline STD-09 tranche 1: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
-
 
   - Esito: 41 moduli esaminati, 17 sorgenti modificati, da 2.241 a 2.313 righe. Audit AST prima/dopo: `any` espliciti 0 → 0; assertion `as` 49 → 44 (tutte motivate localmente, incluse quelle preesistenti); ternari annidati diretti 11 → 0 (eliminate anche le nidificazioni dentro array/callback in axis-row-summaries); catene if/else con più di tre rami 1 → 0. Switch per aggregazioni e risoluzione record, nomi espliciti per valori comparabili e traslazione righe; quattro tipi oggetto interni convertiti in interface. Alias di oggetti nelle firme esportate mantenuti (eccezione B7 nel registro dedicato); sostituita l'assertion `as never` dello snapshot con il tipo effettivo.
   - Evidenza AST rispetto a HEAD iniziale: in tutti i 41 moduli export, firme e ordine/dichiarazioni dei membri di classe invariati (eccetto la conversione dei due tipi di supporto degli assi, interni al report). Conservati ordine delle guardie e delle letture, coercizioni JavaScript nei filtri e nell'ordinamento, identità di righe/celle e layout; nessuna nuova allocazione/indirezione per cella o modifica a test, barrel pubblico, configurazioni o altre tracce. Nessuna voce di changelog (nessun cambio visibile al consumer).
@@ -334,7 +332,6 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
 
 - [x] 8 – operazioni del foglio: `sheet-cells`, `sheet-layout`, `sheet-selection`, `sheet-shifts`, `sheet-print`, `sheet-shared-formulas` (moduli radice e cartelle omonime, 3.292 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e alias oggetto; mantenere le firme, i fast path di accesso ai valori, lo storage sparso, l'ordine delle mutazioni e degli eventi. Baseline STD-09 tranche 7: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
 
-
   - Esito: 85 moduli esaminati, 25 sorgenti modificati; da 3.292 a 3.306 righe. Audit AST prima/dopo: `any` espliciti 0 → 0, assertion `as` 50 → 24 (residui motivati localmente: bag JSON e slot di estensione, tuple, contratti overload/rect e viste strutturali dello stato privato), ternari annidati complessivi 14 → 0, catene if/else con più di tre rami 0 → 0, alias oggetto interno 1 → 0. Reso esplicito il dispatch delle dimensioni predefinite, degli eventi, della traslazione degli assi, del trasferimento dei valori/formule/stili e della visibilità; rimosse assertion ridondanti sugli accessor di stampa, il tipo del motore e il binding; usato il tipo effettivo del validatore al posto di `as never`. Chiariti i nomi locali dei valori e delle coordinate nei blocchi interessati.
   - Evidenza AST rispetto a HEAD iniziale: dichiarazioni esportate e firme identiche in tutti gli 85 moduli. Conservati coercizioni, priorità dei rami, guardie short-circuit, chiamate sul ricevitore originale, ordine degli eventi e mutazioni dello storage sparso; nessuna nuova allocazione o indirezione per cella. Nessuna modifica a barrel pubblico, test o configurazioni; nessuna voce di changelog (nessun cambio visibile al consumer). Inventario STD-07 verificato con wc -l: tutti i moduli di questa tranche ≤89 righe, nessuna nuova eccezione.
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
@@ -364,7 +361,6 @@ Perimetro: data, report, tablesheet e soli file P–Z indicati dal supervisore.
   - Prossima sessione: STD-09 su worksheet.ts e worksheet/ (1.529 righe), ultimo gruppo residuo; nessuna nuova richiesta al supervisore.
 
 - [x] 10 – Worksheet: `worksheet.ts` e `worksheet/` (6 moduli, 1.529 righe). Audit AST di any, assertion, ternari annidati, catene condizionali e alias oggetto interni; preservare firme, membri e ordine delle operazioni, stato privato e percorsi caldi delle celle e degli assi. Baseline STD-09 tranche 9: core 6.768 + 1 skip preesistente, Designer 1.106, compat 255. Nessuna modifica a test o configurazioni.
-
 
   - Esito: 6 moduli esaminati, 4 sorgenti modificati; da 1.529 a 1.547 righe. Audit AST prima/dopo: `any` espliciti 0 → 0, assertion `as` 29 → 16 (residui motivati localmente: ritorni chainable con ricevitore polimorfico, binding permissivo, valori undefined a runtime, hook opzionale del motore e condizioni di ordinamento), ternari annidati 0 → 0, catene if/else con più di tre rami 0 → 0, alias oggetto 0 → 0. Rimossi cast ridondanti su tag, clipboard, area dati e assegnazione stili; sostituito `as never` con il tipo effettivo del parametro di sortRange. Resi espliciti i nomi della formula canonica e delle coordinate/righe/colonne visibili.
   - Evidenza AST rispetto a HEAD iniziale: dichiarazioni esportate, firme, campi e ordine dei membri invariati in tutti i 6 moduli. Conservati il ricevitore degli accessor e delle chiamate opzionali, le guardie runtime, i fallback, la forma del rettangolo non valido e l'identità dei dati; nessuna nuova allocazione o indirezione per cella. Nessuna modifica a barrel pubblico, test, configurazioni o altri pacchetti; nessuna voce di changelog necessaria (nessun cambio visibile al consumer). Inventario STD-07 finale verificato con `wc -l` sui moduli del perimetro: 20 file >100 righe, tutti con eccezione motivata; `worksheet.ts` 1.401 righe, gli altri moduli di questa tranche ≤52.

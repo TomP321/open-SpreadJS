@@ -16,7 +16,8 @@ export const pivotFieldInfoMethods = {
       pivotArea: model.area as PivotTableFieldType,
       pivotIndex: model.index,
     };
-    const cacheField = this.cache.fields[this.cache.fieldIndex.get(model.sourceName)!];
+    const cacheField =
+      this.cache.fields[this.cache.fieldIndex.get(model.sourceName)!];
     const derived = this.derived.get(model.sourceName);
     switch (true) {
       case derived?.kind === 'number': {
@@ -30,32 +31,62 @@ export const pivotFieldInfoMethods = {
         info.end = derived.end;
         break;
       }
-      case model.area === PivotTableFieldType.valueField && cacheField?.min !== undefined: {
+      case model.area === PivotTableFieldType.valueField &&
+        cacheField?.min !== undefined: {
         // Trial: a data field with missing cells reports an empty `start`.
         // Preserve the empty-string runtime sentinel despite the narrower public number/date type.
         info.start = (cacheField.blanks ? '' : cacheField.min) as number;
         info.end = cacheField.max;
         break;
       }
-      case !!cacheField && (model.area === PivotTableFieldType.rowField || model.area === PivotTableFieldType.columnField || model.area === PivotTableFieldType.filterField): {
+      case !!cacheField &&
+        (model.area === PivotTableFieldType.rowField ||
+          model.area === PivotTableFieldType.columnField ||
+          model.area === PivotTableFieldType.filterField): {
         // TASK 93: the documented IFieldInfo range for row/col/filter fields (the trial's
         // Grouping dialog pre-fills Starting at / Ending at from these).
-        if (cacheField.dataType === PivotDataType.number && cacheField.min !== undefined) { info.start = cacheField.min; info.end = cacheField.max; }
-        else if (cacheField.dataType === PivotDataType.date && cacheField.items.length) {
-          let lo = Infinity, hi = -Infinity;
-          for (const key of cacheField.items) { const t = Number(key); if (Number.isFinite(t)) { if (t < lo) lo = t; if (t > hi) hi = t; } }
-          if (lo <= hi) { info.start = new Date(lo); info.end = new Date(hi); }
+        if (
+          cacheField.dataType === PivotDataType.number &&
+          cacheField.min !== undefined
+        ) {
+          info.start = cacheField.min;
+          info.end = cacheField.max;
+        } else if (
+          cacheField.dataType === PivotDataType.date &&
+          cacheField.items.length
+        ) {
+          let lo = Infinity,
+            hi = -Infinity;
+          for (const key of cacheField.items) {
+            const t = Number(key);
+            if (Number.isFinite(t)) {
+              if (t < lo) lo = t;
+              if (t > hi) hi = t;
+            }
+          }
+          if (lo <= hi) {
+            info.start = new Date(lo);
+            info.end = new Date(hi);
+          }
         }
       }
     }
     return info;
   },
   getFieldsByArea(area?: PivotTableFieldType): IFieldInfo[] {
-    const rank: Record<number, number> = { [PivotTableFieldType.rowField]: 0, [PivotTableFieldType.filterField]: 1, [PivotTableFieldType.columnField]: 2, [PivotTableFieldType.valueField]: 3 };
-    const models = area === undefined
-      ? this.models.filter(model => model.area !== -1).sort((a, b) => rank[a.area] - rank[b.area] || a.index - b.index)
-      : this.areaFields(area);
-    return models.map(model => this.fieldInfo(model));
+    const rank: Record<number, number> = {
+      [PivotTableFieldType.rowField]: 0,
+      [PivotTableFieldType.filterField]: 1,
+      [PivotTableFieldType.columnField]: 2,
+      [PivotTableFieldType.valueField]: 3,
+    };
+    const models =
+      area === undefined
+        ? this.models
+            .filter((model) => model.area !== -1)
+            .sort((a, b) => rank[a.area] - rank[b.area] || a.index - b.index)
+        : this.areaFields(area);
+    return models.map((model) => this.fieldInfo(model));
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotFieldInfoApi {

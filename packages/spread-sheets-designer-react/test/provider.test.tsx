@@ -23,16 +23,21 @@ it('exposes the live Designer and clears it on host unmount', () => {
     return null;
   }
   function render(show: boolean) {
-    root.render(<StrictMode><DesignerProvider>
-      {show && <Designer designerInitialized={initialized} />}
-      <Consumer />
-    </DesignerProvider></StrictMode>);
+    root.render(
+      <StrictMode>
+        <DesignerProvider>
+          {show && <Designer designerInitialized={initialized} />}
+          <Consumer />
+        </DesignerProvider>
+      </StrictMode>,
+    );
   }
   try {
     act(() => render(true));
     const instance = initialized.mock.lastCall![0];
     expect(observed.mock.lastCall).toEqual([instance]);
-    for (const [earlier] of initialized.mock.calls.slice(0, -1)) expect(earlier.destroy).toHaveBeenCalledTimes(1);
+    for (const [earlier] of initialized.mock.calls.slice(0, -1))
+      expect(earlier.destroy).toHaveBeenCalledTimes(1);
     act(() => render(false));
     expect(observed.mock.lastCall).toEqual([null]);
     expect(instance.destroy).toHaveBeenCalledTimes(1);
@@ -48,7 +53,9 @@ it('throws if useDesigner is used outside its provider', () => {
     return null;
   }
   try {
-    expect(() => act(() => root.render(<Consumer />))).toThrow('useDesigner must be used within a DesignerProvider');
+    expect(() => act(() => root.render(<Consumer />))).toThrow(
+      'useDesigner must be used within a DesignerProvider',
+    );
   } finally {
     act(() => root.unmount());
   }

@@ -1,18 +1,27 @@
-import type { PivotTable } from "./types.ts";
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { dialogPivot } from "./active-pivot.ts";
-import { reapply } from "./pivot-mutation.ts";
+import type { PivotTable } from './types.ts';
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import { dialogPivot } from './active-pivot.ts';
+import { reapply } from './pivot-mutation.ts';
 
 /** One solve-order entry: `source[item] = formula`, in the trial's priority order. */
-export function solveOrderEntries(pivot: PivotTable): { sourceName: string; calcItemName: string; formula: string; priority: number }[] {
-  return pivot.getCalcItems()
+export function solveOrderEntries(pivot: PivotTable): {
+  sourceName: string;
+  calcItemName: string;
+  formula: string;
+  priority: number;
+}[] {
+  return pivot
+    .getCalcItems()
     .map((item) => ({
       sourceName: String(item.sourceName),
       calcItemName: String(item.calcItemName),
       formula: String(item.formula ?? ''),
       priority: Number(item.priority) || 0,
     }))
-    .sort((a, b) => a.priority - b.priority || a.calcItemName.localeCompare(b.calcItemName));
+    .sort(
+      (a, b) =>
+        a.priority - b.priority || a.calcItemName.localeCompare(b.calcItemName),
+    );
 }
 
 /**
@@ -23,11 +32,19 @@ export function solveOrderEntries(pivot: PivotTable): { sourceName: string; calc
  * remove/re-add sequence the trial's own public API accepts (probe 5D) — which lands the items in
  * the new order with priorities 1..n.
  */
-export function moveCalcItem(d: Designer, entry: { sourceName: string; calcItemName: string; formula: string }, direction: 'up' | 'down'): void {
+export function moveCalcItem(
+  d: Designer,
+  entry: { sourceName: string; calcItemName: string; formula: string },
+  direction: 'up' | 'down',
+): void {
   const pivot = dialogPivot(d);
   if (!pivot) return;
   const items = solveOrderEntries(pivot);
-  const index = items.findIndex((item) => item.sourceName === entry.sourceName && item.calcItemName === entry.calcItemName);
+  const index = items.findIndex(
+    (item) =>
+      item.sourceName === entry.sourceName &&
+      item.calcItemName === entry.calcItemName,
+  );
   if (index < 0) return;
   const swap = direction === 'up' ? index - 1 : index + 1;
   if (swap < 0 || swap >= items.length) return;
@@ -37,8 +54,10 @@ export function moveCalcItem(d: Designer, entry: { sourceName: string; calcItemN
   next[swap] = movedItem;
   d.getWorkbook().suspendPaint();
   try {
-    for (const item of items) pivot.removeCalcItem(item.sourceName, item.calcItemName);
-    for (const item of next) pivot.addCalcItem(item.sourceName, item.calcItemName, item.formula);
+    for (const item of items)
+      pivot.removeCalcItem(item.sourceName, item.calcItemName);
+    for (const item of next)
+      pivot.addCalcItem(item.sourceName, item.calcItemName, item.formula);
     reapply(pivot);
   } finally {
     d.getWorkbook().resumePaint();

@@ -9,7 +9,10 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
-import { insertLinkedPicture, pasteClipboard } from '../lib/commands/clipboard-actions.ts';
+import {
+  insertLinkedPicture,
+  pasteClipboard,
+} from '../lib/commands/clipboard-actions.ts';
 import { clearTableStyleOfSelection } from '../lib/designer-custom-styles.ts';
 import { sheetsNamespace } from '../lib/core-internals.ts';
 
@@ -29,7 +32,8 @@ function setup(): { sheet: any; designer: any; workbook: any } {
   const sheet: any = workbook.getActiveSheet();
   sheet.name('Data');
   sheet.setArray(0, 0, DATA);
-  for (let r = 1; r <= 4; r++) sheet.setFormula(r, 5, `SUM(B${r + 1}:E${r + 1})`);
+  for (let r = 1; r <= 4; r++)
+    sheet.setFormula(r, 5, `SUM(B${r + 1}:E${r + 1})`);
   const designer: any = {
     gc: GC,
     getWorkbook: () => workbook,
@@ -38,14 +42,26 @@ function setup(): { sheet: any; designer: any; workbook: any } {
     nextShapeName: (base: string) => sheet.shapes.nextName(base),
   };
   // The core owns the internal clipboard the `copy` command fills in the running app.
-  designer.clipboard = (row: number, col: number, rowCount: number, colCount: number) => {
-    sheet._clipboardSource = () => ({ sheetName: sheet.name(), row, col, rowCount, colCount });
+  designer.clipboard = (
+    row: number,
+    col: number,
+    rowCount: number,
+    colCount: number,
+  ) => {
+    sheet._clipboardSource = () => ({
+      sheetName: sheet.name(),
+      row,
+      col,
+      rowCount,
+      colCount,
+    });
     sheet._clipboardMode = () => 'copy';
   };
   return { sheet, designer, workbook };
 }
 
-const sheetJson = (sheet: any): any => JSON.parse(JSON.stringify(sheet.toJSON()));
+const sheetJson = (sheet: any): any =>
+  JSON.parse(JSON.stringify(sheet.toJSON()));
 
 describe('TASK 77 pasteLink (trial writes linked formulas, no styles)', () => {
   it('makes every pasted cell a formula referencing its source cell', () => {
@@ -64,9 +80,10 @@ describe('TASK 77 pasteLink (trial writes linked formulas, no styles)', () => {
     expect(sheet.getFormula(5, 4)).toBe('E2');
     expect(sheet.getValue(4, 5)).toBe(0); // the existing =SUM(B5:E5) over linked text
     const data = sheetJson(sheet).data.dataTable;
-    for (const r of ['4', '5']) for (const c of ['1', '2', '3', '4']) {
-      expect(data[r][c].style, `style at r${r}c${c}`).toBeUndefined();
-    }
+    for (const r of ['4', '5'])
+      for (const c of ['1', '2', '3', '4']) {
+        expect(data[r][c].style, `style at r${r}c${c}`).toBeUndefined();
+      }
   });
 
   it('serialises the link block as the trial one shared group ({si:1} + sharedFormulas record)', () => {
@@ -76,12 +93,25 @@ describe('TASK 77 pasteLink (trial writes linked formulas, no styles)', () => {
     pasteClipboard(designer, 'links');
     const json = sheetJson(sheet);
     const data = json.data.dataTable;
-    for (const r of ['4', '5']) for (const c of ['1', '2', '3', '4']) {
-      expect(data[r][c].formula, `formula at r${r}c${c}`).toEqual({ si: 1 });
-    }
+    for (const r of ['4', '5'])
+      for (const c of ['1', '2', '3', '4']) {
+        expect(data[r][c].formula, `formula at r${r}c${c}`).toEqual({ si: 1 });
+      }
     // Byte-identical to the trial record set: the baseline SUM block stays si 0, the links si 1.
-    expect(json.sharedFormulas['0']).toEqual({ formula: 'SUM(B2:E2)', baseRow: 1, baseColumn: 5, lastRow: 4, lastColumn: 5 });
-    expect(json.sharedFormulas['1']).toEqual({ formula: 'B1', baseRow: 4, baseColumn: 1, lastRow: 5, lastColumn: 4 });
+    expect(json.sharedFormulas['0']).toEqual({
+      formula: 'SUM(B2:E2)',
+      baseRow: 1,
+      baseColumn: 5,
+      lastRow: 4,
+      lastColumn: 5,
+    });
+    expect(json.sharedFormulas['1']).toEqual({
+      formula: 'B1',
+      baseRow: 4,
+      baseColumn: 1,
+      lastRow: 5,
+      lastColumn: 4,
+    });
     expect(json.sharedFormulas.nextIndex).toBe(2);
   });
 
@@ -93,7 +123,13 @@ describe('TASK 77 pasteLink (trial writes linked formulas, no styles)', () => {
     other.setValue(0, 0, 7);
     designer.clipboard(0, 0, 1, 1);
     // The clipboard source lives on the other sheet; paste onto the active one.
-    sheet._clipboardSource = () => ({ sheetName: 'Other Sheet', row: 0, col: 0, rowCount: 1, colCount: 1 });
+    sheet._clipboardSource = () => ({
+      sheetName: 'Other Sheet',
+      row: 0,
+      col: 0,
+      rowCount: 1,
+      colCount: 1,
+    });
     sheet.setSelection(3, 3, 1, 1);
     pasteClipboard(designer, 'links');
     expect(sheet.getFormula(3, 3)).toBe("'Other Sheet'!A1");
@@ -114,10 +150,11 @@ describe('TASK 77 pasteLinkedPicture (trial inserts a linked camera picture, tou
     expect(sheet.getValue(4, 4)).toBe(130);
     expect(sheet.getValue(5, 1)).toBeNull();
     const data = sheetJson(sheet).data.dataTable;
-    for (const r of ['4', '5']) for (const c of ['1', '2', '3', '4']) {
-      expect(data[r]?.[c]?.style, `style at r${r}c${c}`).toBeUndefined();
-      expect(data[r]?.[c]?.formula, `formula at r${r}c${c}`).toBeUndefined();
-    }
+    for (const r of ['4', '5'])
+      for (const c of ['1', '2', '3', '4']) {
+        expect(data[r]?.[c]?.style, `style at r${r}c${c}`).toBeUndefined();
+        expect(data[r]?.[c]?.formula, `formula at r${r}c${c}`).toBeUndefined();
+      }
   });
 
   it('inserts one camera picture named "Picture N" referencing the COPIED source range absolutely', () => {
@@ -138,7 +175,9 @@ describe('TASK 77 pasteLinkedPicture (trial inserts a linked camera picture, tou
     // x=130, y=100, w=249, h=41 on the compare workbook's 110/62 px columns and 20 px rows).
     expect(box.x).toBe(sheet.getColumnWidth(0) + 20); // target column start + 20 px (trial constant offset)
     expect(box.y).toBe(4 * sheet.getRowHeight(0) + 20); // target cell top + 20 px
-    expect(shape.width()).toBe([1, 2, 3, 4].reduce((sum, c) => sum + sheet.getColumnWidth(c), 0) + 1); // copied B1:E2 + gridline
+    expect(shape.width()).toBe(
+      [1, 2, 3, 4].reduce((sum, c) => sum + sheet.getColumnWidth(c), 0) + 1,
+    ); // copied B1:E2 + gridline
     expect(shape.height()).toBe(2 * sheet.getRowHeight(0) + 1);
     // Trial answers allowResize() with the numeric 0 on this shape (plain paste would be `true`).
     expect(shape.allowResize()).toBe(0);
@@ -161,7 +200,9 @@ describe('TASK 77 pasteLinkedPicture (trial inserts a linked camera picture, tou
     const box = sheetJson(sheet).shapes[0];
     expect(box.x).toBe(sheet.getColumnWidth(0) + sheet.getColumnWidth(1) + 20);
     expect(box.y).toBe(6 * h + 20); // rows 0..5 tops the target cell, then the trial's constant 20 px
-    expect(shape.width()).toBe([1, 2, 3, 4].reduce((sum, c) => sum + sheet.getColumnWidth(c), 0) + 1);
+    expect(shape.width()).toBe(
+      [1, 2, 3, 4].reduce((sum, c) => sum + sheet.getColumnWidth(c), 0) + 1,
+    );
     expect(shape.height()).toBe(3 * h + 1);
     expect(shape.allowResize()).toBe(0);
     sheet.shapes.remove('Picture 1');
@@ -183,7 +224,9 @@ describe('TASK 77 clearTableStyle (paint-safe cleared table, trial style-cleared
     sheet.setSelection(1, 1, 3, 4);
     clearTableStyleOfSelection(designer);
     const table = sheet.tables.all().find((t: any) => t.name() === 'Table1');
-    const cleared = sheetJson(sheet).tables.find((t: any) => t.name === 'Table1');
+    const cleared = sheetJson(sheet).tables.find(
+      (t: any) => t.name === 'Table1',
+    );
     expect('style' in cleared).toBe(false);
     expect(cleared.showResizeHandle).toBe(true); // materialised default (TASK 75)
     expect(table.style()).toBeTruthy();
@@ -209,13 +252,22 @@ describe('TASK 77 clearTableStyle (paint-safe cleared table, trial style-cleared
     // medium2, showResizeHandle true, unset reservedElement null — the pre-TASK-144
     // "no side effects" reading came from the stale r5 probe.
     sheet.setSelection(9, 9, 1, 1);
-    const before = JSON.parse(JSON.stringify(sheetJson(sheet).tables)) as Record<string, unknown>[];
+    const before = JSON.parse(
+      JSON.stringify(sheetJson(sheet).tables),
+    ) as Record<string, unknown>[];
     clearTableStyleOfSelection(designer);
     const tables = sheetJson(sheet).tables as Record<string, any>[];
     expect(tables).toHaveLength(before.length + 1);
     expect(tables[0]).toEqual(before[0]); // the existing table is untouched
     const created = tables[1];
-    expect(created).toMatchObject({ row: 9, col: 9, rowCount: 1, colCount: 1, style: 'medium2', showResizeHandle: true });
+    expect(created).toMatchObject({
+      row: 9,
+      col: 9,
+      rowCount: 1,
+      colCount: 1,
+      style: 'medium2',
+      showResizeHandle: true,
+    });
     // Supervisor probe 2026-11-30 (official): `reservedElement` is a value-less own member, so it is ABSENT from the
     // JSON text this test reads (sheetJson stringifies) — the TASK 144 battery had normalised it to null.
     expect('reservedElement' in created).toBe(false);

@@ -1,7 +1,11 @@
 import { define, numeric, type DefinedFunction } from './common.ts';
 import { gammaFunction, lgamma, gammaP } from './special.ts';
 import { error, ErrorCode, isError } from '../values.ts';
-import { distributionBool, checkProbInclusive, MAXDBL } from './stat-distribution.ts';
+import {
+  distributionBool,
+  checkProbInclusive,
+  MAXDBL,
+} from './stat-distribution.ts';
 
 export const STAT_GAMMA_FUNCTIONS: DefinedFunction[] = [
   define('GAMMA', 1, 1, (args) => numeric(gammaFunction(args.number(0)))),
@@ -22,7 +26,12 @@ export const STAT_GAMMA_FUNCTIONS: DefinedFunction[] = [
     if (x < 0 || alpha <= 0 || beta <= 0) return error(ErrorCode.num);
     if (distributionBool(args, 3)) return numeric(gammaP(alpha, x / beta));
     return numeric(
-      Math.exp((alpha - 1) * Math.log(x) - x / beta - lgamma(alpha) - alpha * Math.log(beta)),
+      Math.exp(
+        (alpha - 1) * Math.log(x) -
+          x / beta -
+          lgamma(alpha) -
+          alpha * Math.log(beta),
+      ),
     );
   }),
   define('GAMMA.INV', 3, 3, (args) => {

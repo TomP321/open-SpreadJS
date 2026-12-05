@@ -8,10 +8,20 @@
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 import { GanttSheet } from '../lib/gantt/sheet/index.ts';
-import { Calendar, CalendarSettings, CustomWorkWeek, WorkWeek } from '../lib/gantt/calendar.ts';
+import {
+  Calendar,
+  CalendarSettings,
+  CustomWorkWeek,
+  WorkWeek,
+} from '../lib/gantt/calendar.ts';
 import { Collection } from '../lib/gantt/collection.ts';
 import { GanttMapping } from '../lib/gantt/mapping.ts';
-import { NonWorkingTimeStyle, TaskbarLayout, TaskbarStyleRule, TimescaleTier } from '../lib/gantt/appearance.ts';
+import {
+  NonWorkingTimeStyle,
+  TaskbarLayout,
+  TaskbarStyleRule,
+  TimescaleTier,
+} from '../lib/gantt/appearance.ts';
 import { TaskDependency } from '../lib/gantt/dependency.ts';
 import { Project, Task } from '../lib/gantt/project.ts';
 
@@ -28,7 +38,8 @@ const G = GC.Spread.Sheets.GanttSheet as unknown as {
   WorkWeek: typeof WorkWeek;
 };
 
-const day = (month: number, date: number, hour = 8) => new Date(2025, month - 1, date, hour);
+const day = (month: number, date: number, hour = 8) =>
+  new Date(2025, month - 1, date, hour);
 
 /** A scheduled project with a small outline: task 1 (Phase) has children 2 (Design) and 3 (Build). */
 function gantt() {
@@ -70,13 +81,19 @@ describe('Calendar (GC.Spread.Sheets.GanttSheet.Calendar)', () => {
   it('customWorkWeeks reads the exception list and accepts new entries', () => {
     const calendar = new Calendar('My');
     expect(calendar.customWorkWeeks).toEqual([]);
-    const week = new CustomWorkWeek([[], [], [], [], [], [], []], day(1, 1), day(1, 7));
+    const week = new CustomWorkWeek(
+      [[], [], [], [], [], [], []],
+      day(1, 1),
+      day(1, 7),
+    );
     calendar.customWorkWeeks.push(week);
     expect(calendar.customWorkWeeks).toEqual([week]);
   });
   it('copyTo clones the calendar under a new name', () => {
     const source = new Calendar('Source');
-    source.customWorkWeeks.push(new CustomWorkWeek([[], [], [], [], [], [], []], day(1, 1), day(1, 7)));
+    source.customWorkWeeks.push(
+      new CustomWorkWeek([[], [], [], [], [], [], []], day(1, 1), day(1, 7)),
+    );
     const copy = source.copyTo('Copy');
     expect(copy.name).toBe('Copy');
     expect(copy.customWorkWeeks.length).toBe(1);
@@ -87,15 +104,21 @@ describe('Calendar (GC.Spread.Sheets.GanttSheet.Calendar)', () => {
 describe('CalendarSettings (GC.Spread.Sheets.GanttSheet.CalendarSettings)', () => {
   const settings = () => new G.CalendarSettings();
   const numbers: [string, number][] = [
-    ['daysPerMonth', 21], ['defaultDurationDecimalDigits', 2], ['hoursPerDay', 7],
-    ['hoursPerWeek', 35], ['weekStartOn', 1],
+    ['daysPerMonth', 21],
+    ['defaultDurationDecimalDigits', 2],
+    ['hoursPerDay', 7],
+    ['hoursPerWeek', 35],
+    ['weekStartOn', 1],
   ];
-  it.each(numbers)('%s has the trial default and stores updates', (name, value) => {
-    const s = settings() as unknown as Record<string, number>;
-    expect(typeof s[name]).toBe('number');
-    s[name] = value;
-    expect(s[name]).toBe(value);
-  });
+  it.each(numbers)(
+    '%s has the trial default and stores updates',
+    (name, value) => {
+      const s = settings() as unknown as Record<string, number>;
+      expect(typeof s[name]).toBe('number');
+      s[name] = value;
+      expect(s[name]).toBe(value);
+    },
+  );
   it('defaultDurationUnit reads the trial default and stores updates', () => {
     const s = settings();
     expect(s.defaultDurationUnit).toBe('Day');
@@ -104,7 +127,10 @@ describe('CalendarSettings (GC.Spread.Sheets.GanttSheet.CalendarSettings)', () =
   });
   const clocks: [string][] = [['defaultFinishTime'], ['defaultStartTime']];
   it.each(clocks)('%s reads {hour, minute} and stores updates', (name) => {
-    const s = settings() as unknown as Record<string, { hour: number; minute: number }>;
+    const s = settings() as unknown as Record<
+      string,
+      { hour: number; minute: number }
+    >;
     expect(s[name]).toHaveProperty('hour');
     s[name] = { hour: 9, minute: 30 };
     expect(s[name]).toEqual({ hour: 9, minute: 30 });
@@ -122,25 +148,37 @@ describe('WorkWeek and CustomWorkWeek (GC.Spread.Sheets.GanttSheet)', () => {
   it('WorkWeek.getWorkDay answers the day intervals by index', () => {
     const week = new Calendar('Standard').defaultWorkWeek;
     expect(week.getWorkDay(0)).toEqual([]);
-    expect(week.getWorkDay(1)).toEqual([{ start: { hour: 8, minute: 0 }, end: { hour: 12, minute: 0 } },
-      { start: { hour: 13, minute: 0 }, end: { hour: 17, minute: 0 } }]);
+    expect(week.getWorkDay(1)).toEqual([
+      { start: { hour: 8, minute: 0 }, end: { hour: 12, minute: 0 } },
+      { start: { hour: 13, minute: 0 }, end: { hour: 17, minute: 0 } },
+    ]);
   });
   it('CustomWorkWeek.start reads the range start', () => {
     const start = day(2, 1);
-    const week = new G.CustomWorkWeek([[], [], [], [], [], [], []], start, day(2, 7));
+    const week = new G.CustomWorkWeek(
+      [[], [], [], [], [], [], []],
+      start,
+      day(2, 7),
+    );
     expect(week.start).toBe(start);
   });
   it('CustomWorkWeek.finish reads the range finish', () => {
     const finish = day(2, 7);
-    const week = new G.CustomWorkWeek([[], [], [], [], [], [], []], day(2, 1), finish);
+    const week = new G.CustomWorkWeek(
+      [[], [], [], [], [], [], []],
+      day(2, 1),
+      finish,
+    );
     expect(week.finish).toBe(finish);
   });
 });
 
 describe('Collection (GC.Spread.Sheets.GanttSheet.Collection)', () => {
-  const rules = () => new Collection<TaskbarStyleRule>([
-    new TaskbarStyleRule('a'), new TaskbarStyleRule('b'),
-  ]);
+  const rules = () =>
+    new Collection<TaskbarStyleRule>([
+      new TaskbarStyleRule('a'),
+      new TaskbarStyleRule('b'),
+    ]);
   it('length reports the item count', () => {
     expect(rules().length).toBe(2);
   });
@@ -330,7 +368,9 @@ describe('TaskbarStyleRule (GC.Spread.Sheets.GanttSheet.TaskbarStyleRule)', () =
     const rule = new G.TaskbarStyleRule('R');
     expect(rule.style).toBeUndefined();
     rule.style = { taskbarStyle: { color: 'red' } };
-    expect((rule.style as { taskbarStyle: { color: string } }).taskbarStyle.color).toBe('red');
+    expect(
+      (rule.style as { taskbarStyle: { color: string } }).taskbarStyle.color,
+    ).toBe('red');
   });
   it('typeName stores and answers the serialized rule type', () => {
     const rule = new G.TaskbarStyleRule('R');
@@ -356,7 +396,11 @@ describe('TaskbarStyleRule (GC.Spread.Sheets.GanttSheet.TaskbarStyleRule)', () =
     const rule = new G.TaskbarStyleRule('R');
     rule.style = { taskbarStyle: { color: 'red' } };
     rule.typeName = 'CustomRule';
-    expect(rule.toJSON()).toEqual({ name: 'R', style: { taskbarStyle: { color: 'red' } }, typeName: 'CustomRule' });
+    expect(rule.toJSON()).toEqual({
+      name: 'R',
+      style: { taskbarStyle: { color: 'red' } },
+      typeName: 'CustomRule',
+    });
   });
   it('fromJSON restores the style of a serialized rule', () => {
     const source = new G.TaskbarStyleRule('R');
@@ -377,7 +421,12 @@ describe('Project (GC.Spread.Sheets.GanttSheet.Project)', () => {
   it('tasks answers the flat task list', () => {
     const { project } = gantt();
     expect(project.tasks.length).toBe(4); // the root project task is part of the list
-    expect(project.tasks.map(t => t.name)).toEqual(['Plan', 'Phase', 'Design', 'Build']);
+    expect(project.tasks.map((t) => t.name)).toEqual([
+      'Plan',
+      'Phase',
+      'Design',
+      'Build',
+    ]);
   });
   it('tasksSorted answers the row order after sort', () => {
     const { project } = gantt();
@@ -447,8 +496,10 @@ describe('Project (GC.Spread.Sheets.GanttSheet.Project)', () => {
   it('addTasks appends tasks and answers them', () => {
     const { project } = gantt();
     const before = project.count;
-    const added = project.addTasks([{ name: 'Ship', start: day(1, 15), duration: 1 }]);
-    expect(added.map(t => t.name)).toEqual(['Ship']);
+    const added = project.addTasks([
+      { name: 'Ship', start: day(1, 15), duration: 1 },
+    ]);
+    expect(added.map((t) => t.name)).toEqual(['Ship']);
     expect(project.count).toBe(before + 1);
   });
   it('insertTasks places tasks before a task number', () => {
@@ -458,7 +509,9 @@ describe('Project (GC.Spread.Sheets.GanttSheet.Project)', () => {
   });
   it('insertTasksByRow places tasks before a grid row', () => {
     const { project } = gantt();
-    project.insertTasksByRow(1, [{ name: 'Top', start: day(1, 5), duration: 1 }]);
+    project.insertTasksByRow(1, [
+      { name: 'Top', start: day(1, 5), duration: 1 },
+    ]);
     expect(project.getTaskByRow(1).name).toBe('Top');
   });
   it('getTask answers the task by its number', () => {
@@ -482,14 +535,19 @@ describe('Project (GC.Spread.Sheets.GanttSheet.Project)', () => {
   });
   it('indentTasks nests a task under its predecessor', () => {
     const { project } = gantt();
-    project.addTasks([{ name: 'Extra', mode: 'Manual', start: day(1, 12), duration: '1d' }]);
+    project.addTasks([
+      { name: 'Extra', mode: 'Manual', start: day(1, 12), duration: '1d' },
+    ]);
     project.indentTasks(4);
     expect(project.getTask(4).level).toBe(3); // under Build, its predecessor
-    expect(project.getTask(3).children.map(t => t.name)).toContain('Extra');
+    expect(project.getTask(3).children.map((t) => t.name)).toContain('Extra');
   });
   it('indentTasksByRange nests a range of tasks', () => {
     const { project } = gantt();
-    project.addTasks([{ name: 'E1', mode: 'Manual', start: day(1, 12), duration: '1d' }, { name: 'E2', mode: 'Manual', start: day(1, 13), duration: '1d' }]);
+    project.addTasks([
+      { name: 'E1', mode: 'Manual', start: day(1, 12), duration: '1d' },
+      { name: 'E2', mode: 'Manual', start: day(1, 13), duration: '1d' },
+    ]);
     const before = project.getTask(4).level;
     project.indentTasksByRange(4, 2);
     expect(project.getTask(4).level).toBe(before + 1);
@@ -510,17 +568,21 @@ describe('Project (GC.Spread.Sheets.GanttSheet.Project)', () => {
   it('removeTasks deletes tasks by task number', () => {
     const { project } = gantt();
     project.removeTasks(3);
-    expect(project.tasks.some(t => t.name === 'Build')).toBe(false);
+    expect(project.tasks.some((t) => t.name === 'Build')).toBe(false);
   });
   it('removeTasksByRange deletes a range of tasks', () => {
     const { project } = gantt();
     project.removeTasksByRange(2, 1);
-    expect(project.tasks.map(t => t.name)).toEqual(['Plan', 'Phase', 'Build']);
+    expect(project.tasks.map((t) => t.name)).toEqual([
+      'Plan',
+      'Phase',
+      'Build',
+    ]);
   });
   it('sort orders the row order by the given fields', () => {
     const { project } = gantt();
     project.sort(['name'], [true], false);
-    expect(project.tasksSorted.map(t => t?.name)[0]).toBe('Build');
+    expect(project.tasksSorted.map((t) => t?.name)[0]).toBe('Build');
   });
   it('suspendSchedule batches the reschedules', () => {
     const { project } = gantt();
@@ -564,8 +626,11 @@ describe('Task (GC.Spread.Sheets.GanttSheet.Task)', () => {
   });
   it('children answers the direct child tasks', () => {
     const { project } = gantt();
-    expect(project.getTask(1).children.map(t => t.name)).toEqual(['Design', 'Build']);
-    expect(project.root.children.map(t => t.name)).toEqual(['Phase']);
+    expect(project.getTask(1).children.map((t) => t.name)).toEqual([
+      'Design',
+      'Build',
+    ]);
+    expect(project.root.children.map((t) => t.name)).toEqual(['Phase']);
   });
   it('isSummary reads true for tasks with children', () => {
     const { project } = gantt();
@@ -574,7 +639,9 @@ describe('Task (GC.Spread.Sheets.GanttSheet.Task)', () => {
   });
   it('isMilestone reads true for zero-duration tasks', () => {
     const { project } = gantt();
-    const milestone = project.addTasks([{ name: 'Go', start: day(2, 1), duration: 0 }])[0] as Task;
+    const milestone = project.addTasks([
+      { name: 'Go', start: day(2, 1), duration: 0 },
+    ])[0] as Task;
     expect(milestone.isMilestone).toBe(true);
   });
   it('isNormal reads true for ordinary (non-summary, non-milestone) tasks', () => {

@@ -15,7 +15,13 @@ export function pivotClassContractDocs(): Map<string, string> {
   })) {
     docs.set(`GC.Spread.Pivot.${name}`, originalDeclarationDoc(name, file));
   }
-  docs.set('GC.Spread.Pivot.PivotTable.PivotTableViewManager', originalDeclarationDoc('PivotTableViewManager', 'pivot/views.ts'));
-  docs.set('GC.Spread.Sheets.PivotTableManager', originalDeclarationDoc('PivotTableManager', 'pivot/manager.ts'));
+  docs.set(
+    'GC.Spread.Pivot.PivotTable.PivotTableViewManager',
+    originalDeclarationDoc('PivotTableViewManager', 'pivot/views.ts'),
+  );
+  docs.set(
+    'GC.Spread.Sheets.PivotTableManager',
+    originalDeclarationDoc('PivotTableManager', 'pivot/manager.ts'),
+  );
   return docs;
 }

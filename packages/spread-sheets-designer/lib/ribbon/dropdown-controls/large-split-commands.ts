@@ -11,19 +11,18 @@
  * menu.
  */
 const TRIAL_LARGE_SPLIT_COMMANDS = new Set([
-  "pasteAll",
-  "insertTable",
-  "insertPivotTable",
-  "editingAutoSum",
-  "formulaAutoSum",
-  "dataValidation",
-  "templateDesignMode",
-  "focusCell",
-  "bringShapeForwardGroup",
-  "sendShapeBackwardGroup",
+  'pasteAll',
+  'insertTable',
+  'insertPivotTable',
+  'editingAutoSum',
+  'formulaAutoSum',
+  'dataValidation',
+  'templateDesignMode',
+  'focusCell',
+  'bringShapeForwardGroup',
+  'sendShapeBackwardGroup',
 ]);
 
 export function isTrialLargeSplit(name: string): boolean {
   return TRIAL_LARGE_SPLIT_COMMANDS.has(name);
 }
-

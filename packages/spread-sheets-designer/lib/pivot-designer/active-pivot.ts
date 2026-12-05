@@ -1,6 +1,6 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import type { PivotTable } from "./types.ts";
-import { activeSheet, topCell } from "../commands/base.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import type { PivotTable } from './types.ts';
+import { activeSheet, topCell } from '../commands/base.ts';
 
 /* ------------------------------------------------------------ active pivot --- */
 
@@ -24,7 +24,8 @@ export function hasActivePivot(d: Designer): boolean {
 export function allPivots(d: Designer): PivotTable[] {
   const wb = d.getWorkbook();
   const out: PivotTable[] = [];
-  for (let i = 0; i < wb.getSheetCount(); i++) out.push(...wb.getSheet(i).pivotTables.all());
+  for (let i = 0; i < wb.getSheetCount(); i++)
+    out.push(...wb.getSheet(i).pivotTables.all());
   return out;
 }
 
@@ -44,7 +45,9 @@ export function pivotPanelTable(d: Designer): PivotTable | null {
 
 /** Unique pivot-table name for a new pivot ('PivotTable1', … like the trial). */
 export function nextPivotName(d: Designer): string {
-  const used = new Set(allPivots(d).map((pivot) => String(pivot.name()).toLowerCase()));
+  const used = new Set(
+    allPivots(d).map((pivot) => String(pivot.name()).toLowerCase()),
+  );
   for (let n = 1; n < 10_000; n++) {
     const name = `PivotTable${n}`;
     if (!used.has(name.toLowerCase())) return name;

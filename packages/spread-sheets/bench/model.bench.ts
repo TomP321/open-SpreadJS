@@ -13,7 +13,9 @@ describe('model performance', () => {
     for (let r = 0; r < 200_000; r++) sheet.setValue(r, 0, r);
   });
   bench('setValue: 200k scattered rows across 50 columns', () => {
-    const sheet = new Worksheet(); sheet.setRowCount(1_000_000); sheet.setColumnCount(16384);
+    const sheet = new Worksheet();
+    sheet.setRowCount(1_000_000);
+    sheet.setColumnCount(16384);
     for (let r = 0; r < 200_000; r++) sheet.setValue(r, r % 50, r);
   });
   bench('getValue: 200k numbers', () => {
@@ -27,5 +29,7 @@ describe('model performance', () => {
       sheet._rowLayout().indexAtOffset(r * 1940);
     }
   });
-  bench('toJSON: 100k populated cells', () => { serial.toJSON(); });
+  bench('toJSON: 100k populated cells', () => {
+    serial.toJSON();
+  });
 });

@@ -3,8 +3,14 @@ import { canonicalizeStyleSlots } from './style-slots.ts';
 import { hashSlots, sameSlots } from './style-hash.ts';
 import { buildStyleRecord } from './style-record.ts';
 
-interface StyleInternEntry { slots: unknown[]; record: Record<string, unknown> }
-const styleRecordInterns = new WeakMap<object, Map<number, StyleInternEntry[]>>();
+interface StyleInternEntry {
+  slots: unknown[];
+  record: Record<string, unknown>;
+}
+const styleRecordInterns = new WeakMap<
+  object,
+  Map<number, StyleInternEntry[]>
+>();
 
 /**
  * TASK 119: `cache` is a per-serialisation-pass memo. A big sheet hands the SAME `Style` objects
@@ -50,15 +56,15 @@ export function styleToJSON(
     return undefined;
   }
   /* TASK 141 (performance regression check): import clones one Style per source record and
-    * copyTo/paste clones one per cell, so a 200k-cell paste carries 200k distinct `Style` objects
-    * whose CONTENTS collapse to a handful of variants. Pre-fix every object was serialised into
-    * its own record and the io writer re-interned identical content per cell (profile
-    * `.probe/t141/p-export2.cpuprofile`: styleToJSON 1.7 s + the io style-key path 1.4 s in the
-    * paste state). With the content key computed above, equal-content styles share ONE record
-    * object — later clones skip the record build entirely and the io writer's per-style-object xf
-    * memo hits the shared instance. Behaviour is unchanged: an interned record serialises to
-    * exactly the same JSON text as the record it replaces, and `styleFromJSON` re-materialises an
-    * independent `Style` per record instance either way. */
+   * copyTo/paste clones one per cell, so a 200k-cell paste carries 200k distinct `Style` objects
+   * whose CONTENTS collapse to a handful of variants. Pre-fix every object was serialised into
+   * its own record and the io writer re-interned identical content per cell (profile
+   * `.probe/t141/p-export2.cpuprofile`: styleToJSON 1.7 s + the io style-key path 1.4 s in the
+   * paste state). With the content key computed above, equal-content styles share ONE record
+   * object — later clones skip the record build entirely and the io writer's per-style-object xf
+   * memo hits the shared instance. Behaviour is unchanged: an interned record serialises to
+   * exactly the same JSON text as the record it replaces, and `styleFromJSON` re-materialises an
+   * independent `Style` per record instance either way. */
   if (slots && cache) {
     if (!interns) styleRecordInterns.set(cache, (interns = new Map()));
     const bucket = interns.get(internHash);

@@ -17,12 +17,18 @@ stubCanvas2d();
 
 function attached() {
   const host = document.createElement('div');
-  Object.defineProperties(host, { clientWidth: { configurable: true, value: 500 }, clientHeight: { configurable: true, value: 320 } });
+  Object.defineProperties(host, {
+    clientWidth: { configurable: true, value: 500 },
+    clientHeight: { configurable: true, value: 320 },
+  });
   document.body.append(host);
   const wb = new Workbook(host);
   const view = wb._renderer();
   if (view) {
-    Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 500 }, clientHeight: { configurable: true, value: 320 } });
+    Object.defineProperties(view.root, {
+      clientWidth: { configurable: true, value: 500 },
+      clientHeight: { configurable: true, value: 320 },
+    });
     view.layout();
     view.computeSlots();
   }
@@ -56,7 +62,9 @@ describe('Workbook data properties (stubs entry burned)', () => {
   });
   it('docProps answers the document properties object with customDocPropsManager', () => {
     const { wb } = attached();
-    expect(wb.docProps.customDocPropsManager).toBeInstanceOf(SS.CustomDocPropsManager);
+    expect(wb.docProps.customDocPropsManager).toBeInstanceOf(
+      SS.CustomDocPropsManager,
+    );
   });
   it('name answers the trial empty workbook name string', () => {
     const { wb } = attached();
@@ -66,7 +74,9 @@ describe('Workbook data properties (stubs entry burned)', () => {
     const { wb } = attached();
     wb.namedCellTemplates.add('tpl', { style: { formatter: '0.00$' } });
     const tpl = wb.namedCellTemplates.get('tpl');
-    expect((tpl?.style as { formatter?: string } | undefined)?.formatter).toBe('0.00$');
+    expect((tpl?.style as { formatter?: string } | undefined)?.formatter).toBe(
+      '0.00$',
+    );
   });
   it('options answers the live workbook options object', () => {
     const { wb } = attached();
@@ -97,8 +107,12 @@ describe('Workbook methods: add*/bind/calculate/change*/clear* (stubs entry burn
   it('addCustomFunction registers a workbook-scope function used by formulas', () => {
     const wb = new Workbook();
     class Adder extends GC.Spread.CalcEngine.Functions.Function {
-      constructor() { super('MYADD', 0, 4); }
-      evaluate(...args: unknown[]): number { return args.reduce<number>((sum, v) => sum + Number(v), 0); }
+      constructor() {
+        super('MYADD', 0, 4);
+      }
+      evaluate(...args: unknown[]): number {
+        return args.reduce<number>((sum, v) => sum + Number(v), 0);
+      }
     }
     wb.addCustomFunction(new Adder());
     wb.getActiveSheet().setFormula(0, 0, '=MYADD(1,2,3)');
@@ -134,13 +148,21 @@ describe('Workbook methods: add*/bind/calculate/change*/clear* (stubs entry burn
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
     function Ex(this: object) {
-      (SS.Sparklines.SparklineEx as unknown as { call(target: object): void }).call(this);
+      (
+        SS.Sparklines.SparklineEx as unknown as { call(target: object): void }
+      ).call(this);
     }
-    Ex.prototype = new (SS.Sparklines.SparklineEx as unknown as new () => object)();
+    Ex.prototype = new (
+      SS.Sparklines.SparklineEx as unknown as new () => object
+    )();
     (Ex.prototype as unknown as { typeName: string }).typeName = 'ExSparkline';
-    (Ex.prototype as unknown as { createFunction: () => unknown }).createFunction = function () {
+    (
+      Ex.prototype as unknown as { createFunction: () => unknown }
+    ).createFunction = function () {
       const fn = new GC.Spread.CalcEngine.Functions.Function('CIRCW', 0, 0);
-      (fn as unknown as { evaluate: () => unknown }).evaluate = () => ({ radius: 5 });
+      (fn as unknown as { evaluate: () => unknown }).evaluate = () => ({
+        radius: 5,
+      });
       return fn;
     };
     (Ex.prototype as unknown as { paint: () => void }).paint = () => undefined;
@@ -183,8 +205,12 @@ describe('Workbook methods: add*/bind/calculate/change*/clear* (stubs entry burn
   it('clearCustomFunctions removes workbook-scope functions', () => {
     const wb = new Workbook();
     class F3 extends GC.Spread.CalcEngine.Functions.Function {
-      constructor() { super('f3', 1, 1); }
-      evaluate(x: unknown): number { return Number(x); }
+      constructor() {
+        super('f3', 1, 1);
+      }
+      evaluate(x: unknown): number {
+        return Number(x);
+      }
     }
     wb.addCustomFunction(new F3());
     wb.clearCustomFunctions();
@@ -211,8 +237,16 @@ describe('Workbook methods: add*/bind/calculate/change*/clear* (stubs entry burn
 describe('Workbook methods: commandManager/dataManager/default*Themes/destroy/export/focus (stubs entry burned)', () => {
   it('commandManager answers the CommandManager bound to the workbook', () => {
     const wb = new Workbook();
-    expect(wb.commandManager()).toBeInstanceOf(GC.Spread.Commands.CommandManager);
-    expect((wb.commandManager() as unknown as { context: InstanceType<typeof Workbook> }).context).toBe(wb);
+    expect(wb.commandManager()).toBeInstanceOf(
+      GC.Spread.Commands.CommandManager,
+    );
+    expect(
+      (
+        wb.commandManager() as unknown as {
+          context: InstanceType<typeof Workbook>;
+        }
+      ).context,
+    ).toBe(wb);
   });
   it('dataManager answers the GC.Data DataManager of the workbook', () => {
     const wb = new Workbook();
@@ -306,8 +340,12 @@ describe('Workbook methods: fromJSON/getActive*/getCustom*/getExternal/getHost (
   it('getCustomFunction answers workbook-scope functions', () => {
     const wb = new Workbook();
     class F4 extends GC.Spread.CalcEngine.Functions.Function {
-      constructor() { super('f4', 1, 1); }
-      evaluate(x: unknown): number { return Number(x); }
+      constructor() {
+        super('f4', 1, 1);
+      }
+      evaluate(x: unknown): number {
+        return Number(x);
+      }
     }
     wb.addCustomFunction(new F4());
     expect((wb.getCustomFunction('f4') as { name: string }).name).toBe('f4');
@@ -320,12 +358,14 @@ describe('Workbook methods: fromJSON/getActive*/getCustom*/getExternal/getHost (
   it('getCustomNames lists the workbook-scope names', () => {
     const wb = new Workbook();
     wb.addCustomName('LISTA', 'A1:A1', 0, 0);
-    expect(wb.getCustomNames().map(n => n.getName())).toEqual(['LISTA']);
+    expect(wb.getCustomNames().map((n) => n.getName())).toEqual(['LISTA']);
   });
   it('getExternalReferences lists the external workbooks of the calc engine', () => {
     const wb = new Workbook();
     wb.getActiveSheet().setFormula(0, 0, "[BookX.xlsx]'Ext'!A1");
-    expect(wb.getExternalReferences()).toEqual([{ name: 'BookX.xlsx', filePath: '' }]);
+    expect(wb.getExternalReferences()).toEqual([
+      { name: 'BookX.xlsx', filePath: '' },
+    ]);
   });
   it('getHost answers the DOM host of a hosted workbook', () => {
     const { wb, host } = attached();
@@ -349,7 +389,7 @@ describe('Workbook methods: getNamed*/getSheet*/hitTest/import/injectAI/invalida
     const style = new Style();
     style.name = 'listed';
     wb.addNamedStyle(style);
-    expect(wb.getNamedStyles().map(s => s.name)).toEqual(['listed']);
+    expect(wb.getNamedStyles().map((s) => s.name)).toEqual(['listed']);
   });
   it('getSheet answers the model sheet at an index', () => {
     const wb = new Workbook(undefined, { sheetCount: 2 });
@@ -393,11 +433,15 @@ describe('Workbook methods: getNamed*/getSheet*/hitTest/import/injectAI/invalida
     expect(wb.import).toBeUndefined();
     void ssjsonImportShape;
   });
-  const ssjsonImportShape = 'the loaded IO add-on installs import/export/open/save; see packages/spread-sheets-io/test/plugin.test.ts';
+  const ssjsonImportShape =
+    'the loaded IO add-on installs import/export/open/save; see packages/spread-sheets-io/test/plugin.test.ts';
   it('injectAI stores the AI environment without contacting any service', () => {
     const wb = new Workbook();
     let called = 0;
-    wb.injectAI((() => { called++; return { url: 'https://ai.test', apiKey: 'k' }; }) as never);
+    wb.injectAI((() => {
+      called++;
+      return { url: 'https://ai.test', apiKey: 'k' };
+    }) as never);
     expect(called).toBe(0);
     expect(JSON.stringify(wb.toJSON())).not.toContain('"ai"');
   });
@@ -431,7 +475,10 @@ describe('Workbook methods: isPaint/nextControl/open/pageInfo/previous/print/ref
     const infos = wb.pageInfo() as { pages: Record<string, number>[] }[];
     expect(Array.isArray(infos)).toBe(true);
     expect(infos).toHaveLength(wb.getSheetCount());
-    expect(infos[0].pages[0]).toMatchObject({ row: expect.any(Number), column: expect.any(Number) });
+    expect(infos[0].pages[0]).toMatchObject({
+      row: expect.any(Number),
+      column: expect.any(Number),
+    });
   });
   it('previousControl gets and sets the preceding control registration', () => {
     const wb = new Workbook();
@@ -454,8 +501,12 @@ describe('Workbook methods: remove*/repaint/resume*/save*/search/set*/startSheet
   it('removeCustomFunction drops a workbook-scope function', () => {
     const wb = new Workbook();
     class F5 extends GC.Spread.CalcEngine.Functions.Function {
-      constructor() { super('f5', 1, 1); }
-      evaluate(x: unknown): number { return Number(x); }
+      constructor() {
+        super('f5', 1, 1);
+      }
+      evaluate(x: unknown): number {
+        return Number(x);
+      }
     }
     wb.addCustomFunction(new F5());
     wb.removeCustomFunction('f5');
@@ -478,7 +529,10 @@ describe('Workbook methods: remove*/repaint/resume*/save*/search/set*/startSheet
   it('removeSheet deletes a model sheet by index', () => {
     const wb = new Workbook(undefined, { sheetCount: 2 });
     wb.removeSheet(0);
-    expect([wb.getSheetCount(), wb.getActiveSheet().name()]).toEqual([1, 'Sheet2']);
+    expect([wb.getSheetCount(), wb.getActiveSheet().name()]).toEqual([
+      1,
+      'Sheet2',
+    ]);
   });
   it('removeSheetTab deletes a strip sheet tab', () => {
     const wb = new Workbook();
@@ -523,7 +577,13 @@ describe('Workbook methods: remove*/repaint/resume*/save*/search/set*/startSheet
     const { wb } = attached();
     wb.getActiveSheet().setValue(0, 0, 'pdf cell');
     const error = await new Promise<Record<string, unknown>>((resolve) =>
-      wb.savePDF(() => resolve({ unexpected: 'success' }), (e: { errorCode: number; errorMessage: string }) => resolve({ ...e }), undefined, 7));
+      wb.savePDF(
+        () => resolve({ unexpected: 'success' }),
+        (e: { errorCode: number; errorMessage: string }) => resolve({ ...e }),
+        undefined,
+        7,
+      ),
+    );
     expect(error.errorCode).toBeDefined();
     expect(error.unexpected).toBeUndefined();
   });
@@ -534,7 +594,9 @@ describe('Workbook methods: remove*/repaint/resume*/save*/search/set*/startSheet
     const condition = new GC.Spread.Sheets.Search.SearchCondition();
     condition.searchString = 'needle';
     const result = wb.search(condition);
-    expect(result.searchFoundFlag).toBe(GC.Spread.Sheets.Search.SearchFoundFlags.cellText);
+    expect(result.searchFoundFlag).toBe(
+      GC.Spread.Sheets.Search.SearchFoundFlags.cellText,
+    );
     expect([result.foundRowIndex, result.foundColumnIndex]).toEqual([0, 0]);
   });
   it('setActiveSheet activates by name; the trial ignores a sheet object (TASK 158)', () => {
@@ -581,7 +643,10 @@ describe('Workbook methods: toJSON/unbind*/undoManager/updateExternalReference/w
     const wb = new Workbook();
     const handler = () => undefined;
     let hits = 0;
-    const counting = () => { handler(); hits++; };
+    const counting = () => {
+      handler();
+      hits++;
+    };
     wb.bind('ActiveSheetChanged', counting);
     wb.unbind('ActiveSheetChanged', counting);
     wb.addSheet(1, new SS.Worksheet('Unbound'));
@@ -603,14 +668,20 @@ describe('Workbook methods: toJSON/unbind*/undoManager/updateExternalReference/w
     expect(manager).toBeInstanceOf(GC.Spread.Commands.UndoManager);
     expect(wb.undoManager()).toBe(manager);
     wb.getActiveSheet().setValue(0, 0, 'before');
-    wb.commandManager().execute({ cmd: 'editCell', sheetName: wb.getActiveSheet().name(), row: 0, col: 0, newValue: 'after' });
+    wb.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: wb.getActiveSheet().name(),
+      row: 0,
+      col: 0,
+      newValue: 'after',
+    });
     expect(wb.getActiveSheet().getValue(0, 0)).toBe('after');
     expect(manager.undo()).toBe(true);
     expect(wb.getActiveSheet().getValue(0, 0)).toBe('before');
   });
   it('updateExternalReference replaces the cached values of an external workbook', () => {
     const wb = new Workbook();
-    wb.getActiveSheet().setFormula(0, 0, "[BookU.xlsx]Sheet1!A1");
+    wb.getActiveSheet().setFormula(0, 0, '[BookU.xlsx]Sheet1!A1');
     wb.updateExternalReference('BookU.xlsx', { Sheet1: [[42]] });
     wb.calculate();
     expect(wb.getActiveSheet().getValue(0, 0)).toBe(42);

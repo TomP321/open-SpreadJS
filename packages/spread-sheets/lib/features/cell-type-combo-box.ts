@@ -34,31 +34,55 @@ export class ComboBox extends Base {
     return this;
   }
   /** @remarks Opzione memorizzata ma non usata dal menu di scelta. */
-  editable(value?: boolean): unknown { return this.prop('editable', value); }
+  editable(value?: boolean): unknown {
+    return this.prop('editable', value);
+  }
   /** Controlla la visualizzazione: testo invariato, indice dell'elemento a partire da 0 o ricerca per valore dell'elemento. */
-  editorValueType(value?: number): unknown { return this.prop('editorValueType', value); }
+  editorValueType(value?: number): unknown {
+    return this.prop('editorValueType', value);
+  }
   /** @remarks Altezza richiesta della riga in pixel, non applicata dal menu di scelta. */
-  itemHeight(value?: number): unknown { return this.prop('itemHeight', value); }
+  itemHeight(value?: number): unknown {
+    return this.prop('itemHeight', value);
+  }
   /** @remarks Limite memorizzato ma non applicato dal menu del core. */
-  maxDropDownItems(value?: number): unknown { return this.prop('maxDropDownItems', value); }
+  maxDropDownItems(value?: number): unknown {
+    return this.prop('maxDropDownItems', value);
+  }
   /** @remarks Opzione memorizzata; non è implementato un posizionamento alternativo del menu. */
-  allowFloat(value?: boolean): unknown { return this.prop('allowFloat', value); }
+  allowFloat(value?: boolean): unknown {
+    return this.prop('allowFloat', value);
+  }
   /** @remarks Memorizza un descrittore; il menu del core legge direttamente gli elementi senza risolvere il binding. */
-  dataBinding(value?: JsonRecord): unknown { return this.prop('dataBinding', value); }
+  dataBinding(value?: JsonRecord): unknown {
+    return this.prop('dataBinding', value);
+  }
   override fromJSON(settings: unknown): void {
     const json = asRecord(deserializeValue(settings));
-    for (const key of ['items', 'editable', 'editorValueType', 'itemHeight', 'maxDropDownItems', 'allowFloat', 'dataBinding'])
+    for (const key of [
+      'items',
+      'editable',
+      'editorValueType',
+      'itemHeight',
+      'maxDropDownItems',
+      'allowFloat',
+      'dataBinding',
+    ])
       if (json[key] !== undefined) this.props[key] = json[key];
   }
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
-    if (this.props.editorValueType) result.editorValueType = this.props.editorValueType;
+    if (this.props.editorValueType)
+      result.editorValueType = this.props.editorValueType;
     if (asRecord(this.props.items).length) result.items = this.props.items;
-    if (this.props.editable !== undefined && this.props.editable !== true) result.editable = this.props.editable;
+    if (this.props.editable !== undefined && this.props.editable !== true)
+      result.editable = this.props.editable;
     if (this.props.allowFloat === false) result.allowFloat = false;
-    if (this.props.dataBinding) result.dataBinding = clone(this.props.dataBinding);
+    if (this.props.dataBinding)
+      result.dataBinding = clone(this.props.dataBinding);
     if (this.props.itemHeight !== 20) result.itemHeight = this.props.itemHeight;
-    if (this.props.maxDropDownItems !== 20) result.maxDropDownItems = this.props.maxDropDownItems;
+    if (this.props.maxDropDownItems !== 20)
+      result.maxDropDownItems = this.props.maxDropDownItems;
     return result;
   }
   override paint(
@@ -103,8 +127,12 @@ export class ComboBox extends Base {
       return item == null ? '' : String(asRecord(item).text ?? item);
     }
     const item = items.find((candidate) =>
-      typeof candidate === 'object' && candidate ? asRecord(candidate).value === value : candidate === value,
+      typeof candidate === 'object' && candidate
+        ? asRecord(candidate).value === value
+        : candidate === value,
     );
-    return item == null ? String(value ?? '') : String(asRecord(item).text ?? item);
+    return item == null
+      ? String(value ?? '')
+      : String(asRecord(item).text ?? item);
   }
 }

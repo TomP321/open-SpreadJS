@@ -13,15 +13,31 @@ import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 import { SparklineEx } from '../lib/features/sparkline-ex.ts';
 
-const BARCODE = GC.Spread.Sheets.Barcode as unknown as Record<string, new () => {
-  typeName: string;
-  name(): string | undefined;
-  createFunction(): { name: string; minArgs: number; maxArgs: number } | null;
-  paint(context: CanvasRenderingContext2D, value: unknown, x: number, y: number, width: number, height: number): void;
-  toJSON(): Record<string, unknown>;
-  fromJSON(settings: object): void;
-  getBarcodeInfo(): { fnName: string; type: string; minimum: number; maxmum: number; properties: unknown[] };
-}>;
+const BARCODE = GC.Spread.Sheets.Barcode as unknown as Record<
+  string,
+  new () => {
+    typeName: string;
+    name(): string | undefined;
+    createFunction(): { name: string; minArgs: number; maxArgs: number } | null;
+    paint(
+      context: CanvasRenderingContext2D,
+      value: unknown,
+      x: number,
+      y: number,
+      width: number,
+      height: number,
+    ): void;
+    toJSON(): Record<string, unknown>;
+    fromJSON(settings: object): void;
+    getBarcodeInfo(): {
+      fnName: string;
+      type: string;
+      minimum: number;
+      maxmum: number;
+      properties: unknown[];
+    };
+  }
+>;
 
 const SYMBOLOGIES: [string, string][] = [
   ['Codabar', 'BC_CODABAR'],
@@ -72,7 +88,14 @@ describe('Barcode symbology classes', () => {
       copy.fromJSON({ marker: 7 });
       expect((copy as Record<string, unknown>).marker).toBe(7);
       // `paint()` accepts a barcode record without throwing (the base contract).
-      instance.paint(undefined as unknown as CanvasRenderingContext2D, undefined, 0, 0, 10, 10);
+      instance.paint(
+        undefined as unknown as CanvasRenderingContext2D,
+        undefined,
+        0,
+        0,
+        10,
+        10,
+      );
     });
   }
   it('QRCode keeps the trial array-argument slot on its function object', () => {

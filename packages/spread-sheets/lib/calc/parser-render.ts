@@ -8,7 +8,10 @@ export function astToText(node: AstNode, options: LexOptions = {}): string {
 }
 
 /** Canonical number literal -> the culture's decimal form (`1.5` -> `1,5`); no-op for '.' cultures. */
-function localizeNumberRaw(raw: string, language: LanguagePackage | undefined): string {
+function localizeNumberRaw(
+  raw: string,
+  language: LanguagePackage | undefined,
+): string {
   if (!language || language.numberDecimalSeparator === '.') return raw;
   const fixed = /^\.\d/.test(raw) ? `0${raw}` : raw;
   return fixed.replace('.', language.numberDecimalSeparator);
@@ -23,14 +26,17 @@ function render(node: AstNode, options: LexOptions): string {
     case 'string':
       return `"${node.value.replace(/"/g, '""')}"`;
     case 'boolean':
-      if (language) return node.value ? language.trueValue : language.falseValue;
+      if (language)
+        return node.value ? language.trueValue : language.falseValue;
       return node.value ? 'TRUE' : 'FALSE';
     case 'error':
       return node.value;
     case 'missing':
       return '';
     case 'name':
-      return node.sheet ? `${formatSheetName(node.sheet)}!${node.name}` : node.name;
+      return node.sheet
+        ? `${formatSheetName(node.sheet)}!${node.name}`
+        : node.name;
     case 'ref':
       return renderRef(node, options);
     case 'range':

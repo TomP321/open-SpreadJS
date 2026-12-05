@@ -1,10 +1,18 @@
 import { useState, type KeyboardEvent } from 'react';
 import type { CustomOption } from './custom-widgets.tsx';
 
-export function useDialogCombo(value: unknown, options: CustomOption[], onChange: (value: unknown) => void, disabled?: boolean, initialHighlight?: number) {
+export function useDialogCombo(
+  value: unknown,
+  options: CustomOption[],
+  onChange: (value: unknown) => void,
+  disabled?: boolean,
+  initialHighlight?: number,
+) {
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const selectedIndex = options.findIndex((option) => String(option.value) === String(value ?? ''));
+  const selectedIndex = options.findIndex(
+    (option) => String(option.value) === String(value ?? ''),
+  );
   const expanded = open && !disabled;
   const handleOpenChange = (next: boolean): void => {
     if (next) setActiveIndex(initialHighlight ?? Math.max(0, selectedIndex));
@@ -13,7 +21,10 @@ export function useDialogCombo(value: unknown, options: CustomOption[], onChange
   const handlePick = (index: number): void => {
     setOpen(false);
     const option = options[index];
-    if (option && String(option.value) !== String(options[selectedIndex]?.value ?? value)) {
+    if (
+      option &&
+      String(option.value) !== String(options[selectedIndex]?.value ?? value)
+    ) {
       onChange(option.value);
     }
   };
@@ -43,7 +54,8 @@ export function useDialogCombo(value: unknown, options: CustomOption[], onChange
       case 'End':
         setActiveIndex(options.length - 1);
         break;
-      case 'Enter': case ' ':
+      case 'Enter':
+      case ' ':
         handlePick(activeIndex);
         break;
       case 'Escape':
@@ -55,5 +67,13 @@ export function useDialogCombo(value: unknown, options: CustomOption[], onChange
     event.preventDefault();
     event.stopPropagation();
   };
-  return { activeIndex, setActiveIndex, selectedIndex, expanded, handleOpenChange, handlePick, handleKeyDown };
+  return {
+    activeIndex,
+    setActiveIndex,
+    selectedIndex,
+    expanded,
+    handleOpenChange,
+    handlePick,
+    handleKeyDown,
+  };
 }

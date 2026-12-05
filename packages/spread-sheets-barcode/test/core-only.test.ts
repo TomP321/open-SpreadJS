@@ -21,7 +21,19 @@ function evaluate(formula: string): { text: string; value: unknown } {
 }
 
 it('answers #NAME? for every BC_* symbology until the add-in package loads', () => {
-  for (const name of ['BC_QRCODE', 'BC_EAN13', 'BC_EAN8', 'BC_CODABAR', 'BC_CODE39', 'BC_CODE93', 'BC_CODE128', 'BC_GS1_128', 'BC_CODE49', 'BC_PDF417', 'BC_DATAMATRIX'])
+  for (const name of [
+    'BC_QRCODE',
+    'BC_EAN13',
+    'BC_EAN8',
+    'BC_CODABAR',
+    'BC_CODE39',
+    'BC_CODE93',
+    'BC_CODE128',
+    'BC_GS1_128',
+    'BC_CODE49',
+    'BC_PDF417',
+    'BC_DATAMATRIX',
+  ])
     expect(evaluate(`${name}("x")`).text, name).toBe('#NAME?');
   // The engine itself is alive: an ordinary formula still evaluates.
   expect(evaluate('=1+2').value).toBe(3);
@@ -33,7 +45,10 @@ it('exposes the barcode registration only through the hidden hook (public surfac
   expect(keys).not.toContain('_registerBarcodeFunctions');
   expect('registerBarcodeFunctions' in Sheets).toBe(false);
   expect(Sheets.registerBarcodeFunctions).toBeUndefined();
-  const descriptor = Object.getOwnPropertyDescriptor(Sheets, '_registerBarcodeFunctions');
+  const descriptor = Object.getOwnPropertyDescriptor(
+    Sheets,
+    '_registerBarcodeFunctions',
+  );
   expect(typeof descriptor?.value).toBe('function');
   expect(descriptor?.enumerable).toBe(false);
 });

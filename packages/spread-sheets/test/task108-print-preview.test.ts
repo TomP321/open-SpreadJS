@@ -13,28 +13,52 @@ import { GC } from '../lib/main.ts';
 const HOOK = Symbol.for('@sheetsmith/print-preview-api');
 
 interface PreviewApi {
-  collectPrintPages(workbook: unknown, sheetIndexes: number[]): { sheetIndex: number; sheet: unknown; pages: { paperSize: { width: number; height: number } }[] }[];
+  collectPrintPages(
+    workbook: unknown,
+    sheetIndexes: number[],
+  ): {
+    sheetIndex: number;
+    sheet: unknown;
+    pages: { paperSize: { width: number; height: number } }[];
+  }[];
   collectPrintImages(sheet: unknown): string[];
   sheetPrintModels(sheet: unknown): unknown[];
   loadPrintImages(sources: string[]): Promise<Record<string, HTMLImageElement>>;
-  paintPrintPage(ctx: unknown, sheet: unknown, page: unknown, images: Record<string, HTMLImageElement>, pageCount: number): void;
+  paintPrintPage(
+    ctx: unknown,
+    sheet: unknown,
+    page: unknown,
+    images: Record<string, HTMLImageElement>,
+    pageCount: number,
+  ): void;
 }
 
 function previewApi(): PreviewApi {
   const ns = GC.Spread.Sheets.Print as unknown as Record<symbol, unknown>;
   const api = ns[HOOK];
-  expect(api, 'the core installs the print-preview hook on GC.Spread.Sheets.Print').toBeTruthy();
+  expect(
+    api,
+    'the core installs the print-preview hook on GC.Spread.Sheets.Print',
+  ).toBeTruthy();
   return api as PreviewApi;
 }
 
 describe('TASK 108 print-preview hook', { retry: 0 }, () => {
   it('is non-enumerable: Object.keys(Print) stays contract-only', () => {
     expect(Object.keys(GC.Spread.Sheets.Print)).not.toContain(HOOK.toString());
-    expect(Object.getOwnPropertySymbols(GC.Spread.Sheets.Print)).toContain(HOOK);
+    expect(Object.getOwnPropertySymbols(GC.Spread.Sheets.Print)).toContain(
+      HOOK,
+    );
   });
   it('exposes the preview primitives', () => {
     const api = previewApi();
-    for (const member of ['collectPrintPages', 'collectPrintImages', 'sheetPrintModels', 'loadPrintImages', 'paintPrintPage'] as const) {
+    for (const member of [
+      'collectPrintPages',
+      'collectPrintImages',
+      'sheetPrintModels',
+      'loadPrintImages',
+      'paintPrintPage',
+    ] as const) {
       expect(typeof api[member], member).toBe('function');
     }
   });
@@ -43,7 +67,8 @@ describe('TASK 108 print-preview hook', { retry: 0 }, () => {
     host.style.cssText = 'width:800px;height:560px';
     const wb = new GC.Spread.Sheets.Workbook(host, { sheetCount: 1 });
     const sheet = wb.getActiveSheet();
-    for (let r = 0; r < 20; r++) for (let c = 0; c < 6; c++) sheet.setValue(r, c, r * 6 + c);
+    for (let r = 0; r < 20; r++)
+      for (let c = 0; c < 6; c++) sheet.setValue(r, c, r * 6 + c);
     const api = previewApi();
     const runs = api.collectPrintPages(wb, [0]);
     expect(runs.length).toBe(1);
@@ -61,10 +86,17 @@ describe('TASK 108 print-preview hook', { retry: 0 }, () => {
     const ctx = new Proxy({} as Record<string, unknown>, {
       get: (_t, key) => {
         if (key === 'measureText') return () => ({ width: 8 });
-        if (key === 'createLinearGradient' || key === 'createPattern') return () => ({ addColorStop: () => undefined });
-        return (...args: unknown[]) => { calls.push(String(key)); void args; };
+        if (key === 'createLinearGradient' || key === 'createPattern')
+          return () => ({ addColorStop: () => undefined });
+        return (...args: unknown[]) => {
+          calls.push(String(key));
+          void args;
+        };
       },
-      set: (_t, key) => { calls.push('set:' + String(key)); return true; },
+      set: (_t, key) => {
+        calls.push('set:' + String(key));
+        return true;
+      },
     });
     api.paintPrintPage(ctx, sheet, page, {}, runs[0].pages.length);
     expect(calls).toContain('fillRect');

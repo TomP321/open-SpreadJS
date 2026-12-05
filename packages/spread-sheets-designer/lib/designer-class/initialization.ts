@@ -1,24 +1,31 @@
-import type { Designer } from "../designer.ts";
-import { designerCore, sheetsNamespace, type GCRoot } from "../core-internals.ts";
-import { mergeResources } from "../resolve.ts";
-import { syncCalcLanguageDescriptionsForActivePackage } from "../function-library.ts";
-import { takeContextMenu } from "../context-menu-owner.ts";
-import { installDesignerMenuData } from "../context-menu-registry.ts";
-import { installUndoBridge, installFormulaCommit } from "../designer-undo.ts";
-import { installTabRenameAlert } from "../designer-sheet-dialogs.ts";
-import { snapshotChartLauncherState } from "../commands/insert.ts";
-import { designerPrivateState } from "./private-state.ts";
+import type { Designer } from '../designer.ts';
+import {
+  designerCore,
+  sheetsNamespace,
+  type GCRoot,
+} from '../core-internals.ts';
+import { mergeResources } from '../resolve.ts';
+import { syncCalcLanguageDescriptionsForActivePackage } from '../function-library.ts';
+import { takeContextMenu } from '../context-menu-owner.ts';
+import { installDesignerMenuData } from '../context-menu-registry.ts';
+import { installUndoBridge, installFormulaCommit } from '../designer-undo.ts';
+import { installTabRenameAlert } from '../designer-sheet-dialogs.ts';
+import { snapshotChartLauncherState } from '../commands/insert.ts';
+import { designerPrivateState } from './private-state.ts';
 
-export function resolveDesignerHost(host: HTMLDivElement | string): HTMLElement {
+export function resolveDesignerHost(
+  host: HTMLDivElement | string,
+): HTMLElement {
   let element: HTMLElement | null;
-  if (typeof host === "string") {
-    element = typeof document === "undefined" ? null : document.getElementById(host);
+  if (typeof host === 'string') {
+    element =
+      typeof document === 'undefined' ? null : document.getElementById(host);
   } else {
     element = host;
   }
   if (!element)
     throw new Error(
-      `Designer host not found: ${typeof host === "string" ? host : ""}`,
+      `Designer host not found: ${typeof host === 'string' ? host : ''}`,
     );
   return element;
 }
@@ -30,7 +37,7 @@ export function requireDesignerCore(): GCRoot {
   const gc = designerCore();
   if (!gc?.Spread?.Sheets?.Workbook) {
     throw new Error(
-      "GC.Spread.Sheets.Workbook is required before creating a Designer",
+      'GC.Spread.Sheets.Workbook is required before creating a Designer',
     );
   }
   return gc;
@@ -48,11 +55,11 @@ export function initializeDesignerResources(designer: Designer): void {
 export function attachInitialWorkbookHost(designer: Designer): void {
   const state = designerPrivateState(designer);
   const existingHost =
-    typeof state.workbook.getHost === "function"
+    typeof state.workbook.getHost === 'function'
       ? state.workbook.getHost()
       : null;
   if (existingHost && existingHost !== designer.sheetHost) {
-    existingHost.classList.add("gc-designer-sheet");
+    existingHost.classList.add('gc-designer-sheet');
     designer.sheetHost.appendChild(existingHost);
   }
 }
@@ -62,7 +69,11 @@ export function initializeWorkbookBindings(designer: Designer): void {
   state.releaseContextMenu = takeContextMenu(state.workbook.contextMenu);
   // Core menuData is declared with a different entry type; the installer uses
   // the same mutable array and its Designer-specific fields without conversion.
-  installDesignerMenuData(state.workbook.contextMenu as unknown as { menuData: import('../context-menu-registry.ts').DesignerMenuItemData[] });
+  installDesignerMenuData(
+    state.workbook.contextMenu as unknown as {
+      menuData: import('../context-menu-registry.ts').DesignerMenuItemData[];
+    },
+  );
   installUndoBridge(designer);
   installFormulaCommit(designer);
   installTabRenameAlert(designer);

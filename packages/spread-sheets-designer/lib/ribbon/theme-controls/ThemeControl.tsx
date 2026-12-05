@@ -24,24 +24,53 @@ export const ThemeControl: FC<ThemeControlProps> = ({ name, title }) => {
   const designer = useDesigner();
   const large = name === 'ThemeSetting';
   const colors = name === 'ThemeColors';
-  let label = resource(designer, '${res.ribbon.commands.ThemeFontsText}') || 'Fonts';
+  let label =
+    resource(designer, '${res.ribbon.commands.ThemeFontsText}') || 'Fonts';
   let icon = 'ribbon-button-themefonts';
   if (large) {
-    label = resource(designer, '${res.ribbon.commands.ThemeSetting}') || title || 'Themes';
+    label =
+      resource(designer, '${res.ribbon.commands.ThemeSetting}') ||
+      title ||
+      'Themes';
     icon = 'ribbon-thumbnail-themes';
   } else if (colors) {
-    label = resource(designer, '${res.ribbon.commands.ThemeColorsText}') || 'Colors';
+    label =
+      resource(designer, '${res.ribbon.commands.ThemeColorsText}') || 'Colors';
     icon = 'ribbon-button-themecolors';
   }
   const expanded = designer.openMenu?.command === name;
   return (
-    <Tooltip title={title} placement="bottom" zIndex={10001} open={expanded ? false : undefined}>
-      <div role="combobox" aria-label={title} aria-expanded={expanded} tabIndex={-1} data-command={`ribbon.${name}`}
-        className={`gc-designer-ribbon-theme ${THEME_CLASSES[name] ?? ''}`}>
-        <Button type="text" size="small" aria-label={title} aria-haspopup="menu" aria-expanded={expanded}
-          onClick={() => designer.openThemeMenu(name)}>
-          <span className={large ? 'gc-theme-setting-icon-border' : 'gc-theme-sub-icon'}>
-            <DesignerIcon className={icon} size={large ? THEME_ICON : THEME_SMALL_ICON} />
+    <Tooltip
+      title={title}
+      placement="bottom"
+      zIndex={10001}
+      open={expanded ? false : undefined}
+    >
+      <div
+        role="combobox"
+        aria-label={title}
+        aria-expanded={expanded}
+        tabIndex={-1}
+        data-command={`ribbon.${name}`}
+        className={`gc-designer-ribbon-theme ${THEME_CLASSES[name] ?? ''}`}
+      >
+        <Button
+          type="text"
+          size="small"
+          aria-label={title}
+          aria-haspopup="menu"
+          aria-expanded={expanded}
+          onClick={() => designer.openThemeMenu(name)}
+        >
+          <span
+            className={
+              large ? 'gc-theme-setting-icon-border' : 'gc-theme-sub-icon'
+            }
+          >
+            <DesignerIcon
+              className={icon}
+              size={large ? THEME_ICON : THEME_SMALL_ICON}
+            />
           </span>
           <span className="gc-designer-ribbon-text">{label}</span>
           <DropdownTriangle />

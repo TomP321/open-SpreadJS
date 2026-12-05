@@ -1,6 +1,13 @@
 import type { FontParts } from './style-font-types.ts';
 import { internFontPart } from './style-font-intern.ts';
-import { FONT_SIZE_TOKEN, ITALIC_KEYWORD, WEIGHT_KEYWORD, FONT_KEYWORD, FONT_FAMILY_TOKEN, CSS_WIDE_KEYWORD } from './style-font-tokens.ts';
+import {
+  FONT_SIZE_TOKEN,
+  ITALIC_KEYWORD,
+  WEIGHT_KEYWORD,
+  FONT_KEYWORD,
+  FONT_FAMILY_TOKEN,
+  CSS_WIDE_KEYWORD,
+} from './style-font-tokens.ts';
 import { quoteFontFamily } from './style-font-family.ts';
 
 /**
@@ -16,14 +23,21 @@ function assignFontKeywords(parts: FontParts, tokens: string[]): void {
   for (const token of tokens) {
     if (token === 'small-caps') continue;
     if (ITALIC_KEYWORD.test(token)) parts.fontStyle = internFontPart(token);
-    else if (WEIGHT_KEYWORD.test(token)) parts.fontWeight = internFontPart(token);
-    else if (parts.fontWeight === undefined) parts.fontWeight = internFontPart(token);
+    else if (WEIGHT_KEYWORD.test(token))
+      parts.fontWeight = internFontPart(token);
+    else if (parts.fontWeight === undefined)
+      parts.fontWeight = internFontPart(token);
     else parts.fontStyle = internFontPart(token);
   }
 }
 
-const fontParseCache = new Map<string, { parts: FontParts; residual: boolean } | undefined>();
-export function parseFontParts(value: unknown): { parts: FontParts; residual: boolean } | undefined {
+const fontParseCache = new Map<
+  string,
+  { parts: FontParts; residual: boolean } | undefined
+>();
+export function parseFontParts(
+  value: unknown,
+): { parts: FontParts; residual: boolean } | undefined {
   if (typeof value !== 'string') return undefined;
   // TASK 119: pure memo — the renderer re-derives the same handful of shorthands millions of
   // times per large-sheet paint; the parsed parts are interned and never mutated by callers.
@@ -33,7 +47,9 @@ export function parseFontParts(value: unknown): { parts: FontParts; residual: bo
   fontParseCache.set(value, parsed);
   return parsed;
 }
-function parseFontPartsUncached(value: string): { parts: FontParts; residual: boolean } | undefined {
+function parseFontPartsUncached(
+  value: string,
+): { parts: FontParts; residual: boolean } | undefined {
   if (typeof value !== 'string') return undefined;
   const text = value.trim();
   if (!text) return undefined;

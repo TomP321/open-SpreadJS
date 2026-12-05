@@ -29,7 +29,9 @@ function barFor(values: unknown[]): { bar: StatusBar; sheet: Worksheet } {
   const bar = new StatusBarNs.StatusBar(statusHost());
   const wb = new GC.Spread.Sheets.Workbook();
   const sheet = wb.getActiveSheet();
-  values.forEach((value, col) => { if (value !== null) sheet.setValue(0, col, value as never); });
+  values.forEach((value, col) => {
+    if (value !== null) sheet.setValue(0, col, value as never);
+  });
   sheet.setSelection(0, 0, 1, values.length);
   bar.bind(wb);
   return { bar, sheet };
@@ -114,7 +116,14 @@ describe('StatusBar statistics (official battery cases)', () => {
     expect(value(bar, 'average')).toBe('Average: 0.1666666667');
   });
   it('mixed battery row: Min: -0.3333333333, Max: 1e+21, mixed 1e+21 sum/average', () => {
-    const { bar } = barFor([-1 / 3, 2 / 3, 1e21, 1234567890123, 1e-10, 153.33333333333334]);
+    const { bar } = barFor([
+      -1 / 3,
+      2 / 3,
+      1e21,
+      1234567890123,
+      1e-10,
+      153.33333333333334,
+    ]);
     expect(value(bar, 'min')).toBe('Min: -0.3333333333');
     expect(value(bar, 'max')).toBe('Max: 1e+21');
     expect(value(bar, 'sum')).toBe('Sum: 1.000000001e+21');

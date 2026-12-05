@@ -16,7 +16,14 @@ export function walkPrecedents(
         // value* (`=A1:C3`, `=A1:C3*2`, `=-(A1:C3)`): the reference is consumed by
         // the implicit array, not read as a precedent. A range passed to a
         // function, or one side of a union or intersection, is reported.
-        if (operand && !node.wholeCol && !node.wholeRow && !node.colOnly && !node.rowOnly && (node.r2 > node.r1 || node.c2 > node.c1))
+        if (
+          operand &&
+          !node.wholeCol &&
+          !node.wholeRow &&
+          !node.colOnly &&
+          !node.rowOnly &&
+          (node.r2 > node.r1 || node.c2 > node.c1)
+        )
           return;
         refNode(node);
         break;
@@ -24,8 +31,23 @@ export function walkPrecedents(
         nameNode(node);
         break;
       case 'structured': {
-        const areas = engine.resolveStructuredAreas(node.table, node.spec, cell.sheet, cell.row, cell.col);
-        for (const area of areas ?? []) add({ sheet: area.sheet, r1: area.r1, c1: area.c1, r2: area.r2, c2: area.c2, rows: false, cols: false });
+        const areas = engine.resolveStructuredAreas(
+          node.table,
+          node.spec,
+          cell.sheet,
+          cell.row,
+          cell.col,
+        );
+        for (const area of areas ?? [])
+          add({
+            sheet: area.sheet,
+            r1: area.r1,
+            c1: area.c1,
+            r2: area.r2,
+            c2: area.c2,
+            rows: false,
+            cols: false,
+          });
         break;
       }
       case 'range':
@@ -54,7 +76,8 @@ export function walkPrecedents(
         for (const arg of node.args) walk(arg, false);
         break;
       case 'array':
-        for (const item of node.rows) for (const value of item) walk(value, false);
+        for (const item of node.rows)
+          for (const value of item) walk(value, false);
         break;
       case 'spill':
         walk(node.ref, operand);

@@ -9,9 +9,20 @@ export interface DesignerSessionState {
   /** Chart Cut/Copy payload (chart JSON); consumed by paste when a chart is copied. */
   _chartClipboard: { cut: boolean; items: Record<string, unknown>[] } | null;
   /** Custom Sort level list remembered across opens (trial session state). */
-  _sortSettings: { levels: SortLevel[]; hasHeaders: boolean; byRows: boolean } | null;
+  _sortSettings: {
+    levels: SortLevel[];
+    hasHeaders: boolean;
+    byRows: boolean;
+  } | null;
   /** Last `Series` dialog options; the trial reuses them on the next open (not re-derived from the selection). */
-  _seriesSettings: { seriesIn: string; type: string; unit: string; trend: boolean; step: string; stop: string } | null;
+  _seriesSettings: {
+    seriesIn: string;
+    type: string;
+    unit: string;
+    trend: boolean;
+    step: string;
+    stop: string;
+  } | null;
   /** Sheets whose Page Layout defaults have been synced into printInfo (trial parity). */
   _pageSetupSynced: WeakSet<object>;
   _protectedWorkbook: boolean;
@@ -41,7 +52,12 @@ export interface DesignerSessionState {
    */
   _pivotFieldListFollow: boolean;
   /** Open chevron menu of a field-list panel item (page pixel anchor). */
-  _pivotItemMenu: { fieldName: string; x: number; y: number; nonce: number } | null;
+  _pivotItemMenu: {
+    fieldName: string;
+    x: number;
+    y: number;
+    nonce: number;
+  } | null;
   /** Command names recently run through executeCommand, most recent first (feeds the Command Palette). */
   _recentCommands: string[];
   _formulaInsertion: { text: string; nonce: number } | null;

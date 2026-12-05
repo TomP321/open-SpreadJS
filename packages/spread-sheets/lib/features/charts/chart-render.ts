@@ -18,8 +18,14 @@ export function renderChart(receiver: Chart, view: WorkbookRenderer): void {
   if (!state._canvas) return;
   const width = Math.max(1, Math.round(Number(state.width()) * view.zoom));
   const height = Math.max(1, Math.round(Number(state.height()) * view.zoom));
-  const dpr = Math.min(2, (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) || 1);
-  if (state._canvas.width !== Math.round(width * dpr) || state._canvas.height !== Math.round(height * dpr)) {
+  const dpr = Math.min(
+    2,
+    (typeof devicePixelRatio === 'number' ? devicePixelRatio : 1) || 1,
+  );
+  if (
+    state._canvas.width !== Math.round(width * dpr) ||
+    state._canvas.height !== Math.round(height * dpr)
+  ) {
     state._canvas.width = Math.round(width * dpr);
     state._canvas.height = Math.round(height * dpr);
   }

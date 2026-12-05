@@ -1,6 +1,11 @@
 import { useCallback, useRef, type FC, type MouseEvent } from 'react';
 import { Slider } from 'antd';
-import { ZOOM_MIN, ZOOM_MAX, zoomSliderX, zoomSliderValueAt } from './status-bar-zoom-model.ts';
+import {
+  ZOOM_MIN,
+  ZOOM_MAX,
+  zoomSliderX,
+  zoomSliderValueAt,
+} from './status-bar-zoom-model.ts';
 
 interface StatusBarZoomSliderProps {
   label: string;
@@ -22,7 +27,11 @@ function trackPosition(zoom: number): number {
   return Math.min(125, legacyPosition + 6);
 }
 
-export const StatusBarZoomSlider: FC<StatusBarZoomSliderProps> = ({ label, zoom, onZoom }) => {
+export const StatusBarZoomSlider: FC<StatusBarZoomSliderProps> = ({
+  label,
+  zoom,
+  onZoom,
+}) => {
   const cleanup = useRef<(() => void) | null>(null);
   const handleMount = useCallback((element: HTMLDivElement | null): void => {
     if (!element) cleanup.current?.();
@@ -37,11 +46,16 @@ export const StatusBarZoomSlider: FC<StatusBarZoomSliderProps> = ({ label, zoom,
     cleanup.current?.();
     const track = event.currentTarget.getBoundingClientRect();
     if (track.width <= 0) return;
-    const handle = event.currentTarget.querySelector<HTMLElement>('[role="slider"]');
-    const dragging = event.target instanceof Node && !!handle?.contains(event.target);
+    const handle =
+      event.currentTarget.querySelector<HTMLElement>('[role="slider"]');
+    const dragging =
+      event.target instanceof Node && !!handle?.contains(event.target);
     handle?.focus({ preventScroll: true });
-    const apply = (clientX: number): void => onZoom(zoomSliderValueAt(clientX, track.left, track.width));
-    const move = (moveEvent: globalThis.MouseEvent): void => { if (dragging) apply(moveEvent.clientX); };
+    const apply = (clientX: number): void =>
+      onZoom(zoomSliderValueAt(clientX, track.left, track.width));
+    const move = (moveEvent: globalThis.MouseEvent): void => {
+      if (dragging) apply(moveEvent.clientX);
+    };
     const up = (upEvent: globalThis.MouseEvent): void => {
       cleanup.current?.();
       if (!dragging) apply(upEvent.clientX);
@@ -62,7 +76,12 @@ export const StatusBarZoomSlider: FC<StatusBarZoomSliderProps> = ({ label, zoom,
     // existing mapping so arrow keys always advance beyond the end/centre plateaus.
     let value = zoomSliderValueAt(next, 0, 125);
     const direction = Math.sign(next - position);
-    while (direction && direction * (value - zoom) <= 0 && next > 0 && next < 125) {
+    while (
+      direction &&
+      direction * (value - zoom) <= 0 &&
+      next > 0 &&
+      next < 125
+    ) {
       next += direction;
       value = zoomSliderValueAt(next, 0, 125);
     }
@@ -70,7 +89,11 @@ export const StatusBarZoomSlider: FC<StatusBarZoomSliderProps> = ({ label, zoom,
   };
 
   return (
-    <div ref={handleMount} className="gc-statusbar-slider-back" onMouseDownCapture={handleMouseDown}>
+    <div
+      ref={handleMount}
+      className="gc-statusbar-slider-back"
+      onMouseDownCapture={handleMouseDown}
+    >
       <Slider
         min={0}
         max={125}

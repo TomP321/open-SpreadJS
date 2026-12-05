@@ -43,8 +43,13 @@ describe('TASK 75 outline + autofit serialisation', () => {
     sheet.rowOutlines.group(1, 2);
     const before = sheet.toJSON().rowOutlines as { items: unknown[] };
     expect(before.items.length).toBe(3);
-    (sheet.rowOutlines as unknown as { _touchSummaryMarker(i: number): void })._touchSummaryMarker(1);
-    const after = sheet.toJSON().rowOutlines as { items: ({ level: number; collapsed: boolean } | null)[]; itemsData?: { index: number; count: number; info: { level: number } }[] };
+    (
+      sheet.rowOutlines as unknown as { _touchSummaryMarker(i: number): void }
+    )._touchSummaryMarker(1);
+    const after = sheet.toJSON().rowOutlines as {
+      items: ({ level: number; collapsed: boolean } | null)[];
+      itemsData?: { index: number; count: number; info: { level: number } }[];
+    };
     expect(after.items.length).toBe(4);
     expect(after.items[3]).toMatchObject({ level: -1, collapsed: false });
     expect(after.itemsData).toEqual([
@@ -59,8 +64,13 @@ describe('TASK 75 outline + autofit serialisation', () => {
     // 9pt→17, 11pt→21, 12pt→22, 16pt→29, 20pt→35, 11pt 3 lines→57, 6 lines→111).
     const sheet = new Worksheet('Data');
     // jsdom has no canvas 2D; supply the text-measuring context autoFit needs.
-    (sheet as unknown as { measureContext: () => CanvasRenderingContext2D }).measureContext = () =>
-      ({ font: '', measureText: (text: string) => ({ width: String(text).length * 6 }) }) as unknown as CanvasRenderingContext2D;
+    (
+      sheet as unknown as { measureContext: () => CanvasRenderingContext2D }
+    ).measureContext = () =>
+      ({
+        font: '',
+        measureText: (text: string) => ({ width: String(text).length * 6 }),
+      }) as unknown as CanvasRenderingContext2D;
     sheet.setValue(1, 1, 'plain');
     sheet.autoFitRow(1);
     const fitted = sheet.toJSON().rows as ({ size?: number } | null)[];
@@ -85,7 +95,9 @@ describe('TASK 75 outline + autofit serialisation', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setFormula(0, 0, '=1/0');
     const node = sheet.toJSON();
-    const table = (node.data as { dataTable: Record<string, Record<string, JsonRecord>> }).dataTable;
+    const table = (
+      node.data as { dataTable: Record<string, Record<string, JsonRecord>> }
+    ).dataTable;
     const value = table['0']['0'].value as JsonRecord;
     expect(table['0']['0'].formula).toBe('1/0');
     expect(Object.keys(value).sort()).toEqual(['_code', '_error', 'zYr']);

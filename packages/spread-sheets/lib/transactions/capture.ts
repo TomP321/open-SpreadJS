@@ -7,17 +7,25 @@ export function snapshotCells(sheet: Worksheet): Map<string, CellData> {
   const out = new Map<string, CellData>();
   const area = sheet.areas.get(VIEW);
   if (!area) return out;
-  for (const [row, col, cell] of area.cells.entries()) out.set(`${row},${col}`, clone(cell));
+  for (const [row, col, cell] of area.cells.entries())
+    out.set(`${row},${col}`, clone(cell));
   return out;
 }
 
 /** Cloned cell records for the cells inside a rectangle (existing cells only). */
-export function captureRect(sheet: Worksheet, row: number, col: number, rowCount: number, colCount: number): Map<string, CellData> {
+export function captureRect(
+  sheet: Worksheet,
+  row: number,
+  col: number,
+  rowCount: number,
+  colCount: number,
+): Map<string, CellData> {
   const out = new Map<string, CellData>();
   const area = sheet.areas.get(VIEW);
   if (!area) return out;
   for (const [r, c, cell] of area.cells.entries()) {
-    if (r >= row && r < row + rowCount && c >= col && c < col + colCount) out.set(`${r},${c}`, clone(cell));
+    if (r >= row && r < row + rowCount && c >= col && c < col + colCount)
+      out.set(`${r},${c}`, clone(cell));
   }
   return out;
 }

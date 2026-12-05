@@ -7,10 +7,24 @@ import { paintCircle, paintRimmedLight, paintDiamond } from './glyph-light.ts';
 import { paintSymbolCircle, paintSymbol } from './glyph-symbol.ts';
 import { paintRatings, paintQuarters, paintBoxes } from './glyph-rating.ts';
 import { paintLegacyArrowSet } from './glyph-legacy-arrow-set.ts';
-import { iconSetCount, threeColorPalette, threeSymbol, threeTriangle, fourCirclePalette, fourLightPalette } from './glyph-icon-selection.ts';
+import {
+  iconSetCount,
+  threeColorPalette,
+  threeSymbol,
+  threeTriangle,
+  fourCirclePalette,
+  fourLightPalette,
+} from './glyph-icon-selection.ts';
 
 /** Draws one conditional-formatting icon-set glyph in an 18 CSS-pixel box. */
-export function drawIconSet(ctx: CanvasRenderingContext2D, iconSet: number, index: number, x: number, y: number, size: number): void {
+export function drawIconSet(
+  ctx: CanvasRenderingContext2D,
+  iconSet: number,
+  index: number,
+  x: number,
+  y: number,
+  size: number,
+): void {
   const count = iconSetCount(iconSet);
   const last = count - 1;
   const position = Math.max(0, Math.min(last, Math.round(index)));
@@ -27,7 +41,14 @@ export function drawIconSet(ctx: CanvasRenderingContext2D, iconSet: number, inde
       paintLegacyArrowSet(ctx, iconSet, count, position, cx, cy, size);
       break;
     case 2:
-      paintTriangle(ctx, cx, cy, size, threeTriangle(position), threeColorPalette(position));
+      paintTriangle(
+        ctx,
+        cx,
+        cy,
+        size,
+        threeTriangle(position),
+        threeColorPalette(position),
+      );
       break;
     case 3:
       paintStar(ctx, cx, cy, size, position);
@@ -47,7 +68,14 @@ export function drawIconSet(ctx: CanvasRenderingContext2D, iconSet: number, inde
       else paintCircle(ctx, cx, cy, half * 0.88, GREEN);
       break;
     case 8:
-      paintSymbolCircle(ctx, cx, cy, size, threeSymbol(position), threeColorPalette(position));
+      paintSymbolCircle(
+        ctx,
+        cx,
+        cy,
+        size,
+        threeSymbol(position),
+        threeColorPalette(position),
+      );
       break;
     case 9:
       paintSymbol(
@@ -61,25 +89,13 @@ export function drawIconSet(ctx: CanvasRenderingContext2D, iconSet: number, inde
       );
       break;
     case 12:
-      paintCircle(
-        ctx,
-        cx,
-        cy,
-        half * 0.84,
-        fourCirclePalette(position),
-      );
+      paintCircle(ctx, cx, cy, half * 0.84, fourCirclePalette(position));
       break;
     case 13:
       paintRatings(ctx, x, y, size, 4, position);
       break;
     case 14:
-      paintCircle(
-        ctx,
-        cx,
-        cy,
-        half * 0.84,
-        fourLightPalette(position),
-      );
+      paintCircle(ctx, cx, cy, half * 0.84, fourLightPalette(position));
       break;
     case 17:
       paintRatings(ctx, x, y, size, 5, position);

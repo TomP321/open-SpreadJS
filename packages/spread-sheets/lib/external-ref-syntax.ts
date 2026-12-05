@@ -9,12 +9,19 @@ export function unquoteSheetName(name: string): string {
  * Splits a bracketed reference into workbook name and path. Excel writes the
  * path form as `[C:\files\[Book1.xlsx]]`; the bare form has an empty path.
  */
-export function splitExternalReference(bracketed: string): { name: string; path: string } {
+export function splitExternalReference(bracketed: string): {
+  name: string;
+  path: string;
+} {
   const text = bracketed.replace(/^\[/, '').replace(/\]$/, '');
   const nested = /\[([^\[\]]*)\]\s*$/.exec(text);
   if (nested) return { name: nested[1]!, path: text.slice(0, nested.index) };
   const separator = Math.max(text.lastIndexOf('\\'), text.lastIndexOf('/'));
-  if (separator >= 0) return { name: text.slice(separator + 1), path: text.slice(0, separator + 1) };
+  if (separator >= 0)
+    return {
+      name: text.slice(separator + 1),
+      path: text.slice(0, separator + 1),
+    };
   return { name: text, path: '' };
 }
 
@@ -36,7 +43,11 @@ export function looksExternal(bracketed: string): boolean {
     // Excel writes the path form as `[C:\dir\[Book1.xlsx]]`: the part in front of
     // the nested bracket is a directory path, and a structured column is not.
     const prefix = text.slice(0, nested.index);
-    return !prefix.includes('[') && prefix.length > 0 && (prefix.includes('\\') || prefix.includes('/'));
+    return (
+      !prefix.includes('[') &&
+      prefix.length > 0 &&
+      (prefix.includes('\\') || prefix.includes('/'))
+    );
   }
   return /^[^\[\]#@]*\.[A-Za-z0-9]{2,4}$/.test(text);
 }

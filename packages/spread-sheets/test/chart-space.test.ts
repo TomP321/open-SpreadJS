@@ -5,7 +5,8 @@ const { Workbook } = GC.Spread.Sheets;
 const { ChartType } = GC.Spread.Sheets.Charts;
 
 function chartSpaceOf(chart: any) {
-  return chart.toJSON().shapeData.graphicFrame.graphic.graphicData.chart.chartSpace;
+  return chart.toJSON().shapeData.graphicFrame.graphic.graphicData.chart
+    .chartSpace;
 }
 
 function addChart(sheet: any, type: number, range = 'A1:D4') {
@@ -47,7 +48,9 @@ describe('chartSpace templates', () => {
     // numCache mirrors the sheet values.
     expect(series[0].val.numRef.numCache).toEqual({ formatCode: 'General' });
     expect(space.chart.plotArea.spPr).toEqual({ noFill: true });
-    expect(space.chart.plotArea.axes.map((a: any) => Number(a.AxisType))).toEqual([0, 1]);
+    expect(
+      space.chart.plotArea.axes.map((a: any) => Number(a.AxisType)),
+    ).toEqual([0, 1]);
     expect(space.chart.dispBlanksAs).toBe(1);
   });
 
@@ -60,7 +63,9 @@ describe('chartSpace templates', () => {
       vi.advanceTimersByTime(1500);
       expect(chartSpaceOf(chart).chart.plotArea.spPr.ln).toBeUndefined();
       vi.advanceTimersByTime(700);
-      expect(chartSpaceOf(chart).chart.plotArea.spPr.ln).toEqual({ noFill: true });
+      expect(chartSpaceOf(chart).chart.plotArea.spPr.ln).toEqual({
+        noFill: true,
+      });
     } finally {
       vi.useRealTimers();
     }
@@ -90,7 +95,9 @@ describe('chartSpace templates', () => {
     expect(group.ser[0].invertIfNegative).toBeUndefined();
     sheet.charts.remove('C1');
     const col = addChart(sheet, ChartType.columnClustered);
-    expect(chartSpaceOf(col).chart.plotArea.chartGroups[0].ser[0].invertIfNegative).toBe(false);
+    expect(
+      chartSpaceOf(col).chart.plotArea.chartGroups[0].ser[0].invertIfNegative,
+    ).toBe(false);
   });
 
   it('scatter charts carry value-type x/y axes and xVal/yVal series', () => {
@@ -127,8 +134,20 @@ describe('chart JSON round-trip', () => {
   it('preserves the full chartSpace through workbook JSON', () => {
     const wb = new Workbook();
     const sheet = wb.getSheet(0);
-    sheet.setArray(0, 0, [['', 'Q1'], ['A', 5], ['B', 4]]);
-    const chart = sheet.charts.add('RT', ChartType.columnStacked, 30, 20, 300, 200, 'A1:B3');
+    sheet.setArray(0, 0, [
+      ['', 'Q1'],
+      ['A', 5],
+      ['B', 4],
+    ]);
+    const chart = sheet.charts.add(
+      'RT',
+      ChartType.columnStacked,
+      30,
+      20,
+      300,
+      200,
+      'A1:B3',
+    );
     chart.legend({ position: 5 });
     chart.title({ text: 'Hello' });
     const before = JSON.stringify(chartSpaceOf(chart));

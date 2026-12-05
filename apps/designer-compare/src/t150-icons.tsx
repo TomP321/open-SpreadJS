@@ -7,129 +7,167 @@ import { DesignerIcon } from '../../../packages/spread-sheets-designer/lib/icons
 
 const TABS: Record<string, Array<[string, string]>> = {
   home: [
-      ['gc-accessbar-undo', 'Undo'],
-      ['gc-accessbar-redo', 'Redo'],
-      ['ribbon-button-paste', 'Paste All'],
-      ['ribbon-button-cut', 'Cut'],
-      ['ribbon-button-copy', 'Copy'],
-      ['ribbon-button-formatPainter', 'Format Painter'],
-      ['ribbon-button-increaseFontSize', 'Increase Font Size'],
-      ['ribbon-button-decreaseFontSize', 'Decrease Font Size'],
-      ['ribbon-button-bold', 'Bold'],
-      ['ribbon-button-italic', 'Italic'],
-      ['ribbon-button-underline', 'Underline'],
-      ['ribbon-button-double-underline', 'Double Underline'],
-      ['ribbon-button-border', 'Border'],
-      ['back-color-icon', 'Background Color'],
-      ['fore-color-icon', 'Font Color'],
-      ['ribbon-button-topalign', 'Top Align'],
-      ['ribbon-button-middlealign', 'Middle Align'],
-      ['ribbon-button-bottomalign', 'Bottom Align'],
-      ['ribbon-button-orientation', 'Orientation'],
-      ['ribbon-button-leftalign', 'Left Align'],
-      ['ribbon-button-centeralign', 'Center Align'],
-      ['ribbon-button-rightalign', 'Right Align'],
-      ['ribbon-button-decreaseindent', 'Decrease Indent'],
-      ['ribbon-button-increaseindent', 'Increase Indent'],
-      ['ribbon-button-wraptext', 'Wrap Text'],
-      ['ribbon-button-mergecenter', 'Merge & Center'],
-      ['ribbon-button-percentstyle', 'Percent Style'],
-      ['ribbon-button-commastyle', 'Comma Style'],
-      ['ribbon-button-increasedecimal', 'Increase Decimal'],
-      ['ribbon-button-decreasedecimal', 'Decrease Decimal'],
-      ['ribbon-button-conditionalformat', 'Conditional Format'],
-      ['ribbon-button-formattable', 'Format Table'],
-      ['ribbon-button-cellstyles', 'Cell Styles'],
-      ['ribbon-button-namedcelltemplates', 'Cell Templates'],
-      ['ribbon-button-celltype', 'Cell Editors'],
-      ['ribbon-button-insert', 'Insert'],
-      ['ribbon-button-delete', 'Delete'],
-      ['ribbon-button-format', 'Format'],
-      ['ribbon-button-autosum', 'Sum'],
-      ['ribbon-button-edit-fill', 'Fill'],
-      ['ribbon-button-edit-clear', 'Clear'],
-      ['ribbon-button-sortfilter', 'Sort & Filter'],
-      ['ribbon-button-find', 'Find'],
+    ['gc-accessbar-undo', 'Undo'],
+    ['gc-accessbar-redo', 'Redo'],
+    ['ribbon-button-paste', 'Paste All'],
+    ['ribbon-button-cut', 'Cut'],
+    ['ribbon-button-copy', 'Copy'],
+    ['ribbon-button-formatPainter', 'Format Painter'],
+    ['ribbon-button-increaseFontSize', 'Increase Font Size'],
+    ['ribbon-button-decreaseFontSize', 'Decrease Font Size'],
+    ['ribbon-button-bold', 'Bold'],
+    ['ribbon-button-italic', 'Italic'],
+    ['ribbon-button-underline', 'Underline'],
+    ['ribbon-button-double-underline', 'Double Underline'],
+    ['ribbon-button-border', 'Border'],
+    ['back-color-icon', 'Background Color'],
+    ['fore-color-icon', 'Font Color'],
+    ['ribbon-button-topalign', 'Top Align'],
+    ['ribbon-button-middlealign', 'Middle Align'],
+    ['ribbon-button-bottomalign', 'Bottom Align'],
+    ['ribbon-button-orientation', 'Orientation'],
+    ['ribbon-button-leftalign', 'Left Align'],
+    ['ribbon-button-centeralign', 'Center Align'],
+    ['ribbon-button-rightalign', 'Right Align'],
+    ['ribbon-button-decreaseindent', 'Decrease Indent'],
+    ['ribbon-button-increaseindent', 'Increase Indent'],
+    ['ribbon-button-wraptext', 'Wrap Text'],
+    ['ribbon-button-mergecenter', 'Merge & Center'],
+    ['ribbon-button-percentstyle', 'Percent Style'],
+    ['ribbon-button-commastyle', 'Comma Style'],
+    ['ribbon-button-increasedecimal', 'Increase Decimal'],
+    ['ribbon-button-decreasedecimal', 'Decrease Decimal'],
+    ['ribbon-button-conditionalformat', 'Conditional Format'],
+    ['ribbon-button-formattable', 'Format Table'],
+    ['ribbon-button-cellstyles', 'Cell Styles'],
+    ['ribbon-button-namedcelltemplates', 'Cell Templates'],
+    ['ribbon-button-celltype', 'Cell Editors'],
+    ['ribbon-button-insert', 'Insert'],
+    ['ribbon-button-delete', 'Delete'],
+    ['ribbon-button-format', 'Format'],
+    ['ribbon-button-autosum', 'Sum'],
+    ['ribbon-button-edit-fill', 'Fill'],
+    ['ribbon-button-edit-clear', 'Clear'],
+    ['ribbon-button-sortfilter', 'Sort & Filter'],
+    ['ribbon-button-find', 'Find'],
   ],
   insert: [
-      ['ribbon-button-table', 'Insert Table'],
-      ['ribbon-button-insert-pivot-table', 'Insert PivotTable'],
-      ['ribbon-button-chart', 'Charts'],
-      ['ribbon-button-chart-column', 'Insert Column Or Bar Charts'],
-      ['ribbon-button-chart-treemap', 'Insert Treemap Or Sunburst Charts'],
-      ['ribbon-button-chart-funnel', 'Insert Waterfall, Funnel, Stock Or Radar Chart'],
-      ['ribbon-button-chart-line', 'Insert Line Or Area Charts'],
-      ['ribbon-button-chart-pie', 'Insert Pie Or Doughnut Chart'],
-      ['ribbon-button-chart-combo', 'Insert Combo Chart'],
-      ['ribbon-button-chart-scatter', 'Insert Scatter(X Y) Or Bubble Chart'],
-      ['ribbon-button-barcode', 'Barcode'],
-      ['ribbon-insert-sparkline-gallery', 'Insert Sparkline'],
-      ['ribbon-button-picture-big', 'Insert Picture'],
-      ['ribbon-button-shapes', 'Insert Shapes'],
-      ['ribbon-button-camera-shape', 'Camera'],
-      ['ribbon-button-formControl', 'Insert Form Control'],
-      ['ribbon-button-hyperlink', 'Hyperlink'],
-      ['ribbon-button-checkbox-cell-type', 'CheckBox'],
-      ['ribbon-button-insert-textBox', 'Text Box'],
+    ['ribbon-button-table', 'Insert Table'],
+    ['ribbon-button-insert-pivot-table', 'Insert PivotTable'],
+    ['ribbon-button-chart', 'Charts'],
+    ['ribbon-button-chart-column', 'Insert Column Or Bar Charts'],
+    ['ribbon-button-chart-treemap', 'Insert Treemap Or Sunburst Charts'],
+    [
+      'ribbon-button-chart-funnel',
+      'Insert Waterfall, Funnel, Stock Or Radar Chart',
+    ],
+    ['ribbon-button-chart-line', 'Insert Line Or Area Charts'],
+    ['ribbon-button-chart-pie', 'Insert Pie Or Doughnut Chart'],
+    ['ribbon-button-chart-combo', 'Insert Combo Chart'],
+    ['ribbon-button-chart-scatter', 'Insert Scatter(X Y) Or Bubble Chart'],
+    ['ribbon-button-barcode', 'Barcode'],
+    ['ribbon-insert-sparkline-gallery', 'Insert Sparkline'],
+    ['ribbon-button-picture-big', 'Insert Picture'],
+    ['ribbon-button-shapes', 'Insert Shapes'],
+    ['ribbon-button-camera-shape', 'Camera'],
+    ['ribbon-button-formControl', 'Insert Form Control'],
+    ['ribbon-button-hyperlink', 'Hyperlink'],
+    ['ribbon-button-checkbox-cell-type', 'CheckBox'],
+    ['ribbon-button-insert-textBox', 'Text Box'],
   ],
   formulas: [
-      ['ribbon-button-insertfunction', 'Insert Function'],
-      ['ribbon-button-autosum', 'AutoSum'],
-      ['ribbon-button-financialfunction', 'Financial'],
-      ['ribbon-button-logicalfunction', 'Logical'],
-      ['ribbon-button-textfunction', 'Text'],
-      ['ribbon-button-datetimefunction', 'Date & Time'],
-      ['ribbon-button-lookupreferencefunction', 'Lookup & Reference'],
-      ['ribbon-button-mathtrigfunction', 'Math & Trig'],
-      ['ribbon-button-morefunction', 'More Functions'],
-      ['ribbon-button-namemanager', 'Name Manager'],
-      ['ribbon-show-formulas', 'Show Formulas'],
-      ['gc-formula-editor-panel-ribbon-show', 'Show Formula Editor'],
-      ['ribbon-button-calculationoptions', 'Calculation Options'],
-      ['ribbon-button-calculateNow', 'Calculate Now'],
-      ['ribbon-button-calculateSheet', 'Calculate Sheet'],
+    ['ribbon-button-insertfunction', 'Insert Function'],
+    ['ribbon-button-autosum', 'AutoSum'],
+    ['ribbon-button-financialfunction', 'Financial'],
+    ['ribbon-button-logicalfunction', 'Logical'],
+    ['ribbon-button-textfunction', 'Text'],
+    ['ribbon-button-datetimefunction', 'Date & Time'],
+    ['ribbon-button-lookupreferencefunction', 'Lookup & Reference'],
+    ['ribbon-button-mathtrigfunction', 'Math & Trig'],
+    ['ribbon-button-morefunction', 'More Functions'],
+    ['ribbon-button-namemanager', 'Name Manager'],
+    ['ribbon-show-formulas', 'Show Formulas'],
+    ['gc-formula-editor-panel-ribbon-show', 'Show Formula Editor'],
+    ['ribbon-button-calculationoptions', 'Calculation Options'],
+    ['ribbon-button-calculateNow', 'Calculate Now'],
+    ['ribbon-button-calculateSheet', 'Calculate Sheet'],
   ],
   data: [
-      ['ribbon-button-template', 'Enter Template Design Mode'],
-      ['ribbon-button-editLinks', 'Edit Links'],
-      ['ribbon-button-sortAZ', 'Data: Sort A to Z'],
-      ['ribbon-button-sortZA', 'Data: Sort Z to A'],
-      ['ribbon-button-sort', 'Sort'],
-      ['ribbon-button-filter', 'Filter'],
-      ['ribbon-button-clearfilter', 'Clear'],
-      ['ribbon-button-reapplyfilter', 'Reapply'],
-      ['ribbon-button-textToColumn', 'Text to Columns'],
-      ['gc-ribbon-control-dropdown-datavalidationsmall', 'Data Validation'],
-      ['ribbon-button-remove-duplicates', 'Remove Duplicates'],
-      ['ribbon-button-innerGroup', 'Group'],
-      ['ribbon-button-innerUngroup', 'Ungroup'],
-      ['ribbon-button-subtotal', 'Subtotal'],
-      ['ribbon-button-showdetail', 'Show Detail'],
-      ['ribbon-button-hidedetail', 'Hide Detail'],
-      ['ribbon-button-whatIfAnalysis', 'Try out various values for the formulas in your sheet using Goal Seek and Data Tables.'],
+    ['ribbon-button-template', 'Enter Template Design Mode'],
+    ['ribbon-button-editLinks', 'Edit Links'],
+    ['ribbon-button-sortAZ', 'Data: Sort A to Z'],
+    ['ribbon-button-sortZA', 'Data: Sort Z to A'],
+    ['ribbon-button-sort', 'Sort'],
+    ['ribbon-button-filter', 'Filter'],
+    ['ribbon-button-clearfilter', 'Clear'],
+    ['ribbon-button-reapplyfilter', 'Reapply'],
+    ['ribbon-button-textToColumn', 'Text to Columns'],
+    ['gc-ribbon-control-dropdown-datavalidationsmall', 'Data Validation'],
+    ['ribbon-button-remove-duplicates', 'Remove Duplicates'],
+    ['ribbon-button-innerGroup', 'Group'],
+    ['ribbon-button-innerUngroup', 'Ungroup'],
+    ['ribbon-button-subtotal', 'Subtotal'],
+    ['ribbon-button-showdetail', 'Show Detail'],
+    ['ribbon-button-hidedetail', 'Hide Detail'],
+    [
+      'ribbon-button-whatIfAnalysis',
+      'Try out various values for the formulas in your sheet using Goal Seek and Data Tables.',
+    ],
   ],
 };
 
 function App(): React.ReactElement {
   return (
-    <div style={{ fontFamily: 'Segoe UI, sans-serif', fontSize: 13, margin: 16, color: '#222' }}>
+    <div
+      style={{
+        fontFamily: 'Segoe UI, sans-serif',
+        fontSize: 13,
+        margin: 16,
+        color: '#222',
+      }}
+    >
       <h2>Sheetsmith Designer — ribbon icons (TASK 150 contact sheet)</h2>
       {Object.entries(TABS).map(([tab, items]) => (
         <details key={tab} open>
-          <summary style={{ fontWeight: 600, margin: '12px 0 6px' }}>{tab} ({items.length})</summary>
+          <summary style={{ fontWeight: 600, margin: '12px 0 6px' }}>
+            {tab} ({items.length})
+          </summary>
           <table style={{ borderCollapse: 'collapse' }}>
             <tbody>
               {items.map(([cls, label]) => (
                 <tr key={cls + label} style={{ borderTop: '1px solid #eee' }}>
-                  <td style={{ padding: '3px 10px 3px 0', verticalAlign: 'middle' }}>
-                    <span style={{ display: 'inline-flex', gap: 8, alignItems: 'center', width: 120 }}>
+                  <td
+                    style={{
+                      padding: '3px 10px 3px 0',
+                      verticalAlign: 'middle',
+                    }}
+                  >
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        gap: 8,
+                        alignItems: 'center',
+                        width: 120,
+                      }}
+                    >
                       <DesignerIcon className={cls} size={16} />
                       <DesignerIcon className={cls} size={24} />
-                      <span style={{ transform: 'scale(2)', margin: '0 14px 0 8px' }}><DesignerIcon className={cls} size={16} /></span>
+                      <span
+                        style={{
+                          transform: 'scale(2)',
+                          margin: '0 14px 0 8px',
+                        }}
+                      >
+                        <DesignerIcon className={cls} size={16} />
+                      </span>
                     </span>
                   </td>
-                  <td style={{ padding: '3px 12px', whiteSpace: 'nowrap' }}>{label}</td>
-                  <td style={{ color: '#888', fontFamily: 'monospace' }}>{cls}</td>
+                  <td style={{ padding: '3px 12px', whiteSpace: 'nowrap' }}>
+                    {label}
+                  </td>
+                  <td style={{ color: '#888', fontFamily: 'monospace' }}>
+                    {cls}
+                  </td>
                 </tr>
               ))}
             </tbody>

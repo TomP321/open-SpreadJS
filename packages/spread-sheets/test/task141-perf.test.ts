@@ -42,13 +42,24 @@ it('shares one serialized style record across equal-content Style objects (TASK 
   const elapsed = performance.now() - t0;
 
   type CellRec = { style?: unknown };
-  const sheets = Object.values(json.sheets as Record<string, { data?: { dataTable?: Record<string, CellRec> } }>);
-  const table = (sheets[0].data?.dataTable ?? {}) as Record<string, Record<string, CellRec>>;
+  const sheets = Object.values(
+    json.sheets as Record<
+      string,
+      { data?: { dataTable?: Record<string, CellRec> } }
+    >,
+  );
+  const table = (sheets[0].data?.dataTable ?? {}) as Record<
+    string,
+    Record<string, CellRec>
+  >;
   const identities = new Set<object>();
   let styled = 0;
   for (const row of Object.values(table)) {
     for (const cell of Object.values(row)) {
-      if (cell.style && typeof cell.style === 'object') { styled++; identities.add(cell.style); }
+      if (cell.style && typeof cell.style === 'object') {
+        styled++;
+        identities.add(cell.style);
+      }
     }
   }
   expect(styled).toBe(8000);

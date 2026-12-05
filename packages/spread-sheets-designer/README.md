@@ -92,7 +92,12 @@ L'import registra automaticamente il namespace Designer; con
 `installDesigner(GC)` puoi registrarlo esplicitamente sul core.
 
 ```ts
-import { GC, Designer, Events, findControl } from '@sheetsmith/spread-sheets-designer';
+import {
+  GC,
+  Designer,
+  Events,
+  findControl,
+} from '@sheetsmith/spread-sheets-designer';
 
 const designer = new Designer('designer-host');
 const onReady = () => console.log('Template registrati');
@@ -119,7 +124,12 @@ Per esempio, puoi sostituire il ribbon con una scheda dedicata alla tua applicaz
 senza perdere le definizioni dei comandi standard:
 
 ```ts
-import { Designer, CommandNames, DefaultConfig, type IDesignerConfig } from '@sheetsmith/spread-sheets-designer';
+import {
+  Designer,
+  CommandNames,
+  DefaultConfig,
+  type IDesignerConfig,
+} from '@sheetsmith/spread-sheets-designer';
 
 const config: IDesignerConfig = {
   commandMap: {
@@ -134,14 +144,18 @@ const config: IDesignerConfig = {
     },
   },
   ribbon: {
-    panels: [{
-      id: 'custom',
-      text: 'Azioni',
-      buttonGroups: [{
-        label: 'Foglio',
-        commandGroup: { commands: ['writeCell', CommandNames.FontWeight] },
-      }],
-    }],
+    panels: [
+      {
+        id: 'custom',
+        text: 'Azioni',
+        buttonGroups: [
+          {
+            label: 'Foglio',
+            commandGroup: { commands: ['writeCell', CommandNames.FontWeight] },
+          },
+        ],
+      },
+    ],
     ribbonHeight: 90,
   },
 };
@@ -182,20 +196,33 @@ copia per consultazione o modifica, non l'oggetto registrato. Le funzioni standa
 agiscono sull'ultimo Designer attivo: con più editor usa i metodi dell'istanza.
 
 ```ts
-import { registerTemplate, showDialog, type IDialogTemplate } from '@sheetsmith/spread-sheets-designer';
+import {
+  registerTemplate,
+  showDialog,
+  type IDialogTemplate,
+} from '@sheetsmith/spread-sheets-designer';
 
 const template: IDialogTemplate = {
   templateName: 'editName',
   title: 'Modifica nome',
   content: [{ type: 'TextEditor', bindingPath: 'name', placeholder: 'Nome' }],
-  buttons: [{ text: 'Applica', buttonType: 'Ok' }, { text: 'Annulla', buttonType: 'Cancel' }],
+  buttons: [
+    { text: 'Applica', buttonType: 'Ok' },
+    { text: 'Annulla', buttonType: 'Cancel' },
+  ],
 };
 registerTemplate(template.templateName, template);
 
 // Dopo aver creato il Designer:
-showDialog(template.templateName, { name: 'Ada' }, (data) => {
-  designer.getWorkbook().getActiveSheet().setValue(0, 0, String(data.name));
-}, (error) => console.log(error), (data) => String(data.name).trim().length > 0);
+showDialog(
+  template.templateName,
+  { name: 'Ada' },
+  (data) => {
+    designer.getWorkbook().getActiveSheet().setValue(0, 0, String(data.name));
+  },
+  (error) => console.log(error),
+  (data) => String(data.name).trim().length > 0,
+);
 ```
 
 I dati iniziali vengono copiati all'apertura. Restituisci `false` dalla callback
@@ -205,11 +232,23 @@ di errore. `closeDialog(name, true)` conferma il dialogo attivo,
 `TemplateNames`: controlla `getTemplate(name)` dopo l'inizializzazione prima di usarli.
 
 ```ts
-import { showMessageBox, MessageBoxButtons, MessageBoxIcon, MessageBoxResult } from '@sheetsmith/spread-sheets-designer';
+import {
+  showMessageBox,
+  MessageBoxButtons,
+  MessageBoxIcon,
+  MessageBoxResult,
+} from '@sheetsmith/spread-sheets-designer';
 
-showMessageBox('Applicare le modifiche?', 'Conferma', MessageBoxIcon.info, (result) => {
-  if (result === MessageBoxResult.yes) console.log('Confermato');
-}, () => console.log('Annullato'), MessageBoxButtons.yesNoCancel);
+showMessageBox(
+  'Applicare le modifiche?',
+  'Conferma',
+  MessageBoxIcon.info,
+  (result) => {
+    if (result === MessageBoxResult.yes) console.log('Confermato');
+  },
+  () => console.log('Annullato'),
+  MessageBoxButtons.yesNoCancel,
+);
 ```
 
 Annulla e chiusura richiamano la callback di errore; No è una risposta normale
@@ -246,7 +285,11 @@ array vengono sostituiti e le chiavi omesse conservate. `getResources()`
 restituisce il catalogo corrente, non una copia.
 
 ```ts
-import { englishResources, getResources, setResources } from '@sheetsmith/spread-sheets-designer';
+import {
+  englishResources,
+  getResources,
+  setResources,
+} from '@sheetsmith/spread-sheets-designer';
 
 console.log(englishResources.ribbon.home.bold); // Bold
 setResources({ custom: { greeting: 'Ciao' } });
@@ -264,20 +307,30 @@ Puoi condividere un'istanza già inizializzata con i componenti della tua app:
 
 ```tsx
 import { Button } from 'antd';
-import { DesignerProvider, useDesignerControls, useDesignerVersion } from '@sheetsmith/spread-sheets-designer';
+import {
+  DesignerProvider,
+  useDesignerControls,
+  useDesignerVersion,
+} from '@sheetsmith/spread-sheets-designer';
 
 function DesignerActions() {
   const controls = useDesignerControls();
   const revision = useDesignerVersion();
   return (
-    <Button onClick={() => controls.getWorkbook().getActiveSheet().setValue(0, 0, 'Ciao')}>
+    <Button
+      onClick={() =>
+        controls.getWorkbook().getActiveSheet().setValue(0, 0, 'Ciao')
+      }
+    >
       Scrivi nel foglio (rev. {revision})
     </Button>
   );
 }
 
 // designer è l'istanza già inizializzata.
-<DesignerProvider designer={designer}><DesignerActions /></DesignerProvider>;
+<DesignerProvider designer={designer}>
+  <DesignerActions />
+</DesignerProvider>;
 ```
 
 Il provider non monta, sostituisce o distrugge il Designer: il ciclo di vita è
@@ -300,33 +353,35 @@ function Actions() {
 #### CORRETTO ✅
 
 ```tsx
-<DesignerProvider designer={designer}><Actions /></DesignerProvider>
+<DesignerProvider designer={designer}>
+  <Actions />
+</DesignerProvider>
 ```
 
 ## API principali
 
-| Export | Che cosa fa | Note |
-| --- | --- | --- |
-| `Designer` | Crea l'editor e ospita il workbook | Chiama `destroy()` prima di rimuovere il contenitore |
-| `GC`, `Spread`, `Data`, `Pivot` | Namespace del core condiviso | Nessuna seconda istanza del core |
-| `installDesigner`, `findControl`, `getActiveDesigner` | Registrazione e lookup del Designer | Le funzioni di lookup non sono un registro di tutte le istanze |
-| `Events` | Identificativi degli eventi | Bus condiviso |
-| `DefaultConfig`, `ToolBarModeConfig` | Configurazioni standard e compatta | Non mutare gli oggetti condivisi |
-| `CommandNames` | Identificativi dei comandi | Non tutti i nomi sono implementati |
-| `IDesignerConfig`, `IRibbonPanelConfig`, `IRibbonPanel`, `IButtonGroup`, `ICommandGroup`, `ISidePanel` | Struttura di schede, gruppi e pannelli | La nuova configurazione sostituisce gli array |
-| `ICommand`, `CommandMap`, `CommandType`, `CommandState`, `IDesignerCommandContext`, `IActivationKey` | Definizione e stato dei comandi, contesto delle callback e descrizione dei tasti | Il contesto accede al workbook corrente |
-| `IListItemData`, `IListSubItemData`, `IListGroupItemData`, `IColorGroup` | Descrizione delle voci di menu e delle palette | Le voci possono contenere valori non testuali |
-| `IconType`, `RuleType`, `IRegistry` | Tipi descrittivi per icone colore, formati e mappe di valori | Non sono funzioni runtime |
-| `FileType` | Codici numerici dei formati di file | Non indica la disponibilità di tutti gli import/export |
-| `TemplateNames`, `registerTemplate`, `getTemplate` | Catalogo, registrazione e recupero template | Il lookup restituisce una copia o null |
-| `IDialogTemplate`, `IComponentBaseOption`, `IBindingComponentBaseOption`, `IComponentDialogButtonOption`, `IComponentRenderType`, `ITemplateConfig` | Tipi per descrivere i template e il binding dei controlli | I nomi dei template sono condivisi |
-| `showDialog`, `closeDialog`, `showMessageBox` | Gestione dialoghi sull'istanza attiva | Con più editor usa i metodi d'istanza |
-| `MessageBoxButtons`, `MessageBoxIcon`, `MessageBoxResult` | Pulsanti, icone e risultati delle message box | No è distinto da Cancel |
-| `DesignerConfigProviderTheme` | Configurazione strutturale del tema UI | Compatibile con `ThemeConfig` |
-| `ITheme`, `ThemeTokens` | Tema storico e nomi delle variabili CSS | Solo stato storico e override del contenitore per estensioni |
-| `englishResources`, `getResources`, `setResources` | Catalogo inglese, lettura e merge delle risorse | Registra la lingua prima dell'inizializzazione |
-| `DesignerContext`, `DesignerProvider`, `DesignerProviderProps` | Condivisione di un'istanza esistente in React | Il provider non possiede l'istanza |
-| `useDesignerControls`, `DesignerControls`, `useDesignerVersion` | Accesso programmatico e sottoscrizione alla revisione UI | Richiedono un provider valorizzato |
+| Export                                                                                                                                              | Che cosa fa                                                                      | Note                                                           |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `Designer`                                                                                                                                          | Crea l'editor e ospita il workbook                                               | Chiama `destroy()` prima di rimuovere il contenitore           |
+| `GC`, `Spread`, `Data`, `Pivot`                                                                                                                     | Namespace del core condiviso                                                     | Nessuna seconda istanza del core                               |
+| `installDesigner`, `findControl`, `getActiveDesigner`                                                                                               | Registrazione e lookup del Designer                                              | Le funzioni di lookup non sono un registro di tutte le istanze |
+| `Events`                                                                                                                                            | Identificativi degli eventi                                                      | Bus condiviso                                                  |
+| `DefaultConfig`, `ToolBarModeConfig`                                                                                                                | Configurazioni standard e compatta                                               | Non mutare gli oggetti condivisi                               |
+| `CommandNames`                                                                                                                                      | Identificativi dei comandi                                                       | Non tutti i nomi sono implementati                             |
+| `IDesignerConfig`, `IRibbonPanelConfig`, `IRibbonPanel`, `IButtonGroup`, `ICommandGroup`, `ISidePanel`                                              | Struttura di schede, gruppi e pannelli                                           | La nuova configurazione sostituisce gli array                  |
+| `ICommand`, `CommandMap`, `CommandType`, `CommandState`, `IDesignerCommandContext`, `IActivationKey`                                                | Definizione e stato dei comandi, contesto delle callback e descrizione dei tasti | Il contesto accede al workbook corrente                        |
+| `IListItemData`, `IListSubItemData`, `IListGroupItemData`, `IColorGroup`                                                                            | Descrizione delle voci di menu e delle palette                                   | Le voci possono contenere valori non testuali                  |
+| `IconType`, `RuleType`, `IRegistry`                                                                                                                 | Tipi descrittivi per icone colore, formati e mappe di valori                     | Non sono funzioni runtime                                      |
+| `FileType`                                                                                                                                          | Codici numerici dei formati di file                                              | Non indica la disponibilità di tutti gli import/export         |
+| `TemplateNames`, `registerTemplate`, `getTemplate`                                                                                                  | Catalogo, registrazione e recupero template                                      | Il lookup restituisce una copia o null                         |
+| `IDialogTemplate`, `IComponentBaseOption`, `IBindingComponentBaseOption`, `IComponentDialogButtonOption`, `IComponentRenderType`, `ITemplateConfig` | Tipi per descrivere i template e il binding dei controlli                        | I nomi dei template sono condivisi                             |
+| `showDialog`, `closeDialog`, `showMessageBox`                                                                                                       | Gestione dialoghi sull'istanza attiva                                            | Con più editor usa i metodi d'istanza                          |
+| `MessageBoxButtons`, `MessageBoxIcon`, `MessageBoxResult`                                                                                           | Pulsanti, icone e risultati delle message box                                    | No è distinto da Cancel                                        |
+| `DesignerConfigProviderTheme`                                                                                                                       | Configurazione strutturale del tema UI                                           | Compatibile con `ThemeConfig`                                  |
+| `ITheme`, `ThemeTokens`                                                                                                                             | Tema storico e nomi delle variabili CSS                                          | Solo stato storico e override del contenitore per estensioni   |
+| `englishResources`, `getResources`, `setResources`                                                                                                  | Catalogo inglese, lettura e merge delle risorse                                  | Registra la lingua prima dell'inizializzazione                 |
+| `DesignerContext`, `DesignerProvider`, `DesignerProviderProps`                                                                                      | Condivisione di un'istanza esistente in React                                    | Il provider non possiede l'istanza                             |
+| `useDesignerControls`, `DesignerControls`, `useDesignerVersion`                                                                                     | Accesso programmatico e sottoscrizione alla revisione UI                         | Richiedono un provider valorizzato                             |
 
 ## Migrazione
 
@@ -354,13 +409,13 @@ function Actions() {
 
 ## Formati distribuiti
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/gc.spread.sheets.designer.esm.js` | ESM |
-| `dist/gc.spread.sheets.designer.cjs` | CommonJS |
-| `dist/gc.spread.sheets.designer.all.min.js` | IIFE browser con peer UI inclusi, si registra su `window.GC` esistente |
-| `dist/gc.spread.sheets.designer.d.ts` / `.d.cts` | Dichiarazioni TypeScript |
-| `styles/gc.spread.sheets.designer.min.css`, `...light.min.css`, `...dark.min.css` | Stessi stili strutturali del Designer |
+| Percorso                                                                          | Formato                                                                |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `dist/gc.spread.sheets.designer.esm.js`                                           | ESM                                                                    |
+| `dist/gc.spread.sheets.designer.cjs`                                              | CommonJS                                                               |
+| `dist/gc.spread.sheets.designer.all.min.js`                                       | IIFE browser con peer UI inclusi, si registra su `window.GC` esistente |
+| `dist/gc.spread.sheets.designer.d.ts` / `.d.cts`                                  | Dichiarazioni TypeScript                                               |
+| `styles/gc.spread.sheets.designer.min.css`, `...light.min.css`, `...dark.min.css` | Stessi stili strutturali del Designer                                  |
 
 Licenza MIT (vedi `LICENSE.md`). Icone e note open source: `ICONS.md`.
 

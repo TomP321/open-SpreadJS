@@ -11,7 +11,9 @@
 interface DesignerHost {
   Spread?: {
     Sheets?: {
-      Designer?: { setResources?: (resources: Record<string, unknown>) => void };
+      Designer?: {
+        setResources?: (resources: Record<string, unknown>) => void;
+      };
       DesignerResources?: Record<string, unknown>;
     };
   };
@@ -22,4 +24,5 @@ interface DesignerHost {
 const gcRoot = (globalThis as { GC?: DesignerHost }).GC;
 const sheets = gcRoot?.Spread?.Sheets;
 const resources = sheets?.DesignerResources;
-if (resources && sheets?.Designer?.setResources) sheets.Designer.setResources(resources);
+if (resources && sheets?.Designer?.setResources)
+  sheets.Designer.setResources(resources);

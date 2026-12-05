@@ -1,6 +1,9 @@
 import { useState, type FC, type ReactNode } from 'react';
 import type { Designer as DesignerComponent } from '@mescius/spread-sheets-designer';
-import { DesignerContext, DesignerWriterContext } from '../contexts/DesignerContext.ts';
+import {
+  DesignerContext,
+  DesignerWriterContext,
+} from '../contexts/DesignerContext.ts';
 
 /** Figli che contengono un solo host Designer e i componenti che ne usano l’istanza. */
 export interface DesignerProviderProps {
@@ -20,7 +23,9 @@ export const DesignerProvider: FC<DesignerProviderProps> = ({ children }) => {
   const [designer, setDesigner] = useState<DesignerComponent | null>(null);
   return (
     <DesignerWriterContext.Provider value={setDesigner}>
-      <DesignerContext.Provider value={designer}>{children}</DesignerContext.Provider>
+      <DesignerContext.Provider value={designer}>
+        {children}
+      </DesignerContext.Provider>
     </DesignerWriterContext.Provider>
   );
 };

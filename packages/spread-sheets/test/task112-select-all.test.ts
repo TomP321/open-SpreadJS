@@ -13,11 +13,19 @@ const { Workbook } = GC.Spread.Sheets;
 // when this exists — same shim the t80 rendering-draw tests use.
 (globalThis as Record<string, unknown>).CanvasRenderingContext2D ??= class {};
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
-  value(this: HTMLCanvasElement) { return new Proxy({}, { get: () => () => undefined, set: () => true }) as unknown as CanvasRenderingContext2D; },
+  value(this: HTMLCanvasElement) {
+    return new Proxy(
+      {},
+      { get: () => () => undefined, set: () => true },
+    ) as unknown as CanvasRenderingContext2D;
+  },
   configurable: true,
 });
 
-function attached(): { wb: InstanceType<typeof Workbook>; s: InstanceType<typeof GC.Spread.Sheets.Worksheet> } {
+function attached(): {
+  wb: InstanceType<typeof Workbook>;
+  s: InstanceType<typeof GC.Spread.Sheets.Worksheet>;
+} {
   const host = document.createElement('div');
   const wb = new Workbook(host);
   const view = wb.getActiveSheet()._view()!;
@@ -31,12 +39,18 @@ describe('TASK 112 Ctrl+A', () => {
     // [-1,-1,200,20] with the active cell still D4. The earlier "used range first" expectation was a measurement error
     // (the probe used commandManager().execute('selectAll'), which the official does not register).
     const { wb, s } = attached();
-    s.setArray(0, 0, [['a', 'b'], ['c', 'd']]);
+    s.setArray(0, 0, [
+      ['a', 'b'],
+      ['c', 'd'],
+    ]);
     s.setActiveCell(3, 3);
     const cm = wb.commandManager();
     expect(cm.execute({ cmd: 'selectAll' }), 'first Ctrl+A runs').toBeTruthy();
     expect(s.getSelections()[0]).toMatchObject({ row: -1, col: -1 });
-    expect([s.getActiveRowIndex(), s.getActiveColumnIndex()], 'active cell kept').toEqual([3, 3]);
+    expect(
+      [s.getActiveRowIndex(), s.getActiveColumnIndex()],
+      'active cell kept',
+    ).toEqual([3, 3]);
   });
   it('an empty sheet goes to the whole sheet at once', () => {
     const { wb, s } = attached();

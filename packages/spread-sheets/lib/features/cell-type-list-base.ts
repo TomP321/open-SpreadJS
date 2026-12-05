@@ -21,30 +21,67 @@ export abstract class ItemListBase extends Base {
   items(items?: unknown[]): unknown {
     if (items === undefined) return this.props.items;
     this.props.items = items.map((item) =>
-      item && typeof item === 'object' ? { ...asRecord(item) } : { text: String(item), value: item },
+      item && typeof item === 'object'
+        ? { ...asRecord(item) }
+        : { text: String(item), value: item },
     );
     return this;
   }
-  direction(value?: number): unknown { return this.prop('direction', value); }
-  isFlowLayout(value?: boolean): unknown { return this.prop('isFlowLayout', value); }
-  maxColumnCount(value?: number): unknown { return this.prop('maxColumnCount', value); }
-  maxRowCount(value?: number): unknown { return this.prop('maxRowCount', value); }
-  itemSpacing(value?: JsonRecord): unknown { return this.prop('itemSpacing', value); }
-  boxSize(value?: number | string): unknown { return this.prop('boxSize', value); }
-  textAlign(value?: number): unknown { return this.prop('textAlign', value); }
+  direction(value?: number): unknown {
+    return this.prop('direction', value);
+  }
+  isFlowLayout(value?: boolean): unknown {
+    return this.prop('isFlowLayout', value);
+  }
+  maxColumnCount(value?: number): unknown {
+    return this.prop('maxColumnCount', value);
+  }
+  maxRowCount(value?: number): unknown {
+    return this.prop('maxRowCount', value);
+  }
+  itemSpacing(value?: JsonRecord): unknown {
+    return this.prop('itemSpacing', value);
+  }
+  boxSize(value?: number | string): unknown {
+    return this.prop('boxSize', value);
+  }
+  textAlign(value?: number): unknown {
+    return this.prop('textAlign', value);
+  }
   override fromJSON(settings: unknown): void {
     const json = asRecord(deserializeValue(settings));
-    for (const key of ['items', 'direction', 'isFlowLayout', 'maxColumnCount', 'maxRowCount', 'itemSpacing', 'boxSize', 'textAlign', 'selectedBackColor', 'selectedForeColor', 'padding', 'selectionMode'])
+    for (const key of [
+      'items',
+      'direction',
+      'isFlowLayout',
+      'maxColumnCount',
+      'maxRowCount',
+      'itemSpacing',
+      'boxSize',
+      'textAlign',
+      'selectedBackColor',
+      'selectedForeColor',
+      'padding',
+      'selectionMode',
+    ])
       if (json[key] !== undefined) this.props[key] = json[key];
   }
-  protected itemLayout(x: number, y: number, w: number, h: number): { x: number; y: number; size: number }[] {
+  protected itemLayout(
+    x: number,
+    y: number,
+    w: number,
+    h: number,
+  ): { x: number; y: number; size: number }[] {
     // The list setter supplies an array; JSON restore also preserves raw items rather than normalizing them.
     const count = (this.props.items as unknown[]).length;
     // Spacing is read without coercion to preserve the existing layout for raw JSON values.
-    const spacing = (this.props.itemSpacing as { horizontal?: number; vertical?: number }) ?? {};
+    const spacing =
+      (this.props.itemSpacing as { horizontal?: number; vertical?: number }) ??
+      {};
     const horizontal = spacing.horizontal ?? 5;
     const vertical = spacing.vertical ?? 5;
-    const size = Number(this.props.boxSize) || Math.min(16, Math.max(10, h - 4));
+    const size =
+      Number(this.props.boxSize) || Math.min(16, Math.max(10, h - 4));
     const direction = Number(this.props.direction ?? 0);
     const result: { x: number; y: number; size: number }[] = [];
     if (direction === 0) {

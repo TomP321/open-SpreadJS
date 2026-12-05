@@ -20,19 +20,36 @@ const mac = params.get('mac') === '1' || params.get('platform') === 'mac';
 const win = params.get('platform') === 'win';
 function emulatePlatform() {
   if (mac) {
-    const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-    Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'MacIntel', configurable: true });
-    Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => UA, configurable: true });
+    const UA =
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+    Object.defineProperty(Navigator.prototype, 'platform', {
+      get: () => 'MacIntel',
+      configurable: true,
+    });
+    Object.defineProperty(Navigator.prototype, 'userAgent', {
+      get: () => UA,
+      configurable: true,
+    });
   } else if (win) {
-    const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-    Object.defineProperty(Navigator.prototype, 'platform', { get: () => 'Win32', configurable: true });
-    Object.defineProperty(Navigator.prototype, 'userAgent', { get: () => UA, configurable: true });
+    const UA =
+      'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+    Object.defineProperty(Navigator.prototype, 'platform', {
+      get: () => 'Win32',
+      configurable: true,
+    });
+    Object.defineProperty(Navigator.prototype, 'userAgent', {
+      get: () => UA,
+      configurable: true,
+    });
   }
 }
 
 async function bootSide(host: HTMLElement) {
   emulatePlatform();
-  const result = side === 'official' ? await (await import('./official')).bootOfficial(host) : await (await import('./ours')).bootOurs(host);
+  const result =
+    side === 'official'
+      ? await (await import('./official')).bootOfficial(host)
+      : await (await import('./ours')).bootOurs(host);
   const spread = result.designer.getWorkbook();
   applyWorkbookContract(spread);
   (window as any).__designerCompare = { ...result, spread, ready: true };
@@ -49,7 +66,8 @@ function layout() {
   left.name = 'official';
   left.title = 'official';
   left.src = location.pathname + `?side=official&embed=1${lang}${macParam}`;
-  left.style.cssText = 'flex:1;border:0;border-right:1px solid #888;height:100%';
+  left.style.cssText =
+    'flex:1;border:0;border-right:1px solid #888;height:100%';
   const right = document.createElement('iframe');
   right.name = 'ours';
   right.title = 'ours';

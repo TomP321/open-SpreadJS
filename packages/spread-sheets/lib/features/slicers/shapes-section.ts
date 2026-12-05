@@ -32,13 +32,28 @@ export function slicerShapeEntry(slicer: Slicer, index: number): JsonRecord {
     alt: String(custom.alt ?? ''),
     shapeData: {
       anchorType: 0,
-      startPoint: { row: anchors.row, col: anchors.col, rowOffset: anchors.dy, colOffset: anchors.dx },
-      endPoint: { row: anchors.endRow, col: anchors.endCol, rowOffset: anchors.endDy, colOffset: anchors.endDx },
+      startPoint: {
+        row: anchors.row,
+        col: anchors.col,
+        rowOffset: anchors.dy,
+        colOffset: anchors.dx,
+      },
+      endPoint: {
+        row: anchors.endRow,
+        col: anchors.endCol,
+        rowOffset: anchors.endDy,
+        colOffset: anchors.endDx,
+      },
       editAs: 0,
       graphicFrame: {
         shapeType: SLICER_SHAPE_TYPE,
         nvGraphicFramePr: {
-          cNvPr: { id: index + 2, name: slicer.name(), hidden: false, title: '' },
+          cNvPr: {
+            id: index + 2,
+            name: slicer.name(),
+            hidden: false,
+            title: '',
+          },
           cNvGraphicFramePr: { graphicFrameLocks: { noChangeAspect: false } },
         },
         xfrm: {

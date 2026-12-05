@@ -1,7 +1,17 @@
 import type { Style } from '../primitives.ts';
 import type { PrintTargetContext } from './target-context.ts';
 
-export function paintVisibleLines(ctx: PrintTargetContext, lines: string[], tx: number, ty: number, lineHeight: number, clipX: number, clipRight: number, inset: number, style: Style): void {
+export function paintVisibleLines(
+  ctx: PrintTargetContext,
+  lines: string[],
+  tx: number,
+  ty: number,
+  lineHeight: number,
+  clipX: number,
+  clipRight: number,
+  inset: number,
+  style: Style,
+): void {
   for (const line of lines) {
     // The reference writer DROPS the glyphs that fall outside the printable
     // window instead of clipping them mid-glyph (probes `v2-official-inv.pdf`
@@ -15,14 +25,21 @@ export function paintVisibleLines(ctx: PrintTargetContext, lines: string[], tx: 
     let shown = line;
     let shownX = tx;
     let shownW = fullWidth;
-    if (line && (boxStart < clipX - 0.01 || boxStart + fullWidth > clipRight + 0.01)) {
+    if (
+      line &&
+      (boxStart < clipX - 0.01 || boxStart + fullWidth > clipRight + 0.01)
+    ) {
       const xs: number[] = [0];
-      for (let i = 0; i < line.length; i++) xs.push(ctx.measureText(line.slice(0, i + 1)).width);
+      for (let i = 0; i < line.length; i++)
+        xs.push(ctx.measureText(line.slice(0, i + 1)).width);
       let i0 = -1;
       let i1 = line.length;
       for (let i = 0; i < line.length; i++) {
         if (i0 < 0 && boxStart + xs[i + 1] > clipX) i0 = i;
-        if (i0 >= 0 && boxStart + xs[i] >= clipRight) { i1 = i; break; }
+        if (i0 >= 0 && boxStart + xs[i] >= clipRight) {
+          i1 = i;
+          break;
+        }
       }
       if (i0 < 0) continue;
       shown = line.slice(i0, i1);

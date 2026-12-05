@@ -3,7 +3,8 @@ import { colorObjectToGetter, userColorToObject } from './tokens.ts';
 
 /** chartSpace `c:errBars` entry -> public ErrorBarItem (idempotent). */
 function errBarItemToPublic(eb: JsonRecord): JsonRecord {
-  if (eb.errValType === undefined && eb.valueType !== undefined) return { ...eb };
+  if (eb.errValType === undefined && eb.valueType !== undefined)
+    return { ...eb };
   const ln: JsonRecord = eb.spPr?.ln ?? {};
   const out: JsonRecord = {
     type: Number(eb.errBarType ?? 0),
@@ -11,7 +12,11 @@ function errBarItemToPublic(eb: JsonRecord): JsonRecord {
     noEndCap: eb.noEndCap === true,
   };
   if (eb.errValType !== 0 && eb.val !== undefined) out.value = Number(eb.val);
-  if (eb.plus?.numRef?.f && eb.minus?.numRef?.f) out.custom = { positive: String(eb.plus.numRef.f), negative: String(eb.minus.numRef.f) };
+  if (eb.plus?.numRef?.f && eb.minus?.numRef?.f)
+    out.custom = {
+      positive: String(eb.plus.numRef.f),
+      negative: String(eb.minus.numRef.f),
+    };
   out.style = {
     color: ln.solidFill ? colorObjectToGetter(ln.solidFill) : 'rgb(89,89,89)',
     transparency: 0,
@@ -49,8 +54,18 @@ function errBarItemToOoxml(item: JsonRecord, dir: number): JsonRecord {
   o.spPr = { ln };
   if (Number(item.valueType ?? 1) === 0 && item.custom) {
     const c: JsonRecord = item.custom;
-    o.plus = { numRef: { f: String(c.positive ?? ''), numCache: { formatCode: 'General' } } };
-    o.minus = { numRef: { f: String(c.negative ?? ''), numCache: { formatCode: 'General' } } };
+    o.plus = {
+      numRef: {
+        f: String(c.positive ?? ''),
+        numCache: { formatCode: 'General' },
+      },
+    };
+    o.minus = {
+      numRef: {
+        f: String(c.negative ?? ''),
+        numCache: { formatCode: 'General' },
+      },
+    };
   }
   return o;
 }

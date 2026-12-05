@@ -10,13 +10,22 @@ export const pivotItemJsonMethods = {
     const shown = new Set(this.visibleItems(model));
     // The trial writes `items` in display order but indexes `rowItems` on the
     // canonical ascending list (verified with descending sorts).
-    const ordered = model.isGroup && !model.sortInfo
-      ? this.allItemsOrdered(model)
-      : sortItems(this.cache, model, this.cache.fields[cacheIndex]!.items.slice());
-    const out = ordered.map(item => {
-      const entry: Record<string, unknown> = { calculatedMember: !!field.calcItems?.has(item) };
-      if (!model.isGroup && model.labelFilter && !shown.has(item)) entry.hidden = true;
-      if (this.collapsed.get(model.sourceName)?.has(item)) entry.collapse = true;
+    const ordered =
+      model.isGroup && !model.sortInfo
+        ? this.allItemsOrdered(model)
+        : sortItems(
+            this.cache,
+            model,
+            this.cache.fields[cacheIndex]!.items.slice(),
+          );
+    const out = ordered.map((item) => {
+      const entry: Record<string, unknown> = {
+        calculatedMember: !!field.calcItems?.has(item),
+      };
+      if (!model.isGroup && model.labelFilter && !shown.has(item))
+        entry.hidden = true;
+      if (this.collapsed.get(model.sourceName)?.has(item))
+        entry.collapse = true;
       entry.indexValue = field.itemIndex.get(item);
       return entry;
     });

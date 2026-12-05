@@ -22,7 +22,11 @@ export interface MenuDismissalHost {
   invalidate(): void;
 }
 
-export function dismissRibbonMenu(d: MenuDismissalHost, menu: RibbonMenuState | null, target: HTMLElement | null): void {
+export function dismissRibbonMenu(
+  d: MenuDismissalHost,
+  menu: RibbonMenuState | null,
+  target: HTMLElement | null,
+): void {
   if (!menu || d.openMenu !== menu) return;
   if (target?.closest('.gc-designer-ribbon-dropdown')) {
     d._menuToggleClosedByPress = false;

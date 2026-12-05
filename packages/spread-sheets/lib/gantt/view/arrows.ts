@@ -63,19 +63,45 @@ export function drawDependencyArrows(
   const scale = rowHeight / GANTT_DEFAULT_ROW_HEIGHT;
   ctx.save();
   ctx.beginPath();
-  ctx.rect(options.x, options.bodyTop, options.width + 2, options.bodyBottom - options.bodyTop);
+  ctx.rect(
+    options.x,
+    options.bodyTop,
+    options.width + 2,
+    options.bodyBottom - options.bodyTop,
+  );
   ctx.clip();
   for (const { dependency, fromRow, toRow } of arrows) {
     const isSf = dependency.type === 'SF';
     if ((options.pass === 'over') !== isSf) continue;
     const fromTop = options.rowsTop + fromRow * rowHeight - options.scrollY;
     const toTop = options.rowsTop + toRow * rowHeight - options.scrollY;
-    if (Math.max(fromTop, toTop) + rowHeight < options.bodyTop || Math.min(fromTop, toTop) > options.bodyBottom) continue;
-    const fromGeo = barGeometry(dependency.from, fromTop, rowHeight, options.dateToX);
+    if (
+      Math.max(fromTop, toTop) + rowHeight < options.bodyTop ||
+      Math.min(fromTop, toTop) > options.bodyBottom
+    )
+      continue;
+    const fromGeo = barGeometry(
+      dependency.from,
+      fromTop,
+      rowHeight,
+      options.dateToX,
+    );
     const toGeo = barGeometry(dependency.to, toTop, rowHeight, options.dateToX);
     if (!fromGeo || !toGeo) continue;
-    const { points, head } = arrowRoute(fromGeo, toGeo, dependency.type, scale, toTop);
-    drawArrowPath(ctx, points, head, scale, dependency.type === 'SF' ? GANTT_ARROW_COLOR_SF : GANTT_ARROW_COLOR);
+    const { points, head } = arrowRoute(
+      fromGeo,
+      toGeo,
+      dependency.type,
+      scale,
+      toTop,
+    );
+    drawArrowPath(
+      ctx,
+      points,
+      head,
+      scale,
+      dependency.type === 'SF' ? GANTT_ARROW_COLOR_SF : GANTT_ARROW_COLOR,
+    );
   }
   ctx.restore();
 }

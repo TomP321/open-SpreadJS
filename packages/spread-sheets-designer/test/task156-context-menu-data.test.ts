@@ -10,8 +10,17 @@
  */
 import { describe, expect, it, vi } from 'vitest';
 
-import { applyMenuData, buildContextItems, type ContextItem, type ContextMenuState } from '../lib/context-menu-items.ts';
-import { DESIGNER_MENU_ENTRIES, designerMenuDefaultText, installDesignerMenuData } from '../lib/context-menu-registry.ts';
+import {
+  applyMenuData,
+  buildContextItems,
+  type ContextItem,
+  type ContextMenuState,
+} from '../lib/context-menu-items.ts';
+import {
+  DESIGNER_MENU_ENTRIES,
+  designerMenuDefaultText,
+  installDesignerMenuData,
+} from '../lib/context-menu-registry.ts';
 import { resolveText } from '../lib/resolve.ts';
 import { englishResources } from '../lib/resources.ts';
 
@@ -45,7 +54,10 @@ function fakeDesignerWithMenuData(sheet: any): { d: any; menuData: any[] } {
   const noop = () => undefined;
   const menuData = structuredClone(DESIGNER_MENU_ENTRIES);
   const d = {
-    getWorkbook: () => ({ getActiveSheet: () => sheet, contextMenu: { menuData } }),
+    getWorkbook: () => ({
+      getActiveSheet: () => sheet,
+      contextMenu: { menuData },
+    }),
     executeBuiltin: vi.fn(noop),
     executeSpecial: vi.fn(noop),
     runUndoable: vi.fn(noop),
@@ -70,7 +82,12 @@ function fakeDesignerWithMenuData(sheet: any): { d: any; menuData: any[] } {
     showOutlineColumnDialog: noop,
     showMoveOrCopySheet: noop,
     showUnhideSheet: noop,
-    commentUi: () => ({ openThread: noop, insertComment: noop, editComment: noop, toggleComments: noop }),
+    commentUi: () => ({
+      openThread: noop,
+      insertComment: noop,
+      editComment: noop,
+      toggleComments: noop,
+    }),
     resources: englishResources,
   };
   return { d, menuData };
@@ -104,7 +121,8 @@ function removeEntry(md: any[], name: string): void {
   }
 }
 
-const find = (items: ContextItem[], id: string): ContextItem | undefined => items.find((i) => i.id === id);
+const find = (items: ContextItem[], id: string): ContextItem | undefined =>
+  items.find((i) => i.id === id);
 const texts = (items: ContextItem[]): string[] => items.map((i) => r(i.label));
 
 describe('TASK 156: designer menuData registry (install + apply, trial parity)', () => {
@@ -113,30 +131,61 @@ describe('TASK 156: designer menuData registry (install + apply, trial parity)',
     const menu = { menuData: coreNames.map((name) => ({ name, text: name })) };
     installDesignerMenuData(menu as any);
     expect(menu.menuData.length).toBe(127);
-    expect(menu.menuData[0]).toMatchObject({ name: 'contextMenuCut', text: 'Cut', command: 'contextMenuCut' });
+    expect(menu.menuData[0]).toMatchObject({
+      name: 'contextMenuCut',
+      text: 'Cut',
+      command: 'contextMenuCut',
+    });
     // the four nameless separator rows and the nested lists are part of the registry
-    expect(menu.menuData.filter((i: any) => !i.name && i.text === '').length).toBe(4);
-    const pasteGroup = menu.menuData.find((i: any) => i.name === 'designerPasteAll');
-    expect(pasteGroup).toMatchObject({ text: 'Paste All', group: 'contextMenuPaste' });
-    expect((menu.menuData.find((i: any) => i.name === 'sort') as any).subMenu.map((s: any) => s.name)).toEqual(['contextMenuSortAscend', 'contextMenuSortDescend', 'customSort']);
+    expect(
+      menu.menuData.filter((i: any) => !i.name && i.text === '').length,
+    ).toBe(4);
+    const pasteGroup = menu.menuData.find(
+      (i: any) => i.name === 'designerPasteAll',
+    );
+    expect(pasteGroup).toMatchObject({
+      text: 'Paste All',
+      group: 'contextMenuPaste',
+    });
+    expect(
+      (menu.menuData.find((i: any) => i.name === 'sort') as any).subMenu.map(
+        (s: any) => s.name,
+      ),
+    ).toEqual([
+      'contextMenuSortAscend',
+      'contextMenuSortDescend',
+      'customSort',
+    ]);
     // core defaults are gone (the trial's menuData contains only the designer list)
-    expect(menu.menuData.some((i: any) => i.name === 'gc.spread.copy')).toBe(false);
+    expect(menu.menuData.some((i: any) => i.name === 'gc.spread.copy')).toBe(
+      false,
+    );
   });
 
   it('is idempotent and keeps app customizations of already-installed entries', () => {
     const menu: any = { menuData: [] };
     installDesignerMenuData(menu);
-    (menu.menuData.find((i: any) => i.name === 'contextMenuCopy')).text = 'COPY-X';
+    menu.menuData.find((i: any) => i.name === 'contextMenuCopy').text =
+      'COPY-X';
     installDesignerMenuData(menu);
     expect(menu.menuData.length).toBe(127);
-    expect(menu.menuData.find((i: any) => i.name === 'contextMenuCopy').text).toBe('COPY-X');
+    expect(
+      menu.menuData.find((i: any) => i.name === 'contextMenuCopy').text,
+    ).toBe('COPY-X');
   });
 
   it('honours rename, disable and removal through the public menuData (trial md8)', () => {
     const { d, menuData } = fakeDesignerWithMenuData(fakeSheet());
     menuData.find((i: any) => i.name === 'contextMenuCopy').text = 'COPY-X';
-    menuData.find((i: any) => i.name === 'gc.spread.insertThreadedComment').disable = true;
-    menuData.splice(menuData.findIndex((i: any) => i.name === 'gc.spread.contextMenu.clearContents'), 1);
+    menuData.find(
+      (i: any) => i.name === 'gc.spread.insertThreadedComment',
+    ).disable = true;
+    menuData.splice(
+      menuData.findIndex(
+        (i: any) => i.name === 'gc.spread.contextMenu.clearContents',
+      ),
+      1,
+    );
     const items = applyMenuData(d, buildContextItems(d, cellMenu));
     const labels = texts(items);
     expect(labels).toContain('COPY-X');
@@ -163,22 +212,54 @@ describe('TASK 156: designer menuData registry (install + apply, trial parity)',
     removeEntry(menuData, 'contextMenuSortDescend');
     const items = applyMenuData(d, buildContextItems(d, cellMenu));
     const paste = find(items, 'pasteOptions');
-    expect(paste?.pasteRow?.map((b) => b.id)).toEqual(['pasteAll', 'pasteFormula', 'pasteFormatting', 'pasteValuesFormatting', 'pasteFormulaFormatting']);
+    expect(paste?.pasteRow?.map((b) => b.id)).toEqual([
+      'pasteAll',
+      'pasteFormula',
+      'pasteFormatting',
+      'pasteValuesFormatting',
+      'pasteFormulaFormatting',
+    ]);
     const sort = find(items, 'sort');
-    expect(sort?.submenu?.map((s) => r(s.label))).toEqual(['Sort A to Z', 'Custom Sort...']);
-    expect(sort?.submenu?.find((s) => s.id === 'customSort')?.disabled).toBe(true);
-    const sheet = fakeSheet({ tables: { all: () => [{ name: () => 'Sales', range: () => ({ row: 0, col: 0, rowCount: 4, colCount: 3 }) }] } });
+    expect(sort?.submenu?.map((s) => r(s.label))).toEqual([
+      'Sort A to Z',
+      'Custom Sort...',
+    ]);
+    expect(sort?.submenu?.find((s) => s.id === 'customSort')?.disabled).toBe(
+      true,
+    );
+    const sheet = fakeSheet({
+      tables: {
+        all: () => [
+          {
+            name: () => 'Sales',
+            range: () => ({ row: 0, col: 0, rowCount: 4, colCount: 3 }),
+          },
+        ],
+      },
+    });
     const { d: d2, menuData: md2 } = fakeDesignerWithMenuData(sheet);
     entryOf(md2, 'totalsRow').text = 'TOTALS-Z';
-    const tableItems = applyMenuData(d2, buildContextItems(d2, { kind: 'cell', row: 1, col: 1 }));
+    const tableItems = applyMenuData(
+      d2,
+      buildContextItems(d2, { kind: 'cell', row: 1, col: 1 }),
+    );
     const table = find(tableItems, 'table');
     expect(table?.submenu?.[0]?.label).toBe('TOTALS-Z');
   });
 
   it('hides rows whose mapped entry is missing but never hides unmapped rows', () => {
     const { d, menuData } = fakeDesignerWithMenuData(fakeSheet());
-    for (const name of ['insertDialog', 'deleteDialog', 'richText', 'defaultValue', 'createNamedCellTemplate']) {
-      menuData.splice(menuData.findIndex((i: any) => i.name === name), 1);
+    for (const name of [
+      'insertDialog',
+      'deleteDialog',
+      'richText',
+      'defaultValue',
+      'createNamedCellTemplate',
+    ]) {
+      menuData.splice(
+        menuData.findIndex((i: any) => i.name === name),
+        1,
+      );
     }
     const items = applyMenuData(d, buildContextItems(d, cellMenu));
     const labels = texts(items);
@@ -193,14 +274,40 @@ describe('TASK 156: designer menuData registry (install + apply, trial parity)',
 
   it('maps the per-area row names exactly like the trial registry (spot check)', () => {
     const { d } = fakeDesignerWithMenuData(fakeSheet());
-    const row = applyMenuData(d, buildContextItems(d, { kind: 'row', row: 3, col: -1 }));
-    expect(find(row, 'insert')?.menuName).toBe('gc.spread.contextMenu.insertRows');
+    const row = applyMenuData(
+      d,
+      buildContextItems(d, { kind: 'row', row: 3, col: -1 }),
+    );
+    expect(find(row, 'insert')?.menuName).toBe(
+      'gc.spread.contextMenu.insertRows',
+    );
     expect(find(row, 'size')?.menuName).toBe('rowHeight');
-    const col = applyMenuData(d, buildContextItems(d, { kind: 'col', row: -1, col: 2 }));
-    expect(find(col, 'insert')?.menuName).toBe('gc.spread.contextMenu.insertColumns');
+    const col = applyMenuData(
+      d,
+      buildContextItems(d, { kind: 'col', row: -1, col: 2 }),
+    );
+    expect(find(col, 'insert')?.menuName).toBe(
+      'gc.spread.contextMenu.insertColumns',
+    );
     expect(find(col, 'size')?.menuName).toBe('columnWidth');
-    expect(find(col, 'outlineColumn')?.menuName).toBe('contextMenuOutlineColumn');
+    expect(find(col, 'outlineColumn')?.menuName).toBe(
+      'contextMenuOutlineColumn',
+    );
     // with the untouched registry the menu is complete (nothing filtered)
-    expect(texts(row)).toEqual(['Cut', 'Copy', 'Paste Options:', 'Insert', 'Delete', 'Clear Contents', 'Format Cells...', 'Transform Cells...', 'Tag...', 'Row Height...', 'Hide', 'Unhide', 'Headers...']);
+    expect(texts(row)).toEqual([
+      'Cut',
+      'Copy',
+      'Paste Options:',
+      'Insert',
+      'Delete',
+      'Clear Contents',
+      'Format Cells...',
+      'Transform Cells...',
+      'Tag...',
+      'Row Height...',
+      'Hide',
+      'Unhide',
+      'Headers...',
+    ]);
   });
 });

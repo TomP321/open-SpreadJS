@@ -25,7 +25,15 @@ describe('tablesChanged keeps structured references correct (TASK 141)', () => {
       [20, 'b'],
       [30, 'c'],
     ]);
-    sheet.tables.add('Tbl', 0, 0, 4, 2, ((SS.Tables.TableStyle as unknown as Record<string, unknown>).medium2 as never));
+    sheet.tables.add(
+      'Tbl',
+      0,
+      0,
+      4,
+      2,
+      (SS.Tables.TableStyle as unknown as Record<string, unknown>)
+        .medium2 as never,
+    );
     sheet.setFormula(5, 0, '=SUM(Tbl[Price])');
     wb.calculate();
     expect(sheet.getValue(5, 0)).toBe(60);
@@ -43,7 +51,15 @@ describe('tablesChanged keeps structured references correct (TASK 141)', () => {
       [10, 'a'],
       [20, 'b'],
     ]);
-    sheet.tables.add('Tbl', 0, 0, 3, 2, ((SS.Tables.TableStyle as unknown as Record<string, unknown>).medium2 as never));
+    sheet.tables.add(
+      'Tbl',
+      0,
+      0,
+      3,
+      2,
+      (SS.Tables.TableStyle as unknown as Record<string, unknown>)
+        .medium2 as never,
+    );
     sheet.setFormula(5, 0, '=SUM(Tbl[Price])');
     sheet.setFormula(5, 1, '=SUM(Tbl[Note])');
     wb.calculate();
@@ -70,19 +86,31 @@ describe('tablesChanged keeps structured references correct (TASK 141)', () => {
     wb.resumePaint();
     wb.addSheet(1, new SS.Worksheet('Elenco2'));
     const el = wb.getSheet(1);
-    el.setArray(0, 0, [['Codice', 1], ['A', 2], ['B', 3]]);
-    el.tables.add('TabListino', 0, 0, 3, 2, ((SS.Tables.TableStyle as unknown as Record<string, unknown>).medium2 as never));
+    el.setArray(0, 0, [
+      ['Codice', 1],
+      ['A', 2],
+      ['B', 3],
+    ]);
+    el.tables.add(
+      'TabListino',
+      0,
+      0,
+      3,
+      2,
+      (SS.Tables.TableStyle as unknown as Record<string, unknown>)
+        .medium2 as never,
+    );
     // the dependent is registered with both sheets present (the import order of the real workbook)
     big.setFormula(0, 1, '=SUM(Big!A1:A50000)+Elenco2!$B$1');
     wb.calculate();
-    expect(big.getValue(0, 1)).toBe(50000 * 49999 / 2 + 1);
+    expect(big.getValue(0, 1)).toBe((50000 * 49999) / 2 + 1);
     const times: number[] = [];
     for (let v = 2; v <= 6; v++) {
       const t0 = performance.now();
       el.setValue(0, 1, v); // write into the table header cell (TASK 132 rename path)
       times.push(performance.now() - t0);
       expect(String(el.getValue(0, 1))).toBe(String(v)); // the header write carries the value like the trial
-      expect(Number(big.getValue(0, 1))).toBe(50000 * 49999 / 2 + v); // the incremental flush reached the dependent
+      expect(Number(big.getValue(0, 1))).toBe((50000 * 49999) / 2 + v); // the incremental flush reached the dependent
     }
     const median = times.slice().sort((a, b) => a - b)[2];
     // Generous but discriminating: the fix is ONE re-evaluated SUM (~2-6 ms measured on this

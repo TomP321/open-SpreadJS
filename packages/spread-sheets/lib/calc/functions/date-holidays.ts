@@ -45,7 +45,11 @@ export function isWeekend(date: Date, mask: boolean[]): boolean {
   return mask[date.getDay()]!;
 }
 
-export function holidaySet(args: Args, ctx: EvalContext, index: number): Set<number> {
+export function holidaySet(
+  args: Args,
+  ctx: EvalContext,
+  index: number,
+): Set<number> {
   const set = new Set<number>();
   if (args.isMissing(index)) return set;
   for (const entry of entries(args, ctx, index)) {

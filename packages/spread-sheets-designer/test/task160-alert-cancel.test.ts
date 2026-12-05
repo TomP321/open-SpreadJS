@@ -20,25 +20,56 @@ import { stubCanvas2d } from './canvas-stub.js';
 
 function makeDesigner(): any {
   stubCanvas2d();
-  (globalThis as any).ResizeObserver ??= class { observe(): void {} unobserve(): void {} disconnect(): void {} };
+  (globalThis as any).ResizeObserver ??= class {
+    observe(): void {}
+    unobserve(): void {}
+    disconnect(): void {}
+  };
   const host = document.createElement('div');
   document.body.appendChild(host);
-  Object.defineProperties(host, { clientWidth: { configurable: true, value: 1200 }, clientHeight: { configurable: true, value: 700 } });
+  Object.defineProperties(host, {
+    clientWidth: { configurable: true, value: 1200 },
+    clientHeight: { configurable: true, value: 700 },
+  });
   return new Designer(host);
 }
 
 describe('TASK 160: message-box Cancel is routed as a cancel (not a success)', () => {
-  afterEach(() => { document.body.innerHTML = ''; });
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
 
   it('closeMessageBox(4) (the Cancel button) fires the error callback; 1 fires success(1)', () => {
     const d = makeDesigner();
     const ok: number[] = [];
     let errors = 0;
-    d.showMessageBox('Text', 'Title', 3, (result: number) => { ok.push(result); }, () => { errors += 1; }, MessageBoxButtons.okCancel);
+    d.showMessageBox(
+      'Text',
+      'Title',
+      3,
+      (result: number) => {
+        ok.push(result);
+      },
+      () => {
+        errors += 1;
+      },
+      MessageBoxButtons.okCancel,
+    );
     d.closeMessageBox(4); // the Cancel button result
     expect(ok).toEqual([]);
     expect(errors).toBe(1);
-    d.showMessageBox('Text', 'Title', 3, (result: number) => { ok.push(result); }, () => { errors += 1; }, MessageBoxButtons.okCancel);
+    d.showMessageBox(
+      'Text',
+      'Title',
+      3,
+      (result: number) => {
+        ok.push(result);
+      },
+      () => {
+        errors += 1;
+      },
+      MessageBoxButtons.okCancel,
+    );
     d.closeMessageBox(1); // OK
     expect(ok).toEqual([1]);
     expect(errors).toBe(1);
@@ -48,7 +79,18 @@ describe('TASK 160: message-box Cancel is routed as a cancel (not a success)', (
   it('a yesNoCancel Cancel also resolves through the error path (File-modified abort semantics)', () => {
     const d = makeDesigner();
     let answer = -1;
-    d.showMessageBox('Save changes?', 'SpreadJS Designer', 2, (result: number) => { answer = result; }, () => { answer = 0; }, MessageBoxButtons.yesNoCancel);
+    d.showMessageBox(
+      'Save changes?',
+      'SpreadJS Designer',
+      2,
+      (result: number) => {
+        answer = result;
+      },
+      () => {
+        answer = 0;
+      },
+      MessageBoxButtons.yesNoCancel,
+    );
     d.closeMessageBox(4);
     expect(answer).toBe(0); // abort — as before (the old success(4) callers all treated 4 as abort)
     d.destroy();
@@ -56,11 +98,17 @@ describe('TASK 160: message-box Cancel is routed as a cancel (not a success)', (
 });
 
 describe('TASK 160: the DV alert Cancel/OK answers drive the trial flow through the Designer', () => {
-  afterEach(() => { document.body.innerHTML = ''; });
+  afterEach(() => {
+    document.body.innerHTML = '';
+  });
 
   const setup = (d: any): any => {
     const sheet = d.getWorkbook().getActiveSheet();
-    const dv = GC.Spread.Sheets.DataValidation.createNumberValidator(GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators.between, 1, 10);
+    const dv = GC.Spread.Sheets.DataValidation.createNumberValidator(
+      GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators.between,
+      1,
+      10,
+    );
     dv.errorStyle(GC.Spread.Sheets.DataValidation.ErrorStyle.stop);
     sheet.setDataValidator(0, 0, dv as never);
     sheet.setValue(0, 0, 5);

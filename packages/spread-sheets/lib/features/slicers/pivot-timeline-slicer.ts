@@ -1,17 +1,28 @@
 import { PivotBoundSlicer } from './pivot-bound-slicer.ts';
 import type { PivotTimelineData } from './pivot-timeline-data.ts';
-import { renderTimelineView, paintTimeline, timelineHitTest } from './timeline-view.ts';
+import {
+  renderTimelineView,
+  paintTimeline,
+  timelineHitTest,
+} from './timeline-view.ts';
 import type { TimelineView } from './timeline-view.ts';
 import type { Worksheet } from '../../worksheet.ts';
 import { bindPivotTimeline } from './pivot-timeline-binding.ts';
 import type { JsonRecord } from '../../serialization.ts';
 import { pivotTimelineCacheJson } from './pivot-timeline-cache.ts';
-import { initTimelineExtent, selectTimelineRange, clearTimelineRange } from './pivot-timeline-selection.ts';
+import {
+  initTimelineExtent,
+  selectTimelineRange,
+  clearTimelineRange,
+} from './pivot-timeline-selection.ts';
 import type { SlicerStyle, TimelineStyle } from './styles.ts';
 import type { WorkbookRenderer } from '../../rendering.ts';
 import { timelineToJson, timelineFromListJson } from './pivot-timeline-json.ts';
 
-import { TimelineLevel, initTimelineDefaults } from './pivot-timeline-defaults.ts';
+import {
+  TimelineLevel,
+  initTimelineDefaults,
+} from './pivot-timeline-defaults.ts';
 
 /**
  * Filtro scorrevole per intervallo di date di un campo sorgente della pivot, con raggruppamenti per anno,
@@ -49,9 +60,15 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
     initTimelineExtent(this);
   }
 
-  override nameInFormula(): string { return `NativeTimelineCache_${this.columnNameValue}`; }
-  sourceName(): string { return this.columnNameValue; }
-  protected fieldName(): string { return this.columnNameValue; }
+  override nameInFormula(): string {
+    return `NativeTimelineCache_${this.columnNameValue}`;
+  }
+  sourceName(): string {
+    return this.columnNameValue;
+  }
+  protected fieldName(): string {
+    return this.columnNameValue;
+  }
 
   protected pushSelection(): void {
     this.timelineData?.select(this.selectedFrom, this.selectedTo);
@@ -76,10 +93,16 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
 
   /** Legge o modifica la granularità dei raggruppamenti; i codici non supportati la lasciano invariata. */
   level(value?: number): unknown {
-    if (value === undefined) return Number(this.customProps.level ?? TimelineLevel.months);
+    if (value === undefined)
+      return Number(this.customProps.level ?? TimelineLevel.months);
     const level = Number(value);
-    if (level !== TimelineLevel.years && level !== TimelineLevel.quarters
-      && level !== TimelineLevel.months && level !== TimelineLevel.days) return this;
+    if (
+      level !== TimelineLevel.years &&
+      level !== TimelineLevel.quarters &&
+      level !== TimelineLevel.months &&
+      level !== TimelineLevel.days
+    )
+      return this;
     this.customProps.level = level;
     this._changed('level');
     return this;
@@ -88,18 +111,28 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
   /** Legge o imposta la data più a sinistra tra quelle visualizzate; restituisce undefined finché non viene impostata esplicitamente. */
   scrollPosition(value?: Date): unknown {
     // The trial reports `undefined` until a scroll position has been set.
-    if (value === undefined) return this._scrollSet === null ? undefined : new Date(this._scrollSet);
+    if (value === undefined)
+      return this._scrollSet === null ? undefined : new Date(this._scrollSet);
     const time = value instanceof Date ? value.getTime() : Number(value);
-    if (Number.isFinite(time)) { this._scrollSet = time; this.scrollTime = time; }
+    if (Number.isFinite(time)) {
+      this._scrollSet = time;
+      this.scrollTime = time;
+    }
     this._sheet?._view()?.schedule();
     return this;
   }
 
   private _scrollSet: number | null = null;
 
-  showTimeLevel(value?: boolean): unknown { return this.toggle('showTimeLevel', value); }
-  showSelectionLabel(value?: boolean): unknown { return this.toggle('showSelectionLabel', value); }
-  showHorizontalScrollbar(value?: boolean): unknown { return this.toggle('showHorizontalScrollbar', value); }
+  showTimeLevel(value?: boolean): unknown {
+    return this.toggle('showTimeLevel', value);
+  }
+  showSelectionLabel(value?: boolean): unknown {
+    return this.toggle('showSelectionLabel', value);
+  }
+  showHorizontalScrollbar(value?: boolean): unknown {
+    return this.toggle('showHorizontalScrollbar', value);
+  }
 
   private toggle(key: string, value?: boolean): unknown {
     if (value === undefined) return this.customProps[key] !== false;
@@ -111,11 +144,21 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
   private _changed(propertyName: string): void {
     this._sheet?._view()?.schedule();
     // The host hook is optional for structural worksheet implementations; retain the raw receiver.
-    const sheet = this._sheet as unknown as { _emit?: (type: string, info: unknown) => void };
-    sheet._emit?.('SlicerChanged', { sheet: this._sheet, sheetName: this._sheet?.name(), slicer: this, propertyName });
+    const sheet = this._sheet as unknown as {
+      _emit?: (type: string, info: unknown) => void;
+    };
+    sheet._emit?.('SlicerChanged', {
+      sheet: this._sheet,
+      sheetName: this._sheet?.name(),
+      slicer: this,
+      propertyName,
+    });
   }
 
-  override style(value?: string | SlicerStyle | TimelineStyle, shouldCallback?: boolean): SlicerStyle | this {
+  override style(
+    value?: string | SlicerStyle | TimelineStyle,
+    shouldCallback?: boolean,
+  ): SlicerStyle | this {
     if (value === undefined) return this.resolvedStyle();
     if (typeof value === 'string') {
       this.styleObject = null;
@@ -123,7 +166,8 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
     } else {
       const styleName = value.name();
       this.styleObject = value;
-      if (typeof styleName === 'string' && styleName) this.customProps.style = styleName;
+      if (typeof styleName === 'string' && styleName)
+        this.customProps.style = styleName;
     }
     this._sheet?._view()?.schedule();
     if (shouldCallback !== false) this._changed('style');
@@ -132,16 +176,29 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
 
   /** Paint/update the timeline DOM canvas (renderer hook entry). */
   override _renderSlicer(view: WorkbookRenderer): void {
-    this.timelineView = renderTimelineView(this, view, this.timelineView ?? undefined);
+    this.timelineView = renderTimelineView(
+      this,
+      view,
+      this.timelineView ?? undefined,
+    );
   }
 
   /** Offscreen paint for toImageSrc(). */
-  override _paintInto(ctx: CanvasRenderingContext2D, zoom: number, dpr = 1): void {
+  override _paintInto(
+    ctx: CanvasRenderingContext2D,
+    zoom: number,
+    dpr = 1,
+  ): void {
     const width = Math.max(1, Number(this.width()));
     const height = Math.max(1, Number(this.height()));
     ctx.setTransform(zoom * dpr, 0, 0, zoom * dpr, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    paintTimeline(ctx, this.resolvedStyle(), this, { zoom, width, height, selected: false });
+    paintTimeline(ctx, this.resolvedStyle(), this, {
+      zoom,
+      width,
+      height,
+      selected: false,
+    });
   }
 
   /** Hit test for the compare harness: which block sits at the click offset. */
@@ -160,7 +217,9 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
   }
 
   /** @internal alias used by the view after a level switch. */
-  _selectAllExtent(): void { this._clearAll(); }
+  _selectAllExtent(): void {
+    this._clearAll();
+  }
 
   /** The base list JSON is not applicable (hidden members); write the trial shape. */
   override toJSON(): JsonRecord {
@@ -170,7 +229,11 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
   override fromJSON(json: JsonRecord): void {
     this.fromListJson(json);
     if (json.level !== undefined) this.customProps.level = Number(json.level);
-    for (const key of ['showTimeLevel', 'showSelectionLabel', 'showHorizontalScrollbar'])
+    for (const key of [
+      'showTimeLevel',
+      'showSelectionLabel',
+      'showHorizontalScrollbar',
+    ])
       if (json[key] !== undefined) this.customProps[key] = !!json[key];
     this.timelineData?.refresh();
   }

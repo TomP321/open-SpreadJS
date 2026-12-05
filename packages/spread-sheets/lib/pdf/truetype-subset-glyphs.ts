@@ -1,4 +1,9 @@
-import { readU16, readI16, readU32, type TableRef } from './truetype-subset-io.ts';
+import {
+  readU16,
+  readI16,
+  readU32,
+  type TableRef,
+} from './truetype-subset-io.ts';
 
 /** glyf composite flags (OpenType spec, `Glyph Table`). */
 const COMP_ARG_1_AND_2_ARE_WORDS = 0x0001;
@@ -25,35 +30,63 @@ export interface GlyphRange {
   end: number;
 }
 
-export function readLoca(view: DataView, loca: TableRef, glyf: TableRef, numGlyphs: number, longFormat: boolean): GlyphRange[] {
+export function readLoca(
+  view: DataView,
+  loca: TableRef,
+  glyf: TableRef,
+  numGlyphs: number,
+  longFormat: boolean,
+): GlyphRange[] {
   const ranges: GlyphRange[] = new Array<GlyphRange>(numGlyphs);
-  const entryCount = longFormat ? Math.floor(loca.length / 4) : Math.floor(loca.length / 2);
+  const entryCount = longFormat
+    ? Math.floor(loca.length / 4)
+    : Math.floor(loca.length / 2);
   const entry = (i: number): number =>
-    longFormat ? readU32(view, loca.offset + i * 4) : readU16(view, loca.offset + i * 2) * 2;
+    longFormat
+      ? readU32(view, loca.offset + i * 4)
+      : readU16(view, loca.offset + i * 2) * 2;
   let previous = entry(0);
   for (let i = 0; i < numGlyphs; i++) {
     const next = i + 1 < entryCount ? entry(i + 1) : glyf.length;
-    ranges[i] = { start: glyf.offset + previous, end: Math.min(glyf.offset + next, glyf.offset + glyf.length) };
+    ranges[i] = {
+      start: glyf.offset + previous,
+      end: Math.min(glyf.offset + next, glyf.offset + glyf.length),
+    };
     previous = Math.max(previous, next);
   }
   return ranges;
 }
 
 /** Parse a glyph program: contours/points for simple, components for composite. */
-export function analyzeGlyph(view: DataView, range: GlyphRange): GlyphInfo | null {
+export function analyzeGlyph(
+  view: DataView,
+  range: GlyphRange,
+): GlyphInfo | null {
   const length = range.end - range.start;
-  if (length <= 0) return { contours: 0, points: 0, instructions: 0, components: [] };
+  if (length <= 0)
+    return { contours: 0, points: 0, instructions: 0, components: [] };
   if (length < 10) return null;
   const numberOfContours = readI16(view, range.start);
   if (numberOfContours >= 0) {
     if (length < 12 + numberOfContours * 2) return null;
     let points = 0;
     if (numberOfContours > 0) {
-      const lastEnd = readU16(view, range.start + 10 + (numberOfContours - 1) * 2);
+      const lastEnd = readU16(
+        view,
+        range.start + 10 + (numberOfContours - 1) * 2,
+      );
       points = lastEnd + 1;
     }
-    const instructionLength = readU16(view, range.start + 10 + numberOfContours * 2);
-    return { contours: numberOfContours, points, instructions: instructionLength, components: [] };
+    const instructionLength = readU16(
+      view,
+      range.start + 10 + numberOfContours * 2,
+    );
+    return {
+      contours: numberOfContours,
+      points,
+      instructions: instructionLength,
+      components: [],
+    };
   }
   // Composite: walk the component records.
   const components: number[] = [];

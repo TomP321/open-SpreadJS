@@ -48,9 +48,14 @@ export function incompleteBeta(x: number, a: number, b: number): number {
     return Math.min(1, Math.max(0, 1 - Math.pow(1 - x, b) * sum));
   }
   const factor = Math.exp(
-    lgamma(a + b) - lgamma(a) - lgamma(b) + a * Math.log(x) + b * Math.log(1 - x),
+    lgamma(a + b) -
+      lgamma(a) -
+      lgamma(b) +
+      a * Math.log(x) +
+      b * Math.log(1 - x),
   );
-  if (x < (a + 1) / (a + b + 2)) return (factor * betaContinuedFraction(a, b, x)) / a;
+  if (x < (a + 1) / (a + b + 2))
+    return (factor * betaContinuedFraction(a, b, x)) / a;
   return 1 - (factor * betaContinuedFraction(b, a, 1 - x)) / b;
 }
 
@@ -60,7 +65,7 @@ export function betaFunction(a: number, b: number): number {
 
 export function betaPdf(x: number, a: number, b: number): number {
   if (x < 0 || x > 1) return 0;
-  return Math.pow(x, a - 1) * Math.pow(1 - x, b - 1) / betaFunction(a, b);
+  return (Math.pow(x, a - 1) * Math.pow(1 - x, b - 1)) / betaFunction(a, b);
 }
 
 export function betaInv(p: number, a: number, b: number): number {

@@ -16,10 +16,20 @@ export function drawToggle(
   const width = Number(options.width ?? TOGGLE_DEFAULTS.width) || 30;
   const height = Number(options.height ?? TOGGLE_DEFAULTS.height) || 15;
   const margin = Number(options.sliderMargin ?? TOGGLE_DEFAULTS.sliderMargin);
-  const radius = Math.max(0, Math.min(Number(options.trackRadius ?? height / 2), height / 2));
-  const knob = Math.max(1, Number(options.sliderRadius ?? (height - margin * 2) / 2));
-  const track = on ? String(options.trackColorOn ?? TOGGLE_DEFAULTS.trackColorOn) : String(options.trackColorOff ?? TOGGLE_DEFAULTS.trackColorOff);
-  const knobColor = on ? String(options.sliderColorOn ?? TOGGLE_DEFAULTS.sliderColorOn) : String(options.sliderColorOff ?? TOGGLE_DEFAULTS.sliderColorOff);
+  const radius = Math.max(
+    0,
+    Math.min(Number(options.trackRadius ?? height / 2), height / 2),
+  );
+  const knob = Math.max(
+    1,
+    Number(options.sliderRadius ?? (height - margin * 2) / 2),
+  );
+  const track = on
+    ? String(options.trackColorOn ?? TOGGLE_DEFAULTS.trackColorOn)
+    : String(options.trackColorOff ?? TOGGLE_DEFAULTS.trackColorOff);
+  const knobColor = on
+    ? String(options.sliderColorOn ?? TOGGLE_DEFAULTS.sliderColorOn)
+    : String(options.sliderColorOff ?? TOGGLE_DEFAULTS.sliderColorOff);
   ctx.save();
   ctx.fillStyle = track;
   ctx.beginPath();
@@ -32,7 +42,13 @@ export function drawToggle(
   ctx.fill();
   ctx.fillStyle = knobColor;
   ctx.beginPath();
-  ctx.arc(on ? x + width - margin - knob : x + margin + knob, y + height / 2, knob, 0, Math.PI * 2);
+  ctx.arc(
+    on ? x + width - margin - knob : x + margin + knob,
+    y + height / 2,
+    knob,
+    0,
+    Math.PI * 2,
+  );
   ctx.fill();
   ctx.restore();
   return { width, height };

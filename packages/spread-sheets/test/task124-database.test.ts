@@ -21,9 +21,11 @@ function norm(v: any): Rec {
   if (v === null || v === undefined) return { t: 'empty' };
   if (v instanceof Date) return { t: 'date', v: v.toISOString() };
   const ty = typeof v;
-  if (ty === 'number') return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
+  if (ty === 'number')
+    return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
   if (ty === 'boolean') return { t: 'bool', v };
-  if (ty === 'string') return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
+  if (ty === 'string')
+    return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
   if (Array.isArray(v)) return { t: 'arr', v: v.slice(0, 12).map(norm) };
   const s = String(v);
   if (s.startsWith('#')) return { t: 'err', v: s };
@@ -55,39 +57,156 @@ function eqv(a: Rec, b: Rec): boolean {
 }
 
 const CASES: { id: string; formula: string; expect: Rec }[] = [
-  { id: 'DAVERAGE#2', formula: 'DAVERAGE(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DAVERAGE#3', formula: 'DAVERAGE(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DAVERAGE#4', formula: 'DAVERAGE(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DCOUNT#2', formula: 'DCOUNT(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DCOUNT#3', formula: 'DCOUNT(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DCOUNT#4', formula: 'DCOUNT(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DCOUNTA#2', formula: 'DCOUNTA(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DCOUNTA#3', formula: 'DCOUNTA(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DCOUNTA#4', formula: 'DCOUNTA(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DMAX#2', formula: 'DMAX(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DMAX#3', formula: 'DMAX(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DMAX#4', formula: 'DMAX(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DMIN#2', formula: 'DMIN(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DMIN#3', formula: 'DMIN(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DMIN#4', formula: 'DMIN(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DPRODUCT#2', formula: 'DPRODUCT(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DPRODUCT#3', formula: 'DPRODUCT(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DPRODUCT#4', formula: 'DPRODUCT(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DSTDEV#2', formula: 'DSTDEV(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DSTDEV#3', formula: 'DSTDEV(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DSTDEV#4', formula: 'DSTDEV(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DSTDEVP#2', formula: 'DSTDEVP(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DSTDEVP#3', formula: 'DSTDEVP(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DSTDEVP#4', formula: 'DSTDEVP(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DSUM#2', formula: 'DSUM(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DSUM#3', formula: 'DSUM(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DSUM#4', formula: 'DSUM(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DVAR#2', formula: 'DVAR(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DVAR#3', formula: 'DVAR(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DVAR#4', formula: 'DVAR(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DVARP#2', formula: 'DVARP(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DVARP#3', formula: 'DVARP(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'DVARP#4', formula: 'DVARP(D1,1,2)', expect: { t: 'err', v: "#VALUE!" } },];
+  {
+    id: 'DAVERAGE#2',
+    formula: 'DAVERAGE(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DAVERAGE#3',
+    formula: 'DAVERAGE(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DAVERAGE#4',
+    formula: 'DAVERAGE(D1,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DCOUNT#2',
+    formula: 'DCOUNT(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DCOUNT#3',
+    formula: 'DCOUNT(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DCOUNT#4',
+    formula: 'DCOUNT(D1,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DCOUNTA#2',
+    formula: 'DCOUNTA(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DCOUNTA#3',
+    formula: 'DCOUNTA(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DCOUNTA#4',
+    formula: 'DCOUNTA(D1,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DMAX#2',
+    formula: 'DMAX(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DMAX#3',
+    formula: 'DMAX(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  { id: 'DMAX#4', formula: 'DMAX(D1,1,2)', expect: { t: 'err', v: '#VALUE!' } },
+  {
+    id: 'DMIN#2',
+    formula: 'DMIN(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DMIN#3',
+    formula: 'DMIN(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  { id: 'DMIN#4', formula: 'DMIN(D1,1,2)', expect: { t: 'err', v: '#VALUE!' } },
+  {
+    id: 'DPRODUCT#2',
+    formula: 'DPRODUCT(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DPRODUCT#3',
+    formula: 'DPRODUCT(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DPRODUCT#4',
+    formula: 'DPRODUCT(D1,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DSTDEV#2',
+    formula: 'DSTDEV(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DSTDEV#3',
+    formula: 'DSTDEV(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DSTDEV#4',
+    formula: 'DSTDEV(D1,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DSTDEVP#2',
+    formula: 'DSTDEVP(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DSTDEVP#3',
+    formula: 'DSTDEVP(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DSTDEVP#4',
+    formula: 'DSTDEVP(D1,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DSUM#2',
+    formula: 'DSUM(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DSUM#3',
+    formula: 'DSUM(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  { id: 'DSUM#4', formula: 'DSUM(D1,1,2)', expect: { t: 'err', v: '#VALUE!' } },
+  {
+    id: 'DVAR#2',
+    formula: 'DVAR(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DVAR#3',
+    formula: 'DVAR(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  { id: 'DVAR#4', formula: 'DVAR(D1,1,2)', expect: { t: 'err', v: '#VALUE!' } },
+  {
+    id: 'DVARP#2',
+    formula: 'DVARP(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DVARP#3',
+    formula: 'DVARP(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'DVARP#4',
+    formula: 'DVARP(D1,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+];
 
 const wb = new GC.Spread.Sheets.Workbook();
 const sh = wb.getActiveSheet();

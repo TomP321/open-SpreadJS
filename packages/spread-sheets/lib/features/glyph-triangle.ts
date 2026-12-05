@@ -12,7 +12,13 @@ export function paintTriangle(
   ctx.save();
   ctx.beginPath();
   if (direction === 'flat') {
-    ctx.roundRect(cx - half * 0.82, cy - half * 0.18, size * 0.82, size * 0.36, size * 0.05);
+    ctx.roundRect(
+      cx - half * 0.82,
+      cy - half * 0.18,
+      size * 0.82,
+      size * 0.36,
+      size * 0.05,
+    );
   } else if (direction === 'down') {
     ctx.moveTo(cx - half * 0.82, cy - half * 0.55);
     ctx.lineTo(cx + half * 0.82, cy - half * 0.55);

@@ -28,7 +28,10 @@ function mountDesigner(): any {
 
 describe('TASK 159 manual calculation keeps the last results (trial)', () => {
   let d: any;
-  afterEach(() => { d?.destroy?.(); d = undefined; });
+  afterEach(() => {
+    d?.destroy?.();
+    d = undefined;
+  });
 
   it('manual does not drop queued work: Calculate Now answers the edited values', async () => {
     d = mountDesigner();
@@ -41,12 +44,20 @@ describe('TASK 159 manual calculation keeps the last results (trial)', () => {
     expect(sheet.getValue(9, 2)).toBe(5);
     d.setCalculationMode('manual');
     sheet.setValue(9, 0, 10);
-    expect(sheet.getValue(9, 2), 'manual keeps the last computed value').toBe(5);
+    expect(sheet.getValue(9, 2), 'manual keeps the last computed value').toBe(
+      5,
+    );
     d.calculate(true);
     await new Promise((resolve) => setTimeout(resolve, 50));
-    expect(sheet.getValue(9, 2), 'Calculate Now picks up the pending edit').toBe(13);
+    expect(
+      sheet.getValue(9, 2),
+      'Calculate Now picks up the pending edit',
+    ).toBe(13);
     d.setCalculationMode('automatic');
-    expect(sheet.getValue(9, 2), 'back to automatic keeps the calculated result').toBe(13);
+    expect(
+      sheet.getValue(9, 2),
+      'back to automatic keeps the calculated result',
+    ).toBe(13);
     sheet.setValue(9, 0, 20);
     await new Promise((resolve) => setTimeout(resolve, 50));
     expect(sheet.getValue(9, 2), 'automatic calculates live again').toBe(23);
@@ -69,7 +80,10 @@ describe('TASK 159 manual calculation keeps the last results (trial)', () => {
     expect(alpha.getValue(0, 1), 'manual: stale').toBe(5);
     d.calculate(false); // Calculate Sheet / Shift+F9
     expect(alpha.getValue(0, 1), 'the active sheet is recalculated').toBe(100);
-    expect(beta.getValue(0, 2), 'the other sheet keeps its old value (trial: 10)').toBe(10);
+    expect(
+      beta.getValue(0, 2),
+      'the other sheet keeps its old value (trial: 10)',
+    ).toBe(10);
     alpha.setValue(0, 0, 200);
     d.calculate(true); // Calculate Now / F9
     expect(beta.getValue(0, 2), 'the whole workbook is recalculated').toBe(400);

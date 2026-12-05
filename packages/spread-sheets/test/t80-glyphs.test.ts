@@ -7,10 +7,16 @@
  * draws a distinguishable picture, and nothing throws on out-of-range indices.
  */
 import { describe, expect, it } from 'vitest';
-import { drawFilterGlyph, drawIconGlyph, drawIconSet } from '../lib/features/glyphs.ts';
+import {
+  drawFilterGlyph,
+  drawIconGlyph,
+  drawIconSet,
+} from '../lib/features/glyphs.ts';
 import { menuIcon } from '../lib/features/menu-icons.ts';
 
-interface Logged { calls: { name: string; args: unknown[] }[] }
+interface Logged {
+  calls: { name: string; args: unknown[] }[];
+}
 
 function recordingContext(): CanvasRenderingContext2D & Logged {
   const calls: { name: string; args: unknown[] }[] = [];
@@ -19,19 +25,29 @@ function recordingContext(): CanvasRenderingContext2D & Logged {
     {
       get: (t, key: string) => {
         if (key === 'calls') return calls;
-        if (key === 'measureText') return (text: unknown) => ({ width: String(text).length * 6 });
+        if (key === 'measureText')
+          return (text: unknown) => ({ width: String(text).length * 6 });
         if (key === 'createLinearGradient' || key === 'createRadialGradient')
-          return () => ({ addColorStop: (stop: number, color: string) => calls.push({ name: 'gradientStop', args: [stop, color] }) });
+          return () => ({
+            addColorStop: (stop: number, color: string) =>
+              calls.push({ name: 'gradientStop', args: [stop, color] }),
+          });
         if (key === 'canvas') return null;
-        return (...args: unknown[]) => { calls.push({ name: key, args }); };
+        return (...args: unknown[]) => {
+          calls.push({ name: key, args });
+        };
       },
-      set: (t, key: string, value) => { calls.push({ name: 'set:' + key, args: [value] }); return true; },
+      set: (t, key: string, value) => {
+        calls.push({ name: 'set:' + key, args: [value] });
+        return true;
+      },
     },
   ) as unknown as CanvasRenderingContext2D & Logged;
   return ctx;
 }
 
-const ops = (ctx: Logged) => ctx.calls.filter((c) => !c.name.startsWith('set:'));
+const ops = (ctx: Logged) =>
+  ctx.calls.filter((c) => !c.name.startsWith('set:'));
 
 describe('icon-set glyphs (features/glyphs.ts)', () => {
   it('paints every icon set and index without throwing, always producing ink', () => {
@@ -40,7 +56,10 @@ describe('icon-set glyphs (features/glyphs.ts)', () => {
       for (let index = 0; index < count; index++) {
         const ctx = recordingContext();
         drawIconSet(ctx, iconSet, index, 0, 0, 18);
-        expect(ops(ctx).length, `iconSet ${iconSet} index ${index}`).toBeGreaterThan(3);
+        expect(
+          ops(ctx).length,
+          `iconSet ${iconSet} index ${index}`,
+        ).toBeGreaterThan(3);
       }
     }
   });
@@ -57,7 +76,11 @@ describe('icon-set glyphs (features/glyphs.ts)', () => {
     const inksFor = (index: number) => {
       const ctx = recordingContext();
       drawIconSet(ctx, 0, index, 0, 0, 18);
-      return ctx.calls.filter((c) => /d86344|ea9a82|9e381c|eac282|f3dcb2|a4802b|76a797|a6c7bc|326f5b/i.test(String(c.args.join(','))));
+      return ctx.calls.filter((c) =>
+        /d86344|ea9a82|9e381c|eac282|f3dcb2|a4802b|76a797|a6c7bc|326f5b/i.test(
+          String(c.args.join(',')),
+        ),
+      );
     };
     expect(inksFor(0).length, 'red palette ink').toBeGreaterThan(0); // RED #d86344 family
     expect(inksFor(1).length, 'yellow palette ink').toBeGreaterThan(0); // YELLOW #eac282 family
@@ -73,10 +96,15 @@ describe('icon-set glyphs (features/glyphs.ts)', () => {
     };
     expect(capture(1).length).toBeGreaterThan(3);
     // Zooming in keeps the same geometry family (arcs/paths) with scaled coordinates.
-    const z2 = capture(2).filter((c) => c.name === 'arc' || c.name === 'moveTo');
-    const z1 = capture(1).filter((c) => c.name === 'arc' || c.name === 'moveTo');
+    const z2 = capture(2).filter(
+      (c) => c.name === 'arc' || c.name === 'moveTo',
+    );
+    const z1 = capture(1).filter(
+      (c) => c.name === 'arc' || c.name === 'moveTo',
+    );
     expect(z2.length).toBe(z1.length);
-    if (z1.length && z1[0]!.name === 'arc') expect(Number(z2[0]!.args[2])).toBe(Number(z1[0]!.args[2]) * 2);
+    if (z1.length && z1[0]!.name === 'arc')
+      expect(Number(z2[0]!.args[2])).toBe(Number(z1[0]!.args[2]) * 2);
   });
 });
 
@@ -95,7 +123,8 @@ describe('filter glyph (features/glyphs.ts)', () => {
       return JSON.stringify(ctx.calls);
     });
     expect(new Set(shapes).size).toBe(states.length);
-    for (const shape of shapes) expect(JSON.parse(shape).length).toBeGreaterThan(3);
+    for (const shape of shapes)
+      expect(JSON.parse(shape).length).toBeGreaterThan(3);
   });
 });
 

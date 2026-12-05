@@ -1,14 +1,32 @@
 /** Best-effort synchronous user name lookup (UserManager async cache). */
-const userCache = new Map<string, { id: string; name: string; color?: string }>();
-export function _cacheUser(user: { id: string; name: string; color?: string }): void {
+const userCache = new Map<
+  string,
+  { id: string; name: string; color?: string }
+>();
+export function _cacheUser(user: {
+  id: string;
+  name: string;
+  color?: string;
+}): void {
   userCache.set(user.id, user);
 }
-export function resolveCachedUser(userId: string): { id: string; name: string; color?: string } | undefined {
+export function resolveCachedUser(
+  userId: string,
+): { id: string; name: string; color?: string } | undefined {
   return userCache.get(userId);
 }
 
 /** Avatar background colors assigned to users in first-seen order. */
-const USER_COLORS = ['#26a69a', '#5c8ae6', '#ffb54d', '#e06c75', '#7cc47f', '#b48ead', '#56b6c2', '#d19a66'];
+const USER_COLORS = [
+  '#26a69a',
+  '#5c8ae6',
+  '#ffb54d',
+  '#e06c75',
+  '#7cc47f',
+  '#b48ead',
+  '#56b6c2',
+  '#d19a66',
+];
 const userColorIndex = new Map<string, number>();
 /**
  * Assegna il colore di sfondo dell’avatar da una palette ciclica, nell’ordine in cui incontra gli utenti.
@@ -19,7 +37,11 @@ const userColorIndex = new Map<string, number>();
  */
 export function userColor(userId: string): string {
   let index = userColorIndex.get(userId);
-  if (index === undefined) userColorIndex.set(userId, (index = userColorIndex.size % USER_COLORS.length));
+  if (index === undefined)
+    userColorIndex.set(
+      userId,
+      (index = userColorIndex.size % USER_COLORS.length),
+    );
   return USER_COLORS[index] ?? '#26a69a';
 }
 
@@ -39,6 +61,7 @@ let defaultUserId: string | undefined;
 export function defaultCurrentUserId(): string {
   // TASK 146 battery (NewThreadedComment/ok + /cancel, official probe): the trial's anonymous
   // poster id is a random v4 GUID in braces, minted once per session — not a fixed constant.
-  if (!defaultUserId) defaultUserId = `{${(globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx').toUpperCase()}}`;
+  if (!defaultUserId)
+    defaultUserId = `{${(globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx').toUpperCase()}}`;
   return defaultUserId;
 }

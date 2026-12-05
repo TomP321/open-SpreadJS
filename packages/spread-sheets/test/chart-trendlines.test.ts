@@ -12,7 +12,11 @@ import {
 // x = 1..5, y = 2,4,6,8,10 is a perfect line y = 2x.
 const xs = [1, 2, 3, 4, 5];
 
-function approx(value: number | null | undefined, expected: number, tol = 1e-6): void {
+function approx(
+  value: number | null | undefined,
+  expected: number,
+  tol = 1e-6,
+): void {
   expect(value).not.toBeNull();
   expect(value as number).toBeCloseTo(expected, Math.max(6, -Math.log10(tol)));
 }
@@ -37,7 +41,10 @@ describe('linearFit', () => {
     const fit = linearFit(xs, [2, 4, 6, 8, 10], 3);
     approx(fit!.b, 3);
     // slope through (0,3) minimising squares: m = sum x(y-3) / sum x^2
-    approx(fit!.m, (1 * -1 + 2 * 1 + 3 * 3 + 4 * 5 + 5 * 7) / (1 + 4 + 9 + 16 + 25));
+    approx(
+      fit!.m,
+      (1 * -1 + 2 * 1 + 3 * 3 + 4 * 5 + 5 * 7) / (1 + 4 + 9 + 16 + 25),
+    );
   });
 
   it('returns null for fewer than two points (free intercept)', () => {
@@ -48,7 +55,7 @@ describe('linearFit', () => {
 
 describe('polynomialFit', () => {
   it('recovers a quadratic exactly', () => {
-    const ys = xs.map(x => 3 - 2 * x + 0.5 * x * x);
+    const ys = xs.map((x) => 3 - 2 * x + 0.5 * x * x);
     const coeffs = polynomialFit(xs, ys, 2);
     expect(coeffs).not.toBeNull();
     approx(coeffs![0], 3, 1e-4);
@@ -58,13 +65,17 @@ describe('polynomialFit', () => {
   });
 
   it('recovers a cubic exactly', () => {
-    const ys = xs.map(x => 1 + x - x * x + 2 * x ** 3);
+    const ys = xs.map((x) => 1 + x - x * x + 2 * x ** 3);
     const coeffs = polynomialFit(xs, ys, 3);
     approx(evalPolynomial(coeffs!, 7), 1 + 7 - 49 + 2 * 343, 1e-2);
   });
 
   it('clamps the degree to the 2..6 spreadsheet range', () => {
-    const coeffs = polynomialFit(xs, xs.map(x => x * x), 20);
+    const coeffs = polynomialFit(
+      xs,
+      xs.map((x) => x * x),
+      20,
+    );
     expect(coeffs!.length).toBeLessThanOrEqual(7);
   });
 
@@ -102,7 +113,9 @@ describe('movingAverage', () => {
 
 describe('fitTrendline families', () => {
   it('linear: predicts and reports equation + R^2 = 1', () => {
-    const fit = fitTrendline(xs, [2, 4, 6, 8, 10], { type: TRENDLINE_TYPE.linear });
+    const fit = fitTrendline(xs, [2, 4, 6, 8, 10], {
+      type: TRENDLINE_TYPE.linear,
+    });
     expect(fit.valid).toBe(true);
     approx(fit.predict(6), 12);
     expect(fit.equation).toBe('y = 2x');
@@ -110,21 +123,28 @@ describe('fitTrendline families', () => {
   });
 
   it('linear: formats a non-trivial equation', () => {
-    const fit = fitTrendline(xs, [2, 4, 5, 8, 7], { type: TRENDLINE_TYPE.linear });
+    const fit = fitTrendline(xs, [2, 4, 5, 8, 7], {
+      type: TRENDLINE_TYPE.linear,
+    });
     expect(fit.equation).toBe('y = 1.4x + 1');
     expect(fit.rSquared).toBeGreaterThan(0.8);
     expect(fit.rSquared).toBeLessThan(1);
   });
 
   it('linear: honours a fixed intercept', () => {
-    const fit = fitTrendline(xs, [2, 4, 6, 8, 10], { type: TRENDLINE_TYPE.linear, intercept: 3 });
+    const fit = fitTrendline(xs, [2, 4, 6, 8, 10], {
+      type: TRENDLINE_TYPE.linear,
+      intercept: 3,
+    });
     // m = 65/55 pinned through (0,3)
     approx(fit.predict(1), 3 + 65 / 55);
     expect(fit.equation).toContain('3');
   });
 
   it('exponential: fits y = c e^(b x) on 2,4,8,16,32', () => {
-    const fit = fitTrendline(xs, [2, 4, 8, 16, 32], { type: TRENDLINE_TYPE.exponential });
+    const fit = fitTrendline(xs, [2, 4, 8, 16, 32], {
+      type: TRENDLINE_TYPE.exponential,
+    });
     expect(fit.valid).toBe(true);
     approx(fit.predict(1), 2, 1e-3);
     approx(fit.predict(5), 32, 1e-2);
@@ -134,7 +154,7 @@ describe('fitTrendline families', () => {
 
   it('logarithmic: fits y = c ln x + b', () => {
     const xlog = [1, 2, 3, 4, 5];
-    const ylog = xlog.map(x => 2 * Math.log(x) + 1);
+    const ylog = xlog.map((x) => 2 * Math.log(x) + 1);
     const fit = fitTrendline(xlog, ylog, { type: TRENDLINE_TYPE.logarithmic });
     approx(fit.predict(Math.E), 3, 1e-3); // 2*1 + 1
     approx(fit.rSquared!, 1, 1e-4);
@@ -142,7 +162,7 @@ describe('fitTrendline families', () => {
   });
 
   it('power: fits y = c x^b', () => {
-    const ypow = xs.map(x => 3 * Math.pow(x, 2));
+    const ypow = xs.map((x) => 3 * Math.pow(x, 2));
     const fit = fitTrendline(xs, ypow, { type: TRENDLINE_TYPE.power });
     approx(fit.predict(4), 48, 1e-2);
     approx(fit.rSquared!, 1, 1e-4);
@@ -150,21 +170,29 @@ describe('fitTrendline families', () => {
   });
 
   it('polynomial: degree 2 fits a parabola', () => {
-    const yquad = xs.map(x => x * x);
-    const fit = fitTrendline(xs, yquad, { type: TRENDLINE_TYPE.polynomial, order: 2 });
+    const yquad = xs.map((x) => x * x);
+    const fit = fitTrendline(xs, yquad, {
+      type: TRENDLINE_TYPE.polynomial,
+      order: 2,
+    });
     approx(fit.predict(6), 36, 1e-3);
     approx(fit.rSquared!, 1, 1e-4);
   });
 
   it('movingAverage: exposes a per-point sequence and no R^2', () => {
-    const fit = fitTrendline(xs, [2, 4, 6, 8, 10], { type: TRENDLINE_TYPE.movingAverage, period: 3 });
+    const fit = fitTrendline(xs, [2, 4, 6, 8, 10], {
+      type: TRENDLINE_TYPE.movingAverage,
+      period: 3,
+    });
     expect(fit.sequence).toEqual([3, 4, 6, 8, 9]);
     expect(fit.rSquared).toBeNull();
     expect(fit.equation).toBeNull();
   });
 
   it('returns invalid when there is no usable data', () => {
-    expect(fitTrendline([1, 2], [null, null], { type: TRENDLINE_TYPE.linear }).valid).toBe(false);
+    expect(
+      fitTrendline([1, 2], [null, null], { type: TRENDLINE_TYPE.linear }).valid,
+    ).toBe(false);
   });
 });
 

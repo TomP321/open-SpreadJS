@@ -5,14 +5,19 @@ import type { LayoutCell } from './layout.ts';
 
 interface PivotPatched {
   sheet?: Worksheet;
-  cellRect(row: number, col: number): { x: number; y: number; width: number; height: number };
+  cellRect(
+    row: number,
+    col: number,
+  ): { x: number; y: number; width: number; height: number };
   context: CanvasRenderingContext2D;
   rows: { index: number; position: number; size: number }[];
   cols: { index: number; position: number; size: number }[];
 }
 
 /** Cells of every pivot on this sheet that want a glyph, in viewport order. */
-function pivotDecorationCells(renderer: PivotPatched): { cell: LayoutCell; anchor: { row: number; col: number } }[] {
+function pivotDecorationCells(
+  renderer: PivotPatched,
+): { cell: LayoutCell; anchor: { row: number; col: number } }[] {
   const sheet = renderer.sheet;
   const manager = sheet?.pivotTables;
   if (!manager?._list) return [];
@@ -20,13 +25,18 @@ function pivotDecorationCells(renderer: PivotPatched): { cell: LayoutCell; ancho
   for (const table of manager._list()) {
     const anchor = table._position();
     for (const cell of table._layoutCells())
-      if (cell.filterButton || cell.expand !== undefined) out.push({ cell, anchor });
+      if (cell.filterButton || cell.expand !== undefined)
+        out.push({ cell, anchor });
   }
   return out;
 }
 
 function valueOf(renderer: PivotPatched, row: number, col: number): unknown {
-  try { return renderer.sheet?.getValue(row, col); } catch { return undefined; }
+  try {
+    return renderer.sheet?.getValue(row, col);
+  } catch {
+    return undefined;
+  }
 }
 
 export function drawPivotDecorations(renderer: WorkbookRenderer): void {
@@ -35,9 +45,12 @@ export function drawPivotDecorations(renderer: WorkbookRenderer): void {
   const entries = pivotDecorationCells(self);
   if (!entries.length) return;
   const ctx = self.context;
-  const slot = (row: number, col: number): { x: number; y: number; width: number; height: number } | null => {
-    const r = self.rows.find(s => s.index === row);
-    const c = self.cols.find(s => s.index === col);
+  const slot = (
+    row: number,
+    col: number,
+  ): { x: number; y: number; width: number; height: number } | null => {
+    const r = self.rows.find((s) => s.index === row);
+    const c = self.cols.find((s) => s.index === col);
     if (!r || !c) return null;
     return { x: c.position, y: r.position, width: c.size, height: r.size };
   };
@@ -48,7 +61,9 @@ export function drawPivotDecorations(renderer: WorkbookRenderer): void {
     if (cell.filterButton) {
       // The trial draws the dropdown right behind the header caption.
       const size = Math.max(6, Math.min(9, rect.height - 4));
-      const label = String(valueOf(self, anchor.row + cell.row, anchor.col + cell.col) ?? '');
+      const label = String(
+        valueOf(self, anchor.row + cell.row, anchor.col + cell.col) ?? '',
+      );
       let width = 0;
       if (label.length) {
         ctx.font = 'bold 13px Calibri, sans-serif';

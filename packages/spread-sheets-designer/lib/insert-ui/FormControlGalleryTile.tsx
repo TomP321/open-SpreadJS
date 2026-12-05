@@ -9,7 +9,9 @@ interface FormControlGalleryTileProps {
   control: (typeof formControls)[number];
 }
 
-export const FormControlGalleryTile: FC<FormControlGalleryTileProps> = ({ control }) => {
+export const FormControlGalleryTile: FC<FormControlGalleryTileProps> = ({
+  control,
+}) => {
   const d = useDesigner();
   const handleInsert = (): void => {
     d.drawTool = { kind: 'formControl', controlId: control.id };
@@ -17,8 +19,10 @@ export const FormControlGalleryTile: FC<FormControlGalleryTileProps> = ({ contro
     d.invalidate();
   };
   return (
-    <GalleryTile label={localizedText(d.resources, control.label, 'ribbon.galleries')}
+    <GalleryTile
+      label={localizedText(d.resources, control.label, 'ribbon.galleries')}
       thumbnail={{ paint: formControlPainter(control.objectType), size: 20 }}
-      onClick={handleInsert} />
+      onClick={handleInsert}
+    />
   );
 };

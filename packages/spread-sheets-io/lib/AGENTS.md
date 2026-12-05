@@ -6,6 +6,7 @@ I contratti dei formati si ricavano da specifiche pubbliche e API pubbliche,
 mai dall'implementazione ufficiale.
 
 ## Mappa del codice
+
 - `main.ts`, `install.ts`, `browser.ts`: installazione sul Workbook host,
   opzioni, callback, import/export e open/save. Lo stato del file importato
   è associato al workbook via WeakMap.
@@ -20,6 +21,7 @@ mai dall'implementazione ufficiale.
 - `encryption.ts`, `compound.ts`: gestione dei file OOXML protetti.
 
 ## Playbook per una feature di formato
+
 1. Identifica JSON del modello, parte del formato, opzioni e percorso
    import/export. Estendi entrambi i versi quando pertinenti; riusa il
    layer esistente senza includere una seconda copia del core.

@@ -61,7 +61,8 @@ export function canonicalizeStyleSlots(style: Style): unknown[] | null {
       }
       default: {
         const type = typeof v;
-        if (type !== 'string' && type !== 'number' && type !== 'boolean') return null;
+        if (type !== 'string' && type !== 'number' && type !== 'boolean')
+          return null;
         if (type === 'number' && v !== v) {
           tag = 'n';
           value = NAN_SLOT; // the old key string spelled NaN identically for every value

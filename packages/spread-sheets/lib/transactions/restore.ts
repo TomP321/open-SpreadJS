@@ -10,7 +10,11 @@ import { VIEW } from './enums.ts';
  * full fidelity; the calculation engine is informed through the normal
  * change queue and the sheet is repainted.
  */
-export function restoreCell(sheet: Worksheet, change: CellChange, applyUndo: boolean): void {
+export function restoreCell(
+  sheet: Worksheet,
+  change: CellChange,
+  applyUndo: boolean,
+): void {
   const area = sheet.areas.get(VIEW);
   if (!area) return;
   const data = applyUndo ? change.before : change.after;

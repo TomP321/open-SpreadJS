@@ -19,10 +19,21 @@ export interface RibbonCommandButtonProps {
 
 /** Direct commands share the same dispatch path, including icon-style toggles. */
 export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
-  name, command, title, text, disabled, big, checked,
+  name,
+  command,
+  title,
+  text,
+  disabled,
+  big,
+  checked,
 }) => {
   const designer = useDesigner();
-  const icon = <DesignerIcon className={command.iconClass} size={big ? RIBBON_ICON_LARGE : RIBBON_ICON} />;
+  const icon = (
+    <DesignerIcon
+      className={command.iconClass}
+      size={big ? RIBBON_ICON_LARGE : RIBBON_ICON}
+    />
+  );
   const toggle = checked !== undefined;
   const handleClick = (): void => {
     if (disabled) return;
@@ -38,9 +49,16 @@ export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
     !big && !toggle && text && 'gc-designer-ribbon-button-text',
     name === 'commandPaletteButton' && 'gc-command-palette-trigger-button',
     /^shapeStyle[1-7]$/.test(name) && 'gc-shape-style-tile',
-  ].filter(Boolean).join(' ');
+  ]
+    .filter(Boolean)
+    .join(' ');
   return (
-    <Tooltip title={title} placement="bottom" trigger={['hover', 'focus']} zIndex={10001}>
+    <Tooltip
+      title={title}
+      placement="bottom"
+      trigger={['hover', 'focus']}
+      zIndex={10001}
+    >
       <Button
         className={className || undefined}
         role={toggle ? 'checkbox' : undefined}
@@ -60,8 +78,15 @@ export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
         }}
         onClick={handleClick}
       >
-        {big ? <span className="gc-designer-ribbon-text">{ribbonCaption(name, text)}</span>
-          : text ? <span className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">{text}</span> : undefined}
+        {big ? (
+          <span className="gc-designer-ribbon-text">
+            {ribbonCaption(name, text)}
+          </span>
+        ) : text ? (
+          <span className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">
+            {text}
+          </span>
+        ) : undefined}
       </Button>
     </Tooltip>
   );

@@ -15,9 +15,17 @@ export interface ProjectState {
   suspended: number;
   dirty: boolean;
   deferred: boolean;
-  addAt(position: number, data: number | TaskData | TaskData[], level?: number): Task[];
+  addAt(
+    position: number,
+    data: number | TaskData | TaskData[],
+    level?: number,
+  ): Task[];
   rebuild(force: boolean): void;
-  validateLink(link: TaskDependency<Task>, batch: readonly TaskDependency<Task>[], excluding?: ReadonlySet<TaskDependency<Task>>): void;
+  validateLink(
+    link: TaskDependency<Task>,
+    batch: readonly TaskDependency<Task>[],
+    excluding?: ReadonlySet<TaskDependency<Task>>,
+  ): void;
   owns(task: Task | undefined): task is Task;
   findLink(from: Task, to: Task): TaskDependency<Task> | undefined;
   addLink(link: TaskDependency<Task>): void;

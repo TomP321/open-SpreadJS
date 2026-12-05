@@ -9,7 +9,13 @@ import type { DesignerApi as Designer } from '../designer-api.ts';
  * the click that would re-open the menu, so the open path must consume the toggle marker the
  * dismissal handler left behind.
  */
-export function openRibbonMenu(d: Designer, command: string, anchor: DOMRect, owner: HTMLElement | null, keepParent = false): void {
+export function openRibbonMenu(
+  d: Designer,
+  command: string,
+  anchor: DOMRect,
+  owner: HTMLElement | null,
+  keepParent = false,
+): void {
   d._menuOwner = owner;
   if (d._menuToggleClosedByPress) {
     d._menuToggleClosedByPress = false;
@@ -17,6 +23,12 @@ export function openRibbonMenu(d: Designer, command: string, anchor: DOMRect, ow
   }
   /* TASK 156 (`.probe/t156/dbg-cf.mjs`, both sides): a split button INSIDE an open group flyout
    * opens its own popup next to the flyout — the trial keeps BOTH open (`keepParent`). */
-  d.openMenu = { command, anchor, level: 0, nonce: Date.now() + Math.random(), ...(keepParent && d.openMenu ? { parent: d.openMenu } : {}) };
+  d.openMenu = {
+    command,
+    anchor,
+    level: 0,
+    nonce: Date.now() + Math.random(),
+    ...(keepParent && d.openMenu ? { parent: d.openMenu } : {}),
+  };
   d.invalidate();
 }

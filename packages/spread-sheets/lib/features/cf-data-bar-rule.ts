@@ -11,7 +11,9 @@ import { writeDataBarJSON, readDataBarJSON } from './cf-data-bar-json.ts';
 export class DataBarRule extends ScaleRule {
   colorValue = '#638ec6';
   /** La geometria della barra viene calcolata dalla raccolta di regole, non dalla condizione di stile ordinaria. */
-  override evaluate(): Style | null { return null; }
+  override evaluate(): Style | null {
+    return null;
+  }
   constructor(
     minType: number,
     minValue: number | string,
@@ -20,7 +22,19 @@ export class DataBarRule extends ScaleRule {
     color: string,
     ranges: Range[],
   ) {
-    super(RuleType.dataBarRule, minType, minValue, undefined, undefined, undefined, undefined, maxType, maxValue, undefined, ranges);
+    super(
+      RuleType.dataBarRule,
+      minType,
+      minValue,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      maxType,
+      maxValue,
+      undefined,
+      ranges,
+    );
     this.colorValue = color;
     // TASK 115: the trial's DataBarRule reports `null` (not a default) for the scale slots it
     // never uses — mid* and the min/max colours stay null unless explicitly set (probe off-cf1:

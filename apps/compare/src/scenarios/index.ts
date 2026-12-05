@@ -23,12 +23,27 @@ export interface Scenario {
   sheetCount: number;
   /** Only the pictogram box, in CSS pixels relative to its cell. Negative x/y
    * anchor the box to the cell's right/bottom edge. Text stays in content. */
-  glyphCells?: { row: number; col: number; x: number; y: number; width: number; height: number }[];
+  glyphCells?: {
+    row: number;
+    col: number;
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+  }[];
   run(workbook: Workbook): void;
 }
-export const scenarios: readonly Scenario[] = [empty, values, multipleSheets, ...renderingScenarios, ...dataFeatureScenarios, ...coreModuleScenarios, ...coreRenderScenarios];
+export const scenarios: readonly Scenario[] = [
+  empty,
+  values,
+  multipleSheets,
+  ...renderingScenarios,
+  ...dataFeatureScenarios,
+  ...coreModuleScenarios,
+  ...coreRenderScenarios,
+];
 export function selectScenario(name: string | null): Scenario {
-  const scenario = scenarios.find(item => item.name === (name ?? 'values'));
+  const scenario = scenarios.find((item) => item.name === (name ?? 'values'));
   if (!scenario) throw new Error(`Unknown scenario: ${name}`);
   return scenario;
 }

@@ -1,4 +1,4 @@
-import type { ICommand } from "./command.ts";
+import type { ICommand } from './command.ts';
 
 /**
  * Nodo del ribbon che raggruppa riferimenti a comandi o altri nodi; può definire menu e separatori.
@@ -8,7 +8,7 @@ import type { ICommand } from "./command.ts";
 export interface ICommandGroup {
   commands?: (string | ICommandGroup)[];
   children?: (ICommandGroup | string)[];
-  type?: "group" | "separator" | "dropdown" | string;
+  type?: 'group' | 'separator' | 'dropdown' | string;
   direction?: string;
   command?: string | Partial<ICommand>;
   keyTip?: string;

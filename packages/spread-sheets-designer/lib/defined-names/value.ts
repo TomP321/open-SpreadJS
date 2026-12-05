@@ -6,7 +6,11 @@ import type { DefinedNameEntry } from './entries.ts';
  * shows it: an array or range reference becomes `{...}`, an error keeps its
  * text (`#REF!`), a constant is shown as its value.
  */
-export function definedNameValue(gc: GCRoot, workbook: Workbook, entry: DefinedNameEntry): string {
+export function definedNameValue(
+  gc: GCRoot,
+  workbook: Workbook,
+  entry: DefinedNameEntry,
+): string {
   const expression = entry.refersTo.replace(/^=/, '');
   const inline = /#(REF|NAME|VALUE|DIV\/0|NULL|NUM|N\/A)[!?]/.exec(expression);
   if (inline) return inline[0];
@@ -14,11 +18,20 @@ export function definedNameValue(gc: GCRoot, workbook: Workbook, entry: DefinedN
   // it as CELLS, not through implicit intersection — evaluateFormula would
   // coerce a multi-cell range to a scalar and answer `#VALUE!`, so short-circuit:
   // a single cell answers its value, a multi-cell range answers `{...}`.
-  const bare = /^(?:(?:'([^']+)'|([A-Za-z_][A-Za-z0-9_.]*))!)?\$?([A-Za-z]{1,3})\$?([1-9][0-9]*)(?::\$?([A-Za-z]{1,3})\$?([1-9][0-9]*))?$/.exec(expression);
+  const bare =
+    /^(?:(?:'([^']+)'|([A-Za-z_][A-Za-z0-9_.]*))!)?\$?([A-Za-z]{1,3})\$?([1-9][0-9]*)(?::\$?([A-Za-z]{1,3})\$?([1-9][0-9]*))?$/.exec(
+      expression,
+    );
   if (bare) {
-    const column = (letters: string): number => letters.toUpperCase().split('').reduce((sum, ch) => sum * 26 + (ch.charCodeAt(0) - 64), 0) - 1;
+    const column = (letters: string): number =>
+      letters
+        .toUpperCase()
+        .split('')
+        .reduce((sum, ch) => sum * 26 + (ch.charCodeAt(0) - 64), 0) - 1;
     const sheetName = bare[1] ?? bare[2] ?? null;
-    const sheet = sheetName ? workbook.getSheetFromName(sheetName) : workbook.getActiveSheet();
+    const sheet = sheetName
+      ? workbook.getSheetFromName(sheetName)
+      : workbook.getActiveSheet();
     if (sheet) {
       const row = Number(bare[4]) - 1;
       const col = column(bare[3]!);
@@ -31,10 +44,20 @@ export function definedNameValue(gc: GCRoot, workbook: Workbook, entry: DefinedN
       return '{...}';
     }
   }
-  const sheets = Array.from({ length: workbook.getSheetCount() }, (_, i) => workbook.getSheet(i));
-  const owner = entry.scope === 'Workbook' ? sheets[0] : sheets.find((sheet) => sheet.name() === entry.scope) ?? sheets[0];
+  const sheets = Array.from({ length: workbook.getSheetCount() }, (_, i) =>
+    workbook.getSheet(i),
+  );
+  const owner =
+    entry.scope === 'Workbook'
+      ? sheets[0]
+      : (sheets.find((sheet) => sheet.name() === entry.scope) ?? sheets[0]);
   try {
-    const value: unknown = gc?.Spread?.Sheets?.CalcEngine?.evaluateFormula?.(owner, expression, 0, 0);
+    const value: unknown = gc?.Spread?.Sheets?.CalcEngine?.evaluateFormula?.(
+      owner,
+      expression,
+      0,
+      0,
+    );
     if (value === undefined || value === null) return '{...}';
     if (typeof value === 'object') {
       // Calculation errors may carry either property; convert the payload as before, without requiring a string.

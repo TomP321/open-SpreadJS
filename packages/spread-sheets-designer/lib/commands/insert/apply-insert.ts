@@ -21,14 +21,24 @@ const insertActions = [
 ];
 
 /** Handles Insert-tab commands that mutate the model through undoable actions. */
-export function applyInsertAction(d: Designer, name: string, args: Record<string, unknown>): boolean {
+export function applyInsertAction(
+  d: Designer,
+  name: string,
+  args: Record<string, unknown>,
+): boolean {
   const sheet = activeSheet(d);
   const data = commandData(args);
   /* A known gallery name is always HANDLED here, even when the insert itself is skipped (the
    * trial's silent stock refusal): returning false would let `applyBuiltin` fall through to its
    * `NotImplemented` throw (TASK 75 r5). */
-  if (CHART_PREVIEW_TYPE[name]) { insertChartPreview(d, name); return true; }
-  if (COMBO_CHART_PLAN[name]) { insertComboChart(d, name); return true; }
+  if (CHART_PREVIEW_TYPE[name]) {
+    insertChartPreview(d, name);
+    return true;
+  }
+  if (COMBO_CHART_PLAN[name]) {
+    insertComboChart(d, name);
+    return true;
+  }
   for (const apply of insertActions) {
     if (apply(d, name, args, sheet, data)) return true;
   }

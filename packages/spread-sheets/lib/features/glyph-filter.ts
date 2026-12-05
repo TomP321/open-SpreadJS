@@ -10,7 +10,13 @@ export interface FilterGlyphState {
   sort?: number;
 }
 
-function paintSortArrow(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number, up: boolean): void {
+function paintSortArrow(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+  up: boolean,
+): void {
   ctx.save();
   ctx.beginPath();
   if (up) {
@@ -23,7 +29,12 @@ function paintSortArrow(ctx: CanvasRenderingContext2D, cx: number, cy: number, s
     ctx.lineTo(cx, cy + size * 0.28);
   }
   ctx.closePath();
-  const gradient = ctx.createLinearGradient(cx, cy - size * 0.3, cx, cy + size * 0.3);
+  const gradient = ctx.createLinearGradient(
+    cx,
+    cy - size * 0.3,
+    cx,
+    cy + size * 0.3,
+  );
   gradient.addColorStop(0, LIGHT_BLUE);
   gradient.addColorStop(1, DARK_BLUE);
   ctx.fillStyle = gradient;
@@ -34,7 +45,12 @@ function paintSortArrow(ctx: CanvasRenderingContext2D, cx: number, cy: number, s
   ctx.restore();
 }
 
-function paintFunnel(ctx: CanvasRenderingContext2D, cx: number, cy: number, size: number): void {
+function paintFunnel(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  size: number,
+): void {
   ctx.save();
   ctx.beginPath();
   ctx.moveTo(cx - size * 0.44, cy - size * 0.4);
@@ -44,7 +60,12 @@ function paintFunnel(ctx: CanvasRenderingContext2D, cx: number, cy: number, size
   ctx.lineTo(cx - size * 0.14, cy + size * 0.45);
   ctx.lineTo(cx - size * 0.14, cy + size * 0.02);
   ctx.closePath();
-  const gradient = ctx.createLinearGradient(cx, cy - size * 0.45, cx, cy + size * 0.45);
+  const gradient = ctx.createLinearGradient(
+    cx,
+    cy - size * 0.45,
+    cx,
+    cy + size * 0.45,
+  );
   gradient.addColorStop(0, '#b5b5b5');
   gradient.addColorStop(1, '#565656');
   ctx.fillStyle = gradient;
@@ -56,7 +77,12 @@ function paintFunnel(ctx: CanvasRenderingContext2D, cx: number, cy: number, size
 }
 
 /** Draws the filter-button glyph: normal dropdown, active funnel, or a sort arrow. */
-export function drawFilterGlyph(ctx: CanvasRenderingContext2D, cx: number, cy: number, state: FilterGlyphState = {}): void {
+export function drawFilterGlyph(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  state: FilterGlyphState = {},
+): void {
   const sort = Number(state.sort) || 0;
   if (state.filtered) {
     paintFunnel(ctx, cx + 1.2, cy - 0.2, 8);

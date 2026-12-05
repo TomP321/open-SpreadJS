@@ -1,5 +1,14 @@
 import { Args, EvalContext } from '../evaluate.ts';
-import { LambdaValue, Value, isLambda, error, ErrorCode, CalcArray, isError, isArray } from '../values.ts';
+import {
+  LambdaValue,
+  Value,
+  isLambda,
+  error,
+  ErrorCode,
+  CalcArray,
+  isError,
+  isArray,
+} from '../values.ts';
 import { define, type DefinedFunction } from './common.ts';
 import { gate, arrayOf } from './dynamic-coercion.ts';
 
@@ -33,7 +42,8 @@ export const DYNAMIC_MAP_FUNCTIONS: DefinedFunction[] = [
       const lambda = args.value(args.count - 1);
       if (!isLambda(lambda)) return error(ErrorCode.value);
       const arrays: CalcArray[] = [];
-      for (let index = 0; index < args.count - 1; index++) arrays.push(arrayOf(args, ctx, index));
+      for (let index = 0; index < args.count - 1; index++)
+        arrays.push(arrayOf(args, ctx, index));
       const rows = Math.max(...arrays.map((array) => array.rowCount));
       const cols = Math.max(...arrays.map((array) => array.colCount));
       const result: Value[][] = [];

@@ -33,7 +33,10 @@ const sources = {
 export function cellTypeContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [path, file] of Object.entries(sources)) {
-    const name = file === 'generated/enums.ts' ? `GC.Spread.Sheets.${path}` : path.slice(path.lastIndexOf('.') + 1);
+    const name =
+      file === 'generated/enums.ts'
+        ? `GC.Spread.Sheets.${path}`
+        : path.slice(path.lastIndexOf('.') + 1);
     docs.set(`GC.Spread.Sheets.${path}`, originalDeclarationDoc(name, file));
   }
   return docs;

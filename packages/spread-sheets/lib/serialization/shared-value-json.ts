@@ -17,7 +17,10 @@ import { trialErrorJSON } from './error-json.ts';
  * marker set is NOT an option here: V8's WeakSet goes quadratic once it holds a million
  * entries — measured in `.probe/t119` (52 s of a 78 s run in `WeakSet.add`).
  */
-export function serializeValueShared(root: unknown, skip?: Set<object>): unknown {
+export function serializeValueShared(
+  root: unknown,
+  skip?: Set<object>,
+): unknown {
   const seen = new WeakMap<object, unknown>();
   const walk = (value: unknown): unknown => {
     if (value === null || value === undefined) return value;

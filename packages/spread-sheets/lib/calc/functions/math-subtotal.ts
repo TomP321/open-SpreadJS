@@ -2,7 +2,11 @@ import { EvalContext, Args } from '../evaluate.ts';
 import type { OmitCell } from './math-aggregate-args.ts';
 import { Value, error, ErrorCode } from '../values.ts';
 import { NestedArgs } from './math-aggregate-args.ts';
-import { averageValues, countValues, aggregateValues } from './math-aggregate-numbers.ts';
+import {
+  averageValues,
+  countValues,
+  aggregateValues,
+} from './math-aggregate-numbers.ts';
 import { varianceValues } from './math-aggregate-statistics.ts';
 
 /**
@@ -13,7 +17,9 @@ import { varianceValues } from './math-aggregate-statistics.ts';
 function nestedSubtotalCell(ctx: EvalContext): OmitCell {
   return (sheet, row, col) => {
     const text = ctx.host.getFormulaText(sheet, row, col);
-    return !!text && /(?:^|[^A-Za-z0-9_.])@?(?:SUBTOTAL|AGGREGATE)\s*\(/i.test(text);
+    return (
+      !!text && /(?:^|[^A-Za-z0-9_.])@?(?:SUBTOTAL|AGGREGATE)\s*\(/i.test(text)
+    );
   };
 }
 
@@ -21,7 +27,8 @@ export function subtotal(args: Args, ctx: EvalContext): Value {
   const code = Math.trunc(args.number(0));
   const mode = code >= 100 ? code - 100 : code;
   const valuesArgs = new Array(args.count - 1);
-  for (let index = 1; index < args.count; index++) valuesArgs[index - 1] = args.value(index);
+  for (let index = 1; index < args.count; index++)
+    valuesArgs[index - 1] = args.value(index);
   const nested = new NestedArgs(valuesArgs, nestedSubtotalCell(ctx));
   switch (mode) {
     case 1:

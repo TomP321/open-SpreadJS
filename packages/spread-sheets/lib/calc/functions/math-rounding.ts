@@ -1,6 +1,10 @@
 import { normalizeNumber } from '../values.ts';
 
-export function roundValue(value: number, digits: number, mode: 'half' | 'up' | 'down'): number {
+export function roundValue(
+  value: number,
+  digits: number,
+  mode: 'half' | 'up' | 'down',
+): number {
   if (!Number.isFinite(value)) return value;
   const shift = Math.pow(10, digits);
   const scaled = Number((Math.abs(value) * shift).toPrecision(15));

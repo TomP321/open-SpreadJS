@@ -1,7 +1,12 @@
 import type { TableSheet } from './index.ts';
 import { Workbook } from '../workbook.ts';
 import type { TableSheetPanel } from './panel.ts';
-import type { PanelOptions, ViewColumn, SummaryField, GroupEntry } from './panel-types.ts';
+import type {
+  PanelOptions,
+  ViewColumn,
+  SummaryField,
+  GroupEntry,
+} from './panel-types.ts';
 
 export interface PanelState {
   name: string;
@@ -11,7 +16,14 @@ export interface PanelState {
   unsubscribe?: () => void;
   unsubscribeSheet?: () => void;
   drag?: { field: string; index: number; group: boolean };
-  pointerDrag?: { field: string; index: number; group: boolean; x: number; y: number; active: boolean };
+  pointerDrag?: {
+    field: string;
+    index: number;
+    group: boolean;
+    x: number;
+    y: number;
+    active: boolean;
+  };
   mini?: Workbook;
   documentDragCleanup?: () => void;
   root: HTMLElement;
@@ -43,8 +55,16 @@ export interface PanelState {
   removeGroup(field: string): void;
   markMoveSpan(caption: string): void;
   beginRename(input: HTMLInputElement, group: GroupEntry, index: number): void;
-  commitSummary(field: string, index: number, kind: 'formula' | 'caption' | 'slice', value: string): void;
-  writeSummaries(field: string, update: (summaries: SummaryField[]) => SummaryField[]): void;
+  commitSummary(
+    field: string,
+    index: number,
+    kind: 'formula' | 'caption' | 'slice',
+    value: string,
+  ): void;
+  writeSummaries(
+    field: string,
+    update: (summaries: SummaryField[]) => SummaryField[],
+  ): void;
 }
 
 export function panelState(panel: TableSheetPanel): PanelState {

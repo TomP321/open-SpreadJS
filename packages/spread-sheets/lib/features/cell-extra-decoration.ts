@@ -3,23 +3,73 @@ import { cachedImage } from './image-cache.ts';
 import type { CellBox } from './cell-extra-insets.ts';
 import { enumValue } from './cell-extra-enum.ts';
 
-const ICON_POSITIONS = ['left', 'right', 'leftOfText', 'rightOfText', 'outsideLeft', 'outsideRight'];
+const ICON_POSITIONS = [
+  'left',
+  'right',
+  'leftOfText',
+  'rightOfText',
+  'outsideLeft',
+  'outsideRight',
+];
 
 /** Draw `decoration` (corner fold + icons) over a cell rect. */
-export function drawDecoration(ctx: CanvasRenderingContext2D, style: Record<string, unknown>, rect: CellBox, zoom: number, onImage: () => void): void {
+export function drawDecoration(
+  ctx: CanvasRenderingContext2D,
+  style: Record<string, unknown>,
+  rect: CellBox,
+  zoom: number,
+  onImage: () => void,
+): void {
   const decoration = asRecord(style.decoration);
   if (!decoration || typeof decoration !== 'object') return;
   const fold = asRecord(decoration.cornerFold);
   if (fold) {
     const size = Number(fold.size ?? 0) * zoom;
-    const position = enumValue(fold.position, ['leftTop', 'rightTop', 'leftBottom', 'rightBottom'], 1, { leftTop: 1, rightTop: 2, leftBottom: 4, rightBottom: 8 });
+    const position = enumValue(
+      fold.position,
+      ['leftTop', 'rightTop', 'leftBottom', 'rightBottom'],
+      1,
+      { leftTop: 1, rightTop: 2, leftBottom: 4, rightBottom: 8 },
+    );
     if (size > 0) {
       const color = fold.color ? String(fold.color) : '#cccccc';
-      const corners: [number, number, number, number, number, number, number][] = [
+      const corners: [
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+        number,
+      ][] = [
         [1, rect.x, rect.y, rect.x + size, rect.y, rect.x, rect.y + size],
-        [2, rect.x + rect.width, rect.y, rect.x + rect.width - size, rect.y, rect.x + rect.width, rect.y + size],
-        [4, rect.x, rect.y + rect.height, rect.x + size, rect.y + rect.height, rect.x, rect.y + rect.height - size],
-        [8, rect.x + rect.width, rect.y + rect.height, rect.x + rect.width - size, rect.y + rect.height, rect.x + rect.width, rect.y + rect.height - size],
+        [
+          2,
+          rect.x + rect.width,
+          rect.y,
+          rect.x + rect.width - size,
+          rect.y,
+          rect.x + rect.width,
+          rect.y + size,
+        ],
+        [
+          4,
+          rect.x,
+          rect.y + rect.height,
+          rect.x + size,
+          rect.y + rect.height,
+          rect.x,
+          rect.y + rect.height - size,
+        ],
+        [
+          8,
+          rect.x + rect.width,
+          rect.y + rect.height,
+          rect.x + rect.width - size,
+          rect.y + rect.height,
+          rect.x + rect.width,
+          rect.y + rect.height - size,
+        ],
       ];
       for (const [bit, ax, ay, bx, by, cx2, cy2] of corners) {
         if (!(position & bit)) continue;
@@ -51,7 +101,12 @@ export function drawDecoration(ctx: CanvasRenderingContext2D, style: Record<stri
       if (!image || !image.complete || !image.naturalWidth) continue;
       const width = Number(icon.width ?? 16) * zoom || 16 * zoom;
       const height = Number(icon.height ?? 16) * zoom || 16 * zoom;
-      const position = enumValue(icon.position, ICON_POSITIONS, 1, Object.fromEntries(ICON_POSITIONS.map((name, i) => [name, i])));
+      const position = enumValue(
+        icon.position,
+        ICON_POSITIONS,
+        1,
+        Object.fromEntries(ICON_POSITIONS.map((name, i) => [name, i])),
+      );
       const left = position === 0 || position === 2 || position === 4;
       const outside = position === 4 || position === 5;
       let x: number;

@@ -6,7 +6,12 @@ import type { JsonRecord } from '../serialization.ts';
 import type { IContentBlock, IReply } from './types.ts';
 import { defaultCurrentUserId } from './users.ts';
 import type { ThreadedComment } from './thread.ts';
-import { addThread, clearThreads, removeThread, sortedThreads } from './collection.ts';
+import {
+  addThread,
+  clearThreads,
+  removeThread,
+  sortedThreads,
+} from './collection.ts';
 import { usedThreadRange, shiftThreads } from './geometry.ts';
 import { serializeThreads, deserializeThreads } from './thread-codec.ts';
 import { changingArgs, cellArgs, notifyMentions } from './events.ts';
@@ -62,7 +67,12 @@ export class ThreadedCommentManager {
   }
 
   /** Estremi inclusivi a partire da 0 di tutte le celle con conversazioni, oppure un oggetto vuoto se non ce ne sono. */
-  getUsedRange(): { minRow?: number; minCol?: number; maxRow?: number; maxCol?: number } {
+  getUsedRange(): {
+    minRow?: number;
+    minCol?: number;
+    maxRow?: number;
+    maxCol?: number;
+  } {
     return usedThreadRange(this);
   }
 
@@ -76,7 +86,12 @@ export class ThreadedCommentManager {
     deserializeThreads(this, data);
   }
 
-  _shift(axis: 'row' | 'col', index: number, count: number, remove: boolean): void {
+  _shift(
+    axis: 'row' | 'col',
+    index: number,
+    count: number,
+    remove: boolean,
+  ): void {
     shiftThreads(this, axis, index, count, remove);
   }
 
@@ -92,11 +107,29 @@ export class ThreadedCommentManager {
     this.sheet?._invalidate();
   }
 
-  _changingArgs(thread: ThreadedComment, propertyName: string, replyIndex: number, newValue: unknown, oldValue: unknown): JsonRecord {
-    return changingArgs(this, thread, propertyName, replyIndex, newValue, oldValue);
+  _changingArgs(
+    thread: ThreadedComment,
+    propertyName: string,
+    replyIndex: number,
+    newValue: unknown,
+    oldValue: unknown,
+  ): JsonRecord {
+    return changingArgs(
+      this,
+      thread,
+      propertyName,
+      replyIndex,
+      newValue,
+      oldValue,
+    );
   }
 
-  _cellArgs(row: number, col: number, thread: ThreadedComment | undefined, propertyName: string): JsonRecord {
+  _cellArgs(
+    row: number,
+    col: number,
+    thread: ThreadedComment | undefined,
+    propertyName: string,
+  ): JsonRecord {
     return cellArgs(this, row, col, thread, propertyName);
   }
 

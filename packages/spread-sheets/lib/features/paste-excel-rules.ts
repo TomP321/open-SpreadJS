@@ -2,7 +2,10 @@ import type { DraftStyle, RuleMap } from './paste-excel-types.ts';
 import { applyDeclarations } from './paste-excel-declarations.ts';
 
 /** CSS of the pasted document → class rules (`.xl66 { … }`) and element rules (`td { … }`). */
-export function styleRules(doc: Document, flavor: boolean): { classes: RuleMap; elements: Map<string, DraftStyle> } {
+export function styleRules(
+  doc: Document,
+  flavor: boolean,
+): { classes: RuleMap; elements: Map<string, DraftStyle> } {
   const rules: RuleMap = new Map();
   const elements = new Map<string, DraftStyle>();
   for (const style of doc.querySelectorAll('style')) {

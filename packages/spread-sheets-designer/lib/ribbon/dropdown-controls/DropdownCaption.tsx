@@ -7,9 +7,18 @@ export interface DropdownCaptionProps {
 }
 
 /** Caption of a drop-down trigger: optional text (big buttons) above a caret. */
-export const DropdownCaption: FC<DropdownCaptionProps> = ({ text, vertical }) => (
+export const DropdownCaption: FC<DropdownCaptionProps> = ({
+  text,
+  vertical,
+}) => (
   <>
-    {text && <span className={`gc-designer-ribbon-text${vertical ? '' : ' gc-designer-ribbon-text-inline'}`}>{text}</span>}
+    {text && (
+      <span
+        className={`gc-designer-ribbon-text${vertical ? '' : ' gc-designer-ribbon-text-inline'}`}
+      >
+        {text}
+      </span>
+    )}
     <DropdownTriangle />
   </>
 );

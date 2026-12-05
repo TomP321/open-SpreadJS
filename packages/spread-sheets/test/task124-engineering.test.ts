@@ -21,9 +21,11 @@ function norm(v: any): Rec {
   if (v === null || v === undefined) return { t: 'empty' };
   if (v instanceof Date) return { t: 'date', v: v.toISOString() };
   const ty = typeof v;
-  if (ty === 'number') return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
+  if (ty === 'number')
+    return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
   if (ty === 'boolean') return { t: 'bool', v };
-  if (ty === 'string') return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
+  if (ty === 'string')
+    return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
   if (Array.isArray(v)) return { t: 'arr', v: v.slice(0, 12).map(norm) };
   const s = String(v);
   if (s.startsWith('#')) return { t: 'err', v: s };
@@ -55,39 +57,144 @@ function eqv(a: Rec, b: Rec): boolean {
 }
 
 const CASES: { id: string; formula: string; expect: Rec }[] = [
-  { id: 'BESSELK#0', formula: 'BESSELK(1,2)', expect: { t: 'num', v: 1.62483889863518 } },
-  { id: 'BESSELY#0', formula: 'BESSELY(1,2)', expect: { t: 'num', v: -1.65068260681625 } },
-  { id: 'BIN2HEX#1', formula: 'BIN2HEX("foo","bar")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BIN2HEX#5', formula: 'BIN2HEX(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'BIN2OCT#1', formula: 'BIN2OCT("foo","bar")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BIN2OCT#5', formula: 'BIN2OCT(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'DEC2BIN#5', formula: 'DEC2BIN(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'DEC2HEX#5', formula: 'DEC2HEX(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'DEC2OCT#5', formula: 'DEC2OCT(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'HEX2BIN#1', formula: 'HEX2BIN("foo","bar")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'HEX2BIN#5', formula: 'HEX2BIN(0,-1)', expect: { t: 'err', v: "#NUM!" } },
+  {
+    id: 'BESSELK#0',
+    formula: 'BESSELK(1,2)',
+    expect: { t: 'num', v: 1.62483889863518 },
+  },
+  {
+    id: 'BESSELY#0',
+    formula: 'BESSELY(1,2)',
+    expect: { t: 'num', v: -1.65068260681625 },
+  },
+  {
+    id: 'BIN2HEX#1',
+    formula: 'BIN2HEX("foo","bar")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BIN2HEX#5',
+    formula: 'BIN2HEX(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'BIN2OCT#1',
+    formula: 'BIN2OCT("foo","bar")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BIN2OCT#5',
+    formula: 'BIN2OCT(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'DEC2BIN#5',
+    formula: 'DEC2BIN(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'DEC2HEX#5',
+    formula: 'DEC2HEX(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'DEC2OCT#5',
+    formula: 'DEC2OCT(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'HEX2BIN#1',
+    formula: 'HEX2BIN("foo","bar")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'HEX2BIN#5',
+    formula: 'HEX2BIN(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
   { id: 'HEX2DEC#1', formula: 'HEX2DEC("foo")', expect: { t: 'num', v: 15 } },
-  { id: 'HEX2OCT#1', formula: 'HEX2OCT("foo","bar")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'HEX2OCT#5', formula: 'HEX2OCT(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMCSC#5', formula: 'IMCSC(0)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMCSCH#0', formula: 'IMCSCH(1)', expect: { t: 'str', v: "0.8509181282393216" } },
-  { id: 'IMLN#5', formula: 'IMLN(0)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMLOG10#5', formula: 'IMLOG10(0)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMLOG2#5', formula: 'IMLOG2(0)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMPOWER#1', formula: 'IMPOWER("foo","bar")', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMPOWER#5', formula: 'IMPOWER(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMPRODUCT#2', formula: 'IMPRODUCT(A1:A3,1,2)', expect: { t: 'str', v: "12" } },
-  { id: 'IMPRODUCT#3', formula: 'IMPRODUCT(B1:C3,1,2)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMPRODUCT#4', formula: 'IMPRODUCT(D1,1,2)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMSEC#0', formula: 'IMSEC(1)', expect: { t: 'str', v: "1.8508157176809255" } },
-  { id: 'IMSECH#0', formula: 'IMSECH(1)', expect: { t: 'str', v: "0.6480542736638855" } },
-  { id: 'IMSUM#2', formula: 'IMSUM(A1:A3,1,2)', expect: { t: 'str', v: "9" } },
-  { id: 'IMSUM#3', formula: 'IMSUM(B1:C3,1,2)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'IMSUM#4', formula: 'IMSUM(D1,1,2)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'OCT2BIN#1', formula: 'OCT2BIN("foo","bar")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'OCT2BIN#5', formula: 'OCT2BIN(0,-1)', expect: { t: 'err', v: "#NUM!" } },
-  { id: 'OCT2HEX#1', formula: 'OCT2HEX("foo","bar")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'OCT2HEX#5', formula: 'OCT2HEX(0,-1)', expect: { t: 'err', v: "#NUM!" } },];
+  {
+    id: 'HEX2OCT#1',
+    formula: 'HEX2OCT("foo","bar")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'HEX2OCT#5',
+    formula: 'HEX2OCT(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  { id: 'IMCSC#5', formula: 'IMCSC(0)', expect: { t: 'err', v: '#NUM!' } },
+  {
+    id: 'IMCSCH#0',
+    formula: 'IMCSCH(1)',
+    expect: { t: 'str', v: '0.8509181282393216' },
+  },
+  { id: 'IMLN#5', formula: 'IMLN(0)', expect: { t: 'err', v: '#NUM!' } },
+  { id: 'IMLOG10#5', formula: 'IMLOG10(0)', expect: { t: 'err', v: '#NUM!' } },
+  { id: 'IMLOG2#5', formula: 'IMLOG2(0)', expect: { t: 'err', v: '#NUM!' } },
+  {
+    id: 'IMPOWER#1',
+    formula: 'IMPOWER("foo","bar")',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'IMPOWER#5',
+    formula: 'IMPOWER(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'IMPRODUCT#2',
+    formula: 'IMPRODUCT(A1:A3,1,2)',
+    expect: { t: 'str', v: '12' },
+  },
+  {
+    id: 'IMPRODUCT#3',
+    formula: 'IMPRODUCT(B1:C3,1,2)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'IMPRODUCT#4',
+    formula: 'IMPRODUCT(D1,1,2)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'IMSEC#0',
+    formula: 'IMSEC(1)',
+    expect: { t: 'str', v: '1.8508157176809255' },
+  },
+  {
+    id: 'IMSECH#0',
+    formula: 'IMSECH(1)',
+    expect: { t: 'str', v: '0.6480542736638855' },
+  },
+  { id: 'IMSUM#2', formula: 'IMSUM(A1:A3,1,2)', expect: { t: 'str', v: '9' } },
+  {
+    id: 'IMSUM#3',
+    formula: 'IMSUM(B1:C3,1,2)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  { id: 'IMSUM#4', formula: 'IMSUM(D1,1,2)', expect: { t: 'err', v: '#NUM!' } },
+  {
+    id: 'OCT2BIN#1',
+    formula: 'OCT2BIN("foo","bar")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'OCT2BIN#5',
+    formula: 'OCT2BIN(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+  {
+    id: 'OCT2HEX#1',
+    formula: 'OCT2HEX("foo","bar")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'OCT2HEX#5',
+    formula: 'OCT2HEX(0,-1)',
+    expect: { t: 'err', v: '#NUM!' },
+  },
+];
 
 const wb = new GC.Spread.Sheets.Workbook();
 const sh = wb.getActiveSheet();

@@ -17,12 +17,15 @@ const sections = [
 export const NamedCellTemplatesMenu: FC = () => {
   const designer = useDesigner();
   const label = (title: string): string =>
-    resolveText(`\${res.ribbon.menus.${uiKey(title)}}`, designer.resources) || title;
+    resolveText(`\${res.ribbon.menus.${uiKey(title)}}`, designer.resources) ||
+    title;
   return (
     <Flex vertical className="os-gallery">
-      {sections.map(section => (
+      {sections.map((section) => (
         <StyleGalleryGroup key={section.title} title={label(section.title)}>
-          {section.cards.map(template => <NamedTemplateCard key={template[0]} template={template} />)}
+          {section.cards.map((template) => (
+            <NamedTemplateCard key={template[0]} template={template} />
+          ))}
         </StyleGalleryGroup>
       ))}
     </Flex>

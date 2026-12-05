@@ -1,7 +1,17 @@
 import type { DialogData } from '../designer-api.ts';
 
 /** The kind the editor and the manager speak about a rule with. */
-export type ConditionalRuleKind = 'style' | 'dataBar' | 'colorScale' | 'iconSet' | 'cellValue' | 'top10' | 'average' | 'unique' | 'formula' | 'state';
+export type ConditionalRuleKind =
+  | 'style'
+  | 'dataBar'
+  | 'colorScale'
+  | 'iconSet'
+  | 'cellValue'
+  | 'top10'
+  | 'average'
+  | 'unique'
+  | 'formula'
+  | 'state';
 
 /** The dialog draft, kept on the designer across the Format... round-trip. */
 export interface ConditionalRuleDraft {

@@ -1,4 +1,12 @@
-import { HELVETICA_ASCII, HELVETICA_BOLD_ASCII, TIMES_ASCII, TIMES_BOLD_ASCII, TIMES_ITALIC_ASCII, TIMES_BOLD_ITALIC_ASCII, HIGH_BASE_LETTERS } from './pdf-font-metrics.ts';
+import {
+  HELVETICA_ASCII,
+  HELVETICA_BOLD_ASCII,
+  TIMES_ASCII,
+  TIMES_BOLD_ASCII,
+  TIMES_ITALIC_ASCII,
+  TIMES_BOLD_ITALIC_ASCII,
+  HIGH_BASE_LETTERS,
+} from './pdf-font-metrics.ts';
 import { winAnsiByteFor } from './pdf-winansi.ts';
 export { winAnsiByteFor } from './pdf-winansi.ts';
 export { parseCssFont, firstFontFamily, type CssFont } from './pdf-css-font.ts';
@@ -17,13 +25,19 @@ function buildWidths(ascii: readonly number[]): number[] {
   widths[160] = ascii[0];
   for (const [code, base] of Object.entries(HIGH_BASE_LETTERS)) {
     let width = 0;
-    for (let i = 0; i < base.length; i++) width += ascii[base.charCodeAt(i) - 32] ?? 0;
+    for (let i = 0; i < base.length; i++)
+      width += ascii[base.charCodeAt(i) - 32] ?? 0;
     widths[Number(code)] = width;
   }
   return widths;
 }
 
-function font(name: string, ascii: readonly number[], ascender: number, descender: number): Base14Font {
+function font(
+  name: string,
+  ascii: readonly number[],
+  ascender: number,
+  descender: number,
+): Base14Font {
   return { name, widths: buildWidths(ascii), ascender, descender };
 }
 
@@ -31,15 +45,35 @@ export const BASE14_FONTS: Record<string, Base14Font> = {
   Helvetica: font('Helvetica', HELVETICA_ASCII, 718, -207),
   'Helvetica-Bold': font('Helvetica-Bold', HELVETICA_BOLD_ASCII, 718, -207),
   'Helvetica-Oblique': font('Helvetica-Oblique', HELVETICA_ASCII, 718, -207),
-  'Helvetica-BoldOblique': font('Helvetica-BoldOblique', HELVETICA_BOLD_ASCII, 718, -207),
+  'Helvetica-BoldOblique': font(
+    'Helvetica-BoldOblique',
+    HELVETICA_BOLD_ASCII,
+    718,
+    -207,
+  ),
   'Times-Roman': font('Times-Roman', TIMES_ASCII, 683, -217),
   'Times-Bold': font('Times-Bold', TIMES_BOLD_ASCII, 683, -217),
   'Times-Italic': font('Times-Italic', TIMES_ITALIC_ASCII, 683, -217),
-  'Times-BoldItalic': font('Times-BoldItalic', TIMES_BOLD_ITALIC_ASCII, 683, -217),
+  'Times-BoldItalic': font(
+    'Times-BoldItalic',
+    TIMES_BOLD_ITALIC_ASCII,
+    683,
+    -217,
+  ),
   Courier: font('Courier', new Array(95).fill(600), 629, -157),
   'Courier-Bold': font('Courier-Bold', new Array(95).fill(600), 629, -157),
-  'Courier-Oblique': font('Courier-Oblique', new Array(95).fill(600), 629, -157),
-  'Courier-BoldOblique': font('Courier-BoldOblique', new Array(95).fill(600), 629, -157),
+  'Courier-Oblique': font(
+    'Courier-Oblique',
+    new Array(95).fill(600),
+    629,
+    -157,
+  ),
+  'Courier-BoldOblique': font(
+    'Courier-BoldOblique',
+    new Array(95).fill(600),
+    629,
+    -157,
+  ),
 };
 
 export interface PdfFontSelection {
@@ -56,8 +90,15 @@ export interface PdfFontSelection {
  * `Times New Roman`, `Courier New` and the generic keywords, exports as
  * Times with the bold/italic variants. The size keeps the canvas' own unit.
  */
-export function selectFont(cssFont: string, size: number, bold: boolean, italic: boolean): PdfFontSelection {
-  const name = String(cssFont || '').trim().toLowerCase();
+export function selectFont(
+  cssFont: string,
+  size: number,
+  bold: boolean,
+  italic: boolean,
+): PdfFontSelection {
+  const name = String(cssFont || '')
+    .trim()
+    .toLowerCase();
   let variant: string;
   switch (name) {
     case 'courier':
@@ -76,14 +117,22 @@ export function selectFont(cssFont: string, size: number, bold: boolean, italic:
 }
 
 /** Advance width of `text` in em units for a base-14 font (sum of 1/1000 widths). */
-export function textEmWidth(fontKey: keyof typeof BASE14_FONTS, text: string, missing?: number[]): number {
+export function textEmWidth(
+  fontKey: keyof typeof BASE14_FONTS,
+  text: string,
+  missing?: number[],
+): number {
   const widths = BASE14_FONTS[fontKey].widths;
   let total = 0;
   for (let i = 0; i < text.length; i++) {
     const code = text.codePointAt(i)!;
     if (code > 0xffff) i++;
     const byte = winAnsiByteFor(code);
-    if (byte === null) { missing?.push(code); total += widths[0x3f]; continue; }
+    if (byte === null) {
+      missing?.push(code);
+      total += widths[0x3f];
+      continue;
+    }
     total += widths[byte];
   }
   return total / 1000;

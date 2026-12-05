@@ -24,7 +24,11 @@ const extraActions: ExtraAction[] = [
   applyChartLauncherCommand,
 ];
 
-export function applyExtra(d: Designer, name: string, args: Record<string, unknown>): boolean | void {
+export function applyExtra(
+  d: Designer,
+  name: string,
+  args: Record<string, unknown>,
+): boolean | void {
   // Dialog-backed and file commands are handled in designer.ts; here we cover
   // simple sheet commands and leave the rest to the UI layer.
   const sheet = activeSheet(d);

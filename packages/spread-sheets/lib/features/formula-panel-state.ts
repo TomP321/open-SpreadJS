@@ -14,4 +14,5 @@ interface FormulaEditorMembers {
   closeHints(): void;
 }
 
-export type FormulaEditorState = Omit<FormulaEditor, never> & FormulaEditorMembers;
+export type FormulaEditorState = Omit<FormulaEditor, never> &
+  FormulaEditorMembers;

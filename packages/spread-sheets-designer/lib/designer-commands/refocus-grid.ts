@@ -1,5 +1,5 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import { internals } from "../core-internals.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import { internals } from '../core-internals.ts';
 
 /**
  * TASK 157 item 4 (`.probe/t157/k26-autosum-block.mjs`, live trial): after a RIBBON command the
@@ -14,9 +14,19 @@ export function refocusGridAfterCommand(d: Designer): void {
   // Supervisor (merge of TASK 157): defensive — light designer stubs (tests, embedders) may lack the
   // overlay fields; a focus helper must never turn a successful command into a failure.
   try {
-    if (d.stackedDialogs?.length || d.messageBox || d.openMenu || d.fileMenuOpen || d.contextMenu || d.commandPaletteOpen) return;
+    if (
+      d.stackedDialogs?.length ||
+      d.messageBox ||
+      d.openMenu ||
+      d.fileMenuOpen ||
+      d.contextMenu ||
+      d.commandPaletteOpen
+    )
+      return;
     const sheet = d.getWorkbook?.()?.getActiveSheet();
     if (!sheet) return;
     internals(sheet)._view()?.interaction?.focusKeyboard?.();
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
 }

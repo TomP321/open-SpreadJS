@@ -9,10 +9,24 @@ interface FormatListProps {
   onChange: (key: string) => void;
 }
 
-export const FormatList: FC<FormatListProps> = ({ items, value, onChange, blankAfter }) => (
-  <Radio.Group className="gc-designer-backstage-formats" value={value}
-    onChange={(event) => onChange(event.target.value)} role="radiogroup"
-    options={items.flatMap(({ key, label }) => (key === blankAfter
-      ? [{ value: key, label }, { value: `${key}:blank`, label: '', disabled: true }]
-      : [{ value: key, label }]))} />
+export const FormatList: FC<FormatListProps> = ({
+  items,
+  value,
+  onChange,
+  blankAfter,
+}) => (
+  <Radio.Group
+    className="gc-designer-backstage-formats"
+    value={value}
+    onChange={(event) => onChange(event.target.value)}
+    role="radiogroup"
+    options={items.flatMap(({ key, label }) =>
+      key === blankAfter
+        ? [
+            { value: key, label },
+            { value: `${key}:blank`, label: '', disabled: true },
+          ]
+        : [{ value: key, label }],
+    )}
+  />
 );

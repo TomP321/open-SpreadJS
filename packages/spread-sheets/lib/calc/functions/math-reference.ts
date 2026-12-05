@@ -5,7 +5,11 @@ import { ReferenceValue } from '../values.ts';
 export function has2DReference(args: Args): boolean {
   for (let index = 0; index < args.count; index++) {
     const value = args.value(index);
-    if (value instanceof ReferenceValue && value.areas.some((area) => area.r2 > area.r1 && area.c2 > area.c1)) return true;
+    if (
+      value instanceof ReferenceValue &&
+      value.areas.some((area) => area.r2 > area.r1 && area.c2 > area.c1)
+    )
+      return true;
   }
   return false;
 }

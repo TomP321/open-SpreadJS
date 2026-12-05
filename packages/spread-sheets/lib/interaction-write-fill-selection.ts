@@ -6,7 +6,19 @@ import { resolvedStyleForCopy } from './sheet-styles.ts';
 import { GC } from './generated/enums.ts';
 import { Events } from './events.ts';
 import { _emitCalcRangeChanges } from './sheet-cells.ts';
-export function writeFillSelection(this: InteractionState, s: Worksheet, wb: Workbook, vertical: boolean, fromOutside: boolean, r0: number, c0: number, rn: number, cn: number, srcRow: number, srcCol: number): void {
+export function writeFillSelection(
+  this: InteractionState,
+  s: Worksheet,
+  wb: Workbook,
+  vertical: boolean,
+  fromOutside: boolean,
+  r0: number,
+  c0: number,
+  rn: number,
+  cn: number,
+  srcRow: number,
+  srcCol: number,
+): void {
   /* TASK 138 (batteries `e-ctrl-d`, `e-ctrl-d-bold`, `e-ctrl-r`, Windows, live-probed through
    * `.probe/t138/probe6.cjs`): the trial's fill writes the source's RESOLVED style onto every
    * target — the alignment/theme the source cell actually paints with, inherited column and
@@ -21,17 +33,26 @@ export function writeFillSelection(this: InteractionState, s: Worksheet, wb: Wor
    * row-level `vAlign:center` on the target row, after the fill
    * `getActualStyle(7, 0).vAlign === 0` — the source's resolved bottom alignment wins, because
    * the trial stores the RESOLVED style, not the source's own one. */
-  const frozen = (row: number, col: number): Style => resolvedStyleForCopy(s, row, col);
+  const frozen = (row: number, col: number): Style =>
+    resolvedStyleForCopy(s, row, col);
   const targets: [number, number][] = [];
   // TASK 140 (probe `ctrl-d-A6-ev`, both sides): the trial's 1x1 fill (source OUTSIDE the selection)
   // announces nothing at all (0 events after a fresh bind), unlike the block fill.
   const outside = fromOutside;
   if (outside) s.suspendEvent();
-  if (vertical) for (let c = c0; c < c0 + cn; c++) for (let r = fromOutside ? r0 : r0 + 1; r < r0 + rn; r++) targets.push([r, c]);
-  else for (let r = r0; r < r0 + rn; r++) for (let c = fromOutside ? c0 : c0 + 1; c < c0 + cn; c++) targets.push([r, c]);
+  if (vertical)
+    for (let c = c0; c < c0 + cn; c++)
+      for (let r = fromOutside ? r0 : r0 + 1; r < r0 + rn; r++)
+        targets.push([r, c]);
+  else
+    for (let r = r0; r < r0 + rn; r++)
+      for (let c = fromOutside ? c0 : c0 + 1; c < c0 + cn; c++)
+        targets.push([r, c]);
   for (const [r, c] of targets) {
-    const sr = vertical ? srcRow : r, sc = vertical ? c : srcCol;
-    const f = s.getFormula(sr, sc), v = s.getValue(sr, sc);
+    const sr = vertical ? srcRow : r,
+      sc = vertical ? c : srcCol;
+    const f = s.getFormula(sr, sc),
+      v = s.getValue(sr, sc);
     if (f) {
       const f2 = this._translateFormula(f, r - sr, c - sc);
       /* TASK 138 (battery `e-ctrl-d-formula`, Windows): a fill of FORMULA cells announces FOUR
@@ -45,11 +66,19 @@ export function writeFillSelection(this: InteractionState, s: Worksheet, wb: Wor
       s.resumeCalcService(); // the resume flushes: this cell's evaluation announces now
       s.suspendCalcService();
       s.changed(r, c, GC.Spread.Sheets.SheetArea.viewport, 'formula', f, f2);
-      if (s._hasAnyListener(Events.RangeChanged) || wb._hasEvent(Events.RangeChanged)) {
+      if (
+        s._hasAnyListener(Events.RangeChanged) ||
+        wb._hasEvent(Events.RangeChanged)
+      ) {
         (s._calcRangeChanges ??= []).push({ row: r, col: c });
         _emitCalcRangeChanges(s);
       }
-    } else if (v instanceof Date) s.setValue(r, c, new Date(v.getTime() + (vertical ? r - sr : c - sc) * 86400000));
+    } else if (v instanceof Date)
+      s.setValue(
+        r,
+        c,
+        new Date(v.getTime() + (vertical ? r - sr : c - sc) * 86400000),
+      );
     else {
       // TASK 140 (probe `ctrl-d-B6`, both sides): the trial's fill REPLACES the target's
       // content — a formula the target carried is gone (B6 `=A6*2` -> B5's plain 110,
@@ -75,7 +104,11 @@ export function writeFillSelection(this: InteractionState, s: Worksheet, wb: Wor
   // `RangeChanged(action=6)` in the live Designer — values/formulas/styles all match;
   // recorded as a notification-only residual in docs/STATUS.md TASK 140.
   if (outside) {
-    try { s.flushCalc(true); } catch { /* engine off */ }
+    try {
+      s.flushCalc(true);
+    } catch {
+      /* engine off */
+    }
     s._calcRangeChanges = [];
     s.resumeEvent();
   }

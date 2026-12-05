@@ -19,32 +19,55 @@ import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
-const { Workbook, Events, DataValidation, ConditionalFormatting } = GC.Spread.Sheets;
+const { Workbook, Events, DataValidation, ConditionalFormatting } =
+  GC.Spread.Sheets;
 
 interface Host {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   workbook: any;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   sheet: any;
-  view: { root: HTMLElement; editor: HTMLTextAreaElement; layout(): void; computeSlots(): void; interaction: { endEdit(ignore?: boolean): boolean; validationRetry(): void; validationCancel(): void } };
+  view: {
+    root: HTMLElement;
+    editor: HTMLTextAreaElement;
+    layout(): void;
+    computeSlots(): void;
+    interaction: {
+      endEdit(ignore?: boolean): boolean;
+      validationRetry(): void;
+      validationCancel(): void;
+    };
+  };
 }
 
 function host(): Host {
   stubCanvas2d();
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
-  const view = (workbook as unknown as { _renderer(): Host['view'] })._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  const view = (
+    workbook as unknown as { _renderer(): Host['view'] }
+  )._renderer()!;
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   view.layout();
   view.computeSlots();
   return { workbook, sheet, view };
 }
 
 const validator = (): { errorStyle(v: number): unknown } => {
-  const v = DataValidation.createNumberValidator(ConditionalFormatting.ComparisonOperators.between, 1, 10);
+  const v = DataValidation.createNumberValidator(
+    ConditionalFormatting.ComparisonOperators.between,
+    1,
+    10,
+  );
   v.errorStyle(0); // Stop
   return v as { errorStyle(v: number): unknown };
 };
@@ -53,7 +76,14 @@ function rejectedCommit(h: Host, events: string[]): unknown {
   h.sheet.setValue(1, 1, 5); // B2 = 5
   h.sheet.setFormula(1, 2, 'B2*2'); // C2 = 10 (dependent)
   h.sheet.setDataValidator(1, 1, validator() as never);
-  for (const name of ['EditEnd', 'EditEnded', 'CellChanged', 'ValueChanged', 'RangeChanged', 'ValidationError'])
+  for (const name of [
+    'EditEnd',
+    'EditEnded',
+    'CellChanged',
+    'ValueChanged',
+    'RangeChanged',
+    'ValidationError',
+  ])
     h.sheet.bind(Events[name as keyof typeof Events], () => events.push(name));
   h.sheet.setActiveCell(1, 1);
   h.sheet.startEdit(true);

@@ -19,7 +19,7 @@ describe('Gantt collection', () => {
     collection.insert(1, { name: 'd' });
     collection.removeAt(0);
     collection.setItemAt(0, { name: 'e' });
-    expect(collection.all().map(item => item.name)).toEqual(['e', 'b', 'c']);
+    expect(collection.all().map((item) => item.name)).toEqual(['e', 'b', 'c']);
     collection.clear();
     collection.add(a);
     collection.add(b);
@@ -36,5 +36,9 @@ it('creates a finish-to-start dependency by default', () => {
   const from = {};
   const to = {};
   const dependency = new TaskDependency(from, to);
-  expect([dependency.from, dependency.to, dependency.type]).toEqual([from, to, 'FS']);
+  expect([dependency.from, dependency.to, dependency.type]).toEqual([
+    from,
+    to,
+    'FS',
+  ]);
 });

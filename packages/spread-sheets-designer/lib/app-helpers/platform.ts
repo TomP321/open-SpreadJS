@@ -6,12 +6,25 @@
  */
 export function isMacHost(): boolean {
   // Browser-specific userAgentData is not declared on the standard Navigator interface.
-  const browserNavigator = (typeof navigator === 'undefined' ? undefined : navigator) as (Navigator & { userAgentData?: { platform?: string } }) | undefined;
+  const browserNavigator = (
+    typeof navigator === 'undefined' ? undefined : navigator
+  ) as (Navigator & { userAgentData?: { platform?: string } }) | undefined;
   if (!browserNavigator) return false;
-  return /mac|iphone|ipad|ipod/i.test(browserNavigator.userAgentData?.platform ?? browserNavigator.platform ?? '') || /Macintosh|Mac OS X/.test(browserNavigator.userAgent ?? '');
+  return (
+    /mac|iphone|ipad|ipod/i.test(
+      browserNavigator.userAgentData?.platform ??
+        browserNavigator.platform ??
+        '',
+    ) || /Macintosh|Mac OS X/.test(browserNavigator.userAgent ?? '')
+  );
 }
 
 /** The chord modifier the trial uses on this platform: Cmd on a Mac, Ctrl elsewhere. */
-export function commandModifier(event: { ctrlKey?: boolean; metaKey?: boolean }): boolean {
-  return isMacHost() ? !!event.metaKey && !event.ctrlKey : !!event.ctrlKey && !event.metaKey;
+export function commandModifier(event: {
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+}): boolean {
+  return isMacHost()
+    ? !!event.metaKey && !event.ctrlKey
+    : !!event.ctrlKey && !event.metaKey;
 }

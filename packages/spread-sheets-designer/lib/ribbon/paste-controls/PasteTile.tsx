@@ -6,7 +6,9 @@ import { useDesigner } from '../../store.ts';
 import { DesignerIcon } from '../../icons.tsx';
 import { RIBBON_ICON_LARGE } from '../shell/icon-sizes.ts';
 
-interface PasteTileProps { name: string }
+interface PasteTileProps {
+  name: string;
+}
 
 export const PasteTile: FC<PasteTileProps> = ({ name }) => {
   const designer = useDesigner();
@@ -18,16 +20,30 @@ export const PasteTile: FC<PasteTileProps> = ({ name }) => {
   const title = commandTitle(designer, command, name);
   return (
     <Tooltip title={title} trigger={['hover', 'focus']} zIndex={10001}>
-      <Button type="text" role="menuitem" className="os-paste-tile gc-designer-paste-tile" aria-label={title} title={title}
-        data-command={`menu.${name}`} disabled={disabled}
-        icon={command.iconClass ? <DesignerIcon className={command.iconClass} size={RIBBON_ICON_LARGE} /> : undefined}
+      <Button
+        type="text"
+        role="menuitem"
+        className="os-paste-tile gc-designer-paste-tile"
+        aria-label={title}
+        title={title}
+        data-command={`menu.${name}`}
+        disabled={disabled}
+        icon={
+          command.iconClass ? (
+            <DesignerIcon
+              className={command.iconClass}
+              size={RIBBON_ICON_LARGE}
+            />
+          ) : undefined
+        }
         onClick={(event) => {
           event.stopPropagation();
           if (disabled) return;
           designer.executeCommand(name, name);
           designer.openMenu = null;
           designer.invalidate();
-        }} />
+        }}
+      />
     </Tooltip>
   );
 };

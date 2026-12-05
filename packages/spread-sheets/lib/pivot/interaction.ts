@@ -7,7 +7,12 @@
  * `bindPivotHooks` (src/index.ts registers the class).
  */
 import { asRecord } from '../object-access.ts';
-import { pivotHit, pivotHitValue, fieldForButtonCell, type InteractionPatched } from './interaction-hit.ts';
+import {
+  pivotHit,
+  pivotHitValue,
+  fieldForButtonCell,
+  type InteractionPatched,
+} from './interaction-hit.ts';
 import { openPivotFilterDropdown } from './interaction-filter-dropdown.ts';
 
 export { pivotHit } from './interaction-hit.ts';
@@ -17,7 +22,9 @@ export { openPivotFilterDropdown } from './interaction-filter-dropdown.ts';
 
 let installed = false;
 
-export function installPivotInteraction(InteractionClass: { prototype: Record<string, unknown> }): void {
+export function installPivotInteraction(InteractionClass: {
+  prototype: Record<string, unknown>;
+}): void {
   if (installed) return;
   installed = true;
   const proto = asRecord(InteractionClass.prototype);
@@ -36,11 +43,21 @@ export function installPivotInteraction(InteractionClass: { prototype: Record<st
         event.preventDefault();
         if (hit.kind === 'drill') {
           if (hit.cell.drillField && hit.cell.drillItem !== undefined)
-            hit.table.collapse(hit.cell.drillField, hit.cell.drillItem, !(hit.cell.collapsed ?? false));
+            hit.table.collapse(
+              hit.cell.drillField,
+              hit.cell.drillItem,
+              !(hit.cell.collapsed ?? false),
+            );
         } else {
           const fieldName = fieldForButtonCell(hit.table, hit.cell);
           if (fieldName)
-            openPivotFilterDropdown(hit.table, fieldName, this.view.root, hit.rect.x, hit.rect.y + hit.rect.height + 1);
+            openPivotFilterDropdown(
+              hit.table,
+              fieldName,
+              this.view.root,
+              hit.rect.x,
+              hit.rect.y + hit.rect.height + 1,
+            );
         }
         return;
       }

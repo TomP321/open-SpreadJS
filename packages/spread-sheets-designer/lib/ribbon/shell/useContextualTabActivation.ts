@@ -4,7 +4,9 @@ import { contextualTrigger } from '../../app-helpers.ts';
 import { contextualTabsWithoutActivation } from '../../contextual-ribbon.ts';
 import type { IRibbonPanel } from '../../types.ts';
 
-export function useContextualTabActivation(panels: IRibbonPanel[]): RefCallback<HTMLDivElement> {
+export function useContextualTabActivation(
+  panels: IRibbonPanel[],
+): RefCallback<HTMLDivElement> {
   const designer = useDesigner();
   // Contextual tabs (Shape Format / Table Design / Chart Design / Sparkline /
   // PivotTable Analyze): the trial activates a tab that just appeared and keeps
@@ -22,9 +24,17 @@ export function useContextualTabActivation(panels: IRibbonPanel[]): RefCallback<
     const visible = new Set(contextual.map((panel) => panel.id));
     const previous = seenContextual.current;
     seenContextual.current = visible;
-    const fresh = contextual.filter((panel) => !previous.has(panel.id) && !contextualTabsWithoutActivation.has(panel.id));
-    const activeIsContextualAndVisible = contextual.some((panel) => panel.id === designer.activeTab);
-    const activeStillExists = panels.some((panel) => panel.id === designer.activeTab);
+    const fresh = contextual.filter(
+      (panel) =>
+        !previous.has(panel.id) &&
+        !contextualTabsWithoutActivation.has(panel.id),
+    );
+    const activeIsContextualAndVisible = contextual.some(
+      (panel) => panel.id === designer.activeTab,
+    );
+    const activeStillExists = panels.some(
+      (panel) => panel.id === designer.activeTab,
+    );
     if (fresh.length && !activeIsContextualAndVisible) {
       const triggers = new Set(fresh.map((panel) => contextualTrigger(panel)));
       const picked = triggers.size === 1 ? fresh[0]! : fresh[fresh.length - 1]!;
@@ -35,9 +45,16 @@ export function useContextualTabActivation(panels: IRibbonPanel[]): RefCallback<
        * Chart Design is active — the trial lands on the remaining Shape Format tab,
        * not on Home). Prefer a still-visible activatable contextual tab; Home only
        * when none is left. */
-      const candidates = contextual.filter((panel) => !contextualTabsWithoutActivation.has(panel.id));
-      const triggers = new Set(candidates.map((panel) => contextualTrigger(panel)));
-      const picked = triggers.size === 1 ? candidates[0]! : candidates[candidates.length - 1];
+      const candidates = contextual.filter(
+        (panel) => !contextualTabsWithoutActivation.has(panel.id),
+      );
+      const triggers = new Set(
+        candidates.map((panel) => contextualTrigger(panel)),
+      );
+      const picked =
+        triggers.size === 1
+          ? candidates[0]!
+          : candidates[candidates.length - 1];
       designer.activeTab = picked ? picked.id : 'home';
       designer.invalidate();
     }

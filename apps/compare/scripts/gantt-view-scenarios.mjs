@@ -19,7 +19,13 @@ import pixelmatch from 'pixelmatch';
 const root = resolve(fileURLToPath(new URL('../../..', import.meta.url)));
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= resolve(root, '.playwright-browsers');
 
-export const VIEW_SCENARIOS = ['default', 'summary-milestone', 'non-working', 'timescale-zoom', 'dependencies'];
+export const VIEW_SCENARIOS = [
+  'default',
+  'summary-milestone',
+  'non-working',
+  'timescale-zoom',
+  'dependencies',
+];
 
 /** Runs in the page for one (kind, scenario); uses only the public GanttSheet API. */
 export const BUILD_SOURCE = `
@@ -92,7 +98,10 @@ export async function runGanttViewScenarios(browser, origin, page) {
   mkdirSync(resolve(root, '.probe/gantt'), { recursive: true });
   let ownsPage = false;
   if (!page) {
-    page = await browser.newPage({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 });
+    page = await browser.newPage({
+      viewport: { width: 1280, height: 720 },
+      deviceScaleFactor: 1,
+    });
     await page.goto(`${origin}/gantt-comparison.html`);
     ownsPage = true;
   }
@@ -102,18 +111,39 @@ export async function runGanttViewScenarios(browser, origin, page) {
     // Our stylesheet targets the same class names as the trial's; add it only when the page
     // hosts our library so it can never influence the official screenshots.
     if (kind === 'ours' && !page.__ganttViewStyleAdded) {
-      await page.addStyleTag({ path: resolve(root, 'packages/spread-sheets/styles/gc.spread.sheets.css') });
+      await page.addStyleTag({
+        path: resolve(
+          root,
+          'packages/spread-sheets/styles/gc.spread.sheets.css',
+        ),
+      });
       page.__ganttViewStyleAdded = true;
     }
     for (const scenario of VIEW_SCENARIOS) {
-      await page.evaluate(({ kind, scenario }) => { window.__kind = kind; window.__scenario = scenario; }, { kind, scenario });
-      const rect = await page.evaluate(({ kind, source }) => {
-        const GC = window.ganttLibraries[kind];
-        return new Function('GC', `return (async () => { ${source} })()`)(GC);
-      }, { kind, source: BUILD_SOURCE });
+      await page.evaluate(
+        ({ kind, scenario }) => {
+          window.__kind = kind;
+          window.__scenario = scenario;
+        },
+        { kind, scenario },
+      );
+      const rect = await page.evaluate(
+        ({ kind, source }) => {
+          const GC = window.ganttLibraries[kind];
+          return new Function('GC', `return (async () => { ${source} })()`)(GC);
+        },
+        { kind, source: BUILD_SOURCE },
+      );
       const file = `.probe/gantt/scenario-${scenario}-${kind}.png`;
-      await page.screenshot({ path: file, clip: { x: Math.round(rect.x), y: Math.round(rect.y),
-        width: Math.round(rect.width), height: Math.round(rect.height) } });
+      await page.screenshot({
+        path: file,
+        clip: {
+          x: Math.round(rect.x),
+          y: Math.round(rect.y),
+          width: Math.round(rect.width),
+          height: Math.round(rect.height),
+        },
+      });
       shots[scenario] = shots[scenario] ?? {};
       shots[scenario][kind] = { file, ...rect };
     }
@@ -123,16 +153,23 @@ export async function runGanttViewScenarios(browser, origin, page) {
   for (const scenario of VIEW_SCENARIOS) {
     const a = PNG.sync.read(readFileSync(shots[scenario].official.file));
     const b = PNG.sync.read(readFileSync(shots[scenario].ours.file));
-    const width = Math.min(a.width, b.width), height = Math.min(a.height, b.height);
+    const width = Math.min(a.width, b.width),
+      height = Math.min(a.height, b.height);
     const diff = new PNG({ width, height });
     // Compare the common top-left area of the two canvases (their chrome differs by a few px).
-    const aData = crop(a, width, height), bData = crop(b, width, height);
-    const changed = pixelmatch(aData, bData, diff.data, width, height, { threshold: 0.1 });
-    writeFileSync(`.probe/gantt/scenario-${scenario}-diff.png`, PNG.sync.write(diff));
+    const aData = crop(a, width, height),
+      bData = crop(b, width, height);
+    const changed = pixelmatch(aData, bData, diff.data, width, height, {
+      threshold: 0.1,
+    });
+    writeFileSync(
+      `.probe/gantt/scenario-${scenario}-diff.png`,
+      PNG.sync.write(diff),
+    );
     report[scenario] = {
       canvas: [width, height],
       diffPixels: changed,
-      diffPercent: +(100 * changed / (width * height)).toFixed(2),
+      diffPercent: +((100 * changed) / (width * height)).toFixed(2),
     };
   }
   if (ownsPage) await page.close();
@@ -143,17 +180,36 @@ export async function runGanttViewScenarios(browser, origin, page) {
 function crop(png, width, height) {
   const out = Buffer.alloc(width * height * 4);
   for (let y = 0; y < height; y++)
-    png.data.copy(out, y * width * 4, y * png.width * 4, y * png.width * 4 + width * 4);
+    png.data.copy(
+      out,
+      y * width * 4,
+      y * png.width * 4,
+      y * png.width * 4 + width * 4,
+    );
   return out;
 }
 
 // Direct invocation: start the compare server on 5187, run all scenarios, print the report.
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (
+  process.argv[1] &&
+  resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+) {
   process.chdir(root);
   const { chromium } = await import('@playwright/test');
-  const server = spawn(resolve(root, 'node_modules/.bin/vite'),
-    ['apps/compare', '--host', '127.0.0.1', '--port', '5187', '--strictPort', '--config', 'apps/compare/vite.config.ts'],
-    { cwd: root, stdio: 'ignore' });
+  const server = spawn(
+    resolve(root, 'node_modules/.bin/vite'),
+    [
+      'apps/compare',
+      '--host',
+      '127.0.0.1',
+      '--port',
+      '5187',
+      '--strictPort',
+      '--config',
+      'apps/compare/vite.config.ts',
+    ],
+    { cwd: root, stdio: 'ignore' },
+  );
   const browser = await chromium.launch({ headless: true });
   try {
     let report = null;
@@ -162,7 +218,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
         report = await runGanttViewScenarios(browser, 'http://127.0.0.1:5187');
       } catch (error) {
         if (i === 59) throw error;
-        await new Promise(done => setTimeout(done, 300));
+        await new Promise((done) => setTimeout(done, 300));
       }
     }
     console.log(JSON.stringify(report, null, 2));

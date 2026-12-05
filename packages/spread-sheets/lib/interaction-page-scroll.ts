@@ -14,7 +14,8 @@ export const interactionPageScrollMethods = {
     const last = s.getRowCount() - 1;
     const col = s.getActiveColumnIndex();
     const frozen = s.frozenRowCount();
-    const top = this.view.rows.find((slot) => slot.index >= frozen)?.index ?? frozen;
+    const top =
+      this.view.rows.find((slot) => slot.index >= frozen)?.index ?? frozen;
     const step = this.pageStep(top);
     if (direction > 0) {
       const row = s.getActiveRowIndex() + step.index;
@@ -29,7 +30,8 @@ export const interactionPageScrollMethods = {
     // is at the top AND the page would run past row 0 (top 0 + active 10 does nothing, while top 5
     // + active 5 moves to row 0, and with a whole page under it (active 27) the trial moves even
     // from top 0).
-    if (top <= frozen && s.getActiveRowIndex() - step.visible < 0 && !extend) return; // measured: PageUp from row 10 at the top does nothing
+    if (top <= frozen && s.getActiveRowIndex() - step.visible < 0 && !extend)
+      return; // measured: PageUp from row 10 at the top does nothing
     // TASK 138 (`s-shift-page-up`, Windows): with Shift the trial moves the selection END to the
     // row the VIEWPORT moves to, clamped at the frozen/first row — so near the top the block
     // grows up to row 0 (focus (20,2) + Shift+PageUp -> rows 0..20) instead of being refused.
@@ -41,7 +43,12 @@ export const interactionPageScrollMethods = {
     // TASK 138 again: the viewport travels the page in INDICES (hidden rows included) while the
     // active cell crosses only the VISIBLE rows (probe5: top 40 -> viewport 12, active 13).
     const back = this.pageBack(top, step.visible);
-    const target = extend ? Math.max(frozen, top - back) : Math.max(frozen, s.getActiveRowIndex() - Math.min(step.visible, last - top));
+    const target = extend
+      ? Math.max(frozen, top - back)
+      : Math.max(
+          frozen,
+          s.getActiveRowIndex() - Math.min(step.visible, last - top),
+        );
     // TASK 138 (live probe on the trial, PageUp from row 50 of a scrolled sheet): PageUp runs the
     // SAME `page` order as PageDown — `ActiveCellChanged(new)` first, then `LeaveCell` reporting the
     // NEW cell, the selection pair and `EnterCell`.

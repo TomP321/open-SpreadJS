@@ -17,8 +17,18 @@ export interface GanttSheetState {
   _applyGridStyles(): void;
   _formatFieldRaw(task: Task, field: string): unknown;
   _visualRowCount(): number;
-  _paintAddNewStar(ctx: CanvasRenderingContext2D, cx: number, cy: number, zoom: number): void;
-  _paintAddNewButtons(ctx: CanvasRenderingContext2D, headerWidth: number, centerY: number, zoom: number): void;
+  _paintAddNewStar(
+    ctx: CanvasRenderingContext2D,
+    cx: number,
+    cy: number,
+    zoom: number,
+  ): void;
+  _paintAddNewButtons(
+    ctx: CanvasRenderingContext2D,
+    headerWidth: number,
+    centerY: number,
+    zoom: number,
+  ): void;
 }
 
 // The view lists the existing private members used by the extracted implementation.

@@ -10,7 +10,9 @@ import { drawTrendlineLabel, trendlineEnd } from './paint-trendline-label.ts';
 
 function trendlineColor(pc: PaintContext, tl: JsonRecord): string {
   const solid = tl.spPr?.ln?.solidFill;
-  return resolveChartColor(solid ?? 'accent 1 0', pc.sheet, '#4472c4') ?? '#4472c4';
+  return (
+    resolveChartColor(solid ?? 'accent 1 0', pc.sheet, '#4472c4') ?? '#4472c4'
+  );
 }
 
 /**
@@ -18,7 +20,11 @@ function trendlineColor(pc: PaintContext, tl: JsonRecord): string {
  * category index; scatter/bubble on the real x-value. forward/backward extend
  * the drawn domain.
  */
-export function drawTrendlines(pc: PaintContext, group: PaintGroup, ser: PaintSeries): void {
+export function drawTrendlines(
+  pc: PaintContext,
+  group: PaintGroup,
+  ser: PaintSeries,
+): void {
   const tls = ser.trendlines;
   if (!tls || !tls.length) return;
   const count = ser.values.length;
@@ -48,8 +54,9 @@ export function drawTrendlines(pc: PaintContext, group: PaintGroup, ser: PaintSe
     // Extended drawing domain.
     let domainLo: number, domainHi: number;
     if (scatter) {
-      const xv = xs.filter(v => Number.isFinite(v));
-      const lo = Math.min(...xv), hi = Math.max(...xv);
+      const xv = xs.filter((v) => Number.isFinite(v));
+      const lo = Math.min(...xv),
+        hi = Math.max(...xv);
       const span = hi - lo || 1;
       domainLo = lo - Number(tl.backward ?? 0) * span;
       domainHi = hi + Number(tl.forward ?? 0) * span;
@@ -58,13 +65,23 @@ export function drawTrendlines(pc: PaintContext, group: PaintGroup, ser: PaintSe
       domainHi = count + Number(tl.forward ?? 0);
     }
     const valueAt = (d: number): number | null => fit.predict(d);
-    const painted = strokeTrendline(pc, group, domainLo, domainHi, valueAt, color, width, dash);
+    const painted = strokeTrendline(
+      pc,
+      group,
+      domainLo,
+      domainHi,
+      valueAt,
+      color,
+      width,
+      dash,
+    );
     if (!painted) continue;
 
     // Equation / R-squared label.
     const labelLines: string[] = [];
     if (tl.dispEq && fit.equation) labelLines.push(fit.equation);
-    if (tl.dispRSqr && fit.rSquaredText) labelLines.push(`R² = ${fit.rSquaredText}`);
+    if (tl.dispRSqr && fit.rSquaredText)
+      labelLines.push(`R² = ${fit.rSquaredText}`);
     if (labelLines.length) {
       const end = trendlineEnd(pc, group, domainHi, valueAt);
       if (end) drawTrendlineLabel(pc, group, labelLines, end.x, end.y);

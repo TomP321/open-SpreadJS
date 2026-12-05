@@ -21,9 +21,11 @@ function norm(v: any): Rec {
   if (v === null || v === undefined) return { t: 'empty' };
   if (v instanceof Date) return { t: 'date', v: v.toISOString() };
   const ty = typeof v;
-  if (ty === 'number') return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
+  if (ty === 'number')
+    return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
   if (ty === 'boolean') return { t: 'bool', v };
-  if (ty === 'string') return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
+  if (ty === 'string')
+    return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
   if (Array.isArray(v)) return { t: 'arr', v: v.slice(0, 12).map(norm) };
   const s = String(v);
   if (s.startsWith('#')) return { t: 'err', v: s };
@@ -55,32 +57,133 @@ function eqv(a: Rec, b: Rec): boolean {
 }
 
 const CASES: { id: string; formula: string; expect: Rec }[] = [
-  { id: 'GETPIVOTDATA#2', formula: 'GETPIVOTDATA(A1:A3,1,2)', expect: { t: 'err', v: "#REF!" } },
-  { id: 'GETPIVOTDATA#3', formula: 'GETPIVOTDATA(B1:C3,1,2)', expect: { t: 'err', v: "#REF!" } },
-  { id: 'GETPIVOTDATA#4', formula: 'GETPIVOTDATA(D1,1,2)', expect: { t: 'err', v: "#REF!" } },
-  { id: 'HLOOKUP#0', formula: 'HLOOKUP(1,2,3)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'HLOOKUP#1', formula: 'HLOOKUP(1,2,3,4)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'HLOOKUP#2', formula: 'HLOOKUP("foo","bar",1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'HLOOKUP#6', formula: 'HLOOKUP(0,-1,10000000000,0.5)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'INDEX#6', formula: 'INDEX(0,-1,10000000000,0.5)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'MATCH#1', formula: 'MATCH("foo","bar")', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'MATCH#5', formula: 'MATCH(0,-1,10000000000)', expect: { t: 'err', v: "#N/A" } },
-  { id: 'OFFSET#0', formula: 'OFFSET(1,2,3)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'OFFSET#1', formula: 'OFFSET(1,2,3,4,5)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'OFFSET#2', formula: 'OFFSET("foo","bar",1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'OFFSET#3', formula: 'OFFSET(A1:A3,1,2)', expect: { t: 'err', v: "#N/A" } },
-  { id: 'OFFSET#6', formula: 'OFFSET(0,-1,10000000000,0.5)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'TRIMRANGE#4', formula: 'TRIMRANGE(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
-  { id: 'VLOOKUP#0', formula: 'VLOOKUP(1,2,3)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'VLOOKUP#1', formula: 'VLOOKUP(1,2,3,4)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'VLOOKUP#2', formula: 'VLOOKUP("foo","bar",1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'VLOOKUP#6', formula: 'VLOOKUP(0,-1,10000000000,0.5)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'XLOOKUP#0', formula: 'XLOOKUP(1,2,3)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'XLOOKUP#1', formula: 'XLOOKUP(1,2,3,4,5,6)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'XLOOKUP#2', formula: 'XLOOKUP("foo","bar",1)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'XLOOKUP#6', formula: 'XLOOKUP(0,-1,10000000000,0.5)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'XMATCH#0', formula: 'XMATCH(1,2,3)', expect: { t: 'err', v: "#N/A" } },
-  { id: 'XMATCH#1', formula: 'XMATCH(1,2,3,4)', expect: { t: 'err', v: "#N/A" } },];
+  {
+    id: 'GETPIVOTDATA#2',
+    formula: 'GETPIVOTDATA(A1:A3,1,2)',
+    expect: { t: 'err', v: '#REF!' },
+  },
+  {
+    id: 'GETPIVOTDATA#3',
+    formula: 'GETPIVOTDATA(B1:C3,1,2)',
+    expect: { t: 'err', v: '#REF!' },
+  },
+  {
+    id: 'GETPIVOTDATA#4',
+    formula: 'GETPIVOTDATA(D1,1,2)',
+    expect: { t: 'err', v: '#REF!' },
+  },
+  {
+    id: 'HLOOKUP#0',
+    formula: 'HLOOKUP(1,2,3)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'HLOOKUP#1',
+    formula: 'HLOOKUP(1,2,3,4)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'HLOOKUP#2',
+    formula: 'HLOOKUP("foo","bar",1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'HLOOKUP#6',
+    formula: 'HLOOKUP(0,-1,10000000000,0.5)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'INDEX#6',
+    formula: 'INDEX(0,-1,10000000000,0.5)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'MATCH#1',
+    formula: 'MATCH("foo","bar")',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'MATCH#5',
+    formula: 'MATCH(0,-1,10000000000)',
+    expect: { t: 'err', v: '#N/A' },
+  },
+  {
+    id: 'OFFSET#0',
+    formula: 'OFFSET(1,2,3)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'OFFSET#1',
+    formula: 'OFFSET(1,2,3,4,5)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'OFFSET#2',
+    formula: 'OFFSET("foo","bar",1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'OFFSET#3',
+    formula: 'OFFSET(A1:A3,1,2)',
+    expect: { t: 'err', v: '#N/A' },
+  },
+  {
+    id: 'OFFSET#6',
+    formula: 'OFFSET(0,-1,10000000000,0.5)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'TRIMRANGE#4',
+    formula: 'TRIMRANGE(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
+  {
+    id: 'VLOOKUP#0',
+    formula: 'VLOOKUP(1,2,3)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'VLOOKUP#1',
+    formula: 'VLOOKUP(1,2,3,4)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'VLOOKUP#2',
+    formula: 'VLOOKUP("foo","bar",1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'VLOOKUP#6',
+    formula: 'VLOOKUP(0,-1,10000000000,0.5)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'XLOOKUP#0',
+    formula: 'XLOOKUP(1,2,3)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'XLOOKUP#1',
+    formula: 'XLOOKUP(1,2,3,4,5,6)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'XLOOKUP#2',
+    formula: 'XLOOKUP("foo","bar",1)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'XLOOKUP#6',
+    formula: 'XLOOKUP(0,-1,10000000000,0.5)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  { id: 'XMATCH#0', formula: 'XMATCH(1,2,3)', expect: { t: 'err', v: '#N/A' } },
+  {
+    id: 'XMATCH#1',
+    formula: 'XMATCH(1,2,3,4)',
+    expect: { t: 'err', v: '#N/A' },
+  },
+];
 
 const wb = new GC.Spread.Sheets.Workbook();
 const sh = wb.getActiveSheet();

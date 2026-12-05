@@ -11,18 +11,37 @@ interface CellStyleTileProps {
   children: ReactNode;
 }
 
-export const CellStyleTile: FC<CellStyleTileProps> = ({ label, value, cellType = false, children }) => {
+export const CellStyleTile: FC<CellStyleTileProps> = ({
+  label,
+  value,
+  cellType = false,
+  children,
+}) => {
   const designer = useDesigner();
   return (
     <Tooltip title={label} zIndex={10002}>
-      <Button variant="text" color="default" role="menuitem" aria-label={label}
-        title={label} data-value={value}
-        className={cellType ? 'os-gallery-style-tile os-gallery-celltype-tile gc-designer-cell-style-tile' : 'os-gallery-style-tile gc-designer-cell-style-tile'}
+      <Button
+        variant="text"
+        color="default"
+        role="menuitem"
+        aria-label={label}
+        title={label}
+        data-value={value}
+        className={
+          cellType
+            ? 'os-gallery-style-tile os-gallery-celltype-tile gc-designer-cell-style-tile'
+            : 'os-gallery-style-tile gc-designer-cell-style-tile'
+        }
         onClick={() => {
-          designer.executeCommand('cellStylesListContent', 'cellStylesListContent', value);
+          designer.executeCommand(
+            'cellStylesListContent',
+            'cellStylesListContent',
+            value,
+          );
           designer.openMenu = null;
           designer.invalidate();
-        }}>
+        }}
+      >
         {children}
       </Button>
     </Tooltip>

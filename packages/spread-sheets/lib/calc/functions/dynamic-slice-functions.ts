@@ -1,6 +1,12 @@
 import { define, type DefinedFunction } from './common.ts';
 import { gate, arrayOf, truthy } from './dynamic-coercion.ts';
-import { error, ErrorCode, ScalarValue, isError, CalcArray } from '../values.ts';
+import {
+  error,
+  ErrorCode,
+  ScalarValue,
+  isError,
+  CalcArray,
+} from '../values.ts';
 
 export const DYNAMIC_SLICE_FUNCTIONS: DefinedFunction[] = [
   define('FILTER', 2, 3, (args, ctx) => {
@@ -8,7 +14,8 @@ export const DYNAMIC_SLICE_FUNCTIONS: DefinedFunction[] = [
     if (blocked) return blocked;
     const array = arrayOf(args, ctx, 0);
     const include = arrayOf(args, ctx, 1);
-    const empty = () => (args.isMissing(2) ? error(ErrorCode.calc) : args.value(2));
+    const empty = () =>
+      args.isMissing(2) ? error(ErrorCode.calc) : args.value(2);
     const rows: ScalarValue[][] = [];
     if (include.colCount === 1) {
       for (let row = 0; row < array.rowCount; row++) {
@@ -16,7 +23,8 @@ export const DYNAMIC_SLICE_FUNCTIONS: DefinedFunction[] = [
         if (isError(flag)) return flag;
         if (truthy(flag)) {
           const line: ScalarValue[] = [];
-          for (let col = 0; col < array.colCount; col++) line.push(array.at(row, col));
+          for (let col = 0; col < array.colCount; col++)
+            line.push(array.at(row, col));
           rows.push(line);
         }
       }
@@ -46,16 +54,25 @@ export const DYNAMIC_SLICE_FUNCTIONS: DefinedFunction[] = [
     if (blocked) return blocked;
     const array = arrayOf(args, ctx, 0);
     const rows = Math.trunc(args.number(1));
-    const cols = args.isMissing(2) ? array.colCount : Math.trunc(args.number(2));
-    const takeRows = rows >= 0 ? Math.min(rows, array.rowCount) : Math.min(-rows, array.rowCount);
-    const takeCols = cols >= 0 ? Math.min(cols, array.colCount) : Math.min(-cols, array.colCount);
+    const cols = args.isMissing(2)
+      ? array.colCount
+      : Math.trunc(args.number(2));
+    const takeRows =
+      rows >= 0
+        ? Math.min(rows, array.rowCount)
+        : Math.min(-rows, array.rowCount);
+    const takeCols =
+      cols >= 0
+        ? Math.min(cols, array.colCount)
+        : Math.min(-cols, array.colCount);
     if (!takeRows || !takeCols) return error(ErrorCode.calc);
     const rowStart = rows >= 0 ? 0 : array.rowCount - takeRows;
     const colStart = cols >= 0 ? 0 : array.colCount - takeCols;
     const result: ScalarValue[][] = [];
     for (let row = 0; row < takeRows; row++) {
       const line: ScalarValue[] = [];
-      for (let col = 0; col < takeCols; col++) line.push(array.at(rowStart + row, colStart + col));
+      for (let col = 0; col < takeCols; col++)
+        line.push(array.at(rowStart + row, colStart + col));
       result.push(line);
     }
     void cols;
@@ -77,7 +94,8 @@ export const DYNAMIC_SLICE_FUNCTIONS: DefinedFunction[] = [
     const result: ScalarValue[][] = [];
     for (let row = rowStart; row < rowEnd; row++) {
       const line: ScalarValue[] = [];
-      for (let col = colStart; col < colEnd; col++) line.push(array.at(row, col));
+      for (let col = colStart; col < colEnd; col++)
+        line.push(array.at(row, col));
       result.push(line);
     }
     return new CalcArray(result);

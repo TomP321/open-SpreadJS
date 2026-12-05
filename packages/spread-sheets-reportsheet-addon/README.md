@@ -42,10 +42,17 @@ import '@sheetsmith/spread-sheets-reportsheet-addon';
 
 const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
 try {
-  await workbook.dataManager().addTable('Orders', {
-    data: [{ item: 'Pen' }, { item: 'Pen' }, { item: 'Pad' }],
-  }).fetch();
-  const report = workbook.addSheetTab(0, 'Orders', GC.Spread.Sheets.SheetType.reportSheet);
+  await workbook
+    .dataManager()
+    .addTable('Orders', {
+      data: [{ item: 'Pen' }, { item: 'Pen' }, { item: 'Pad' }],
+    })
+    .fetch();
+  const report = workbook.addSheetTab(
+    0,
+    'Orders',
+    GC.Spread.Sheets.SheetType.reportSheet,
+  );
   if (!(report instanceof GC.Spread.Report.ReportSheet)) {
     throw new Error('Report tab was not created');
   }
@@ -64,8 +71,8 @@ try {
   console.log(report.getValue(0, 0)); // Pad
 
   const pages = report.generatePageSheets(false);
-  console.log(pages.map(page => page.name())); // ['Orders-1', 'Orders-2']
-  console.log(pages.map(page => page.getRowCount())); // [2, 1]
+  console.log(pages.map((page) => page.name())); // ['Orders-1', 'Orders-2']
+  console.log(pages.map((page) => page.getRowCount())); // [2, 1]
 } finally {
   workbook.destroy();
 }
@@ -88,18 +95,18 @@ Il pacchetto non esporta componenti React o provider propri.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `workbook.dataManager().addTable(name, options).fetch()` | Carica i record | Prima di espandere il template |
-| `workbook.addSheetTab(index, name, SheetType.reportSheet)` | Crea un tab report | Usa il data manager del workbook |
-| `GC.Spread.Report.ReportSheet`, `TemplateSheet` | Anteprima e template sorgente | Classi del core |
-| `report.getTemplate()` | Accede al template modificabile | |
-| `template.setTemplateCell(row, col, settings)` | Definisce binding ed espansione della cella | Coordinate da zero |
-| `template.setPaginationSetting(settings)` | Configura la paginazione | Cella da espandere in notazione A1 |
-| `report.refresh()`, `renderMode(mode)` | Rigenera il report o cambia modalità | `Design`, `Preview`, `PaginatedPreview` |
-| `report.getRange()`, `getValue(row, col)` | Legge area e valori visualizzati | |
-| `report.getPagesCount()`, `currentPage(index?)` | Legge il numero di pagine e legge/imposta quella corrente | Indice da zero |
-| `report.generatePageSheets(addToSpread, nameGenerator?)` | Genera fogli statici dall’anteprima paginata | Con false restano fuori dal workbook |
+| Export / API                                               | Che cosa fa                                               | Note                                    |
+| ---------------------------------------------------------- | --------------------------------------------------------- | --------------------------------------- |
+| `workbook.dataManager().addTable(name, options).fetch()`   | Carica i record                                           | Prima di espandere il template          |
+| `workbook.addSheetTab(index, name, SheetType.reportSheet)` | Crea un tab report                                        | Usa il data manager del workbook        |
+| `GC.Spread.Report.ReportSheet`, `TemplateSheet`            | Anteprima e template sorgente                             | Classi del core                         |
+| `report.getTemplate()`                                     | Accede al template modificabile                           |                                         |
+| `template.setTemplateCell(row, col, settings)`             | Definisce binding ed espansione della cella               | Coordinate da zero                      |
+| `template.setPaginationSetting(settings)`                  | Configura la paginazione                                  | Cella da espandere in notazione A1      |
+| `report.refresh()`, `renderMode(mode)`                     | Rigenera il report o cambia modalità                      | `Design`, `Preview`, `PaginatedPreview` |
+| `report.getRange()`, `getValue(row, col)`                  | Legge area e valori visualizzati                          |                                         |
+| `report.getPagesCount()`, `currentPage(index?)`            | Legge il numero di pagine e legge/imposta quella corrente | Indice da zero                          |
+| `report.generatePageSheets(addToSpread, nameGenerator?)`   | Genera fogli statici dall’anteprima paginata              | Con false restano fuori dal workbook    |
 
 ## Migrazione dagli import precedenti
 
@@ -127,12 +134,12 @@ Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
 alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
 di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.report.reportsheet.esm.js` | ESM |
-| `dist/<file-prefix>.report.reportsheet.cjs` | CommonJS |
-| `dist/<file-prefix>.report.reportsheet.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
-| `dist/<file-prefix>.report.reportsheet.min.js` | Script tag (compatibile AMD/CommonJS) |
+| Percorso                                                | Formato                               |
+| ------------------------------------------------------- | ------------------------------------- |
+| `dist/<file-prefix>.report.reportsheet.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.report.reportsheet.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.report.reportsheet.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
+| `dist/<file-prefix>.report.reportsheet.min.js`          | Script tag (compatibile AMD/CommonJS) |
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>

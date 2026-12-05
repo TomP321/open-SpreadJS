@@ -24,7 +24,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act } from 'react';
 import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
-import { deleteSheetAt, hideSheetOfTab, insertSheetAt } from '../lib/context-menu-items.ts';
+import {
+  deleteSheetAt,
+  hideSheetOfTab,
+  insertSheetAt,
+} from '../lib/context-menu-items.ts';
 import { Designer } from '../lib/designer.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
@@ -41,15 +45,32 @@ function book(): { wb: any } {
   return { wb };
 }
 const names = (wb: any) => wb.sheets.map((s: any) => s.name());
-const stack = (wb: any) => wb.undoManager().getUndoStack().map((x: any) => x.cmd);
-const redo = (wb: any) => wb.undoManager().getRedoStack().map((x: any) => x.cmd);
+const stack = (wb: any) =>
+  wb
+    .undoManager()
+    .getUndoStack()
+    .map((x: any) => x.cmd);
+const redo = (wb: any) =>
+  wb
+    .undoManager()
+    .getRedoStack()
+    .map((x: any) => x.cmd);
 const plainDesigner = (wb: any): any =>
-  Object.assign(Object.create(Designer.prototype), { gc: GC, getWorkbook: () => wb, invalidate: () => undefined, ensureStructureEditable: () => true });
+  Object.assign(Object.create(Designer.prototype), {
+    gc: GC,
+    getWorkbook: () => wb,
+    invalidate: () => undefined,
+    ensureStructureEditable: () => true,
+  });
 
 describe('TASK 157: renameSheet command (trial k69/k72)', () => {
   it('renames through the command, records `renameSheet` and rewrites cross-sheet references', () => {
     const { wb } = book();
-    wb.commandManager().execute({ cmd: 'renameSheet', sheetName: 'Base', name: 'Renamed' });
+    wb.commandManager().execute({
+      cmd: 'renameSheet',
+      sheetName: 'Base',
+      name: 'Renamed',
+    });
     expect(wb.getSheet(0).name()).toBe('Renamed');
     expect(wb.getSheet(1).getFormula(0, 0)).toBe('Renamed!A1*2'); // trial: the reference follows the name
     expect(wb.getSheet(1).getValue(0, 0)).toBe(42); // and still evaluates
@@ -62,8 +83,16 @@ describe('TASK 157: renameSheet command (trial k69/k72)', () => {
   });
   it('refuses an empty name and a duplicate name (no stack entry)', () => {
     const { wb } = book();
-    expect(wb.commandManager().execute({ cmd: 'renameSheet', sheetName: 'Base', name: '' })).toBe(false);
-    expect(wb.commandManager().execute({ cmd: 'renameSheet', sheetName: 'Base', name: 'Calc' })).toBe(false);
+    expect(
+      wb
+        .commandManager()
+        .execute({ cmd: 'renameSheet', sheetName: 'Base', name: '' }),
+    ).toBe(false);
+    expect(
+      wb
+        .commandManager()
+        .execute({ cmd: 'renameSheet', sheetName: 'Base', name: 'Calc' }),
+    ).toBe(false);
     expect(wb.getSheet(0).name()).toBe('Base');
     expect(stack(wb)).toEqual([]);
   });
@@ -72,7 +101,11 @@ describe('TASK 157: renameSheet command (trial k69/k72)', () => {
 describe('TASK 157: the Designer sheet-structure ops clear the undo stack (k69/k70/k75/k77)', () => {
   it('Hide clears the stack and activates the next visible sheet to the right', () => {
     const { wb } = book();
-    wb.commandManager().execute({ cmd: 'renameSheet', sheetName: 'Base', name: 'Renamed' });
+    wb.commandManager().execute({
+      cmd: 'renameSheet',
+      sheetName: 'Base',
+      name: 'Renamed',
+    });
     expect(stack(wb)).toEqual(['renameSheet']);
     hideSheetOfTab(wb, wb.getSheetFromName('Calc'));
     expect(wb.getSheet(1).visible()).toBe(0);
@@ -87,12 +120,20 @@ describe('TASK 157: the Designer sheet-structure ops clear the undo stack (k69/k
   });
   it('Insert and Delete from the tab menu clear the stack too', () => {
     const { wb } = book();
-    wb.commandManager().execute({ cmd: 'renameSheet', sheetName: 'Base', name: 'Renamed' });
+    wb.commandManager().execute({
+      cmd: 'renameSheet',
+      sheetName: 'Base',
+      name: 'Renamed',
+    });
     insertSheetAt(wb, 1); // clicked Calc (index 1): the trial inserts before it and activates it
     expect(names(wb)).toEqual(['Renamed', 'Sheet4', 'Calc', 'Tail']); // k75 ins1: `Sheet4` on this seed
     expect(wb.getActiveSheet().name()).toBe('Sheet4');
     expect(stack(wb)).toEqual([]);
-    wb.commandManager().execute({ cmd: 'renameSheet', sheetName: 'Renamed', name: 'Renamed2' });
+    wb.commandManager().execute({
+      cmd: 'renameSheet',
+      sheetName: 'Renamed',
+      name: 'Renamed2',
+    });
     expect(stack(wb)).toEqual(['renameSheet']);
     deleteSheetAt(wb, 1);
     expect(names(wb)).toEqual(['Renamed2', 'Calc', 'Tail']);
@@ -103,8 +144,18 @@ describe('TASK 157: the Designer sheet-structure ops clear the undo stack (k69/k
     const { wb } = book();
     const d = plainDesigner(wb);
     const submits: ((data: Record<string, unknown>) => void)[] = [];
-    d.showDialog = (_name: string, _data: unknown, success: (data: Record<string, unknown>) => void) => { submits.push(success); };
-    wb.commandManager().execute({ cmd: 'renameSheet', sheetName: 'Base', name: 'Renamed' });
+    d.showDialog = (
+      _name: string,
+      _data: unknown,
+      success: (data: Record<string, unknown>) => void,
+    ) => {
+      submits.push(success);
+    };
+    wb.commandManager().execute({
+      cmd: 'renameSheet',
+      sheetName: 'Base',
+      name: 'Renamed',
+    });
     expect(stack(wb)).toEqual(['renameSheet']);
     Designer.prototype.showMoveOrCopySheet.call(d, wb.getSheetFromName('Calc'));
     submits[0]({ before: 'Renamed', copy: false });
@@ -121,9 +172,19 @@ describe('TASK 157: the Designer sheet-structure ops clear the undo stack (k69/k
     const { wb } = book();
     const d = plainDesigner(wb);
     const submits: ((data: Record<string, unknown>) => void)[] = [];
-    d.showDialog = (_name: string, _data: unknown, success: (data: Record<string, unknown>) => void) => { submits.push(success); };
+    d.showDialog = (
+      _name: string,
+      _data: unknown,
+      success: (data: Record<string, unknown>) => void,
+    ) => {
+      submits.push(success);
+    };
     wb.getSheet(1).visible(false);
-    wb.commandManager().execute({ cmd: 'renameSheet', sheetName: 'Base', name: 'Renamed' });
+    wb.commandManager().execute({
+      cmd: 'renameSheet',
+      sheetName: 'Base',
+      name: 'Renamed',
+    });
     expect(stack(wb)).toEqual(['renameSheet']);
     Designer.prototype.showUnhideSheet.call(d);
     submits[0]({ selected: ['Calc'] });
@@ -158,7 +219,10 @@ describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
       disconnect(): void {}
     };
     const host = document.createElement('div');
-    Object.defineProperties(host, { clientWidth: { configurable: true, value: 800 }, clientHeight: { configurable: true, value: 500 } });
+    Object.defineProperties(host, {
+      clientWidth: { configurable: true, value: 800 },
+      clientHeight: { configurable: true, value: 500 },
+    });
     document.body.appendChild(host);
     let d: Designer;
     await act(async () => {
@@ -168,7 +232,9 @@ describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
     });
     const wb = d!.getWorkbook();
     while (wb.getSheetCount() < 3) wb.addSheet(wb.getSheetCount());
-    wb.getSheet(0).name('Base'); wb.getSheet(1).name('Calc'); wb.getSheet(2).name('Tail');
+    wb.getSheet(0).name('Base');
+    wb.getSheet(1).name('Calc');
+    wb.getSheet(2).name('Tail');
     wb.undoManager().clear();
     return { d: d!, wb };
   }
@@ -176,18 +242,29 @@ describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
     const { d, wb } = await mounted();
     d.runUndoable('setSheetTabColor', { sheetName: 'Base', color: 'Accent 1' }); // the menu swatch path
     expect(wb.getSheet(0).toJSON().sheetTabColor).toBe('Accent 1'); // trial: the JSON key `sheetTabColor`
-    d.runUndoable('setSheetTabColor', { sheetName: 'Base', color: 'Text 1 15' });
+    d.runUndoable('setSheetTabColor', {
+      sheetName: 'Base',
+      color: 'Text 1 15',
+    });
     expect(wb.getSheet(0).toJSON().sheetTabColor).toBe('Text 1 15');
     d.runUndoable('setSheetTabColor', { sheetName: 'Base', color: '#FF0000' });
     expect(wb.getSheet(0).toJSON().sheetTabColor).toBe('#FF0000');
-    expect(stack(wb)).toEqual(['Designer.setSheetTabColor', 'Designer.setSheetTabColor', 'Designer.setSheetTabColor']);
+    expect(stack(wb)).toEqual([
+      'Designer.setSheetTabColor',
+      'Designer.setSheetTabColor',
+      'Designer.setSheetTabColor',
+    ]);
     wb.undoManager().undo();
     expect(wb.getSheet(0).toJSON().sheetTabColor).toBe('Text 1 15');
     wb.undoManager().undo();
     expect(wb.getSheet(0).toJSON().sheetTabColor).toBe('Accent 1');
     wb.undoManager().undo();
     expect(wb.getSheet(0).toJSON().sheetTabColor ?? null).toBe(null); // "No Color" clears the key
-    expect(redo(wb)).toEqual(['Designer.setSheetTabColor', 'Designer.setSheetTabColor', 'Designer.setSheetTabColor']);
+    expect(redo(wb)).toEqual([
+      'Designer.setSheetTabColor',
+      'Designer.setSheetTabColor',
+      'Designer.setSheetTabColor',
+    ]);
   });
   it('No Color (empty value) clears the tab colour option', async () => {
     const { d, wb } = await mounted();
@@ -199,7 +276,10 @@ describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
   it('targets the sheet of the clicked tab, not only the active sheet', async () => {
     const { d, wb } = await mounted();
     wb.setActiveSheetIndex(2);
-    applyBuiltin(d, 'setSheetTabColor', { sheetName: 'Calc', color: 'Accent 3' });
+    applyBuiltin(d, 'setSheetTabColor', {
+      sheetName: 'Calc',
+      color: 'Accent 3',
+    });
     expect(wb.getSheet(1).toJSON().sheetTabColor).toBe('Accent 3');
     expect(wb.getSheet(2).toJSON().sheetTabColor ?? null).toBe(null);
   });

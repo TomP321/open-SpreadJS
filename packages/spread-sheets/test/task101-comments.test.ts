@@ -18,17 +18,38 @@ const comment = () => {
 
 describe('Comment (declared members)', () => {
   const defaults: [string, unknown][] = [
-    ['autoSize', false], ['backColor', '#FFFFE1'], ['foreColor', 'black'], ['borderColor', '#000000'],
-    ['borderStyle', 'solid'], ['borderWidth', 1], ['fontFamily', 'Arial'], ['fontSize', '9pt'],
-    ['fontStyle', 'normal'], ['fontWeight', 'normal'], ['textDecoration', 0], ['horizontalAlign', 0],
-    ['opacity', 1], ['showShadow', false], ['locked', true], ['lockText', true], ['width', 160],
-    ['height', 100], ['dynamicMove', false], ['dynamicSize', false], ['indicatorColor', 'red'],
-    ['indicatorSize', 6], ['displayMode', 2], ['commentState', 3], ['zIndex', 898],
+    ['autoSize', false],
+    ['backColor', '#FFFFE1'],
+    ['foreColor', 'black'],
+    ['borderColor', '#000000'],
+    ['borderStyle', 'solid'],
+    ['borderWidth', 1],
+    ['fontFamily', 'Arial'],
+    ['fontSize', '9pt'],
+    ['fontStyle', 'normal'],
+    ['fontWeight', 'normal'],
+    ['textDecoration', 0],
+    ['horizontalAlign', 0],
+    ['opacity', 1],
+    ['showShadow', false],
+    ['locked', true],
+    ['lockText', true],
+    ['width', 160],
+    ['height', 100],
+    ['dynamicMove', false],
+    ['dynamicSize', false],
+    ['indicatorColor', 'red'],
+    ['indicatorSize', 6],
+    ['displayMode', 2],
+    ['commentState', 3],
+    ['zIndex', 898],
   ];
   for (const [member, value] of defaults) {
     it(`${member}(): trial default ${JSON.stringify(value)}, settable and chainable`, () => {
       const item = comment();
-      const accessor = (item as unknown as Record<string, (v?: unknown) => unknown>)[member];
+      const accessor = (
+        item as unknown as Record<string, (v?: unknown) => unknown>
+      )[member];
       expect(accessor.call(item), member).toBe(value);
       const next = typeof value === 'number' ? value + 1 : 'set-value';
       expect(accessor.call(item, next), member).toBe(item);
@@ -72,7 +93,12 @@ describe('CommentManager (declared members)', () => {
     sheet.comments.clear();
     sheet.comments.add(0, 0, 'a');
     sheet.comments.add(1, 1, 'b');
-    expect(sheet.comments.all().map((item: Comment) => item.text()).sort()).toEqual(['a', 'b']);
+    expect(
+      sheet.comments
+        .all()
+        .map((item: Comment) => item.text())
+        .sort(),
+    ).toEqual(['a', 'b']);
   });
   it('remove(): drops the comment of a cell', () => {
     sheet.comments.clear();

@@ -19,8 +19,16 @@ export class CustomPivotTableThemeManager extends CustomThemeManagerBase<PivotTa
     }
     return super.add(theme);
   }
-  override all(): PivotTableTheme[] { return super.all(); }
-  override get(name: string): PivotTableTheme | undefined { return super.get(name); }
-  override remove(name: string): void { super.remove(name); }
-  override update(oldThemeName: string, newTheme: PivotTableTheme): void { super.update(oldThemeName, newTheme); }
+  override all(): PivotTableTheme[] {
+    return super.all();
+  }
+  override get(name: string): PivotTableTheme | undefined {
+    return super.get(name);
+  }
+  override remove(name: string): void {
+    super.remove(name);
+  }
+  override update(oldThemeName: string, newTheme: PivotTableTheme): void {
+    super.update(oldThemeName, newTheme);
+  }
 }

@@ -6,7 +6,11 @@
 
 export type { Rect, ChartModel, HitRegion, PlotStyle } from './paint-types.ts';
 export { blankFamily, blankModel } from './paint-placeholder.ts';
-export { paletteFor, css as cssColor, withAlpha as fillWithAlpha } from './paint-style.ts';
+export {
+  paletteFor,
+  css as cssColor,
+  withAlpha as fillWithAlpha,
+} from './paint-style.ts';
 export { niceScale } from './paint-scale.ts';
 export { inkWidth, applyNumberFormat, formatCustom } from './paint-text.ts';
 export { chartTable, modelFingerprint } from './paint-table.ts';

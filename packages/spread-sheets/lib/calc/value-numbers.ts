@@ -12,7 +12,9 @@ export function normalizeNumber(value: number): number {
 
 function scientificText(precision: string): string {
   const [mantissa, exponent = '0'] = precision.split('e');
-  const trimmed = mantissa!.includes('.') ? mantissa!.replace(/0+$/, '').replace(/\.$/, '') : mantissa!;
+  const trimmed = mantissa!.includes('.')
+    ? mantissa!.replace(/0+$/, '').replace(/\.$/, '')
+    : mantissa!;
   const digits = Number(exponent);
   return `${trimmed}E${digits >= 0 ? '+' : '-'}${Math.abs(digits)}`;
 }
@@ -27,7 +29,8 @@ function expandExponential(precision: string): string {
   const point = match[2]!.length + exponent;
   let text: string;
   if (point <= 0) text = '0.' + '0'.repeat(-point) + digits;
-  else if (point >= digits.length) text = digits + '0'.repeat(point - digits.length);
+  else if (point >= digits.length)
+    text = digits + '0'.repeat(point - digits.length);
   else text = digits.slice(0, point) + '.' + digits.slice(point);
   return sign + text;
 }
@@ -65,7 +68,8 @@ export function parseNumberText(text: string): number | undefined {
     value = value.slice(0, -1).trim();
   }
   // Thousands separators: groups of three digits.
-  if (/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(value)) value = value.replace(/,/g, '');
+  if (/^[+-]?\d{1,3}(,\d{3})+(\.\d*)?$/.test(value))
+    value = value.replace(/,/g, '');
   if (!/^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(value)) return undefined;
   let result = Number(value);
   if (negative) result = -result;

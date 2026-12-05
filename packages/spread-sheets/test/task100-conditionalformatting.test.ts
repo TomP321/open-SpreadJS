@@ -7,13 +7,21 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
-import type { IconCriterion, NormalConditionRule, StateRule } from '../lib/features/conditional-formatting.ts';
+import type {
+  IconCriterion,
+  NormalConditionRule,
+  StateRule,
+} from '../lib/features/conditional-formatting.ts';
 
 const CF = GC.Spread.Sheets.ConditionalFormatting;
 const Range = GC.Spread.Sheets.Range;
 
 describe('ConditionalFormatting.Condition', () => {
-  const numberCondition = () => new CF.Condition(CF.ConditionType.numberCondition, { compareType: CF.ComparisonOperators.greaterThan, expected: 10 });
+  const numberCondition = () =>
+    new CF.Condition(CF.ConditionType.numberCondition, {
+      compareType: CF.ComparisonOperators.greaterThan,
+      expected: 10,
+    });
   it('compareType gets and chains its setter', () => {
     const c = numberCondition();
     expect(c.compareType()).toBe(CF.ComparisonOperators.greaterThan);
@@ -46,31 +54,46 @@ describe('ConditionalFormatting.Condition', () => {
     expect(c.formula()).toBeTruthy();
   });
   it('fromDay builds a date-expecting condition for the day of month', () => {
-    expect(CF.Condition.fromDay(15).evaluate(null, 0, 0, new Date(2024, 4, 15))).toBe(true);
+    expect(
+      CF.Condition.fromDay(15).evaluate(null, 0, 0, new Date(2024, 4, 15)),
+    ).toBe(true);
   });
   it('fromMonth builds a date-expecting condition for the month', () => {
     // Contract (d.ts): "The first month is 0" -> May is 4 (supervisor fix at the F99+F100 merge).
-    expect(CF.Condition.fromMonth(4).evaluate(null, 0, 0, new Date(2024, 4, 1))).toBe(true);
-    expect(CF.Condition.fromMonth(5).evaluate(null, 0, 0, new Date(2024, 4, 1))).toBe(false);
+    expect(
+      CF.Condition.fromMonth(4).evaluate(null, 0, 0, new Date(2024, 4, 1)),
+    ).toBe(true);
+    expect(
+      CF.Condition.fromMonth(5).evaluate(null, 0, 0, new Date(2024, 4, 1)),
+    ).toBe(false);
   });
   it('fromQuarter builds a date-expecting condition for the quarter', () => {
     // QuarterType is zero-based (0 = January-March, trial-measured in TASK 99) -> May is quarter 1.
-    expect(CF.Condition.fromQuarter(1).evaluate(null, 0, 0, new Date(2024, 4, 1))).toBe(true);
-    expect(CF.Condition.fromQuarter(2).evaluate(null, 0, 0, new Date(2024, 4, 1))).toBe(false);
+    expect(
+      CF.Condition.fromQuarter(1).evaluate(null, 0, 0, new Date(2024, 4, 1)),
+    ).toBe(true);
+    expect(
+      CF.Condition.fromQuarter(2).evaluate(null, 0, 0, new Date(2024, 4, 1)),
+    ).toBe(false);
   });
   it('fromWeek builds a date-expecting condition for the week of year', () => {
     const c = CF.Condition.fromWeek(1);
     expect(c).toBeInstanceOf(CF.Condition);
   });
   it('fromYear builds a date-expecting condition for the year', () => {
-    expect(CF.Condition.fromYear(2024).evaluate(null, 0, 0, new Date(2024, 0, 1))).toBe(true);
+    expect(
+      CF.Condition.fromYear(2024).evaluate(null, 0, 0, new Date(2024, 0, 1)),
+    ).toBe(true);
   });
   it('getExpected resolves numbers, text and formulas against the base cell', () => {
     expect(numberCondition().getExpected(null, 0, 0)).toBe(10);
     const wb = new GC.Spread.Sheets.Workbook();
     const sheet = wb.getActiveSheet();
     sheet.setValue(0, 0, 7);
-    const c = new CF.Condition(CF.ConditionType.numberCondition, { compareType: CF.ComparisonOperators.equalsTo, expected: '' });
+    const c = new CF.Condition(CF.ConditionType.numberCondition, {
+      compareType: CF.ComparisonOperators.equalsTo,
+      expected: '',
+    });
     c.formula('A1');
     expect(c.getExpected(sheet, 0, 0)).toBe(7);
   });
@@ -86,7 +109,10 @@ describe('ConditionalFormatting.Condition', () => {
     expect(c.evaluate(null, 0, 0, '')).toBe(true);
   });
   it('ignoreCase toggles case-sensitive text comparison', () => {
-    const c = new CF.Condition(CF.ConditionType.textCondition, { compareType: CF.TextCompareType.equalsTo, expected: 'abc' });
+    const c = new CF.Condition(CF.ConditionType.textCondition, {
+      compareType: CF.TextCompareType.equalsTo,
+      expected: 'abc',
+    });
     c.ignoreCase(true);
     expect(c.ignoreCase()).toBe(true);
     expect(c.evaluate(null, 0, 0, 'ABC')).toBe(true);
@@ -99,7 +125,12 @@ describe('ConditionalFormatting.Condition', () => {
   it('item2 stores the right-hand side of a relation condition', () => {
     const c = new CF.Condition(CF.ConditionType.relationCondition);
     c.item1(numberCondition());
-    c.item2(new CF.Condition(CF.ConditionType.numberCondition, { compareType: CF.ComparisonOperators.lessThan, expected: 20 }));
+    c.item2(
+      new CF.Condition(CF.ConditionType.numberCondition, {
+        compareType: CF.ComparisonOperators.lessThan,
+        expected: 20,
+      }),
+    );
     expect(c.item2()).toBeInstanceOf(CF.Condition);
     expect(c.evaluate(null, 0, 0, 15)).toBe(true);
   });
@@ -122,7 +153,10 @@ describe('ConditionalFormatting.Condition', () => {
     expect(c.compareType()).toBeUndefined();
   });
   it('treatNullValueAsZero toggles nulls comparing as zero', () => {
-    const c = new CF.Condition(CF.ConditionType.numberCondition, { compareType: CF.ComparisonOperators.equalsTo, expected: 0 });
+    const c = new CF.Condition(CF.ConditionType.numberCondition, {
+      compareType: CF.ComparisonOperators.equalsTo,
+      expected: 0,
+    });
     const blankBefore = c.evaluate(null, 0, 0, null);
     c.treatNullValueAsZero(true);
     expect(blankBefore).not.toBe(c.evaluate(null, 0, 0, null));
@@ -130,7 +164,10 @@ describe('ConditionalFormatting.Condition', () => {
     expect(c.evaluate(null, 0, 0, null)).toBe(true);
   });
   it('useWildCards toggles wildcard text matching', () => {
-    const c = new CF.Condition(CF.ConditionType.textCondition, { compareType: CF.TextCompareType.equalsTo, expected: 'a*' });
+    const c = new CF.Condition(CF.ConditionType.textCondition, {
+      compareType: CF.TextCompareType.equalsTo,
+      expected: 'a*',
+    });
     expect(c.useWildCards()).toBe(true);
     expect(c.evaluate(null, 0, 0, 'abc')).toBe(true);
     c.useWildCards(false);
@@ -139,10 +176,18 @@ describe('ConditionalFormatting.Condition', () => {
 });
 
 describe('ConditionalFormatting.ConditionRuleBase', () => {
-  const makeRule = () => new CF.ConditionRuleBase(CF.RuleType.cellValueRule, { backColor: '#FFFF00' } as never, [new Range(0, 0, 3, 3) as never]);
+  const makeRule = () =>
+    new CF.ConditionRuleBase(
+      CF.RuleType.cellValueRule,
+      { backColor: '#FFFF00' } as never,
+      [new Range(0, 0, 3, 3) as never],
+    );
   it('condition gets and sets the rule condition', () => {
     const rule = makeRule();
-    const condition = new CF.Condition(CF.ConditionType.numberCondition, { compareType: CF.ComparisonOperators.greaterThan, expected: 5 });
+    const condition = new CF.Condition(CF.ConditionType.numberCondition, {
+      compareType: CF.ComparisonOperators.greaterThan,
+      expected: 5,
+    });
     expect(rule.condition(condition)).toBe(rule);
     expect(rule.condition()).toBe(condition);
   });
@@ -156,8 +201,17 @@ describe('ConditionalFormatting.ConditionRuleBase', () => {
     expect(rule.createCondition()).toBeInstanceOf(CF.Condition);
   });
   it('evaluate answers the rule style when the condition matches', () => {
-    const rule = new CF.ConditionRuleBase(CF.RuleType.cellValueRule, { backColor: '#FFFF00' } as never, [new Range(0, 0, 3, 3) as never]);
-    rule.condition(new CF.Condition(CF.ConditionType.numberCondition, { compareType: CF.ComparisonOperators.greaterThan, expected: 5 }));
+    const rule = new CF.ConditionRuleBase(
+      CF.RuleType.cellValueRule,
+      { backColor: '#FFFF00' } as never,
+      [new Range(0, 0, 3, 3) as never],
+    );
+    rule.condition(
+      new CF.Condition(CF.ConditionType.numberCondition, {
+        compareType: CF.ComparisonOperators.greaterThan,
+        expected: 5,
+      }),
+    );
     const style = rule.evaluate(null, 0, 0, 10);
     expect(style).not.toBeNull();
     expect((style as never as { backColor: string }).backColor).toBe('#FFFF00');
@@ -165,7 +219,9 @@ describe('ConditionalFormatting.ConditionRuleBase', () => {
   });
   it('getExpected answers the applied style', () => {
     const rule = makeRule();
-    expect((rule.getExpected() as never as { backColor: string }).backColor).toBe('#FFFF00');
+    expect(
+      (rule.getExpected() as never as { backColor: string }).backColor,
+    ).toBe('#FFFF00');
   });
   it('intersects reports range overlap with the rule ranges', () => {
     const rule = makeRule();
@@ -174,7 +230,9 @@ describe('ConditionalFormatting.ConditionRuleBase', () => {
   });
   it('isScaleRule is false for a plain condition rule', () => {
     expect(makeRule().isScaleRule()).toBe(false);
-    expect(new CF.ScaleRule(CF.RuleType.threeScaleRule).isScaleRule()).toBe(true);
+    expect(new CF.ScaleRule(CF.RuleType.threeScaleRule).isScaleRule()).toBe(
+      true,
+    );
   });
   it('priority gets and chains its setter', () => {
     const rule = makeRule();
@@ -215,7 +273,15 @@ describe('ConditionalFormatting.ConditionRuleBase', () => {
 });
 
 describe('ConditionalFormatting.NormalConditionRule', () => {
-  const make = () => new CF.NormalConditionRule(CF.RuleType.cellValueRule, [new Range(0, 0, 3, 3) as never], { backColor: '#00FF00' } as never, CF.ComparisonOperators.between, 1, 10);
+  const make = () =>
+    new CF.NormalConditionRule(
+      CF.RuleType.cellValueRule,
+      [new Range(0, 0, 3, 3) as never],
+      { backColor: '#00FF00' } as never,
+      CF.ComparisonOperators.between,
+      1,
+      10,
+    );
   it('createCondition rebuilds the condition from the current values', () => {
     const rule = make();
     expect(rule.createCondition()).toBeInstanceOf(CF.Condition);
@@ -277,12 +343,27 @@ describe('ConditionalFormatting.NormalConditionRule', () => {
 });
 
 describe('ConditionalFormatting.ScaleRule', () => {
-  const make = () => new CF.ScaleRule(CF.RuleType.threeScaleRule, CF.ScaleValueType.number, 0, '#FF0000', CF.ScaleValueType.percent, 50, '#FFFF00', CF.ScaleValueType.number, 10, '#00FF00', [new Range(0, 0, 3, 3) as never]);
+  const make = () =>
+    new CF.ScaleRule(
+      CF.RuleType.threeScaleRule,
+      CF.ScaleValueType.number,
+      0,
+      '#FF0000',
+      CF.ScaleValueType.percent,
+      50,
+      '#FFFF00',
+      CF.ScaleValueType.number,
+      10,
+      '#00FF00',
+      [new Range(0, 0, 3, 3) as never],
+    );
   it('createCondition answers a condition instance', () => {
     expect(make().createCondition()).toBeInstanceOf(CF.Condition);
   });
   it('evaluate returns null (scale colours render through the sheet rule pipeline)', () => {
-    expect((make().evaluate as (...ignored: unknown[]) => unknown)()).toBeNull();
+    expect(
+      (make().evaluate as (...ignored: unknown[]) => unknown)(),
+    ).toBeNull();
   });
   it('minType stores the lower-bound scale type', () => {
     const rule = make();
@@ -348,7 +429,9 @@ describe('ConditionalFormatting.ScaleRule', () => {
 describe('ConditionalFormatting.ScaleValue', () => {
   it('type is a declared property carrying the scale value type', () => {
     const sv = new CF.ScaleValue(CF.ScaleValueType.number, 10);
-    expect(Object.getOwnPropertyDescriptor(CF.ScaleValue.prototype, 'type')).toBeDefined();
+    expect(
+      Object.getOwnPropertyDescriptor(CF.ScaleValue.prototype, 'type'),
+    ).toBeDefined();
     expect(sv.type).toBe(CF.ScaleValueType.number);
   });
   it('value is a declared property carrying the scale value', () => {
@@ -359,7 +442,15 @@ describe('ConditionalFormatting.ScaleValue', () => {
 });
 
 describe('ConditionalFormatting.DataBarRule', () => {
-  const make = () => new CF.DataBarRule(CF.ScaleValueType.lowestValue, 0, CF.ScaleValueType.highestValue, 10, '#0000FF', [new Range(0, 0, 3, 3) as never]);
+  const make = () =>
+    new CF.DataBarRule(
+      CF.ScaleValueType.lowestValue,
+      0,
+      CF.ScaleValueType.highestValue,
+      10,
+      '#0000FF',
+      [new Range(0, 0, 3, 3) as never],
+    );
   it('axisColor stores the data bar axis color', () => {
     const rule = make();
     rule.axisColor('#FF0000');
@@ -386,7 +477,9 @@ describe('ConditionalFormatting.DataBarRule', () => {
     expect(rule.dataBarDirection()).toBe(CF.BarDirection.rightToLeft);
   });
   it('evaluate returns null (bars render through the sheet rule pipeline)', () => {
-    expect((make().evaluate as (...ignored: unknown[]) => unknown)()).toBeNull();
+    expect(
+      (make().evaluate as (...ignored: unknown[]) => unknown)(),
+    ).toBeNull();
   });
   it('gradient toggles the gradient fill', () => {
     const rule = make();
@@ -426,24 +519,38 @@ describe('ConditionalFormatting.DataBarRule', () => {
 });
 
 describe('ConditionalFormatting.IconSetRule', () => {
-  const make = () => new CF.IconSetRule(CF.IconSetType.threeArrowsColored, [new Range(0, 0, 3, 3) as never]);
+  const make = () =>
+    new CF.IconSetRule(CF.IconSetType.threeArrowsColored, [
+      new Range(0, 0, 3, 3) as never,
+    ]);
   it('evaluate returns null (icons render through the sheet rule pipeline)', () => {
-    expect((make().evaluate as (...ignored: unknown[]) => unknown)()).toBeNull();
+    expect(
+      (make().evaluate as (...ignored: unknown[]) => unknown)(),
+    ).toBeNull();
   });
   it('getIcon answers the icon info for a set and index', () => {
-    expect(CF.IconSetRule.getIcon(CF.IconSetType.threeArrowsColored, 1)).toEqual({ iconSetType: CF.IconSetType.threeArrowsColored, iconIndex: 1 });
+    expect(
+      CF.IconSetRule.getIcon(CF.IconSetType.threeArrowsColored, 1),
+    ).toEqual({ iconSetType: CF.IconSetType.threeArrowsColored, iconIndex: 1 });
   });
   it('iconCriteria stores the value thresholds', () => {
     const rule = make();
     expect((rule.iconCriteria() as IconCriterion[]).length).toBe(2);
-    const criteria = [new CF.IconCriterion(true, CF.IconValueType.number, 1), new CF.IconCriterion(true, CF.IconValueType.number, 5)];
+    const criteria = [
+      new CF.IconCriterion(true, CF.IconValueType.number, 1),
+      new CF.IconCriterion(true, CF.IconValueType.number, 5),
+    ];
     expect(rule.iconCriteria(criteria)).toBe(rule);
     expect(rule.iconCriteria()).toEqual(criteria);
   });
   it('icons stores the icon infos shown per criterion', () => {
     const rule = make();
-    expect((rule.icons() as { iconSetType: number; iconIndex: number }[]).length).toBe(3);
-    const infos = [{ iconSetType: CF.IconSetType.threeArrowsColored, iconIndex: 0 }];
+    expect(
+      (rule.icons() as { iconSetType: number; iconIndex: number }[]).length,
+    ).toBe(3);
+    const infos = [
+      { iconSetType: CF.IconSetType.threeArrowsColored, iconIndex: 0 },
+    ];
     rule.icons(infos);
     expect(rule.icons()).toEqual(infos);
   });
@@ -475,14 +582,20 @@ describe('ConditionalFormatting.IconSetRule', () => {
 describe('ConditionalFormatting.IconCriterion', () => {
   it('constructs with the comparison direction, value type and value', () => {
     const criterion = new CF.IconCriterion(true, CF.IconValueType.percent, 50);
-    expect(criterion.toJSON()).toEqual({ isGreaterThanOrEqualTo: true, iconValueType: CF.IconValueType.percent, iconValue: 50 });
+    expect(criterion.toJSON()).toEqual({
+      isGreaterThanOrEqualTo: true,
+      iconValueType: CF.IconValueType.percent,
+      iconValue: 50,
+    });
   });
 });
 
 describe('ConditionalFormatting.SparklineRule', () => {
   const make = () => new CF.SparklineRule(0, { max: true });
   it('evaluate returns null (sparklines render through the sheet rule pipeline)', () => {
-    expect((make().evaluate as (...ignored: unknown[]) => unknown)()).toBeNull();
+    expect(
+      (make().evaluate as (...ignored: unknown[]) => unknown)(),
+    ).toBeNull();
   });
   it('reset clears rule state like the base rule', () => {
     const rule = make();
@@ -521,7 +634,8 @@ describe('ConditionalFormatting.StateRule', () => {
 });
 
 describe('ConditionalFormatting.ConditionalFormats', () => {
-  const formats = () => new GC.Spread.Sheets.Workbook().getActiveSheet().conditionalFormats;
+  const formats = () =>
+    new GC.Spread.Sheets.Workbook().getActiveSheet().conditionalFormats;
   const r = () => [new Range(0, 0, 3, 3) as never];
   const st = () => ({ backColor: '#FFFF00' }) as never;
   it('addRule appends a rule and answers it', () => {
@@ -532,13 +646,32 @@ describe('ConditionalFormatting.ConditionalFormats', () => {
   });
   it('add2ScaleRule adds a two-colour scale rule', () => {
     const cf = formats();
-    cf.add2ScaleRule(CF.ScaleValueType.lowestValue, 0, '#FF0000', CF.ScaleValueType.highestValue, 10, '#00FF00', r());
+    cf.add2ScaleRule(
+      CF.ScaleValueType.lowestValue,
+      0,
+      '#FF0000',
+      CF.ScaleValueType.highestValue,
+      10,
+      '#00FF00',
+      r(),
+    );
     expect(cf.count()).toBe(1);
     expect(cf.getRule(0).ruleType()).toBe(CF.RuleType.twoScaleRule);
   });
   it('add3ScaleRule adds a three-colour scale rule', () => {
     const cf = formats();
-    cf.add3ScaleRule(CF.ScaleValueType.lowestValue, 0, '#FF0000', CF.ScaleValueType.percent, 50, '#FFFF00', CF.ScaleValueType.highestValue, 10, '#00FF00', r());
+    cf.add3ScaleRule(
+      CF.ScaleValueType.lowestValue,
+      0,
+      '#FF0000',
+      CF.ScaleValueType.percent,
+      50,
+      '#FFFF00',
+      CF.ScaleValueType.highestValue,
+      10,
+      '#00FF00',
+      r(),
+    );
     expect(cf.getRule(0).ruleType()).toBe(CF.RuleType.threeScaleRule);
   });
   it('addAverageRule adds an above/below-average rule', () => {
@@ -561,7 +694,14 @@ describe('ConditionalFormatting.ConditionalFormats', () => {
   });
   it('addDataBarRule adds a data bar rule', () => {
     const cf = formats();
-    cf.addDataBarRule(CF.ScaleValueType.lowestValue, 0, CF.ScaleValueType.highestValue, 10, '#0000FF', r());
+    cf.addDataBarRule(
+      CF.ScaleValueType.lowestValue,
+      0,
+      CF.ScaleValueType.highestValue,
+      10,
+      '#0000FF',
+      r(),
+    );
     expect(cf.getRule(0).ruleType()).toBe(CF.RuleType.dataBarRule);
   });
   it('addDateOccurringRule adds a date-occurring rule', () => {
@@ -598,7 +738,12 @@ describe('ConditionalFormatting.ConditionalFormats', () => {
   });
   it('addSpecificTextRule adds a text-comparison rule', () => {
     const cf = formats();
-    cf.addSpecificTextRule(CF.TextComparisonOperators.contains, 'ell', st(), r());
+    cf.addSpecificTextRule(
+      CF.TextComparisonOperators.contains,
+      'ell',
+      st(),
+      r(),
+    );
     const rule = cf.getRule(0) as never as NormalConditionRule;
     expect(rule.ruleType()).toBe(CF.RuleType.specificTextRule);
     expect(rule.text()).toBe('ell');
@@ -624,7 +769,13 @@ describe('ConditionalFormatting.ConditionalFormats', () => {
   });
   it('containsRule reports membership and range coverage', () => {
     const cf = formats();
-    const rule = cf.addCellValueRule(CF.ComparisonOperators.greaterThan, 5, null, st(), r());
+    const rule = cf.addCellValueRule(
+      CF.ComparisonOperators.greaterThan,
+      5,
+      null,
+      st(),
+      r(),
+    );
     expect(cf.containsRule(rule, 1, 1)).toBe(true);
     expect(cf.containsRule(rule, 8, 8)).toBe(false);
   });
@@ -642,7 +793,9 @@ describe('ConditionalFormatting.ConditionalFormats', () => {
   it('getRules lists all rules or the ones covering a cell', () => {
     const cf = formats();
     cf.addUniqueRule(st(), r());
-    cf.addCellValueRule(CF.ComparisonOperators.greaterThan, 5, null, st(), [new Range(9, 9, 1, 1) as never]);
+    cf.addCellValueRule(CF.ComparisonOperators.greaterThan, 5, null, st(), [
+      new Range(9, 9, 1, 1) as never,
+    ]);
     expect(cf.getRules().length).toBe(2);
     expect(cf.getRules(0, 0).length).toBe(1);
   });

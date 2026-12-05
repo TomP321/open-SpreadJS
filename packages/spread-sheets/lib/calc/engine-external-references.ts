@@ -10,12 +10,16 @@ export interface EngineExternalReferencesMethods {
    */
   registerExternalReference(cell: FormulaCell, node: RefNode): void;
   /** Loaded values of one sheet of a referenced workbook. */
-  externalValues(name: string, sheetName: string): Map<number, Map<number, unknown>> | undefined;
+  externalValues(
+    name: string,
+    sheetName: string,
+  ): Map<number, Map<number, unknown>> | undefined;
   /** Marks the formulas that read a workbook whose values just changed. */
   externalValuesChanged(name: string): void;
 }
 
-export const engineExternalReferencesMethods: EngineExternalReferencesMethods & ThisType<CalcEngine> = {
+export const engineExternalReferencesMethods: EngineExternalReferencesMethods &
+  ThisType<CalcEngine> = {
   registerExternalReference(cell: FormulaCell, node: RefNode): void {
     const external = node.external;
     if (!external) return;
@@ -35,7 +39,10 @@ export const engineExternalReferencesMethods: EngineExternalReferencesMethods & 
     });
   },
 
-  externalValues(name: string, sheetName: string): Map<number, Map<number, unknown>> | undefined {
+  externalValues(
+    name: string,
+    sheetName: string,
+  ): Map<number, Map<number, unknown>> | undefined {
     return this.workbook._externalReferences()?.sheetValues(name, sheetName);
   },
 
@@ -47,7 +54,11 @@ export const engineExternalReferencesMethods: EngineExternalReferencesMethods & 
       for (const item of entry.items) {
         const sheet = this.sheetFromName(item.target.sheetName);
         if (!sheet) continue;
-        this.pending.push({ sheet, row: item.target.row, col: item.target.col });
+        this.pending.push({
+          sheet,
+          row: item.target.row,
+          col: item.target.col,
+        });
       }
     }
   },

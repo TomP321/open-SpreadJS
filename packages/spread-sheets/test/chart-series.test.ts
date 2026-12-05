@@ -13,7 +13,15 @@ function fixture() {
     ['Oranges', 4, 6, 7],
     ['Pears', 7, 2, 5],
   ]);
-  const chart = sheet.charts.add('C1', ChartType.columnClustered, 0, 0, 420, 280, 'A1:D4');
+  const chart = sheet.charts.add(
+    'C1',
+    ChartType.columnClustered,
+    0,
+    0,
+    420,
+    280,
+    'A1:D4',
+  );
   return { sheet, chart };
 }
 
@@ -38,7 +46,11 @@ describe('series collection', () => {
 
   it('add() appends to the group and mirrors the trial cache corruption', () => {
     const { chart } = fixture();
-    chart.series().add({ name: 'Sheet1!$A$2', xValues: 'Sheet1!$B$1:$D$1', yValues: 'Sheet1!$B$2:$D$2' });
+    chart.series().add({
+      name: 'Sheet1!$A$2',
+      xValues: 'Sheet1!$B$1:$D$1',
+      yValues: 'Sheet1!$B$2:$D$2',
+    });
     expect(spaceOf(chart).chart.plotArea.chartGroups[0].ser).toHaveLength(4);
     // The trial breaks these getters after the series list was mutated.
     expect(() => chart.dataRange()).toThrow(/"undefined" is not valid JSON/);
@@ -48,7 +60,12 @@ describe('series collection', () => {
 
   it('add() with a new chart type creates a second group and zeroes chartType()', () => {
     const { chart } = fixture();
-    chart.series().add({ chartType: ChartType.line, name: 'X', xValues: 'Sheet1!$B$1:$D$1', yValues: 'Sheet1!$B$2:$D$2' });
+    chart.series().add({
+      chartType: ChartType.line,
+      name: 'X',
+      xValues: 'Sheet1!$B$1:$D$1',
+      yValues: 'Sheet1!$B$2:$D$2',
+    });
     const groups = spaceOf(chart).chart.plotArea.chartGroups;
     expect(groups).toHaveLength(2);
     expect(groups[1].chartType).toBe(8); // trial's internal line group type
@@ -60,13 +77,20 @@ describe('series collection', () => {
   it('add() with axisGroup 1 creates secondary axes with trial attributes', () => {
     const { chart } = fixture();
     chart.series().add({
-      chartType: ChartType.line, axisGroup: 1, name: 'X',
-      xValues: 'Sheet1!$B$1:$D$1', yValues: 'Sheet1!$B$2:$D$2',
+      chartType: ChartType.line,
+      axisGroup: 1,
+      name: 'X',
+      xValues: 'Sheet1!$B$1:$D$1',
+      yValues: 'Sheet1!$B$2:$D$2',
     });
     const axes = spaceOf(chart).chart.plotArea.axes;
     expect(axes).toHaveLength(4);
-    const secondaryCat = axes.find((a: any) => Number(a.AxisGroup) === 1 && Number(a.AxisType) === 0);
-    const secondaryVal = axes.find((a: any) => Number(a.AxisGroup) === 1 && Number(a.AxisType) === 1);
+    const secondaryCat = axes.find(
+      (a: any) => Number(a.AxisGroup) === 1 && Number(a.AxisType) === 0,
+    );
+    const secondaryVal = axes.find(
+      (a: any) => Number(a.AxisGroup) === 1 && Number(a.AxisType) === 1,
+    );
     expect(secondaryCat.delete).toBe(true);
     expect(secondaryVal.delete).toBe(false);
     expect(secondaryVal.crosses).toBe(2);
@@ -79,7 +103,11 @@ describe('series collection', () => {
 
   it('set() rewrites refs and corrupts the cache; style-only set does not', () => {
     const { chart } = fixture();
-    chart.series().set(0, { name: 'Sheet1!$D$1', xValues: 'Sheet1!$A$2:$A$4', yValues: 'Sheet1!$D$2:$D$4' });
+    chart.series().set(0, {
+      name: 'Sheet1!$D$1',
+      xValues: 'Sheet1!$A$2:$A$4',
+      yValues: 'Sheet1!$D$2:$D$4',
+    });
     const ser0 = spaceOf(chart).chart.plotArea.chartGroups[0].ser[0];
     expect(ser0.tx.strRef.f).toBe('Sheet1!$D$1');
     expect(ser0.val.numRef.f).toBe('Sheet1!$D$2:$D$4');
@@ -114,18 +142,39 @@ describe('series collection', () => {
       ['Pears', 7, 2, 5],
     ]);
     const names = (range: string, index: number) =>
-      sheet.charts.add(`O${index}`, ChartType.columnClustered, 0, 0, 420, 280, range).series().all().map((s: Record<string, any>) => s.name);
+      sheet.charts
+        .add(`O${index}`, ChartType.columnClustered, 0, 0, 420, 280, range)
+        .series()
+        .all()
+        .map((s: Record<string, any>) => s.name);
     expect(names('A1:B4', 1)).toEqual(['Sheet1!$B$1']);
     expect(names('A1:C4', 2)).toEqual(['Sheet1!$B$1', 'Sheet1!$C$1']);
     expect(names('A1:D2', 3)).toEqual(['Sheet1!$A$2']);
     expect(names('A1:D3', 4)).toEqual(['Sheet1!$A$2', 'Sheet1!$A$3']);
-    expect(names('A1:D4', 5)).toEqual(['Sheet1!$A$2', 'Sheet1!$A$3', 'Sheet1!$A$4']);
+    expect(names('A1:D4', 5)).toEqual([
+      'Sheet1!$A$2',
+      'Sheet1!$A$3',
+      'Sheet1!$A$4',
+    ]);
     // An explicit orientation is honoured as before (rows, even for a tall range).
-    const manual = sheet.charts.add('M', ChartType.columnClustered, 0, 0, 420, 280, 'A1:B4', 0);
+    const manual = sheet.charts.add(
+      'M',
+      ChartType.columnClustered,
+      0,
+      0,
+      420,
+      280,
+      'A1:B4',
+      0,
+    );
     expect(manual.series().all()).toHaveLength(3);
     // A single-series chart reports (and paints) its series name as the title (trial, same probe).
-    expect(((sheet.charts.get('O1') as any).title() as Record<string, unknown>).text).toBe('Q1');
-    expect(((sheet.charts.get('O5') as any).title() as Record<string, unknown>).text).toBe('Chart Title');
+    expect(
+      ((sheet.charts.get('O1') as any).title() as Record<string, unknown>).text,
+    ).toBe('Q1');
+    expect(
+      ((sheet.charts.get('O5') as any).title() as Record<string, unknown>).text,
+    ).toBe('Chart Title');
   });
 
   it('switchDataOrientation rebuilds series without styles and flips back', () => {
@@ -136,13 +185,19 @@ describe('series collection', () => {
     expect(group.ser[0].spPr).toBeUndefined();
     expect(group.ser[0].val.numRef.f).toBe('Sheet1!$B$2:$B$4');
     expect(chart.switchDataOrientation()).toBe(true);
-    expect(spaceOf(chart).chart.plotArea.chartGroups[0].ser[0].val.numRef.f).toBe('Sheet1!$B$2:$D$2');
+    expect(
+      spaceOf(chart).chart.plotArea.chartGroups[0].ser[0].val.numRef.f,
+    ).toBe('Sheet1!$B$2:$D$2');
   });
 
   it('pie series expose per-point dataPoints with palette colours', () => {
     const wb = new Workbook();
     const sheet = wb.getSheet(0);
-    sheet.setArray(0, 0, [['', 'Q1'], ['A', 5], ['B', 4]]);
+    sheet.setArray(0, 0, [
+      ['', 'Q1'],
+      ['A', 5],
+      ['B', 4],
+    ]);
     const pie = sheet.charts.add('P', ChartType.pie, 0, 0, 300, 200, 'A1:B3');
     // TASK 53 re-measured on the trial (`.probe/t53/probe-chart-bars.json`, case `pie-tall`):
     // a range taller than wide puts every data COLUMN in its own series, so `A1:B3` is ONE series

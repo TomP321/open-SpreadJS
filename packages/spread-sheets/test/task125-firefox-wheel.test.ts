@@ -14,37 +14,58 @@ const { Workbook } = GC.Spread.Sheets;
 
 stubCanvas2d();
 
-const UA_DESCRIPTOR = Object.getOwnPropertyDescriptor(globalThis.navigator, 'userAgent');
+const UA_DESCRIPTOR = Object.getOwnPropertyDescriptor(
+  globalThis.navigator,
+  'userAgent',
+);
 
 function fakeFirefox(on: boolean): void {
-  const ua = on ? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0' : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
-  Object.defineProperty(globalThis.navigator, 'userAgent', { get: () => ua, configurable: true });
-  if (on) (window as unknown as Record<string, unknown>).mozInnerScreenX = 0; // Gecko-only fingerprint
+  const ua = on
+    ? 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:159.0) Gecko/20100101 Firefox/159.0'
+    : 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
+  Object.defineProperty(globalThis.navigator, 'userAgent', {
+    get: () => ua,
+    configurable: true,
+  });
+  if (on)
+    (window as unknown as Record<string, unknown>).mozInnerScreenX = 0; // Gecko-only fingerprint
   else delete (window as unknown as Record<string, unknown>).mozInnerScreenX;
 }
 
 afterEach(() => {
-  if (UA_DESCRIPTOR?.get) Object.defineProperty(globalThis.navigator, 'userAgent', UA_DESCRIPTOR);
-  else delete (globalThis.navigator as unknown as Record<string, unknown>).userAgent;
+  if (UA_DESCRIPTOR?.get)
+    Object.defineProperty(globalThis.navigator, 'userAgent', UA_DESCRIPTOR);
+  else
+    delete (globalThis.navigator as unknown as Record<string, unknown>)
+      .userAgent;
   delete (window as unknown as Record<string, unknown>).mozInnerScreenX;
 });
 
 function host(width = 500, height = 320, rows = 100, cols = 30) {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: width },
+    clientHeight: { configurable: true, value: height },
+  });
   const workbook = new Workbook(element);
   const sheet = workbook.getSheet(0);
-  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) sheet.setValue(r, c, `c${r + 1}-${c + 1}`);
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++) sheet.setValue(r, c, `c${r + 1}-${c + 1}`);
   const view = workbook._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: width },
+    clientHeight: { configurable: true, value: height },
+  });
   view.layout();
   view.computeSlots();
   return { workbook, sheet, view, root: view.root };
 }
 
 function dispatch(root: HTMLElement, init: WheelEventInit): void {
-  root.dispatchEvent(new WheelEvent('wheel', { ...init, bubbles: true, cancelable: true }));
+  root.dispatchEvent(
+    new WheelEvent('wheel', { ...init, bubbles: true, cancelable: true }),
+  );
 }
 
 describe('TASK 125 Firefox wheel pipeline', () => {
@@ -63,7 +84,7 @@ describe('TASK 125 Firefox wheel pipeline', () => {
     expect(sheet.getViewportLeftColumn(1)).toBe(10); // columns follow deltaX/10 (t125-p6)
     dispatch(root, { deltaY: 100, shiftKey: true });
     expect(sheet.getViewportLeftColumn(1)).toBe(19); // Shift+wheel maps deltaY onto the columns; like the
-    expect(sheet.getViewportTopRow(1)).toBe(20);     // trial (t125-p6) the run stops on the last column
+    expect(sheet.getViewportTopRow(1)).toBe(20); // trial (t125-p6) the run stops on the last column
     sheet.zoom(1.5);
     const top = sheet.getViewportTopRow(1);
     dispatch(root, { deltaY: 100 });
@@ -97,11 +118,22 @@ describe('TASK 125 Firefox wheel pipeline', () => {
 
   it('in a Gecko engine that claims a Chrome UA, the wheel does nothing — like the trial', () => {
     fakeFirefox(false); // Windows-Chrome UA, but see below: the engine is faked as Gecko
-    Object.defineProperty(globalThis.navigator, 'userAgent', { get: () => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36', configurable: true });
+    Object.defineProperty(globalThis.navigator, 'userAgent', {
+      get: () =>
+        'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+      configurable: true,
+    });
     (window as unknown as Record<string, unknown>).mozInnerScreenX = 0; // Gecko engine
     const { sheet, root } = host();
-    const event = new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true });
-    Object.defineProperty(event, 'getCoalescedEvents', { configurable: true, value: () => [event] }); // Chrome-shaped event
+    const event = new WheelEvent('wheel', {
+      deltaY: 100,
+      bubbles: true,
+      cancelable: true,
+    });
+    Object.defineProperty(event, 'getCoalescedEvents', {
+      configurable: true,
+      value: () => [event],
+    }); // Chrome-shaped event
     root.dispatchEvent(event);
     expect(sheet.getViewportTopRow(1)).toBe(0); // the trial's Chrome pipeline never fires in Gecko (t125-p3)
     dispatch(root, { deltaY: -100, ctrlKey: true });

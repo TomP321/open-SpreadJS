@@ -25,7 +25,7 @@ export function besselKFull(x: number, n: number): number {
   let prev = k0;
   let cur = k1;
   for (let m = 1; m < n; m++) {
-    const next = prev + (2 * m) / x * cur;
+    const next = prev + ((2 * m) / x) * cur;
     prev = cur;
     cur = next;
   }
@@ -54,7 +54,7 @@ export function besselYFull(x: number, n: number): number {
   let prev = y0;
   let cur = y1;
   for (let m = 1; m < n; m++) {
-    const next = (2 * m) / x * cur - prev;
+    const next = ((2 * m) / x) * cur - prev;
     prev = cur;
     cur = next;
   }

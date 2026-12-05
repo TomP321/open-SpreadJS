@@ -28,4 +28,8 @@ export { captureRect } from './transactions/capture.ts';
 export type { CellChange } from './transactions/diff.ts';
 export { diffSnapshots } from './transactions/diff.ts';
 export { restoreCell } from './transactions/restore.ts';
-export { startTransaction, endTransaction, undoTransaction } from './transactions/stack.ts';
+export {
+  startTransaction,
+  endTransaction,
+  undoTransaction,
+} from './transactions/stack.ts';

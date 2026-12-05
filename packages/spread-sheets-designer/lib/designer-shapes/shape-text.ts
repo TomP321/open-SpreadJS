@@ -6,7 +6,13 @@ export function beginShapeTextEdit(d: Designer): void {
   const shape = insertSelectedShapes(d)[0];
   // TASK 81: only text-bearing shapes edit inline (trial: PictureShape/CameraShape carry no text
   // accessor, and a group handle carries none either).
-  if (!shape || typeof shape.text !== 'function' || typeof shape.lockText !== 'function' || shape.lockText()) return;
+  if (
+    !shape ||
+    typeof shape.text !== 'function' ||
+    typeof shape.lockText !== 'function' ||
+    shape.lockText()
+  )
+    return;
   const host = d.sheetHost;
   // TASK 158 (battery `shape_text`): the floating host element is the editor's frame — it already
   // carries the header offset, scroll and zoom (the trial opens its editor over the shape).
@@ -14,7 +20,12 @@ export function beginShapeTextEdit(d: Designer): void {
   const hostBox = host.getBoundingClientRect();
   const box = objectElement
     ? objectElement.getBoundingClientRect()
-    : { left: hostBox.left + Number(shape.x?.() ?? 0), top: hostBox.top + Number(shape.y?.() ?? 0), width: Number(shape.width?.() ?? 120), height: Number(shape.height?.() ?? 60) };
+    : {
+        left: hostBox.left + Number(shape.x?.() ?? 0),
+        top: hostBox.top + Number(shape.y?.() ?? 0),
+        width: Number(shape.width?.() ?? 120),
+        height: Number(shape.height?.() ?? 60),
+      };
   const editor = document.createElement('div');
   editor.className = 'sheetsmith-shape-text-editor';
   editor.contentEditable = 'true';
@@ -34,8 +45,15 @@ export function beginShapeTextEdit(d: Designer): void {
   editor.addEventListener('keydown', (event) => {
     // TASK 158 (`shape_text`): the trial KEEPS the typed text when the editor is closed with
     // Escape, so the commit has to run there too (only the editor node is removed by hand).
-    if (event.key === 'Escape') { event.preventDefault(); editor.removeEventListener('blur', commit); commit(); }
-    if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); editor.blur(); }
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      editor.removeEventListener('blur', commit);
+      commit();
+    }
+    if (event.key === 'Enter' && !event.shiftKey) {
+      event.preventDefault();
+      editor.blur();
+    }
   });
   d.invalidate();
 }

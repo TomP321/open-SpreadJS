@@ -25,7 +25,10 @@ export function touchContextFor(workbook: Workbook): TouchContext {
 }
 
 /** @internal Builds the workbook-level strip (`spread.touchToolStrip`, created with the host). */
-export function createWorkbookTouchToolStrip(workbook: Workbook, host: HTMLElement): TouchToolStrip {
+export function createWorkbookTouchToolStrip(
+  workbook: Workbook,
+  host: HTMLElement,
+): TouchToolStrip {
   const strip = new TouchToolStrip(workbook, host);
   // The workbook's own strip must keep the workbook as the naming context even
   // after standalone strips were built.

@@ -3,11 +3,18 @@ import type { FC } from 'react';
 import type { IComponentDialogButtonOption } from '../types.ts';
 import { resolveText } from '../resolve.ts';
 
-function isPrimary(button: IComponentDialogButtonOption, data: Record<string, unknown>, activeTab?: string): boolean {
+function isPrimary(
+  button: IComponentDialogButtonOption,
+  data: Record<string, unknown>,
+  activeTab?: string,
+): boolean {
   if (button.primaryWhen !== undefined) return !!button.primaryWhen(data);
   if (button.buttonType === 'Ok') return true;
-  if (Array.isArray(button.primaryWhenTab)) return button.primaryWhenTab.includes(activeTab ?? '');
-  return button.primaryWhenTab !== undefined && button.primaryWhenTab === activeTab;
+  if (Array.isArray(button.primaryWhenTab))
+    return button.primaryWhenTab.includes(activeTab ?? '');
+  return (
+    button.primaryWhenTab !== undefined && button.primaryWhenTab === activeTab
+  );
 }
 
 interface DialogFooterButtonProps {
@@ -18,9 +25,16 @@ interface DialogFooterButtonProps {
   onClick: (button: IComponentDialogButtonOption) => void;
 }
 
-export const DialogFooterButton: FC<DialogFooterButtonProps> = ({ button, data, resources, activeTab, onClick }) => {
+export const DialogFooterButton: FC<DialogFooterButtonProps> = ({
+  button,
+  data,
+  resources,
+  activeTab,
+  onClick,
+}) => {
   const { token } = theme.useToken();
-  const hidden = button.visibleWhen !== undefined && button.visibleWhen !== activeTab;
+  const hidden =
+    button.visibleWhen !== undefined && button.visibleWhen !== activeTab;
   const primary = isPrimary(button, data, activeTab);
   const caption = resolveText(button.text, resources);
   // styledDisabledWhen is visual only: unlike disabledWhen it must keep the

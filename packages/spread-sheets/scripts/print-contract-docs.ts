@@ -14,7 +14,10 @@ export function printContractDocs(): Map<string, string> {
   };
   const docs = new Map<string, string>();
   for (const [name, file] of Object.entries(sources)) {
-    docs.set(`GC.Spread.Sheets.${name}`, originalDeclarationDoc(name.split('.').pop()!, file));
+    docs.set(
+      `GC.Spread.Sheets.${name}`,
+      originalDeclarationDoc(name.split('.').pop()!, file),
+    );
   }
   return docs;
 }

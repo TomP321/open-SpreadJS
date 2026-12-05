@@ -1,6 +1,8 @@
 import type { FC } from 'react';
 
-interface TableThemePreviewProps { name: string }
+interface TableThemePreviewProps {
+  name: string;
+}
 
 /** Existing miniature drawing of the preset, independent of the UI theme. */
 export const TableThemePreview: FC<TableThemePreviewProps> = ({ name }) => {

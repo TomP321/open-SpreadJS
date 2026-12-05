@@ -23,7 +23,6 @@ Nessuna tolleranza, soglia o valore atteso modificato.
 - `context-tab-color.spec.ts`: i campioni colore del nostro menu sono `menuitem` (non `radio`): `[role="menuitem"][aria-label="#C00000"]` e `getByRole('menuitem', { name: 'Accent 1 80' })` sul nostro lato.
 - `context-entries.spec.ts`: l'estrattore del nostro menu legge le righe dalla lista `ul[role="menu"]` (separatore `ant-menu-item-divider`, blocco incolla `.os-context-paste` con i suoi sei pulsanti, sottomenu = `li.ant-menu-submenu`) e prende il popup di sottomenu visibile (le libreria lascia nascosti quelli aperti prima).
 
-
 ## Tranche 3 — altre schede del ribbon, schede contestuali, overflow, tema scuro
 
 - `test/task153-menu-icons.test.ts`, «Data Bars bars are a staircase of DIFFERENT lengths»: prima la cornice del disegno doveva essere `stroke="#595959"` (grigio scuro, 1.4 px); dopo `stroke="#8392a1"`. Motivo: misura sul riferimento (tile 1x del menu Conditional Format > Data Bars, pixel della cornice `rgb(131,146,161)`, righe della griglia `rgb(192,203,220)`); il disegno è nostro, cambia solo il colore. Invariate le verifiche su 48 barre, 4 lunghezze diverse e dissolvenza a bianco.

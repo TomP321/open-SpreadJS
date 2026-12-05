@@ -12,7 +12,11 @@ export function filterApply(receiver: RowFilterBase, col?: number): void {
   columns.forEach((c) => state.filteredColumns.add(c));
   const activeColumns = [...state.filteredColumns];
   state.suppressFilteredOut = false;
-  for (let row = state.range.row; row < state.range.row + state.range.rowCount; row++) {
+  for (
+    let row = state.range.row;
+    row < state.range.row + state.range.rowCount;
+    row++
+  ) {
     let keep = true;
     for (const c of activeColumns) {
       const conditions = state.items.get(c);
@@ -20,9 +24,22 @@ export function filterApply(receiver: RowFilterBase, col?: number): void {
       // Dynamic average/top-10 filter conditions without their own ranges evaluate
       // against the filtered column (the trial's menu-authored conditions carry the
       // filter range instead and keep it).
-      for (const condition of conditions) if (!condition.ranges?.().length) condition._setFilterColumnRange?.(new Range(state.range.row, state.range.col + c, state.range.rowCount, 1));
+      for (const condition of conditions)
+        if (!condition.ranges?.().length)
+          condition._setFilterColumnRange?.(
+            new Range(
+              state.range.row,
+              state.range.col + c,
+              state.range.rowCount,
+              1,
+            ),
+          );
       const actual = sheet.getValue(row, state.range.col + c);
-      if (!conditions.some((condition) => condition.evaluate(sheet, row, state.range!.col + c, actual))) {
+      if (
+        !conditions.some((condition) =>
+          condition.evaluate(sheet, row, state.range!.col + c, actual),
+        )
+      ) {
         keep = false;
         break;
       }
@@ -33,8 +50,14 @@ export function filterApply(receiver: RowFilterBase, col?: number): void {
       state.filtered.add(row);
     }
   }
-  const filteringArgs = state.eventArgs(col === undefined ? columns : [col], Filter.FilterActionType.filter);
-  sheet._emit(state.tableName ? Events.TableFiltering : Events.RangeFiltering, filteringArgs);
+  const filteringArgs = state.eventArgs(
+    col === undefined ? columns : [col],
+    Filter.FilterActionType.filter,
+  );
+  sheet._emit(
+    state.tableName ? Events.TableFiltering : Events.RangeFiltering,
+    filteringArgs,
+  );
   // TASK 105 (trial probe): `filter()` runs the overridable `onFilter` hook with
   // the filtered-out rows; the standard hook applies row visibility, and a user
   // subclass that replaces `onFilter` stops the hiding just like in the trial.
@@ -49,5 +72,8 @@ export function filterApply(receiver: RowFilterBase, col?: number): void {
     while (top < layout.count && !layout.isVisible(top)) top++;
     if (top !== startTop) sheet.settings.topCellIndex = top;
   }
-  sheet._emit(state.tableName ? Events.TableFiltered : Events.RangeFiltered, filteringArgs);
+  sheet._emit(
+    state.tableName ? Events.TableFiltered : Events.RangeFiltered,
+    filteringArgs,
+  );
 }

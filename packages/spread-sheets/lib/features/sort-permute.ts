@@ -7,7 +7,13 @@ import { Comment } from '../comments.ts';
 import { type JsonRecord } from '../serialization.ts';
 import { moveSortedCells } from './sort-cell-cycles.ts';
 
-export function permuteSortedCells(sheet: Worksheet, range: Range, byRows: boolean, count: number, order: number[]): { row: number; col: number }[] {
+export function permuteSortedCells(
+  sheet: Worksheet,
+  range: Range,
+  byRows: boolean,
+  count: number,
+  order: number[],
+): { row: number; col: number }[] {
   // Move whole cell records through the store. The 19.2.5 probe (`.probe/t78/
   // dbg-sort-events.mjs`) shows the trial carries formulas with their cells and
   // shifts their relative references by the same delta, moves styles, tags,
@@ -33,10 +39,24 @@ export function permuteSortedCells(sheet: Worksheet, range: Range, byRows: boole
     const notes: { row: number; col: number; json: JsonRecord }[] = [];
     for (const comment of sheet.comments.all())
       if (range.contains(comment.rowIndex(), comment.colIndex())) {
-        notes.push({ row: comment.rowIndex(), col: comment.colIndex(), json: comment.toJSON() });
+        notes.push({
+          row: comment.rowIndex(),
+          col: comment.colIndex(),
+          json: comment.toJSON(),
+        });
         sheet.comments.remove(comment.rowIndex(), comment.colIndex());
       }
-    moveSortedCells(sheet, range, byRows, order, count, inv, changedCells, areaData, cellAt);
+    moveSortedCells(
+      sheet,
+      range,
+      byRows,
+      order,
+      count,
+      inv,
+      changedCells,
+      areaData,
+      cellAt,
+    );
     for (const note of notes) {
       const moved = byRows ? inv[note.row - range.row]! : note.row - range.row;
       const cross = byRows ? note.col - range.col : inv[note.col - range.col]!;

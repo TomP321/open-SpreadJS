@@ -4,9 +4,15 @@ import { astToText, parseFormula, translateRefs } from '../calc/parser.ts';
  * coordinate space for any sheet position, so shift by a large constant. */
 const SHIFT = 4_000_000;
 
-export function canonicalPattern(text: string, row: number, col: number): string | null {
+export function canonicalPattern(
+  text: string,
+  row: number,
+  col: number,
+): string | null {
   try {
-    return astToText(translateRefs(parseFormula(text), SHIFT - row, SHIFT - col));
+    return astToText(
+      translateRefs(parseFormula(text), SHIFT - row, SHIFT - col),
+    );
   } catch {
     return null;
   }
@@ -21,7 +27,9 @@ export function expandSharedFormula(
   col: number,
 ): string | null {
   try {
-    return astToText(translateRefs(parseFormula(text), row - baseRow, col - baseColumn));
+    return astToText(
+      translateRefs(parseFormula(text), row - baseRow, col - baseColumn),
+    );
   } catch {
     return null;
   }

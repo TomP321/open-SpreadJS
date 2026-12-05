@@ -9,10 +9,22 @@ export interface CssFont {
   readonly family: string;
 }
 
-const CSS_DEFAULT_FONT = Object.freeze({ parsed: true, bold: false, italic: false, size: 16, family: 'sans-serif' }) satisfies CssFont;
+const CSS_DEFAULT_FONT = Object.freeze({
+  parsed: true,
+  bold: false,
+  italic: false,
+  size: 16,
+  family: 'sans-serif',
+}) satisfies CssFont;
 
 const ABSOLUTE_SIZES: Record<string, number> = {
-  'xx-small': 9, 'x-small': 10, small: 13, medium: 16, large: 18, 'x-large': 24, 'xx-large': 32,
+  'xx-small': 9,
+  'x-small': 10,
+  small: 13,
+  medium: 16,
+  large: 18,
+  'x-large': 24,
+  'xx-large': 32,
 };
 
 /**
@@ -26,18 +38,30 @@ export function parseCssFont(font: string): CssFont {
   const bold = /(^|\s)(bold|bolder|[6-9]00)(\s|$)/i.test(text);
   let size: number = CSS_DEFAULT_FONT.size;
   let rest = '';
-  const sizeMatch = /(^|\s)(\d+(?:\.\d+)?)(px|pt|em|rem|%)(?=\s|\/|$)/.exec(text);
-  const keywordMatch = /(^|\s)(xx?-small|small|medium|large|x?-large|xx-large)(?=\s|\/|$)/i.exec(text);
+  const sizeMatch = /(^|\s)(\d+(?:\.\d+)?)(px|pt|em|rem|%)(?=\s|\/|$)/.exec(
+    text,
+  );
+  const keywordMatch =
+    /(^|\s)(xx?-small|small|medium|large|x?-large|xx-large)(?=\s|\/|$)/i.exec(
+      text,
+    );
   if (sizeMatch) {
     const value = Number(sizeMatch[2]);
     const unit = sizeMatch[3] ?? 'px';
     let unitScale: number;
     switch (unit) {
-      case 'pt': unitScale = 4 / 3; break;
+      case 'pt':
+        unitScale = 4 / 3;
+        break;
       case 'em':
-      case 'rem': unitScale = 16; break;
-      case '%': unitScale = 0.16; break;
-      default: unitScale = 1;
+      case 'rem':
+        unitScale = 16;
+        break;
+      case '%':
+        unitScale = 0.16;
+        break;
+      default:
+        unitScale = 1;
     }
     size = value * unitScale;
     rest = text.slice((sizeMatch.index ?? 0) + sizeMatch[0].length);
@@ -55,5 +79,10 @@ export function parseCssFont(font: string): CssFont {
 
 /** First family name of a list, without its quotes. */
 export function firstFontFamily(family: string): string {
-  return family.split(',')[0]!.trim().replace(/^["']|["']$/g, '') || 'sans-serif';
+  return (
+    family
+      .split(',')[0]!
+      .trim()
+      .replace(/^["']|["']$/g, '') || 'sans-serif'
+  );
 }

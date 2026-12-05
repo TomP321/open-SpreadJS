@@ -1,4 +1,7 @@
-export { InsertPivotTableBody, MovePivotTableBody } from './pivot-ui/placement.tsx';
+export {
+  InsertPivotTableBody,
+  MovePivotTableBody,
+} from './pivot-ui/placement.tsx';
 export { PivotGroupingBody } from './pivot-ui/grouping.tsx';
 export { ValueFieldSettingsBody } from './pivot-ui/value-field-settings.tsx';
 export { FieldSettingsBody } from './pivot-ui/field-settings.tsx';

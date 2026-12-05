@@ -28,7 +28,12 @@ export function serialDate(value: unknown): Date | null {
   return null;
 }
 
-export function dateCompare(actual: unknown, expected: unknown, operator: number, precise = false): boolean {
+export function dateCompare(
+  actual: unknown,
+  expected: unknown,
+  operator: number,
+  precise = false,
+): boolean {
   const a = serialDate(actual);
   const b = serialDate(expected);
   if (!a || !b) return false;

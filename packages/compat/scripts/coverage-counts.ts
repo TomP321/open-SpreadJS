@@ -13,7 +13,11 @@ export interface Counts {
   total: number;
 }
 
-export function countCoverage(GC: object, entries: Entry[], declared: Map<string, Entry>) {
+export function countCoverage(
+  GC: object,
+  entries: Entry[],
+  declared: Map<string, Entry>,
+) {
   const namespaces = new Map<string, Counts>();
   const gaps: string[] = [];
   const missing: string[] = [];
@@ -46,11 +50,13 @@ export function countCoverage(GC: object, entries: Entry[], declared: Map<string
       case 'enum': {
         counts.enumTotal++;
         // Reflection returns an untyped enum object; property comparison below is the coverage check.
-        const runtime = descriptor?.value as Record<string, unknown> | undefined;
+        const runtime = descriptor?.value as
+          Record<string, unknown> | undefined;
         const correct =
           runtime &&
           Object.entries(entry.values!).every(
-            ([key, value]) => runtime[key] === value && declaration?.values?.[key] === value,
+            ([key, value]) =>
+              runtime[key] === value && declaration?.values?.[key] === value,
           );
         if (correct) counts.enums++;
         else missing.push(`${entry.path} (enum value mismatch)`);
@@ -59,12 +65,15 @@ export function countCoverage(GC: object, entries: Entry[], declared: Map<string
       case 'function':
         counts.methodTotal++;
         if (implemented(descriptor)) counts.methods++;
-        else gaps.push(`- \`${entry.path}\`: function throws \`NotImplemented\`.`);
+        else
+          gaps.push(`- \`${entry.path}\`: function throws \`NotImplemented\`.`);
         if (!descriptor) missing.push(`${entry.path} (runtime)`);
         break;
       case 'variable':
         if (!implemented(descriptor))
-          gaps.push(`- \`${entry.path}\`: property access throws \`NotImplemented\`.`);
+          gaps.push(
+            `- \`${entry.path}\`: property access throws \`NotImplemented\`.`,
+          );
         if (!descriptor) missing.push(`${entry.path} (runtime)`);
         break;
     }

@@ -8,7 +8,11 @@ import type { ChartLike } from './series-model.ts';
 export function chartSeriesName(chart: ChartLike, ser: JsonRecord): string {
   const f = ser.tx?.strRef?.f;
   if (!f || !chart._sheet) return '';
-  try { return String(resolveRefText(chart._sheet, f) ?? ''); } catch { return ''; }
+  try {
+    return String(resolveRefText(chart._sheet, f) ?? '');
+  } catch {
+    return '';
+  }
 }
 
 /** chartSpace `c:trendline` entry -> public TrendlineItem (idempotent). */
@@ -26,7 +30,10 @@ export function trendlineToPublic(tl: JsonRecord, seriesName = ''): JsonRecord {
   out.displayEquation = tl.dispEq === true;
   out.displayRSquared = tl.dispRSqr === true;
   // The trial derives the display name when the entry has none (probe: "Linear(Q1)").
-  out.name = tl.name !== undefined ? String(tl.name) : autoTrendlineName(Number(tl.trendlineType ?? 1), tl.period, seriesName);
+  out.name =
+    tl.name !== undefined
+      ? String(tl.name)
+      : autoTrendlineName(Number(tl.trendlineType ?? 1), tl.period, seriesName);
   out.style = {
     color: ln.solidFill ? colorObjectToGetter(ln.solidFill) : 'accent 1 0',
     transparency: 0,
@@ -51,7 +58,10 @@ export function trendlineToOoxml(tl: JsonRecord): JsonRecord {
   o.dispRSqr = tl.displayRSquared === true;
   if (tl.name !== undefined) o.name = String(tl.name);
   const style: JsonRecord = tl.style ?? {};
-  const ln: JsonRecord = { w: Number(style.width ?? 2), prstDash: Number(style.dashStyle ?? 8) };
+  const ln: JsonRecord = {
+    w: Number(style.width ?? 2),
+    prstDash: Number(style.dashStyle ?? 8),
+  };
   // TASK 94 bug 2: the trial parses any user colour token the chart API accepts — `style.color: 'red'`
   // serialises as `srgbClr [255,0,0]` and reads back as `rgb(255,0,0)`. Scheme tokens still go through
   // userColorToObject's token branch (schemeClr), so `accent N t` JSON stays identical.

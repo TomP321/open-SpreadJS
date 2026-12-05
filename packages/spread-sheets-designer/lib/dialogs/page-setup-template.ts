@@ -7,32 +7,39 @@ import { sr } from './template-resource.ts';
  * reads from and writes back to the sheet's `printInfo()`.
  */
 export const pageSetupTemplate: IDialogTemplate = {
-  templateName: 'pageSetupDialog', title: sr('pageSetup'), modal: true,
+  templateName: 'pageSetupDialog',
+  title: sr('pageSetup'),
+  modal: true,
   content: [
     {
-      type: 'TabControl', className: 'gc-page-setup-tabs', items: [
+      type: 'TabControl',
+      className: 'gc-page-setup-tabs',
+      items: [
         {
-          key: 'page', text: sr('page'), children: [
-            { type: 'PageSetupPage' },
-          ],
+          key: 'page',
+          text: sr('page'),
+          children: [{ type: 'PageSetupPage' }],
         },
         {
-          key: 'margins', text: sr('margins'), children: [
-            { type: 'PageMargins' },
-          ],
+          key: 'margins',
+          text: sr('margins'),
+          children: [{ type: 'PageMargins' }],
         },
         {
-          key: 'header', text: sr('headerFooter'), children: [
-            { type: 'PageHeaderFooter' },
-          ],
+          key: 'header',
+          text: sr('headerFooter'),
+          children: [{ type: 'PageHeaderFooter' }],
         },
         {
-          key: 'print', text: sr('sheet'), children: [
-            { type: 'PageSheetTab' },
-          ],
+          key: 'print',
+          text: sr('sheet'),
+          children: [{ type: 'PageSheetTab' }],
         },
       ],
     },
   ],
-  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+  buttons: [
+    { text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true },
+    { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true },
+  ],
 };

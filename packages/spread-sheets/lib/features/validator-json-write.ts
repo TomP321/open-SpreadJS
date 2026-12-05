@@ -19,7 +19,13 @@ export function writeValidatorJSON(receiver: DefaultDataValidator): JsonRecord {
   // `comparisonOperator` for the `not between` composite (7) — the plain `between` pair stays without it.
   const writesOperator =
     !!condition &&
-    [Criteria.wholeNumber, Criteria.decimalValues, Criteria.date, Criteria.time, Criteria.textLength].includes(state.typeValue) &&
+    [
+      Criteria.wholeNumber,
+      Criteria.decimalValues,
+      Criteria.date,
+      Criteria.time,
+      Criteria.textLength,
+    ].includes(state.typeValue) &&
     (single || (single === false && op === 7));
   if (writesOperator) result.comparisonOperator = op;
   // TASK 149 (ex/dv-error-error-fill/dv-message-input-fill-official): the trial omits `type` for
@@ -39,11 +45,16 @@ export function writeValidatorJSON(receiver: DefaultDataValidator): JsonRecord {
   if (!state.showErrorMessageValue) result.showErrorMessage = false;
   if (!state.showInputMessageValue) result.showInputMessage = false;
   if (!state.ignoreBlankValue) result.ignoreBlank = false;
-  result.ranges = state.ranges_.length ? state.ranges_.map(rangeToAddress).join(', ') : '';
+  result.ranges = state.ranges_.length
+    ? state.ranges_.map(rangeToAddress).join(', ')
+    : '';
   return result;
 }
 
-export function writeValidatorConditionJSON(receiver: DefaultDataValidator, condition: Condition): JsonRecord {
+export function writeValidatorConditionJSON(
+  receiver: DefaultDataValidator,
+  condition: Condition,
+): JsonRecord {
   const state = validatorState(receiver);
   const json = condition.toJSON();
   // TASK 134 (battery 2 `deleteCol.st.validations`): the ranges the record actually covers win

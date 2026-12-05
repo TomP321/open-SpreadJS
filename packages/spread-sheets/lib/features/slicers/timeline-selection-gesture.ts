@@ -6,14 +6,18 @@ import { clamp } from './types.ts';
 import { repaint } from './timeline-dom.ts';
 
 export function startBlockDrag(
-  slicer: PivotTableTimelineSlicer, root: HTMLElement, hit: TimelineHit,
-  layout: TimelineLayout, event: PointerEvent,
+  slicer: PivotTableTimelineSlicer,
+  root: HTMLElement,
+  hit: TimelineHit,
+  layout: TimelineLayout,
+  event: PointerEvent,
 ): void {
   const zoom = slicer._sheet?._view()?.zoom ?? 1;
   const index = hit.index;
   let last = index;
   const bucketAt = (x: number): number => {
-    const raw = layout.first + Math.floor((x - layout.barLeft) / layout.blockWidth);
+    const raw =
+      layout.first + Math.floor((x - layout.barLeft) / layout.blockWidth);
     return clamp(raw, 0, layout.buckets.length - 1);
   };
   const apply = (end: number): void => {
@@ -25,7 +29,11 @@ export function startBlockDrag(
   const move = (e: PointerEvent): void => {
     const rect = root.getBoundingClientRect();
     const at = bucketAt((e.clientX - rect.left) / zoom);
-    if (at !== last) { last = at; apply(at); repaint(slicer); }
+    if (at !== last) {
+      last = at;
+      apply(at);
+      repaint(slicer);
+    }
   };
   const up = (): void => {
     window.removeEventListener('pointermove', move);
@@ -37,16 +45,31 @@ export function startBlockDrag(
   void event;
 }
 
-export function startHandleDrag(slicer: PivotTableTimelineSlicer, root: HTMLElement, left: boolean, event: PointerEvent): void {
+export function startHandleDrag(
+  slicer: PivotTableTimelineSlicer,
+  root: HTMLElement,
+  left: boolean,
+  event: PointerEvent,
+): void {
   const buckets = currentBuckets(slicer);
   const move = (e: PointerEvent): void => {
     const rect = root.getBoundingClientRect();
     const layout = timelineLayout(slicer, buckets);
-    const raw = layout.first + Math.floor((e.clientX - rect.left - layout.barLeft) / layout.blockWidth);
+    const raw =
+      layout.first +
+      Math.floor((e.clientX - rect.left - layout.barLeft) / layout.blockWidth);
     const index = clamp(raw, 0, buckets.length - 1);
     const bucket = buckets[index]!;
-    if (left) slicer._selectRange(bucket.start, Math.max(slicer.selectedTo ?? bucket.end, bucket.end));
-    else slicer._selectRange(Math.min(slicer.selectedFrom ?? bucket.start, bucket.start), bucket.end);
+    if (left)
+      slicer._selectRange(
+        bucket.start,
+        Math.max(slicer.selectedTo ?? bucket.end, bucket.end),
+      );
+    else
+      slicer._selectRange(
+        Math.min(slicer.selectedFrom ?? bucket.start, bucket.start),
+        bucket.end,
+      );
     repaint(slicer);
   };
   const up = (): void => {

@@ -15,26 +15,46 @@ const ROWS: Array<[string, string]> = [
 ];
 
 test.describe('Editing group labels (TASK 150)', () => {
-  test('shows the Sum / Fill / Clear labels at 1600 px like the trial', async ({ page }) => {
+  test('shows the Sum / Fill / Clear labels at 1600 px like the trial', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1600, height: 900 });
     await boot(page, 'ours', '&platform=win');
     for (const [cmd, label] of ROWS) {
       const row = page.locator(`[data-command="${cmd}"]`).first();
       await expect(row, `${cmd} row is rendered`).toBeVisible();
-      await expect(row.locator('.gc-designer-ribbon-text'), `${cmd} shows "${label}"`).toHaveText(label);
-      expect(await row.getAttribute('class'), `${cmd} is a split button`).toContain('gc-designer-ribbon-list-split');
+      await expect(
+        row.locator('.gc-designer-ribbon-text'),
+        `${cmd} shows "${label}"`,
+      ).toHaveText(label);
+      expect(
+        await row.getAttribute('class'),
+        `${cmd} is a split button`,
+      ).toContain('gc-designer-ribbon-list-split');
       const w = (await row.boundingBox())!.width;
-      expect(w, `${cmd} row width vs the trial's 75 px`).toBeGreaterThanOrEqual(60);
-      expect(w, `${cmd} row width vs the trial's 75 px`).toBeLessThanOrEqual(90);
+      expect(w, `${cmd} row width vs the trial's 75 px`).toBeGreaterThanOrEqual(
+        60,
+      );
+      expect(w, `${cmd} row width vs the trial's 75 px`).toBeLessThanOrEqual(
+        90,
+      );
     }
   });
 
-  test('collapses to the group thumbnail at 1280 px (both sides agree)', async ({ page }) => {
+  test('collapses to the group thumbnail at 1280 px (both sides agree)', async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     await boot(page, 'ours', '&platform=win');
     for (const [cmd] of ROWS) {
-      await expect(page.locator(`[data-command="${cmd}"]`).first(), `${cmd} must not render expanded`).toHaveCount(0);
+      await expect(
+        page.locator(`[data-command="${cmd}"]`).first(),
+        `${cmd} must not render expanded`,
+      ).toHaveCount(0);
     }
-    await expect(page.locator('.ribbon-thumbnail-editing').first(), 'collapsed Editing thumbnail present').toBeVisible();
+    await expect(
+      page.locator('.ribbon-thumbnail-editing').first(),
+      'collapsed Editing thumbnail present',
+    ).toBeVisible();
   });
 });

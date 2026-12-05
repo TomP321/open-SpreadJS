@@ -1,5 +1,11 @@
 import { PivotTableStyle } from './theme-style.ts';
-import { SLOT_NAMES, SIZE_NAMES, type SlotName, type SizeName, type PivotStyleJSON } from './theme-model.ts';
+import {
+  SLOT_NAMES,
+  SIZE_NAMES,
+  type SlotName,
+  type SizeName,
+  type PivotStyleJSON,
+} from './theme-model.ts';
 import { themeStyleSlots } from './theme-style-slots.ts';
 import { themeSizeSlots } from './theme-size-slots.ts';
 
@@ -14,7 +20,9 @@ import { themeSizeSlots } from './theme-size-slots.ts';
 export class PivotTableTheme {
   private values = new Map<string, PivotTableStyle | number | string>();
 
-  constructor() { /* plain container, like the trial */ }
+  constructor() {
+    /* plain container, like the trial */
+  }
 
   name(): string;
   name(value: string): this;
@@ -63,8 +71,8 @@ export class PivotTableTheme {
         // The JSON slot is an open object and the style reader preserves its unchecked fields.
         const style = PivotTableStyle._fromJSON(value as PivotStyleJSON);
         if (style) this.values.set(key, style);
-      }
-      else if (sizeSlots.includes(key) && typeof value === 'number') this.values.set(key, value);
+      } else if (sizeSlots.includes(key) && typeof value === 'number')
+        this.values.set(key, value);
     }
   }
 
@@ -72,19 +80,21 @@ export class PivotTableTheme {
   _get(slot: string): unknown {
     return this.values.get(slot);
   }
-
 }
 
 const tail = {
   _style(slot: string): PivotTableStyle | undefined {
     const value = this.values.get(slot);
     return value instanceof PivotTableStyle ? value : undefined;
-  }
-} satisfies ThisType<{ values: Map<string, PivotTableStyle | number | string> }>;
+  },
+} satisfies ThisType<{
+  values: Map<string, PivotTableStyle | number | string>;
+}>;
 
 // Install the slot accessors in the original order with class method descriptors.
 for (const methods of [themeStyleSlots, themeSizeSlots, tail]) {
   const descriptors = Object.getOwnPropertyDescriptors(methods);
-  for (const descriptor of Object.values(descriptors)) descriptor.enumerable = false;
+  for (const descriptor of Object.values(descriptors))
+    descriptor.enumerable = false;
   Object.defineProperties(PivotTableTheme.prototype, descriptors);
 }

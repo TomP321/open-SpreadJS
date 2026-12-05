@@ -6,7 +6,7 @@ const sources = {
   'Comments.Padding': 'comment-padding.ts',
   'Comments.CommentState': 'generated/enums.ts',
   'Comments.DisplayMode': 'generated/enums.ts',
-  'MentionContextType': 'generated/enums.ts',
+  MentionContextType: 'generated/enums.ts',
   'ThreadedComments.ContentType': 'threaded-comments/types.ts',
   'ThreadedComments.ThreadedComment': 'threaded-comments/thread.ts',
   'ThreadedComments.ThreadedCommentManager': 'threaded-comments/manager.ts',

@@ -23,7 +23,13 @@ export class Style {
   }
   constructor(...values: unknown[]) {
     // The official also accepts a single plain-options argument: new Style({ backColor: 'red', ... }).
-    if (values.length === 1 && values[0] !== null && typeof values[0] === 'object' && !Array.isArray(values[0]) && !(values[0] instanceof Style)) {
+    if (
+      values.length === 1 &&
+      values[0] !== null &&
+      typeof values[0] === 'object' &&
+      !Array.isArray(values[0]) &&
+      !(values[0] instanceof Style)
+    ) {
       Object.assign(this, values[0]);
       return;
     }
@@ -43,12 +49,14 @@ export class Style {
   compose(style: Style | undefined, override?: unknown): undefined {
     const source = style as Style;
     void source.labelOptions; // trial: `compose()` with no style throws on the first member read
-    const sourceJson = typeof source.toJSON === 'function' ? source.toJSON() : undefined;
+    const sourceJson =
+      typeof source.toJSON === 'function' ? source.toJSON() : undefined;
     const force = arguments.length > 1 && Boolean(override);
     if (sourceJson)
       for (const key of Object.keys(sourceJson)) {
         const current = (this as Record<string, unknown>)[key];
-        if (force || current === undefined) (this as Record<string, unknown>)[key] = sourceJson[key];
+        if (force || current === undefined)
+          (this as Record<string, unknown>)[key] = sourceJson[key];
       }
     return undefined;
   }
@@ -72,9 +80,12 @@ export class Style {
       }
       const value = (this as Record<string, unknown>)[key];
       if (value === undefined) continue;
-      out[key] = value && typeof value === 'object' && typeof (value as { toJSON?: unknown }).toJSON === 'function'
-        ? (value as { toJSON: () => unknown }).toJSON()
-        : clone(value);
+      out[key] =
+        value &&
+        typeof value === 'object' &&
+        typeof (value as { toJSON?: unknown }).toJSON === 'function'
+          ? (value as { toJSON: () => unknown }).toJSON()
+          : clone(value);
     }
     return Object.keys(out).length ? out : undefined;
   }

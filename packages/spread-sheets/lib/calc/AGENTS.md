@@ -4,6 +4,7 @@ Segui anche [la guida core](../AGENTS.md) e le regole di progetto in
 [CLAUDE.md](../../../../CLAUDE.md).
 
 ## Mappa del codice
+
 - `lexer.ts`, `parser.ts`, `ast.ts`: grammatica, AST, riferimenti e
   traduzione delle formule. `language-packages.ts`: grammatica localizzata.
 - `values.ts`, `errors.ts`, `evaluate.ts`: valori, errori Excel,
@@ -18,6 +19,7 @@ Segui anche [la guida core](../AGENTS.md) e le regole di progetto in
 - `../calc.ts` e `../sheet-cells.ts`: integrazione con il modello.
 
 ## Playbook
+
 1. Per una nuova funzione, scegli la famiglia esistente, riusa le utility
    di valutazione e inserisci l'implementazione nell'elenco dei built-in
    della famiglia, aggregato da `functions/index.ts`; aggiorna i

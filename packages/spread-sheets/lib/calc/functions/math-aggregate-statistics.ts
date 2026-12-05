@@ -4,7 +4,12 @@ import { Value, error, ErrorCode, normalizeNumber } from '../values.ts';
 import { numericList } from './math-aggregate-numbers.ts';
 import { numeric } from './common.ts';
 
-export function varianceValues(args: NestedArgs, ctx: EvalContext, sample: boolean, squareRoot: boolean): Value {
+export function varianceValues(
+  args: NestedArgs,
+  ctx: EvalContext,
+  sample: boolean,
+  squareRoot: boolean,
+): Value {
   const values = numericList(args, ctx, args instanceof IgnoreErrorArgs);
   if (sample && values.length < 2) return error(ErrorCode.div0);
   if (squareRoot && values.length < 1) return error(ErrorCode.div0);
@@ -16,10 +21,14 @@ export function varianceValues(args: NestedArgs, ctx: EvalContext, sample: boole
 }
 
 export function medianValues(args: NestedArgs, ctx: EvalContext): Value {
-  const values = numericList(args, ctx, args instanceof IgnoreErrorArgs).sort((a, b) => a - b);
+  const values = numericList(args, ctx, args instanceof IgnoreErrorArgs).sort(
+    (a, b) => a - b,
+  );
   if (!values.length) return error(ErrorCode.num);
   const middle = Math.floor(values.length / 2);
-  return values.length % 2 ? values[middle]! : normalizeNumber((values[middle - 1]! + values[middle]!) / 2);
+  return values.length % 2
+    ? values[middle]!
+    : normalizeNumber((values[middle - 1]! + values[middle]!) / 2);
 }
 
 export function percentileValues(
@@ -28,7 +37,9 @@ export function percentileValues(
   p: number,
   exclude = false,
 ): Value {
-  const values = numericList(args, ctx, args instanceof IgnoreErrorArgs).sort((a, b) => a - b);
+  const values = numericList(args, ctx, args instanceof IgnoreErrorArgs).sort(
+    (a, b) => a - b,
+  );
   if (!values.length) return error(ErrorCode.num);
   if (p < 0 || p > 1) return error(ErrorCode.num);
   if (exclude) {
@@ -37,13 +48,18 @@ export function percentileValues(
     const lower = Math.floor(rank);
     const upper = Math.ceil(rank);
     if (lower === upper) return values[lower - 1]!;
-    return normalizeNumber(values[lower - 1]! + (rank - lower) * (values[upper - 1]! - values[lower - 1]!));
+    return normalizeNumber(
+      values[lower - 1]! +
+        (rank - lower) * (values[upper - 1]! - values[lower - 1]!),
+    );
   }
   const rank = p * (values.length - 1);
   const lower = Math.floor(rank);
   const upper = Math.ceil(rank);
   if (lower === upper) return values[lower]!;
-  return normalizeNumber(values[lower]! + (rank - lower) * (values[upper]! - values[lower]!));
+  return normalizeNumber(
+    values[lower]! + (rank - lower) * (values[upper]! - values[lower]!),
+  );
 }
 
 export function modeValue(values: number[]): Value {

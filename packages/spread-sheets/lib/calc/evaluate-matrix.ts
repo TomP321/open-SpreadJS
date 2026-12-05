@@ -1,16 +1,33 @@
 import { type EvalContext } from './evaluate-types.ts';
-import { Value, Missing, ScalarValue, MissingValue, CalcArray, ReferenceValue, raise, ErrorCode, isLambda } from './values.ts';
+import {
+  Value,
+  Missing,
+  ScalarValue,
+  MissingValue,
+  CalcArray,
+  ReferenceValue,
+  raise,
+  ErrorCode,
+  isLambda,
+} from './values.ts';
 import { implicitIntersect } from './evaluate-intersection.ts';
 
 export const MAX_ARRAY_CELLS = 1_048_576;
 
 /** Converts a value to a rectangular matrix of scalar values. */
-export function toMatrix(ctx: EvalContext, value: Value | Missing): ScalarValue[][] {
+export function toMatrix(
+  ctx: EvalContext,
+  value: Value | Missing,
+): ScalarValue[][] {
   if (value instanceof MissingValue) return [[null]];
   if (value instanceof CalcArray)
     return value.array.map((row) =>
       // Only references inside an array are intersected; other legacy items pass through.
-      row.map((item) => (item instanceof ReferenceValue ? implicitIntersect(ctx, item) : (item as ScalarValue))),
+      row.map((item) =>
+        item instanceof ReferenceValue
+          ? implicitIntersect(ctx, item)
+          : (item as ScalarValue),
+      ),
     );
   if (value instanceof ReferenceValue) {
     if (value.areas.length !== 1) raise(ErrorCode.value);
@@ -24,7 +41,8 @@ export function toMatrix(ctx: EvalContext, value: Value | Missing): ScalarValue[
     const matrix: ScalarValue[][] = [];
     for (let r = 0; r < rowCount; r++) {
       const row: ScalarValue[] = [];
-      for (let c = 0; c < colCount; c++) row.push(ctx.host.getCellValue(area.sheet, area.r1 + r, area.c1 + c));
+      for (let c = 0; c < colCount; c++)
+        row.push(ctx.host.getCellValue(area.sheet, area.r1 + r, area.c1 + c));
       matrix.push(row);
     }
     return matrix;
@@ -62,7 +80,8 @@ export function elementwise(
     const row: ScalarValue[] = [];
     for (let c = 0; c < resultCols; c++) {
       const a = left[rows === 1 ? 0 : r]?.[cols === 1 ? 0 : c] ?? null;
-      const b = right[rightRows === 1 ? 0 : r]?.[rightCols === 1 ? 0 : c] ?? null;
+      const b =
+        right[rightRows === 1 ? 0 : r]?.[rightCols === 1 ? 0 : c] ?? null;
       row.push(operation(a, b));
     }
     result.push(row);
@@ -70,6 +89,9 @@ export function elementwise(
   return new CalcArray(result);
 }
 
-export function mapMatrix(matrix: ScalarValue[][], operation: (value: ScalarValue) => ScalarValue): CalcArray {
+export function mapMatrix(
+  matrix: ScalarValue[][],
+  operation: (value: ScalarValue) => ScalarValue,
+): CalcArray {
   return new CalcArray(matrix.map((row) => row.map(operation)));
 }

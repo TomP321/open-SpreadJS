@@ -4,8 +4,12 @@ import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
 import type { Designer as DesignerComponent } from '@mescius/spread-sheets-designer';
 import {
-  Designer, DesignerContext, DesignerProvider, useDesigner,
-  type DesignerProp, type DesignerProviderProps,
+  Designer,
+  DesignerContext,
+  DesignerProvider,
+  useDesigner,
+  type DesignerProp,
+  type DesignerProviderProps,
 } from '../lib/main.tsx';
 
 const { destroy, construct } = vi.hoisted(() => ({
@@ -49,11 +53,13 @@ it('exposes the typed host and distinguishes absent, empty and live Designer con
   };
   function renderProvider(showHost: boolean) {
     const providerProps: DesignerProviderProps = {
-      children: <>
-        {showHost && <Designer {...designerProps} />}
-        <ContextConsumer />
-        <HookConsumer />
-      </>,
+      children: (
+        <>
+          {showHost && <Designer {...designerProps} />}
+          <ContextConsumer />
+          <HookConsumer />
+        </>
+      ),
     };
     root.render(<DesignerProvider {...providerProps} />);
   }
@@ -64,10 +70,15 @@ it('exposes the typed host and distinguishes absent, empty and live Designer con
     expect(observeContext.mock.lastCall).toEqual([null]);
     expect(observeHook.mock.lastCall).toEqual([null]);
     act(() => renderProvider(true));
-    expect(host.firstElementChild?.getAttribute('style')).toContain('height: 480px');
+    expect(host.firstElementChild?.getAttribute('style')).toContain(
+      'height: 480px',
+    );
     expect(host.firstElementChild?.className).toBe('designer-host');
     expect(construct).toHaveBeenCalledExactlyOnceWith(
-      host.firstElementChild, designerProps.config, undefined, designerProps.spreadOptions,
+      host.firstElementChild,
+      designerProps.config,
+      undefined,
+      designerProps.spreadOptions,
     );
     expect(initialized).toHaveBeenCalledTimes(1);
     const designer = initialized.mock.calls[0][0];

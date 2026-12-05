@@ -18,7 +18,11 @@ for (const name of THEME_NAMES) {
   const data = TABLE_THEME_JSON[name];
   if (!data) continue;
   const theme = new TableTheme(data);
-  Object.defineProperty(TableThemes, name, { enumerable: true, value: theme, writable: true });
+  Object.defineProperty(TableThemes, name, {
+    enumerable: true,
+    value: theme,
+    writable: true,
+  });
 }
 // TASK 97 CH-2: the trial exposes all 24 `professional` themes as real theme objects
 // AND lists them in `Object.keys(TableThemes)` after the 60 light/dark/medium entries
@@ -29,7 +33,11 @@ for (let i = 1; i <= 24; i++) {
   const name = `professional${i}`;
   const data = TABLE_THEME_JSON[name];
   if (!data) continue;
-  Object.defineProperty(TableThemes, name, { enumerable: true, value: new TableTheme(data), writable: true });
+  Object.defineProperty(TableThemes, name, {
+    enumerable: true,
+    value: new TableTheme(data),
+    writable: true,
+  });
 }
 
 export function themeByName(name: string): TableTheme | undefined {

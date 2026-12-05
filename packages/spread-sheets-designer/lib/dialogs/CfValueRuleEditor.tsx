@@ -13,40 +13,86 @@ import { dataBarGrid } from './cf-databar-grid.tsx';
 
 export const CfValueRuleEditor: FC<Props> = ({ designer, data, update }) => {
   // The rule template stores a style record in its dynamic draft.
-  const style = (data.style ?? undefined) as Record<string, unknown> | undefined;
+  const style = (data.style ?? undefined) as
+    Record<string, unknown> | undefined;
   const valueFormat = String(data.valueFormat ?? 'Style');
-  const num = (key: string, fallback: number): number => Number(data[key] ?? fallback);
+  const num = (key: string, fallback: number): number =>
+    Number(data[key] ?? fallback);
   const text = (key: string): string => String(data[key] ?? '');
   return (
-          <div className="gc-cf-editor gc-cf-editor-values">
-            <div className="gc-cf-line gc-cf-line-format">
-              <L>{T('formatStyle', 'Format style:')}</L>
-              <Sel className="gc-cf-value-format" ariaLabel={T('formatStyle', 'Format style:')} value={valueFormat} options={CF_VALUE_FORMATS.map((label) => ({ text: T(uiKey(label), label), value: label }))} onChange={(next) => update('valueFormat', String(next))} />
-            </div>
-            {valueFormat === 'Style' && <FormatButton designer={designer} style={style} />}
-            {valueFormat === 'Data Bar' && dataBarGrid(data, update)}
-            {(valueFormat === '2-Color Scale' || valueFormat === '3-Color Scale') && scaleGrid(valueFormat === '3-Color Scale' ? ['min', 'mid', 'max'] : ['min', 'max'], data, update)}
-            {(valueFormat === 'Icon Sets' || valueFormat === 'Icon Set') && (
-              <div className="gc-cf-iconset">
-                <div className="gc-cf-line gc-cf-icon-line">
-                  <L>{T('iconStyle', 'Icon Style:')}</L>
-                  <Sel ariaLabel="Icon Style" value={String(num('iconSetType', 0))} options={CF_ICON_SETS.map((item) => ({ text: T(uiKey(item.label), item.label) || item.label, value: item.value }))} onChange={(next) => update('iconSetType', Number(next))} />
-                </div>
-                <Checkbox className="gc-template-checkbox gc-cf-icon-only" checked={!!data.showIconOnly} onChange={(event) => update('showIconOnly', event.target.checked)}>Show Icon Only</Checkbox>
-              </div>
-            )}
-            {valueFormat === 'Sparkline' && (
-              <div className="gc-cf-sparkline">
-                <div className="gc-cf-line gc-cf-spark-type">
-                  <L>{T('sparkline', 'Sparkline:')}</L>
-                  <Sel ariaLabel="Sparkline" value={String(data.sparklineKind ?? 'Line')} options={['Line', 'Column', 'Win/Loss'].map((kind) => ({ text: kind, value: kind }))} onChange={(next) => update('sparklineKind', String(next))} />
-                </div>
-                <div className="gc-cf-line gc-cf-spark-color">
-                  <L>{T('color2', 'Color:')}</L>
-                  <CfColorPicker aria-label={T('sparklineColor', 'Sparkline color')} value={hex6(text('sparklineColor'), '#638ec6')} onChange={(color) => update('sparklineColor', color)} />
-                </div>
-              </div>
-            )}
+    <div className="gc-cf-editor gc-cf-editor-values">
+      <div className="gc-cf-line gc-cf-line-format">
+        <L>{T('formatStyle', 'Format style:')}</L>
+        <Sel
+          className="gc-cf-value-format"
+          ariaLabel={T('formatStyle', 'Format style:')}
+          value={valueFormat}
+          options={CF_VALUE_FORMATS.map((label) => ({
+            text: T(uiKey(label), label),
+            value: label,
+          }))}
+          onChange={(next) => update('valueFormat', String(next))}
+        />
+      </div>
+      {valueFormat === 'Style' && (
+        <FormatButton designer={designer} style={style} />
+      )}
+      {valueFormat === 'Data Bar' && dataBarGrid(data, update)}
+      {(valueFormat === '2-Color Scale' || valueFormat === '3-Color Scale') &&
+        scaleGrid(
+          valueFormat === '3-Color Scale'
+            ? ['min', 'mid', 'max']
+            : ['min', 'max'],
+          data,
+          update,
+        )}
+      {(valueFormat === 'Icon Sets' || valueFormat === 'Icon Set') && (
+        <div className="gc-cf-iconset">
+          <div className="gc-cf-line gc-cf-icon-line">
+            <L>{T('iconStyle', 'Icon Style:')}</L>
+            <Sel
+              ariaLabel="Icon Style"
+              value={String(num('iconSetType', 0))}
+              options={CF_ICON_SETS.map((item) => ({
+                text: T(uiKey(item.label), item.label) || item.label,
+                value: item.value,
+              }))}
+              onChange={(next) => update('iconSetType', Number(next))}
+            />
           </div>
+          <Checkbox
+            className="gc-template-checkbox gc-cf-icon-only"
+            checked={!!data.showIconOnly}
+            onChange={(event) => update('showIconOnly', event.target.checked)}
+          >
+            Show Icon Only
+          </Checkbox>
+        </div>
+      )}
+      {valueFormat === 'Sparkline' && (
+        <div className="gc-cf-sparkline">
+          <div className="gc-cf-line gc-cf-spark-type">
+            <L>{T('sparkline', 'Sparkline:')}</L>
+            <Sel
+              ariaLabel="Sparkline"
+              value={String(data.sparklineKind ?? 'Line')}
+              options={['Line', 'Column', 'Win/Loss'].map((kind) => ({
+                text: kind,
+                value: kind,
+              }))}
+              onChange={(next) => update('sparklineKind', String(next))}
+            />
+          </div>
+          <div className="gc-cf-line gc-cf-spark-color">
+            <L>{T('color2', 'Color:')}</L>
+            <CfColorPicker
+              aria-label={T('sparklineColor', 'Sparkline color')}
+              value={hex6(text('sparklineColor'), '#638ec6')}
+              onChange={(color) => update('sparklineColor', color)}
+            />
+          </div>
+        </div>
+      )}
+    </div>
   );
 };

@@ -1,12 +1,24 @@
 import { useState } from 'react';
-import type { DesignerApi as Designer, DialogData, DialogState } from '../designer-api.ts';
+import type {
+  DesignerApi as Designer,
+  DialogData,
+  DialogState,
+} from '../designer-api.ts';
 import type { IComponentRenderType } from '../types.ts';
 import { resolveText } from '../resolve.ts';
 import { FORMAT_CELLS_TEMPLATE } from './templates.ts';
 
-export interface TabItem { key?: string; text?: string; children?: IComponentRenderType[] }
+export interface TabItem {
+  key?: string;
+  text?: string;
+  children?: IComponentRenderType[];
+}
 
-function setPath(object: Record<string, unknown>, path: string | undefined, value: unknown): void {
+function setPath(
+  object: Record<string, unknown>,
+  path: string | undefined,
+  value: unknown,
+): void {
   if (!path) return;
   const parts = path.split('.');
   let current: Record<string, unknown> = object;
@@ -28,7 +40,8 @@ function markTouched(data: DialogData, path: string): void {
 function findTabs(components: IComponentRenderType[]): TabItem[] | undefined {
   for (const component of components) {
     // TabControl items are template data with keys and optional child components.
-    if (component.type === 'TabControl') return component.items as TabItem[] | undefined;
+    if (component.type === 'TabControl')
+      return component.items as TabItem[] | undefined;
     const nested = component.children && findTabs(component.children);
     if (nested) return nested;
   }
@@ -38,14 +51,27 @@ function findTabs(components: IComponentRenderType[]): TabItem[] | undefined {
 function resolveData(designer: Designer, dialog: DialogState): DialogData {
   let data = dialog.data;
   if (data.dialogTitle == null) {
-    data = { ...data, dialogTitle: String(resolveText(dialog.template.title ?? dialog.name, designer.resources) ?? dialog.name) };
+    data = {
+      ...data,
+      dialogTitle: String(
+        resolveText(dialog.template.title ?? dialog.name, designer.resources) ??
+          dialog.name,
+      ),
+    };
   }
   // Format Cells owns its own tab model. Generic template tabs publish their
   // selection in the same data object as the footer and the submit callback.
   if (dialog.name === FORMAT_CELLS_TEMPLATE) return data;
   const tabs = findTabs(dialog.template.content);
-  if (!tabs || tabs.some((item, index) => (item.key ?? index) === data.activeTab)) return data;
-  const initialIndex = dialog.initialTab == null ? -1 : tabs.findIndex((item) => item.key === dialog.initialTab);
+  if (
+    !tabs ||
+    tabs.some((item, index) => (item.key ?? index) === data.activeTab)
+  )
+    return data;
+  const initialIndex =
+    dialog.initialTab == null
+      ? -1
+      : tabs.findIndex((item) => item.key === dialog.initialTab);
   const index = Math.max(0, initialIndex);
   data = { ...data, activeTab: tabs[index]?.key ?? index };
   markTouched(data, 'activeTab');

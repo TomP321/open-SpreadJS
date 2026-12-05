@@ -9,8 +9,20 @@ export type GanttColumn = {
 };
 
 /** The task fields a bound data view may carry, matched case-insensitively by column name. */
-export const TASK_FIELDS = new Set(['name', 'start', 'finish', 'duration', 'mode', 'complete',
-  'predecessors', 'successors', 'ismilestone', 'milestone', 'level', 'tasknumber']);
+export const TASK_FIELDS = new Set([
+  'name',
+  'start',
+  'finish',
+  'duration',
+  'mode',
+  'complete',
+  'predecessors',
+  'successors',
+  'ismilestone',
+  'milestone',
+  'level',
+  'tasknumber',
+]);
 
 /** The trial's default task grid columns (widths measured from the trial rendering). */
 export const DEFAULT_GANTT_COLUMNS: GanttColumn[] = [
@@ -22,7 +34,8 @@ export const DEFAULT_GANTT_COLUMNS: GanttColumn[] = [
   { field: 'predecessors', caption: 'Predecessors', width: 120 },
 ];
 
-export const isDate = (value: unknown): value is Date => value instanceof Date && !Number.isNaN(value.getTime());
+export const isDate = (value: unknown): value is Date =>
+  value instanceof Date && !Number.isNaN(value.getTime());
 
 /** The subset of the canvas renderer a GanttSheet paints against (structural to avoid an import cycle). */
 export type GanttRenderer = {

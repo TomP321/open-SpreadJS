@@ -25,8 +25,15 @@ interface CultureManagerLike {
 interface CoreView {
   Spread?: {
     Sheets?: unknown;
-    Common?: { CultureManager?: CultureManagerLike; CultureInfo?: new () => object };
-    CalcEngine?: { LanguagePackages?: { languagePackages?: (name?: string | null) => unknown } };
+    Common?: {
+      CultureManager?: CultureManagerLike;
+      CultureInfo?: new () => object;
+    };
+    CalcEngine?: {
+      LanguagePackages?: {
+        languagePackages?: (name?: string | null) => unknown;
+      };
+    };
   };
 }
 
@@ -43,13 +50,24 @@ export function registerItalian(gc: unknown): boolean {
   const host = gc as CoreView | null | undefined;
   const common = host?.Spread?.Common;
   const manager = common?.CultureManager;
-  if (!manager || typeof manager.addCultureInfo !== 'function' || typeof manager.getCultureInfo !== 'function') {
-    console.warn('[sheetsmith/spread-sheets-resources-it] no spreadsheet core found; import/load @mescius/spread-sheets (aliased to @sheetsmith/spread-sheets) before this resources package.');
+  if (
+    !manager ||
+    typeof manager.addCultureInfo !== 'function' ||
+    typeof manager.getCultureInfo !== 'function'
+  ) {
+    console.warn(
+      '[sheetsmith/spread-sheets-resources-it] no spreadsheet core found; import/load @mescius/spread-sheets (aliased to @sheetsmith/spread-sheets) before this resources package.',
+    );
     return false;
   }
-  const cultureInfo = manager.getCultureInfo(cultureName) ?? buildCultureInfo(common?.CultureInfo);
+  const cultureInfo =
+    manager.getCultureInfo(cultureName) ??
+    buildCultureInfo(common?.CultureInfo);
   const registered = manager.getResources(cultureName);
-  const language = registered && typeof registered === 'object' ? { ...registered, ...resources } : { ...resources };
+  const language =
+    registered && typeof registered === 'object'
+      ? { ...registered, ...resources }
+      : { ...resources };
   manager.addCultureInfo(cultureName, cultureInfo, language);
   // TASK 89 punto 6: il caricamento attiva anche la lingua italiana delle formule,
   // così un’app italiana ottiene testi UI e formule italiane (`=SOMMA(A1;A2)`)
@@ -63,9 +81,13 @@ export function registerItalian(gc: unknown): boolean {
 }
 
 /** Popola un’istanza di `CultureInfo` del core con i nostri dati di cultura. */
-function buildCultureInfo(CultureInfoClass: (new () => object) | undefined): object {
+function buildCultureInfo(
+  CultureInfoClass: (new () => object) | undefined,
+): object {
   if (typeof CultureInfoClass !== 'function')
-    throw new Error('[sheetsmith/spread-sheets-resources-it] the core exposes no CultureInfo class to register it-it with');
+    throw new Error(
+      '[sheetsmith/spread-sheets-resources-it] the core exposes no CultureInfo class to register it-it with',
+    );
   const info = new CultureInfoClass() as Record<string, unknown>; // La classe del core espone campi di cultura con nomi dinamici.
   Object.assign(info, {
     id: cultureData.id,
@@ -73,10 +95,13 @@ function buildCultureInfo(CultureInfoClass: (new () => object) | undefined): obj
     paperKind: cultureData.paperKind,
     instanceType: cultureData.instanceType,
   });
-  const formatFields: ('DateTimeFormat' | 'NumberFormat' | 'TextFormat' | 'LocalNumberFormat')[] = ['DateTimeFormat', 'NumberFormat', 'TextFormat', 'LocalNumberFormat'];
+  const formatFields: (
+    'DateTimeFormat' | 'NumberFormat' | 'TextFormat' | 'LocalNumberFormat'
+  )[] = ['DateTimeFormat', 'NumberFormat', 'TextFormat', 'LocalNumberFormat'];
   for (const field of formatFields) {
     const target = info[field];
-    if (target && typeof target === 'object') Object.assign(target, cultureData[field]);
+    if (target && typeof target === 'object')
+      Object.assign(target, cultureData[field]);
     else info[field] = { ...cultureData[field] };
   }
   info.predefinedFormats = { ...cultureData.predefinedFormats };

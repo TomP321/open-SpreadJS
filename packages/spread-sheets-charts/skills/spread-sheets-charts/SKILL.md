@@ -45,14 +45,14 @@ il costruttore Workbook emette un avviso.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `Charts.ChartType` | Sceglie il tipo di grafico | Es. `columnClustered`, `line` |
-| `sheet.charts.add(name, type, x, y, width, height, dataRange)` | Crea un grafico | Coordinate e dimensioni in pixel, intervallo A1 |
-| `sheet.charts.get(name)` | Cerca per nome | `null` se assente |
-| `sheet.charts.all()` | Elenca i grafici del foglio | Restituisce un array |
-| `sheet.charts.remove(name)` | Rimuove il grafico | Nessun effetto se assente |
-| `sheet.charts.clear()` | Rimuove tutti i grafici | Del foglio corrente |
+| Export / API                                                   | Che cosa fa                 | Note                                            |
+| -------------------------------------------------------------- | --------------------------- | ----------------------------------------------- |
+| `Charts.ChartType`                                             | Sceglie il tipo di grafico  | Es. `columnClustered`, `line`                   |
+| `sheet.charts.add(name, type, x, y, width, height, dataRange)` | Crea un grafico             | Coordinate e dimensioni in pixel, intervallo A1 |
+| `sheet.charts.get(name)`                                       | Cerca per nome              | `null` se assente                               |
+| `sheet.charts.all()`                                           | Elenca i grafici del foglio | Restituisce un array                            |
+| `sheet.charts.remove(name)`                                    | Rimuove il grafico          | Nessun effetto se assente                       |
+| `sheet.charts.clear()`                                         | Rimuove tutti i grafici     | Del foglio corrente                             |
 
 ## Esempio TypeScript
 
@@ -67,9 +67,19 @@ const { Workbook, Charts } = GC.Spread.Sheets;
 const workbook = new Workbook();
 try {
   const sheet = workbook.getActiveSheet();
-  sheet.setArray(0, 0, [['Region', 'Units'], ['North', 1200], ['South', 900]]);
+  sheet.setArray(0, 0, [
+    ['Region', 'Units'],
+    ['North', 1200],
+    ['South', 900],
+  ]);
   const chart = sheet.charts.add(
-    'Sales', Charts.ChartType.columnClustered, 140, 10, 260, 140, 'A1:B3',
+    'Sales',
+    Charts.ChartType.columnClustered,
+    140,
+    10,
+    260,
+    140,
+    'A1:B3',
   );
   console.log(chart.name()); // Sales
   console.log(sheet.charts.get('Sales') === chart); // true
@@ -115,16 +125,40 @@ sostituire il grafico. Cercalo prima; se vuoi sostituirlo, rimuovilo esplicitame
 **Wrong:**
 
 ```ts
-sheet.charts.add('Sales', Charts.ChartType.columnClustered, 140, 10, 260, 140, 'A1:B3');
-sheet.charts.add('Sales', Charts.ChartType.columnClustered, 140, 10, 260, 140, 'A1:B3');
+sheet.charts.add(
+  'Sales',
+  Charts.ChartType.columnClustered,
+  140,
+  10,
+  260,
+  140,
+  'A1:B3',
+);
+sheet.charts.add(
+  'Sales',
+  Charts.ChartType.columnClustered,
+  140,
+  10,
+  260,
+  140,
+  'A1:B3',
+);
 ```
 
 **Correct:**
 
 ```ts
-const salesChart = sheet.charts.get('Sales') ?? sheet.charts.add(
-  'Sales', Charts.ChartType.columnClustered, 140, 10, 260, 140, 'A1:B3',
-);
+const salesChart =
+  sheet.charts.get('Sales') ??
+  sheet.charts.add(
+    'Sales',
+    Charts.ChartType.columnClustered,
+    140,
+    10,
+    260,
+    140,
+    'A1:B3',
+  );
 console.log(salesChart.name());
 ```
 
@@ -142,7 +176,15 @@ sheet.charts.add('Units', Charts.ChartType.combo, 140, 10, 260, 140, 'A1:B3');
 **Correct:**
 
 ```ts
-sheet.charts.add('Units', Charts.ChartType.columnClustered, 140, 10, 260, 140, 'A1:B3');
+sheet.charts.add(
+  'Units',
+  Charts.ChartType.columnClustered,
+  140,
+  10,
+  260,
+  140,
+  'A1:B3',
+);
 ```
 
 ## Altri contratti e limiti

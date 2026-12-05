@@ -7,7 +7,11 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
-import { TouchToolStrip, TouchToolStripItem, TouchToolStripSeparator } from '../lib/touch.ts';
+import {
+  TouchToolStrip,
+  TouchToolStripItem,
+  TouchToolStripSeparator,
+} from '../lib/touch.ts';
 const Touch = GC.Spread.Sheets.Touch;
 function strip(): TouchToolStrip {
   const host = document.createElement('div');
@@ -34,14 +38,24 @@ describe('TouchToolStrip (declared members)', () => {
   });
   it('getItem(): the registered entry by name, undefined for unknown names', () => {
     const bar = strip();
-    expect((bar.getItem('wijspread_toolstrip_paste0') as TouchToolStripItem | undefined)?.text()).toBe('Paste');
+    expect(
+      (
+        bar.getItem('wijspread_toolstrip_paste0') as
+          TouchToolStripItem | undefined
+      )?.text(),
+    ).toBe('Paste');
     expect(bar.getItem('nope')).toBeUndefined();
   });
   it('getItems(): a copy of the trial default entries (Paste/Cut/Copy, separator, AutoFill)', () => {
-    const names = strip().getItems()!.map((item) => item.name());
+    const names = strip()
+      .getItems()!
+      .map((item) => item.name());
     expect(names).toEqual([
-      'wijspread_toolstrip_paste0', 'wijspread_toolstrip_cut0', 'wijspread_toolstrip_copy0',
-      'separator0', 'wijspread_toolstrip_autofill0',
+      'wijspread_toolstrip_paste0',
+      'wijspread_toolstrip_cut0',
+      'wijspread_toolstrip_copy0',
+      'separator0',
+      'wijspread_toolstrip_autofill0',
     ]);
   });
   it('imageAreaHeight(): the trial default 32 and a chainable setter', () => {
@@ -66,7 +80,12 @@ describe('TouchToolStrip (declared members)', () => {
     const bar = strip();
     bar.open(0, 0);
     expect(bar._isOpen()).toBe(true);
-    const host = document.body.lastElementChild as HTMLElement;    expect(host.querySelector('.gc-toolstrip-default')?.querySelectorAll('td.gc-toolstrip-item').length).toBe(5);
+    const host = document.body.lastElementChild as HTMLElement;
+    expect(
+      host
+        .querySelector('.gc-toolstrip-default')
+        ?.querySelectorAll('td.gc-toolstrip-item').length,
+    ).toBe(5);
   });
   it('remove(): drops the named entry and answers it, null for unknown names', () => {
     const bar = strip();

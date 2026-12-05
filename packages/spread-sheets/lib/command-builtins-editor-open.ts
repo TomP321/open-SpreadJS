@@ -14,7 +14,8 @@ export const editorOpenCommands: Record<string, SweepCommand> = {
     execute(context, options) {
       const sheet = sheetAt(context, options);
       // The optional interaction hook is a runtime/private renderer capability, not part of the exposed view type.
-      const view = sheet?._view() as { interaction?: { clipboard?: unknown } } | undefined;
+      const view = sheet?._view() as
+        { interaction?: { clipboard?: unknown } } | undefined;
       return view?.interaction?.clipboard !== undefined; // trial: false with an empty clipboard
     },
   },
@@ -28,7 +29,8 @@ export const editorOpenCommands: Record<string, SweepCommand> = {
       const row = num(options.row) ?? sheet.getActiveRowIndex();
       const col = num(options.col) ?? sheet.getActiveColumnIndex();
       // The cell hyperlink getter exposes an unknown payload; the command probes the optional URL.
-      const link = sheet.getHyperlink(row, col) as { url?: string } | null | undefined;
+      const link = sheet.getHyperlink(row, col) as
+        { url?: string } | null | undefined;
       if (!link?.url) return false; // trial: false when the active cell has no hyperlink
       if (typeof window !== 'undefined') window.open(link.url, '_blank');
       return true;

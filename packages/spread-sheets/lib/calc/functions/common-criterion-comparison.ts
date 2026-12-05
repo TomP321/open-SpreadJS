@@ -1,7 +1,16 @@
 import { ScalarValue } from '../evaluate.ts';
-import { dateToSerial, parseNumberText, CalcError, compareText, numberToText } from '../values.ts';
+import {
+  dateToSerial,
+  parseNumberText,
+  CalcError,
+  compareText,
+  numberToText,
+} from '../values.ts';
 
-export function equalsLiteral(value: ScalarValue, target: number | boolean): boolean {
+export function equalsLiteral(
+  value: ScalarValue,
+  target: number | boolean,
+): boolean {
   if (value === null) return target === 0 || target === false;
   if (typeof value === 'number') return value === target;
   if (typeof value === 'boolean') {
@@ -13,8 +22,10 @@ export function equalsLiteral(value: ScalarValue, target: number | boolean): boo
   if (value instanceof Date) return dateToSerial(value) === target;
   if (typeof value === 'string') {
     const parsed = parseNumberText(value);
-    if (parsed !== undefined && typeof target === 'number') return parsed === target;
-    if (typeof target === 'boolean') return value.toUpperCase() === (target ? 'TRUE' : 'FALSE');
+    if (parsed !== undefined && typeof target === 'number')
+      return parsed === target;
+    if (typeof target === 'boolean')
+      return value.toUpperCase() === (target ? 'TRUE' : 'FALSE');
   }
   return false;
 }
@@ -68,8 +79,10 @@ export function compareValueToTarget(
   }
   if (typeof target === 'string') {
     if (typeof value === 'string') return compareText(value, target);
-    if (typeof value === 'number') return compareText(numberToText(value), target);
-    if (typeof value === 'boolean') return compareText(value ? 'TRUE' : 'FALSE', target);
+    if (typeof value === 'number')
+      return compareText(numberToText(value), target);
+    if (typeof value === 'boolean')
+      return compareText(value ? 'TRUE' : 'FALSE', target);
     return undefined;
   }
   if (typeof target === 'boolean') {

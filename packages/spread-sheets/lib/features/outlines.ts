@@ -5,11 +5,26 @@ import { GC } from '../generated/enums.ts';
 import { type OutlineItem, type GroupRun } from './outline-types.ts';
 import { OutlineInfo } from './outline-info.ts';
 import { outlineTree, outlineFind } from './outline-tree.ts';
-import { outlineGroup, outlineUngroupRange, outlineTouchSummaryMarker } from './outline-grouping.ts';
-import { outlineSetCollapsed, outlineCollapsedNestedRows } from './outline-collapse.ts';
-import { outlineExpand, outlineExpandGroup, outlineApplySpan } from './outline-expand.ts';
+import {
+  outlineGroup,
+  outlineUngroupRange,
+  outlineTouchSummaryMarker,
+} from './outline-grouping.ts';
+import {
+  outlineSetCollapsed,
+  outlineCollapsedNestedRows,
+} from './outline-collapse.ts';
+import {
+  outlineExpand,
+  outlineExpandGroup,
+  outlineApplySpan,
+} from './outline-expand.ts';
 import { outlineShift } from './outline-shift.ts';
-import { outlineGroups, outlineRuns, outlineSerialGroups } from './outline-runs.ts';
+import {
+  outlineGroups,
+  outlineRuns,
+  outlineSerialGroups,
+} from './outline-runs.ts';
 import { outlineToJSON, outlineFromJSON } from './outline-json.ts';
 
 /**
@@ -41,7 +56,8 @@ export class Outline {
     if (!this.sheet) return;
     // TASK 75 (Show/Hide Detail probes): outline mechanics change visibility without
     // materialising a `visible` record — only an explicit user show/hide serialises one.
-    if (this.axis === 'row') _setRowVisible(this.sheet, index, visible, undefined, false);
+    if (this.axis === 'row')
+      _setRowVisible(this.sheet, index, visible, undefined, false);
     else _setColumnVisible(this.sheet, index, visible, undefined, false);
   }
   /** Legge o imposta il lato del riepilogo (OutlineDirection); modificarlo non espande né comprime i gruppi. */
@@ -71,11 +87,18 @@ export class Outline {
   private ensure(index: number): OutlineItem {
     while (this.items.length <= index) this.items.push(null);
     let item = this.items[index];
-    if (!item) this.items[index] = item = { level: 0, collapsed: false, viewCollapsed: false };
+    if (!item)
+      this.items[index] = item = {
+        level: 0,
+        collapsed: false,
+        viewCollapsed: false,
+      };
     return item;
   }
   /** The extent of the group whose level is the level of `index`. */
-  private span(index: number): { start: number; end: number; level: number } | null {
+  private span(
+    index: number,
+  ): { start: number; end: number; level: number } | null {
     const level = this.getLevel(index);
     if (level < 0) return null;
     let start = index;
@@ -127,7 +150,10 @@ export class Outline {
     outlineSetCollapsed(this, index, collapsed);
   }
   /** Entries inside `group` that belong to a nested group stored as collapsed. */
-  private collapsedNestedRows(group: { start: number; end: number }, level: number): Set<number> {
+  private collapsedNestedRows(
+    group: { start: number; end: number },
+    level: number,
+  ): Set<number> {
     return outlineCollapsedNestedRows(this, group, level);
   }
   /** Espande o comprime ogni gruppo che inizia al livello indicato (a partire da 0), aggiornando la visibilità dell'asse. */
@@ -165,7 +191,10 @@ export class Outline {
   getState(groupInfo: OutlineInfo): number {
     // A collapsed group is flagged on the entry on its summary side.
     const marker = this.markerIndex(groupInfo);
-    return (marker >= 0 && this.getCollapsed(marker)) || this.getCollapsed(groupInfo.start) ? 1 : 0;
+    return (marker >= 0 && this.getCollapsed(marker)) ||
+      this.getCollapsed(groupInfo.start)
+      ? 1
+      : 0;
   }
   /** Verifica parziale della fine del gruppo: true solo con livello di elaborazione positivo e nessuna sequenza di gruppo che inizi all'indice. */
   isGroupEnd(index: number, processLevel: number): boolean {
@@ -178,12 +207,16 @@ export class Outline {
     this.sheet?.invalidateLayout();
   }
   /** Impedisce alle righe o colonne inserite di ereditare il livello di raggruppamento dell'elemento precedente. */
-  suspendAdding(): void { this.suspended = true; }
+  suspendAdding(): void {
+    this.suspended = true;
+  }
   /** Resumes automatic outline-level inheritance on row/column insertion (TASK 105,
    *  trial probe): while NOT suspended, a row inserted inside or just past a group
    *  joins it - it takes the level of the row directly above the insertion point;
    *  suspended (or inserting where the row above is ungrouped) the new row stays out. */
-  resumeAdding(): void { this.suspended = false; }
+  resumeAdding(): void {
+    this.suspended = false;
+  }
   /** Adjusts outline entries for inserted or removed axes. */
   _shift(index: number, amount: number, remove: boolean): void {
     outlineShift(this, index, amount, remove);
@@ -209,7 +242,8 @@ export class Outline {
    */
   _showLevel(level: number): void {
     const max = this.getMaxLevel();
-    for (let value = 0; value <= max; value++) this.expand(value, value < level);
+    for (let value = 0; value <= max; value++)
+      this.expand(value, value < level);
   }
   /** Group runs used for rendering; collapse state does not split a group. */
   _runs(): GroupRun[] {
@@ -241,7 +275,9 @@ export class Outline {
     return outlineSerialGroups(this);
   }
   private groupAt(index: number): GroupRun | undefined {
-    return this.groups().find((run) => run.index === index && run.info.level >= 0);
+    return this.groups().find(
+      (run) => run.index === index && run.info.level >= 0,
+    );
   }
 }
 

@@ -1,10 +1,30 @@
-import type { Field, Rule, Change, Cell, Sheet, ResolveRecord, TableRows, Pending, Claim } from './change-types.ts';
+import type {
+  Field,
+  Rule,
+  Change,
+  Cell,
+  Sheet,
+  ResolveRecord,
+  TableRows,
+  Pending,
+  Claim,
+} from './change-types.ts';
 import { changeState } from './change-state.ts';
 import { primaryValues, recordCells } from './change-values.ts';
 import { removeRecord, deleteClaims } from './change-remove.ts';
 import { collectChanges } from './change-collect.ts';
 import { shiftChanges } from './change-shift.ts';
-export type { Field, Rule, FieldInfo, RecordInfo, Change, Cell, RecordRef, ResolveRecord, TableRows } from './change-types.ts';
+export type {
+  Field,
+  Rule,
+  FieldInfo,
+  RecordInfo,
+  Change,
+  Cell,
+  RecordRef,
+  ResolveRecord,
+  TableRows,
+} from './change-types.ts';
 
 /**
  * The data-entry change set of a report sheet (TASK 48, trial probes e1..e12/ed1..ed9):
@@ -30,31 +50,57 @@ export class ReportChanges {
   private originals = new Map<string, unknown>();
   private pendings: Pending[] = [];
   private deletes: Claim[] = [];
-  constructor(private sheet: Sheet, private rules: () => object[] | undefined, private resolve?: ResolveRecord) {}
+  constructor(
+    private sheet: Sheet,
+    private rules: () => object[] | undefined,
+    private resolve?: ResolveRecord,
+  ) {}
   update(row: number, col: number, value: unknown): void {
     const key = `${row},${col}`;
-    if (!this.originals.has(key)) this.originals.set(key, this.sheet.getValue(row, col));
+    if (!this.originals.has(key))
+      this.originals.set(key, this.sheet.getValue(row, col));
     this.sheet.setValue(row, col, value);
     if (Object.is(this.originals.get(key), value)) this.originals.delete(key);
   }
   reset(row: number, col: number): void {
     const key = `${row},${col}`;
-    if (this.originals.has(key)) this.sheet.setValue(row, col, this.originals.get(key));
+    if (this.originals.has(key))
+      this.sheet.setValue(row, col, this.originals.get(key));
     this.originals.delete(key);
   }
-  clear(): void { this.originals.clear(); this.pendings = []; this.deletes = []; }
+  clear(): void {
+    this.originals.clear();
+    this.pendings = [];
+    this.deletes = [];
+  }
   /** Internal: inspectable copy of the pending bookkeeping (report command undo). */
-  _snapshot(): { originals: [string, unknown][]; pendings: Pending[]; deletes: Claim[] } {
-    return { originals: [...this.originals], pendings: this.pendings.map(item => ({ ...item })), deletes: this.deletes.map(item => ({ ...item })) };
+  _snapshot(): {
+    originals: [string, unknown][];
+    pendings: Pending[];
+    deletes: Claim[];
+  } {
+    return {
+      originals: [...this.originals],
+      pendings: this.pendings.map((item) => ({ ...item })),
+      deletes: this.deletes.map((item) => ({ ...item })),
+    };
   }
   /** Internal: restore a `_snapshot()` copy (report command undo). */
-  _restore(snapshot: { originals: [string, unknown][]; pendings: Pending[]; deletes: Claim[] }): void {
+  _restore(snapshot: {
+    originals: [string, unknown][];
+    pendings: Pending[];
+    deletes: Claim[];
+  }): void {
     this.originals = new Map(snapshot.originals);
-    this.pendings = snapshot.pendings.map(item => ({ ...item }));
-    this.deletes = snapshot.deletes.map(item => ({ ...item }));
+    this.pendings = snapshot.pendings.map((item) => ({ ...item }));
+    this.deletes = snapshot.deletes.map((item) => ({ ...item }));
   }
-  isInserted(row: number): boolean { return this.pendings.some(item => item.row === row && !item.dropped); }
-  isEdited(row: number, col: number): boolean { return this.originals.has(`${row},${col}`); }
+  isInserted(row: number): boolean {
+    return this.pendings.some((item) => item.row === row && !item.dropped);
+  }
+  isEdited(row: number, col: number): boolean {
+    return this.originals.has(`${row},${col}`);
+  }
   insert(row: number, col: number): void {
     this.shift(row, 1);
     this.pendings.push({ row, col, dropped: false });
@@ -71,13 +117,20 @@ export class ReportChanges {
     return primaryValues.call(changeState(this), row, rule);
   }
   private editedRows(): number[] {
-    return [...new Set([...this.originals.keys()].map(key => Number(key.split(',')[0])))].sort((a, b) => a - b);
+    return [
+      ...new Set(
+        [...this.originals.keys()].map((key) => Number(key.split(',')[0])),
+      ),
+    ].sort((a, b) => a - b);
   }
   private rowEdited(row: number): boolean {
-    return [...this.originals.keys()].some(key => Number(key.split(',')[0]) === row);
+    return [...this.originals.keys()].some(
+      (key) => Number(key.split(',')[0]) === row,
+    );
   }
   private dropEditedCells(row: number): void {
-    for (const key of [...this.originals.keys()]) if (Number(key.split(',')[0]) === row) this.originals.delete(key);
+    for (const key of [...this.originals.keys()])
+      if (Number(key.split(',')[0]) === row) this.originals.delete(key);
   }
   private recordCells(row: number, fields: Field[]): Map<string, Cell> {
     return recordCells.call(changeState(this), row, fields);
@@ -96,5 +149,9 @@ export class ReportChanges {
   get(): Change[] {
     return collectChanges.call(changeState(this));
   }
-  isDirty(): boolean { return this.get().some(change => change.records.length > 0 || change.deleteRecords.length > 0); }
+  isDirty(): boolean {
+    return this.get().some(
+      (change) => change.records.length > 0 || change.deleteRecords.length > 0,
+    );
+  }
 }

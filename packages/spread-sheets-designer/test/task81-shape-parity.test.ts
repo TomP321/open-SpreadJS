@@ -30,7 +30,9 @@ function setup(): { sheet: any; designer: any; workbook: any } {
   const workbook = new GC.Spread.Sheets.Workbook();
   const sheet: any = workbook.getActiveSheet();
   sheet.name('Data');
-  DATA.forEach((row: (string | number)[], r: number) => row.forEach((value: unknown, c: number) => sheet.setValue(r, c, value)));
+  DATA.forEach((row: (string | number)[], r: number) =>
+    row.forEach((value: unknown, c: number) => sheet.setValue(r, c, value)),
+  );
   const designer: any = {
     gc: GC,
     getWorkbook: () => workbook,
@@ -49,16 +51,32 @@ describe('TASK 81 shapeGroup (the sweep row, reproduced through the designer com
     executeShapeCommand(designer, 'shapeGroup');
     const all = sheet.shapes.all();
     // The exact trial state rows of the sweep line (r4 shapeGroup, official side):
-    expect(all.map((item: any) => item.name())).toEqual(['GroupShape 1', 'rect1']);
+    expect(all.map((item: any) => item.name())).toEqual([
+      'GroupShape 1',
+      'rect1',
+    ]);
     const group = all[0];
     expect(group).toBeInstanceOf(S.GroupShape);
-    expect([group.x(), group.y(), group.width(), group.height()]).toEqual([-1, -1, -1, -1]);
+    expect([group.x(), group.y(), group.width(), group.height()]).toEqual([
+      -1, -1, -1, -1,
+    ]);
     expect(group.rotate()).toBe(0);
-    expect([group.isVisible(), group.isLocked(), group.canPrint(), group.dynamicMove(), group.allowResize()]).toEqual([true, true, true, true, true]);
-    expect(typeof group.text, 'accessor 11 must be ABSENT on a group').toBe('undefined');
+    expect([
+      group.isVisible(),
+      group.isLocked(),
+      group.canPrint(),
+      group.dynamicMove(),
+      group.allowResize(),
+    ]).toEqual([true, true, true, true, true]);
+    expect(typeof group.text, 'accessor 11 must be ABSENT on a group').toBe(
+      'undefined',
+    );
     expect(all[1].text()).toBe(''); // rect1 (a Shape) still answers text()
     const shapesJson = JSON.parse(JSON.stringify(sheet.toJSON())).shapes;
-    expect(shapesJson.map((entry: any) => entry.name)).toEqual(['GroupShape 1', 'rect1']);
+    expect(shapesJson.map((entry: any) => entry.name)).toEqual([
+      'GroupShape 1',
+      'rect1',
+    ]);
     expect(shapesJson[0].shapeType).toBe(3);
     expect(shapesJson[0].children).toEqual([]);
   });
@@ -68,14 +86,20 @@ describe('TASK 81 shapeGroup (the sweep row, reproduced through the designer com
     const S = GC.Spread.Sheets.Shapes;
     const a = sheet.shapes.add('a', S.AutoShapeType.rectangle, 0, 0, 20, 20);
     const b = sheet.shapes.add('b', S.AutoShapeType.rectangle, 100, 0, 20, 20);
-    a.isSelected(true); b.isSelected(true);
+    a.isSelected(true);
+    b.isSelected(true);
     executeShapeCommand(designer, 'shapeGroup');
-    expect(sheet.shapes.all().map((item: any) => item.name())).toEqual(['GroupShape 1']);
+    expect(sheet.shapes.all().map((item: any) => item.name())).toEqual([
+      'GroupShape 1',
+    ]);
     const group = sheet.shapes.all()[0];
     expect(group.all().map((item: any) => item.name())).toEqual(['a', 'b']);
     group.isSelected(true);
     executeShapeCommand(designer, 'shapeUnGroup');
-    expect(sheet.shapes.all().map((item: any) => item.name())).toEqual(['a', 'b']);
+    expect(sheet.shapes.all().map((item: any) => item.name())).toEqual([
+      'a',
+      'b',
+    ]);
     expect(a.groupId()).toBeNull();
   });
 
@@ -86,7 +110,8 @@ describe('TASK 81 shapeGroup (the sweep row, reproduced through the designer com
     const b = sheet.shapes.add('b', S.AutoShapeType.rectangle, 100, 0, 20, 20);
     const c = sheet.shapes.add('c', S.AutoShapeType.rectangle, 200, 0, 20, 20);
     const inner = sheet.shapes.group([a, b]);
-    a.isSelected(true); b.isSelected(true);
+    a.isSelected(true);
+    b.isSelected(true);
     const outer = sheet.shapes.group([inner, c]);
     // designer copy/cut stores the serialized tree; paste rebuilds it through the core record builder.
     const clipboard = [JSON.parse(JSON.stringify(outer.toJSON()))];
@@ -99,20 +124,31 @@ describe('TASK 81 shapeGroup (the sweep row, reproduced through the designer com
     const children = pasted.all().map((item: any) => item.name());
     expect(children.length).toBe(2);
     const nested = children.map((name: string) => sheet.shapes.get(name));
-    expect(nested.some((item: any) => item && item.all && item.all().length === 2)).toBe(true); // the inner group survived the copy
+    expect(
+      nested.some((item: any) => item && item.all && item.all().length === 2),
+    ).toBe(true); // the inner group survived the copy
   });
 });
 
 describe('TASK 81 pasteLinkedPicture (accessor surface)', () => {
   it('the linked picture answers NO text() accessor (trial state accessor 11 = ABSENT)', () => {
     const { sheet, designer } = setup();
-    sheet._clipboardSource = () => ({ sheetName: sheet.name(), row: 0, col: 1, rowCount: 2, colCount: 4 });
+    sheet._clipboardSource = () => ({
+      sheetName: sheet.name(),
+      row: 0,
+      col: 1,
+      rowCount: 2,
+      colCount: 4,
+    });
     sheet._clipboardMode = () => 'copy';
     sheet.setSelection(4, 1, 2, 4);
     insertLinkedPicture(designer);
     const shape = sheet.shapes.all()[0];
     expect(shape.name()).toMatch(/^Picture/);
-    expect(typeof shape.text, 'trial PictureShape/CameraShape carry no text member').toBe('undefined');
+    expect(
+      typeof shape.text,
+      'trial PictureShape/CameraShape carry no text member',
+    ).toBe('undefined');
     expect(typeof shape.textColor).toBe('undefined');
     expect(shape.range()).toBe('=Data!$B$1:$E$2');
     expect(shape.allowResize()).toBe(0); // TASK 77 geometry/flag parity unchanged
@@ -120,12 +156,30 @@ describe('TASK 81 pasteLinkedPicture (accessor surface)', () => {
 
   it('grouped camera/picture handles never gain a text accessor through the group machinery', () => {
     const { sheet } = setup();
-    const picture = sheet.shapes.addPictureShape('P1', 'data:image/png;base64,x', 300, 0, 40, 30);
-    const camera = sheet.shapes.addCameraShape('C1', '=Data!$A$1:$B$2', 360, 0, 40, 30);
+    const picture = sheet.shapes.addPictureShape(
+      'P1',
+      'data:image/png;base64,x',
+      300,
+      0,
+      40,
+      30,
+    );
+    const camera = sheet.shapes.addCameraShape(
+      'C1',
+      '=Data!$A$1:$B$2',
+      360,
+      0,
+      40,
+      30,
+    );
     const group = sheet.shapes.group([picture, camera]);
-    expect(sheet.shapes.all().map((item: any) => item.name())).toEqual(['GroupShape 1']);
+    expect(sheet.shapes.all().map((item: any) => item.name())).toEqual([
+      'GroupShape 1',
+    ]);
     for (const item of [picture, camera, group]) {
-      expect(typeof (item as any).text, `${item.name()}.text`).toBe('undefined');
+      expect(typeof (item as any).text, `${item.name()}.text`).toBe(
+        'undefined',
+      );
     }
   });
 });

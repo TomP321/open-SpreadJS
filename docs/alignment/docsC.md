@@ -42,6 +42,7 @@ Baseline documentata nel registro docs (ripasso 4): core 315 file/6.877 test pas
   - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi dati): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518. Il catalogo generated/enums.ts resta a 3.979 righe.
 
 ## Richieste al supervisore
+
 Decisioni del 2026-12-04 23:20 e 2026-12-05 01:55: perimetro, forma italiana e autorizzazione delle attese documentali recepiti e applicati, **risolta** l’autorizzazione sulle sole attese letterali documentali; nessun quesito aperto.
 
 STATO: TRACCIA COMPLETATA

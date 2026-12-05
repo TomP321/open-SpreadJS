@@ -9,14 +9,29 @@ import type { FormattedData } from './formatter-data.ts';
  * answers, exactly like the trial: assigning a custom formatter to a cell makes
  * `getText` and the rendered text go through that object.
  */
-export function applyFormatter(formatter: unknown, value: unknown, data?: FormattedData): string {
-  if (formatter instanceof GeneralFormatter) return formatter.format(value, data);
-  if (formatter instanceof FormatterBase) return String(formatter.format(value, data ?? {}) ?? '');
-  return new GeneralFormatter(typeof formatter === 'string' ? formatter : 'General').format(value, data);
+export function applyFormatter(
+  formatter: unknown,
+  value: unknown,
+  data?: FormattedData,
+): string {
+  if (formatter instanceof GeneralFormatter)
+    return formatter.format(value, data);
+  if (formatter instanceof FormatterBase)
+    return String(formatter.format(value, data ?? {}) ?? '');
+  return new GeneralFormatter(
+    typeof formatter === 'string' ? formatter : 'General',
+  ).format(value, data);
 }
 /** Reads edited text back with the cell's formatter. */
-export function parseWithFormatter(formatter: unknown, text: string, fromSetText = false): unknown {
-  if (formatter instanceof GeneralFormatter) return formatter.parse(text, fromSetText);
+export function parseWithFormatter(
+  formatter: unknown,
+  text: string,
+  fromSetText = false,
+): unknown {
+  if (formatter instanceof GeneralFormatter)
+    return formatter.parse(text, fromSetText);
   if (formatter instanceof FormatterBase) return formatter.parse(text);
-  return new GeneralFormatter(typeof formatter === 'string' ? formatter : 'General').parse(text, fromSetText);
+  return new GeneralFormatter(
+    typeof formatter === 'string' ? formatter : 'General',
+  ).parse(text, fromSetText);
 }

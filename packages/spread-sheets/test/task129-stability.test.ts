@@ -12,7 +12,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { GC } from '../lib/main.ts';
 import type { CommandOptions } from '../lib/commands.ts';
 import { cachedImage, _cachedImageCount } from '../lib/features/image-cache.ts';
-import { fontMetrics, _fontMetricsCacheSize } from '../lib/rendering-geometry.ts';
+import {
+  fontMetrics,
+  _fontMetricsCacheSize,
+} from '../lib/rendering-geometry.ts';
 import { ModelShape } from '../lib/features/shapes.ts';
 import { stubCanvas2d } from './fixtures/stub-canvas2d.js';
 
@@ -28,7 +31,8 @@ describe('bounded caches (TASK 129)', () => {
       return new RealImage();
     };
     try {
-      for (let i = 0; i < 400; i++) cachedImage(`data:image/png;base64,task129-${i}`, () => undefined);
+      for (let i = 0; i < 400; i++)
+        cachedImage(`data:image/png;base64,task129-${i}`, () => undefined);
       expect(_cachedImageCount()).toBeLessThanOrEqual(64);
       expect(created).toBe(400);
       // the most recent source is still cached: no new decode
@@ -49,7 +53,11 @@ describe('bounded caches (TASK 129)', () => {
   });
 
   it('ModelShape bounds its picture decode cache', () => {
-    for (let i = 0; i < 200; i++) ModelShape._rememberImage(`data:image/png;base64,shape-${i}`, new Image());
+    for (let i = 0; i < 200; i++)
+      ModelShape._rememberImage(
+        `data:image/png;base64,shape-${i}`,
+        new Image(),
+      );
     expect(ModelShape._imageCacheSize()).toBeLessThanOrEqual(64);
     // re-remembering an existing source refreshes its LRU position, no growth
     ModelShape._rememberImage('data:image/png;base64,shape-199', new Image());
@@ -73,9 +81,15 @@ describe('workbook destroy cleanup (TASK 129)', () => {
       constructor() {
         this.self.push(this);
       }
-      observe(): void { /* no-op */ }
-      unobserve(): void { /* no-op */ }
-      disconnect(): void { this.disconnected++; }
+      observe(): void {
+        /* no-op */
+      }
+      unobserve(): void {
+        /* no-op */
+      }
+      disconnect(): void {
+        this.disconnected++;
+      }
     };
     const domBase = document.getElementsByTagName('*').length;
     const raf = vi.spyOn(globalThis, 'requestAnimationFrame');
@@ -86,7 +100,9 @@ describe('workbook destroy cleanup (TASK 129)', () => {
       wb.destroy();
       // no canvases or renderer roots survived in the document
       expect(document.querySelectorAll('canvas').length).toBe(0);
-      expect(document.getElementsByTagName('*').length).toBeLessThanOrEqual(domBase);
+      expect(document.getElementsByTagName('*').length).toBeLessThanOrEqual(
+        domBase,
+      );
       // the ResizeObserver of the destroyed renderer was disconnected
       expect(observers.every((o) => o.disconnected > 0)).toBe(true);
       // a late invalidation on the destroyed workbook must not queue a frame
@@ -125,7 +141,8 @@ describe('undo history stays bounded (TASK 129)', () => {
         return true;
       },
     });
-    for (let i = 0; i < 50; i++) wb.commandManager().execute({ cmd: 't129put', i: ++n });
+    for (let i = 0; i < 50; i++)
+      wb.commandManager().execute({ cmd: 't129put', i: ++n });
     expect(um.getUndoStack().length).toBeLessThanOrEqual(10);
     // undo still works for the records kept, and stops once they are gone.
     // TASK 139 (battery `g4.undo_on_empty`, official `u1.ret`/`u2.ret` = true): the trial's

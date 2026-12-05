@@ -21,7 +21,10 @@ const TAB_GLYPH: Record<DockPane, string> = {
 };
 
 const TAB_LABEL: Record<DockPane, { resource: string; fallback: string }> = {
-  threaded: { resource: '${res.panels.threadedComments}', fallback: 'Threaded Comments' },
+  threaded: {
+    resource: '${res.panels.threadedComments}',
+    fallback: 'Threaded Comments',
+  },
   selection: { resource: '${res.panels.selection}', fallback: 'Selection' },
   pivot: { resource: '${res.pivotPanel.title}', fallback: 'PivotTable Fields' },
 };
@@ -32,7 +35,9 @@ interface DockStackTabProps {
 
 export const DockStackTab: FC<DockStackTabProps> = ({ pane }) => {
   const designer = useDesigner();
-  const label = resolveText(TAB_LABEL[pane].resource, designer.resources) || TAB_LABEL[pane].fallback;
+  const label =
+    resolveText(TAB_LABEL[pane].resource, designer.resources) ||
+    TAB_LABEL[pane].fallback;
   const visible = dockPaneVisible(designer, pane);
   return (
     <Button
@@ -42,7 +47,11 @@ export const DockStackTab: FC<DockStackTabProps> = ({ pane }) => {
       aria-label={label}
       title={label}
       onClick={() => activateDockPane(designer, pane)}
-      icon={<span className={`gc-designer-dv-stack-icon ${TAB_ICON[pane]}`}><DesignerIcon className={TAB_GLYPH[pane]} size={20} /></span>}
+      icon={
+        <span className={`gc-designer-dv-stack-icon ${TAB_ICON[pane]}`}>
+          <DesignerIcon className={TAB_GLYPH[pane]} size={20} />
+        </span>
+      }
     />
   );
 };

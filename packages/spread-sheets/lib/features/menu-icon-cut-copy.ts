@@ -22,12 +22,28 @@ export function drawMenuCopy(c: C2D) {
   fr(c, 6, 0, 1, 12, '#5d7394');
   // front sheet body, leaving the fold corner out
   c.fillStyle = '#f5f8fd';
-  c.beginPath(); c.moveTo(6, 2); c.lineTo(12, 2); c.lineTo(15, 5); c.lineTo(15, 14); c.lineTo(6, 14); c.closePath(); c.fill();
+  c.beginPath();
+  c.moveTo(6, 2);
+  c.lineTo(12, 2);
+  c.lineTo(15, 5);
+  c.lineTo(15, 14);
+  c.lineTo(6, 14);
+  c.closePath();
+  c.fill();
   fr(c, 6, 2, 6, 1, '#93b0ea'); // top border up to the fold
   c.fillStyle = '#c9d6ec';
-  c.beginPath(); c.moveTo(12, 2.5); c.lineTo(12, 5.5); c.lineTo(15, 5.5); c.closePath(); c.fill();
-  c.strokeStyle = '#5f7ba8'; c.lineWidth = 1;
-  c.beginPath(); c.moveTo(12, 2.5); c.lineTo(14.5, 5); c.stroke(); // fold diagonal
+  c.beginPath();
+  c.moveTo(12, 2.5);
+  c.lineTo(12, 5.5);
+  c.lineTo(15, 5.5);
+  c.closePath();
+  c.fill();
+  c.strokeStyle = '#5f7ba8';
+  c.lineWidth = 1;
+  c.beginPath();
+  c.moveTo(12, 2.5);
+  c.lineTo(14.5, 5);
+  c.stroke(); // fold diagonal
   fr(c, 11, 5, 4, 1, '#7f9fdc'); // fold flap bottom
   fr(c, 11, 2, 1, 3, '#7f9fdc'); // fold flap left
   fr(c, 6, 2, 1, 12, '#6b92d3'); // left border

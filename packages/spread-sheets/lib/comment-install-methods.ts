@@ -81,9 +81,15 @@ declare module './comment-class.ts' {
 }
 /** Install extracted methods once, in their original order with class descriptors. */
 export function installCommentMethods(prototype: object): void {
-  for (const methods of [commentAppearanceMethods, commentJsonMethods, commentSheetRecordMethods, commentRenderMethods]) {
+  for (const methods of [
+    commentAppearanceMethods,
+    commentJsonMethods,
+    commentSheetRecordMethods,
+    commentRenderMethods,
+  ]) {
     const descriptors = Object.getOwnPropertyDescriptors(methods);
-    for (const descriptor of Object.values(descriptors)) descriptor.enumerable = false;
+    for (const descriptor of Object.values(descriptors))
+      descriptor.enumerable = false;
     Object.defineProperties(prototype, descriptors);
   }
 }

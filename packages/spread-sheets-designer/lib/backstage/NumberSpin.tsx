@@ -8,6 +8,11 @@ interface NumberSpinProps {
 }
 
 export const NumberSpin: FC<NumberSpinProps> = ({ value, onChange, label }) => (
-  <InputNumber aria-label={label} stringMode min="1" value={value || null}
-    onChange={(next) => onChange(next ?? '')} />
+  <InputNumber
+    aria-label={label}
+    stringMode
+    min="1"
+    value={value || null}
+    onChange={(next) => onChange(next ?? '')}
+  />
 );

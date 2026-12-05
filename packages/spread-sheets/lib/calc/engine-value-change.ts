@@ -7,10 +7,16 @@ export interface EngineValueChangeMethods {
   /** Called before a user write so spill ownership can be revoked. */
   cellWriting(sheet: Worksheet, row: number, col: number): void;
   /** Registers a formula already present in a cell (e.g. after JSON import). */
-  registerExistingFormula(sheet: Worksheet, row: number, col: number, formula: string): void;
+  registerExistingFormula(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+    formula: string,
+  ): void;
 }
 
-export const engineValueChangeMethods: EngineValueChangeMethods & ThisType<CalcEngine> = {
+export const engineValueChangeMethods: EngineValueChangeMethods &
+  ThisType<CalcEngine> = {
   valueChanged(sheet: Worksheet, row: number, col: number): void {
     this.detachSpillCell(sheet, row, col, true);
     const key = this.key(sheet, row, col);
@@ -34,7 +40,12 @@ export const engineValueChangeMethods: EngineValueChangeMethods & ThisType<CalcE
     this.detachSpillCell(sheet, row, col, true);
   },
 
-  registerExistingFormula(sheet: Worksheet, row: number, col: number, formula: string): void {
+  registerExistingFormula(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+    formula: string,
+  ): void {
     registerExistingFormula(this, sheet, row, col, formula);
   },
 };

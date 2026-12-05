@@ -41,7 +41,8 @@ export const STAT_STUDENT_FUNCTIONS: DefinedFunction[] = [
     const x = args.number(0);
     const df = Math.trunc(args.number(1));
     const tails = Math.trunc(args.number(2));
-    if (x < 0 || df < 1 || (tails !== 1 && tails !== 2)) return error(ErrorCode.num);
+    if (x < 0 || df < 1 || (tails !== 1 && tails !== 2))
+      return error(ErrorCode.num);
     return numeric(tails === 1 ? 1 - tCdf(x, df) : 2 * (1 - tCdf(x, df)));
   }),
   define('TINV', 2, 2, (args) => {

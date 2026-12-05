@@ -16,7 +16,9 @@ export function openDefaultNodes(sheet: Worksheet): void {
 export function notifyTablesChanged(sheet: Worksheet): void {
   sheet._formatterEpoch++;
   // The concrete calc engine exposes the optional table-dependency hook outside ICalcEngine.
-  (sheet.calcEngine as { tablesChanged?: () => void } | undefined)?.tablesChanged?.();
+  (
+    sheet.calcEngine as { tablesChanged?: () => void } | undefined
+  )?.tablesChanged?.();
   sheet.slicers._refreshForTables();
   /* TASK 109: table styles join the actual-style cascade, so a table add/remove/
    * edit must invalidate the view's resolved-style cache too (a plain repaint

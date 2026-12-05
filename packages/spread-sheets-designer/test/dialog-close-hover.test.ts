@@ -22,21 +22,45 @@ describe('dialog close action', () => {
     const closeMessageBox = vi.fn();
     const designer = {
       resources: { close: 'Close', ok: 'OK' },
-      messageBox: { title: 'Message', text: 'Content', buttons: MessageBoxButtons.ok, icon: MessageBoxIcon.info, nonce: 1 },
+      messageBox: {
+        title: 'Message',
+        text: 'Content',
+        buttons: MessageBoxButtons.ok,
+        icon: MessageBoxIcon.info,
+        nonce: 1,
+      },
       closeMessageBox,
     };
     try {
       // A minimal Designer double supplies the state and callback used by this host.
-      await act(async () => root.render(React.createElement(MessageBoxHost, { designer: designer as never })));
-      const close = document.querySelector<HTMLButtonElement>('[role="dialog"] button[aria-label="Close"]');
+      await act(async () =>
+        root.render(
+          React.createElement(MessageBoxHost, { designer: designer as never }),
+        ),
+      );
+      const close = document.querySelector<HTMLButtonElement>(
+        '[role="dialog"] button[aria-label="Close"]',
+      );
       expect(close).not.toBeNull();
-      const primary = [...document.querySelectorAll<HTMLButtonElement>('[role="dialog"] button')].find((button) => button.textContent === 'OK');
+      const primary = [
+        ...document.querySelectorAll<HTMLButtonElement>(
+          '[role="dialog"] button',
+        ),
+      ].find((button) => button.textContent === 'OK');
       expect(primary).toBeTruthy();
       expect(document.activeElement).toBe(primary);
       act(() => close!.click());
       expect(closeMessageBox).toHaveBeenCalledExactlyOnceWith(0);
       closeMessageBox.mockClear();
-      act(() => primary!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+      act(() =>
+        primary!.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'Escape',
+            bubbles: true,
+            cancelable: true,
+          }),
+        ),
+      );
       expect(closeMessageBox).toHaveBeenCalledExactlyOnceWith(0);
       closeMessageBox.mockClear();
       act(() => primary!.click());
@@ -61,7 +85,10 @@ describe('dialog close action', () => {
   });
 });
 
-async function verifyClose(dark: boolean, action: 'focus' | 'click'): Promise<void> {
+async function verifyClose(
+  dark: boolean,
+  action: 'focus' | 'click',
+): Promise<void> {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
   const host = document.createElement('div');
   document.body.append(host);
@@ -69,14 +96,33 @@ async function verifyClose(dark: boolean, action: 'focus' | 'click'): Promise<vo
   const closeMessageBox = vi.fn();
   const designer = {
     resources: { close: 'Close', ok: 'OK' },
-    messageBox: { title: 'Message', text: 'Content', buttons: MessageBoxButtons.ok, icon: MessageBoxIcon.info, nonce: 1 },
+    messageBox: {
+      title: 'Message',
+      text: 'Content',
+      buttons: MessageBoxButtons.ok,
+      icon: MessageBoxIcon.info,
+      nonce: 1,
+    },
     closeMessageBox,
   };
   try {
     // Minimal state/callback double, matching the other MessageBoxHost test.
-    await act(async () => root.render(React.createElement(ConfigProvider, { theme: { algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm } },
-      React.createElement(MessageBoxHost, { designer: designer as never }))));
-    const close = document.querySelector<HTMLButtonElement>('[role="dialog"] button[aria-label="Close"]')!;
+    await act(async () =>
+      root.render(
+        React.createElement(
+          ConfigProvider,
+          {
+            theme: {
+              algorithm: dark ? theme.darkAlgorithm : theme.defaultAlgorithm,
+            },
+          },
+          React.createElement(MessageBoxHost, { designer: designer as never }),
+        ),
+      ),
+    );
+    const close = document.querySelector<HTMLButtonElement>(
+      '[role="dialog"] button[aria-label="Close"]',
+    )!;
     expect(close).not.toBeNull();
     expect(close.disabled).toBe(false);
     if (action === 'focus') {

@@ -7,7 +7,10 @@ import { Designer } from '../lib/designer.ts';
 import type { DesignerApi, RibbonMenuState } from '../lib/designer-api.ts';
 import { DesignerContext, useDesignerVersion } from '../lib/store.ts';
 import { ThemeControl } from '../lib/ribbon/theme-controls/ThemeControl.tsx';
-import { ThemeGalleryMenu, PivotStyleGalleryMenu } from '../lib/ribbon/theme-galleries.tsx';
+import {
+  ThemeGalleryMenu,
+  PivotStyleGalleryMenu,
+} from '../lib/ribbon/theme-galleries.tsx';
 import { englishResources } from '../lib/resources.ts';
 import { stubCanvas2d } from './canvas-stub.js';
 
@@ -26,17 +29,34 @@ describe('Ant Design ribbon theme controls', () => {
   const showNewPivotTableStyleDialog = vi.fn();
   let designer: DesignerApi;
   const named = (role: string, name: string): HTMLElement => {
-    const item = [...host.querySelectorAll<HTMLElement>(`[role="${role}"]`)].find(element =>
-      element.getAttribute('aria-label') === name || element.textContent?.trim() === name);
+    const item = [
+      ...host.querySelectorAll<HTMLElement>(`[role="${role}"]`),
+    ].find(
+      (element) =>
+        element.getAttribute('aria-label') === name ||
+        element.textContent?.trim() === name,
+    );
     expect(item, name).toBeDefined();
     return item!;
   };
-  const click = (role: string, name: string): void => act(() => named(role, name).click());
-  const context = (name: string): void => act(() => {
-    named('menuitemradio', name).dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true }));
-  });
+  const click = (role: string, name: string): void =>
+    act(() => named(role, name).click());
+  const context = (name: string): void =>
+    act(() => {
+      named('menuitemradio', name).dispatchEvent(
+        new MouseEvent('contextmenu', { bubbles: true, cancelable: true }),
+      );
+    });
   const render = (component: React.ReactElement): void => {
-    act(() => root.render(React.createElement(DesignerContext.Provider, { value: designer }, component)));
+    act(() =>
+      root.render(
+        React.createElement(
+          DesignerContext.Provider,
+          { value: designer },
+          component,
+        ),
+      ),
+    );
   };
   beforeEach(() => {
     vi.clearAllMocks();
@@ -49,23 +69,52 @@ describe('Ant Design ribbon theme controls', () => {
     let version = 0;
     // Real Designer theme methods, with only the host/subscription and unrelated commands supplied by the fixture.
     designer = Object.assign(Object.create(Designer.prototype), {
-      host, gc: GC, resources: englishResources, getWorkbook: () => workbook,
-      openMenu: null as RibbonMenuState | null, _menuOwner: null, _menuToggleClosedByPress: false,
-      executeCommand, executeSpecial, setDefaultPivotTheme, duplicatePivotTheme, deletePivotTheme, showNewPivotTableStyleDialog,
+      host,
+      gc: GC,
+      resources: englishResources,
+      getWorkbook: () => workbook,
+      openMenu: null as RibbonMenuState | null,
+      _menuOwner: null,
+      _menuToggleClosedByPress: false,
+      executeCommand,
+      executeSpecial,
+      setDefaultPivotTheme,
+      duplicatePivotTheme,
+      deletePivotTheme,
+      showNewPivotTableStyleDialog,
       activePivot: () => ({ getThemeName: () => 'Light1' }),
-      subscribe: (listener: () => void) => { listeners.add(listener); return () => listeners.delete(listener); },
+      subscribe: (listener: () => void) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
       getVersion: () => version,
-      invalidate: () => { version++; listeners.forEach(listener => listener()); },
+      invalidate: () => {
+        version++;
+        listeners.forEach((listener) => listener());
+      },
     });
   });
-  afterEach(() => { act(() => root.unmount()); workbook.destroy(); host.remove(); });
+  afterEach(() => {
+    act(() => root.unmount());
+    workbook.destroy();
+    host.remove();
+  });
 
   it('anchors the Themes gallery on its named combobox and applies a theme to every sheet', () => {
     const Surface = (): React.ReactElement => {
       useDesignerVersion();
-      return React.createElement(React.Fragment, null,
-        React.createElement(ThemeControl, { name: 'ThemeSetting', title: 'Themes' }),
-        designer.openMenu && React.createElement(ThemeGalleryMenu, { command: designer.openMenu.command }));
+      return React.createElement(
+        React.Fragment,
+        null,
+        React.createElement(ThemeControl, {
+          name: 'ThemeSetting',
+          title: 'Themes',
+        }),
+        designer.openMenu &&
+          React.createElement(ThemeGalleryMenu, {
+            command: designer.openMenu.command,
+          }),
+      );
     };
     render(React.createElement(Surface));
     const control = named('combobox', 'Themes');
@@ -75,17 +124,36 @@ describe('Ant Design ribbon theme controls', () => {
     expect(control.getAttribute('aria-expanded')).toBe('true');
     click('menuitem', 'Civic');
     expect(designer.openMenu).toBeNull();
-    for (const sheet of workbook.sheets) expect(sheet.currentTheme().name()).toBe('Civic');
+    for (const sheet of workbook.sheets)
+      expect(sheet.currentTheme().name()).toBe('Civic');
   });
 
   it('opens the separate Colors and Fonts galleries (no command dispatch: the command only reported a protected-sheet error)', () => {
-    render(React.createElement(React.Fragment, null,
-      React.createElement(ThemeControl, { name: 'ThemeColors', title: 'Theme Colors' }),
-      React.createElement(ThemeControl, { name: 'ThemeFonts', title: 'Theme Fonts' })));
-    act(() => named('combobox', 'Theme Colors').querySelector('button')!.click());
+    render(
+      React.createElement(
+        React.Fragment,
+        null,
+        React.createElement(ThemeControl, {
+          name: 'ThemeColors',
+          title: 'Theme Colors',
+        }),
+        React.createElement(ThemeControl, {
+          name: 'ThemeFonts',
+          title: 'Theme Fonts',
+        }),
+      ),
+    );
+    act(() =>
+      named('combobox', 'Theme Colors').querySelector('button')!.click(),
+    );
     expect(designer.openMenu?.command).toBe('ThemeColors');
-    act(() => { designer.openMenu = null; designer.invalidate(); });
-    act(() => named('combobox', 'Theme Fonts').querySelector('button')!.click());
+    act(() => {
+      designer.openMenu = null;
+      designer.invalidate();
+    });
+    act(() =>
+      named('combobox', 'Theme Fonts').querySelector('button')!.click(),
+    );
     expect(designer.openMenu?.command).toBe('ThemeFonts');
     expect(executeCommand).not.toHaveBeenCalled();
   });
@@ -108,15 +176,32 @@ describe('Ant Design ribbon theme controls', () => {
 
   it('keeps built-in style selection and applies the original style id', () => {
     render(React.createElement(PivotStyleGalleryMenu));
-    expect(named('menuitemradio', 'Light1').getAttribute('aria-checked')).toBe('true');
+    expect(named('menuitemradio', 'Light1').getAttribute('aria-checked')).toBe(
+      'true',
+    );
     click('menuitemradio', 'Light2');
-    expect(executeSpecial).toHaveBeenLastCalledWith('pivotTableStyle', 'light2');
+    expect(executeSpecial).toHaveBeenLastCalledWith(
+      'pivotTableStyle',
+      'light2',
+    );
     context('Light1');
-    act(() => host.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
-    expect(host.querySelector('[role=menu][aria-label="Pivot table style actions"]')).toBeNull();
+    act(() =>
+      host.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })),
+    );
+    expect(
+      host.querySelector('[role=menu][aria-label="Pivot table style actions"]'),
+    ).toBeNull();
     context('Light1');
-    expect([...host.querySelectorAll('[role=menuitem]')].map(item => item.textContent?.trim())).toContain('Duplicate...');
-    expect([...host.querySelectorAll('[role=menuitem]')].map(item => item.textContent?.trim())).not.toContain('Modify...');
+    expect(
+      [...host.querySelectorAll('[role=menuitem]')].map((item) =>
+        item.textContent?.trim(),
+      ),
+    ).toContain('Duplicate...');
+    expect(
+      [...host.querySelectorAll('[role=menuitem]')].map((item) =>
+        item.textContent?.trim(),
+      ),
+    ).not.toContain('Modify...');
     click('menuitem', 'Duplicate...');
     expect(duplicatePivotTheme).toHaveBeenCalledWith('light1', true);
   });
@@ -137,8 +222,14 @@ describe('Ant Design ribbon theme controls', () => {
     expect(deletePivotTheme).toHaveBeenCalledWith('My Style');
     context('My Style');
     click('menuitem', 'Apply');
-    expect(executeSpecial).toHaveBeenLastCalledWith('pivotTableStyle', 'My Style');
+    expect(executeSpecial).toHaveBeenLastCalledWith(
+      'pivotTableStyle',
+      'My Style',
+    );
     click('menuitem', 'Clear');
-    expect(executeSpecial).toHaveBeenLastCalledWith('clearPivotTableStyle', null);
+    expect(executeSpecial).toHaveBeenLastCalledWith(
+      'clearPivotTableStyle',
+      null,
+    );
   });
 });

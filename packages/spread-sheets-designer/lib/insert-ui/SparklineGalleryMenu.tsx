@@ -9,7 +9,15 @@ import { SparklineGalleryTile } from './SparklineGalleryTile.tsx';
 export const SparklineGalleryMenu: FC = () => {
   const d = useDesigner();
   return (
-    <Flex vertical gap="middle" role="menu" aria-label={resource(d, '${res.ribbon.commands.sparklineGalleryText}') || 'Sparklines'}>
+    <Flex
+      vertical
+      gap="middle"
+      role="menu"
+      aria-label={
+        resource(d, '${res.ribbon.commands.sparklineGalleryText}') ||
+        'Sparklines'
+      }
+    >
       {sparklineGroups.map((group) => (
         <GalleryGroup key={group.title} title={resource(d, group.title)}>
           {group.items.map((item) => (

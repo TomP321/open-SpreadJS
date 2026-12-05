@@ -4,15 +4,28 @@ import { min } from './shape-path-primitives.ts';
 export function roundedRectTop(g: GeomCtx, r: number, _side: number): void {
   const { ctx, x, y, w, h } = g;
   r = Math.min(r, w / 2, h);
-  ctx.moveTo(x, y + h); ctx.lineTo(x, y + r); ctx.arcTo(x, y, x + r, y, r);
-  ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + h); ctx.closePath();
+  ctx.moveTo(x, y + h);
+  ctx.lineTo(x, y + r);
+  ctx.arcTo(x, y, x + r, y, r);
+  ctx.lineTo(x + w, y);
+  ctx.lineTo(x + w, y + h);
+  ctx.closePath();
 }
 
 /** Walks a rectangle clockwise with independent corner radii. */
-function cornerPath(g: GeomCtx, rTL: number, rTR: number, rBR: number, rBL: number): void {
+function cornerPath(
+  g: GeomCtx,
+  rTL: number,
+  rTR: number,
+  rBR: number,
+  rBL: number,
+): void {
   const { ctx, x, y, w, h } = g;
   const cap = (r: number): number => Math.max(0, Math.min(r, w / 2, h / 2));
-  rTL = cap(rTL); rTR = cap(rTR); rBR = cap(rBR); rBL = cap(rBL);
+  rTL = cap(rTL);
+  rTR = cap(rTR);
+  rBR = cap(rBR);
+  rBL = cap(rBL);
   ctx.moveTo(x + rTL, y);
   ctx.lineTo(x + w - rTR, y);
   if (rTR) ctx.arcTo(x + w, y, x + w, y + rTR, rTR);

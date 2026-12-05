@@ -9,7 +9,14 @@ export interface PageSetupDraft {
   paperName: string;
   quality: number;
   firstPage: string; // 'Auto' or a number
-  margins: { top: number; bottom: number; left: number; right: number; header: number; footer: number }; // inches
+  margins: {
+    top: number;
+    bottom: number;
+    left: number;
+    right: number;
+    header: number;
+    footer: number;
+  }; // inches
   centerH: boolean;
   centerV: boolean;
   differentFirstPage: boolean;

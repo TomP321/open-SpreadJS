@@ -1,8 +1,20 @@
 import { Args, EvalContext, raiseError } from '../evaluate.ts';
 import { entries } from './common.ts';
-import { isError, dateToSerial, parseNumberText, error, ErrorCode, CalcError, normalizeNumber } from '../values.ts';
+import {
+  isError,
+  dateToSerial,
+  parseNumberText,
+  error,
+  ErrorCode,
+  CalcError,
+  normalizeNumber,
+} from '../values.ts';
 
-export function collectValues(args: Args, ctx: EvalContext, index: number): number[] {
+export function collectValues(
+  args: Args,
+  ctx: EvalContext,
+  index: number,
+): number[] {
   const values: number[] = [];
   for (const entry of entries(args, ctx, index)) {
     const value = entry.value;
@@ -39,6 +51,7 @@ export function optional(args: Args, index: number, fallback: number): number {
 
 export function numericOrError(value: number | CalcError): number | CalcError {
   if (value instanceof CalcError) return value;
-  if (!Number.isFinite(value) || Number.isNaN(value)) return error(ErrorCode.num);
+  if (!Number.isFinite(value) || Number.isNaN(value))
+    return error(ErrorCode.num);
   return normalizeNumber(value);
 }

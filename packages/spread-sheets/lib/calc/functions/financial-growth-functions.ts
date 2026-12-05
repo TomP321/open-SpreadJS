@@ -8,13 +8,16 @@ export const FINANCIAL_GROWTH_FUNCTIONS: DefinedFunction[] = [
     const present = args.number(1);
     const future = args.number(2);
     if (rate <= 0 || present <= 0 || future <= 0) return error(ErrorCode.num);
-    return numericOrError((Math.log(future) - Math.log(present)) / Math.log(1 + rate));
+    return numericOrError(
+      (Math.log(future) - Math.log(present)) / Math.log(1 + rate),
+    );
   }),
   define('RRI', 3, 3, (args) => {
     const periods = args.number(0);
     const present = args.number(1);
     const future = args.number(2);
-    if (periods <= 0 || present <= 0 || future <= 0) return error(ErrorCode.num);
+    if (periods <= 0 || present <= 0 || future <= 0)
+      return error(ErrorCode.num);
     return numericOrError(Math.pow(future / present, 1 / periods) - 1);
   }),
   define('ISPMT', 4, 4, (args) => {

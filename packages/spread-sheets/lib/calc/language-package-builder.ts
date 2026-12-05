@@ -1,4 +1,7 @@
-import type { LanguagePackageData, LanguagePackage } from './language-packages.ts';
+import type {
+  LanguagePackageData,
+  LanguagePackage,
+} from './language-packages.ts';
 
 export function makePackage(data: LanguagePackageData): LanguagePackage {
   const localToEnglish = new Map<string, string>();
@@ -30,10 +33,13 @@ export function makePackage(data: LanguagePackageData): LanguagePackage {
     falseValue: data.falseValue ?? 'FALSE',
     // Internal (not on the interface): the mutator above appends to this live map.
     _descriptions: descriptions,
-    functionToEnglish: (localized) => localToEnglish.get(localized.toUpperCase()),
+    functionToEnglish: (localized) =>
+      localToEnglish.get(localized.toUpperCase()),
     englishToFunction: (name) => englishToLocal.get(name.toUpperCase()),
-    errorToEnglish: (localized) => errorLocalToEnglish.get(localized.toUpperCase()),
-    englishToError: (canonical) => errorEnglishToLocal.get(canonical.toUpperCase()),
+    errorToEnglish: (localized) =>
+      errorLocalToEnglish.get(localized.toUpperCase()),
+    englishToError: (canonical) =>
+      errorEnglishToLocal.get(canonical.toUpperCase()),
     description: (canonical) => descriptions.get(canonical.toUpperCase()),
     englishToLocal,
     localToEnglish,

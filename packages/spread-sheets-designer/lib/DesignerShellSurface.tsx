@@ -9,7 +9,9 @@ interface DesignerShellStyle extends CSSProperties {
 
 /** Scope the consumer's typography and layout surface to the React shell.
  * The workbook canvas and legacy imperative host own separate theme state. */
-export const DesignerShellSurface: FC<PropsWithChildren<{ shellRef?: Ref<HTMLDivElement> }>> = ({ children, shellRef }) => {
+export const DesignerShellSurface: FC<
+  PropsWithChildren<{ shellRef?: Ref<HTMLDivElement> }>
+> = ({ children, shellRef }) => {
   const { token } = theme.useToken();
   const surface = useDialogSurfaceStyle();
   const style: DesignerShellStyle = {
@@ -22,7 +24,13 @@ export const DesignerShellSurface: FC<PropsWithChildren<{ shellRef?: Ref<HTMLDiv
     background: token.colorBgLayout,
   };
   return (
-    <Flex ref={shellRef} vertical className="gc-designer-panel-container-vertical gc-designer-host" role="main" style={style}>
+    <Flex
+      ref={shellRef}
+      vertical
+      className="gc-designer-panel-container-vertical gc-designer-host"
+      role="main"
+      style={style}
+    >
       {children}
     </Flex>
   );

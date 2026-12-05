@@ -23,14 +23,22 @@ it('publishes cell-type and state documentation for qualified declarations witho
   const docs = cellTypeContractDocs();
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(26);
-  expect(docs.get('GC.Spread.Sheets.CellTypes.SelectionMode')).toContain('Codici della modalità di selezione della lista di pulsanti');
+  expect(docs.get('GC.Spread.Sheets.CellTypes.SelectionMode')).toContain(
+    'Codici della modalità di selezione della lista di pulsanti',
+  );
   expect(documented.match(/\/\*\*/g)).toHaveLength(26);
-  expect(documented).toContain('non sono implementati caricamento, anteprima, download');
+  expect(documented).toContain(
+    'non sono implementati caricamento, anteprima, download',
+  );
   expect(documented).toContain('dirty e invalidFormula non vengono valutati');
-  expect(documented).toContain('declare namespace Other { class Button {} enum SelectionMode {} }');
+  expect(documented).toContain(
+    'declare namespace Other { class Button {} enum SelectionMode {} }',
+  );
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

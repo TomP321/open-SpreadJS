@@ -19,7 +19,9 @@ export function threadState(thread: ThreadedComment): ThreadPrivateState {
   return thread as unknown as ThreadPrivateState;
 }
 
-export function managerState(manager: ThreadedCommentManager): ManagerPrivateState {
+export function managerState(
+  manager: ThreadedCommentManager,
+): ManagerPrivateState {
   // Keep the original receiver (including map replacement during callbacks).
   return manager as unknown as ManagerPrivateState;
 }

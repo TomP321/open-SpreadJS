@@ -22,7 +22,13 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
 import { bindDesignerWorkbookEvents } from '../lib/designer-events.ts';
-import { confirmNewWorkbook, exportWorkbook, importWorkbook, newWorkbook, saveWorkbookFile } from '../lib/designer-file.ts';
+import {
+  confirmNewWorkbook,
+  exportWorkbook,
+  importWorkbook,
+  newWorkbook,
+  saveWorkbookFile,
+} from '../lib/designer-file.ts';
 import { SaveFileHost } from '../lib/dialogs/SaveFileHost.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -35,17 +41,43 @@ beforeEach(() => {
   if (!Blob.prototype.text) {
     Object.defineProperty(Blob.prototype, 'text', {
       configurable: true,
-      value(this: Blob) { return new Promise<string>((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(String(reader.result)); reader.onerror = () => reject(reader.error); reader.readAsText(this); }); },
+      value(this: Blob) {
+        return new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(String(reader.result));
+          reader.onerror = () => reject(reader.error);
+          reader.readAsText(this);
+        });
+      },
     });
   }
   downloads = [];
-  Object.defineProperty(URL, 'createObjectURL', { value: vi.fn((blob: Blob) => { downloads.push({ name: '', blob }); return 'blob:test'; }), configurable: true, writable: true });
-  Object.defineProperty(URL, 'revokeObjectURL', { value: vi.fn(), configurable: true, writable: true });
-  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+  Object.defineProperty(URL, 'createObjectURL', {
+    value: vi.fn((blob: Blob) => {
+      downloads.push({ name: '', blob });
+      return 'blob:test';
+    }),
+    configurable: true,
+    writable: true,
+  });
+  Object.defineProperty(URL, 'revokeObjectURL', {
+    value: vi.fn(),
+    configurable: true,
+    writable: true,
+  });
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
     const last = downloads[downloads.length - 1];
     if (last && !last.name) last.name = this.download;
   } as any);
-  const sheetStub = { getRowCount: () => 200, getColumnCount: () => 20, clear: vi.fn(), setActiveCell: vi.fn(), name: vi.fn() };
+  const sheetStub = {
+    getRowCount: () => 200,
+    getColumnCount: () => 20,
+    clear: vi.fn(),
+    setActiveCell: vi.fn(),
+    name: vi.fn(),
+  };
   const sheets: any[] = [sheetStub];
   wb = {
     fromJSON: vi.fn(),
@@ -54,8 +86,20 @@ beforeEach(() => {
     getSheet: (i: number) => sheets[i],
     // TASK 159: newWorkbook adds one fresh default sheet and drops the old ones
     // (the trial's New shows a brand-new blank `Sheet1`).
-    addSheet: vi.fn((i: number) => { sheets.splice(i, 0, { getRowCount: () => 200, getColumnCount: () => 20, clear: vi.fn(), setActiveCell: vi.fn(), name: vi.fn() }); return wb; }),
-    removeSheet: vi.fn((i: number) => { sheets.splice(i, 1); return wb; }),
+    addSheet: vi.fn((i: number) => {
+      sheets.splice(i, 0, {
+        getRowCount: () => 200,
+        getColumnCount: () => 20,
+        clear: vi.fn(),
+        setActiveCell: vi.fn(),
+        name: vi.fn(),
+      });
+      return wb;
+    }),
+    removeSheet: vi.fn((i: number) => {
+      sheets.splice(i, 1);
+      return wb;
+    }),
   };
   d = {
     getWorkbook: () => wb,
@@ -67,7 +111,10 @@ beforeEach(() => {
     _fileModified: false,
     _fileOperation: false,
     saveFileDialog: null,
-    openSaveFileDialog: vi.fn(async () => ({ fileName: '', excelFileType: 'xlsx' })),
+    openSaveFileDialog: vi.fn(async () => ({
+      fileName: '',
+      excelFileType: 'xlsx',
+    })),
     closeSaveFileDialog: vi.fn(),
   };
 });
@@ -79,14 +126,26 @@ afterEach(() => {
 /** Answer the confirmation message box like the trial's buttons do:
  *  Yes -> success(2), No -> success(3), Cancel -> error callback. */
 function answerWarning(answer: 'yes' | 'no' | 'cancel'): void {
-  d.showMessageBox = vi.fn((_text: string, _title: string, _icon: number, success: (r: number) => void, error: () => void, buttons: number) => {
-    expect(buttons).toBe(2); // MessageBoxButtons.yesNoCancel
-    if (answer === 'cancel') error(); else success(answer === 'yes' ? 2 : 3);
-  });
+  d.showMessageBox = vi.fn(
+    (
+      _text: string,
+      _title: string,
+      _icon: number,
+      success: (r: number) => void,
+      error: () => void,
+      buttons: number,
+    ) => {
+      expect(buttons).toBe(2); // MessageBoxButtons.yesNoCancel
+      if (answer === 'cancel') error();
+      else success(answer === 'yes' ? 2 : 3);
+    },
+  );
 }
 
 function nextPick(file: File): void {
-  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (this: HTMLInputElement) {
+  vi.spyOn(HTMLInputElement.prototype, 'click').mockImplementation(function (
+    this: HTMLInputElement,
+  ) {
     if (this.type !== 'file') return;
     Object.defineProperty(this, 'files', { value: [file], configurable: true });
     this.onchange?.call(this, new Event('change'));
@@ -101,16 +160,23 @@ describe('backstage modified-file confirmation (probe 21/26)', () => {
     nextPick(new File(['a,b'], 'data.csv'));
     await importWorkbook(d, 'csv', {});
     expect(d.showMessageBox).toHaveBeenCalledOnce();
-    expect(String(d.showMessageBox.mock.calls[0][0])).toContain('Current file has been modified');
+    expect(String(d.showMessageBox.mock.calls[0][0])).toContain(
+      'Current file has been modified',
+    );
     expect(wb.import).toHaveBeenCalledOnce();
     expect(d._fileModified).toBe(false);
   });
   it('Yes first saves the current workbook through the Save File dialog (.ssjson), then imports', async () => {
     wb.import = vi.fn((_f: unknown, success: () => void) => success());
-    wb.export = vi.fn((success: (blob: Blob) => void) => success(new Blob(['{}'], { type: 'application/json' })));
+    wb.export = vi.fn((success: (blob: Blob) => void) =>
+      success(new Blob(['{}'], { type: 'application/json' })),
+    );
     d._fileModified = true;
     answerWarning('yes');
-    d.openSaveFileDialog = vi.fn(async () => ({ fileName: '', excelFileType: 'ssjson' }));
+    d.openSaveFileDialog = vi.fn(async () => ({
+      fileName: '',
+      excelFileType: 'ssjson',
+    }));
     nextPick(new File(['a,b'], 'data.csv'));
     await importWorkbook(d, 'csv', {});
     expect(d.openSaveFileDialog).toHaveBeenCalledWith('json');
@@ -150,44 +216,70 @@ describe('backstage modified-file confirmation (probe 21/26)', () => {
 
 describe('backstage Save File dialog + export names (probes 16/24/25)', () => {
   it('export keeps the typed name from the Save File dialog', async () => {
-    wb.export = vi.fn((success: (blob: Blob) => void, _error: unknown, options: Record<string, unknown>) => {
-      expect(options.fileType).toBe(0);
-      success(new Blob(['zip'], { type: 'application/octet-stream' }));
-    });
-    d.openSaveFileDialog = vi.fn(async () => ({ fileName: 'prova', excelFileType: 'xlsx' }));
+    wb.export = vi.fn(
+      (
+        success: (blob: Blob) => void,
+        _error: unknown,
+        options: Record<string, unknown>,
+      ) => {
+        expect(options.fileType).toBe(0);
+        success(new Blob(['zip'], { type: 'application/octet-stream' }));
+      },
+    );
+    d.openSaveFileDialog = vi.fn(async () => ({
+      fileName: 'prova',
+      excelFileType: 'xlsx',
+    }));
     const saved = await d.openSaveFileDialog('excel');
     await exportWorkbook(d, 'excel', saved);
     expect(downloads[0]?.name).toBe('prova.xlsx');
   });
   it('an empty typed name downloads as export.<ext> (trial default)', async () => {
-    wb.export = vi.fn((success: (b: Blob) => void) => success(new Blob(['zip'])));
+    wb.export = vi.fn((success: (b: Blob) => void) =>
+      success(new Blob(['zip'])),
+    );
     await exportWorkbook(d, 'excel', {});
     expect(downloads[0]?.name).toBe('export.xlsx');
     await exportWorkbook(d, 'csv', {});
     expect(downloads[1]?.name).toBe('export.csv');
   });
   it('the Save File dialog file type maps to excelFileType and the download suffix', async () => {
-    wb.export = vi.fn((success: (b: Blob) => void, _e: unknown, options: Record<string, unknown>) => {
-      expect(options.excelFileType).toBe('XLTX');
-      success(new Blob(['zip']));
+    wb.export = vi.fn(
+      (
+        success: (b: Blob) => void,
+        _e: unknown,
+        options: Record<string, unknown>,
+      ) => {
+        expect(options.excelFileType).toBe('XLTX');
+        success(new Blob(['zip']));
+      },
+    );
+    await exportWorkbook(d, 'excel', {
+      fileName: 'modello',
+      excelFileType: 'XLTX',
     });
-    await exportWorkbook(d, 'excel', { fileName: 'modello', excelFileType: 'XLTX' });
     expect(downloads[0]?.name).toBe('modello.xltx');
   });
   it('the backstage CSV download carries the UTF-8 BOM (12295 = 12292 + BOM, probes 24/25)', async () => {
-    wb.export = vi.fn((success: (b: Blob) => void) => success(new Blob(['"a","b"'], { type: 'text/plain' })));
+    wb.export = vi.fn((success: (b: Blob) => void) =>
+      success(new Blob(['"a","b"'], { type: 'text/plain' })),
+    );
     await exportWorkbook(d, 'csv', {});
     // Blob.text() strips the BOM per spec — read the raw bytes like the trial download does.
-    const bytes = new Uint8Array(await new Promise<ArrayBuffer>((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as ArrayBuffer);
-      reader.onerror = () => reject(reader.error);
-      reader.readAsArrayBuffer(downloads[0]!.blob);
-    }));
+    const bytes = new Uint8Array(
+      await new Promise<ArrayBuffer>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as ArrayBuffer);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsArrayBuffer(downloads[0]!.blob);
+      }),
+    );
     expect(Array.from(bytes.slice(0, 3))).toEqual([0xef, 0xbb, 0xbf]);
   });
   it('Save always downloads export.sjs (trial ignores the Save page name)', async () => {
-    wb.save = vi.fn((success: (b: Blob) => void) => success(new Blob(['zip'], { type: 'application/zip' })));
+    wb.save = vi.fn((success: (b: Blob) => void) =>
+      success(new Blob(['zip'], { type: 'application/zip' })),
+    );
     await saveWorkbookFile(d, 'nomeDiProva', {});
     expect(downloads[0]?.name).toBe('export.sjs');
   });
@@ -224,56 +316,113 @@ describe('modified-file detection through workbook events (probe 26)', () => {
   });
 });
 
-describe('SaveFileHost component (probe 25 dialog structure)', () => {  let host: HTMLElement;
+describe('SaveFileHost component (probe 25 dialog structure)', () => {
+  let host: HTMLElement;
   beforeEach(() => {
     // jsdom does not provide the browser ResizeObserver used by the new Select.
-    vi.stubGlobal('ResizeObserver', class {
-      observe(): void {}
-      unobserve(): void {}
-      disconnect(): void {}
-    });
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        observe(): void {}
+        unobserve(): void {}
+        disconnect(): void {}
+      },
+    );
     host = document.createElement('div');
     document.body.append(host);
   });
-  afterEach(() => { host.remove(); vi.unstubAllGlobals(); });
+  afterEach(() => {
+    host.remove();
+    vi.unstubAllGlobals();
+  });
 
-  function render(saveFileDialog: any, resources: Record<string, unknown> = {}) {
+  function render(
+    saveFileDialog: any,
+    resources: Record<string, unknown> = {},
+  ) {
     const designer: any = { ...d, saveFileDialog, resources };
     const root = createRoot(host);
-    act(() => { root.render(React.createElement(SaveFileHost, { designer })); });
+    act(() => {
+      root.render(React.createElement(SaveFileHost, { designer }));
+    });
     return () => act(() => root.unmount());
   }
 
   it('shows File Name + File Type combo with the trial labels and Excel type options', () => {
     const un = render({ kind: 'excel', nonce: 1 });
     const name = document.body.querySelector('input[aria-label="File Name:"]');
-    const combo = document.body.querySelector('[role="combobox"][aria-label="File Type:"]');
+    const combo = document.body.querySelector(
+      '[role="combobox"][aria-label="File Type:"]',
+    );
     expect(name).toBeTruthy();
     expect(combo).toBeTruthy();
-    act(() => { combo!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
-    const options = [...document.body.querySelectorAll('[role="option"]')].map((o) => o.textContent);
-    expect(options).toEqual(['Workbook (*.xlsx)', 'Workbook Template (*.xltx)', 'Macro-Enabled Workbook (*.xlsm)', 'Macro-Enabled Template (*.xltm)']);
+    act(() => {
+      combo!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    });
+    const options = [...document.body.querySelectorAll('[role="option"]')].map(
+      (o) => o.textContent,
+    );
+    expect(options).toEqual([
+      'Workbook (*.xlsx)',
+      'Workbook Template (*.xltx)',
+      'Macro-Enabled Workbook (*.xlsm)',
+      'Macro-Enabled Template (*.xltm)',
+    ]);
     expect(document.body.textContent).toContain('Save File');
     expect(document.body.textContent).toContain('File Name:');
     un();
   });
   it('OK hands back the typed name + chosen file type; a localized tree renames the dialog', () => {
-    const un = render({ kind: 'excel', nonce: 2 }, { saveFileTitle: 'Salva file', fileNameColon: 'Nome file:', fileTypeColon: 'Tipo di file:', saveTypeWorkbook: 'Cartella di lavoro (*.xlsx)', ok: 'OK', cancel: 'Annulla' });
-    const input = document.body.querySelector('input[aria-label="File Name:"]') as HTMLInputElement;
+    const un = render(
+      { kind: 'excel', nonce: 2 },
+      {
+        saveFileTitle: 'Salva file',
+        fileNameColon: 'Nome file:',
+        fileTypeColon: 'Tipo di file:',
+        saveTypeWorkbook: 'Cartella di lavoro (*.xlsx)',
+        ok: 'OK',
+        cancel: 'Annulla',
+      },
+    );
+    const input = document.body.querySelector(
+      'input[aria-label="File Name:"]',
+    ) as HTMLInputElement;
     act(() => {
-      const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+      const setter = Object.getOwnPropertyDescriptor(
+        HTMLInputElement.prototype,
+        'value',
+      )!.set!;
       setter.call(input, 'prova');
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
-    const select = document.body.querySelector('[role="combobox"][aria-label="File Type:"]')!;
-    act(() => { select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
-    const macroWorkbook = [...document.body.querySelectorAll<HTMLElement>('[role="option"]')].find((option) => option.textContent === 'Macro-Enabled Workbook (*.xlsm)')!;
-    act(() => { macroWorkbook.click(); });
-    const ok = [...document.body.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === 'OK') as HTMLButtonElement;
-    act(() => { ok.click(); });
-    expect(d.closeSaveFileDialog).toHaveBeenCalledWith({ fileName: 'prova', excelFileType: 'xlsm' });
+    const select = document.body.querySelector(
+      '[role="combobox"][aria-label="File Type:"]',
+    )!;
+    act(() => {
+      select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    });
+    const macroWorkbook = [
+      ...document.body.querySelectorAll<HTMLElement>('[role="option"]'),
+    ].find(
+      (option) => option.textContent === 'Macro-Enabled Workbook (*.xlsm)',
+    )!;
+    act(() => {
+      macroWorkbook.click();
+    });
+    const ok = [...document.body.querySelectorAll('button')].find(
+      (b) => (b.textContent || '').trim() === 'OK',
+    ) as HTMLButtonElement;
+    act(() => {
+      ok.click();
+    });
+    expect(d.closeSaveFileDialog).toHaveBeenCalledWith({
+      fileName: 'prova',
+      excelFileType: 'xlsm',
+    });
     expect(document.body.textContent).toContain('Salva file');
-    act(() => { select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })); });
+    act(() => {
+      select.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    });
     expect(document.body.textContent).toContain('Cartella di lavoro (*.xlsx)');
     un();
   });
@@ -281,12 +430,27 @@ describe('SaveFileHost component (probe 25 dialog structure)', () => {  let host
     // TASK 159 (`.probe/t159/w1-file.json` `_savedlg_csv`/`_savedlg_ssjson`/`_savedlg_pdf` +
     // screenshot `.probe/t159/w1-savefile-csv-official.png`): for CSV, SSJSON and PDF the
     // trial dialog has just "File Name: <input> .<ext>" + OK/Cancel — no File Type row.
-    for (const [kind, ext] of [['json', '.ssjson'], ['csv', '.csv'], ['javascript', '.js'], ['pdf', '.pdf']] as const) {
+    for (const [kind, ext] of [
+      ['json', '.ssjson'],
+      ['csv', '.csv'],
+      ['javascript', '.js'],
+      ['pdf', '.pdf'],
+    ] as const) {
       const un = render({ kind, nonce: 3 });
-      expect(document.body.querySelector('[role="combobox"][aria-label="File Type:"]')).toBeNull();
-      expect(document.body.querySelector('input[aria-label="File Name:"]')).toBeTruthy();
+      expect(
+        document.body.querySelector(
+          '[role="combobox"][aria-label="File Type:"]',
+        ),
+      ).toBeNull();
+      expect(
+        document.body.querySelector('input[aria-label="File Name:"]'),
+      ).toBeTruthy();
       expect(document.body.textContent).toContain(ext);
-      act(() => { document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); });
+      act(() => {
+        document.dispatchEvent(
+          new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }),
+        );
+      });
       un();
     }
     expect(d.closeSaveFileDialog).toHaveBeenCalledWith(null);

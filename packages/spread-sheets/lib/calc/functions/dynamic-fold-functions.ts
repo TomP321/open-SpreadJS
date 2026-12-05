@@ -18,7 +18,10 @@ export const DYNAMIC_FOLD_FUNCTIONS: DefinedFunction[] = [
       let accumulator: Value = initial;
       for (let row = 0; row < array.rowCount; row++)
         for (let col = 0; col < array.colCount; col++)
-          accumulator = mapLambda(args, ctx, lambda, [accumulator, array.at(row, col)]);
+          accumulator = mapLambda(args, ctx, lambda, [
+            accumulator,
+            array.at(row, col),
+          ]);
       return accumulator;
     },
     { lazy: true },
@@ -39,7 +42,10 @@ export const DYNAMIC_FOLD_FUNCTIONS: DefinedFunction[] = [
       for (let row = 0; row < array.rowCount; row++) {
         const line: Value[] = [];
         for (let col = 0; col < array.colCount; col++) {
-          accumulator = mapLambda(args, ctx, lambda, [accumulator, array.at(row, col)]);
+          accumulator = mapLambda(args, ctx, lambda, [
+            accumulator,
+            array.at(row, col),
+          ]);
           line.push(accumulator);
         }
         result.push(line);

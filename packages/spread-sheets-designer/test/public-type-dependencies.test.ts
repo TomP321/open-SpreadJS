@@ -10,13 +10,21 @@ const barrel = resolve(packageRoot, 'lib/main.ts');
 
 it('accepts the consumer Ant Design ThemeConfig structurally', () => {
   expectTypeOf<ThemeConfig>().toExtend<DesignerConfigProviderTheme>();
-  expectTypeOf<Parameters<Designer['setConfigProviderTheme']>[0]>()
-    .toEqualTypeOf<DesignerConfigProviderTheme | undefined>();
+  expectTypeOf<
+    Parameters<Designer['setConfigProviderTheme']>[0]
+  >().toEqualTypeOf<DesignerConfigProviderTheme | undefined>();
 });
 
 it('keeps UI peer types out of the public barrel declaration graph', () => {
-  const config = ts.readConfigFile(resolve(packageRoot, 'tsconfig.json'), ts.sys.readFile);
-  const { options } = ts.parseJsonConfigFileContent(config.config, ts.sys, packageRoot);
+  const config = ts.readConfigFile(
+    resolve(packageRoot, 'tsconfig.json'),
+    ts.sys.readFile,
+  );
+  const { options } = ts.parseJsonConfigFileContent(
+    config.config,
+    ts.sys,
+    packageRoot,
+  );
   const program = ts.createProgram([barrel], {
     ...options,
     noEmit: false,
@@ -36,9 +44,17 @@ it('keeps UI peer types out of the public barrel declaration graph', () => {
     const source = program.getSourceFile(file);
     expect(source, file).toBeDefined();
     let declaration = '';
-    program.emit(source, (_, contents) => { declaration = contents; }, undefined, true);
+    program.emit(
+      source,
+      (_, contents) => {
+        declaration = contents;
+      },
+      undefined,
+      true,
+    );
     expect(declaration, file).not.toBe('');
-    for (const { fileName } of ts.preProcessFile(declaration, true, false).importedFiles) {
+    for (const { fileName } of ts.preProcessFile(declaration, true, false)
+      .importedFiles) {
       if (/^(?:antd|dayjs|@rc-component)(?:\/|$)/.test(fileName)) {
         forbiddenImports.push(`${file}: ${fileName}`);
       }

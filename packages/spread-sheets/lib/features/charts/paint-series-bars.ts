@@ -5,7 +5,11 @@ import type { Plot } from './paint-series-coordinates.ts';
 import { drawBarLabel, seriesLabelText } from './paint-series-labels.ts';
 import { formatValue } from './scale.ts';
 
-export function drawBars(pc: PaintContext, group: PaintGroup, plot: Plot): void {
+export function drawBars(
+  pc: PaintContext,
+  group: PaintGroup,
+  plot: Plot,
+): void {
   const { ctx } = pc;
   const count = Math.max(1, group.categories.length);
   const seriesN = group.series.length;
@@ -18,13 +22,19 @@ export function drawBars(pc: PaintContext, group: PaintGroup, plot: Plot): void 
   // cluster 124.89 -> bar 21.96 step 27.85; 2 series: 28.81 / 36.56; 1 series: 44.29, and the
   // gap 150 / 50 cases `slot / (1 + gapWidth)` for a single series).
   const pitch = 1 - group.overlap;
-  const cluster = group.stacked ? slot / (1 + group.gapWidth)
+  const cluster = group.stacked
+    ? slot / (1 + group.gapWidth)
     : (slot * seriesN) / (seriesN + group.gapWidth);
   const barW = group.stacked ? cluster : cluster / (1 + (seriesN - 1) * pitch);
   // Horizontal bars pack series touching (step == barW); columns spread by overlap.
   const step = group.stacked || group.horizontal ? barW : barW * pitch;
   const groupSpan = group.stacked ? barW : barW + (seriesN - 1) * step;
-  const totals = group.categories.map((_, index) => group.series.reduce((sum, ser) => sum + Math.abs(ser.values[index] ?? 0), 0));
+  const totals = group.categories.map((_, index) =>
+    group.series.reduce(
+      (sum, ser) => sum + Math.abs(ser.values[index] ?? 0),
+      0,
+    ),
+  );
   const stacks = new Array<number>(count).fill(0);
   for (const ser of group.series) {
     ser.values.forEach((rawValue, index) => {
@@ -48,23 +58,51 @@ export function drawBars(pc: PaintContext, group: PaintGroup, plot: Plot): void 
       ctx.fillStyle = color;
       // Horizontal bar charts stack the series top-to-bottom in reverse
       // creation order (the trial puts the first series closest to the labels).
-      const si = group.horizontal ? group.series.length - 1 - group.series.indexOf(ser) : group.series.indexOf(ser);
+      const si = group.horizontal
+        ? group.series.length - 1 - group.series.indexOf(ser)
+        : group.series.indexOf(ser);
       if (group.horizontal) {
         const slotCenter = plot.y + slot * (count - 1 - index) + slot / 2;
         const y0 = slotCenter - groupSpan / 2 + (group.stacked ? 0 : step * si);
         const a = valueX(pc, Math.min(from, to));
         const b = valueX(pc, Math.max(from, to));
         ctx.fillRect(a, y0, Math.max(1, b - a), Math.max(1, barW));
-        const text = seriesLabelText(pc, ser, group.categories[index] ?? '', formatValue(to, ser.dLbls?.numFmt?.formatCode));
-        if (text) drawBarLabel(pc, ser, group.categories[index] ?? '', text, { x: a, y: y0, w: Math.max(1, b - a), h: barW }, true);
+        const text = seriesLabelText(
+          pc,
+          ser,
+          group.categories[index] ?? '',
+          formatValue(to, ser.dLbls?.numFmt?.formatCode),
+        );
+        if (text)
+          drawBarLabel(
+            pc,
+            ser,
+            group.categories[index] ?? '',
+            text,
+            { x: a, y: y0, w: Math.max(1, b - a), h: barW },
+            true,
+          );
       } else {
         const slotCenter = plot.x + slot * index + slot / 2;
         const x0 = slotCenter - groupSpan / 2 + (group.stacked ? 0 : step * si);
         const yTop = valueY(pc, Math.max(from, to));
         const yBottom = valueY(pc, Math.min(from, to));
         ctx.fillRect(x0, yTop, Math.max(1, barW), Math.max(1, yBottom - yTop));
-        const text = seriesLabelText(pc, ser, group.categories[index] ?? '', formatValue(to, ser.dLbls?.numFmt?.formatCode));
-        if (text) drawBarLabel(pc, ser, group.categories[index] ?? '', text, { x: x0, y: yTop, w: barW, h: Math.max(1, yBottom - yTop) }, false);
+        const text = seriesLabelText(
+          pc,
+          ser,
+          group.categories[index] ?? '',
+          formatValue(to, ser.dLbls?.numFmt?.formatCode),
+        );
+        if (text)
+          drawBarLabel(
+            pc,
+            ser,
+            group.categories[index] ?? '',
+            text,
+            { x: x0, y: yTop, w: barW, h: Math.max(1, yBottom - yTop) },
+            false,
+          );
       }
     });
   }

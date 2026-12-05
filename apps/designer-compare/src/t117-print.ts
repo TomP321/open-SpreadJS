@@ -16,15 +16,27 @@ export async function run(phase: string): Promise<string> {
   // Freeze the clock: Thu 5 Nov 2026 09:07 local (so &D/&T are comparable).
   const T = new Date(2026, 10, 5, 9, 7, 0).getTime();
   const R = Date;
-  class D2 extends R { constructor(...a: any[]) { super(...((a.length ? a : [T]) as [any])); } static now() { return T; } }
+  class D2 extends R {
+    constructor(...a: any[]) {
+      super(...((a.length ? a : [T]) as [any]));
+    }
+    static now() {
+      return T;
+    }
+  }
   w.Date = D2;
 
   // Our own 40x40 raster (drawn by this code — no copied bitmaps).
   const cv = document.createElement('canvas');
-  cv.width = 40; cv.height = 40;
+  cv.width = 40;
+  cv.height = 40;
   const cx = cv.getContext('2d')!;
-  cx.fillStyle = '#356635'; cx.fillRect(0, 0, 40, 40);
-  cx.fillStyle = '#f2e8cf'; cx.beginPath(); cx.arc(20, 20, 12, 0, Math.PI * 2); cx.fill();
+  cx.fillStyle = '#356635';
+  cx.fillRect(0, 0, 40, 40);
+  cx.fillStyle = '#f2e8cf';
+  cx.beginPath();
+  cx.arc(20, 20, 12, 0, Math.PI * 2);
+  cx.fill();
   const picUrl = cv.toDataURL('image/png');
 
   spread.fromJSON({ sheetCount: 1 });
@@ -40,7 +52,10 @@ export async function run(phase: string): Promise<string> {
     Object.assign(st, s);
     sh.setStyle(r, c, st, SA);
   };
-  const thin = new GC.Spread.Sheets.LineBorder('#2F5597', GC.Spread.Sheets.LineStyle.thin);
+  const thin = new GC.Spread.Sheets.LineBorder(
+    '#2F5597',
+    GC.Spread.Sheets.LineStyle.thin,
+  );
 
   // ---- the invoice content (all phases share it) -------------------------
   set(0, 0, 'Fattura elettronica n. 2026/042 — àèéìòù');
@@ -48,11 +63,28 @@ export async function run(phase: string): Promise<string> {
   sh.setValue(0, 4, 'Spett.le Cliente');
   sh.addSpan(0, 4, 1, 3); // merged customer block
   set(1, 0, 'Cliente: Rossi & Figli S.r.l. — Via Roma 12, Milano');
-  const heads = ['Descrizione', 'Quantità', 'Prezzo unitario', 'Sconto', 'Aliquota IVA', 'Imponibile', 'Imposta', 'Totale'];
+  const heads = [
+    'Descrizione',
+    'Quantità',
+    'Prezzo unitario',
+    'Sconto',
+    'Aliquota IVA',
+    'Imponibile',
+    'Imposta',
+    'Totale',
+  ];
   for (let c = 0; c < heads.length; c++) {
     set(3, c, heads[c]);
-    style(3, c, { font: 'bold 11pt Calibri', backColor: '#DDEBF7', hAlign: 1, vAlign: 2,
-      borderLeft: thin, borderRight: thin, borderTop: thin, borderBottom: thin });
+    style(3, c, {
+      font: 'bold 11pt Calibri',
+      backColor: '#DDEBF7',
+      hAlign: 1,
+      vAlign: 2,
+      borderLeft: thin,
+      borderRight: thin,
+      borderTop: thin,
+      borderBottom: thin,
+    });
   }
   for (let r = 4; r < 64; r++) {
     set(r, 0, 'Articolo numero ' + (r - 3) + ' — consegna rapida àèéìòù');
@@ -77,7 +109,11 @@ export async function run(phase: string): Promise<string> {
   pi.orientation(Print.PrintPageOrientation.portrait);
   pi.pageHeaderFooter({
     normal: {
-      header: { left: 'Fattura', center: 'Spedizioni àèéìòù', right: 'Pagina &P di &N' },
+      header: {
+        left: 'Fattura',
+        center: 'Spedizioni àèéìòù',
+        right: 'Pagina &P di &N',
+      },
       footer: { left: '&A', center: '&D || &T', right: '€ àèéìòù' },
     },
   });
@@ -88,35 +124,94 @@ export async function run(phase: string): Promise<string> {
     pi.showRowHeader(Print.PrintVisibilityType.show);
     pi.showColumnHeader(Print.PrintVisibilityType.show);
   }
-  if (phase.startsWith('land')) pi.orientation(Print.PrintPageOrientation.landscape);
-  if (phase.startsWith('mar-wide')) pi.margin({ top: 1, bottom: 1, left: 0.75, right: 0.75, header: 0.5, footer: 0.5 });
-  if (phase.startsWith('mar-narrow')) pi.margin({ top: 0.25, bottom: 0.25, left: 0.25, right: 0.25, header: 0.3, footer: 0.3 });
-  if (phase.startsWith('mar-cm')) { // 2.54cm/1.91cm/1.27cm Excel "normale"
+  if (phase.startsWith('land'))
+    pi.orientation(Print.PrintPageOrientation.landscape);
+  if (phase.startsWith('mar-wide'))
+    pi.margin({
+      top: 1,
+      bottom: 1,
+      left: 0.75,
+      right: 0.75,
+      header: 0.5,
+      footer: 0.5,
+    });
+  if (phase.startsWith('mar-narrow'))
+    pi.margin({
+      top: 0.25,
+      bottom: 0.25,
+      left: 0.25,
+      right: 0.25,
+      header: 0.3,
+      footer: 0.3,
+    });
+  if (phase.startsWith('mar-cm')) {
+    // 2.54cm/1.91cm/1.27cm Excel "normale"
     const cm = (n: number) => n / 2.54;
-    pi.margin({ top: cm(1.91), bottom: cm(1.91), left: cm(1.78), right: cm(1.78), header: cm(0.8), footer: cm(0.8) });
+    pi.margin({
+      top: cm(1.91),
+      bottom: cm(1.91),
+      left: cm(1.78),
+      right: cm(1.78),
+      header: cm(0.8),
+      footer: cm(0.8),
+    });
   }
-  if (phase.startsWith('fit1w')) { pi.fitPagesWide(1); pi.fitPagesTall(0); }
+  if (phase.startsWith('fit1w')) {
+    pi.fitPagesWide(1);
+    pi.fitPagesTall(0);
+  }
   if (phase.startsWith('zoom150')) pi.zoomFactor(1.5);
   if (phase.startsWith('center')) pi.centering(Print.PrintCentering.both);
-  if (phase.startsWith('area')) { pi.rowStart(3); pi.columnStart(0); pi.rowEnd(32); pi.columnEnd(7); }
+  if (phase.startsWith('area')) {
+    pi.rowStart(3);
+    pi.columnStart(0);
+    pi.rowEnd(32);
+    pi.columnEnd(7);
+  }
   if (phase.startsWith('rept')) {
-    pi.repeatRowStart(3); pi.repeatRowEnd(3);
+    pi.repeatRowStart(3);
+    pi.repeatRowEnd(3);
   }
   if (phase.startsWith('breaks')) {
     sh.setRowPageBreak(20, true);
     sh.setRowPageBreak(41, true);
   }
-  if (phase.startsWith('gridhdr')) { pi.showGridLine(true); }
-  if (phase.startsWith('bw')) { pi.blackAndWhite(true); }
+  if (phase.startsWith('gridhdr')) {
+    pi.showGridLine(true);
+  }
+  if (phase.startsWith('bw')) {
+    pi.blackAndWhite(true);
+  }
 
   // ---- export -------------------------------------------------------------
   const side = location.search.includes('side=official') ? 'official' : 'ours';
   const name = 'v2-' + side + '-' + phase.replace(/[^a-z0-9_.-]/gi, '');
   return await new Promise<string>((res) => {
     let done = false;
-    const ok = (b: any) => { if (!done) { done = true; fetch('http://127.0.0.1:5196/?name=' + name + '.pdf', { method: 'POST', body: b }).then(() => res(name + ':ok')); } };
-    const bad = (e: any) => { if (!done) { done = true; res(name + ':ERR ' + (typeof e === 'object' ? JSON.stringify(e) : String(e))); } };
-    try { spread.savePDF(ok, bad, { documentName: name }); } catch (e) { bad(e instanceof Error ? e.message + '\n' + e.stack : String(e)); }
+    const ok = (b: any) => {
+      if (!done) {
+        done = true;
+        fetch('http://127.0.0.1:5196/?name=' + name + '.pdf', {
+          method: 'POST',
+          body: b,
+        }).then(() => res(name + ':ok'));
+      }
+    };
+    const bad = (e: any) => {
+      if (!done) {
+        done = true;
+        res(
+          name +
+            ':ERR ' +
+            (typeof e === 'object' ? JSON.stringify(e) : String(e)),
+        );
+      }
+    };
+    try {
+      spread.savePDF(ok, bad, { documentName: name });
+    } catch (e) {
+      bad(e instanceof Error ? e.message + '\n' + e.stack : String(e));
+    }
     setTimeout(() => bad('timeout'), 30000);
   });
 }

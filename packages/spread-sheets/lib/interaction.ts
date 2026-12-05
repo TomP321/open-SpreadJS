@@ -18,10 +18,13 @@ import { installInteractionMethods } from './interaction-methods.ts';
 import './interaction-api.ts';
 export { encodeTSV, decodeTSV } from './interaction-clipboard-text.ts';
 export { seriesValue } from './interaction-series.ts';
-export { isMacPlatform, isGeckoRuntime, isFirefoxUserAgent } from './interaction-platform.ts';
+export {
+  isMacPlatform,
+  isGeckoRuntime,
+  isFirefoxUserAgent,
+} from './interaction-platform.ts';
 
 export class Interaction {
-
   private abort = new AbortController();
   private hints: FormulaHints;
   private formulaLayer?: HTMLElement;
@@ -31,7 +34,13 @@ export class Interaction {
   private referenceLayers: HTMLElement[] = [];
   private drag?: Drag;
   private anchor: Cell = { row: 0, col: 0 };
-  private editing?: { sheet: Worksheet; row: number; col: number; oldValue: unknown; enter: boolean };
+  private editing?: {
+    sheet: Worksheet;
+    row: number;
+    col: number;
+    oldValue: unknown;
+    enter: boolean;
+  };
   /* TASK 160 (both-sides probe `t160-dv-*.json`): the trial's commit-then-validate pipeline for a
    * UI edit rejected by a Stop/Warning data validation — the editor COMMITTED the parsed value to
    * the model while the alert is open (getValue/getText return the rejected text; dependent
@@ -39,13 +48,32 @@ export class Interaction {
    * is recorded), the editor closes and the status goes back to Ready. Alert OK restores the cell
    * silently and reopens the editor with the text; Cancel restores silently. `endEdit` parks the
    * rollback state here; `validationRetry`/`validationCancel` consume it. */
-  private _dvPending?: { sheet: Worksheet; row: number; col: number; text: string; previous: { value: unknown; formula: string | null } };
+  private _dvPending?: {
+    sheet: Worksheet;
+    row: number;
+    col: number;
+    text: string;
+    previous: { value: unknown; formula: string | null };
+  };
   private buttonPress?: { row: number; col: number; index: number };
-  private pointReference?: { start: number; end: number; anchor: Cell; last: Cell };
+  private pointReference?: {
+    start: number;
+    end: number;
+    anchor: Cell;
+    last: Cell;
+  };
   private pointDragging = false;
   private formulaBar?: HTMLElement;
   private cut = false;
-  private clipboard?: { sheet: Worksheet; range: Range; values: unknown[][]; formulas: unknown[][]; styles: (Style | null)[][]; text?: string; html?: string };
+  private clipboard?: {
+    sheet: Worksheet;
+    range: Range;
+    values: unknown[][];
+    formulas: unknown[][];
+    styles: (Style | null)[][];
+    text?: string;
+    html?: string;
+  };
   /** TASK 136: comment whose anchor cell was last clicked — the trial keeps its box click-active. */
   armedComment?: { row: number; col: number };
   private menu?: HTMLElement;
@@ -59,7 +87,11 @@ export class Interaction {
   private tabDragMarker?: HTMLDivElement;
   private tabDragGhost?: HTMLDivElement;
   private touch?: { x: number; y: number; moved: boolean };
-  private touchPress?: { x: number; y: number; timer: ReturnType<typeof setTimeout> };
+  private touchPress?: {
+    x: number;
+    y: number;
+    timer: ReturnType<typeof setTimeout>;
+  };
   /** TASK 131: set once a long-press has fired — the release then must NOT select (trial: long
    *  press leaves the selection alone; `.probe/t131/dgrid` official shows no CellClick at all). */
   private touchPressFired = false;
@@ -69,7 +101,11 @@ export class Interaction {
   /** Pinch session: base finger distance and base zoom (trial: zoom scales with the ratio). */
   private pinch?: { distance: number; zoom: number };
   /** Press record of a touch pointer: a tap (pointer-up without a pan) selects on release. */
-  private touchTap?: { hit: { row: number; col: number; sheetArea: number }; x: number; y: number };
+  private touchTap?: {
+    hit: { row: number; col: number; sheetArea: number };
+    x: number;
+    y: number;
+  };
   /** Fling velocity in px/ms (EMA over pointermove samples), for kinetic scroll. */
   private touchVelocity?: { vx: number; vy: number; t: number };
   private inertia?: number;
@@ -86,15 +122,29 @@ export class Interaction {
   private idleComposition = false;
 
   constructor(readonly view: WorkbookRenderer) {
-    const { root, overlay, editor, tabs } = view, signal = this.abort.signal;
+    const { root, overlay, editor, tabs } = view,
+      signal = this.abort.signal;
     this.commentUi = new CommentUi(view);
     // TASK 136 (battery keys ui-comment-date-copy, ui-comment-hl, ui-cobj-hl, ui-comment-date):
     // a click that lands on the DOM box of the armed comment resets the pending copy too
     // (the trial routes it to the comment shape, not the grid).
     this.commentUi.setPointerHook((row, col) => {
-      if (this.armedComment && this.armedComment.row === row && this.armedComment.col === col) this._commentCopyReset(row, col);
+      if (
+        this.armedComment &&
+        this.armedComment.row === row &&
+        this.armedComment.col === col
+      )
+        this._commentCopyReset(row, col);
     });
-    this.hints = new FormulaHints(view.workbook, editor, (start, end, value) => { editor.setRangeText(value, start, end, 'end'); editor.dispatchEvent(new Event('input', { bubbles: true })); editor.focus(); });
+    this.hints = new FormulaHints(
+      view.workbook,
+      editor,
+      (start, end, value) => {
+        editor.setRangeText(value, start, end, 'end');
+        editor.dispatchEvent(new Event('input', { bubbles: true }));
+        editor.focus();
+      },
+    );
     // The extracted listener installers need private fields invisible on the nominal Interaction type.
     // The structural state view describes the very same instance without changing field visibility.
     const state = this as unknown as InteractionState;

@@ -37,30 +37,60 @@ interface FillOptions {
   direction?: unknown;
 }
 
-export function fillAuto(sheet: Worksheet, startRange: Range, wholeRange: Range, options: FillOptions): void {
+export function fillAuto(
+  sheet: Worksheet,
+  startRange: Range,
+  wholeRange: Range,
+  options: FillOptions,
+): void {
   const isRange = (range: Range): boolean =>
-    !!range && typeof range.row === 'number' && typeof range.col === 'number'
-    && typeof range.rowCount === 'number' && typeof range.colCount === 'number';
+    !!range &&
+    typeof range.row === 'number' &&
+    typeof range.col === 'number' &&
+    typeof range.rowCount === 'number' &&
+    typeof range.colCount === 'number';
   if (!isRange(startRange) || !isRange(wholeRange)) return;
   for (const r of [startRange, wholeRange])
-    if (!Number.isSafeInteger(r.row) || !Number.isSafeInteger(r.col) || !Number.isSafeInteger(r.rowCount) || !Number.isSafeInteger(r.colCount)
-      || r.row < 0 || r.col < 0 || r.rowCount < 1 || r.colCount < 1)
-      throw new RangeError('Row, column, rowCount and colCount must be non-negative safe integers.');
+    if (
+      !Number.isSafeInteger(r.row) ||
+      !Number.isSafeInteger(r.col) ||
+      !Number.isSafeInteger(r.rowCount) ||
+      !Number.isSafeInteger(r.colCount) ||
+      r.row < 0 ||
+      r.col < 0 ||
+      r.rowCount < 1 ||
+      r.colCount < 1
+    )
+      throw new RangeError(
+        'Row, column, rowCount and colCount must be non-negative safe integers.',
+      );
   const fillType = Number(options?.fillType);
   if (![0, 1, 2, 3, 4].includes(fillType)) return; // trial: an invalid fillType fills nothing
   const direction = Number(options?.direction);
   if (![0, 1, 2, 3].includes(direction)) return; // trial: an invalid direction fills nothing
   const rowSeries = Number(options?.series) === 1; // default/invalid series behaves as column
 
-  const overlapRow = wholeRange.row < startRange.row + startRange.rowCount && startRange.row < wholeRange.row + wholeRange.rowCount;
-  const overlapCol = wholeRange.col < startRange.col + startRange.colCount && startRange.col < wholeRange.col + wholeRange.colCount;
+  const overlapRow =
+    wholeRange.row < startRange.row + startRange.rowCount &&
+    startRange.row < wholeRange.row + wholeRange.rowCount;
+  const overlapCol =
+    wholeRange.col < startRange.col + startRange.colCount &&
+    startRange.col < wholeRange.col + wholeRange.colCount;
   if (!overlapRow || !overlapCol) return; // trial: a disjoint whole range fills nothing
   /* TASK 155 item 4 (probe `.probe/t155/p-round4.json`): the start block must sit INSIDE the whole
    * range. `p10` (start rows 5..6, whole range rows 0..5 — the block pokes out of the range's far
    * edge) fills nothing on the trial even though the ranges overlap, while `p7`/`g3` (block inside)
    * fill. Containment, not mere overlap, is the trial's gate. */
-  if (wholeRange.row > startRange.row || startRange.row + startRange.rowCount > wholeRange.row + wholeRange.rowCount) return;
-  if (wholeRange.col > startRange.col || startRange.col + startRange.colCount > wholeRange.col + wholeRange.colCount) return;
+  if (
+    wholeRange.row > startRange.row ||
+    startRange.row + startRange.rowCount > wholeRange.row + wholeRange.rowCount
+  )
+    return;
+  if (
+    wholeRange.col > startRange.col ||
+    startRange.col + startRange.colCount > wholeRange.col + wholeRange.colCount
+  )
+    return;
 
   // fillType 0 (direction) and 3 (date): the trial copies the first start cell across
   // the entire whole range, including the start cells themselves (fa46c dateFill probe:
@@ -69,10 +99,18 @@ export function fillAuto(sheet: Worksheet, startRange: Range, wholeRange: Range,
     const firstFormula = sheet.getFormula(startRange.row, startRange.col);
     const firstValue = sheet.getValue(startRange.row, startRange.col);
     for (let r = wholeRange.row; r < wholeRange.row + wholeRange.rowCount; r++)
-      for (let c = wholeRange.col; c < wholeRange.col + wholeRange.colCount; c++) {
+      for (
+        let c = wholeRange.col;
+        c < wholeRange.col + wholeRange.colCount;
+        c++
+      ) {
         if (r === startRange.row && c === startRange.col) continue;
         if (typeof firstFormula === 'string' && firstFormula.length)
-          sheet.setFormula(r, c, adjustFormula(firstFormula, r - startRange.row, c - startRange.col));
+          sheet.setFormula(
+            r,
+            c,
+            adjustFormula(firstFormula, r - startRange.row, c - startRange.col),
+          );
         else {
           sheet.setFormula(r, c, null);
           sheet.setValue(r, c, firstValue);
@@ -82,19 +120,46 @@ export function fillAuto(sheet: Worksheet, startRange: Range, wholeRange: Range,
   }
 
   const columnSeries = !rowSeries;
-  if (columnSeries ? direction === 0 || direction === 1 : direction === 2 || direction === 3) return; // axis mismatch
+  if (
+    columnSeries
+      ? direction === 0 || direction === 1
+      : direction === 2 || direction === 3
+  )
+    return; // axis mismatch
 
   if (rowSeries) {
     const rowLo = Math.max(wholeRange.row, startRange.row);
-    const rowHi = Math.min(wholeRange.row + wholeRange.rowCount - 1, startRange.row + startRange.rowCount - 1);
+    const rowHi = Math.min(
+      wholeRange.row + wholeRange.rowCount - 1,
+      startRange.row + startRange.rowCount - 1,
+    );
     for (let row = rowLo; row <= rowHi; row++)
-      fillLine(sheet, row, startRange.col, 1, startRange.colCount,
-        wholeRange.col, wholeRange.col + wholeRange.colCount - 1, fillType);
+      fillLine(
+        sheet,
+        row,
+        startRange.col,
+        1,
+        startRange.colCount,
+        wholeRange.col,
+        wholeRange.col + wholeRange.colCount - 1,
+        fillType,
+      );
   } else {
     const colLo = Math.max(wholeRange.col, startRange.col);
-    const colHi = Math.min(wholeRange.col + wholeRange.colCount - 1, startRange.col + startRange.colCount - 1);
+    const colHi = Math.min(
+      wholeRange.col + wholeRange.colCount - 1,
+      startRange.col + startRange.colCount - 1,
+    );
     for (let col = colLo; col <= colHi; col++)
-      fillLine(sheet, col, startRange.row, 0, startRange.rowCount,
-        wholeRange.row, wholeRange.row + wholeRange.rowCount - 1, fillType);
+      fillLine(
+        sheet,
+        col,
+        startRange.row,
+        0,
+        startRange.rowCount,
+        wholeRange.row,
+        wholeRange.row + wholeRange.rowCount - 1,
+        fillType,
+      );
   }
 }

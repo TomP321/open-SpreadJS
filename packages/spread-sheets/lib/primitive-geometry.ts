@@ -22,11 +22,21 @@ export class Rect {
   ) {}
   /** True se (x, y) è strettamente all’interno del rettangolo. */
   contains(x: number, y: number): boolean {
-    return x > this.x && x < this.x + this.width && y > this.y && y < this.y + this.height;
+    return (
+      x > this.x &&
+      x < this.x + this.width &&
+      y > this.y &&
+      y < this.y + this.height
+    );
   }
   /** True se il rettangolo indicato ha un’area in comune con questo. */
   intersect(x: number, y: number, width: number, height: number): boolean {
-    return x < this.x + this.width && x + width > this.x && y < this.y + this.height && y + height > this.y;
+    return (
+      x < this.x + this.width &&
+      x + width > this.x &&
+      y < this.y + this.height &&
+      y + height > this.y
+    );
   }
   /** True se il rettangolo indicato ha un’area in comune con questo. */
   intersectRect(rect: Rect): boolean {
@@ -37,7 +47,12 @@ export class Rect {
     if (!this.intersectRect(rect)) return null;
     const x = Math.max(this.x, rect.x),
       y = Math.max(this.y, rect.y);
-    return new Rect(x, y, Math.min(this.x + this.width, rect.x + rect.width) - x, Math.min(this.y + this.height, rect.y + rect.height) - y);
+    return new Rect(
+      x,
+      y,
+      Math.min(this.x + this.width, rect.x + rect.width) - x,
+      Math.min(this.y + this.height, rect.y + rect.height) - y,
+    );
   }
 }
 instanceProperties(Rect, 'x', 'y', 'width', 'height');

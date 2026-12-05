@@ -1,5 +1,13 @@
 import type { ReportChanges } from './changes.ts';
-import type { Sheet, Pending, Claim, Rule, Field, Cell, ResolveRecord } from './change-types.ts';
+import type {
+  Sheet,
+  Pending,
+  Claim,
+  Rule,
+  Field,
+  Cell,
+  ResolveRecord,
+} from './change-types.ts';
 
 export interface ChangeState {
   originals: Map<string, unknown>;

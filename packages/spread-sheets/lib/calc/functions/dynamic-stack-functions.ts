@@ -17,7 +17,10 @@ export const DYNAMIC_STACK_FUNCTIONS: DefinedFunction[] = [
     for (const array of arrays)
       for (let row = 0; row < array.rowCount; row++) {
         const line: ScalarValue[] = [];
-        for (let col = 0; col < width; col++) line.push(col < array.colCount ? array.at(row, col) : error(ErrorCode.na));
+        for (let col = 0; col < width; col++)
+          line.push(
+            col < array.colCount ? array.at(row, col) : error(ErrorCode.na),
+          );
         rows.push(line);
       }
     return new CalcArray(rows);
@@ -36,7 +39,9 @@ export const DYNAMIC_STACK_FUNCTIONS: DefinedFunction[] = [
     for (const array of arrays)
       for (let row = 0; row < height; row++)
         for (let col = 0; col < array.colCount; col++)
-          rows[row]!.push(row < array.rowCount ? array.at(row, col) : error(ErrorCode.na));
+          rows[row]!.push(
+            row < array.rowCount ? array.at(row, col) : error(ErrorCode.na),
+          );
     return new CalcArray(rows);
   }),
 ];

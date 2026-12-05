@@ -21,25 +21,51 @@ export type CollectionLength = number & (() => number);
 export class Collection<T> {
   private items: T[];
 
-  constructor(items: T[] = []) { this.items = items; }
+  constructor(items: T[] = []) {
+    this.items = items;
+  }
 
   /** Trial-measured accessor; the callable intersection cannot express the numeric runtime value. */
-  get length(): CollectionLength { return this.items.length as unknown as CollectionLength; }
+  get length(): CollectionLength {
+    return this.items.length as unknown as CollectionLength;
+  }
 
-  add(item: T): void { this.items.push(item); }
+  add(item: T): void {
+    this.items.push(item);
+  }
   /** Restituisce l'array effettivo della raccolta, non una copia. */
-  all(): T[] { return this.items; }
-  clear(): void { this.items.length = 0; }
-  getIndexByItem(item: T): number { return this.items.indexOf(item); }
-  getItemAt(index: number): T { return this.items[index]; }
+  all(): T[] {
+    return this.items;
+  }
+  clear(): void {
+    this.items.length = 0;
+  }
+  getIndexByItem(item: T): number {
+    return this.items.indexOf(item);
+  }
+  getItemAt(index: number): T {
+    return this.items[index];
+  }
   /** Cerca il primo elemento con questo nome; restituisce null se non ne trova alcuno. */
   getRule(name: string): T | null {
     // The generic collection is unconstrained; name lookup also tolerates nullish entries.
-    return this.items.find(item => (item as { name?: string } | null | undefined)?.name === name) ?? null;
+    return (
+      this.items.find(
+        (item) => (item as { name?: string } | null | undefined)?.name === name,
+      ) ?? null
+    );
   }
-  insert(index: number, item: T): void { this.items.splice(index, 0, item); }
+  insert(index: number, item: T): void {
+    this.items.splice(index, 0, item);
+  }
   /** Rimuove per identità; passa solo elementi presenti (un elemento assente provoca la rimozione dell'ultimo). */
-  remove(item: T): void { this.items.splice(this.items.indexOf(item), 1); }
-  removeAt(index: number): void { this.items.splice(index, 1); }
-  setItemAt(index: number, item: T): void { this.items[index] = item; }
+  remove(item: T): void {
+    this.items.splice(this.items.indexOf(item), 1);
+  }
+  removeAt(index: number): void {
+    this.items.splice(index, 1);
+  }
+  setItemAt(index: number, item: T): void {
+    this.items[index] = item;
+  }
 }

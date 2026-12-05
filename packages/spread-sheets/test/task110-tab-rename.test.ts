@@ -20,30 +20,89 @@ stubCanvas2d();
 function host() {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 800 }, clientHeight: { configurable: true, value: 500 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 800 },
+    clientHeight: { configurable: true, value: 500 },
+  });
   const workbook = new Workbook(element);
   workbook.addSheet(1);
   const view = workbook._renderer()!;
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 800 }, clientHeight: { configurable: true, value: 500 } });
-  view.layout(); view.computeSlots(); view.paint();
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 800 },
+    clientHeight: { configurable: true, value: 500 },
+  });
+  view.layout();
+  view.computeSlots();
+  view.paint();
   const rect = view.tabs.getBoundingClientRect.bind(view.tabs);
-  view.tabs.getBoundingClientRect = () => ({ x: 0, y: 472, left: 0, top: 472, right: 700, bottom: 500, width: 700, height: 28 } as DOMRect);
+  view.tabs.getBoundingClientRect = () =>
+    ({
+      x: 0,
+      y: 472,
+      left: 0,
+      top: 472,
+      right: 700,
+      bottom: 500,
+      width: 700,
+      height: 28,
+    }) as DOMRect;
   const errors: string[] = [];
-  (view as { tabRenameError?: (error: Error) => void }).tabRenameError = (error) => errors.push(error.message);
+  (view as { tabRenameError?: (error: Error) => void }).tabRenameError = (
+    error,
+  ) => errors.push(error.message);
   const dblclickTab = (index: number) => {
     const hit = view.tabHits.find((h: { index: number }) => h.index === index)!;
-    const x = hit.x + hit.width / 2, y = 486;
-    const init = (buttons: number) => ({ bubbles: true, cancelable: true, clientX: x, clientY: y, buttons, pointerId: 1 });
-    view.tabs.dispatchEvent(new PointerEvent('pointerdown', init(1) as PointerEventInit));
-    view.tabs.dispatchEvent(new PointerEvent('pointerup', init(0) as PointerEventInit));
-    view.tabs.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, detail: 1 }));
-    view.tabs.dispatchEvent(new MouseEvent('dblclick', { bubbles: true, cancelable: true, clientX: x, clientY: y, detail: 2 }));
+    const x = hit.x + hit.width / 2,
+      y = 486;
+    const init = (buttons: number) => ({
+      bubbles: true,
+      cancelable: true,
+      clientX: x,
+      clientY: y,
+      buttons,
+      pointerId: 1,
+    });
+    view.tabs.dispatchEvent(
+      new PointerEvent('pointerdown', init(1) as PointerEventInit),
+    );
+    view.tabs.dispatchEvent(
+      new PointerEvent('pointerup', init(0) as PointerEventInit),
+    );
+    view.tabs.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+        detail: 1,
+      }),
+    );
+    view.tabs.dispatchEvent(
+      new MouseEvent('dblclick', {
+        bubbles: true,
+        cancelable: true,
+        clientX: x,
+        clientY: y,
+        detail: 2,
+      }),
+    );
   };
-  const editor = () => document.querySelector('input.gc-sheetTabEditor') as HTMLInputElement | null;
+  const editor = () =>
+    document.querySelector(
+      'input.gc-sheetTabEditor',
+    ) as HTMLInputElement | null;
   const commit = (value: string) => {
-    const input = editor(); if (!input) return false;
+    const input = editor();
+    if (!input) return false;
     input.value = value;
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', keyCode: 13, bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Enter',
+        keyCode: 13,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
     return true;
   };
   void rect;
@@ -51,12 +110,30 @@ function host() {
 }
 
 // jsdom lacks PointerEvent in some runners — provide the shape our handlers read.
-if (typeof (globalThis as Record<string, unknown>).PointerEvent === 'undefined') {
+if (
+  typeof (globalThis as Record<string, unknown>).PointerEvent === 'undefined'
+) {
   class PointerEventShim extends Event {
-    pointerId = 1; button = 0; buttons = 0; clientX = 0; clientY = 0; detail = 0;
-    constructor(type: string, init: { clientX?: number; clientY?: number; buttons?: number; detail?: number } = {}) {
+    pointerId = 1;
+    button = 0;
+    buttons = 0;
+    clientX = 0;
+    clientY = 0;
+    detail = 0;
+    constructor(
+      type: string,
+      init: {
+        clientX?: number;
+        clientY?: number;
+        buttons?: number;
+        detail?: number;
+      } = {},
+    ) {
       super(type, { bubbles: true, cancelable: true });
-      this.clientX = init.clientX ?? 0; this.clientY = init.clientY ?? 0; this.buttons = init.buttons ?? 0; this.detail = init.detail ?? 0;
+      this.clientX = init.clientX ?? 0;
+      this.clientY = init.clientY ?? 0;
+      this.buttons = init.buttons ?? 0;
+      this.detail = init.detail ?? 0;
     }
   }
   (globalThis as Record<string, unknown>).PointerEvent = PointerEventShim;
@@ -103,7 +180,14 @@ describe('TASK 110: inline sheet-tab rename', () => {
     dblclickTab(0);
     const input = editor()!;
     input.value = 'whatever';
-    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true, cancelable: true }));
+    input.dispatchEvent(
+      new KeyboardEvent('keydown', {
+        key: 'Escape',
+        keyCode: 27,
+        bubbles: true,
+        cancelable: true,
+      }),
+    );
     expect(editor()).toBeNull();
     expect(workbook.getSheet(0).name()).toBe('Sheet1');
     expect(errors).toEqual([]);

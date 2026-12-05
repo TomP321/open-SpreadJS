@@ -8,15 +8,31 @@ interface CsvExportFieldsProps {
   onChange: (next: Record<string, string>) => void;
 }
 
-const fields = [['sheetIndex', 'Sheet Index'], ['row', 'Row Index'], ['column', 'Column Index'], ['rowCount', 'Row Count'], ['columnCount', 'Column Count'], ['rowDelimiter', 'Row Delimiter'], ['columnDelimiter', 'Column Delimiter']];
+const fields = [
+  ['sheetIndex', 'Sheet Index'],
+  ['row', 'Row Index'],
+  ['column', 'Column Index'],
+  ['rowCount', 'Row Count'],
+  ['columnCount', 'Column Count'],
+  ['rowDelimiter', 'Row Delimiter'],
+  ['columnDelimiter', 'Column Delimiter'],
+];
 
-export const CsvExportFields: FC<CsvExportFieldsProps> = ({ value, onChange }) => {
+export const CsvExportFields: FC<CsvExportFieldsProps> = ({
+  value,
+  onChange,
+}) => {
   const bs = useBackstageText();
   return (
     <Flex vertical gap="small">
-
-      {fields.map(([key, fallback]) => <BackstageField key={key} caption={bs(`csv.${key}`, fallback)}
-        value={value[key] ?? ''} onChange={(next) => onChange({ ...value, [key]: next })} />)}
+      {fields.map(([key, fallback]) => (
+        <BackstageField
+          key={key}
+          caption={bs(`csv.${key}`, fallback)}
+          value={value[key] ?? ''}
+          onChange={(next) => onChange({ ...value, [key]: next })}
+        />
+      ))}
     </Flex>
   );
 };

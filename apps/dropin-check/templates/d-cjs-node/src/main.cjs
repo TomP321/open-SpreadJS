@@ -19,7 +19,15 @@ function build(workbook) {
   sheet.setValue(3, 0, 'Total');
   sheet.setFormula(3, 1, '=SUM(B2:B3)');
   try {
-    sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 360, 8, 420, 260, 'A1:B3');
+    sheet.charts.add(
+      'UnitsChart',
+      GC.Spread.Sheets.Charts.ChartType.columnClustered,
+      360,
+      8,
+      420,
+      260,
+      'A1:B3',
+    );
   } catch (error) {
     sheet._dropinChartError = String(error && error.message);
   }
@@ -31,7 +39,9 @@ function build(workbook) {
 function jsonSheetNames(json) {
   const sheets = json.sheets;
   const entries = Array.isArray(sheets) ? sheets : Object.values(sheets ?? {});
-  return entries.map((entry) => (entry && entry.name ? entry.name : '(unnamed)'));
+  return entries.map((entry) =>
+    entry && entry.name ? entry.name : '(unnamed)',
+  );
 }
 
 function summary(workbook, sheet, runtime) {
@@ -48,16 +58,24 @@ function summary(workbook, sheet, runtime) {
     chartError: sheet._dropinChartError ?? null,
     jsonSheetNames: jsonSheetNames(json),
     restoredFormulaValue: restored.getActiveSheet().getValue(3, 1),
-    findControlIsWorkbook: typeof document === 'undefined' ? null : GC.Spread.Sheets.findControl(document.getElementById('sheet')) === workbook,
+    findControlIsWorkbook:
+      typeof document === 'undefined'
+        ? null
+        : GC.Spread.Sheets.findControl(document.getElementById('sheet')) ===
+          workbook,
   };
 }
 
 if (typeof window === 'undefined') {
   const workbook = new GC.Spread.Sheets.Workbook();
   const sheet = build(workbook);
-  process.stdout.write(JSON.stringify(summary(workbook, sheet, 'node-commonjs')));
+  process.stdout.write(
+    JSON.stringify(summary(workbook, sheet, 'node-commonjs')),
+  );
 } else {
-  const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet'));
+  const workbook = new GC.Spread.Sheets.Workbook(
+    document.getElementById('sheet'),
+  );
   const sheet = build(workbook);
   const result = summary(workbook, sheet, 'browser-commonjs-bundled');
   window.__RESULT__ = result;

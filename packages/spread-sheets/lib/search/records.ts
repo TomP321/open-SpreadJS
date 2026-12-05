@@ -61,7 +61,23 @@ export class SearchResult {
 // above shadow these lazy prototype accessors with the real defaults.
 instanceProperties(
   SearchCondition,
-  'columnEnd', 'columnStart', 'endSheetIndex', 'rowEnd', 'rowStart', 'searchFlags', 'searchOrder', 'searchString',
-  'searchTarget', 'sheetArea', 'startSheetIndex',
+  'columnEnd',
+  'columnStart',
+  'endSheetIndex',
+  'rowEnd',
+  'rowStart',
+  'searchFlags',
+  'searchOrder',
+  'searchString',
+  'searchTarget',
+  'sheetArea',
+  'startSheetIndex',
 );
-instanceProperties(SearchResult, 'foundColumnIndex', 'foundRowIndex', 'foundSheetIndex', 'foundString', 'searchFoundFlag');
+instanceProperties(
+  SearchResult,
+  'foundColumnIndex',
+  'foundRowIndex',
+  'foundSheetIndex',
+  'foundString',
+  'searchFoundFlag',
+);

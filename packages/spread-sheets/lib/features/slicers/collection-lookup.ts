@@ -4,10 +4,18 @@ import type { Table } from '../tables.ts';
 
 export function matchesTable(slicer: Slicer, targetName: string): boolean {
   // Pivot subclasses expose this optional hook, including structurally compatible extensions.
-  const names = (slicer as { getConnectedPivotTableNameList?(): string[] }).getConnectedPivotTableNameList;
-  if (names) return names.call(slicer).some((name: string) => name.toLowerCase() === targetName.toLowerCase());
-  const table = (slicer.slicerData instanceof TableSlicerData ? slicer.slicerData : null)?.getTable();
-  return !!table && String(table.name()).toLowerCase() === targetName.toLowerCase();
+  const names = (slicer as { getConnectedPivotTableNameList?(): string[] })
+    .getConnectedPivotTableNameList;
+  if (names)
+    return names
+      .call(slicer)
+      .some((name: string) => name.toLowerCase() === targetName.toLowerCase());
+  const table = (
+    slicer.slicerData instanceof TableSlicerData ? slicer.slicerData : null
+  )?.getTable();
+  return (
+    !!table && String(table.name()).toLowerCase() === targetName.toLowerCase()
+  );
 }
 
 /** One shared TableSlicerData per table (the trial exposes it as table.getSlicerData()). */

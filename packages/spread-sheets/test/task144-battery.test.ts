@@ -13,14 +13,20 @@ type Work = InstanceType<typeof Workbook>;
 type Json = Record<string, any>;
 
 const j = (wb: Work): Json => wb.toJSON() as unknown as Json;
-const sheetJson = (wb: Work, name = 'Sheet1'): Json => (j(wb).sheets as Record<string, Json>)[name];
+const sheetJson = (wb: Work, name = 'Sheet1'): Json =>
+  (j(wb).sheets as Record<string, Json>)[name];
 const cellJson = (wb: Work, row: number, col: number): Json | undefined => {
-  const table = (sheetJson(wb).data as Json | undefined)?.dataTable as Record<string, Record<string, unknown>> | undefined;
+  const table = (sheetJson(wb).data as Json | undefined)?.dataTable as
+    Record<string, Record<string, unknown>> | undefined;
   return table?.[String(row)]?.[String(col)] as Json | undefined;
 };
 /** Run with the Designer core build's eager serialisation switched on (same hook `installDesigner` uses). */
 const designerSerialization = (run: () => void): void => {
-  const set = (GC.Spread.Sheets as unknown as { _setDesignerSerialization(on: boolean): void })._setDesignerSerialization;
+  const set = (
+    GC.Spread.Sheets as unknown as {
+      _setDesignerSerialization(on: boolean): void;
+    }
+  )._setDesignerSerialization;
   set(true);
   try {
     run();
@@ -34,10 +40,18 @@ describe('TASK 144 serialisation identities seen by the ribbon battery', () => {
     const wb = new Workbook();
     const sh = wb.getActiveSheet();
     sh.setFormula(5, 0, '=AVERAGE(B10:B11)');
-    expect(cellJson(wb, 5, 0)?.value).toEqual({ _code: 7, _error: '#DIV/0!', zYr: true });
+    expect(cellJson(wb, 5, 0)?.value).toEqual({
+      _code: 7,
+      _error: '#DIV/0!',
+      zYr: true,
+    });
     // A division error serialises the same way (battery `deleteSheetRows`).
     sh.setFormula(6, 0, '=1/0');
-    expect(cellJson(wb, 6, 0)?.value).toMatchObject({ _code: 7, _error: '#DIV/0!', zYr: true });
+    expect(cellJson(wb, 6, 0)?.value).toMatchObject({
+      _code: 7,
+      _error: '#DIV/0!',
+      zYr: true,
+    });
   });
 
   it('never serialises the null tag a cleared cell answers (battery clear/clearAll)', () => {
@@ -74,7 +88,10 @@ describe('TASK 144 serialisation identities seen by the ribbon battery', () => {
       expect(sheetJson(wb, 'Data').backgroundImage).toBeNull();
       wb.addSheet(1);
       const added = wb.getSheet(1);
-      expect(added !== undefined && (j(wb).sheets as Record<string, Json>)[added.name()].backgroundImage).toBeNull();
+      expect(
+        added !== undefined &&
+          (j(wb).sheets as Record<string, Json>)[added.name()].backgroundImage,
+      ).toBeNull();
     });
     // The plain build keeps the key absent (the official saved-file fixtures prove this).
     expect(Object.hasOwn(sheetJson(wb, 'Data'), 'backgroundImage')).toBe(false);
@@ -85,11 +102,18 @@ describe('TASK 144 serialisation identities seen by the ribbon battery', () => {
     designerSerialization(() => {
       const out = j(wb);
       expect(out.dataManager).toMatchObject({ queries: null });
-      expect(out.scenarioAdditionalInfo).toMatchObject({ activeScenario: null });
+      expect(out.scenarioAdditionalInfo).toMatchObject({
+        activeScenario: null,
+      });
     });
     const plain = j(wb);
-    expect(plain.dataManager && Object.hasOwn(plain.dataManager, 'queries')).toBe(false);
-    expect(plain.scenarioAdditionalInfo && Object.hasOwn(plain.scenarioAdditionalInfo, 'activeScenario')).toBe(false);
+    expect(
+      plain.dataManager && Object.hasOwn(plain.dataManager, 'queries'),
+    ).toBe(false);
+    expect(
+      plain.scenarioAdditionalInfo &&
+        Object.hasOwn(plain.scenarioAdditionalInfo, 'activeScenario'),
+    ).toBe(false);
   });
 
   it('keeps an unset table reservedElement as an own member whose value is undefined (supervisor probe 2026-11-30)', () => {
@@ -97,10 +121,15 @@ describe('TASK 144 serialisation identities seen by the ribbon battery', () => {
     // absent from JSON.stringify. The TASK 144 battery normalised undefined to null on both sides, so it read `null`.
     const wb = new Workbook();
     const sh = wb.getActiveSheet();
-    sh.setArray(0, 0, [['a', 'b'], [1, 2]]);
+    sh.setArray(0, 0, [
+      ['a', 'b'],
+      [1, 2],
+    ]);
     sh.tables.add('Table1', 0, 0, 2, 2, 'medium2');
     const tables = sheetJson(wb).tables as Json[];
-    expect(Object.prototype.hasOwnProperty.call(tables[0], 'reservedElement')).toBe(true);
+    expect(
+      Object.prototype.hasOwnProperty.call(tables[0], 'reservedElement'),
+    ).toBe(true);
     expect(tables[0].reservedElement).toBeUndefined();
     expect(JSON.stringify(tables[0])).not.toContain('reservedElement');
   });
@@ -155,12 +184,25 @@ describe('TASK 144 serialisation identities seen by the ribbon battery', () => {
   it('writes the empty hyperlink slot on the chart frame cNvPr (battery, every chart key)', () => {
     const wb = new Workbook();
     const sh = wb.getActiveSheet();
-    sh.setArray(0, 0, [['', 'Q1'], ['A', 1]]);
-    sh.charts.add('C1', GC.Spread.Sheets.Charts.ChartType.columnClustered, 10, 10, 300, 200, 'A1:B2');
+    sh.setArray(0, 0, [
+      ['', 'Q1'],
+      ['A', 1],
+    ]);
+    sh.charts.add(
+      'C1',
+      GC.Spread.Sheets.Charts.ChartType.columnClustered,
+      10,
+      10,
+      300,
+      200,
+      'A1:B2',
+    );
     const shapes = sheetJson(wb).shapes as Json[];
     // Battery r8: the trial serialises `hlinkClick: null` (next to id/name/hidden/title) on
     // EVERY inserted chart's `cNvPr` — 0/33 chart keys differed only by this member.
-    expect(shapes[0].shapeData.graphicFrame.nvGraphicFramePr.cNvPr).toMatchObject({
+    expect(
+      shapes[0].shapeData.graphicFrame.nvGraphicFramePr.cNvPr,
+    ).toMatchObject({
       hidden: false,
       title: '',
       hlinkClick: null,
@@ -175,9 +217,21 @@ describe('TASK 144 serialisation identities seen by the ribbon battery', () => {
     try {
       const wb = new Workbook();
       const sh = wb.getActiveSheet();
-      sh.setArray(0, 0, [['', 'Q1'], ['A', 1]]);
-      const chart = sh.charts.add('C1', GC.Spread.Sheets.Charts.ChartType.columnClustered, 10, 10, 300, 200, 'A1:B2');
-      const spPrOf = (): Json => (((chart as any)._space?.chart?.plotArea?.spPr ?? {}) as Json);
+      sh.setArray(0, 0, [
+        ['', 'Q1'],
+        ['A', 1],
+      ]);
+      const chart = sh.charts.add(
+        'C1',
+        GC.Spread.Sheets.Charts.ChartType.columnClustered,
+        10,
+        10,
+        300,
+        200,
+        'A1:B2',
+      );
+      const spPrOf = (): Json =>
+        ((chart as any)._space?.chart?.plotArea?.spPr ?? {}) as Json;
       (chart as { isSelected(v: boolean): unknown }).isSelected(true);
       expect(spPrOf().ln).toBeUndefined();
       vi.advanceTimersByTime(1999);
@@ -202,7 +256,8 @@ describe('TASK 144 serialisation identities seen by the ribbon battery', () => {
     const sh = wb.getActiveSheet();
     sh.setValue(0, 0, 5);
     sh.setSelection(0, 0, 1, 1);
-    const interaction = (sh as any)._view?.()?.interaction as { _copySelection(cut: boolean): void } | undefined;
+    const interaction = (sh as any)._view?.()?.interaction as
+      { _copySelection(cut: boolean): void } | undefined;
     expect(interaction, 'headless view interaction').toBeTruthy();
     interaction!._copySelection(false);
     expect((sh as any)._clipboardMode()).toBe('copy');
@@ -220,7 +275,8 @@ describe('TASK 144 serialisation identities seen by the ribbon battery', () => {
     const wb = new Workbook();
     wb.getActiveSheet().setColumnWidth(1, 110);
     const wire = JSON.parse(JSON.stringify(wb.toJSON())) as Json;
-    const columns = (wire.sheets as Record<string, Json>).Sheet1.columns as unknown[];
+    const columns = (wire.sheets as Record<string, Json>).Sheet1
+      .columns as unknown[];
     expect(Object.hasOwn(columns, '0')).toBe(true);
     expect(columns[0]).toBeNull();
     const wb2 = new Workbook();

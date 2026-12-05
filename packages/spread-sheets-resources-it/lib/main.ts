@@ -6,7 +6,13 @@
  * Puoi registrare le risorse prima di creare qualsiasi workbook.
  */
 import * as core from '@mescius/spread-sheets';
-import { culture, cultureDisplayName, cultureName, registerItalian, resources } from './register.ts';
+import {
+  culture,
+  cultureDisplayName,
+  cultureName,
+  registerItalian,
+  resources,
+} from './register.ts';
 
 export { culture };
 export { cultureDisplayName };

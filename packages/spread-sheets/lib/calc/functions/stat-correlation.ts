@@ -1,5 +1,12 @@
 import { Args, EvalContext } from '../evaluate.ts';
-import { CalcError, parseNumberText, error, ErrorCode, Value, isError } from '../values.ts';
+import {
+  CalcError,
+  parseNumberText,
+  error,
+  ErrorCode,
+  Value,
+  isError,
+} from '../values.ts';
 import { collectPairs } from './stat-collect.ts';
 import { mean } from './stat-moments.ts';
 import { numeric } from './common.ts';
@@ -7,7 +14,8 @@ import { numeric } from './common.ts';
 export function strictTextPair(args: Args): CalcError | undefined {
   for (const index of [0, 1]) {
     const raw = args.value(index);
-    if (typeof raw === 'string' && parseNumberText(raw) === undefined) return error(ErrorCode.value);
+    if (typeof raw === 'string' && parseNumberText(raw) === undefined)
+      return error(ErrorCode.value);
   }
   return undefined;
 }
@@ -31,7 +39,11 @@ export function correlation(args: Args, ctx: EvalContext): Value {
   return numeric(numerator / Math.sqrt(sx * sy));
 }
 
-export function covariance(args: Args, ctx: EvalContext, sample: boolean): Value {
+export function covariance(
+  args: Args,
+  ctx: EvalContext,
+  sample: boolean,
+): Value {
   const pairs = collectPairs(args, ctx);
   if (isError(pairs)) return pairs;
   const { x } = pairs;
@@ -41,6 +53,7 @@ export function covariance(args: Args, ctx: EvalContext, sample: boolean): Value
   const mx = mean(xs),
     my = mean(ys);
   let sum = 0;
-  for (let index = 0; index < xs.length; index++) sum += (xs[index]! - mx) * (ys[index]! - my);
+  for (let index = 0; index < xs.length; index++)
+    sum += (xs[index]! - mx) * (ys[index]! - my);
   return numeric(sum / (sample ? xs.length - 1 : xs.length));
 }

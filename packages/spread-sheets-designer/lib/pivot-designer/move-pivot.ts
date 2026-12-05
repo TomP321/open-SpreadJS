@@ -1,9 +1,9 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import type { PivotTable } from "./types.ts";
-import { activeSheet } from "../commands/base.ts";
-import { pivotPanelTable, activePivot } from "./active-pivot.ts";
-import { parseLocation } from "./reference-address.ts";
-import { messageText } from "../resolve.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import type { PivotTable } from './types.ts';
+import { activeSheet } from '../commands/base.ts';
+import { pivotPanelTable, activePivot } from './active-pivot.ts';
+import { parseLocation } from './reference-address.ts';
+import { messageText } from '../resolve.ts';
 
 /**
  * TASK 77 (probes t77-item2 / t77-reopen): a field-list drag/drop ACTIVATES the pivot in the
@@ -23,14 +23,24 @@ export function activatePivotAtPanelDrop(d: Designer, pivot: PivotTable): void {
 }
 
 /** Move the active pivot per the Move PivotTable dialog payload. */
-export function movePivot(d: Designer, data: { placement: string; location: string }): void {
+export function movePivot(
+  d: Designer,
+  data: { placement: string; location: string },
+): void {
   const pivot = pivotPanelTable(d) ?? activePivot(d);
   if (!pivot) return;
   const wb = d.getWorkbook();
   if (data.placement === 'existing') {
     const at = parseLocation(d, data.location);
     /* TASK 109: same trial rule as Create — an unparseable destination is an Error Alert, not a silent no-op. */
-    if (!at) throw new Error(messageText(d, 'destinationNotValid', 'Destination reference is not valid'));
+    if (!at)
+      throw new Error(
+        messageText(
+          d,
+          'destinationNotValid',
+          'Destination reference is not valid',
+        ),
+      );
     const sheet = wb.getSheetFromName(at.sheet) ?? wb.getActiveSheet();
     pivot.position(at.row, at.col, sheet.name());
     wb.setActiveSheet(sheet.name());

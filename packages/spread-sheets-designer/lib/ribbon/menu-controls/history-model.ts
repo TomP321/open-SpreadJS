@@ -32,6 +32,9 @@ export const HISTORY_LABELS: Record<string, string> = {
 export function historyLabels(entries: { cmd: string }[]): string[] {
   return entries.map((entry) => HISTORY_LABELS[entry.cmd] ?? entry.cmd);
 }
-export function historyUndoSteps(entries: unknown[], entryIndex: number): number {
+export function historyUndoSteps(
+  entries: unknown[],
+  entryIndex: number,
+): number {
   return entries.length - entryIndex; // display depth d = length-1-index -> d+1 steps
 }

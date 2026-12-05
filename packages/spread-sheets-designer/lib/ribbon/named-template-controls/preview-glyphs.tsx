@@ -1,19 +1,23 @@
-import type { ReactElement, ReactNode } from "react";
+import type { ReactElement, ReactNode } from 'react';
 
 // The miniature renders template sample data, not Designer control styling.
-export type NamedTemplatePreview = [name: string, value: string, preview: ReactNode];
+export type NamedTemplatePreview = [
+  name: string,
+  value: string,
+  preview: ReactNode,
+];
 export const td = (
   v: string,
   color?: string,
-  align: "left" | "right" = "right",
+  align: 'left' | 'right' = 'right',
 ): ReactElement => (
   <div
     style={{
       fontSize: 7,
-      lineHeight: "9px",
-      color: color ?? "#333333",
+      lineHeight: '9px',
+      color: color ?? '#333333',
       textAlign: align,
-      whiteSpace: "nowrap",
+      whiteSpace: 'nowrap',
     }}
   >
     {v}
@@ -27,10 +31,10 @@ export const bar = (
 ): ReactElement => (
   <div
     style={{
-      display: "flex",
-      alignItems: "center",
+      display: 'flex',
+      alignItems: 'center',
       height: 9,
-      position: "relative",
+      position: 'relative',
     }}
   >
     <div
@@ -38,11 +42,11 @@ export const bar = (
         width,
         background: color,
         height: 7,
-        marginLeft: alignRight ? "auto" : 0,
+        marginLeft: alignRight ? 'auto' : 0,
       }}
     />
     <span
-      style={{ fontSize: 7, position: "absolute", right: 2, color: "#333333" }}
+      style={{ fontSize: 7, position: 'absolute', right: 2, color: '#333333' }}
     >
       {value}
     </span>

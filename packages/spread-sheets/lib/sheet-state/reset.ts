@@ -19,7 +19,8 @@ export function reset(sheet: Worksheet): void {
   sheet.deletedRows.clear();
   sheet.dirty.clear();
   sheet.editorStatusValue = EditorStatus.ready;
-  sheet.settings.isSelected = !!sheet.parent && sheet.parent.getActiveSheet() === sheet;
+  sheet.settings.isSelected =
+    !!sheet.parent && sheet.parent.getActiveSheet() === sheet;
   sheet.rowFilterValue = null;
   sheet.batch.invalidate(true);
 }

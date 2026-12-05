@@ -1,4 +1,3 @@
-
 export interface CollaborationPermission {
   mode?: number;
   viewModePermissions?: number;
@@ -6,7 +5,17 @@ export interface CollaborationPermission {
 
 export interface CollaborationPresence {
   user?: { id: string; name?: string; color?: string };
-  status?: { selections?: { selections?: { row: number; col: number; rowCount: number; colCount: number }[]; sheetId?: string } };
+  status?: {
+    selections?: {
+      selections?: {
+        row: number;
+        col: number;
+        rowCount: number;
+        colCount: number;
+      }[];
+      sheetId?: string;
+    };
+  };
 }
 
 export interface CollaborationUser {
@@ -31,6 +40,14 @@ export interface ChangeSet {
 
 export interface CollaborationType {
   uri?: string;
-  transform?: (op1: ChangeSet, op2: ChangeSet, side: 'left' | 'right') => ChangeSet;
-  transformX?: (op1: ChangeSet, op2: ChangeSet, side: 'left' | 'right') => ChangeSet[];
+  transform?: (
+    op1: ChangeSet,
+    op2: ChangeSet,
+    side: 'left' | 'right',
+  ) => ChangeSet;
+  transformX?: (
+    op1: ChangeSet,
+    op2: ChangeSet,
+    side: 'left' | 'right',
+  ) => ChangeSet[];
 }

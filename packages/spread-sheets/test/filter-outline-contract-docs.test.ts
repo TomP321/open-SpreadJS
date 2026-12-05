@@ -18,11 +18,13 @@ it('publishes all nine filter and outline declaration comments without changing 
   expect(docs.size).toBe(9);
   expect(documented.match(/\/\*\*/g)).toHaveLength(9);
   expect(documented).toContain('indici relativi delle colonne attive');
-  expect(documented).toContain('indici inclusivi dell\'asse a partire da 0');
+  expect(documented).toContain("indici inclusivi dell'asse a partire da 0");
   expect(documented).toContain('declare namespace Other { class Outline {} }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

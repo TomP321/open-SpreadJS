@@ -2,7 +2,12 @@ import type { PanelState } from './threaded-comment-panel-state.ts';
 import type { CardSpec } from './threaded-comment-panel-state.ts';
 import { ctext, icon, CHIP_CLASS } from './threaded-comment-panel-dom.ts';
 
-export function appendEditor(this: PanelState, item: HTMLElement, container: HTMLElement, spec: CardSpec): void {
+export function appendEditor(
+  this: PanelState,
+  item: HTMLElement,
+  container: HTMLElement,
+  spec: CardSpec,
+): void {
   const { row, col, thread, draft } = spec;
   // Reply editor (the trial shows it on resolved cards too; probe3 posted a
   // reply into a resolved thread and the thread stayed resolved).
@@ -11,7 +16,10 @@ export function appendEditor(this: PanelState, item: HTMLElement, container: HTM
   const editor = document.createElement('div');
   editor.className = 'sheetsmith-tc-editor';
   editor.setAttribute('contenteditable', 'true');
-  editor.setAttribute('data-placeholder', ctext('mentionReply', '@mention or reply'));
+  editor.setAttribute(
+    'data-placeholder',
+    ctext('mentionReply', '@mention or reply'),
+  );
   const buttons = document.createElement('div');
   buttons.className = 'sheetsmith-tc-editor-buttons';
   const postButton = document.createElement('button');
@@ -42,7 +50,8 @@ export function appendEditor(this: PanelState, item: HTMLElement, container: HTM
   };
   editor.addEventListener('focus', showButtons);
   editor.addEventListener('input', () => {
-    if (editor.textContent?.trim() || editor.querySelector(`.${CHIP_CLASS}`)) showButtons();
+    if (editor.textContent?.trim() || editor.querySelector(`.${CHIP_CLASS}`))
+      showButtons();
     this.updateMentions(editor, mentionList, () => hideButtons(true));
   });
   editor.addEventListener('keydown', (event) => {
@@ -54,11 +63,19 @@ export function appendEditor(this: PanelState, item: HTMLElement, container: HTM
   });
   editor.addEventListener('blur', () => {
     // Trial keeps a typed draft; an empty editor just collapses the buttons.
-    if (!editor.textContent?.trim() && !editor.querySelector(`.${CHIP_CLASS}`)) hideButtons();
+    if (!editor.textContent?.trim() && !editor.querySelector(`.${CHIP_CLASS}`))
+      hideButtons();
   });
-  postButton.addEventListener('click', () => this.post(editor, thread, draft ? { row, col } : undefined));
+  postButton.addEventListener('click', () =>
+    this.post(editor, thread, draft ? { row, col } : undefined),
+  );
   cancelButton.addEventListener('click', () => {
-    if (draft) { this.draft = undefined; item.remove(); this.updateNavigate(); return; }
+    if (draft) {
+      this.draft = undefined;
+      item.remove();
+      this.updateNavigate();
+      return;
+    }
     hideButtons(true);
   });
 }

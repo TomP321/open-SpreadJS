@@ -5,7 +5,12 @@ import { ModelShape } from './shape-model.ts';
 interface ModelShapeMembers {
   _shape: JsonRecord;
   canvas?: HTMLCanvasElement;
-  _paintCameraChrome(view: WorkbookRenderer | undefined, ctx: CanvasRenderingContext2D, w: number, h: number): void;
+  _paintCameraChrome(
+    view: WorkbookRenderer | undefined,
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+  ): void;
   _paintText(ctx: CanvasRenderingContext2D, w: number, h: number): void;
   paintTo(ctx: CanvasRenderingContext2D, w: number, h: number): void;
   baseJSON(): JsonRecord;

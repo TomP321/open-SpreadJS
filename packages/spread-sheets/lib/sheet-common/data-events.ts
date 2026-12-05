@@ -20,7 +20,10 @@ export function _worksheetDataChanged(
 }
 
 /** Open/close a `WorksheetDataChanged` deferral window (see `_worksheetDataChanged`). */
-export function _deferWorksheetDataChanged(sheet: import('../worksheet.ts').Worksheet, open: boolean): void {
+export function _deferWorksheetDataChanged(
+  sheet: import('../worksheet.ts').Worksheet,
+  open: boolean,
+): void {
   sheet._wdcDefer = (sheet._wdcDefer ?? 0) + (open ? 1 : -1);
   if (sheet._wdcDefer > 0) return;
   sheet._wdcDefer = 0;

@@ -6,7 +6,13 @@ import { addFilterItems } from './interaction-filter-items.ts';
 import { addFilterButtons } from './interaction-filter-buttons.ts';
 
 /** The "Select field" filter/sort dropdown of a pivot header button. */
-export function openPivotFilterDropdown(table: PivotTable, fieldName: string, host: HTMLElement, x: number, y: number): void {
+export function openPivotFilterDropdown(
+  table: PivotTable,
+  fieldName: string,
+  host: HTMLElement,
+  x: number,
+  y: number,
+): void {
   const panel = document.createElement('div');
   panel.className = 'gc-pivot-filter-panel sheetsmith-pivot-filter';
   styleDropdown(panel);
@@ -17,7 +23,8 @@ export function openPivotFilterDropdown(table: PivotTable, fieldName: string, ho
   title.textContent = ptext('selectField', 'Select field');
   title.style.cssText = 'padding:2px 6px 4px;';
   const select = document.createElement('select');
-  select.style.cssText = 'width:calc(100% - 12px);margin:0 6px 4px;font:' + FONT + ';';
+  select.style.cssText =
+    'width:calc(100% - 12px);margin:0 6px 4px;font:' + FONT + ';';
   for (const info of table.getFieldsByArea()) {
     if (info.pivotArea === PivotTableFieldType.valueField) continue;
     const option = document.createElement('option');

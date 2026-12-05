@@ -11,12 +11,22 @@ export function setDataView(this: SheetState, view: View): void {
   for (const listener of this.viewListeners) listener();
 }
 
-export function editHierarchy(this: SheetState, operation: string, row: number, data?: Record<string, unknown>, withChildren = true): void {
+export function editHierarchy(
+  this: SheetState,
+  operation: string,
+  row: number,
+  data?: Record<string, unknown>,
+  withChildren = true,
+): void {
   // Trial gate (.probe/api-sweep-item4d/e/f.json): with no outline column in the bound
   // view, promote/demote leave the table untouched on the trial (same data in/out);
   // inserts and moves run regardless. With an outlineColumn anywhere in the view the
   // trial executes and matches the semantics implemented here.
-  if ((operation === 'promote' || operation === 'demote') && !this._hasOutlineColumn()) return;
+  if (
+    (operation === 'promote' || operation === 'demote') &&
+    !this._hasOutlineColumn()
+  )
+    return;
   this.view?.hierarchyEdit(operation, row, data, withChildren);
   this.refreshView();
 }
@@ -27,5 +37,5 @@ export function _hasOutlineColumn(this: SheetState): boolean {
   if (view.hierarchyOutlineColumn()) return true;
   // The no-index lookup returns the column array rather than the single-column union member.
   const columns = view.getColumn() as Record<string, unknown>[] | undefined;
-  return !!columns?.some(column => !!column.outlineColumn);
+  return !!columns?.some((column) => !!column.outlineColumn);
 }

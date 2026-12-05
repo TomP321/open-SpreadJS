@@ -1,10 +1,31 @@
 import { type Workbook } from '../workbook.ts';
 import { type Worksheet } from '../worksheet.ts';
-import { type IScenarioOverrides, type IScenario, type RuntimeScenario } from './scenario-types.ts';
-import { scenarioManagerSet, scenarioManagerRemove, scenarioManagerSetActiveScenario, scenarioManagerMaterialize } from './scenario-definition.ts';
-import { scenarioManagerApply, scenarioManagerRestore } from './scenario-apply.ts';
-import { scenarioManagerGetBaseValues, scenarioManagerCaptureStart, scenarioManagerCaptureEnd, scenarioManagerEnsureBase } from './scenario-capture.ts';
-import { scenarioManagerScenariosJSON, scenarioManagerAdditionalJSON, scenarioManagerPublicScenario } from './scenario-json-write.ts';
+import {
+  type IScenarioOverrides,
+  type IScenario,
+  type RuntimeScenario,
+} from './scenario-types.ts';
+import {
+  scenarioManagerSet,
+  scenarioManagerRemove,
+  scenarioManagerSetActiveScenario,
+  scenarioManagerMaterialize,
+} from './scenario-definition.ts';
+import {
+  scenarioManagerApply,
+  scenarioManagerRestore,
+} from './scenario-apply.ts';
+import {
+  scenarioManagerGetBaseValues,
+  scenarioManagerCaptureStart,
+  scenarioManagerCaptureEnd,
+  scenarioManagerEnsureBase,
+} from './scenario-capture.ts';
+import {
+  scenarioManagerScenariosJSON,
+  scenarioManagerAdditionalJSON,
+  scenarioManagerPublicScenario,
+} from './scenario-json-write.ts';
 import { scenarioManagerFromJSON } from './scenario-json-read.ts';
 
 /**
@@ -21,7 +42,8 @@ import { scenarioManagerFromJSON } from './scenario-json-read.ts';
  */
 export class ScenarioManager {
   /** Names passed to `set()`; invisible until activated. */
-  private definitions = new Set<string>();  /** Materialized scenarios (activation or JSON load), in creation order. */
+  private definitions =
+    new Set<string>(); /** Materialized scenarios (activation or JSON load), in creation order. */
   private runtime = new Map<string, RuntimeScenario>();
   private applied: string[] = [];
   /** Base values: sheet name -> A1 ref -> original value (first capture wins). */
@@ -33,7 +55,9 @@ export class ScenarioManager {
 
   /** Restituisce copie degli scenari materializzati in ordine di creazione; le nuove definizioni non attivate sono omesse. */
   all(): IScenario[] {
-    return [...this.runtime.values()].map((scenario) => this.publicScenario(scenario));
+    return [...this.runtime.values()].map((scenario) =>
+      this.publicScenario(scenario),
+    );
   }
 
   /** Restituisce una copia di uno scenario materializzato, oppure undefined. */

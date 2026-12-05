@@ -6,13 +6,30 @@ import { commandModifier } from './platform.ts';
  * TASK 111 Cmd+1/Ctrl+1 for Format Cells). Handles the event and returns true when a
  * chord fired. Our own dialog/palette inputs keep the keystroke, like the trial.
  */
-export function designerKeyChord(designer: Designer, event: KeyboardEvent): boolean {
+export function designerKeyChord(
+  designer: Designer,
+  event: KeyboardEvent,
+): boolean {
   // Keyboard events originate in the DOM; EventTarget does not declare element methods.
   const target = event.target as HTMLElement | null;
-  if (target?.closest?.('.gc-designer-dialog, .gc-designer-modal, .gc-designer-modeless, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
-  if (designer.saveFileDialog && target?.closest?.('[role="dialog"], [role="listbox"]')) return false;
+  if (
+    target?.closest?.(
+      '.gc-designer-dialog, .gc-designer-modal, .gc-designer-modeless, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette',
+    )
+  )
+    return false;
+  if (
+    designer.saveFileDialog &&
+    target?.closest?.('[role="dialog"], [role="listbox"]')
+  )
+    return false;
   const control = commandModifier(event);
-  if (control && !event.shiftKey && !event.altKey && (event.key === 'f' || event.key === 'F')) {
+  if (
+    control &&
+    !event.shiftKey &&
+    !event.altKey &&
+    (event.key === 'f' || event.key === 'F')
+  ) {
     event.preventDefault();
     designer.openFind('find');
     return true;
@@ -31,14 +48,25 @@ export function designerKeyChord(designer: Designer, event: KeyboardEvent): bool
   // command path as the checkbox click (`executeCommand(name, name, !checked)`), so
   // the chord and the button are one and the same command.
   if (control && !event.shiftKey && !event.altKey) {
-    const chordMap: Record<string, string | undefined> = { b: 'fontWeight', i: 'fontItalic', u: 'fontUnderline' };
+    const chordMap: Record<string, string | undefined> = {
+      b: 'fontWeight',
+      i: 'fontItalic',
+      u: 'fontUnderline',
+    };
     const chord = chordMap[event.key.toLowerCase()];
     if (chord) {
       // TASK 110: the core grid consumes the same chord (its keydown preventDefaults it, like the official's
       // sheet core); when it already acted, only re-sync the ribbon state or the chord would toggle twice.
-      if (event.defaultPrevented) { designer.invalidate(); return true; }
+      if (event.defaultPrevented) {
+        designer.invalidate();
+        return true;
+      }
       event.preventDefault();
-      designer.executeCommand(chord, chord, !designer.getCommandState(chord).checked);
+      designer.executeCommand(
+        chord,
+        chord,
+        !designer.getCommandState(chord).checked,
+      );
       designer.invalidate();
       return true;
     }
@@ -50,7 +78,10 @@ export function designerKeyChord(designer: Designer, event: KeyboardEvent): bool
     if (key === 'z' || key === 'y') {
       if (event.defaultPrevented) return true;
       event.preventDefault();
-      designer.executeCommand(key === 'z' ? 'undo' : 'redo', key === 'z' ? 'undo' : 'redo');
+      designer.executeCommand(
+        key === 'z' ? 'undo' : 'redo',
+        key === 'z' ? 'undo' : 'redo',
+      );
       designer.invalidate();
       return true;
     }
@@ -62,7 +93,8 @@ export function designerKeyChord(designer: Designer, event: KeyboardEvent): bool
   // only real editor inputs (the inline cell editor, the formula bar, dialogs) keep the keystroke.
   const inEditor = (element: HTMLElement | null): boolean => {
     if (!element || typeof element.getAttribute !== 'function') return false;
-    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') return true;
+    if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA')
+      return true;
     const contentEditable = element.closest('[contenteditable="true"]');
     if (!contentEditable) return false;
     return contentEditable.getAttribute('aria-hidden') !== 'true';

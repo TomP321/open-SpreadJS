@@ -1,5 +1,11 @@
 import { Args } from '../evaluate.ts';
-import { Value, error, ErrorCode, ReferenceValue, CalcArray } from '../values.ts';
+import {
+  Value,
+  error,
+  ErrorCode,
+  ReferenceValue,
+  CalcArray,
+} from '../values.ts';
 import { define, type DefinedFunction } from './common.ts';
 
 /** TASK 124: stand-in for the trial's preview data-model objects (OBJECT/ORDERBY/... results). */
@@ -13,7 +19,8 @@ export class PreviewValue {
 /** ORDERBY/PARTITIONBY measured: getValue answers a plain array with one object per argument. */
 function previewSpill(kind: string, args: Args): Value {
   const items: unknown[] = [];
-  for (let index = 0; index < args.count; index++) items.push(new PreviewValue(kind, args.value(index)));
+  for (let index = 0; index < args.count; index++)
+    items.push(new PreviewValue(kind, args.value(index)));
   // Preview spills deliberately return a plain array, outside the scalar Value model.
   return items as unknown as Value;
 }
@@ -27,17 +34,34 @@ export const TABLE_INTERNAL_PREVIEW_FUNCTIONS: DefinedFunction[] = [
     if (args.count % 2 !== 0) return error(ErrorCode.na);
     for (let index = 0; index < args.count; index++) {
       const value = args.value(index);
-      if (value instanceof ReferenceValue || value instanceof CalcArray) return error(ErrorCode.na);
+      if (value instanceof ReferenceValue || value instanceof CalcArray)
+        return error(ErrorCode.na);
     }
     const entries: Record<string, unknown> = {};
-    for (let index = 0; index < args.count; index += 2) entries[String(args.value(index))] = args.value(index + 1);
+    for (let index = 0; index < args.count; index += 2)
+      entries[String(args.value(index))] = args.value(index + 1);
     return new PreviewValue('OBJECT', entries);
   }),
-  define('ORDERASC', 1, 1, (args) => new PreviewValue('ORDERASC', args.value(0))),
-  define('ORDERDESC', 1, 1, (args) => new PreviewValue('ORDERDESC', args.value(0))),
+  define(
+    'ORDERASC',
+    1,
+    1,
+    (args) => new PreviewValue('ORDERASC', args.value(0)),
+  ),
+  define(
+    'ORDERDESC',
+    1,
+    1,
+    (args) => new PreviewValue('ORDERDESC', args.value(0)),
+  ),
   define('ORDERBY', 1, 255, (args) => previewSpill('ORDERBY', args)),
   define('PARTITIONBY', 1, 255, (args) => previewSpill('PARTITIONBY', args)),
-  define('WINDOWDEF', 1, 3, (args) => new PreviewValue('WINDOWDEF', args.count)),
+  define(
+    'WINDOWDEF',
+    1,
+    3,
+    (args) => new PreviewValue('WINDOWDEF', args.count),
+  ),
   define('WINDOWOVERDECONSTRUCT', 1, 4, (args) => {
     // measured: text arguments answer #VALUE!, everything else (references and errors included) an object.
     for (let index = 0; index < args.count; index++)

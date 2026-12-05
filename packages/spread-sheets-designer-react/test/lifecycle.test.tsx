@@ -36,13 +36,29 @@ it('initializes the Designer, forwards config changes and destroys it on unmount
   const nextConfig = { ribbon: [] };
   const spreadOptions = { sheetCount: 2 };
   try {
-    await act(async () => root.render(
-      <Designer config={config} spreadOptions={spreadOptions} designerInitialized={initialized} className="wrapper" />,
-    ));
-    expect(construct).toHaveBeenCalledExactlyOnceWith(host.firstElementChild, config, undefined, spreadOptions);
+    await act(async () =>
+      root.render(
+        <Designer
+          config={config}
+          spreadOptions={spreadOptions}
+          designerInitialized={initialized}
+          className="wrapper"
+        />,
+      ),
+    );
+    expect(construct).toHaveBeenCalledExactlyOnceWith(
+      host.firstElementChild,
+      config,
+      undefined,
+      spreadOptions,
+    );
     expect(host.firstElementChild?.className).toBe('wrapper');
     expect(initialized).toHaveBeenCalledTimes(1);
-    await act(async () => root.render(<Designer config={nextConfig} designerInitialized={initialized} />));
+    await act(async () =>
+      root.render(
+        <Designer config={nextConfig} designerInitialized={initialized} />,
+      ),
+    );
     expect(setConfig).toHaveBeenCalledExactlyOnceWith(nextConfig);
     expect(construct).toHaveBeenCalledTimes(1);
     expect(initialized).toHaveBeenCalledTimes(1);

@@ -23,7 +23,8 @@ export class LineBorder {
    */
   toJSON(): Record<string, unknown> {
     const out: Record<string, unknown> = {};
-    if (this.color !== undefined && this.color !== 'black') out.color = this.color;
+    if (this.color !== undefined && this.color !== 'black')
+      out.color = this.color;
     out.style = this.style;
     if (this.level !== undefined) out.level = this.level;
     return out;

@@ -1,4 +1,3 @@
-
 export interface ModelEvent {
   type: string;
   namespace: string;
@@ -21,12 +20,18 @@ export class EventHub {
   constructor(private target: object) {}
   bind(types: string, data?: unknown, fn?: EventHandler): void {
     // The two-argument bind overload takes a handler in the open data slot.
-    const handler = fn ?? (typeof data === 'function' ? (data as EventHandler) : undefined);
+    const handler =
+      fn ?? (typeof data === 'function' ? (data as EventHandler) : undefined);
     if (!handler) return;
     for (const token of types.trim().split(/\s+/)) {
       const [type, ...namespaces] = token.split('.');
       if (type)
-        this.bindings.push({ type, namespaces: namespaces.sort(), data: fn ? data : undefined, handler });
+        this.bindings.push({
+          type,
+          namespaces: namespaces.sort(),
+          data: fn ? data : undefined,
+          handler,
+        });
     }
   }
   unbind(types: string, handler?: EventHandler): void {
@@ -45,7 +50,9 @@ export class EventHub {
   unbindAll(): void {
     this.bindings = [];
   }
-  has(type: string): boolean { return this.bindings.some(binding => binding.type === type); }
+  has(type: string): boolean {
+    return this.bindings.some((binding) => binding.type === type);
+  }
   emit(type: string, info: EventInfo): void {
     if (this.depth || !this.bindings.length) return;
     for (const binding of [...this.bindings])

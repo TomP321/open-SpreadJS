@@ -4,5 +4,6 @@ import type { BackstageText } from './types.ts';
 
 export const useBackstageText = (): BackstageText => {
   const designer = useDesigner();
-  return (key, fallback) => resolveText(`\${res.backstage.${key}}`, designer.resources) || fallback;
+  return (key, fallback) =>
+    resolveText(`\${res.backstage.${key}}`, designer.resources) || fallback;
 };

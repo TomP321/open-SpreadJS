@@ -7,7 +7,12 @@ export const commitInputCommands: Record<string, SweepCommand> = {
     canUndo: true,
     execute(context, options) {
       const sheet = sheetAt(context, options);
-      if (!sheet || !Array.isArray(options.pastedRanges) || !options.pastedRanges.length) return false; // trial: false without the option set
+      if (
+        !sheet ||
+        !Array.isArray(options.pastedRanges) ||
+        !options.pastedRanges.length
+      )
+        return false; // trial: false without the option set
       // Trial observation (`cmd:clip-text`, `cmd:clip-range`): the command runs
       // but pastes nothing from `clipboardText`/`fromRanges` alone - the trial's
       // clipboard state is set by its UI copy flow only. We match that observable

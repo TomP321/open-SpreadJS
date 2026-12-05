@@ -2,15 +2,26 @@ import { expect, it, vi } from 'vitest';
 import { GC } from '../lib/main.ts';
 
 const { Workbook, Range, Sparklines } = GC.Spread.Sheets;
-const { SparklineSetting, DataOrientation, SparklineType, EmptyValueStyle, SparklineAxisMinMax } = Sparklines;
+const {
+  SparklineSetting,
+  DataOrientation,
+  SparklineType,
+  EmptyValueStyle,
+  SparklineAxisMinMax,
+} = Sparklines;
 
 function recordingContext() {
   const calls = {
-    save: vi.fn(), restore: vi.fn(), beginPath: vi.fn(), rect: vi.fn(), clip: vi.fn(),
+    save: vi.fn(),
+    restore: vi.fn(),
+    beginPath: vi.fn(),
+    rect: vi.fn(),
+    clip: vi.fn(),
     moveTo: vi.fn<(x: number, y: number) => void>(),
     lineTo: vi.fn<(x: number, y: number) => void>(),
     stroke: vi.fn(),
-    fillRect: vi.fn<(x: number, y: number, width: number, height: number) => void>(),
+    fillRect:
+      vi.fn<(x: number, y: number, width: number, height: number) => void>(),
   };
   // The classic painter uses only this subset of CanvasRenderingContext2D.
   const context = calls as unknown as CanvasRenderingContext2D;
@@ -22,7 +33,14 @@ it('paints gaps, zero points, or connected segments using the public empty-cell 
   sheet.setValue(0, 0, 2);
   sheet.setValue(2, 0, 4);
   const setting = new SparklineSetting();
-  const spark = sheet.setSparkline(3, 0, new Range(0, 0, 3, 1), DataOrientation.vertical, SparklineType.line, setting);
+  const spark = sheet.setSparkline(
+    3,
+    0,
+    new Range(0, 0, 3, 1),
+    DataOrientation.vertical,
+    SparklineType.line,
+    setting,
+  );
 
   setting.options.displayEmptyCellsAs = EmptyValueStyle.gaps;
   const gaps = recordingContext();
@@ -42,7 +60,9 @@ it('paints gaps, zero points, or connected segments using the public empty-cell 
   spark.paintSparkline(connected.context, 0, 0, 60, 20);
   expect(connected.calls.moveTo).toHaveBeenCalledTimes(1);
   expect(connected.calls.lineTo).toHaveBeenCalledTimes(1);
-  expect(connected.calls.lineTo.mock.calls[0]).toEqual(gaps.calls.moveTo.mock.calls[1]);
+  expect(connected.calls.lineTo.mock.calls[0]).toEqual(
+    gaps.calls.moveTo.mock.calls[1],
+  );
 });
 
 it('uses group bounds across classic charts or explicit manual bounds', () => {
@@ -51,8 +71,20 @@ it('uses group bounds across classic charts or explicit manual bounds', () => {
   sheet.setValue(0, 1, 4);
   sheet.setValue(1, 0, 0);
   sheet.setValue(1, 1, 10);
-  const first = sheet.setSparkline(0, 2, new Range(0, 0, 1, 2), DataOrientation.horizontal, SparklineType.line);
-  const second = sheet.setSparkline(1, 2, new Range(1, 0, 1, 2), DataOrientation.horizontal, SparklineType.line);
+  const first = sheet.setSparkline(
+    0,
+    2,
+    new Range(0, 0, 1, 2),
+    DataOrientation.horizontal,
+    SparklineType.line,
+  );
+  const second = sheet.setSparkline(
+    1,
+    2,
+    new Range(1, 0, 1, 2),
+    DataOrientation.horizontal,
+    SparklineType.line,
+  );
   const group = sheet.groupSparkline([first, second]);
   const settings = group.setting.options;
   function paintWithBounds(mode: number) {

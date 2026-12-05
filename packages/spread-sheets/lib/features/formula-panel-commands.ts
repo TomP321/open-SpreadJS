@@ -17,11 +17,23 @@ const commandTarget = (editor: FormulaEditor): FormulaEditorCommandTarget =>
   editor as unknown as FormulaEditorCommandTarget;
 
 /** Trial-declared command objects (`GC.Spread.Sheets.FormulaPanel.Commands`). */
-export const Commands: Record<'closeHints' | 'commitContentToActiveCell' | 'exitEdit' | 'formatDocument' | 'showHints' | 'toggleAbsoluteRelativeReferences', FormulaEditorCommand> = {
+export const Commands: Record<
+  | 'closeHints'
+  | 'commitContentToActiveCell'
+  | 'exitEdit'
+  | 'formatDocument'
+  | 'showHints'
+  | 'toggleAbsoluteRelativeReferences',
+  FormulaEditorCommand
+> = {
   closeHints: { execute: (editor) => commandTarget(editor).closeHints() },
-  commitContentToActiveCell: { execute: (editor) => commandTarget(editor).commitToActiveCell() },
+  commitContentToActiveCell: {
+    execute: (editor) => commandTarget(editor).commitToActiveCell(),
+  },
   exitEdit: { execute: (editor) => commandTarget(editor).exitEdit() },
   formatDocument: { execute: (editor) => editor.format() },
   showHints: { execute: (editor) => commandTarget(editor).openHints() },
-  toggleAbsoluteRelativeReferences: { execute: (editor) => commandTarget(editor).toggleReferences() },
+  toggleAbsoluteRelativeReferences: {
+    execute: (editor) => commandTarget(editor).toggleReferences(),
+  },
 };

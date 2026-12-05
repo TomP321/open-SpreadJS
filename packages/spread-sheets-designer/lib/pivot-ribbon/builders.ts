@@ -1,8 +1,8 @@
-import type { ICommand, ICommandGroup, IButtonGroup } from "../types.ts";
+import type { ICommand, ICommandGroup, IButtonGroup } from '../types.ts';
 
 export const rc = (key: string): string => `\${res.ribbon.commands.${key}}`;
 
-export type Spec = Omit<ICommand, "commandName">;
+export type Spec = Omit<ICommand, 'commandName'>;
 
 /* Builder shorthand mirroring config.ts (kept local: config imports this file). */
 export const dir = (
@@ -19,7 +19,7 @@ export const dropdown = (
   command: string,
   children: (ICommandGroup | string)[],
   extra: Partial<ICommandGroup> = {},
-): ICommandGroup => ({ command, type: "dropdown", children, ...extra });
+): ICommandGroup => ({ command, type: 'dropdown', children, ...extra });
 
 export const g = (
   label: string,

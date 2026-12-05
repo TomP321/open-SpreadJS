@@ -14,10 +14,17 @@ const { SheetType } = GC.Spread.Sheets;
  * `getActiveSheet` while a sheet tab is active.
  */
 describe('Workbook sheet tabs', () => {
-  const stripPositions = (workbook: Workbook, names: string[]): Record<string, number> =>
-    Object.fromEntries(names.map((name) => [name, workbook.getSheetPosition(name)]));
+  const stripPositions = (
+    workbook: Workbook,
+    names: string[],
+  ): Record<string, number> =>
+    Object.fromEntries(
+      names.map((name) => [name, workbook.getSheetPosition(name)]),
+    );
   const stripNames = (workbook: Workbook): string[] =>
-    workbook.sheets.filter((sheet) => !isTab(sheet)).map((sheet) => sheet.name());
+    workbook.sheets
+      .filter((sheet) => !isTab(sheet))
+      .map((sheet) => sheet.name());
   const isTab = (sheet: Worksheet): boolean =>
     sheet instanceof GC.Spread.Sheets.TableSheet.TableSheet ||
     sheet instanceof GC.Spread.Report.ReportSheet;
@@ -66,7 +73,14 @@ describe('Workbook sheet tabs', () => {
     const workbook = new Workbook(undefined, { sheetCount: 2 });
     const tab = workbook.addSheetTab(0, 'Tbl', SheetType.tableSheet);
     workbook.setActiveSheetIndex(0);
-    for (const invalid of [-1, 1, 50, 'Nope', '1', undefined as unknown as string]) {
+    for (const invalid of [
+      -1,
+      1,
+      50,
+      'Nope',
+      '1',
+      undefined as unknown as string,
+    ]) {
       expect(workbook.setActiveSheetTab(invalid)).toBeUndefined();
       expect(workbook.getActiveSheetTabIndex()).toBe(-1);
       expect(workbook.getActiveSheet()).toBe(workbook.sheets[0]);
@@ -84,16 +98,33 @@ describe('Workbook sheet tabs', () => {
 
   it('getSheetPosition numbers the whole sheet strip, sheets first then sheet tabs', () => {
     const workbook = new Workbook(undefined, { sheetCount: 3 });
-    expect(stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3', 'Nope'])).toEqual({
-      Sheet1: 0, Sheet2: 1, Sheet3: 2, Nope: -1,
+    expect(
+      stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3', 'Nope']),
+    ).toEqual({
+      Sheet1: 0,
+      Sheet2: 1,
+      Sheet3: 2,
+      Nope: -1,
     });
     workbook.addSheetTab(1, 'Tbl', SheetType.tableSheet);
-    expect(stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3', 'Tbl', 'Nope'])).toEqual({
-      Sheet1: 0, Sheet2: 1, Sheet3: 2, Tbl: 3, Nope: -1,
+    expect(
+      stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3', 'Tbl', 'Nope']),
+    ).toEqual({
+      Sheet1: 0,
+      Sheet2: 1,
+      Sheet3: 2,
+      Tbl: 3,
+      Nope: -1,
     });
     expect(workbook.addSheetTab(1, 'Gnt', SheetType.ganttSheet)).toBeTruthy();
-    expect(stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3', 'Tbl', 'Gnt'])).toEqual({
-      Sheet1: 0, Sheet2: 1, Sheet3: 2, Tbl: 3, Gnt: 4,
+    expect(
+      stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3', 'Tbl', 'Gnt']),
+    ).toEqual({
+      Sheet1: 0,
+      Sheet2: 1,
+      Sheet3: 2,
+      Tbl: 3,
+      Gnt: 4,
     });
     expect(workbook.getSheetTabCount()).toBe(2);
   });
@@ -101,7 +132,8 @@ describe('Workbook sheet tabs', () => {
   it('changeSheetPosition moves worksheets and sheet tabs through the strip like the trial', () => {
     const workbook = new Workbook(undefined, { sheetCount: 3 });
     const tab = workbook.addSheetTab(1, 'Tbl', SheetType.tableSheet);
-    const pos = () => stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3', 'Tbl']);
+    const pos = () =>
+      stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3', 'Tbl']);
     expect(pos()).toEqual({ Sheet1: 0, Sheet2: 1, Sheet3: 2, Tbl: 3 });
     expect(workbook.changeSheetPosition('Sheet3', 0)).toBe(true);
     expect(pos()).toEqual({ Sheet3: 0, Sheet1: 1, Sheet2: 2, Tbl: 3 });
@@ -138,12 +170,20 @@ describe('Workbook sheet tabs', () => {
     expect(workbook.getSheetPosition('Tbl')).toBe(-1);
     expect(workbook.getSheetPosition('Gnt')).toBe(-1);
     expect(stripNames(workbook)).toEqual(['Sheet1', 'Sheet2', 'Sheet3']);
-    expect(stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3'])).toEqual({ Sheet1: 0, Sheet2: 1, Sheet3: 2 });
+    expect(stripPositions(workbook, ['Sheet1', 'Sheet2', 'Sheet3'])).toEqual({
+      Sheet1: 0,
+      Sheet2: 1,
+      Sheet3: 2,
+    });
     expect(workbook.getActiveSheetTab()).toBeNull();
     expect(workbook.getActiveSheetTabIndex()).toBe(-1);
     // The trial serializes the remaining worksheets and no sheet tabs.
     expect(workbook.toJSON().sheetTabCount ?? 0).toBe(0);
-    expect(Object.keys(workbook.toJSON().sheets as object)).toEqual(['Sheet1', 'Sheet2', 'Sheet3']);
+    expect(Object.keys(workbook.toJSON().sheets as object)).toEqual([
+      'Sheet1',
+      'Sheet2',
+      'Sheet3',
+    ]);
     expect(workbook.toJSON().sheetTabs).toBeUndefined();
   });
 
@@ -159,7 +199,9 @@ describe('Workbook sheet tabs', () => {
     expect(workbook.getSheetTabCount()).toBe(0);
     expect(workbook.getSheetTab(0)).toBeNull();
     expect(workbook.sheets.length).toBe(1);
-    expect(() => workbook.removeSheetTab('Nope')).toThrow('Index is out of range!');
+    expect(() => workbook.removeSheetTab('Nope')).toThrow(
+      'Index is out of range!',
+    );
     expect(() => workbook.removeSheetTab(9)).toThrow('Index is out of range!');
     expect(gantt.getParent?.()).toBeUndefined();
   });

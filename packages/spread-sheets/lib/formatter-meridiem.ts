@@ -2,7 +2,8 @@ import type { CultureInfo } from './culture.ts';
 import { tokenMask } from './formatter-token-mask.ts';
 
 const MERIDIEM_TOKEN = /(?<![a-zA-Z])(?:tt|t)(?![a-zA-Z])/g;
-const TIME_TOKEN = /(?<![a-zA-Z])(?:AM\/PM|A\/P|yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d|hh|h|HH|H|mm|m|ss|s)(?![a-zA-Z])/;
+const TIME_TOKEN =
+  /(?<![a-zA-Z])(?:AM\/PM|A\/P|yyyy|yy|MMMM|MMM|MM|M|dddd|ddd|dd|d|hh|h|HH|H|mm|m|ss|s)(?![a-zA-Z])/;
 const HOUR_24 = /(?<![a-zA-Z])(?:HH|H)(?![a-zA-Z])/;
 const HOUR_12 = /(?<![a-zA-Z])(?:hh|h)(?![a-zA-Z])/;
 
@@ -21,14 +22,22 @@ const HOUR_12 = /(?<![a-zA-Z])(?:hh|h)(?![a-zA-Z])/;
  * `ssf` copies verbatim without switching the clock. `localizeDate` below turns the English
  * designators into the culture's own.
  */
-export function meridiemDateCode(code: string, date: Date | null, culture: CultureInfo): string | null {
+export function meridiemDateCode(
+  code: string,
+  date: Date | null,
+  culture: CultureInfo,
+): string | null {
   const mask = tokenMask(code);
   const hits = [...mask.matchAll(MERIDIEM_TOKEN)];
   if (!hits.length) return null;
   if (!TIME_TOKEN.test(mask.replace(MERIDIEM_TOKEN, '!'))) return null;
   const clock24 = HOUR_24.test(mask) && !HOUR_12.test(mask);
   let designator = 'PM';
-  if (date) designator = (date.getHours() >= 12 ? culture.DateTimeFormat.pmDesignator : culture.DateTimeFormat.amDesignator) || 'PM';
+  if (date)
+    designator =
+      (date.getHours() >= 12
+        ? culture.DateTimeFormat.pmDesignator
+        : culture.DateTimeFormat.amDesignator) || 'PM';
   let out = '';
   let at = 0;
   for (const hit of hits) {

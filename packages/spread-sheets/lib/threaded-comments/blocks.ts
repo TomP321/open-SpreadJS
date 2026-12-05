@@ -11,8 +11,10 @@ import { resolveCachedUser } from './users.ts';
 export function blocksToText(blocks: IContentBlock[]): string {
   return (blocks ?? [])
     .map((block) => {
-      if (block.type === ContentType.mention) return `@${mentionDisplayName(block.userId)}`;
-      if (block.type === ContentType.link) return block.text ?? block.href ?? '';
+      if (block.type === ContentType.mention)
+        return `@${mentionDisplayName(block.userId)}`;
+      if (block.type === ContentType.link)
+        return block.text ?? block.href ?? '';
       return block.value ?? '';
     })
     .join('');
@@ -51,17 +53,20 @@ export function cloneContentBlock(block: IContentBlock): IContentBlock {
     case ContentType.text:
       return src.value !== undefined
         ? { type: ContentType.text, value: String(src.value) }
-        : { type: ContentType.text } as IContentBlock; // partial block, trial-faithful (probe `tc:conv`)
+        : ({ type: ContentType.text } as IContentBlock); // partial block, trial-faithful (probe `tc:conv`)
     case ContentType.mention:
       return src.userId !== undefined
         ? { type: ContentType.mention, userId: String(src.userId) }
-        : { type: ContentType.mention } as IContentBlock; // Partial legacy block omits the required userId.
+        : ({ type: ContentType.mention } as IContentBlock); // Partial legacy block omits the required userId.
     case ContentType.link: {
-      const out: Partial<ILinkBlock> & { type: ContentType.link } = { type: ContentType.link };
+      const out: Partial<ILinkBlock> & { type: ContentType.link } = {
+        type: ContentType.link,
+      };
       if (src.href !== undefined) out.href = String(src.href);
       if (src.text !== undefined) out.text = String(src.text);
       return out as IContentBlock; // Legacy links can lack href or text; preserve that shape.
     }
-    default: return { type: kind as ContentType } as IContentBlock; // Preserve numeric unknown kinds and absent payloads from legacy data.
+    default:
+      return { type: kind as ContentType } as IContentBlock; // Preserve numeric unknown kinds and absent payloads from legacy data.
   }
 }

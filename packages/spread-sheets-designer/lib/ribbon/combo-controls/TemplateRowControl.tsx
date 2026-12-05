@@ -14,7 +14,12 @@ export interface TemplateRowControlProps {
   disabled: boolean;
 }
 
-export const TemplateRowControl: FC<TemplateRowControlProps> = ({ name, state, title, disabled }) => {
+export const TemplateRowControl: FC<TemplateRowControlProps> = ({
+  name,
+  state,
+  title,
+  disabled,
+}) => {
   const designer = useDesigner();
   const { token } = theme.useToken();
   let parent = name;
@@ -22,13 +27,24 @@ export const TemplateRowControl: FC<TemplateRowControlProps> = ({ name, state, t
   else if (name === 'paperKindSelector') parent = 'paperSize';
   return (
     <Tooltip title={title} placement="bottom" zIndex={10001}>
-      <Button size="small" data-command={`ribbon.${name}`} aria-label={title}
-        aria-haspopup="true" aria-expanded={designer.openMenu?.command === parent}
-        disabled={disabled} style={{ minWidth: token.controlHeight * 2, flexShrink: 0 }}
+      <Button
+        size="small"
+        data-command={`ribbon.${name}`}
+        aria-label={title}
+        aria-haspopup="true"
+        aria-expanded={designer.openMenu?.command === parent}
+        disabled={disabled}
+        style={{ minWidth: token.controlHeight * 2, flexShrink: 0 }}
         onClick={(event) => {
           event.stopPropagation();
-          openRibbonMenu(designer, parent, event.currentTarget.getBoundingClientRect(), event.currentTarget);
-        }}>
+          openRibbonMenu(
+            designer,
+            parent,
+            event.currentTarget.getBoundingClientRect(),
+            event.currentTarget,
+          );
+        }}
+      >
         {state.text || ''} ▾
       </Button>
     </Tooltip>

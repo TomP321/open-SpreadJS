@@ -11,6 +11,8 @@ export interface NormalConditionRuleState {
 }
 
 // This view accesses existing private/protected members on the original receiver, without copying its state.
-export function normalConditionRuleState(value: NormalConditionRule): NormalConditionRuleState {
+export function normalConditionRuleState(
+  value: NormalConditionRule,
+): NormalConditionRuleState {
   return value as unknown as NormalConditionRuleState;
 }

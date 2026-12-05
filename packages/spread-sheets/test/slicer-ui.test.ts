@@ -6,32 +6,48 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 import { hitTest } from '../lib/features/slicers/view.ts';
 import { slicerLayout } from '../lib/features/slicers/paint.ts';
-import { DOMTableSlicer, ItemSlicer, TableSlicerData } from '../lib/features/slicers/index.ts';
+import {
+  DOMTableSlicer,
+  ItemSlicer,
+  TableSlicerData,
+} from '../lib/features/slicers/index.ts';
 
 const { Workbook } = GC.Spread.Sheets;
-const themes = GC.Spread.Sheets.Tables.TableThemes as unknown as Record<string, string>;
-const SOURCE = [['Region', 'Amount'], ['East', 10], ['West', 20], ['East', 30], ['South', 40]];
+const themes = GC.Spread.Sheets.Tables.TableThemes as unknown as Record<
+  string,
+  string
+>;
+const SOURCE = [
+  ['Region', 'Amount'],
+  ['East', 10],
+  ['West', 20],
+  ['East', 30],
+  ['South', 40],
+];
 
 // jsdom has no 2D canvas backend: stub a recording-free context (same trick as print.test.ts).
 function stubCanvas2d(): void {
   (globalThis as Record<string, unknown>).CanvasRenderingContext2D = class {};
   HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement) {
-    return new Proxy({}, {
-      get: (_t, key: string) => {
-        if (key === 'canvas') return this;
-        if (key === 'measureText') return () => ({ width: 8 });
-        if (key === 'createLinearGradient') return () => ({ addColorStop: () => undefined });
-        if (key === 'createPattern') return () => ({});
-        if (key === 'getTransform') return () => ({ a: 1, d: 1 });
-        return () => undefined;
+    return new Proxy(
+      {},
+      {
+        get: (_t, key: string) => {
+          if (key === 'canvas') return this;
+          if (key === 'measureText') return () => ({ width: 8 });
+          if (key === 'createLinearGradient')
+            return () => ({ addColorStop: () => undefined });
+          if (key === 'createPattern') return () => ({});
+          if (key === 'getTransform') return () => ({ a: 1, d: 1 });
+          return () => undefined;
+        },
+        set: () => true,
       },
-      set: () => true,
-    }) as unknown as CanvasRenderingContext2D;
+    ) as unknown as CanvasRenderingContext2D;
   } as unknown as HTMLCanvasElement['getContext'];
   HTMLCanvasElement.prototype.toDataURL = () => 'data:image/png;base64,PROBE';
 }
 stubCanvas2d();
-
 
 function makeHarness() {
   const host = document.createElement('div');
@@ -40,20 +56,34 @@ function makeHarness() {
   document.body.append(host);
   const wb = new Workbook(host);
   const sheet = wb.getActiveSheet();
-  sheet.setArray(0, 0, SOURCE.map(row => row.slice()));
+  sheet.setArray(
+    0,
+    0,
+    SOURCE.map((row) => row.slice()),
+  );
   sheet.tables.add('Sales', 0, 0, 5, 2, themes.light1);
   const slicer = sheet.slicers.add('slicer1', 'Sales', 'Region');
   const view = sheet._view()!;
   view.paint();
   const root = host.querySelector<HTMLElement>('.sheetsmith-slicer')!;
   const click = (x: number, y: number, ctrl = false): void => {
-    root.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: y, ctrlKey: ctrl }));
+    root.dispatchEvent(
+      new MouseEvent('pointerdown', {
+        bubbles: true,
+        button: 0,
+        clientX: x,
+        clientY: y,
+        ctrlKey: ctrl,
+      }),
+    );
     view.paint(); // flush the schedule() the click triggered, like the next animation frame would
   };
   return { wb, sheet, slicer, view, root, click };
 }
 
-afterEach(() => { document.body.innerHTML = ''; });
+afterEach(() => {
+  document.body.innerHTML = '';
+});
 
 describe('slicer canvas panel', () => {
   it('creates the slicer layer with one positioned panel and canvas per slicer', () => {
@@ -74,7 +104,9 @@ describe('slicer canvas panel', () => {
   it('toImageSrc paints through the shared code path and returns a data URL', async () => {
     const { wb, slicer } = makeHarness();
     expect(slicer.toImageSrc()).toBe('data:image/png;base64,PROBE');
-    await expect(slicer.toImageSrcAsync()).resolves.toBe('data:image/png;base64,PROBE');
+    await expect(slicer.toImageSrcAsync()).resolves.toBe(
+      'data:image/png;base64,PROBE',
+    );
     wb.destroy();
   });
 
@@ -97,7 +129,12 @@ describe('slicer hit-testing and clicking', () => {
     expect(layout.columns).toBe(1);
     expect(layout.rowPitch).toBe(28); // itemHeight + 7 (trial: rows sit on 28px boundaries)
     const first = layout.button(0);
-    expect(first).toMatchObject({ x: 9, y: 29, width: 186 - 9 - 15, height: 25 });
+    expect(first).toMatchObject({
+      x: 9,
+      y: 29,
+      width: 186 - 9 - 15,
+      height: 25,
+    });
     const second = layout.button(1);
     expect(second).toMatchObject({ y: 56, height: 26 }); // first gap 27, then 28 each (trial scan)
     expect(layout.button(2).y).toBe(84);
@@ -115,7 +152,10 @@ describe('slicer hit-testing and clicking', () => {
     expect(hitTest(slicer, 186 - 21, 10).kind).toBe('clear'); // funnel icon centre (trial: width-21)
     expect(hitTest(slicer, 186 - 46, 10).kind).toBe('multi'); // multi-select icon centre (trial: width-46)
     const box = layout.button(0);
-    expect(hitTest(slicer, box.x + 2, box.y + 2)).toEqual({ kind: 'item', index: 0 });
+    expect(hitTest(slicer, box.x + 2, box.y + 2)).toEqual({
+      kind: 'item',
+      index: 0,
+    });
     expect(hitTest(slicer, box.x + 2, box.y + 28 * 4).kind).toBe('body');
     wb.destroy();
   });
@@ -125,18 +165,43 @@ describe('slicer hit-testing and clicking', () => {
     const layout = slicerLayout(186, 258, 21, 1, 3);
     const box = layout.button(0);
     click(box.x + 3, box.y + 3); // 'East' (ascending order)
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, true, false, true, false]);
-    expect(slicer.getItems().map(item => `${item.text}:${item.selected ? 1 : 0}`)).toEqual(['East:1', 'South:0', 'West:0']);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      true,
+      false,
+      true,
+      false,
+    ]);
+    expect(
+      slicer.getItems().map((item) => `${item.text}:${item.selected ? 1 : 0}`),
+    ).toEqual(['East:1', 'South:0', 'West:0']);
     const box1 = layout.button(1);
     click(box1.x + 3, box1.y + 3); // 'South' replaces the selection
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, false, false, false, true]);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      false,
+      false,
+      false,
+      true,
+    ]);
     // Ctrl+click adds the third item (multi-select via modifier).
     const box2 = layout.button(2);
     click(box2.x + 3, box2.y + 3, true); // + 'West'
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, false, true, false, true]);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      false,
+      true,
+      false,
+      true,
+    ]);
     // Ctrl+click on a selected item removes it again.
     click(box2.x + 3, box2.y + 3, true);
-    expect(slicer.getItems().filter(item => item.selected).map(item => item.text)).toEqual(['South']);
+    expect(
+      slicer
+        .getItems()
+        .filter((item) => item.selected)
+        .map((item) => item.text),
+    ).toEqual(['South']);
     wb.destroy();
   });
 
@@ -145,8 +210,16 @@ describe('slicer hit-testing and clicking', () => {
     slicer.multiSelect(true);
     const layout = slicerLayout(186, 258, 21, 1, 3);
     click(layout.button(0).x + 3, layout.button(0).y + 3); // deselect East (others stay)
-    expect(slicer.getItems().map(item => `${item.text}:${item.selected ? 1 : 0}`)).toEqual(['East:0', 'South:1', 'West:1']);
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, false, true, false, true]);
+    expect(
+      slicer.getItems().map((item) => `${item.text}:${item.selected ? 1 : 0}`),
+    ).toEqual(['East:0', 'South:1', 'West:1']);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      false,
+      true,
+      false,
+      true,
+    ]);
     wb.destroy();
   });
 
@@ -154,9 +227,9 @@ describe('slicer hit-testing and clicking', () => {
     const { wb, slicer, click } = makeHarness();
     const layout = slicerLayout(186, 258, 21, 1, 3);
     click(layout.button(0).x + 3, layout.button(0).y + 3);
-    expect(slicer.getItems().some(item => !item.selected)).toBe(true);
+    expect(slicer.getItems().some((item) => !item.selected)).toBe(true);
     click(186 - 21, 10); // funnel → clear the filter
-    expect(slicer.getItems().every(item => item.selected)).toBe(true);
+    expect(slicer.getItems().every((item) => item.selected)).toBe(true);
     expect(slicer.multiSelect()).toBe(false);
     click(186 - 46, 10); // check-mark icon → multiSelect on (trial behaviour)
     expect(slicer.multiSelect()).toBe(true);
@@ -168,41 +241,82 @@ describe('slicer hit-testing and clicking', () => {
   it('scrollbar buttons scroll the item list within bounds; the wheel falls through', () => {
     const { wb, sheet } = makeHarness();
     const rows: unknown[][] = [['Region', 'Amount']];
-    for (let i = 0; i < 40; i++) rows.push([`R${String(i).padStart(2, '0')}`, i]);
+    for (let i = 0; i < 40; i++)
+      rows.push([`R${String(i).padStart(2, '0')}`, i]);
     sheet.setArray(60, 0, rows);
     sheet.tables.add('Big', 60, 0, 41, 2, themes.light1);
     const slicer = sheet.slicers.add('big1', 'Big', 'Region');
     const view = sheet._view()!;
     view.paint();
-    const panel = view.root.querySelectorAll('.sheetsmith-slicer')[1] as HTMLElement;
+    const panel = view.root.querySelectorAll(
+      '.sheetsmith-slicer',
+    )[1] as HTMLElement;
     expect(panel).toBeTruthy();
     expect(slicer.viewState.first).toBe(0);
     const layout = slicerLayout(186, 258, 21, 1, 40);
     const bar = layout.scrollbar;
     expect(bar).toBeTruthy();
     // Trial: the mouse wheel does NOT scroll the item list (it reaches the sheet).
-    panel.dispatchEvent(new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }));
+    panel.dispatchEvent(
+      new WheelEvent('wheel', { deltaY: 100, bubbles: true, cancelable: true }),
+    );
     expect(slicer.viewState.first).toBe(0);
     const press = (x: number, y: number): void => {
-      panel.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: y }));
+      panel.dispatchEvent(
+        new MouseEvent('pointerdown', {
+          bubbles: true,
+          button: 0,
+          clientX: x,
+          clientY: y,
+        }),
+      );
       view.paint();
     };
     // Down arrow: one row per click, clamped at the last page.
-    for (let i = 0; i < 200; i++) press(bar!.x + bar!.width / 2, bar!.y + bar!.height - bar!.buttonHeight / 2);
+    for (let i = 0; i < 200; i++)
+      press(
+        bar!.x + bar!.width / 2,
+        bar!.y + bar!.height - bar!.buttonHeight / 2,
+      );
     expect(slicer.viewState.first).toBe(40 - layout.capacity);
     // Up arrow back to the top.
-    for (let i = 0; i < 200; i++) press(bar!.x + bar!.width / 2, bar!.y + bar!.buttonHeight / 2);
+    for (let i = 0; i < 200; i++)
+      press(bar!.x + bar!.width / 2, bar!.y + bar!.buttonHeight / 2);
     expect(slicer.viewState.first).toBe(0);
     // Track zones per the trial scan: the arrow buttons page the list.
-    expect(hitTest(slicer, bar!.x + 2, bar!.y + bar!.buttonHeight / 2).kind).toBe('sb-up');
-    expect(hitTest(slicer, bar!.x + 2, bar!.y + bar!.height - bar!.buttonHeight / 2).kind).toBe('sb-down');
-    expect(hitTest(slicer, bar!.x + 2, bar!.y + bar!.buttonHeight).kind).toBe('sb-thumb'); // first = 0 → thumb at top
+    expect(
+      hitTest(slicer, bar!.x + 2, bar!.y + bar!.buttonHeight / 2).kind,
+    ).toBe('sb-up');
+    expect(
+      hitTest(slicer, bar!.x + 2, bar!.y + bar!.height - bar!.buttonHeight / 2)
+        .kind,
+    ).toBe('sb-down');
+    expect(hitTest(slicer, bar!.x + 2, bar!.y + bar!.buttonHeight).kind).toBe(
+      'sb-thumb',
+    ); // first = 0 → thumb at top
     // Dragging the thumb scrolls proportionally (trial: pointer y maps to offset).
     const thumbY = bar!.y + bar!.buttonHeight + 2;
-    panel.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: bar!.x + bar!.width / 2, clientY: thumbY }));
-    window.dispatchEvent(new MouseEvent('pointermove', { clientX: bar!.x + bar!.width / 2, clientY: thumbY + 120 }));
+    panel.dispatchEvent(
+      new MouseEvent('pointerdown', {
+        bubbles: true,
+        button: 0,
+        clientX: bar!.x + bar!.width / 2,
+        clientY: thumbY,
+      }),
+    );
+    window.dispatchEvent(
+      new MouseEvent('pointermove', {
+        clientX: bar!.x + bar!.width / 2,
+        clientY: thumbY + 120,
+      }),
+    );
     const dragged = slicer.viewState.first;
-    window.dispatchEvent(new MouseEvent('pointermove', { clientX: bar!.x + bar!.width / 2, clientY: thumbY }));
+    window.dispatchEvent(
+      new MouseEvent('pointermove', {
+        clientX: bar!.x + bar!.width / 2,
+        clientY: thumbY,
+      }),
+    );
     window.dispatchEvent(new MouseEvent('pointerup', {}));
     expect(slicer.viewState.first).toBeLessThan(dragged);
     wb.destroy();
@@ -218,25 +332,51 @@ describe('slicer painting', () => {
     texts: { text: string; x: number; y: number }[];
     clips: { x: number; y: number; w: number; h: number }[];
   } {
-    const rects: { color: string; x: number; y: number; w: number; h: number }[] = [];
+    const rects: {
+      color: string;
+      x: number;
+      y: number;
+      w: number;
+      h: number;
+    }[] = [];
     const texts: { text: string; x: number; y: number }[] = [];
     const clips: { x: number; y: number; w: number; h: number }[] = [];
     const recorder = {
       canvas: document.createElement('canvas'),
-      fillStyle: '', strokeStyle: '', font: '', textBaseline: '', textAlign: '', lineWidth: 1,
-      save: () => undefined, restore: () => undefined, beginPath: () => undefined, closePath: () => undefined,
+      fillStyle: '',
+      strokeStyle: '',
+      font: '',
+      textBaseline: '',
+      textAlign: '',
+      lineWidth: 1,
+      save: () => undefined,
+      restore: () => undefined,
+      beginPath: () => undefined,
+      closePath: () => undefined,
       clip: () => undefined,
-      moveTo: () => undefined, lineTo: () => undefined, arcTo: () => undefined,
-      rect: (x: number, y: number, w: number, h: number) => clips.push({ x, y, w, h }),
-      strokeRect: () => undefined, clearRect: () => undefined, setTransform: () => undefined,
+      moveTo: () => undefined,
+      lineTo: () => undefined,
+      arcTo: () => undefined,
+      rect: (x: number, y: number, w: number, h: number) =>
+        clips.push({ x, y, w, h }),
+      strokeRect: () => undefined,
+      clearRect: () => undefined,
+      setTransform: () => undefined,
       fillRect: (x: number, y: number, w: number, h: number) =>
         rects.push({ color: String(recorder.fillStyle), x, y, w, h }),
-      fill: () => undefined, stroke: () => undefined,
-      fillText: (text: string, x: number, y: number) => texts.push({ text, x, y }),
+      fill: () => undefined,
+      stroke: () => undefined,
+      fillText: (text: string, x: number, y: number) =>
+        texts.push({ text, x, y }),
       measureText: (text: string) => ({ width: text.length * 7 }),
       createLinearGradient: () => ({ addColorStop: () => undefined }),
     };
-    return { ctx: recorder as unknown as CanvasRenderingContext2D, rects, texts, clips };
+    return {
+      ctx: recorder as unknown as CanvasRenderingContext2D,
+      rects,
+      texts,
+      clips,
+    };
   }
 
   it('two-column boxes use the trial floor-boundary grid (79/80 widths)', () => {
@@ -252,13 +392,32 @@ describe('slicer painting', () => {
     const { paintSlicer } = await import('../lib/features/slicers/paint.ts');
     const { ctx, texts } = makeRecorder();
     paintSlicer(ctx, slicer.resolvedStyle(), {
-      items: [{ text: 'Washington', value: 'Washington', selected: true, noData: false }],
-      hoverItem: -1, hoverIcon: 'none', first: 0, filtered: false, multiSelect: false, zoom: 1,
-      width: 79 + 9 + 15, height: 258, itemHeight: 21, columnCount: 1, showHeader: true, caption: 'R',
+      items: [
+        {
+          text: 'Washington',
+          value: 'Washington',
+          selected: true,
+          noData: false,
+        },
+      ],
+      hoverItem: -1,
+      hoverIcon: 'none',
+      first: 0,
+      filtered: false,
+      multiSelect: false,
+      zoom: 1,
+      width: 79 + 9 + 15,
+      height: 258,
+      itemHeight: 21,
+      columnCount: 1,
+      showHeader: true,
+      caption: 'R',
     });
     // 79-px-wide text box, 5 left / 8 right reserve → maxWidth 66: 'Washington'
     // does not fit, the loop keeps the longest prefix with '...' (mock: 7px/char).
-    expect(texts.find(t => t.text.startsWith('Wash'))?.text).toBe('Washin...');
+    expect(texts.find((t) => t.text.startsWith('Wash'))?.text).toBe(
+      'Washin...',
+    );
     wb.destroy();
   });
 
@@ -271,8 +430,18 @@ describe('slicer painting', () => {
         { text: 'A', value: 'A', selected: true, noData: false },
         { text: 'B', value: 'B', selected: true, noData: false },
       ],
-      hoverItem: -1, hoverIcon: 'none', first: 0, filtered: false, multiSelect: false, zoom: 1,
-      width: 186, height: 258, itemHeight: 21, columnCount: 1, showHeader: true, caption: 'R',
+      hoverItem: -1,
+      hoverIcon: 'none',
+      first: 0,
+      filtered: false,
+      multiSelect: false,
+      zoom: 1,
+      width: 186,
+      height: 258,
+      itemHeight: 21,
+      columnCount: 1,
+      showHeader: true,
+      caption: 'R',
     });
     // Trial scans (itemHeight 21/32): row 0 text y = boxTop + itemHeight/2 + 1.5,
     // row ≥ 1 = boxTop + itemHeight/2 + 2.5 (boxes sit on rowTop 29 / 56).
@@ -289,9 +458,19 @@ describe('slicer painting', () => {
     const { mixHex } = await import('../lib/features/slicers/paint.ts');
     const style = slicer.resolvedStyle();
     style.selectedItemWithDataStyle({
-      backColor: { degree: 90, stops: [{ position: 0, color: '#f8e26b' }, { position: 1, color: '#fcf6eb' }] },
+      backColor: {
+        degree: 90,
+        stops: [
+          { position: 0, color: '#f8e26b' },
+          { position: 1, color: '#fcf6eb' },
+        ],
+      },
       foreColor: 'black',
-      borderLeft: { borderWidth: 1, borderStyle: 'thin', borderColor: '#999999' },
+      borderLeft: {
+        borderWidth: 1,
+        borderStyle: 'thin',
+        borderColor: '#999999',
+      },
     } as never);
     const { ctx, rects } = makeRecorder();
     paintSlicer(ctx, style, {
@@ -299,32 +478,62 @@ describe('slicer painting', () => {
         { text: 'A', value: 'A', selected: true, noData: false },
         { text: 'B', value: 'B', selected: true, noData: false },
       ],
-      hoverItem: -1, hoverIcon: 'none', first: 0, filtered: false, multiSelect: false, zoom: 1,
-      width: 186, height: 258, itemHeight: 21, columnCount: 1, showHeader: true, caption: 'R',
+      hoverItem: -1,
+      hoverIcon: 'none',
+      first: 0,
+      filtered: false,
+      multiSelect: false,
+      zoom: 1,
+      width: 186,
+      height: 258,
+      itemHeight: 21,
+      columnCount: 1,
+      showHeader: true,
+      caption: 'R',
     });
-    const row1 = rects.find(r => r.color === mixHex('#999999', '#f8e26b', 0.5));
+    const row1 = rects.find(
+      (r) => r.color === mixHex('#999999', '#f8e26b', 0.5),
+    );
     expect(row1).toBeTruthy();
-    const bottom = rects.find(r => r.color === mixHex('#999999', '#fcf6eb', 0.5));
+    const bottom = rects.find(
+      (r) => r.color === mixHex('#999999', '#fcf6eb', 0.5),
+    );
     expect(bottom).toBeTruthy();
     // Row 0 keeps the plain border colour for its bottom ring (no inner ring).
-    expect(rects.some(r => r.y === 53 && r.color === '#999999')).toBe(false);
+    expect(rects.some((r) => r.y === 53 && r.color === '#999999')).toBe(false);
     wb.destroy();
   });
 
   it('the header separator follows headerStyle.borderBottom mixed 50% with white', async () => {
     const { wb, slicer } = makeHarness();
-    const { paintSlicer, mixHex } = await import('../lib/features/slicers/paint.ts');
-    const { resolveSlicerColor } = await import('../lib/features/slicers/styles.ts');
+    const { paintSlicer, mixHex } =
+      await import('../lib/features/slicers/paint.ts');
+    const { resolveSlicerColor } =
+      await import('../lib/features/slicers/styles.ts');
     const { ctx, rects } = makeRecorder();
     paintSlicer(ctx, slicer.resolvedStyle(), {
-      items: [], hoverItem: -1, hoverIcon: 'none', first: 0, filtered: false, multiSelect: false, zoom: 1,
-      width: 186, height: 258, itemHeight: 21, columnCount: 1, showHeader: true, caption: 'R',
+      items: [],
+      hoverItem: -1,
+      hoverIcon: 'none',
+      first: 0,
+      filtered: false,
+      multiSelect: false,
+      zoom: 1,
+      width: 186,
+      height: 258,
+      itemHeight: 21,
+      columnCount: 1,
+      showHeader: true,
+      caption: 'R',
     });
     // Light1: borderBottom "Accent 1" → #adcdea in the browser 2013 palette
     // (mix 50%), token-driven so other styles follow their own accent.
-    const { SLICER_HEADER_HEIGHT } = await import('../lib/features/slicers/types.ts');
+    const { SLICER_HEADER_HEIGHT } =
+      await import('../lib/features/slicers/types.ts');
     const accent1 = String(resolveSlicerColor('Accent 1'));
-    const line = rects.find(r => r.y === SLICER_HEADER_HEIGHT - 1 && r.h === 2 && r.x === 9);
+    const line = rects.find(
+      (r) => r.y === SLICER_HEADER_HEIGHT - 1 && r.h === 2 && r.x === 9,
+    );
     expect(line?.color).toBe(mixHex(accent1, '#ffffff', 0.5));
     wb.destroy();
   });
@@ -335,8 +544,18 @@ describe('slicer painting', () => {
     const { ctx, clips } = makeRecorder();
     paintSlicer(ctx, slicer.resolvedStyle(), {
       items: [{ text: 'A', value: 'A', selected: true, noData: false }],
-      hoverItem: -1, hoverIcon: 'none', first: 0, filtered: false, multiSelect: false, zoom: 1,
-      width: 186, height: 258, itemHeight: 21, columnCount: 1, showHeader: true, caption: 'R',
+      hoverItem: -1,
+      hoverIcon: 'none',
+      first: 0,
+      filtered: false,
+      multiSelect: false,
+      zoom: 1,
+      width: 186,
+      height: 258,
+      itemHeight: 21,
+      columnCount: 1,
+      showHeader: true,
+      caption: 'R',
     });
     expect(clips).toContainEqual({ x: 0, y: 0, w: 186, h: 247 });
     wb.destroy();
@@ -355,13 +574,29 @@ describe('slicer painting', () => {
     const strokes: string[] = [];
     const recorder = {
       canvas: document.createElement('canvas'),
-      fillStyle: '', strokeStyle: '', font: '', textBaseline: '', textAlign: '', lineWidth: 1,
-      save: () => undefined, restore: () => undefined, beginPath: () => undefined, closePath: () => undefined,
+      fillStyle: '',
+      strokeStyle: '',
+      font: '',
+      textBaseline: '',
+      textAlign: '',
+      lineWidth: 1,
+      save: () => undefined,
+      restore: () => undefined,
+      beginPath: () => undefined,
+      closePath: () => undefined,
       clip: () => undefined,
-      moveTo: () => undefined, lineTo: () => undefined, arcTo: () => undefined, rect: () => undefined,
-      strokeRect: () => strokes.push(String(recorder.strokeStyle)), clearRect: () => undefined, setTransform: () => undefined,
-      fillRect: () => undefined, fill: () => fills.push(String(recorder.fillStyle)), stroke: () => strokes.push(String(recorder.strokeStyle)),
-      fillText: () => undefined, measureText: () => ({ width: 8 }),
+      moveTo: () => undefined,
+      lineTo: () => undefined,
+      arcTo: () => undefined,
+      rect: () => undefined,
+      strokeRect: () => strokes.push(String(recorder.strokeStyle)),
+      clearRect: () => undefined,
+      setTransform: () => undefined,
+      fillRect: () => undefined,
+      fill: () => fills.push(String(recorder.fillStyle)),
+      stroke: () => strokes.push(String(recorder.strokeStyle)),
+      fillText: () => undefined,
+      measureText: () => ({ width: 8 }),
       createLinearGradient: () => ({ addColorStop: () => undefined }),
     } as unknown as CanvasRenderingContext2D;
     paintSlicer(recorder, slicer.resolvedStyle(), {
@@ -369,8 +604,18 @@ describe('slicer painting', () => {
         { text: 'East', value: 'East', selected: true, noData: false },
         { text: 'West', value: 'West', selected: false, noData: false },
       ],
-      hoverItem: -1, hoverIcon: 'none', first: 0, filtered: true, multiSelect: false, zoom: 1, width: 186, height: 258,
-      itemHeight: 21, columnCount: 1, showHeader: true, caption: 'Region',
+      hoverItem: -1,
+      hoverIcon: 'none',
+      first: 0,
+      filtered: true,
+      multiSelect: false,
+      zoom: 1,
+      width: 186,
+      height: 258,
+      itemHeight: 21,
+      columnCount: 1,
+      showHeader: true,
+      caption: 'Region',
     });
     // selected item → "Accent 1 60" resolves to the palette blue; unselected → white.
     // Light1: selected item = the Accent 1 60 tint, unselected = white; row 0 borders #999,
@@ -385,8 +630,19 @@ describe('slicer painting', () => {
     // Trial: a SELECTED slicer replaces the blue ring with a gray #808080 one.
     paintSlicer(recorder, slicer.resolvedStyle(), {
       items: [{ text: 'East', value: 'East', selected: true, noData: false }],
-      hoverItem: -1, hoverIcon: 'none', first: 0, filtered: false, multiSelect: false, selected: true,
-      zoom: 1, width: 186, height: 258, itemHeight: 21, columnCount: 1, showHeader: true, caption: 'Region',
+      hoverItem: -1,
+      hoverIcon: 'none',
+      first: 0,
+      filtered: false,
+      multiSelect: false,
+      selected: true,
+      zoom: 1,
+      width: 186,
+      height: 258,
+      itemHeight: 21,
+      columnCount: 1,
+      showHeader: true,
+      caption: 'Region',
     });
     expect(strokes).toContain('#808080');
     wb.destroy();
@@ -397,7 +653,11 @@ describe('ItemSlicer (DOM hosted)', () => {
   function makeItemSlicer() {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, SOURCE.map(row => row.slice()));
+    sheet.setArray(
+      0,
+      0,
+      SOURCE.map((row) => row.slice()),
+    );
     const table = sheet.tables.add('Sales', 0, 0, 5, 2, themes.light1);
     const data = new TableSlicerData(table);
     const item = new ItemSlicer('item1', data, 'Region');
@@ -439,14 +699,27 @@ describe('ItemSlicer (DOM hosted)', () => {
     const element = item.getDOMElement();
     expect(element.classList.contains('gc-slicer-container')).toBe(true);
     expect(element.querySelectorAll('.gc-slicer-header').length).toBe(1);
-    const texts = [...element.querySelectorAll('.gc-slicer-item')].map(node => node.textContent);
+    const texts = [...element.querySelectorAll('.gc-slicer-item')].map(
+      (node) => node.textContent,
+    );
     expect(texts).toEqual(['East', 'South', 'West']);
     expect(item.isRendered).toBe(true);
     item.showHeader(false);
     expect(element.querySelectorAll('.gc-slicer-header').length).toBe(0);
     // Trial: only the array form of onDataChanged writes into the data model.
-    item.slicerData?.onDataChanged([{ columnName: 'Region', row: 1, rowIndex: 1, data: { value: 'North', text: 'North' } }]);
-    expect([...element.querySelectorAll('.gc-slicer-item')].map(node => node.textContent)).toContain('North');
+    item.slicerData?.onDataChanged([
+      {
+        columnName: 'Region',
+        row: 1,
+        rowIndex: 1,
+        data: { value: 'North', text: 'North' },
+      },
+    ]);
+    expect(
+      [...element.querySelectorAll('.gc-slicer-item')].map(
+        (node) => node.textContent,
+      ),
+    ).toContain('North');
     item.destroy();
     expect(host.children.length).toBe(0);
   });
@@ -454,9 +727,21 @@ describe('ItemSlicer (DOM hosted)', () => {
   it('handleClick toggles items through the shared data model', () => {
     const { sheet, item } = makeItemSlicer();
     item.handleClick(0); // toggles 'East' off: West + South remain
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, false, true, false, true]);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      false,
+      true,
+      false,
+      true,
+    ]);
     item.handleClick(0); // back to all items → the filter clears like the trial
-    expect([0, 1, 2, 3, 4].map(r => sheet.getRowVisible(r))).toEqual([true, true, true, true, true]);
+    expect([0, 1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      true,
+      true,
+      true,
+      true,
+    ]);
   });
 });
 
@@ -464,7 +749,11 @@ describe('DOMTableSlicer', () => {
   it('is a floating object bound to a table column with the declared surface', () => {
     const wb = new Workbook();
     const sheet = wb.getActiveSheet();
-    sheet.setArray(0, 0, SOURCE.map(row => row.slice()));
+    sheet.setArray(
+      0,
+      0,
+      SOURCE.map((row) => row.slice()),
+    );
     const table = sheet.tables.add('Sales', 0, 0, 5, 2, themes.light1);
     const slicer = new DOMTableSlicer('domSlicer', table, 'Region');
     expect(slicer.name()).toBe('domSlicer');

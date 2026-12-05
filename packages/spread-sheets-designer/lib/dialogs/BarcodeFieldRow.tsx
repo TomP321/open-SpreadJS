@@ -12,28 +12,68 @@ interface BarcodeFieldRowProps {
   update: (path: string, value: unknown) => void;
 }
 
-export const BarcodeFieldRow: React.FC<BarcodeFieldRowProps> = ({ field: [label, path, kind, options], data, update }) => {
+export const BarcodeFieldRow: React.FC<BarcodeFieldRowProps> = ({
+  field: [label, path, kind, options],
+  data,
+  update,
+}) => {
   const value = String(data[path] ?? '');
   const change = (next: string) => update(path, next);
   const { token } = theme.useToken();
   let editor: React.ReactNode;
   switch (kind) {
     case 'combo':
-      editor = <DialogCombo className="gc-barcode-combo" ariaLabel={label} value={value}
-        options={(options ?? []).map((option) => ({ text: option, value: option }))} onChange={(next) => change(String(next))} />;
+      editor = (
+        <DialogCombo
+          className="gc-barcode-combo"
+          ariaLabel={label}
+          value={value}
+          options={(options ?? []).map((option) => ({
+            text: option,
+            value: option,
+          }))}
+          onChange={(next) => change(String(next))}
+        />
+      );
       break;
     case 'color':
-      editor = <Input size="small" className="gc-barcode-input" aria-label={label} value={value}
-        suffix={<span aria-hidden="true" style={{ background: value || 'transparent', width: token.controlHeightXS,
-          height: token.controlHeightXS, border: `1px solid ${token.colorBorder}` }} />}
-        onChange={(event) => change(event.target.value)} />;
+      editor = (
+        <Input
+          size="small"
+          className="gc-barcode-input"
+          aria-label={label}
+          value={value}
+          suffix={
+            <span
+              aria-hidden="true"
+              style={{
+                background: value || 'transparent',
+                width: token.controlHeightXS,
+                height: token.controlHeightXS,
+                border: `1px solid ${token.colorBorder}`,
+              }}
+            />
+          }
+          onChange={(event) => change(event.target.value)}
+        />
+      );
       break;
     default:
-      editor = <Input size="small" className="gc-barcode-input" type={kind === 'number' ? 'number' : 'text'}
-        aria-label={label} value={value} onChange={(event) => change(event.target.value)} />;
+      editor = (
+        <Input
+          size="small"
+          className="gc-barcode-input"
+          type={kind === 'number' ? 'number' : 'text'}
+          aria-label={label}
+          value={value}
+          onChange={(event) => change(event.target.value)}
+        />
+      );
   }
-  return <div className="gc-dialog-column-set gc-barcode-row">
-    <span className="gc-dialog-label">{T(uiKey(label), label)}</span>
-    {editor}
-  </div>;
+  return (
+    <div className="gc-dialog-column-set gc-barcode-row">
+      <span className="gc-dialog-label">{T(uiKey(label), label)}</span>
+      {editor}
+    </div>
+  );
 };

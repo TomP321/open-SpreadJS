@@ -4,9 +4,13 @@ import type { GeomCtx } from './shape-geometry-types.ts';
  *  ends in a barbed head at the right edge (the trial's bentArrow, not a 45° cut). */
 export function bentBand(g: GeomCtx): void {
   const { ctx, x, y, w, h } = g;
-  const P = (fx: number, fy: number): [number, number] => [x + fx * w, y + fy * h];
+  const P = (fx: number, fy: number): [number, number] => [
+    x + fx * w,
+    y + fy * h,
+  ];
   const q = (fx: number, fy: number, gx: number, gy: number): void => {
-    const a = P(fx, fy), b = P(gx, gy);
+    const a = P(fx, fy),
+      b = P(gx, gy);
     ctx.quadraticCurveTo(a[0], a[1], b[0], b[1]);
   };
   ctx.moveTo(...P(0, 1));
@@ -26,7 +30,11 @@ export function bentBand(g: GeomCtx): void {
 /** U-Turn Arrow: up the left leg, half a turn over the top, down the right leg into a head. */
 export function uTurnBand(g: GeomCtx): void {
   const { ctx, x, y, w, h } = g;
-  const cx = x + w / 2, cy = y + h * 0.44, R = 0.44 * w, r = 0.18 * w, foot = y + h;
+  const cx = x + w / 2,
+    cy = y + h * 0.44,
+    R = 0.44 * w,
+    r = 0.18 * w,
+    foot = y + h;
   ctx.moveTo(cx - R, foot);
   ctx.lineTo(cx - R, cy);
   ctx.arc(cx, cy, R, Math.PI, 2 * Math.PI);

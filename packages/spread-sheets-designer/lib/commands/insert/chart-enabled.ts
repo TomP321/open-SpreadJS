@@ -12,9 +12,13 @@ import { activeSheet, activeRanges } from './selection.ts';
  */
 export function chartPreviewEnabled(sheet: Worksheet): boolean {
   for (const range of activeRanges(sheet)) {
-    const rowCount = Math.max(1, range.rowCount), colCount = Math.max(1, range.colCount);
+    const rowCount = Math.max(1, range.rowCount),
+      colCount = Math.max(1, range.colCount);
     if (rowCount * colCount > 1) return true;
-    const value = sheet.getValue(Math.max(0, range.row), Math.max(0, range.col));
+    const value = sheet.getValue(
+      Math.max(0, range.row),
+      Math.max(0, range.col),
+    );
     if (value !== null && value !== undefined) return true;
   }
   return false;
@@ -54,7 +58,8 @@ export function chartCommandsEnabled(d: Designer): boolean {
 
 /** (Re)computes and caches the chart-launcher enabled state on the designer. */
 export function snapshotChartLauncherState(d: Designer): boolean {
-  const value = chartsFeatureAvailable(d) && chartPreviewEnabled(activeSheet(d));
+  const value =
+    chartsFeatureAvailable(d) && chartPreviewEnabled(activeSheet(d));
   d._chartLauncherState = { value, dirty: false };
   return value;
 }

@@ -11,11 +11,17 @@ export const tableInsertCommands: Record<string, SweepCommand> = {
       const table = findTable(sheet, options.tableName);
       const col = num(options.col) ?? num(options.column);
       const count = num(options.count);
-      if (!table || col === undefined || count === undefined || count <= 0) return false;
+      if (!table || col === undefined || count === undefined || count <= 0)
+        return false;
       try {
-        if (isUndo) { table.deleteColumns(col, count); return true; }
+        if (isUndo) {
+          table.deleteColumns(col, count);
+          return true;
+        }
         table.insertColumns(col, count);
-      } catch { return false; } // trial: false (no throw) for out-of-range requests
+      } catch {
+        return false;
+      } // trial: false (no throw) for out-of-range requests
       return true; // trial: true (probe `cmd:table-ops2`)
     },
   },
@@ -26,16 +32,22 @@ export const tableInsertCommands: Record<string, SweepCommand> = {
       const table = findTable(sheet, options.tableName);
       const row = num(options.row);
       const count = num(options.count);
-      if (!table || row === undefined || count === undefined || count <= 0) return false;
+      if (!table || row === undefined || count === undefined || count <= 0)
+        return false;
       // TASK 139 (battery `g3.tableInsertRows_cmd`, official `dataTable.1/2 (missing)` +
       // `dataTable.3/4 = {1,2}/{3,4}`): the command's `row` is the table-relative row INCLUDING
       // the header row (row 1 inserts at the first data row, shifting the sheet rows from there),
       // not the data-row index — convert to the Table class's data-relative index.
       const dataRow = row - (table.options.showHeader ? 1 : 0);
       try {
-        if (isUndo) { table.deleteRows(dataRow, count); return true; }
+        if (isUndo) {
+          table.deleteRows(dataRow, count);
+          return true;
+        }
         table.insertRows(dataRow, count);
-      } catch { return false; } // trial: false (no throw) for out-of-range requests
+      } catch {
+        return false;
+      } // trial: false (no throw) for out-of-range requests
       return true; // trial: true and the table range grows by `count` (probe `cmd:table-ops2`)
     },
   },
@@ -55,7 +67,12 @@ export const tableInsertCommands: Record<string, SweepCommand> = {
         sheet.tables.resize(table, previous);
         return true;
       }
-      options._beforeRange = new Range(before.row, before.col, before.rowCount, before.colCount);
+      options._beforeRange = new Range(
+        before.row,
+        before.col,
+        before.rowCount,
+        before.colCount,
+      );
       sheet.tables.resize(table, options.resizeToRange);
       return true;
     },
@@ -65,9 +82,15 @@ export const tableInsertCommands: Record<string, SweepCommand> = {
     execute(context, options) {
       const sheet = sheetAt(context, options);
       // Probe the optional TableSheet capabilities on a base worksheet without changing the dispatch.
-      const submit = (sheet as { submitChanges?: () => Promise<void> } | undefined)?.submitChanges;
+      const submit = (
+        sheet as { submitChanges?: () => Promise<void> } | undefined
+      )?.submitChanges;
       // Probe the optional TableSheet capabilities on a base worksheet without changing the dispatch.
-      if (typeof submit !== 'function' || typeof (sheet as { setDataView?: unknown }).setDataView !== 'function') return false;
+      if (
+        typeof submit !== 'function' ||
+        typeof (sheet as { setDataView?: unknown }).setDataView !== 'function'
+      )
+        return false;
       void submit();
       return true;
     },

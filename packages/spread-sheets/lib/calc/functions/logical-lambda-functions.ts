@@ -29,7 +29,12 @@ export const LOGICAL_LAMBDA_FUNCTIONS: DefinedFunction[] = [
         const nameNode = args.node(index);
         if (nameNode.kind !== 'name') return error(ErrorCode.value);
         const valueNode = args.node(index + 1);
-        const value = evaluateWithEnvironment(args, valueNode, ctx, environment);
+        const value = evaluateWithEnvironment(
+          args,
+          valueNode,
+          ctx,
+          environment,
+        );
         environment.vars.set(nameNode.name.toUpperCase(), value);
         index += 2;
       }

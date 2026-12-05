@@ -16,7 +16,10 @@ import { barCalendarSpecs } from './sparkline-dialog-specs/bar-calendar.ts';
 import { kpiSpecs } from './sparkline-dialog-specs/kpi.ts';
 import { rangeVarianceImageSpecs } from './sparkline-dialog-specs/range-variance-image.ts';
 
-export type { SparkField, SparkDialogSpec } from './sparkline-dialog-specs/types.ts';
+export type {
+  SparkField,
+  SparkDialogSpec,
+} from './sparkline-dialog-specs/types.ts';
 export { SPARKLINE_COMMAND_FUNCTIONS } from './sparkline-dialog-specs/commands.ts';
 
 /** The custom dialog specs (the generic ones are not listed). */

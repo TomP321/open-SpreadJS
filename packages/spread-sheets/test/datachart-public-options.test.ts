@@ -7,21 +7,51 @@ import type { IDataChartConfig } from '../lib/datacharts/types.ts';
 
 const { Workbook, DataCharts } = GC.Spread.Sheets;
 const {
-  Aggregate, AnimationEasing, AxisPosition, AxisType, ComparisonOperator, DataChartType,
-  DateMode, EncodingField, FontStyle, FormatType, FunnelType, HAlign, LegendPosition,
-  LegendType, LineAspect, LogicalOperation, OrderType, Orientation, OverlappingLabels,
-  StringOperator, SymbolShape, TextOverflow, TextPosition, TickMark, ValueOptionType,
-  ValueScaleType, VAlign,
+  Aggregate,
+  AnimationEasing,
+  AxisPosition,
+  AxisType,
+  ComparisonOperator,
+  DataChartType,
+  DateMode,
+  EncodingField,
+  FontStyle,
+  FormatType,
+  FunnelType,
+  HAlign,
+  LegendPosition,
+  LegendType,
+  LineAspect,
+  LogicalOperation,
+  OrderType,
+  Orientation,
+  OverlappingLabels,
+  StringOperator,
+  SymbolShape,
+  TextOverflow,
+  TextPosition,
+  TickMark,
+  ValueOptionType,
+  ValueScaleType,
+  VAlign,
 } = DataCharts;
 
 it('groups, filters, aggregates and sorts table data using the public chart enum values', () => {
   const plot = {
     type: DataChartType.column,
     encodings: {
-      values: [{ field: 'sales', aggregate: Aggregate.sum }, { field: 'qty', aggregate: Aggregate.max }],
+      values: [
+        { field: 'sales', aggregate: Aggregate.sum },
+        { field: 'qty', aggregate: Aggregate.max },
+      ],
       category: {
-        field: 'date', dateMode: DateMode.month,
-        sort: { field: EncodingField.valueNames, aggregate: Aggregate.sum, order: OrderType.descending },
+        field: 'date',
+        dateMode: DateMode.month,
+        sort: {
+          field: EncodingField.valueNames,
+          aggregate: Aggregate.sum,
+          order: OrderType.descending,
+        },
       },
       color: { field: EncodingField.valueNames },
       filter: {
@@ -42,37 +72,73 @@ it('groups, filters, aggregates and sorts table data using the public chart enum
   ]);
   expect(bound.categories).toEqual(['2026-02', '2026-01']);
   expect(bound.legend).toEqual(['sales', 'qty']);
-  expect(bound.series.map(series => series.points.map(point => point.value))).toEqual([[12, 9], [2, 3]]);
+  expect(
+    bound.series.map((series) => series.points.map((point) => point.value)),
+  ).toEqual([
+    [12, 9],
+    [2, 3],
+  ]);
 });
 
 it('applies the public format divisor and font slant to painted text', () => {
-  expect(applyNumberFormat(1250, { type: FormatType.thousands, value: 'k' })).toBe('1.25k');
-  expect(font({ fontStyle: FontStyle.italic, fontSize: 14, fontFamily: 'Arial' })).toBe('italic 14px Arial');
+  expect(
+    applyNumberFormat(1250, { type: FormatType.thousands, value: 'k' }),
+  ).toBe('1.25k');
+  expect(
+    font({ fontStyle: FontStyle.italic, fontSize: 14, fontFamily: 'Arial' }),
+  ).toBe('italic 14px Arial');
 });
 
 it('preserves chart options, including configuration-only enum values, through snapshot and workbook JSON', () => {
   const workbook = new Workbook();
-  const chart = workbook.getActiveSheet().dataCharts.add('Pipeline', 10, 20, 300, 200, DataChartType.funnel);
+  const chart = workbook
+    .getActiveSheet()
+    .dataCharts.add('Pipeline', 10, 20, 300, 200, DataChartType.funnel);
   const config: IDataChartConfig = {
-    plots: [{
-      type: DataChartType.funnel,
-      config: {
-        updateAnimation: { easing: AnimationEasing.easeInQuad },
-        funnel: { funnelType: FunnelType.pyramid, orientation: Orientation.horizontal },
-        lineAspect: LineAspect.spline,
-        text: [{ overlappingLabels: OverlappingLabels.hide, position: TextPosition.outside }],
-        style: { symbol: { symbolShape: SymbolShape.diamond } },
+    plots: [
+      {
+        type: DataChartType.funnel,
+        config: {
+          updateAnimation: { easing: AnimationEasing.easeInQuad },
+          funnel: {
+            funnelType: FunnelType.pyramid,
+            orientation: Orientation.horizontal,
+          },
+          lineAspect: LineAspect.spline,
+          text: [
+            {
+              overlappingLabels: OverlappingLabels.hide,
+              position: TextPosition.outside,
+            },
+          ],
+          style: { symbol: { symbolShape: SymbolShape.diamond } },
+        },
       },
-    }],
+    ],
     config: {
-      header: { textStyle: { alignment: HAlign.right, overflow: TextOverflow.ellipsis } },
-      plotAreas: [{
-        axes: [{
-          type: AxisType.y, position: AxisPosition.far, majorTicks: TickMark.cross,
-          max: { type: ValueOptionType.number, value: 50 }, scale: { type: ValueScaleType.linear },
-        }],
-        legends: [{ type: LegendType.size, position: LegendPosition.bottom, vAlign: VAlign.top }],
-      }],
+      header: {
+        textStyle: { alignment: HAlign.right, overflow: TextOverflow.ellipsis },
+      },
+      plotAreas: [
+        {
+          axes: [
+            {
+              type: AxisType.y,
+              position: AxisPosition.far,
+              majorTicks: TickMark.cross,
+              max: { type: ValueOptionType.number, value: 50 },
+              scale: { type: ValueScaleType.linear },
+            },
+          ],
+          legends: [
+            {
+              type: LegendType.size,
+              position: LegendPosition.bottom,
+              vAlign: VAlign.top,
+            },
+          ],
+        },
+      ],
     },
   };
   chart.setChartConfig(config);
@@ -82,5 +148,7 @@ it('preserves chart options, including configuration-only enum values, through s
   expect(chart.getChartConfig()).toEqual(config);
   const restored = new Workbook();
   restored.fromJSON(workbook.toJSON());
-  expect(restored.getActiveSheet().dataCharts.get('Pipeline')?.getChartConfig()).toEqual(config);
+  expect(
+    restored.getActiveSheet().dataCharts.get('Pipeline')?.getChartConfig(),
+  ).toEqual(config);
 });

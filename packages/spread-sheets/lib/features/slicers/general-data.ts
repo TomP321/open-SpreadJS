@@ -5,14 +5,47 @@
  * values, matching the public trial behaviour.
  */
 import { instanceProperties } from '../../not-implemented.ts';
-import type { ISlicerConditional, ISlicerDataItem, ISlicerListener, ISlicerRangeConditional, SlicerCell } from './types.ts';
+import type {
+  ISlicerConditional,
+  ISlicerDataItem,
+  ISlicerListener,
+  ISlicerRangeConditional,
+  SlicerCell,
+} from './types.ts';
 import type { ColumnFilter, RangeTable } from './data-filter-types.ts';
-import { generalSlicerDataExclusive, generalSlicerDataExclusiveIndexOf, generalSlicerDataGetData, generalSlicerDataGetRowIndexes } from './data-exclusive.ts';
-import { generalSlicerDataKeepColumnRows, generalSlicerDataVisibleRows, generalSlicerDataRowsKeptExcept } from './data-visible-rows.ts';
-import { generalSlicerDataGetSelectedIndexes, generalSlicerDataGetFilteredIndexes, generalSlicerDataGetFilteredOutIndexes, generalSlicerDataGetFilteredOutRowIndexes } from './data-filter-indexes.ts';
-import { generalSlicerDataDoFilter, generalSlicerDataDoUnfilter, generalSlicerDataClearPreview } from './data-filter-mutations.ts';
-import { generalSlicerDataOnColumnNameChanged, generalSlicerDataOnColumnsRemoved, generalSlicerDataOnDataChanged } from './data-column-mutations.ts';
-import { generalSlicerDataOnRowsAdded, generalSlicerDataWalkRangeTables, generalSlicerDataRangeTableStart, generalSlicerDataOnRowsRemoved } from './data-row-mutations.ts';
+import {
+  generalSlicerDataExclusive,
+  generalSlicerDataExclusiveIndexOf,
+  generalSlicerDataGetData,
+  generalSlicerDataGetRowIndexes,
+} from './data-exclusive.ts';
+import {
+  generalSlicerDataKeepColumnRows,
+  generalSlicerDataVisibleRows,
+  generalSlicerDataRowsKeptExcept,
+} from './data-visible-rows.ts';
+import {
+  generalSlicerDataGetSelectedIndexes,
+  generalSlicerDataGetFilteredIndexes,
+  generalSlicerDataGetFilteredOutIndexes,
+  generalSlicerDataGetFilteredOutRowIndexes,
+} from './data-filter-indexes.ts';
+import {
+  generalSlicerDataDoFilter,
+  generalSlicerDataDoUnfilter,
+  generalSlicerDataClearPreview,
+} from './data-filter-mutations.ts';
+import {
+  generalSlicerDataOnColumnNameChanged,
+  generalSlicerDataOnColumnsRemoved,
+  generalSlicerDataOnDataChanged,
+} from './data-column-mutations.ts';
+import {
+  generalSlicerDataOnRowsAdded,
+  generalSlicerDataWalkRangeTables,
+  generalSlicerDataRangeTableStart,
+  generalSlicerDataOnRowsRemoved,
+} from './data-row-mutations.ts';
 import { generalSlicerDataAggregateData } from './data-aggregate.ts';
 
 /**
@@ -44,10 +77,14 @@ export class GeneralSlicerData {
   }
 
   /** Re-read the underlying rows (tables/pivots override; the base data is fixed). */
-  refresh(): void { /* base model is a snapshot */ }
+  refresh(): void {
+    /* base model is a snapshot */
+  }
 
   /** @remarks Parziale: il modello base restituisce sempre true; i modelli di tabella e pivot verificano l'assenza di dati. */
-  hasRowForOtherColumns(_columnName: string, _exclusiveIndex: number): boolean { return true; }
+  hasRowForOtherColumns(_columnName: string, _exclusiveIndex: number): boolean {
+    return true;
+  }
 
   protected exclusive(columnName: string): string[] {
     return generalSlicerDataExclusive(this, columnName);
@@ -77,7 +114,10 @@ export class GeneralSlicerData {
     return this.exclusiveIndexOf(columnName, rowIndex);
   }
 
-  private keepColumnRows(columnName: string, filter: ColumnFilter | undefined): Set<number> {
+  private keepColumnRows(
+    columnName: string,
+    filter: ColumnFilter | undefined,
+  ): Set<number> {
     return generalSlicerDataKeepColumnRows(this, columnName, filter);
   }
 
@@ -102,12 +142,23 @@ export class GeneralSlicerData {
   }
 
   /** Indici distinti esclusi in base all'ambito di colonne scelto; il parametro preview viene ignorato. */
-  getFilteredOutIndexes(columnName: string, filteredOutDataType: number, _isPreview?: boolean): number[] {
-    return generalSlicerDataGetFilteredOutIndexes(this, columnName, filteredOutDataType, _isPreview);
+  getFilteredOutIndexes(
+    columnName: string,
+    filteredOutDataType: number,
+    _isPreview?: boolean,
+  ): number[] {
+    return generalSlicerDataGetFilteredOutIndexes(
+      this,
+      columnName,
+      filteredOutDataType,
+      _isPreview,
+    );
   }
 
   getFilteredRanges(columnName: string): ISlicerRangeConditional[] {
-    return this.filters.get(columnName)?.ranges ? this.filters.get(columnName)!.ranges!.map(r => ({ ...r })) : [];
+    return this.filters.get(columnName)?.ranges
+      ? this.filters.get(columnName)!.ranges!.map((r) => ({ ...r }))
+      : [];
   }
 
   /** @remarks Non implementato: restituisce sempre un array vuoto. */
@@ -125,7 +176,11 @@ export class GeneralSlicerData {
   }
 
   /** Sostituisce il filtro di questa colonna e notifica i listener; anche l'anteprima sostituisce la selezione precedente. */
-  doFilter(columnName: string, conditional: ISlicerConditional, isPreview = false): void {
+  doFilter(
+    columnName: string,
+    conditional: ISlicerConditional,
+    isPreview = false,
+  ): void {
     generalSlicerDataDoFilter(this, columnName, conditional, isPreview);
   }
 
@@ -142,16 +197,18 @@ export class GeneralSlicerData {
   }
 
   inPreview(): boolean {
-    for (const filter of this.filters.values()) if (filter.isPreview) return true;
+    for (const filter of this.filters.values())
+      if (filter.isPreview) return true;
     return false;
   }
 
   attachListener(listener: ISlicerListener): void {
-    if (listener && !this.listeners.includes(listener)) this.listeners.push(listener);
+    if (listener && !this.listeners.includes(listener))
+      this.listeners.push(listener);
   }
 
   detachListener(listener: ISlicerListener): void {
-    this.listeners = this.listeners.filter(item => item !== listener);
+    this.listeners = this.listeners.filter((item) => item !== listener);
   }
 
   protected getListeners(): ISlicerListener[] {
@@ -165,13 +222,20 @@ export class GeneralSlicerData {
 
   resumeFilteredEvents(): void {
     this.suspended = false;
-    if (this.pending) { this.pending = false; this.notifyFiltered(false); }
+    if (this.pending) {
+      this.pending = false;
+      this.notifyFiltered(false);
+    }
   }
 
   protected notifyFiltered(isPreview: boolean): void {
-    if (this.suspended) { this.pending = true; return; }
+    if (this.suspended) {
+      this.pending = true;
+      return;
+    }
     const rowIndexes = this.getFilteredRowIndexes();
-    for (const listener of this.listeners.slice()) listener.onFiltered?.({ isPreview, rowIndexes });
+    for (const listener of this.listeners.slice())
+      listener.onFiltered?.({ isPreview, rowIndexes });
   }
 
   onColumnNameChanged(oldName: string, newName: string): void {
@@ -210,8 +274,17 @@ export class GeneralSlicerData {
   }
 
   /** Aggrega la colonna sorgente (non solo le righe visibili), limitabile a un intervallo di valori. I codici sconosciuti restituiscono zero. */
-  aggregateData(columnName: string, aggregateType: number, range?: ISlicerRangeConditional): number {
-    return generalSlicerDataAggregateData(this, columnName, aggregateType, range);
+  aggregateData(
+    columnName: string,
+    aggregateType: number,
+    range?: ISlicerRangeConditional,
+  ): number {
+    return generalSlicerDataAggregateData(
+      this,
+      columnName,
+      aggregateType,
+      range,
+    );
   }
 
   getListener(): ISlicerListener[] {

@@ -10,7 +10,8 @@ export const reportRecordsCommands: Record<string, SweepCommand> = {
       if (!sheet) return false;
       if (isUndo) {
         // Replay reads the saved command-specific state from the open options record.
-        const state = options._reportState as { json: Record<string, unknown>; changes: unknown } | undefined;
+        const state = options._reportState as
+          { json: Record<string, unknown>; changes: unknown } | undefined;
         if (!state) return false;
         sheet._restoreUndoState(state);
         return true;
@@ -30,7 +31,8 @@ export const reportRecordsCommands: Record<string, SweepCommand> = {
       if (!sheet) return false;
       if (isUndo) {
         // Replay reads the saved command-specific state from the open options record.
-        const state = options._reportState as { json: Record<string, unknown>; changes: unknown } | undefined;
+        const state = options._reportState as
+          { json: Record<string, unknown>; changes: unknown } | undefined;
         if (!state) return false;
         sheet._restoreUndoState(state);
         return true;
@@ -50,7 +52,11 @@ export const reportRecordsCommands: Record<string, SweepCommand> = {
       if (!sheet) return false;
       if (isUndo) {
         // Replay reads the saved command-specific state from the open options record.
-        for (const entry of (options._resetValues as { row: number; col: number; value: unknown }[]) || [])
+        for (const entry of (options._resetValues as {
+          row: number;
+          col: number;
+          value: unknown;
+        }[]) || [])
           sheet.updateCellValue(entry.row, entry.col, entry.value);
         return true;
       }
@@ -60,7 +66,8 @@ export const reportRecordsCommands: Record<string, SweepCommand> = {
       for (const [row, col] of cells) {
         const value = sheet.getValue(row, col);
         sheet.resetCellValue(row, col);
-        if (!Object.is(value, sheet.getValue(row, col))) saved.push({ row, col, value });
+        if (!Object.is(value, sheet.getValue(row, col)))
+          saved.push({ row, col, value });
       }
       options._resetValues = saved;
       return true;

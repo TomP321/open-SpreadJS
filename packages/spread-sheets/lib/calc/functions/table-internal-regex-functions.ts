@@ -1,5 +1,9 @@
 import { define, type DefinedFunction } from './common.ts';
-import { regexTestImpl, regexExtractImpl, regexReplaceImpl } from './table-internal-regex.ts';
+import {
+  regexTestImpl,
+  regexExtractImpl,
+  regexReplaceImpl,
+} from './table-internal-regex.ts';
 
 export const TABLE_INTERNAL_REGEX_FUNCTIONS: DefinedFunction[] = [
   // The REGEX family (documented in the public docs; arities measured via findGlobalFunction).

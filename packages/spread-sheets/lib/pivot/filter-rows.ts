@@ -3,7 +3,10 @@ import type { PivotCache } from './cache.ts';
  * Rows matching every (field, item) constraint given as a path of
  * [fieldName, itemText] pairs (null item = any).
  */
-export function filterRows(cache: PivotCache, path: readonly (readonly [string, string | null])[]): number[] {
+export function filterRows(
+  cache: PivotCache,
+  path: readonly (readonly [string, string | null])[],
+): number[] {
   let rows: number[] | null = null;
   for (const [fieldName, item] of path) {
     const index = cache.fieldIndex.get(fieldName);
@@ -28,5 +31,5 @@ export function filterRows(cache: PivotCache, path: readonly (readonly [string, 
 function intersect(a: number[], b: number[]): number[] {
   const set = new Set(a.length <= b.length ? a : b);
   const other = a.length <= b.length ? b : a;
-  return other.filter(x => set.has(x)).sort((x, y) => x - y);
+  return other.filter((x) => set.has(x)).sort((x, y) => x - y);
 }

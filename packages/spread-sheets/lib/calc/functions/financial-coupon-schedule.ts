@@ -1,5 +1,11 @@
 import { CalcError, error, ErrorCode, dateToSerial } from '../values.ts';
-import { roundDate, dateArg, basisArg, isErr, validSerial } from './financial-bond-arguments.ts';
+import {
+  roundDate,
+  dateArg,
+  basisArg,
+  isErr,
+  validSerial,
+} from './financial-bond-arguments.ts';
 import { addMonths } from './financial-bond-calendar.ts';
 import { days360 } from './date-intervals.ts';
 import { Args } from '../evaluate.ts';
@@ -19,7 +25,8 @@ export function couponSchedule(
   frequency: number,
   basis = 0,
 ): CouponSchedule | CalcError {
-  if (frequency !== 1 && frequency !== 2 && frequency !== 4) return error(ErrorCode.num);
+  if (frequency !== 1 && frequency !== 2 && frequency !== 4)
+    return error(ErrorCode.num);
   const settlement = roundDate(settlementSerial);
   const maturity = roundDate(maturitySerial);
   if (settlement >= maturity) return error(ErrorCode.num);
@@ -34,12 +41,21 @@ export function couponSchedule(
   }
   periods++;
   const thirty360 = basis === 0 || basis === 4;
-  const daysInPeriod = thirty360 ? 360 / frequency : dateToSerial(next) - dateToSerial(previous);
+  const daysInPeriod = thirty360
+    ? 360 / frequency
+    : dateToSerial(next) - dateToSerial(previous);
   const daysFromPrevious = thirty360
     ? days360(previous, settlement, basis === 4)
     : dateToSerial(settlement) - dateToSerial(previous);
   const daysToNext = daysInPeriod - daysFromPrevious;
-  return { previous, next, periods, daysInPeriod, daysFromPrevious, daysToNext };
+  return {
+    previous,
+    next,
+    periods,
+    daysInPeriod,
+    daysFromPrevious,
+    daysToNext,
+  };
 }
 
 // COUP*: (settlement, maturity, frequency, [basis]) with the trial's scalar/basis rules.
@@ -50,6 +66,12 @@ export function coupSchedule(args: Args): CouponSchedule | CalcError {
   if (isErr(settlement)) return settlement;
   if (isErr(maturity)) return maturity;
   if (isErr(basis)) return basis;
-  if (!validSerial(settlement) || !validSerial(maturity)) return error(ErrorCode.num);
-  return couponSchedule(settlement, maturity, Math.trunc(args.number(2)), basis);
+  if (!validSerial(settlement) || !validSerial(maturity))
+    return error(ErrorCode.num);
+  return couponSchedule(
+    settlement,
+    maturity,
+    Math.trunc(args.number(2)),
+    basis,
+  );
 }

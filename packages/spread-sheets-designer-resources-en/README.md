@@ -73,8 +73,8 @@ Designer peer e registra le etichette; non crea un editor.
 
 ## API
 
-| Export | Che cosa fa | Note |
-| --- | --- | --- |
+| Export      | Che cosa fa                             | Note                                                                    |
+| ----------- | --------------------------------------- | ----------------------------------------------------------------------- |
 | `resources` | Espone il catalogo inglese del Designer | Named export; l'import registra le risorse, da trattare in sola lettura |
 
 Non cambia l'interfaccia del pacchetto di risorse con l'allineamento:

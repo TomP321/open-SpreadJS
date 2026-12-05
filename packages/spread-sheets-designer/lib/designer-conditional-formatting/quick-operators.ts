@@ -6,7 +6,13 @@ import { activeSheet, selectionBounds } from '../commands/base.ts';
 
 /** The `ComparisonOperators` / `TextComparisonOperators` members the quick dialogs need,
  *  read from the running core (the trial writes the same numbers into its rules). */
-export function quickOperators(designer: Designer): { equalsTo: number; greaterThan: number; lessThan: number; between: number; contains: number } {
+export function quickOperators(designer: Designer): {
+  equalsTo: number;
+  greaterThan: number;
+  lessThan: number;
+  between: number;
+  contains: number;
+} {
   const enums = cfEnums(designer);
   const comparison = cast(enums.ComparisonOperators ?? {});
   const text = cast(enums.TextComparisonOperators ?? {});
@@ -24,5 +30,12 @@ export function quickRanges(designer: Designer): unknown[] {
   const sheet = activeSheet(designer);
   const bounds = selectionBounds(sheet);
   const RangeCtor = designer.gc.Spread.Sheets.Range;
-  return [new RangeCtor(Math.max(0, bounds.row), Math.max(0, bounds.col), Math.max(1, bounds.rowCount), Math.max(1, bounds.colCount))];
+  return [
+    new RangeCtor(
+      Math.max(0, bounds.row),
+      Math.max(0, bounds.col),
+      Math.max(1, bounds.rowCount),
+      Math.max(1, bounds.colCount),
+    ),
+  ];
 }

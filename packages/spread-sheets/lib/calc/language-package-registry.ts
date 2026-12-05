@@ -1,4 +1,7 @@
-import type { LanguagePackage, LanguagePackageData } from './language-packages.ts';
+import type {
+  LanguagePackage,
+  LanguagePackageData,
+} from './language-packages.ts';
 import { makePackage } from './language-package-builder.ts';
 
 const registry = new Map<string, LanguagePackage>();
@@ -29,7 +32,9 @@ export function addCalcLanguagePackageDescriptions(
 }
 
 /** Returns the registered package for `name`, or undefined. */
-export function getCalcLanguagePackage(name: string): LanguagePackage | undefined {
+export function getCalcLanguagePackage(
+  name: string,
+): LanguagePackage | undefined {
   return registry.get(name.toLowerCase());
 }
 
@@ -45,7 +50,9 @@ export function registeredCalcLanguagePackageNames(): string[] {
  * @returns {string | undefined} - Nome attivo quando richiesto o selezionato; undefined per un nome sconosciuto,
  * che lascia attiva la lingua precedente, o dopo la disattivazione.
  */
-export function languagePackages(languageName?: string | null): string | undefined {
+export function languagePackages(
+  languageName?: string | null,
+): string | undefined {
   if (languageName === undefined) return active?.languageName;
   if (languageName === null || languageName === '') {
     active = undefined;

@@ -10,7 +10,8 @@ export interface EngineSheetIdentityMethods {
   namesChanged(): void;
 }
 
-export const engineSheetIdentityMethods: EngineSheetIdentityMethods & ThisType<CalcEngine> = {
+export const engineSheetIdentityMethods: EngineSheetIdentityMethods &
+  ThisType<CalcEngine> = {
   sheetId(sheet: Worksheet): number {
     let id = this.sheetIds.get(sheet);
     if (!id) this.sheetIds.set(sheet, (id = this.nextSheetId++));

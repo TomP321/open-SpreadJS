@@ -46,16 +46,25 @@ async function showPeople() {
   const workbook = new Workbook(undefined, { sheetCount: 0 });
   try {
     const table = workbook.dataManager().addTable('people', {
-      data: [{ id: 1, name: 'Ada' }, { id: 2, name: 'Ben' }],
-      schema: { columns: {
-        id: { dataType: 'number' },
-        name: { dataType: 'string' },
-      } },
+      data: [
+        { id: 1, name: 'Ada' },
+        { id: 2, name: 'Ben' },
+      ],
+      schema: {
+        columns: {
+          id: { dataType: 'number' },
+          name: { dataType: 'string' },
+        },
+      },
     });
     const view = table.addView('directory', ['id', 'name']);
     await view.fetch();
 
-    const sheet: unknown = workbook.addSheetTab(0, 'People', SheetType.tableSheet);
+    const sheet: unknown = workbook.addSheetTab(
+      0,
+      'People',
+      SheetType.tableSheet,
+    );
     if (!(sheet instanceof TableSheet.TableSheet)) {
       throw new Error('Expected a table sheet');
     }
@@ -91,20 +100,20 @@ Il pacchetto non esporta componenti React o provider propri.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `workbook.dataManager().addTable(name, options)` | Definisce i record sorgente e lo schema | |
-| `table.addView(name, columns)` | Seleziona campi o definizioni di colonna | |
-| `await view.fetch()` | Carica i record | Asincrono, prima del binding |
-| `workbook.addSheetTab(index, name, SheetType.tableSheet)` | Crea un TableSheet | Indice tab da zero |
-| `sheet.setDataView(view)`, `getDataView()` | Collega o legge la vista | |
-| `sheet.sort(sorts?)`, `removeSort()` | Legge/imposta ordinamento o lo azzera | Per nome del campo |
-| `sheet.filter(filters?)`, `removeFilter()` | Legge/imposta filtri o li azzera | Per nome del campo |
-| `view.visibleLength()` | Conta i record visibili | |
-| `sheet.groupBy(groups)` | Raggruppa i record | Per campo |
-| `sheet.addRow(data)`, `removeRow(row)` | Aggiunge o rimuove record | Tramite la vista |
-| `sheet.getChanges()`, `submitChanges()`, `cancelChanges()` | Ispeziona, invia o annulla modifiche pendenti | |
-| `workbook.getSheetTab(name)`, `removeSheetTab(name)` | Cerca o rimuove il tab | Per nome |
+| Export / API                                               | Che cosa fa                                   | Note                         |
+| ---------------------------------------------------------- | --------------------------------------------- | ---------------------------- |
+| `workbook.dataManager().addTable(name, options)`           | Definisce i record sorgente e lo schema       |                              |
+| `table.addView(name, columns)`                             | Seleziona campi o definizioni di colonna      |                              |
+| `await view.fetch()`                                       | Carica i record                               | Asincrono, prima del binding |
+| `workbook.addSheetTab(index, name, SheetType.tableSheet)`  | Crea un TableSheet                            | Indice tab da zero           |
+| `sheet.setDataView(view)`, `getDataView()`                 | Collega o legge la vista                      |                              |
+| `sheet.sort(sorts?)`, `removeSort()`                       | Legge/imposta ordinamento o lo azzera         | Per nome del campo           |
+| `sheet.filter(filters?)`, `removeFilter()`                 | Legge/imposta filtri o li azzera              | Per nome del campo           |
+| `view.visibleLength()`                                     | Conta i record visibili                       |                              |
+| `sheet.groupBy(groups)`                                    | Raggruppa i record                            | Per campo                    |
+| `sheet.addRow(data)`, `removeRow(row)`                     | Aggiunge o rimuove record                     | Tramite la vista             |
+| `sheet.getChanges()`, `submitChanges()`, `cancelChanges()` | Ispeziona, invia o annulla modifiche pendenti |                              |
+| `workbook.getSheetTab(name)`, `removeSheetTab(name)`       | Cerca o rimuove il tab                        | Per nome                     |
 
 ## Migrazione dagli import precedenti
 
@@ -132,12 +141,12 @@ Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
 alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
 di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.sheets.tablesheet.esm.js` | ESM |
-| `dist/<file-prefix>.sheets.tablesheet.cjs` | CommonJS |
-| `dist/<file-prefix>.sheets.tablesheet.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
-| `dist/<file-prefix>.sheets.tablesheet.min.js` | Script tag (compatibile AMD/CommonJS) |
+| Percorso                                               | Formato                               |
+| ------------------------------------------------------ | ------------------------------------- |
+| `dist/<file-prefix>.sheets.tablesheet.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.sheets.tablesheet.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.sheets.tablesheet.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
+| `dist/<file-prefix>.sheets.tablesheet.min.js`          | Script tag (compatibile AMD/CommonJS) |
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>

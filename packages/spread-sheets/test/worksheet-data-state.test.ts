@@ -9,7 +9,16 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 
-const { Worksheet, Workbook, Range, Style, UsedRangeType, SheetArea, EditorStatus, StorageType } = GC.Spread.Sheets;
+const {
+  Worksheet,
+  Workbook,
+  Range,
+  Style,
+  UsedRangeType,
+  SheetArea,
+  EditorStatus,
+  StorageType,
+} = GC.Spread.Sheets;
 type Sheet = InstanceType<typeof Worksheet>;
 type Book = InstanceType<typeof Workbook>;
 type SheetRange = InstanceType<typeof Range>;
@@ -19,19 +28,28 @@ describe('Worksheet.getUsedRange', () => {
   beforeEach(() => {
     sheet = new Worksheet('Used');
   });
-  const box = (value: SheetRange | null) => (value ? [value.row, value.col, value.rowCount, value.colCount] : null);
+  const box = (value: SheetRange | null) =>
+    value ? [value.row, value.col, value.rowCount, value.colCount] : null;
 
   it('answers null for every kind of an empty sheet and without a type', () => {
-    for (const [name, value] of Object.entries(UsedRangeType) as [string, number][])
-      if (!/^\d+$/.test(name)) expect(box(sheet.getUsedRange(value)), name).toBeNull();
+    for (const [name, value] of Object.entries(UsedRangeType) as [
+      string,
+      number,
+    ][])
+      if (!/^\d+$/.test(name))
+        expect(box(sheet.getUsedRange(value)), name).toBeNull();
     expect(sheet.getUsedRange()).toBeNull();
     expect(box(sheet.getUsedRange(0))).toBeNull();
-    expect(box(sheet.getUsedRange(UsedRangeType.data | UsedRangeType.comment))).toBeNull();
+    expect(
+      box(sheet.getUsedRange(UsedRangeType.data | UsedRangeType.comment)),
+    ).toBeNull();
   });
 
   it('counts formulas as data but not styles, spans or tags', () => {
     sheet.setFormula(1, 1, '=2+2');
-    expect(box(sheet.getUsedRange(UsedRangeType.formula))).toEqual([1, 1, 1, 1]);
+    expect(box(sheet.getUsedRange(UsedRangeType.formula))).toEqual([
+      1, 1, 1, 1,
+    ]);
     expect(box(sheet.getUsedRange(UsedRangeType.data))).toEqual([1, 1, 1, 1]);
     sheet.getRange(4, 3, 1, 1).backColor('#0000ff');
     expect(box(sheet.getUsedRange(UsedRangeType.style))).toEqual([4, 3, 1, 1]);
@@ -50,7 +68,9 @@ describe('Worksheet.getUsedRange', () => {
     sheet.comments.add(2, 2, 'c');
     sheet.rowOutlines.group(4, 2);
     expect(box(sheet.getUsedRange(UsedRangeType.data))).toEqual([1, 1, 1, 1]);
-    expect(box(sheet.getUsedRange(UsedRangeType.comment))).toEqual([2, 2, 1, 1]);
+    expect(box(sheet.getUsedRange(UsedRangeType.comment))).toEqual([
+      2, 2, 1, 1,
+    ]);
     expect(box(sheet.getUsedRange(UsedRangeType.axis))).toEqual([4, 0, 2, -1]);
     expect(box(sheet.getUsedRange(UsedRangeType.style))).toBeNull();
     expect(box(sheet.getUsedRange(UsedRangeType.rowStyle))).toBeNull();
@@ -69,11 +89,15 @@ describe('Worksheet.getUsedRange', () => {
     const style = new Style();
     style.backColor = '#00ff00';
     sheet.setStyle(3, -1, style, SheetArea.viewport);
-    expect(box(sheet.getUsedRange(UsedRangeType.rowStyle))).toEqual([3, 0, 1, -1]);
+    expect(box(sheet.getUsedRange(UsedRangeType.rowStyle))).toEqual([
+      3, 0, 1, -1,
+    ]);
     expect(box(sheet.getUsedRange(UsedRangeType.style))).toBeNull();
     expect(box(sheet.getUsedRange(UsedRangeType.all))).toEqual([3, 0, 1, -1]);
     sheet.setStyle(-1, 4, style, SheetArea.viewport);
-    expect(box(sheet.getUsedRange(UsedRangeType.colStyle))).toEqual([0, 4, -1, 1]);
+    expect(box(sheet.getUsedRange(UsedRangeType.colStyle))).toEqual([
+      0, 4, -1, 1,
+    ]);
     expect(box(sheet.getUsedRange(UsedRangeType.all))).toEqual([0, 0, -1, -1]);
   });
 
@@ -81,7 +105,9 @@ describe('Worksheet.getUsedRange', () => {
     sheet.setValue(2, 3, 'x');
     const range = sheet.getUsedRange(UsedRangeType.data)!;
     expect(range).toBeInstanceOf(Range);
-    expect(JSON.stringify(range)).toBe('{"row":2,"col":3,"rowCount":1,"colCount":1}');
+    expect(JSON.stringify(range)).toBe(
+      '{"row":2,"col":3,"rowCount":1,"colCount":1}',
+    );
     expect(new Worksheet('Empty').getUsedRange(UsedRangeType.data)).toBeNull();
   });
 });
@@ -95,14 +121,23 @@ describe('Worksheet.getCsv (sheet inside a workbook)', () => {
     workbook.addSheet(1, new Worksheet('Extra'));
     sheet = workbook.getActiveSheet();
     sheet.name('Csv');
-    sheet.setArray(0, 0, [[1, 'a,b', 'c\nd'], [true, null, 'x']]);
+    sheet.setArray(0, 0, [
+      [1, 'a,b', 'c\nd'],
+      [true, null, 'x'],
+    ]);
   });
 
   it('quotes every cell, doubles quotes and uses the formatted text', () => {
-    expect(sheet.getCsv(0, 0, 2, 3, '\r\n', ',')).toBe('"1","a,b","c\nd"\r\n"TRUE","","x"\r\n');
-    expect(sheet.getCsv(0, 0, 2, 3, '\n', ';')).toBe('"1";"a,b";"c\nd"\n"TRUE";"";"x"\n');
+    expect(sheet.getCsv(0, 0, 2, 3, '\r\n', ',')).toBe(
+      '"1","a,b","c\nd"\r\n"TRUE","","x"\r\n',
+    );
+    expect(sheet.getCsv(0, 0, 2, 3, '\n', ';')).toBe(
+      '"1";"a,b";"c\nd"\n"TRUE";"";"x"\n',
+    );
     // Defaults: \r\n row delimiter, tab column delimiter.
-    expect(sheet.getCsv(0, 0, 2, 3)).toBe('"1"\t"a,b"\t"c\nd"\r\n"TRUE"\t""\t"x"\r\n');
+    expect(sheet.getCsv(0, 0, 2, 3)).toBe(
+      '"1"\t"a,b"\t"c\nd"\r\n"TRUE"\t""\t"x"\r\n',
+    );
     expect(sheet.getCsv(0, 0, 1, 1, '\r\n', ',')).toBe('"1"\r\n');
     expect(sheet.getCsv(1, 1, 2, 1, '\r\n', ',')).toBe('""\r\n""\r\n');
     expect(sheet.getCsv(0, 0, 5, 5, '\r\n', ',')).toBe(
@@ -123,17 +158,30 @@ describe('Worksheet.getCsv (sheet inside a workbook)', () => {
     expect(other.getCsv(0, 0, 3, 4, '\r\n', ',')).toBe(
       '"say ""hi""","tab\there","",""\r\n"1/2/2020","-1234.5","TRUE",""\r\n"50.00%","","",""\r\n',
     );
-    expect(other.getCsv(0, 0, 2, 2, '|', '~')).toBe('"say ""hi"""~"tab\there"|"1/2/2020"~"-1234.5"|');
+    expect(other.getCsv(0, 0, 2, 2, '|', '~')).toBe(
+      '"say ""hi"""~"tab\there"|"1/2/2020"~"-1234.5"|',
+    );
   });
 
   it('adds the header labels a negative start implies', () => {
-    const empties = (count: number) => Array.from({ length: count }, () => '""').join(',');
-    expect(sheet.getCsv(-1, 0, 2, 2, '\r\n', ',')).toBe('"A","B"\r\n"1","a,b"\r\n"TRUE",""\r\n');
-    expect(sheet.getCsv(0, -1, 2, 2, '\r\n', ',')).toBe('"1","1","a,b"\r\n"2","TRUE",""\r\n');
-    expect(sheet.getCsv(0, -1, 1, -1, '\r\n', ',')).toBe(`"1","1","a,b","c\nd",${empties(17)}\r\n`);
-    expect(sheet.getCsv(5, -1, 1, -1, '\r\n', ',')).toBe(`"6",${empties(20)}\r\n`);
+    const empties = (count: number) =>
+      Array.from({ length: count }, () => '""').join(',');
+    expect(sheet.getCsv(-1, 0, 2, 2, '\r\n', ',')).toBe(
+      '"A","B"\r\n"1","a,b"\r\n"TRUE",""\r\n',
+    );
+    expect(sheet.getCsv(0, -1, 2, 2, '\r\n', ',')).toBe(
+      '"1","1","a,b"\r\n"2","TRUE",""\r\n',
+    );
+    expect(sheet.getCsv(0, -1, 1, -1, '\r\n', ',')).toBe(
+      `"1","1","a,b","c\nd",${empties(17)}\r\n`,
+    );
+    expect(sheet.getCsv(5, -1, 1, -1, '\r\n', ',')).toBe(
+      `"6",${empties(20)}\r\n`,
+    );
     // The corner field of a doubly-negative window stays unquoted (trial value).
-    expect(sheet.getCsv(-1, -1, 2, 2, '\r\n', ',')).toBe(',"A","B"\r\n"1","1","a,b"\r\n"2","TRUE",""\r\n');
+    expect(sheet.getCsv(-1, -1, 2, 2, '\r\n', ',')).toBe(
+      ',"A","B"\r\n"1","1","a,b"\r\n"2","TRUE",""\r\n',
+    );
     // Both sizes -1 (the whole sheet) writes no labels at all.
     const whole = sheet.getCsv(-1, -1, -1, -1, '\r\n', ',');
     expect(whole.split('\r\n').length).toBe(201);
@@ -148,13 +196,21 @@ describe('Worksheet.getCsv (sheet inside a workbook)', () => {
     expect(sheet.getCsv(0, 0, 3, 0, '\r\n', ',')).toBe('\r\n\r\n\r\n');
     expect(sheet.getCsv(0, 0, 0, 1, '\r\n', ',')).toBe('');
     expect(sheet.getCsv(0, 0, 0, 0, '\r\n', ',')).toBe('');
-    expect(sheet.getCsv(0, 0, -1, 0, '\r\n', ',').split('\r\n').length).toBe(201);
+    expect(sheet.getCsv(0, 0, -1, 0, '\r\n', ',').split('\r\n').length).toBe(
+      201,
+    );
   });
 
   it('validates the sizes against the sheet, like the trial', () => {
-    expect(() => sheet.getCsv(0, 0, 1, 25, '\r\n', ',')).toThrow('Invalid columnCount: 25 (must be between -1 and 20).');
-    expect(() => sheet.getCsv(0, 0, 205, 1, '\r\n', ',')).toThrow('Invalid rowCount: 205 (must be between -1 and 200).');
-    expect(() => sheet.getCsv(198, 19, 4, 3, '\r\n', ',')).toThrow('Invalid rowCount: 4 (must be between -1 and 2).');
+    expect(() => sheet.getCsv(0, 0, 1, 25, '\r\n', ',')).toThrow(
+      'Invalid columnCount: 25 (must be between -1 and 20).',
+    );
+    expect(() => sheet.getCsv(0, 0, 205, 1, '\r\n', ',')).toThrow(
+      'Invalid rowCount: 205 (must be between -1 and 200).',
+    );
+    expect(() => sheet.getCsv(198, 19, 4, 3, '\r\n', ',')).toThrow(
+      'Invalid rowCount: 4 (must be between -1 and 2).',
+    );
     expect(sheet.getCsv(199, 19, 1, 1, '\r\n', ',')).toBe('""\r\n');
   });
 });
@@ -163,19 +219,33 @@ describe('Worksheet.getCsv (detached sheet: no header labels)', () => {
   let sheet: Sheet;
   beforeEach(() => {
     sheet = new Worksheet('Alone');
-    sheet.setArray(0, 0, [[1, 'a,b', 'c\nd'], [true, null, 'x']]);
+    sheet.setArray(0, 0, [
+      [1, 'a,b', 'c\nd'],
+      [true, null, 'x'],
+    ]);
   });
 
   it('treats a negative start as the first row and writes no labels', () => {
-    const empties = (count: number) => Array.from({ length: count }, () => '""').join(',');
-    expect(sheet.getCsv(-1, 0, 2, 2, '\r\n', ',')).toBe('"1","a,b"\r\n"TRUE",""\r\n');
-    expect(sheet.getCsv(0, -1, 2, 2, '\r\n', ',')).toBe('"1","a,b"\r\n"TRUE",""\r\n');
-    expect(sheet.getCsv(-1, -1, 2, 2, '\r\n', ',')).toBe('"1","a,b"\r\n"TRUE",""\r\n');
-    expect(sheet.getCsv(0, -1, 1, -1, '\r\n', ',')).toBe(`"1","a,b","c\nd",${empties(17)}\r\n`);
+    const empties = (count: number) =>
+      Array.from({ length: count }, () => '""').join(',');
+    expect(sheet.getCsv(-1, 0, 2, 2, '\r\n', ',')).toBe(
+      '"1","a,b"\r\n"TRUE",""\r\n',
+    );
+    expect(sheet.getCsv(0, -1, 2, 2, '\r\n', ',')).toBe(
+      '"1","a,b"\r\n"TRUE",""\r\n',
+    );
+    expect(sheet.getCsv(-1, -1, 2, 2, '\r\n', ',')).toBe(
+      '"1","a,b"\r\n"TRUE",""\r\n',
+    );
+    expect(sheet.getCsv(0, -1, 1, -1, '\r\n', ',')).toBe(
+      `"1","a,b","c\nd",${empties(17)}\r\n`,
+    );
     expect(sheet.getCsv(5, -1, 1, -1, '\r\n', ',')).toBe(`${empties(20)}\r\n`);
     expect(sheet.getCsv(-1, 0, 0, 2, '\r\n', ',')).toBe('');
     expect(sheet.getCsv(0, -1, 2, 0, '\r\n', ',')).toBe('\r\n\r\n');
-    expect(sheet.getCsv(-1, -1, -1, -1, '\r\n', ',').split('\r\n').length).toBe(201);
+    expect(sheet.getCsv(-1, -1, -1, -1, '\r\n', ',').split('\r\n').length).toBe(
+      201,
+    );
   });
 });
 
@@ -186,15 +256,54 @@ describe('Worksheet.setCsv', () => {
   });
 
   it('converts values with the format engine, like the trial', () => {
-    sheet.setCsv(0, 0, '2020-01-02,1/2/2020,-15%,1e3,0x10,2,3.5,TRUE,false,null,NaN,1e999,1.5e-3," 7 ","+8",.5', '\r\n', ',');
-    const values = Array.from({ length: 16 }, (_, col) => sheet.getValue(0, col));
-    expect(values.map((value) => (value instanceof Date ? 'date' : typeof value))).toEqual([
-      'date', 'date', 'number', 'number', 'string', 'number', 'number', 'boolean', 'boolean', 'string', 'string', 'string',
-      'number', 'number', 'number', 'number',
+    sheet.setCsv(
+      0,
+      0,
+      '2020-01-02,1/2/2020,-15%,1e3,0x10,2,3.5,TRUE,false,null,NaN,1e999,1.5e-3," 7 ","+8",.5',
+      '\r\n',
+      ',',
+    );
+    const values = Array.from({ length: 16 }, (_, col) =>
+      sheet.getValue(0, col),
+    );
+    expect(
+      values.map((value) => (value instanceof Date ? 'date' : typeof value)),
+    ).toEqual([
+      'date',
+      'date',
+      'number',
+      'number',
+      'string',
+      'number',
+      'number',
+      'boolean',
+      'boolean',
+      'string',
+      'string',
+      'string',
+      'number',
+      'number',
+      'number',
+      'number',
     ]);
     expect((values[0] as Date).getFullYear()).toBe(2020);
     expect((values[1] as Date).getMonth()).toBe(0);
-    expect(values.slice(2)).toEqual([-0.15, 1000, '0x10', 2, 3.5, true, false, 'null', 'NaN', '1e999', 0.0015, 7, 8, 0.5]);
+    expect(values.slice(2)).toEqual([
+      -0.15,
+      1000,
+      '0x10',
+      2,
+      3.5,
+      true,
+      false,
+      'null',
+      'NaN',
+      '1e999',
+      0.0015,
+      7,
+      8,
+      0.5,
+    ]);
     // The trial keeps the number format the field text implies.
     expect(sheet.getText(0, 2)).toBe('-15%');
     expect(sheet.getText(0, 3)).toBe('1.00E+03');
@@ -215,7 +324,12 @@ describe('Worksheet.setCsv', () => {
     sheet.setCsv(7, 0, '', '\r\n', ',');
     expect(sheet.getValue(7, 0)).toBe('keep');
     sheet.setCsv(9, 1, '7,8\r\n9,10', '\r\n', ',');
-    expect([sheet.getValue(9, 1), sheet.getValue(9, 2), sheet.getValue(10, 1), sheet.getValue(10, 2)]).toEqual([7, 8, 9, 10]);
+    expect([
+      sheet.getValue(9, 1),
+      sheet.getValue(9, 2),
+      sheet.getValue(10, 1),
+      sheet.getValue(10, 2),
+    ]).toEqual([7, 8, 9, 10]);
     sheet.setCsv(11, 0, '1;2\r\n3;4', '\r\n', ';');
     expect([sheet.getValue(11, 0), sheet.getValue(11, 1)]).toEqual([1, 2]);
   });
@@ -233,16 +347,31 @@ describe('Worksheet.getDirtyRows / getInsertRows / getDeletedRows', () => {
   it('reports changed rows as { row, item } and shifted inserts/deletes', () => {
     sheet.setValue(1, 1, 'a');
     sheet.setValue(5, 0, 'b');
-    expect(sheet.getDirtyRows()).toEqual([{ row: 1, item: null }, { row: 5, item: null }]);
+    expect(sheet.getDirtyRows()).toEqual([
+      { row: 1, item: null },
+      { row: 5, item: null },
+    ]);
     expect(sheet.getInsertRows()).toEqual([]);
     expect(sheet.getDeletedRows()).toEqual([]);
     workbook.calculate();
-    expect(sheet.getDirtyRows()).toEqual([{ row: 1, item: null }, { row: 5, item: null }]);
+    expect(sheet.getDirtyRows()).toEqual([
+      { row: 1, item: null },
+      { row: 5, item: null },
+    ]);
     sheet.addRows(10, 2);
-    expect(sheet.getInsertRows()).toEqual([{ row: 10, item: null }, { row: 11, item: null }]);
+    expect(sheet.getInsertRows()).toEqual([
+      { row: 10, item: null },
+      { row: 11, item: null },
+    ]);
     sheet.deleteRows(0, 1);
-    expect(sheet.getDirtyRows()).toEqual([{ row: 0, item: null }, { row: 4, item: null }]);
-    expect(sheet.getInsertRows()).toEqual([{ row: 9, item: null }, { row: 10, item: null }]);
+    expect(sheet.getDirtyRows()).toEqual([
+      { row: 0, item: null },
+      { row: 4, item: null },
+    ]);
+    expect(sheet.getInsertRows()).toEqual([
+      { row: 9, item: null },
+      { row: 10, item: null },
+    ]);
     expect(sheet.getDeletedRows()).toEqual([{ row: 0, originalItem: null }]);
   });
 
@@ -256,20 +385,41 @@ describe('Worksheet.getDirtyRows / getInsertRows / getDeletedRows', () => {
     // `clear` over cells that hold content is a value change, so row 2 (written
     // while dirty was suspended) joins the dirty rows here (trial `dirty7`).
     sheet.clear(0, 0, 3, 3, SheetArea.viewport, StorageType.data);
-    expect(sheet.getDirtyRows()).toEqual([{ row: 1, item: null }, { row: 2, item: null }]);
+    expect(sheet.getDirtyRows()).toEqual([
+      { row: 1, item: null },
+      { row: 2, item: null },
+    ]);
     sheet.addRows(0, 2);
-    expect(sheet.getDirtyRows()).toEqual([{ row: 3, item: null }, { row: 4, item: null }]);
-    expect(sheet.getInsertRows()).toEqual([{ row: 0, item: null }, { row: 1, item: null }]);
+    expect(sheet.getDirtyRows()).toEqual([
+      { row: 3, item: null },
+      { row: 4, item: null },
+    ]);
+    expect(sheet.getInsertRows()).toEqual([
+      { row: 0, item: null },
+      { row: 1, item: null },
+    ]);
     sheet.setValue(9, 9, 'z');
-    expect(sheet.getDirtyRows()).toEqual([{ row: 3, item: null }, { row: 4, item: null }, { row: 9, item: null }]);
+    expect(sheet.getDirtyRows()).toEqual([
+      { row: 3, item: null },
+      { row: 4, item: null },
+      { row: 9, item: null },
+    ]);
     sheet.deleteRows(0, 1);
-    expect(sheet.getDirtyRows()).toEqual([{ row: 2, item: null }, { row: 3, item: null }, { row: 8, item: null }]);
+    expect(sheet.getDirtyRows()).toEqual([
+      { row: 2, item: null },
+      { row: 3, item: null },
+      { row: 8, item: null },
+    ]);
     expect(sheet.getInsertRows()).toEqual([{ row: 0, item: null }]);
     expect(sheet.getDeletedRows()).toEqual([{ row: 0, originalItem: null }]);
     const style = new Style();
     style.backColor = 'red';
     sheet.setStyle(3, 3, style, SheetArea.viewport);
-    expect(sheet.getDirtyRows()).toEqual([{ row: 2, item: null }, { row: 3, item: null }, { row: 8, item: null }]);
+    expect(sheet.getDirtyRows()).toEqual([
+      { row: 2, item: null },
+      { row: 3, item: null },
+      { row: 8, item: null },
+    ]);
     sheet.clearPendingChanges();
     expect(sheet.getDirtyRows()).toEqual([]);
     expect(sheet.getInsertRows()).toEqual([]);
@@ -280,13 +430,21 @@ describe('Worksheet.getDirtyRows / getInsertRows / getDeletedRows', () => {
     sheet.setValue(1, 1, 'a');
     expect(sheet.getDirtyCells()).toEqual([{ row: 1, col: 1, newValue: 'a' }]);
     sheet.setValue(1, 1, 'b');
-    expect(sheet.getDirtyCells()).toEqual([{ row: 1, col: 1, newValue: 'b', oldValue: 'a' }]);
+    expect(sheet.getDirtyCells()).toEqual([
+      { row: 1, col: 1, newValue: 'b', oldValue: 'a' },
+    ]);
     sheet.setValue(1, 1, 'c');
-    expect(sheet.getDirtyCells()).toEqual([{ row: 1, col: 1, newValue: 'c', oldValue: 'b' }]);
+    expect(sheet.getDirtyCells()).toEqual([
+      { row: 1, col: 1, newValue: 'c', oldValue: 'b' },
+    ]);
     sheet.clear(1, 1, 1, 1, SheetArea.viewport, StorageType.data);
-    expect(sheet.getDirtyCells()).toEqual([{ row: 1, col: 1, newValue: null, oldValue: 'c' }]);
+    expect(sheet.getDirtyCells()).toEqual([
+      { row: 1, col: 1, newValue: null, oldValue: 'c' },
+    ]);
     // The trial's key order is newValue before oldValue.
-    expect(JSON.stringify(sheet.getDirtyCells())).toBe('[{"row":1,"col":1,"newValue":null,"oldValue":"c"}]');
+    expect(JSON.stringify(sheet.getDirtyCells())).toBe(
+      '[{"row":1,"col":1,"newValue":null,"oldValue":"c"}]',
+    );
   });
 
   it('drops the pending changes when a resize changes the count, like the trial', () => {
@@ -299,7 +457,11 @@ describe('Worksheet.getDirtyRows / getInsertRows / getDeletedRows', () => {
     // A resize whose count changes rebuilds the row collection: the trial keeps
     // no dirty/insert/delete records afterwards, whatever the axis or area.
     sheet.setRowCount(1_000_000);
-    expect([sheet.getDirtyRows(), sheet.getInsertRows(), sheet.getDeletedRows()]).toEqual([[], [], []]);
+    expect([
+      sheet.getDirtyRows(),
+      sheet.getInsertRows(),
+      sheet.getDeletedRows(),
+    ]).toEqual([[], [], []]);
     sheet.setValue(1, 1, 'b');
     expect(sheet.getDirtyRows().length).toBe(1);
     sheet.setRowCount(10);
@@ -307,7 +469,11 @@ describe('Worksheet.getDirtyRows / getInsertRows / getDeletedRows', () => {
     expect(sheet.getDeletedRows()).toEqual([]);
     sheet.setValue(1, 1, 'c');
     sheet.setColumnCount(5);
-    expect([sheet.getDirtyRows(), sheet.getInsertRows(), sheet.getDeletedRows()]).toEqual([[], [], []]);
+    expect([
+      sheet.getDirtyRows(),
+      sheet.getInsertRows(),
+      sheet.getDeletedRows(),
+    ]).toEqual([[], [], []]);
     // The same count writes nothing, so the records survive.
     sheet.setValue(1, 1, 'd');
     sheet.setRowCount(10);
@@ -326,14 +492,26 @@ describe('Worksheet.getDataItem / getDataColumnName', () => {
     expect(sheet.getDataItem(0)).toBeNull();
     expect(sheet.getDataColumnName(0)).toBeNull();
     expect(sheet.getDataColumnName(26)).toBeNull();
-    sheet.setDataSource([{ a: 1, b: 'x' }, { a: 2, b: 'y' }]);
+    sheet.setDataSource([
+      { a: 1, b: 'x' },
+      { a: 2, b: 'y' },
+    ]);
     expect([sheet.getRowCount(), sheet.getColumnCount()]).toEqual([2, 2]);
     expect(sheet.getDataItem(0)).toEqual({ a: 1, b: 'x' });
     expect(sheet.getDataItem(1)).toEqual({ a: 2, b: 'y' });
     // A row outside the records answers an object of null data columns.
     expect(sheet.getDataItem(9)).toEqual({ a: null, b: null });
-    expect([sheet.getDataColumnName(0), sheet.getDataColumnName(1), sheet.getDataColumnName(2)]).toEqual(['a', 'b', null]);
-    expect([0, 1].map((row) => [0, 1].map((col) => sheet.getValue(row, col)))).toEqual([[1, 'x'], [2, 'y']]);
+    expect([
+      sheet.getDataColumnName(0),
+      sheet.getDataColumnName(1),
+      sheet.getDataColumnName(2),
+    ]).toEqual(['a', 'b', null]);
+    expect(
+      [0, 1].map((row) => [0, 1].map((col) => sheet.getValue(row, col))),
+    ).toEqual([
+      [1, 'x'],
+      [2, 'y'],
+    ]);
     // Editing the grid writes back into the record, like the trial.
     sheet.setValue(0, 0, 42);
     expect(sheet.getDataItem(0)).toEqual({ a: 42, b: 'x' });
@@ -345,10 +523,19 @@ describe('Worksheet.getDataItem / getDataColumnName', () => {
 
   it('keeps the sheet size and answers undefined without auto-generated columns', () => {
     sheet.autoGenerateColumns = false;
-    sheet.setDataSource([{ a: 1, b: 'x' }, { a: 2, b: 'y' }]);
+    sheet.setDataSource([
+      { a: 1, b: 'x' },
+      { a: 2, b: 'y' },
+    ]);
     expect([sheet.getRowCount(), sheet.getColumnCount()]).toEqual([2, 20]);
-    expect([sheet.getDataColumnName(0), sheet.getDataColumnName(1), sheet.getDataColumnName(2)]).toEqual([undefined, undefined, undefined]);
-    expect([0, 1, 2].map((row) => [0, 1, 2].map((col) => sheet.getValue(row, col)))).toEqual([
+    expect([
+      sheet.getDataColumnName(0),
+      sheet.getDataColumnName(1),
+      sheet.getDataColumnName(2),
+    ]).toEqual([undefined, undefined, undefined]);
+    expect(
+      [0, 1, 2].map((row) => [0, 1, 2].map((col) => sheet.getValue(row, col))),
+    ).toEqual([
       [null, null, null],
       [null, null, null],
       [null, null, null],
@@ -357,7 +544,11 @@ describe('Worksheet.getDataItem / getDataColumnName', () => {
     expect(sheet.getDataItem(3)).toEqual({});
     sheet.bindColumn(0, { name: 'a' });
     sheet.bindColumn(1, 'b');
-    expect([sheet.getDataColumnName(0), sheet.getDataColumnName(1), sheet.getDataColumnName(2)]).toEqual(['a', 'b', undefined]);
+    expect([
+      sheet.getDataColumnName(0),
+      sheet.getDataColumnName(1),
+      sheet.getDataColumnName(2),
+    ]).toEqual(['a', 'b', undefined]);
     expect(sheet.getDataItem(0)).toEqual({ a: 1, b: 'x' });
   });
 });
@@ -370,18 +561,36 @@ describe('Worksheet.getSortState', () => {
 
   it('is undefined before the first sort and mirrors the last sortRange call', () => {
     expect(sheet.getSortState()).toBeUndefined();
-    sheet.setArray(0, 0, [[3, 'c'], [1, 'a'], [2, 'b']]);
-    expect(sheet.sortRange(0, 0, 3, 2, true, [{ sortBy: [{ index: 0, ascending: true }], rowTop: true }])).toBe(true);
+    sheet.setArray(0, 0, [
+      [3, 'c'],
+      [1, 'a'],
+      [2, 'b'],
+    ]);
+    expect(
+      sheet.sortRange(0, 0, 3, 2, true, [
+        { sortBy: [{ index: 0, ascending: true }], rowTop: true },
+      ]),
+    ).toBe(true);
     expect(sheet.getSortState()).toEqual({
       row: 0,
       col: 0,
       rowCount: 3,
       colCount: 2,
       byRow: true,
-      sortConditions: [{ sortBy: [{ index: 0, ascending: true }], rowTop: true }],
+      sortConditions: [
+        { sortBy: [{ index: 0, ascending: true }], rowTop: true },
+      ],
     });
-    expect([0, 1, 2].map((row) => [0, 1].map((col) => sheet.getValue(row, col)))).toEqual([[1, 'a'], [2, 'b'], [3, 'c']]);
-    expect(sheet.sortRange(0, 0, 3, 2, true, [{ index: 0, ascending: true }])).toBe(true);
+    expect(
+      [0, 1, 2].map((row) => [0, 1].map((col) => sheet.getValue(row, col))),
+    ).toEqual([
+      [1, 'a'],
+      [2, 'b'],
+      [3, 'c'],
+    ]);
+    expect(
+      sheet.sortRange(0, 0, 3, 2, true, [{ index: 0, ascending: true }]),
+    ).toBe(true);
     expect(sheet.getSortState()).toEqual({
       row: 0,
       col: 0,
@@ -551,7 +760,11 @@ describe('Worksheet.editorStatus', () => {
     expect(sheet.isEditing()).toBe(false);
     sheet.setValue(1, 1, 'q');
     expect(sheet.editorStatus()).toBe(0);
-    expect(Object.entries(GC.Spread.Sheets.EditorStatus).filter(([key]) => Number.isNaN(Number(key)))).toEqual([
+    expect(
+      Object.entries(GC.Spread.Sheets.EditorStatus).filter(([key]) =>
+        Number.isNaN(Number(key)),
+      ),
+    ).toEqual([
       ['ready', 0],
       ['enter', 1],
       ['edit', 2],
@@ -567,15 +780,74 @@ describe('Worksheet.hitTest', () => {
     workbook.addSheet(1, hidden);
     workbook.setActiveSheetIndex(0);
     for (const sheet of [workbook.getSheet(1)!, hidden]) {
-      expect(sheet.hitTest(1, 1)).toEqual({ x: 1, y: 1, rowViewportIndex: -1, colViewportIndex: -1, row: 0, col: 0, hitTestType: SheetArea.corner });
-      expect(sheet.hitTest(10, 10)).toEqual({ x: 10, y: 10, rowViewportIndex: -1, colViewportIndex: -1, row: 0, col: 0, hitTestType: SheetArea.corner });
-      expect(sheet.hitTest(39, 19)).toEqual({ x: 39, y: 19, rowViewportIndex: -1, colViewportIndex: -1, row: 0, col: 0, hitTestType: SheetArea.corner });
-      expect(sheet.hitTest(40, 19)).toMatchObject({ x: 40, y: 19, rowViewportIndex: -1, colViewportIndex: null, row: 0, hitTestType: SheetArea.colHeader });
-      expect(sheet.hitTest(300, 15)).toMatchObject({ x: 300, y: 15, rowViewportIndex: -1, colViewportIndex: null, row: 0, hitTestType: SheetArea.colHeader });
-      expect(sheet.hitTest(20, 30)).toMatchObject({ x: 20, y: 30, rowViewportIndex: null, colViewportIndex: -1, col: 0, hitTestType: SheetArea.rowHeader });
-      expect(sheet.hitTest(41, 31)).toMatchObject({ x: 41, y: 31, rowViewportIndex: null, colViewportIndex: null, hitTestType: SheetArea.viewport });
+      expect(sheet.hitTest(1, 1)).toEqual({
+        x: 1,
+        y: 1,
+        rowViewportIndex: -1,
+        colViewportIndex: -1,
+        row: 0,
+        col: 0,
+        hitTestType: SheetArea.corner,
+      });
+      expect(sheet.hitTest(10, 10)).toEqual({
+        x: 10,
+        y: 10,
+        rowViewportIndex: -1,
+        colViewportIndex: -1,
+        row: 0,
+        col: 0,
+        hitTestType: SheetArea.corner,
+      });
+      expect(sheet.hitTest(39, 19)).toEqual({
+        x: 39,
+        y: 19,
+        rowViewportIndex: -1,
+        colViewportIndex: -1,
+        row: 0,
+        col: 0,
+        hitTestType: SheetArea.corner,
+      });
+      expect(sheet.hitTest(40, 19)).toMatchObject({
+        x: 40,
+        y: 19,
+        rowViewportIndex: -1,
+        colViewportIndex: null,
+        row: 0,
+        hitTestType: SheetArea.colHeader,
+      });
+      expect(sheet.hitTest(300, 15)).toMatchObject({
+        x: 300,
+        y: 15,
+        rowViewportIndex: -1,
+        colViewportIndex: null,
+        row: 0,
+        hitTestType: SheetArea.colHeader,
+      });
+      expect(sheet.hitTest(20, 30)).toMatchObject({
+        x: 20,
+        y: 30,
+        rowViewportIndex: null,
+        colViewportIndex: -1,
+        col: 0,
+        hitTestType: SheetArea.rowHeader,
+      });
+      expect(sheet.hitTest(41, 31)).toMatchObject({
+        x: 41,
+        y: 31,
+        rowViewportIndex: null,
+        colViewportIndex: null,
+        hitTestType: SheetArea.viewport,
+      });
       // The trial keeps `row`/`col` as own properties even when not filled in.
-      expect(Object.keys(sheet.hitTest(0, 0))).toEqual(['x', 'y', 'rowViewportIndex', 'colViewportIndex', 'row', 'col', 'hitTestType']);
+      expect(Object.keys(sheet.hitTest(0, 0))).toEqual([
+        'x',
+        'y',
+        'rowViewportIndex',
+        'colViewportIndex',
+        'row',
+        'col',
+        'hitTestType',
+      ]);
     }
   });
 
@@ -583,45 +855,142 @@ describe('Worksheet.hitTest', () => {
     // jsdom has no 2D canvas backend: stub a context so the workbook builds its
     // renderer (the same trick slicer-ui.test.ts uses).
     (globalThis as Record<string, unknown>).CanvasRenderingContext2D = class {};
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement) {
-      return new Proxy({}, {
-        get: (_target, key: string) => {
-          if (key === 'canvas') return this;
-          if (key === 'measureText') return () => ({ width: 8 });
-          if (key === 'createLinearGradient') return () => ({ addColorStop: () => undefined });
-          if (key === 'createPattern') return () => ({});
-          if (key === 'getTransform') return () => ({ a: 1, d: 1 });
-          return () => undefined;
+    HTMLCanvasElement.prototype.getContext = function (
+      this: HTMLCanvasElement,
+    ) {
+      return new Proxy(
+        {},
+        {
+          get: (_target, key: string) => {
+            if (key === 'canvas') return this;
+            if (key === 'measureText') return () => ({ width: 8 });
+            if (key === 'createLinearGradient')
+              return () => ({ addColorStop: () => undefined });
+            if (key === 'createPattern') return () => ({});
+            if (key === 'getTransform') return () => ({ a: 1, d: 1 });
+            return () => undefined;
+          },
+          set: () => true,
         },
-        set: () => true,
-      }) as unknown as CanvasRenderingContext2D;
+      ) as unknown as CanvasRenderingContext2D;
     } as unknown as HTMLCanvasElement['getContext'];
     document.body.innerHTML = '<div id="sheet"></div>';
     const element = document.getElementById('sheet')!;
     const workbook = new Workbook(element);
     const view = workbook._renderer()!;
     // jsdom has no layout: give the renderer the 400x300 host the trial probe used.
-    for (const [name, size] of [['clientWidth', 400], ['clientHeight', 300]] as const)
-      Object.defineProperty(view.root, name, { configurable: true, value: size });
+    for (const [name, size] of [
+      ['clientWidth', 400],
+      ['clientHeight', 300],
+    ] as const)
+      Object.defineProperty(view.root, name, {
+        configurable: true,
+        value: size,
+      });
     view.layout();
     const sheet = workbook.getActiveSheet();
-    expect([view.width, view.height, view.headerWidth, view.headerHeight]).toEqual([400, 300, 40, 20]);
-    expect(sheet.hitTest(1, 1)).toMatchObject({ rowViewportIndex: -1, colViewportIndex: -1, row: 0, col: 0, hitTestType: SheetArea.corner });
-    expect(sheet.hitTest(20, 20)).toMatchObject({ rowViewportIndex: null, colViewportIndex: -1, col: 0, hitTestType: SheetArea.rowHeader });
-    expect(sheet.hitTest(40, 20)).toMatchObject({ rowViewportIndex: null, colViewportIndex: null, hitTestType: SheetArea.viewport });
-    expect(sheet.hitTest(41, 31)).toMatchObject({ rowViewportIndex: 1, colViewportIndex: 1, row: 0, col: 0, hitTestType: SheetArea.viewport });
-    expect(sheet.hitTest(100, 100)).toMatchObject({ rowViewportIndex: 1, colViewportIndex: 1, row: 4, col: 0, hitTestType: SheetArea.viewport });
-    expect(sheet.hitTest(200, 200)).toMatchObject({ rowViewportIndex: 1, colViewportIndex: 1, row: 9, col: 2, hitTestType: SheetArea.viewport });
-    expect(sheet.hitTest(300, 15)).toMatchObject({ rowViewportIndex: -1, colViewportIndex: 1, row: 0, col: 4, hitTestType: SheetArea.colHeader });
-    expect(sheet.hitTest(5, 60)).toMatchObject({ rowViewportIndex: 1, colViewportIndex: -1, row: 2, col: 0, hitTestType: SheetArea.rowHeader });
-    expect(sheet.hitTest(41, 301)).toMatchObject({ rowViewportIndex: null, colViewportIndex: 1, col: 0, hitTestType: SheetArea.viewport });
+    expect([
+      view.width,
+      view.height,
+      view.headerWidth,
+      view.headerHeight,
+    ]).toEqual([400, 300, 40, 20]);
+    expect(sheet.hitTest(1, 1)).toMatchObject({
+      rowViewportIndex: -1,
+      colViewportIndex: -1,
+      row: 0,
+      col: 0,
+      hitTestType: SheetArea.corner,
+    });
+    expect(sheet.hitTest(20, 20)).toMatchObject({
+      rowViewportIndex: null,
+      colViewportIndex: -1,
+      col: 0,
+      hitTestType: SheetArea.rowHeader,
+    });
+    expect(sheet.hitTest(40, 20)).toMatchObject({
+      rowViewportIndex: null,
+      colViewportIndex: null,
+      hitTestType: SheetArea.viewport,
+    });
+    expect(sheet.hitTest(41, 31)).toMatchObject({
+      rowViewportIndex: 1,
+      colViewportIndex: 1,
+      row: 0,
+      col: 0,
+      hitTestType: SheetArea.viewport,
+    });
+    expect(sheet.hitTest(100, 100)).toMatchObject({
+      rowViewportIndex: 1,
+      colViewportIndex: 1,
+      row: 4,
+      col: 0,
+      hitTestType: SheetArea.viewport,
+    });
+    expect(sheet.hitTest(200, 200)).toMatchObject({
+      rowViewportIndex: 1,
+      colViewportIndex: 1,
+      row: 9,
+      col: 2,
+      hitTestType: SheetArea.viewport,
+    });
+    expect(sheet.hitTest(300, 15)).toMatchObject({
+      rowViewportIndex: -1,
+      colViewportIndex: 1,
+      row: 0,
+      col: 4,
+      hitTestType: SheetArea.colHeader,
+    });
+    expect(sheet.hitTest(5, 60)).toMatchObject({
+      rowViewportIndex: 1,
+      colViewportIndex: -1,
+      row: 2,
+      col: 0,
+      hitTestType: SheetArea.rowHeader,
+    });
+    expect(sheet.hitTest(41, 301)).toMatchObject({
+      rowViewportIndex: null,
+      colViewportIndex: 1,
+      col: 0,
+      hitTestType: SheetArea.viewport,
+    });
     sheet.frozenRowCount(2);
     sheet.frozenColumnCount(1);
-    expect(sheet.hitTest(41, 25)).toMatchObject({ rowViewportIndex: 0, colViewportIndex: 0, row: 0, col: 0, hitTestType: SheetArea.viewport });
-    expect(sheet.hitTest(103, 31)).toMatchObject({ rowViewportIndex: 0, colViewportIndex: 1, row: 0, col: 1, hitTestType: SheetArea.viewport });
-    expect(sheet.hitTest(41, 71)).toMatchObject({ rowViewportIndex: 1, colViewportIndex: 0, row: 2, col: 0, hitTestType: SheetArea.viewport });
-    expect(sheet.hitTest(103, 71)).toMatchObject({ rowViewportIndex: 1, colViewportIndex: 1, row: 2, col: 1, hitTestType: SheetArea.viewport });
-    expect(sheet.hitTest(20, 31)).toMatchObject({ rowViewportIndex: 0, colViewportIndex: -1, row: 0, col: 0, hitTestType: SheetArea.rowHeader });
+    expect(sheet.hitTest(41, 25)).toMatchObject({
+      rowViewportIndex: 0,
+      colViewportIndex: 0,
+      row: 0,
+      col: 0,
+      hitTestType: SheetArea.viewport,
+    });
+    expect(sheet.hitTest(103, 31)).toMatchObject({
+      rowViewportIndex: 0,
+      colViewportIndex: 1,
+      row: 0,
+      col: 1,
+      hitTestType: SheetArea.viewport,
+    });
+    expect(sheet.hitTest(41, 71)).toMatchObject({
+      rowViewportIndex: 1,
+      colViewportIndex: 0,
+      row: 2,
+      col: 0,
+      hitTestType: SheetArea.viewport,
+    });
+    expect(sheet.hitTest(103, 71)).toMatchObject({
+      rowViewportIndex: 1,
+      colViewportIndex: 1,
+      row: 2,
+      col: 1,
+      hitTestType: SheetArea.viewport,
+    });
+    expect(sheet.hitTest(20, 31)).toMatchObject({
+      rowViewportIndex: 0,
+      colViewportIndex: -1,
+      row: 0,
+      col: 0,
+      hitTestType: SheetArea.rowHeader,
+    });
     workbook.destroy();
   });
 });

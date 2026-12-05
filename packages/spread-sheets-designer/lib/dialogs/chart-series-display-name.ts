@@ -13,7 +13,13 @@ export function displayName(designer: Designer, ref: string): string {
     : designer.getWorkbook()?.getActiveSheet?.();
   if (!sheet) return ref;
   let col = 0;
-  for (const ch of match[2].toUpperCase()) col = col * 26 + (ch.charCodeAt(0) - 64);
-  const value = sheet.getValue(Math.max(0, Number(match[3]) - 1), Math.max(0, col - 1));
-  return value === null || value === undefined || value === '' ? ref : String(value);
+  for (const ch of match[2].toUpperCase())
+    col = col * 26 + (ch.charCodeAt(0) - 64);
+  const value = sheet.getValue(
+    Math.max(0, Number(match[3]) - 1),
+    Math.max(0, col - 1),
+  );
+  return value === null || value === undefined || value === ''
+    ? ref
+    : String(value);
 }

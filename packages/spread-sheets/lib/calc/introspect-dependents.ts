@@ -13,7 +13,12 @@ import { forEachIndexEntry } from './engine-deps.ts';
  * Row or column `-1` selects the whole column or row, the same wildcard the
  * trial answers for those arguments.
  */
-export function dependentsOfCell(engine: CalcEngine, sheet: Worksheet, row: number, col: number): CellsInfo[] {
+export function dependentsOfCell(
+  engine: CalcEngine,
+  sheet: Worksheet,
+  row: number,
+  col: number,
+): CellsInfo[] {
   // The trial writes a whole-column reference with row `-1` and a whole-row
   // reference with column `-1`, so `getDependents(-1, c)` means "every formula
   // that reads the whole column c" and `getDependents(r, -1)` the row version.
@@ -29,7 +34,13 @@ export function dependentsOfCell(engine: CalcEngine, sheet: Worksheet, row: numb
     const cell = engine.formulas.get(formulaKey);
     if (!cell) return;
     seen.add(formulaKey);
-    out.push({ row: cell.row, col: cell.col, rowCount: 1, colCount: 1, sheetName: cell.sheet.name() });
+    out.push({
+      row: cell.row,
+      col: cell.col,
+      rowCount: 1,
+      colCount: 1,
+      sheetName: cell.sheet.name(),
+    });
   };
   // 1. Direct single-cell references, in registration order. A link that comes
   // from a defined name is registered with the coordinates the name resolves to
@@ -50,7 +61,11 @@ export function dependentsOfCell(engine: CalcEngine, sheet: Worksheet, row: numb
       } else continue;
       const owner = engine.formulas.get(entry.key);
       if (!owner) continue;
-      matches.push({ order: owner.order, index: Number(id.slice(entry.key.length + 1)), key: owner.key });
+      matches.push({
+        order: owner.order,
+        index: Number(id.slice(entry.key.length + 1)),
+        key: owner.key,
+      });
     }
     matches.sort((a, b) => a.order - b.order || a.index - b.index);
     for (const item of matches) push(item.key);
@@ -58,20 +73,51 @@ export function dependentsOfCell(engine: CalcEngine, sheet: Worksheet, row: numb
   }
   // 2. Range references, ordered by the registration order of their formula.
   const sheetId = engine.sheetId(sheet);
-  const entries = new Map<string, { order: number; index: number; key: string }>();
-  const collect = (candidate: { id: string; key: string; r1: number; c1: number; r2: number; c2: number } | undefined): void => {
+  const entries = new Map<
+    string,
+    { order: number; index: number; key: string }
+  >();
+  const collect = (
+    candidate:
+      | {
+          id: string;
+          key: string;
+          r1: number;
+          c1: number;
+          r2: number;
+          c2: number;
+        }
+      | undefined,
+  ): void => {
     if (!candidate) return;
-    if (candidate.r1 > row || candidate.r2 < row || candidate.c1 > col || candidate.c2 < col) return;
+    if (
+      candidate.r1 > row ||
+      candidate.r2 < row ||
+      candidate.c1 > col ||
+      candidate.c2 < col
+    )
+      return;
     const formula = engine.formulas.get(candidate.key);
     if (!formula) return;
     const index = Number(candidate.id.slice(candidate.key.length + 1));
-    entries.set(candidate.id, { order: formula.order, index, key: candidate.key });
+    entries.set(candidate.id, {
+      order: formula.order,
+      index,
+      key: candidate.key,
+    });
   };
-  for (const entry of engine.columnRanges.get(sheetId)?.get(col) ?? []) collect(entry);
-  for (const entry of engine.singleRowRanges.get(sheetId)?.get(row) ?? []) collect(entry);
-  for (const entry of engine.rowBuckets.get(sheetId)?.get(Math.floor(row / 64)) ?? []) collect(entry);
+  for (const entry of engine.columnRanges.get(sheetId)?.get(col) ?? [])
+    collect(entry);
+  for (const entry of engine.singleRowRanges.get(sheetId)?.get(row) ?? [])
+    collect(entry);
+  for (const entry of engine.rowBuckets
+    .get(sheetId)
+    ?.get(Math.floor(row / 64)) ?? [])
+    collect(entry);
   for (const entry of engine.longRanges.get(sheetId) ?? []) collect(entry);
-  const ordered = [...entries.values()].sort((a, b) => a.order - b.order || a.index - b.index);
+  const ordered = [...entries.values()].sort(
+    (a, b) => a.order - b.order || a.index - b.index,
+  );
   for (const entry of ordered) push(entry.key);
   return out;
 }

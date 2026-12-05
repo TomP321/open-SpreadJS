@@ -12,7 +12,9 @@ export const pivotSourceApiMethods = {
     }
     return this.resolved?.ref ?? this.sourceInput;
   },
-  get dataSource(): string { return String(this.getSource()); },
+  get dataSource(): string {
+    return String(this.getSource());
+  },
   updateSource(source?: PivotSource): void {
     if (source !== undefined) this.sourceInput = source;
     this._buildCache();
@@ -20,10 +22,11 @@ export const pivotSourceApiMethods = {
   },
   getSourceFields(): ISourceFieldInfo[] {
     if (!this.resolved) return [];
-    return this.cache.fields.map(field => {
+    return this.cache.fields.map((field) => {
       const info: ISourceFieldInfo = { name: field.name };
-      if (this.derived.has(field.name)) info.fieldType = 1 /* isGroupField */;
-      else if (this.calcFields.has(field.name)) info.fieldType = 0; /* isCalcField */
+      if (this.derived.has(field.name)) info.fieldType = 1; /* isGroupField */
+      else if (this.calcFields.has(field.name))
+        info.fieldType = 0; /* isCalcField */
       return info;
     });
   },

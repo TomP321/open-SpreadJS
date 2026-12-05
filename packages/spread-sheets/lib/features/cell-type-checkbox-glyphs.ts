@@ -1,6 +1,12 @@
 import { canvasColor as resolveColor } from '../colors.ts';
 
-function drawCheckMark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, color: string): void {
+function drawCheckMark(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  color: string,
+): void {
   ctx.save();
   ctx.strokeStyle = resolveColor(color);
   ctx.lineWidth = Math.max(2, size / 7);
@@ -12,7 +18,13 @@ function drawCheckMark(ctx: CanvasRenderingContext2D, x: number, y: number, size
   ctx.stroke();
   ctx.restore();
 }
-function drawMixedMark(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, _color: string): void {
+function drawMixedMark(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  size: number,
+  _color: string,
+): void {
   ctx.fillStyle = '#008000';
   ctx.fillRect(x + size * 0.3, y + size * 0.3, size * 0.4, size * 0.4);
 }

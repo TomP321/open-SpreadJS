@@ -24,7 +24,10 @@ interface PainterMode {
 
 const modes = new WeakMap<object, PainterMode>();
 
-export function armFormatPainter(designer: Designer, sourceStyle: () => Style | null | undefined): void {
+export function armFormatPainter(
+  designer: Designer,
+  sourceStyle: () => Style | null | undefined,
+): void {
   const now = Date.now();
   const mode = modes.get(designer) ?? { armedAt: 0, repeat: false };
   if (designer._formatPainterStyle) {
@@ -58,6 +61,9 @@ export function formatPainterRepeats(designer: Designer): boolean {
 export function consumeFormatPainter(designer: Designer): void {
   if (formatPainterRepeats(designer)) return;
   const mode = modes.get(designer);
-  if (mode) { mode.armedAt = 0; mode.repeat = false; }
+  if (mode) {
+    mode.armedAt = 0;
+    mode.repeat = false;
+  }
   designer._formatPainterStyle = null;
 }

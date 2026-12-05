@@ -1,6 +1,6 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import type { ICommand } from "../types.ts";
-import { resolveText } from "../resolve.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import type { ICommand } from '../types.ts';
+import { resolveText } from '../resolve.ts';
 
 /**
  * Command Palette candidates: every command with a human-readable title, optionally
@@ -21,7 +21,7 @@ export function searchDesignerCommands(
     score: number;
   }[] = [];
   for (const [name, spec] of Object.entries(map ?? {})) {
-    if (!spec || name.startsWith("__") || /Group$/.test(name)) continue;
+    if (!spec || name.startsWith('__') || /Group$/.test(name)) continue;
     const raw = spec.title ?? spec.text;
     if (!raw) continue;
     const title = resolveText(raw, d.resources);
@@ -36,7 +36,11 @@ export function searchDesignerCommands(
     let score = -1;
     if (!normalizedQuery) score = 0;
     else if (lower.includes(normalizedQuery)) score = 2;
-    else if (bestFuzzyRun(lower, normalizedQuery) >= Math.min(3, normalizedQuery.length)) score = 1;
+    else if (
+      bestFuzzyRun(lower, normalizedQuery) >=
+      Math.min(3, normalizedQuery.length)
+    )
+      score = 1;
     if (score < 0) continue;
     matches.push({ name, title, iconClass: spec.iconClass, score });
   }

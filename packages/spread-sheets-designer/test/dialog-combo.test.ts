@@ -5,7 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { DialogCombo } from '../lib/dialogs/DialogCombo.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-const options = [{ text: 'Alpha', value: 10 }, { text: 'Beta', value: 20 }, { text: 'Gamma', value: 30 }];
+const options = [
+  { text: 'Alpha', value: 10 },
+  { text: 'Beta', value: 20 },
+  { text: 'Gamma', value: 30 },
+];
 let host: HTMLElement;
 let root: Root;
 
@@ -20,22 +24,52 @@ afterEach(() => {
 });
 
 function field(): HTMLElement {
-  const element = host.querySelector<HTMLElement>('[role=combobox][aria-label="Choice"]');
+  const element = host.querySelector<HTMLElement>(
+    '[role=combobox][aria-label="Choice"]',
+  );
   if (!element) throw new Error('Missing combo');
   return element;
 }
 function press(key: string): KeyboardEvent {
-  const keyCodes: Record<string, number> = { Tab: 9, Enter: 13, Escape: 27, ' ': 32, End: 35, Home: 36, ArrowUp: 38, ArrowDown: 40 };
-  const event = new KeyboardEvent('keydown', { key, keyCode: keyCodes[key], bubbles: true, cancelable: true });
+  const keyCodes: Record<string, number> = {
+    Tab: 9,
+    Enter: 13,
+    Escape: 27,
+    ' ': 32,
+    End: 35,
+    Home: 36,
+    ArrowUp: 38,
+    ArrowDown: 40,
+  };
+  const event = new KeyboardEvent('keydown', {
+    key,
+    keyCode: keyCodes[key],
+    bubbles: true,
+    cancelable: true,
+  });
   act(() => field().dispatchEvent(event));
   return event;
 }
 function active(): HTMLElement | null {
-  return document.getElementById(field().getAttribute('aria-activedescendant') ?? '');
+  return document.getElementById(
+    field().getAttribute('aria-activedescendant') ?? '',
+  );
 }
-function expanded(): string | null { return field().getAttribute('aria-expanded'); }
+function expanded(): string | null {
+  return field().getAttribute('aria-expanded');
+}
 function renderCombo(onChange = vi.fn(), disabled = false): void {
-  act(() => root.render(createElement(DialogCombo, { value: '20', options, ariaLabel: 'Choice', onChange, disabled })));
+  act(() =>
+    root.render(
+      createElement(DialogCombo, {
+        value: '20',
+        options,
+        ariaLabel: 'Choice',
+        onChange,
+        disabled,
+      }),
+    ),
+  );
 }
 
 describe('Ant Design dialog combo', () => {
@@ -43,10 +77,15 @@ describe('Ant Design dialog combo', () => {
     const onChange = vi.fn();
     const Fixture = () => {
       const [value, setValue] = useState<unknown>('20');
-      return createElement(DialogCombo, { value, options, ariaLabel: 'Choice', onChange: (next) => {
-        onChange(next);
-        setValue(next);
-      } });
+      return createElement(DialogCombo, {
+        value,
+        options,
+        ariaLabel: 'Choice',
+        onChange: (next) => {
+          onChange(next);
+          setValue(next);
+        },
+      });
     };
     act(() => root.render(createElement(Fixture)));
     act(() => field().focus());
@@ -54,10 +93,16 @@ describe('Ant Design dialog combo', () => {
     expect(field().textContent).toBe('Beta');
     press('ArrowDown');
     expect(expanded()).toBe('true');
-    const list = document.getElementById(field().getAttribute('aria-controls') ?? '');
+    const list = document.getElementById(
+      field().getAttribute('aria-controls') ?? '',
+    );
     expect(list?.getAttribute('role')).toBe('listbox');
     expect(list?.getAttribute('aria-label')).toBe('Choice');
-    expect([...list!.querySelectorAll('[role=option]')].map((option) => option.textContent)).toEqual(['Alpha', 'Beta', 'Gamma']);
+    expect(
+      [...list!.querySelectorAll('[role=option]')].map(
+        (option) => option.textContent,
+      ),
+    ).toEqual(['Alpha', 'Beta', 'Gamma']);
     expect(active()?.textContent).toBe('Beta');
     expect(active()?.getAttribute('aria-selected')).toBe('true');
     expect(document.activeElement).toBe(field());
@@ -112,7 +157,9 @@ describe('Ant Design dialog combo', () => {
   it('caret click, pointer selection, repeated current choice, outside click and disabled', () => {
     const onChange = vi.fn();
     renderCombo(onChange);
-    const caret = host.querySelector<HTMLButtonElement>('button:not([role=combobox])[aria-label="Choice"]')!;
+    const caret = host.querySelector<HTMLButtonElement>(
+      'button:not([role=combobox])[aria-label="Choice"]',
+    )!;
     expect(caret.tabIndex).toBe(-1);
     act(() => caret.click());
     expect(expanded()).toBe('true');
@@ -121,13 +168,21 @@ describe('Ant Design dialog combo', () => {
     expect(onChange).not.toHaveBeenCalled();
     expect(expanded()).toBe('false');
     act(() => field().click());
-    const last = Array.from(document.querySelectorAll<HTMLElement>('[role=option]')).find((item) => item.textContent === 'Gamma')!;
-    act(() => last.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })));
+    const last = Array.from(
+      document.querySelectorAll<HTMLElement>('[role=option]'),
+    ).find((item) => item.textContent === 'Gamma')!;
+    act(() =>
+      last.dispatchEvent(new MouseEvent('mouseover', { bubbles: true })),
+    );
     expect(active()).toBe(last);
     act(() => last.click());
     expect(onChange).toHaveBeenCalledExactlyOnceWith(30);
     act(() => field().click());
-    act(() => document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true })));
+    act(() =>
+      document.body.dispatchEvent(
+        new MouseEvent('mousedown', { bubbles: true }),
+      ),
+    );
     expect(expanded()).toBe('false');
     renderCombo(onChange, true);
     expect(field().tabIndex).toBe(-1);

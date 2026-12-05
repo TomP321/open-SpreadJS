@@ -27,25 +27,44 @@ function commitLiteral(text: string): unknown {
 }
 
 export function installFormulaCommit(d: Designer): void {
-  d.getWorkbook().commandManager().register('__designerFormulaCommit', {
-    canUndo: true,
-    execute: (_ctx: unknown, options: FormulaCommitCommand, isUndo: boolean) => {
-      const sheet = d._undoSheets.get(options.sheetKey);
-      if (!sheet) return false;
-      if (isUndo) { sheet.fromJSON(JSON.parse(options.before)); }
-      else {
-        const text = String(options.value ?? '');
-        if (text.startsWith('{=') && text.endsWith('}')) { // TASK 91: array formula committed from the bar
-          const range = options.array ?? { rowCount: 1, colCount: 1 };
-          sheet.setArrayFormula(options.row, options.col, range.rowCount, range.colCount, text.slice(2, -1));
+  d.getWorkbook()
+    .commandManager()
+    .register('__designerFormulaCommit', {
+      canUndo: true,
+      execute: (
+        _ctx: unknown,
+        options: FormulaCommitCommand,
+        isUndo: boolean,
+      ) => {
+        const sheet = d._undoSheets.get(options.sheetKey);
+        if (!sheet) return false;
+        if (isUndo) {
+          sheet.fromJSON(JSON.parse(options.before));
+        } else {
+          const text = String(options.value ?? '');
+          if (text.startsWith('{=') && text.endsWith('}')) {
+            // TASK 91: array formula committed from the bar
+            const range = options.array ?? { rowCount: 1, colCount: 1 };
+            sheet.setArrayFormula(
+              options.row,
+              options.col,
+              range.rowCount,
+              range.colCount,
+              text.slice(2, -1),
+            );
+          } else if (text.startsWith('='))
+            sheet.setFormula(options.row, options.col, text);
+          else {
+            sheet.setFormula(options.row, options.col, null);
+            sheet.setValue(
+              options.row,
+              options.col,
+              text === '' ? null : commitLiteral(text),
+            );
+          }
         }
-        else if (text.startsWith('=')) sheet.setFormula(options.row, options.col, text); else {
-          sheet.setFormula(options.row, options.col, null);
-          sheet.setValue(options.row, options.col, text === '' ? null : commitLiteral(text));
-        }
-      }
-      d.invalidate();
-      return true;
-    },
-  });
+        d.invalidate();
+        return true;
+      },
+    });
 }

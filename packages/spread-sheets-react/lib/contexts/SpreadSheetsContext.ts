@@ -6,7 +6,11 @@ import type { GC } from '@mescius/spread-sheets';
  * dell’host, oppure undefined fuori da uno SpreadSheetsProvider. Preferisci
  * useSpreadSheets per verificare il provider; le modifiche alle celle non sostituiscono il valore del context.
  */
-export const SpreadSheetsContext = createContext<GC.Spread.Sheets.Workbook | null | undefined>(undefined);
+export const SpreadSheetsContext = createContext<
+  GC.Spread.Sheets.Workbook | null | undefined
+>(undefined);
 
 /** Context interno di scrittura, volutamente non esposto dal barrel pubblico. */
-export const SpreadSheetsWriterContext = createContext<((workbook: GC.Spread.Sheets.Workbook | null) => void) | undefined>(undefined);
+export const SpreadSheetsWriterContext = createContext<
+  ((workbook: GC.Spread.Sheets.Workbook | null) => void) | undefined
+>(undefined);

@@ -22,14 +22,22 @@ export class CustomDocPropsManager {
     return this.records.get(name);
   }
   /** Inserisce o sostituisce una proprietà; i nomi vuoti e i valori undefined vengono ignorati. Le date sono conservate nel passaggio da e verso JSON come stringhe ISO. @remarks Non implementato: proprietà di destinazione del collegamento. */
-  add(propName: string, value: string | number | boolean | Date | undefined, isLinkTarget?: boolean): void {
+  add(
+    propName: string,
+    value: string | number | boolean | Date | undefined,
+    isLinkTarget?: boolean,
+  ): void {
     const name = String(propName ?? '');
     if (!name || value === undefined) return;
     // A link-target property is stored outside the custom-property list the trial
     // exposes through `all`/`get`/JSON, so it is not visible here either.
     if (isLinkTarget) return;
     const stored =
-      typeof value === 'number' || typeof value === 'boolean' || value instanceof Date ? value : String(value);
+      typeof value === 'number' ||
+      typeof value === 'boolean' ||
+      value instanceof Date
+        ? value
+        : String(value);
     const property: CustomDocumentProperty = { name, value: stored };
     const existing = this.records.get(name);
     if (!existing) {
@@ -49,7 +57,8 @@ export class CustomDocPropsManager {
   }
   /** Legge gli oggetti delle proprietà memorizzate (undefined se vuoto), oppure sostituisce l’intero elenco e rinumera i relativi record JSON. */
   all(props?: CustomDocumentProperty[]): CustomDocumentProperty[] | undefined {
-    if (props === undefined) return this.props.size ? [...this.props.values()] : undefined;
+    if (props === undefined)
+      return this.props.size ? [...this.props.values()] : undefined;
     const next = new Map<string, CustomDocumentProperty>();
     const nextRecords = new Map<string, JsonRecord>();
     // The trial renumbers the records from 2 whenever the list is replaced.
@@ -87,11 +96,16 @@ export class CustomDocPropsManager {
   }
   /** @internal `docPropsCustom` records, `undefined` while there are none. */
   _toJSON(): JsonRecord[] | undefined {
-    return this.records.size ? [...this.records.values()].map((record) => clone(record)) : undefined;
+    return this.records.size
+      ? [...this.records.values()].map((record) => clone(record))
+      : undefined;
   }
   /** @internal Reads imported `docPropsCustom` records back into the store. */
   _fromJSON(records: unknown): void {
     // The helper operates on the original private state, not a copy.
-    restoreCustomDocProps.call(this as unknown as ThisParameterType<typeof restoreCustomDocProps>, records);
+    restoreCustomDocProps.call(
+      this as unknown as ThisParameterType<typeof restoreCustomDocProps>,
+      records,
+    );
   }
 }

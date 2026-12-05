@@ -49,6 +49,7 @@ Le istanze acquisiscono le risorse in inizializzazione: una registrazione
 successiva non aggiorna automaticamente il ribbon e i dialoghi già montati.
 
 **Wrong:**
+
 ```ts
 import { Designer } from '@sheetsmith/spread-sheets-designer';
 
@@ -57,6 +58,7 @@ await import('@sheetsmith/spread-sheets-designer-resources-en');
 ```
 
 **Correct:**
+
 ```ts
 import { Designer } from '@sheetsmith/spread-sheets-designer';
 import '@sheetsmith/spread-sheets-designer-resources-en';
@@ -74,11 +76,13 @@ inizializzazione prima del mount del wrapper, non in un effect.
 L'import di un modulo già valutato non riesegue il suo side effect.
 
 **Wrong:**
+
 ```ts
 await import('@sheetsmith/spread-sheets-designer-resources-en'); // già caricato
 ```
 
 **Correct:**
+
 ```ts
 import { getResources, setResources } from '@sheetsmith/spread-sheets-designer';
 import { resources } from '@sheetsmith/spread-sheets-designer-resources-en';
@@ -98,6 +102,7 @@ lingua live: in inizializzazione le risorse presenti nel namespace
 non una copia. Tratta anche il risultato di `getResources()` in sola lettura.
 
 **Wrong:**
+
 ```ts
 import { resources } from '@sheetsmith/spread-sheets-designer-resources-en';
 
@@ -105,6 +110,7 @@ resources.ribbon.home.bold = 'Custom bold';
 ```
 
 **Correct:**
+
 ```ts
 import { setResources } from '@sheetsmith/spread-sheets-designer';
 

@@ -1,5 +1,12 @@
 import { define, type DefinedFunction } from './common.ts';
-import { dateArg, basisArg, isErr, validSerial, roundDate, numericResult } from './financial-bond-arguments.ts';
+import {
+  dateArg,
+  basisArg,
+  isErr,
+  validSerial,
+  roundDate,
+  numericResult,
+} from './financial-bond-arguments.ts';
 import { error, ErrorCode } from '../values.ts';
 import { yearBasis, basisDays } from './financial-bond-calendar.ts';
 
@@ -11,7 +18,8 @@ export const FINANCIAL_ACCRUAL_FUNCTIONS: DefinedFunction[] = [
     if (isErr(issue)) return issue;
     if (isErr(settlement)) return settlement;
     if (isErr(basis)) return basis;
-    if (!validSerial(issue) || !validSerial(settlement)) return error(ErrorCode.num);
+    if (!validSerial(issue) || !validSerial(settlement))
+      return error(ErrorCode.num);
     const issueDate = roundDate(issue);
     const settlementDate = roundDate(settlement);
     const rate = args.number(2);
@@ -33,11 +41,17 @@ export const FINANCIAL_ACCRUAL_FUNCTIONS: DefinedFunction[] = [
     if (isErr(firstCoupon)) return firstCoupon;
     if (isErr(settlement)) return settlement;
     if (isErr(basis)) return basis;
-    if (!validSerial(issue) || !validSerial(firstCoupon) || !validSerial(settlement)) return error(ErrorCode.num);
+    if (
+      !validSerial(issue) ||
+      !validSerial(firstCoupon) ||
+      !validSerial(settlement)
+    )
+      return error(ErrorCode.num);
     const rate = args.number(3);
     const par = args.isMissing(4) ? 1000 : args.number(4);
     const frequency = Math.trunc(args.number(5));
-    if (frequency !== 1 && frequency !== 2 && frequency !== 4) return error(ErrorCode.num);
+    if (frequency !== 1 && frequency !== 2 && frequency !== 4)
+      return error(ErrorCode.num);
     const issueDate = roundDate(issue);
     const settlementDate = roundDate(settlement);
     const b = yearBasis(basis, issueDate, settlementDate);

@@ -1,6 +1,10 @@
 import type { PastedCell, PastedCellStyle } from './paste-excel-types.ts';
 import { styleRules } from './paste-excel-rules.ts';
-import { PASTE_FONT_SIZE, PASTE_FONT_FAMILY, pasteFontBrowserDefault } from './paste-excel-font.ts';
+import {
+  PASTE_FONT_SIZE,
+  PASTE_FONT_FAMILY,
+  pasteFontBrowserDefault,
+} from './paste-excel-font.ts';
 import { cellText, pastedCellStyle } from './paste-excel-cell.ts';
 
 /**
@@ -37,35 +41,61 @@ export function parseExcelHtml(html: string): PastedCell[][] | null {
     };
     let col = 0;
     for (const td of [...rows[index].querySelectorAll('td,th')]) {
-      while (pending.get(col)) { // covered by a rowspan from an earlier row: style only
+      while (pending.get(col)) {
+        // covered by a rowspan from an earlier row: style only
         const owner = pending.get(col)!;
         put(col, { text: null, style: owner.style });
-        if (owner.rows > 1) pending.set(col, { rows: owner.rows - 1, style: owner.style });
+        if (owner.rows > 1)
+          pending.set(col, { rows: owner.rows - 1, style: owner.style });
         else pending.delete(col);
         col++;
       }
-      const span = Math.max(1, Math.min(16384, Number(td.getAttribute('colspan') ?? 1) || 1));
-      const spanRows = Math.max(1, Math.min(1048576, Number(td.getAttribute('rowspan') ?? 1) || 1));
-      const style = pastedCellStyle(td, elementRules, rules, flavor, pasteDefault);
+      const span = Math.max(
+        1,
+        Math.min(16384, Number(td.getAttribute('colspan') ?? 1) || 1),
+      );
+      const spanRows = Math.max(
+        1,
+        Math.min(1048576, Number(td.getAttribute('rowspan') ?? 1) || 1),
+      );
+      const style = pastedCellStyle(
+        td,
+        elementRules,
+        rules,
+        flavor,
+        pasteDefault,
+      );
       const text = cellText(td);
       // Excel marks the cells covered by a merge with `mso-data-placement:same-cell`: never a value.
-      const sameCell = /mso-data-placement\s*:\s*same-cell/i.test(td.getAttribute('style') ?? '');
-      put(col, { text: sameCell || !text ? null : text, style, ...(span > 1 || spanRows > 1 ? { span: { rowCount: spanRows, colCount: span } } : {}) });
+      const sameCell = /mso-data-placement\s*:\s*same-cell/i.test(
+        td.getAttribute('style') ?? '',
+      );
+      put(col, {
+        text: sameCell || !text ? null : text,
+        style,
+        ...(span > 1 || spanRows > 1
+          ? { span: { rowCount: spanRows, colCount: span } }
+          : {}),
+      });
       for (let c = col + 1; c < col + span; c++) put(c, { text: null, style });
-      if (spanRows > 1) for (let c = col; c < col + span; c++) pending.set(c, { rows: spanRows - 1, style });
+      if (spanRows > 1)
+        for (let c = col; c < col + span; c++)
+          pending.set(c, { rows: spanRows - 1, style });
       col += span;
     }
     // Trailing rowspan coverage (a merged cell wider than the row's own cells).
     while (pending.get(col)) {
       const owner = pending.get(col)!;
       put(col, { text: null, style: owner.style });
-      if (owner.rows > 1) pending.set(col, { rows: owner.rows - 1, style: owner.style });
+      if (owner.rows > 1)
+        pending.set(col, { rows: owner.rows - 1, style: owner.style });
       else pending.delete(col);
       col++;
     }
     width = Math.max(width, line.length);
     grid.push(line);
   }
-  for (const line of grid) while (line.length < width) line.push({ text: null });
+  for (const line of grid)
+    while (line.length < width) line.push({ text: null });
   return grid;
 }

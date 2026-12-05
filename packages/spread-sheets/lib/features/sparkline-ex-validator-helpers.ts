@@ -1,30 +1,46 @@
 import type { SlotAccess } from './sparkline-ex-slots.ts';
 import type { EvalContext } from '../calc/evaluate.ts';
 /** Trial-observed argument-shape checks; failures evaluate to `#VALUE!`. */
-export type Validator = (slots: SlotAccess, ctx?: EvalContext, nearData?: boolean) => boolean;
+export type Validator = (
+  slots: SlotAccess,
+  ctx?: EvalContext,
+  nearData?: boolean,
+) => boolean;
 
 /** A data range's first column holds dates or nothing; other values are invalid. */
-export const dateRangeValidator = (index: number): Validator => (slots) => {
-  const rows = slots.rows(index);
-  if (!rows) return false;
-  return rows.every((row) => row[0] === null || row[0] === undefined || row[0] === '' || row[0] instanceof Date);
-};
+export const dateRangeValidator =
+  (index: number): Validator =>
+  (slots) => {
+    const rows = slots.rows(index);
+    if (!rows) return false;
+    return rows.every(
+      (row) =>
+        row[0] === null ||
+        row[0] === undefined ||
+        row[0] === '' ||
+        row[0] instanceof Date,
+    );
+  };
 
 /** `pointIndex` is one scalar: a literal or a single cell. */
-export const singleValueValidator = (index: number): Validator => (slots) => {
-  const rows = slots.rows(index);
-  if (!rows) return true;
-  return rows.length === 1 && rows[0].length === 1;
-};
+export const singleValueValidator =
+  (index: number): Validator =>
+  (slots) => {
+    const rows = slots.rows(index);
+    if (!rows) return true;
+    return rows.length === 1 && rows[0].length === 1;
+  };
 
 /** A slot must be numeric (text values are invalid). */
-export const numericValidator = (index: number): Validator => (slots) => {
-  const value = slots.raw(index);
-  if (value instanceof Date) return false;
-  if (typeof value === 'string') return value.trim() !== '' && Number.isFinite(Number(value));
-  return typeof value === 'number' && Number.isFinite(value);
-};
-
+export const numericValidator =
+  (index: number): Validator =>
+  (slots) => {
+    const value = slots.raw(index);
+    if (value instanceof Date) return false;
+    if (typeof value === 'string')
+      return value.trim() !== '' && Number.isFinite(Number(value));
+    return typeof value === 'number' && Number.isFinite(value);
+  };
 
 /** TASK 124 (measured): a multi-cell reference in the first slot is invalid
  * (MONTHSPARKLINE(A1:A3,1,2) -> #VALUE!), a single cell reference passes through. */

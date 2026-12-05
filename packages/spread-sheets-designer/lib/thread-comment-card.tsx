@@ -13,7 +13,12 @@ interface ThreadCommentCardProps {
   onExpand: () => void;
 }
 
-export const ThreadCommentCard: FC<ThreadCommentCardProps> = ({ thread, selected, expanded, onExpand }) => {
+export const ThreadCommentCard: FC<ThreadCommentCardProps> = ({
+  thread,
+  selected,
+  expanded,
+  onExpand,
+}) => {
   const designer = useDesigner();
   const panelText = useDockPanelText();
   const { token } = theme.useToken();
@@ -29,16 +34,45 @@ export const ThreadCommentCard: FC<ThreadCommentCardProps> = ({ thread, selected
   return (
     <div className="gc-threaded-comment-panel-item">
       <div className="gc-ui-threaded-comment-container">
-        <Card size="small" hoverable onClick={handleSelect}
-          style={{ borderColor: selected ? token.colorPrimary : token.colorBorderSecondary,
-            background: thread.resolved() ? token.colorFillAlter : token.colorBgContainer }}>
+        <Card
+          size="small"
+          hoverable
+          onClick={handleSelect}
+          style={{
+            borderColor: selected
+              ? token.colorPrimary
+              : token.colorBorderSecondary,
+            background: thread.resolved()
+              ? token.colorFillAlter
+              : token.colorBgContainer,
+          }}
+        >
           <Flex align="start" justify="space-between" gap="small">
             {shown[0] && <ThreadReplyRow reply={shown[0]} />}
-            <Button type="link" size="small" aria-pressed={selected} onClick={(event) => { event.stopPropagation(); handleSelect(); }}>{address}</Button>
+            <Button
+              type="link"
+              size="small"
+              aria-pressed={selected}
+              onClick={(event) => {
+                event.stopPropagation();
+                handleSelect();
+              }}
+            >
+              {address}
+            </Button>
           </Flex>
-          {shown.slice(1).map((reply, index) => <ThreadReplyRow key={index} reply={reply} />)}
+          {shown.slice(1).map((reply, index) => (
+            <ThreadReplyRow key={index} reply={reply} />
+          ))}
           {replies.length > 1 && !expanded && (
-            <Button type="link" size="small" onClick={(event) => { event.stopPropagation(); onExpand(); }}>
+            <Button
+              type="link"
+              size="small"
+              onClick={(event) => {
+                event.stopPropagation();
+                onExpand();
+              }}
+            >
               {panelText('seeMore', 'See more comments')}
             </Button>
           )}

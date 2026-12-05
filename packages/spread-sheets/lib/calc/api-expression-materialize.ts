@@ -9,8 +9,14 @@ function materialize(raw: unknown): Expression {
   const record = raw as Record<string, unknown>;
   const expression = new Expression(Number(record.type ?? 0));
   for (const [key, value] of Object.entries(record)) {
-    if (key === 'arguments' && Array.isArray(value)) expression[key] = value.map(materialize);
-    else if (key === 'left' || key === 'right' || key === 'argument' || key === 'callee')
+    if (key === 'arguments' && Array.isArray(value))
+      expression[key] = value.map(materialize);
+    else if (
+      key === 'left' ||
+      key === 'right' ||
+      key === 'argument' ||
+      key === 'callee'
+    )
       expression[key] = value ? materialize(value) : value;
     else expression[key] = value;
   }
@@ -38,7 +44,10 @@ export function formulaToExpression(
 ): Expression {
   void baseRow;
   void baseColumn;
-  const ast = parseFormula(formula, { r1c1: useR1C1, language: getActiveCalcLanguagePackage() });
+  const ast = parseFormula(formula, {
+    r1c1: useR1C1,
+    language: getActiveCalcLanguagePackage(),
+  });
   const engine = engineOf(context);
   const raw = engine?.astToExpression(ast) ?? plainExpression(ast);
   return materialize(raw);

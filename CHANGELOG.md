@@ -12,7 +12,6 @@ All notable changes to the Sheetsmith packages. The format follows
 
 - **BREAKING (STD-05)**: the three Designer CSS entry points now ship the same structural styles, not a light/dark UI palette. Before: `designer.setTheme({ colorBrandBackground: '#217346' })` or importing `<file-prefix>.sheets.designer.dark.min.css` styled the Designer chrome. After: `designer.setConfigProviderTheme({ token: { colorPrimary: '#217346' } })` for the standalone Designer, or `<ConfigProvider theme={{ token: { colorPrimary: '#217346' }, algorithm: theme.darkAlgorithm }}><Designer /></ConfigProvider>` for React. The effective consumer theme takes precedence over the imperative theme, followed by Ant Design defaults; `setTheme(Partial<ITheme> | null)` and `getTheme(): ITheme` retain all historical keys, merge/reset semantics and explicit non-default host CSS overrides for extensions, but none of the legacy color, radius or shadow keys restyles the Ant Design UI. Workbook formatting, canvas theme and CSS filenames are unchanged. See [Designer theme migration](docs/MIGRATION.md#designer-theme-std-05).
 
-
 - Minify CommonJS and add-on script-tag builds while preserving the module API names; leave ESM unminified for safe downstream bundling and tree shaking; mark pure internals and the React module entries as tree-shakeable without dropping registration scripts or CSS. Before → after: `import { GC } from '@sheetsmith/spread-sheets'`, `require('@sheetsmith/spread-sheets')`, `import '@sheetsmith/spread-sheets-io'` and existing CSS/script-tag URLs retain the same interface, with smaller production bundles and no migration. Explicit imports of the React script-tag now preserve its global registration when bundled.
 
 - Build all 19 packages with Vite library mode and vite-plugin-dts instead of tsup. Consumer entry points are unchanged: e.g. `import { GC } from '@sheetsmith/spread-sheets'`, `require('@sheetsmith/spread-sheets')`, `import { SpreadSheets } from '@sheetsmith/spread-sheets-react'`, `import '@sheetsmith/spread-sheets-io'` and the existing script-tag URLs. Bundle sizes and internal chunk filenames change; no consumer migration is required for the bundler change.
@@ -428,14 +427,14 @@ Performance (TASK 119)
 - Measured on a 50,000 × 20 Italian workbook (5,000 formulas, table, conditional formats,
   filters), same harness on both sides (median of 3):
 
-  | step | official | ours |
-  |---|---|---|
-  | open .xlsx → first paint | 3.5 s | 3.9 s (was 8.8 s) |
-  | wheel 10,000 rows down / up | 38 / 44 s | 28 / 29 s (was 116 / 112 s) |
-  | sort 1 key | 6.1 s | 1.8 s |
-  | recalc 5,000 formulas | 281 ms | 98 ms |
-  | copy / paste 10,000 × 20 | 24 / 26 s | 9 / 8 s |
-  | export .xlsx | 11.5 s | faster than the official (was 16.7 s) |
+  | step                        | official  | ours                                  |
+  | --------------------------- | --------- | ------------------------------------- |
+  | open .xlsx → first paint    | 3.5 s     | 3.9 s (was 8.8 s)                     |
+  | wheel 10,000 rows down / up | 38 / 44 s | 28 / 29 s (was 116 / 112 s)           |
+  | sort 1 key                  | 6.1 s     | 1.8 s                                 |
+  | recalc 5,000 formulas       | 281 ms    | 98 ms                                 |
+  | copy / paste 10,000 × 20    | 24 / 26 s | 9 / 8 s                               |
+  | export .xlsx                | 11.5 s    | faster than the official (was 16.7 s) |
 
 - Fixes: batched wheel-scroll repaint, the xlsx export no longer re-walks every cell, import
   memoisations.

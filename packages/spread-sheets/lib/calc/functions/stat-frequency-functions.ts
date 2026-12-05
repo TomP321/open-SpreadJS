@@ -1,10 +1,18 @@
-import { define, numbers, NUMBER_MODES, numeric, type DefinedFunction } from './common.ts';
+import {
+  define,
+  numbers,
+  NUMBER_MODES,
+  numeric,
+  type DefinedFunction,
+} from './common.ts';
 import { error, ErrorCode, CalcArray } from '../values.ts';
 import { mean } from './stat-moments.ts';
 
 export const STAT_FREQUENCY_FUNCTIONS: DefinedFunction[] = [
   define('TRIMMEAN', 2, 2, (args, ctx) => {
-    const values = numbers(args, ctx, NUMBER_MODES.a, 0, 1).sort((a, b) => a - b);
+    const values = numbers(args, ctx, NUMBER_MODES.a, 0, 1).sort(
+      (a, b) => a - b,
+    );
     const percent = args.number(1);
     if (percent < 0 || percent >= 1) return error(ErrorCode.num);
     if (!values.length) return error(ErrorCode.num);
@@ -32,7 +40,8 @@ export const STAT_FREQUENCY_FUNCTIONS: DefinedFunction[] = [
     const sortedCounts = sortedBins.map((limit, index) => {
       const low = index === 0 ? -Infinity : sortedBins[index - 1]!;
       let count = 0;
-      for (const value of sortedData) if (value > low && value <= limit) count++;
+      for (const value of sortedData)
+        if (value > low && value <= limit) count++;
       return count;
     });
     const consumed = new Map<number, number>();
@@ -48,7 +57,8 @@ export const STAT_FREQUENCY_FUNCTIONS: DefinedFunction[] = [
       return 0;
     });
     let overflow = 0;
-    for (const value of sortedData) if (value > sortedBins[sortedBins.length - 1]!) overflow++;
+    for (const value of sortedData)
+      if (value > sortedBins[sortedBins.length - 1]!) overflow++;
     if (!ctx.host.allowDynamicArray()) return counts[0]!;
     return new CalcArray([...counts, overflow].map((count) => [count]));
   }),

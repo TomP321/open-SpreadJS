@@ -9,15 +9,28 @@ import { commandModifier } from './platform.ts';
  * cell selection stays untouched (the trial's Group button and chord are inert there —
  * `.probe/t158/probe-official5.mjs` `group_cellsel`).
  */
-export function designerOutlineChord(designer: Designer, event: KeyboardEvent): boolean {
+export function designerOutlineChord(
+  designer: Designer,
+  event: KeyboardEvent,
+): boolean {
   // Keyboard events originate in the DOM; EventTarget does not declare element methods.
   const target = event.target as HTMLElement | null;
-  if (target?.closest?.('.gc-designer-dialog, .gc-designer-modal, .gc-designer-modeless, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette')) return false;
-  if (designer.saveFileDialog && target?.closest?.('[role="dialog"], [role="listbox"]')) return false;
+  if (
+    target?.closest?.(
+      '.gc-designer-dialog, .gc-designer-modal, .gc-designer-modeless, .gc-designer-sheet-dialog, .gc-designer-message-box, .gc-command-palette',
+    )
+  )
+    return false;
+  if (
+    designer.saveFileDialog &&
+    target?.closest?.('[role="dialog"], [role="listbox"]')
+  )
+    return false;
   if (!event.shiftKey || !event.altKey || commandModifier(event)) return false;
   if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return false;
   // The chord also supports partial workbook facades with an optional active-sheet getter.
-  const workbook = designer.getWorkbook() as { getActiveSheet?: () => WorksheetLike } | undefined;
+  const workbook = designer.getWorkbook() as
+    { getActiveSheet?: () => WorksheetLike } | undefined;
   const sheet = workbook?.getActiveSheet?.();
   if (!sheet) return false;
   event.preventDefault();
@@ -39,7 +52,18 @@ export function designerOutlineChord(designer: Designer, event: KeyboardEvent): 
 }
 
 interface WorksheetLike {
-  rowOutlines: { group(index: number, count: number): void; ungroupRange(index: number, count: number): void };
-  columnOutlines: { group(index: number, count: number): void; ungroupRange(index: number, count: number): void };
-  getSelections?(): { row: number; col: number; rowCount: number; colCount: number }[];
+  rowOutlines: {
+    group(index: number, count: number): void;
+    ungroupRange(index: number, count: number): void;
+  };
+  columnOutlines: {
+    group(index: number, count: number): void;
+    ungroupRange(index: number, count: number): void;
+  };
+  getSelections?(): {
+    row: number;
+    col: number;
+    rowCount: number;
+    colCount: number;
+  }[];
 }

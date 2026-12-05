@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <title>drop-in sample (e) script tags / window.GC</title>
-    <link rel="stylesheet" href="./node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
+    <link
+      rel="stylesheet"
+      href="./node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css"
+    />
   </head>
   <body>
     <div id="sheet" style="width: 980px; height: 480px"></div>
@@ -29,18 +32,29 @@
         sheet.setFormula(3, 1, '=SUM(B2:B3)');
         sheet.setFormatter(1, 1, '#,##0');
         sheet.setFormatter(3, 1, '#,##0');
-        sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 360, 8, 420, 260, 'A1:B3');
+        sheet.charts.add(
+          'UnitsChart',
+          GC.Spread.Sheets.Charts.ChartType.columnClustered,
+          360,
+          8,
+          420,
+          260,
+          'A1:B3',
+        );
         sheet.resumePaint();
         window.__RESULT__ = {
           globalGCType: typeof GC,
           workbookCtorType: typeof GC.Spread.Sheets.Workbook,
-          ioMethods: ['import', 'export', 'open', 'save'].map(function (name) { return typeof workbook[name]; }),
+          ioMethods: ['import', 'export', 'open', 'save'].map(function (name) {
+            return typeof workbook[name];
+          }),
           sheetName: sheet.name(),
           formulaValue: sheet.getValue(3, 1),
           formattedTotal: sheet.getText(3, 1),
           chartCount: sheet.charts.all().length,
           hostClasses: Array.prototype.slice.call(host.classList),
-          findControlIsWorkbook: GC.Spread.Sheets.findControl(host) === workbook
+          findControlIsWorkbook:
+            GC.Spread.Sheets.findControl(host) === workbook,
         };
         window.__READY__ = true;
       })();

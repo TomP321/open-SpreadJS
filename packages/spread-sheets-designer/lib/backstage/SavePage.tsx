@@ -15,14 +15,30 @@ export const SavePage: FC<BackstagePageProps> = ({ active }) => {
   if (!active) return null;
   return (
     <Flex vertical align="start" className="gc-designer-backstage-setting-page">
-      <Typography.Title level={4}>{bs('sjsFile', 'SpreadJS File (.sjs)')}</Typography.Title>
-      <BackstageFlags items={SAVE_FLAGS} value={flags} onChange={setFlags} groupStarts={SAVE_GROUP_STARTS} />
+      <Typography.Title level={4}>
+        {bs('sjsFile', 'SpreadJS File (.sjs)')}
+      </Typography.Title>
+      <BackstageFlags
+        items={SAVE_FLAGS}
+        value={flags}
+        onChange={setFlags}
+        groupStarts={SAVE_GROUP_STARTS}
+      />
       <Flex align="center" className="gc-designer-backstage-file-name-row">
-        <Input aria-label="saveFileName" value={fileName} placeholder={bs('fileName', 'File name')}
-          onChange={(event) => setFileName(event.target.value)} />
+        <Input
+          aria-label="saveFileName"
+          value={fileName}
+          placeholder={bs('fileName', 'File name')}
+          onChange={(event) => setFileName(event.target.value)}
+        />
         <span className="gc-designer-backstage-file-extension">.sjs</span>
       </Flex>
-      <Button className="gc-designer-backstage-save-button" onClick={() => void saveWorkbookFile(d, fileName, flags)}>{bs('saveButton', 'Save')}</Button>
+      <Button
+        className="gc-designer-backstage-save-button"
+        onClick={() => void saveWorkbookFile(d, fileName, flags)}
+      >
+        {bs('saveButton', 'Save')}
+      </Button>
     </Flex>
   );
 };

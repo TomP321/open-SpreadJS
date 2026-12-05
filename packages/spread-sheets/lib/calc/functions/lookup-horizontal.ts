@@ -1,5 +1,13 @@
 import { Args, EvalContext } from '../evaluate.ts';
-import { Value, isError, ReferenceValue, CalcArray, error, ErrorCode, ScalarValue } from '../values.ts';
+import {
+  Value,
+  isError,
+  ReferenceValue,
+  CalcArray,
+  error,
+  ErrorCode,
+  ScalarValue,
+} from '../values.ts';
 import { matrixOf, approximateIndex, exactMatch } from './lookup-compare.ts';
 
 export function hlookupValue(args: Args, ctx: EvalContext): Value {
@@ -7,7 +15,8 @@ export function hlookupValue(args: Args, ctx: EvalContext): Value {
   if (isError(lookup)) return lookup;
   // TASK 124 (measured): table_array must be a reference or array (HLOOKUP(1,2,3) -> #VALUE!).
   const rawTable = args.value(1);
-  if (!(rawTable instanceof ReferenceValue) && !(rawTable instanceof CalcArray)) return error(ErrorCode.value);
+  if (!(rawTable instanceof ReferenceValue) && !(rawTable instanceof CalcArray))
+    return error(ErrorCode.value);
   const table = matrixOf(args, ctx, 1);
   const rowCount = table.rowCount;
   const colCount = table.colCount;

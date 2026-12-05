@@ -1,17 +1,31 @@
 import { define, type DefinedFunction } from './common.ts';
-import { dateArg, basisArg, isErr, validSerial, roundDate, numericResult } from './financial-bond-arguments.ts';
+import {
+  dateArg,
+  basisArg,
+  isErr,
+  validSerial,
+  roundDate,
+  numericResult,
+} from './financial-bond-arguments.ts';
 import { error, ErrorCode } from '../values.ts';
 import { basisDays, yearBasis } from './financial-bond-calendar.ts';
 
 function depreciationCoefficient(wholeLife: number): number {
   switch (true) {
-    case wholeLife < 4: return 1;
-    case wholeLife < 5: return 1.5;
-    case wholeLife < 6: return 2;
-    case wholeLife < 11: return 2.5;
-    case wholeLife < 16: return 3;
-    case wholeLife < 21: return 3.5;
-    default: return 4;
+    case wholeLife < 4:
+      return 1;
+    case wholeLife < 5:
+      return 1.5;
+    case wholeLife < 6:
+      return 2;
+    case wholeLife < 11:
+      return 2.5;
+    case wholeLife < 16:
+      return 3;
+    case wholeLife < 21:
+      return 3.5;
+    default:
+      return 4;
   }
 }
 
@@ -24,7 +38,8 @@ export const FINANCIAL_AMORTIZATION_FUNCTIONS: DefinedFunction[] = [
     if (isErr(purchased)) return purchased;
     if (isErr(firstPeriod)) return firstPeriod;
     if (isErr(basis)) return basis;
-    if (!validSerial(purchased) || !validSerial(firstPeriod)) return error(ErrorCode.num);
+    if (!validSerial(purchased) || !validSerial(firstPeriod))
+      return error(ErrorCode.num);
     const salvage = args.number(3);
     const period = Math.trunc(args.number(4));
     const rate = args.number(5);
@@ -33,7 +48,8 @@ export const FINANCIAL_AMORTIZATION_FUNCTIONS: DefinedFunction[] = [
     const purchasedDate = roundDate(purchased);
     const firstPeriodDate = roundDate(firstPeriod);
     const fullPeriodDays = basisDays(purchasedDate, firstPeriodDate, basis);
-    const fullPeriodYears = fullPeriodDays / yearBasis(basis, purchasedDate, firstPeriodDate);
+    const fullPeriodYears =
+      fullPeriodDays / yearBasis(basis, purchasedDate, firstPeriodDate);
     const firstDepreciation = cost * rate * fullPeriodYears;
     let depreciation: number;
     if (period === 0) depreciation = firstDepreciation;
@@ -53,7 +69,8 @@ export const FINANCIAL_AMORTIZATION_FUNCTIONS: DefinedFunction[] = [
     if (isErr(purchased)) return purchased;
     if (isErr(firstPeriod)) return firstPeriod;
     if (isErr(basis)) return basis;
-    if (!validSerial(purchased) || !validSerial(firstPeriod)) return error(ErrorCode.num);
+    if (!validSerial(purchased) || !validSerial(firstPeriod))
+      return error(ErrorCode.num);
     const salvage = args.number(3);
     const period = Math.trunc(args.number(4));
     const rate = args.number(5);
@@ -62,7 +79,8 @@ export const FINANCIAL_AMORTIZATION_FUNCTIONS: DefinedFunction[] = [
     if (rate <= 0) return error(ErrorCode.num);
     const life = 1 / rate;
     const wholeLife = Math.round(life);
-    if (wholeLife < 1 || Math.abs(life - wholeLife) > 1e-9) return error(ErrorCode.num);
+    if (wholeLife < 1 || Math.abs(life - wholeLife) > 1e-9)
+      return error(ErrorCode.num);
     if (firstPeriod <= purchased) return error(ErrorCode.num);
     const coefficient = depreciationCoefficient(wholeLife);
     const rateApplied = rate * coefficient;
@@ -70,7 +88,10 @@ export const FINANCIAL_AMORTIZATION_FUNCTIONS: DefinedFunction[] = [
     const firstPeriodDate = roundDate(firstPeriod);
     const fullPeriodDays = basisDays(purchasedDate, firstPeriodDate, basis);
     let value = cost;
-    let depreciation = value * rateApplied * (fullPeriodDays / yearBasis(basis, purchasedDate, firstPeriodDate));
+    let depreciation =
+      value *
+      rateApplied *
+      (fullPeriodDays / yearBasis(basis, purchasedDate, firstPeriodDate));
     if (period === 0) return numericResult(depreciation);
     value -= depreciation;
     for (let current = 1; current <= period; current++) {

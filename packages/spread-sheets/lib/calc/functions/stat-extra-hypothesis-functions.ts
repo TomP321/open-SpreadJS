@@ -16,7 +16,12 @@ export const STAT_EXTRA_HYPOTHESIS_FUNCTIONS: DefinedFunction[] = [
     const b = varianceOf(right).variance;
     if (a === 0 || b === 0) return error(ErrorCode.div0);
     const f = a / b;
-    const p = 2 * Math.min(fCdf(f, left.length - 1, right.length - 1), 1 - fCdf(f, left.length - 1, right.length - 1));
+    const p =
+      2 *
+      Math.min(
+        fCdf(f, left.length - 1, right.length - 1),
+        1 - fCdf(f, left.length - 1, right.length - 1),
+      );
     return normalizeNumber(p);
   }),
   define('FTEST', 2, 2, (args, ctx) => {
@@ -28,7 +33,11 @@ export const STAT_EXTRA_HYPOTHESIS_FUNCTIONS: DefinedFunction[] = [
     if (a === 0 || b === 0) return error(ErrorCode.div0);
     const f = a / b;
     return normalizeNumber(
-      2 * Math.min(fCdf(f, left.length - 1, right.length - 1), 1 - fCdf(f, left.length - 1, right.length - 1)),
+      2 *
+        Math.min(
+          fCdf(f, left.length - 1, right.length - 1),
+          1 - fCdf(f, left.length - 1, right.length - 1),
+        ),
     );
   }),
   define('CHISQ.TEST', 2, 2, (args, ctx) => chiTest(args, ctx)),
@@ -38,7 +47,9 @@ export const STAT_EXTRA_HYPOTHESIS_FUNCTIONS: DefinedFunction[] = [
     // TASK 124 (measured): Z.TEST needs at least two values (Z.TEST(1,2,3) -> #DIV/0!).
     if (values.length < 2) return error(ErrorCode.div0);
     const target = args.number(1);
-    const sigma = args.isMissing(2) ? Math.sqrt(varianceOf(values).variance) : args.number(2);
+    const sigma = args.isMissing(2)
+      ? Math.sqrt(varianceOf(values).variance)
+      : args.number(2);
     if (sigma <= 0) return error(ErrorCode.div0);
     const z = (mean(values) - target) / (sigma / Math.sqrt(values.length));
     return normalizeNumber(1 - normalCdf(z));
@@ -48,8 +59,13 @@ export const STAT_EXTRA_HYPOTHESIS_FUNCTIONS: DefinedFunction[] = [
     // TASK 124 (measured): Z.TEST needs at least two values (Z.TEST(1,2,3) -> #DIV/0!).
     if (values.length < 2) return error(ErrorCode.div0);
     const target = args.number(1);
-    const sigma = args.isMissing(2) ? Math.sqrt(varianceOf(values).variance) : args.number(2);
+    const sigma = args.isMissing(2)
+      ? Math.sqrt(varianceOf(values).variance)
+      : args.number(2);
     if (sigma <= 0) return error(ErrorCode.div0);
-    return normalizeNumber(1 - normalCdf((mean(values) - target) / (sigma / Math.sqrt(values.length))));
+    return normalizeNumber(
+      1 -
+        normalCdf((mean(values) - target) / (sigma / Math.sqrt(values.length))),
+    );
   }),
 ];

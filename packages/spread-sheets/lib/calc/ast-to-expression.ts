@@ -29,15 +29,38 @@ export function toExpression(node: AstNode): PublicExpression {
         _node: node,
       };
     case 'range':
-      return { type: 9, operator: ':', left: toExpression(node.start), right: toExpression(node.end) };
+      return {
+        type: 9,
+        operator: ':',
+        left: toExpression(node.start),
+        right: toExpression(node.end),
+      };
     case 'union':
-      return { type: 9, operator: ',', arguments: node.parts.map(toExpression) };
+      return {
+        type: 9,
+        operator: ',',
+        arguments: node.parts.map(toExpression),
+      };
     case 'intersect':
-      return { type: 9, operator: ' ', left: toExpression(node.left), right: toExpression(node.right) };
+      return {
+        type: 9,
+        operator: ' ',
+        left: toExpression(node.left),
+        right: toExpression(node.right),
+      };
     case 'binary':
-      return { type: 9, operator: node.op, left: toExpression(node.left), right: toExpression(node.right) };
+      return {
+        type: 9,
+        operator: node.op,
+        left: toExpression(node.left),
+        right: toExpression(node.right),
+      };
     case 'unary':
-      return { type: 9, operator: node.op, argument: toExpression(node.operand) };
+      return {
+        type: 9,
+        operator: node.op,
+        argument: toExpression(node.operand),
+      };
     case 'percent':
       return { type: 9, operator: '%', argument: toExpression(node.operand) };
     case 'paren':
@@ -51,7 +74,10 @@ export function toExpression(node: AstNode): PublicExpression {
         _name: node.name,
       };
     case 'array':
-      return { type: 6, value: node.rows.map((row) => row.map(renderArrayValue)) };
+      return {
+        type: 6,
+        value: node.rows.map((row) => row.map(renderArrayValue)),
+      };
     case 'spill':
       return { type: 12, argument: toExpression(node.ref) };
     case 'structured':

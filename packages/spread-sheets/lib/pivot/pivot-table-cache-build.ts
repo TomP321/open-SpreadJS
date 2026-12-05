@@ -7,7 +7,10 @@ export const pivotCacheBuildMethods = {
   _buildCache(): void {
     try {
       // PivotSheet is the structural view of the worksheet instance expected by resolveSource.
-      this.resolved = resolveSource(this.sheet as Parameters<typeof resolveSource>[0], this.sourceInput);
+      this.resolved = resolveSource(
+        this.sheet as Parameters<typeof resolveSource>[0],
+        this.sourceInput,
+      );
     } catch {
       // PivotSheet is the structural view of the worksheet instance expected by resolveSource.
       this.resolved = { ref: '', fields: [], rows: [], autoRefresh: false };
@@ -18,12 +21,16 @@ export const pivotCacheBuildMethods = {
     this._applyGroupsToCache();
     // calculated value fields live in the cache as formula-only placeholders
     for (const name of this.calcFields.keys())
-      this.cache.addDerivedField(name, this.cache.rows.map(() => null), PivotDataType.number);
+      this.cache.addDerivedField(
+        name,
+        this.cache.rows.map(() => null),
+        PivotDataType.number,
+      );
     // calculated items extend the axis field's item list (trial appends them)
     for (const model of this.models)
       if (model.calcItems?.size) this._materialiseCalcItems(model);
-    const names = new Set(this.cache.fields.map(field => field.name));
-    const seen = new Set(this.models.map(model => model.sourceName));
+    const names = new Set(this.cache.fields.map((field) => field.name));
+    const seen = new Set(this.models.map((model) => model.sourceName));
     for (const name of names) {
       if (seen.has(name)) continue;
       const cacheField = this.cache.fields[this.cache.fieldIndex.get(name)!];
@@ -57,7 +64,11 @@ export const pivotCacheBuildMethods = {
       // number grouping keeps the raw field name but groups its items
       if (this.derived.has(model.sourceName)) model.isGroup = true;
     }
-    this.models = this.models.filter(model =>
-      names.has(model.sourceName) || this.calcFields.has(model.sourceName) || model.area !== -1);
+    this.models = this.models.filter(
+      (model) =>
+        names.has(model.sourceName) ||
+        this.calcFields.has(model.sourceName) ||
+        model.area !== -1,
+    );
   },
 } satisfies ThisType<PivotTableState>;

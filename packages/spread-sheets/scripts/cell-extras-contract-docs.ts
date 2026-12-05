@@ -32,7 +32,10 @@ export function cellExtrasContractDocs(): Map<string, string> {
     docs.set(path, originalDeclarationDoc(path, 'generated/enums.ts'));
   }
   for (const [name, file] of Object.entries(maskSources)) {
-    docs.set(`GC.Spread.Sheets.InputMask.${name}`, originalDeclarationDoc(name, file));
+    docs.set(
+      `GC.Spread.Sheets.InputMask.${name}`,
+      originalDeclarationDoc(name, file),
+    );
   }
   return docs;
 }

@@ -3,17 +3,24 @@ import { CultureManager } from './culture.ts';
 /** The culture's separators (the trial reads the typed text through the CURRENT culture). */
 function separators(): { dec: string; grp: string } {
   // The legacy capitalized properties are carried by the open NumberCulture record.
-  const format = CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat as
+  const format = CultureManager.getCultureInfo(CultureManager.culture())
+    ?.NumberFormat as
     | { NumberDecimalSeparator?: string; NumberGroupSeparator?: string }
     | undefined;
-  return { dec: format?.NumberDecimalSeparator ?? '.', grp: format?.NumberGroupSeparator ?? ',' };
+  return {
+    dec: format?.NumberDecimalSeparator ?? '.',
+    grp: format?.NumberGroupSeparator ?? ',',
+  };
 }
-export const escape = (token: string): string => token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+export const escape = (token: string): string =>
+  token.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** `1,234` is a GROUPED integer under en-US and a decimal under it-it — the trial decides with the
  *  current culture's separators (battery `e-type-group-commit`, Windows: `1,234` → `#,##0`). */
 export function isGrouped(text: string): boolean {
   const { dec, grp } = separators();
-  return new RegExp(`^-?\\d{1,3}(?:${escape(grp)}\\d{3})+(?:${escape(dec)}\\d+)?$`).test(text);
+  return new RegExp(
+    `^-?\\d{1,3}(?:${escape(grp)}\\d{3})+(?:${escape(dec)}\\d+)?$`,
+  ).test(text);
 }
 
 /** Decimal digits the typed text carries, counted after the culture's decimal separator. */
@@ -29,6 +36,7 @@ export function decimals(text: string): number {
 /** The culture's currency symbol (en-US `$`); the trial only recognises ITS own symbol. */
 export function currencySymbol(): string {
   // CurrencySymbol is the legacy capitalized property of the open culture record.
-  const format = CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat as { CurrencySymbol?: string } | undefined;
+  const format = CultureManager.getCultureInfo(CultureManager.culture())
+    ?.NumberFormat as { CurrencySymbol?: string } | undefined;
   return format?.CurrencySymbol ?? '$';
 }

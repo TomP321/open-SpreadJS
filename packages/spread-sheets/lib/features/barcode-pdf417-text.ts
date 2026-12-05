@@ -19,14 +19,23 @@ const punctValue = (char: string): number => {
   return index < 0 ? -1 : index;
 };
 
-const isAlphaChar = (char: string): boolean => char === ' ' || (char >= 'A' && char <= 'Z');
-const isLowerChar = (char: string): boolean => char === ' ' || (char >= 'a' && char <= 'z');
+const isAlphaChar = (char: string): boolean =>
+  char === ' ' || (char >= 'A' && char <= 'Z');
+const isLowerChar = (char: string): boolean =>
+  char === ' ' || (char >= 'a' && char <= 'z');
 const isMixedChar = (char: string): boolean => mixedValue(char) >= 0;
 const isPunctChar = (char: string): boolean => punctValue(char) >= 0;
-export const isTextChar = (char: string): boolean => isAlphaChar(char) || isLowerChar(char) || isMixedChar(char) || isPunctChar(char);
+export const isTextChar = (char: string): boolean =>
+  isAlphaChar(char) ||
+  isLowerChar(char) ||
+  isMixedChar(char) ||
+  isPunctChar(char);
 
 /** One run of text-compaction characters appended as codeword pairs (ISO Table 6). */
-export function textRunCodewords(text: string, startSubmode: number): { codewords: number[]; submode: number } {
+export function textRunCodewords(
+  text: string,
+  startSubmode: number,
+): { codewords: number[]; submode: number } {
   const values: number[] = [];
   let submode = startSubmode;
   let charIndex = 0;
@@ -35,7 +44,9 @@ export function textRunCodewords(text: string, startSubmode: number): { codeword
     switch (submode) {
       case MODE_ALPHA:
         switch (true) {
-          case isAlphaChar(char): values.push(char === ' ' ? 26 : char.charCodeAt(0) - 65); break;
+          case isAlphaChar(char):
+            values.push(char === ' ' ? 26 : char.charCodeAt(0) - 65);
+            break;
           case isLowerChar(char):
             submode = MODE_LOWER;
             values.push(27);
@@ -44,23 +55,31 @@ export function textRunCodewords(text: string, startSubmode: number): { codeword
             submode = MODE_MIXED;
             values.push(28);
             continue;
-          default: values.push(29, punctValue(char)); // SHIFT to punctuation (29): one character only
+          default:
+            values.push(29, punctValue(char)); // SHIFT to punctuation (29): one character only
         }
         break;
       case MODE_LOWER:
         switch (true) {
-          case isLowerChar(char): values.push(char === ' ' ? 26 : char.charCodeAt(0) - 97); break;
-          case isAlphaChar(char): values.push(27, char.charCodeAt(0) - 65); break;
+          case isLowerChar(char):
+            values.push(char === ' ' ? 26 : char.charCodeAt(0) - 97);
+            break;
+          case isAlphaChar(char):
+            values.push(27, char.charCodeAt(0) - 65);
+            break;
           case isMixedChar(char):
             submode = MODE_MIXED;
             values.push(28);
             continue;
-          default: values.push(29, punctValue(char));
+          default:
+            values.push(29, punctValue(char));
         }
         break;
       case MODE_MIXED:
         switch (true) {
-          case isMixedChar(char): values.push(mixedValue(char)); break;
+          case isMixedChar(char):
+            values.push(mixedValue(char));
+            break;
           case isAlphaChar(char):
             submode = MODE_ALPHA;
             values.push(28);
@@ -69,7 +88,8 @@ export function textRunCodewords(text: string, startSubmode: number): { codeword
             submode = MODE_LOWER;
             values.push(27);
             continue;
-          default: values.push(29, punctValue(char));
+          default:
+            values.push(29, punctValue(char));
         }
         break;
       case MODE_PUNCT:
@@ -87,6 +107,9 @@ export function textRunCodewords(text: string, startSubmode: number): { codeword
     charIndex++;
   }
   const codewords: number[] = [];
-  for (let i = 0; i < values.length; i += 2) codewords.push(values[i] * 30 + (i + 1 < values.length ? values[i + 1] : 29));
+  for (let i = 0; i < values.length; i += 2)
+    codewords.push(
+      values[i] * 30 + (i + 1 < values.length ? values[i + 1] : 29),
+    );
   return { codewords, submode };
 }

@@ -2,7 +2,12 @@ import type { FormatterState } from './formatter-state.ts';
 import type { CultureInfo } from './culture.ts';
 
 export const parseNumberMethods = {
-  parseNumber(this: FormatterState, input: string, culture: CultureInfo, editorMode = true): number | null {
+  parseNumber(
+    this: FormatterState,
+    input: string,
+    culture: CultureInfo,
+    editorMode = true,
+  ): number | null {
     const nf = culture.NumberFormat;
     let text = input;
     /* TASK 155 item 8 (probe `.probe/t155/a-before.json`, trial `settext_parse`): the trial's
@@ -22,8 +27,11 @@ export const parseNumberMethods = {
       const symbols = new Set([nf.currencySymbol, '$', '€', '£', '¥', '¤']);
       if (/%$/.test(trimmed0) && !/%/.test(pattern)) return null;
       if (/^\(.*\)$/.test(trimmed0) && !/\(/.test(pattern)) return null;
-      if ([...symbols].some((symbol) => symbol && trimmed0.includes(symbol))
-        && ![...symbols].some((symbol) => symbol && pattern.includes(symbol))) return null;
+      if (
+        [...symbols].some((symbol) => symbol && trimmed0.includes(symbol)) &&
+        ![...symbols].some((symbol) => symbol && pattern.includes(symbol))
+      )
+        return null;
     }
     const literals = [...this.pattern.matchAll(/"([^"]*)"|\\(.)/g)]
       .map((match) => match[1] ?? match[2])
@@ -54,8 +62,16 @@ export const parseNumberMethods = {
     const core = trimmed.replace(/%$/, '').trim();
     const groupEsc = group.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const decimalEsc = decimal.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    if (group && !groupEsc.includes('\\/') && core.includes(group) && !core.includes('/')
-      && !new RegExp(`^[+-]?(?:(?:\\d+|\\d{1,3}(?:${groupEsc}\\d{3})+)(?:${decimalEsc}\\d*)?|${decimalEsc}\\d+)(?:[eE][+-]?\\d+)?$`).test(core)) return null;
+    if (
+      group &&
+      !groupEsc.includes('\\/') &&
+      core.includes(group) &&
+      !core.includes('/') &&
+      !new RegExp(
+        `^[+-]?(?:(?:\\d+|\\d{1,3}(?:${groupEsc}\\d{3})+)(?:${decimalEsc}\\d*)?|${decimalEsc}\\d+)(?:[eE][+-]?\\d+)?$`,
+      ).test(core)
+    )
+      return null;
     let norm = core;
     if (group) norm = norm.split(group).join(''); // drop while unambiguous, THEN fold the decimal separator
     if (decimal !== '.') norm = norm.split(decimal).join('.');
@@ -65,10 +81,14 @@ export const parseNumberMethods = {
       const integer = Number(fraction[1] ?? 0),
         denominator = Number(fraction[3]);
       if (!denominator) return null;
-      return (integer < 0 ? -1 : 1) * (Math.abs(integer) + Number(fraction[2]) / denominator);
+      return (
+        (integer < 0 ? -1 : 1) *
+        (Math.abs(integer) + Number(fraction[2]) / denominator)
+      );
     }
-    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text)) return null;
+    if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text))
+      return null;
     const result = (Number(text) * (negative ? -1 : 1)) / (percent ? 100 : 1);
     return Number.isFinite(result) ? result : null;
-  }
+  },
 };

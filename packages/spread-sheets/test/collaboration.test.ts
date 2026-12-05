@@ -15,11 +15,29 @@ describe('Collaboration namespace (core d.ts contract)', () => {
     expect(typeof Collaboration).toBe('function');
     expect(NS.BrowsingMode).toMatchObject({ edit: 0, view: 1 });
     expect(NS.PermissionTypes).toMatchObject({
-      allowNonDataModifyingOperations: 1, allowHideRowsOrColumns: 2, allowResizeRowsOrColumns: 4, allowFilter: 8, allowSort: 16,
+      allowNonDataModifyingOperations: 1,
+      allowHideRowsOrColumns: 2,
+      allowResizeRowsOrColumns: 4,
+      allowFilter: 8,
+      allowSort: 16,
     });
     expect(NS.OpType.setValueForRemoteOp).toBe(75);
     const proto = Object.getOwnPropertyNames(Collaboration.prototype);
-    for (const name of ['applyChangeSet', 'endBatchOp', 'fromSnapshot', 'getPermission', 'getPresences', 'getUser', 'onChangeSet', 'registerCollaborationType', 'setPermission', 'setPresences', 'setUser', 'startBatchOp', 'toSnapshot']) {
+    for (const name of [
+      'applyChangeSet',
+      'endBatchOp',
+      'fromSnapshot',
+      'getPermission',
+      'getPresences',
+      'getUser',
+      'onChangeSet',
+      'registerCollaborationType',
+      'setPermission',
+      'setPresences',
+      'setUser',
+      'startBatchOp',
+      'toSnapshot',
+    ]) {
       expect(proto, name).toContain(name);
     }
   });
@@ -46,8 +64,24 @@ describe('permission / user / presences storage', () => {
     const c = wb.collaboration;
     expect(c.getPresences()).toEqual([]);
     const presences = [
-      { user: { id: '1', name: 'User1', color: '#FF0000' }, status: { selections: { selections: [{ row: 0, col: 0, rowCount: 1, colCount: 1 }], sheetId: 'sheet1' } } },
-      { user: { id: '2', name: 'User2' }, status: { selections: { selections: [{ row: 2, col: 2, rowCount: 3, colCount: 5 }], sheetId: 'sheet1' } } },
+      {
+        user: { id: '1', name: 'User1', color: '#FF0000' },
+        status: {
+          selections: {
+            selections: [{ row: 0, col: 0, rowCount: 1, colCount: 1 }],
+            sheetId: 'sheet1',
+          },
+        },
+      },
+      {
+        user: { id: '2', name: 'User2' },
+        status: {
+          selections: {
+            selections: [{ row: 2, col: 2, rowCount: 3, colCount: 5 }],
+            sheetId: 'sheet1',
+          },
+        },
+      },
     ];
     c.setPresences(presences as never);
     expect(c.getPresences()).toEqual(JSON.parse(JSON.stringify(presences)));
@@ -60,8 +94,18 @@ describe('permission / user / presences storage', () => {
     const initial = c.getUser();
     expect(typeof initial.id).toBe('string');
     expect(initial.permission).toEqual({ mode: 0 });
-    c.setUser({ id: 'u1', name: 'Alice', color: '#ff0000', permission: { mode: 1 } } as never);
-    expect(c.getUser()).toEqual({ id: 'u1', name: 'Alice', color: '#ff0000', permission: { mode: 1 } });
+    c.setUser({
+      id: 'u1',
+      name: 'Alice',
+      color: '#ff0000',
+      permission: { mode: 1 },
+    } as never);
+    expect(c.getUser()).toEqual({
+      id: 'u1',
+      name: 'Alice',
+      color: '#ff0000',
+      permission: { mode: 1 },
+    });
     // setUser also carries its permission into the workbook (d.ts: "Sets the current user and permission").
     expect(c.getPermission()).toEqual({ mode: 1 });
     wb.destroy();
@@ -82,9 +126,17 @@ describe('batch operations and change sets', () => {
     s.setFormula(0, 2, '=SUM(A1:B1)');
     c.endBatchOp();
     expect(sets).toHaveLength(1); // the documented merge: both edits land in a single ChangeSet
-    const ops = sets[0]!.ops as { type: number; sheetName: string; row: number; col: number; value: unknown }[];
+    const ops = sets[0]!.ops as {
+      type: number;
+      sheetName: string;
+      row: number;
+      col: number;
+      value: unknown;
+    }[];
     expect(ops).toHaveLength(2);
-    expect(ops.map((o) => [o.type, o.sheetName, o.row, o.col, o.value])).toEqual([
+    expect(
+      ops.map((o) => [o.type, o.sheetName, o.row, o.col, o.value]),
+    ).toEqual([
       [NS.OpType.setValueForRemoteOp, s.name(), 0, 1, 'World'],
       [NS.OpType.setValueForRemoteOp, s.name(), 0, 2, '=SUM(A1:B1)'],
     ]);
@@ -112,7 +164,10 @@ describe('batch operations and change sets', () => {
     const wb = new Workbook();
     const c = wb.collaboration;
     const transform = (a: unknown) => a;
-    c.registerCollaborationType({ uri: 'urn:sheetsmith:test', transform } as never);
+    c.registerCollaborationType({
+      uri: 'urn:sheetsmith:test',
+      transform,
+    } as never);
     expect(c._collaborationTypes()).toHaveLength(1);
     wb.destroy();
   });

@@ -1,5 +1,8 @@
 import type { FC } from 'react';
-import { shapeGalleryIconSize, type ShapeGalleryEntry } from '../commands/insert.ts';
+import {
+  shapeGalleryIconSize,
+  type ShapeGalleryEntry,
+} from '../commands/insert.ts';
 import { shapeGalleryLabels } from '../commands/insert-shape-names.ts';
 import { resource } from '../app-helpers.ts';
 import { useDesigner } from '../store.ts';
@@ -11,7 +14,10 @@ interface ShapeGalleryTileProps {
   groupTitle: string;
 }
 
-export const ShapeGalleryTile: FC<ShapeGalleryTileProps> = ({ item, groupTitle }) => {
+export const ShapeGalleryTile: FC<ShapeGalleryTileProps> = ({
+  item,
+  groupTitle,
+}) => {
   const d = useDesigner();
   const handleInsert = (): void => {
     d.drawTool = { kind: 'shape', galleryId: item.id };
@@ -19,8 +25,16 @@ export const ShapeGalleryTile: FC<ShapeGalleryTileProps> = ({ item, groupTitle }
     d.invalidate();
   };
   return (
-    <GalleryTile label={resource(d, shapeGalleryLabels[item.id] ?? item.id) || item.id}
-      thumbnail={{ paint: shapePainter(item.id, item.preset, { start: item.startArrow, end: item.endArrow }), size: shapeGalleryIconSize(groupTitle) }}
-      onClick={handleInsert} />
+    <GalleryTile
+      label={resource(d, shapeGalleryLabels[item.id] ?? item.id) || item.id}
+      thumbnail={{
+        paint: shapePainter(item.id, item.preset, {
+          start: item.startArrow,
+          end: item.endArrow,
+        }),
+        size: shapeGalleryIconSize(groupTitle),
+      }}
+      onClick={handleInsert}
+    />
   );
 };

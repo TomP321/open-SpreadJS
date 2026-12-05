@@ -1,6 +1,10 @@
 import { useCallback, useRef } from 'react';
 import type { DesignerApi } from '../designer-api.ts';
-import { activatePivotAtPanelDrop, pivotPanelTable, type PivotTable } from '../pivot-designer.ts';
+import {
+  activatePivotAtPanelDrop,
+  pivotPanelTable,
+  type PivotTable,
+} from '../pivot-designer.ts';
 import { useDesigner } from '../store.ts';
 import { pivotNamespace } from '../core-internals.ts';
 import { observePivotPanelLanguage } from './localize-panel.ts';
@@ -10,7 +14,11 @@ interface PivotPanelLike {
   attach(pivotTable: PivotTable): void;
   destroy(): void;
 }
-type PivotPanelCtor = new (name: string, pivotTable: PivotTable, host: HTMLElement) => PivotPanelLike;
+type PivotPanelCtor = new (
+  name: string,
+  pivotTable: PivotTable,
+  host: HTMLElement,
+) => PivotPanelLike;
 
 function panelCtor(designer: DesignerApi): PivotPanelCtor | null {
   // The pivot add-on installs this constructor dynamically, so the namespace
@@ -59,14 +67,20 @@ export function usePivotPanelHost() {
   const pivotName = pivot?.name() ?? '';
   // The inner ref resynchronizes the existing imperative instance when the
   // target (including its name) changes; a ref refresh is not a panel unmount.
-  const attachHost = useCallback((host: HTMLDivElement | null): void => {
-    if (!host) return;
-    if (mounted.current?.host !== host || mounted.current.designer !== designer) {
-      mounted.current?.dispose();
-      mounted.current = mountPanelHost(designer, host);
-    }
-    mounted.current.attach(pivot);
-  }, [designer, pivot, pivotName]);
+  const attachHost = useCallback(
+    (host: HTMLDivElement | null): void => {
+      if (!host) return;
+      if (
+        mounted.current?.host !== host ||
+        mounted.current.designer !== designer
+      ) {
+        mounted.current?.dispose();
+        mounted.current = mountPanelHost(designer, host);
+      }
+      mounted.current.attach(pivot);
+    },
+    [designer, pivot, pivotName],
+  );
   // The stable outer ref owns the lifetime, not the target-dependent inner ref.
   // React 18 calls it with null on detach, as does React 19 with void callbacks.
   const releaseHost = useCallback((wrapper: HTMLDivElement | null): void => {

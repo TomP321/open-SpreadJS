@@ -1,6 +1,12 @@
 import { define, type DefinedFunction } from './common.ts';
 import { argValue, isReference } from './table-internal-scalar.ts';
-import { isError, error, ErrorCode, ReferenceValue, parseNumberText } from '../values.ts';
+import {
+  isError,
+  error,
+  ErrorCode,
+  ReferenceValue,
+  parseNumberText,
+} from '../values.ts';
 
 export const TABLE_INTERNAL_PERCENTILE_FUNCTIONS: DefinedFunction[] = [
   // PERCENTOF(part, total): measured SUM-of-first-argument semantics: references sum their
@@ -15,8 +21,10 @@ export const TABLE_INTERNAL_PERCENTILE_FUNCTIONS: DefinedFunction[] = [
           for (let col = area.c1; col <= area.c2; col++) {
             const value = area.sheet._fastValue(row, col);
             if (typeof value === 'number') part += value;
-            else if (typeof value === 'string') { const parsed = parseNumberText(value); if (parsed !== undefined) part += parsed; }
-            else if (typeof value === 'boolean') part += value ? 1 : 0;
+            else if (typeof value === 'string') {
+              const parsed = parseNumberText(value);
+              if (parsed !== undefined) part += parsed;
+            } else if (typeof value === 'boolean') part += value ? 1 : 0;
           }
     } else if (typeof first === 'number') part = first;
     else if (typeof first === 'boolean') part = first ? 1 : 0;

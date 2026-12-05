@@ -7,7 +7,11 @@ import type { Worksheet } from '../worksheet.ts';
  * answers whether it is the workbook's active sheet - a sheet in no workbook is
  * never selected (`false`).
  */
-export function isSelected(sheet: Worksheet, argc: number, value?: unknown): unknown {
+export function isSelected(
+  sheet: Worksheet,
+  argc: number,
+  value?: unknown,
+): unknown {
   if (!argc) {
     const stored = sheet.settings.isSelected;
     if (stored !== undefined) return stored;

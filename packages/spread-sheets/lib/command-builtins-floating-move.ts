@@ -10,19 +10,33 @@ export const floatingMoveCommands: Record<string, SweepCommand> = {
       if (!sheet) return false;
       // Floating-object names arrive in the open command options, preserving the existing selection fallback.
       const names = options.floatingObjects as string[] | undefined;
-      const offsetX = num(options.offsetX), offsetY = num(options.offsetY);
+      const offsetX = num(options.offsetX),
+        offsetY = num(options.offsetY);
       if (isUndo) {
         // Replay reads the saved command-specific state from the open options record.
-        for (const [name, x, y] of (options._positions as [string, number, number][]) || []) {
+        for (const [name, x, y] of (options._positions as [
+          string,
+          number,
+          number,
+        ][]) || []) {
           const item = sheet.floatingObjects.get(name);
-          if (item) { item.x(x); item.y(y); }
+          if (item) {
+            item.x(x);
+            item.y(y);
+          }
         }
         // TASK 139 (battery `g3.shape_move_cmd`, official u1 `sel: 0` + selections missing in
         // `u1.vb`): the trial clears the cell selection on undo and restores it on redo.
         floatingUndoSelection(sheet);
         return true;
       }
-      if (!Array.isArray(names) || !names.length || offsetX === undefined || offsetY === undefined) return false;
+      if (
+        !Array.isArray(names) ||
+        !names.length ||
+        offsetX === undefined ||
+        offsetY === undefined
+      )
+        return false;
       const positions: [string, number, number][] = [];
       let moved = false;
       for (const name of names) {

@@ -36,17 +36,37 @@ describe('Designer shell consumer theme', () => {
     host.style.setProperty('--sjs-color-background', '#ffffff');
     host.dataset.theme = 'light';
 
-    const render = (consumerTheme: ThemeConfig) => act(() => {
-      root.render(createElement(ConfigProvider, { theme: consumerTheme },
-        createElement(DesignerContext.Provider, { value: designer },
-          createElement(DesignerShellSurface, null, createElement(SheetArea)),
-        ),
-      ));
-    });
+    const render = (consumerTheme: ThemeConfig) =>
+      act(() => {
+        root.render(
+          createElement(
+            ConfigProvider,
+            { theme: consumerTheme },
+            createElement(
+              DesignerContext.Provider,
+              { value: designer },
+              createElement(
+                DesignerShellSurface,
+                null,
+                createElement(SheetArea),
+              ),
+            ),
+          ),
+        );
+      });
 
-    render({ token: { fontFamily: 'serif', fontSize: 18, colorBgLayout: '#efefef', colorBgContainer: '#fafafa' } });
+    render({
+      token: {
+        fontFamily: 'serif',
+        fontSize: 18,
+        colorBgLayout: '#efefef',
+        colorBgContainer: '#fafafa',
+      },
+    });
     const shell = host.querySelector<HTMLElement>('[role="main"]')!;
-    const sheetArea = host.querySelector<HTMLElement>('.gc-designer-sheet-area')!;
+    const sheetArea = host.querySelector<HTMLElement>(
+      '.gc-designer-sheet-area',
+    )!;
     expect(shell.style.getPropertyValue('--designer-font')).toBe('serif');
     expect(shell.style.getPropertyValue('--designer-font-size')).toBe('18px');
     expect(shell.style.fontFamily).toBe('serif');
@@ -56,10 +76,16 @@ describe('Designer shell consumer theme', () => {
     expect(sheetArea.firstElementChild).toBe(sheetHost);
     editor.focus();
 
-    render({ algorithm: theme.darkAlgorithm, token: {
-      fontFamily: 'monospace', fontSize: 21, colorBgLayout: '#202020',
-      colorBgContainer: '#303030', colorText: '#eeeeee',
-    } });
+    render({
+      algorithm: theme.darkAlgorithm,
+      token: {
+        fontFamily: 'monospace',
+        fontSize: 21,
+        colorBgLayout: '#202020',
+        colorBgContainer: '#303030',
+        colorText: '#eeeeee',
+      },
+    });
     expect(host.querySelector('[role="main"]')).toBe(shell);
     expect(host.querySelector('.gc-designer-sheet-area')).toBe(sheetArea);
     expect(shell.style.getPropertyValue('--designer-font')).toBe('monospace');
@@ -71,7 +97,9 @@ describe('Designer shell consumer theme', () => {
     expect(sheetArea.firstElementChild).toBe(sheetHost);
     expect(editor.value).toBe('Workbook data');
     expect(document.activeElement).toBe(editor);
-    expect(host.style.getPropertyValue('--sjs-color-background')).toBe('#ffffff');
+    expect(host.style.getPropertyValue('--sjs-color-background')).toBe(
+      '#ffffff',
+    );
     expect(host.dataset.theme).toBe('light');
   });
 });

@@ -9,4 +9,5 @@ interface FloatingObjectMembers {
   anchors(): ReturnType<FloatingObject['_anchors']>;
 }
 
-export type FloatingObjectState = Omit<FloatingObject, never> & FloatingObjectMembers;
+export type FloatingObjectState = Omit<FloatingObject, never> &
+  FloatingObjectMembers;

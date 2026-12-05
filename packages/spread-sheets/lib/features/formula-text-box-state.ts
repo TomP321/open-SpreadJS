@@ -1,7 +1,10 @@
 import { type Workbook } from '../workbook.ts';
 import { type EventInfo, type ModelEvent } from '../events.ts';
 import { FormulaHints } from './formula-hints.ts';
-import { type FunctionDescription, FormulaTextBox } from './formula-text-box.ts';
+import {
+  type FunctionDescription,
+  FormulaTextBox,
+} from './formula-text-box.ts';
 
 interface FormulaTextBoxMembers {
   wb?: Workbook;
@@ -21,4 +24,5 @@ interface FormulaTextBoxMembers {
   showSuggestions(): void;
 }
 
-export type FormulaTextBoxState = Omit<FormulaTextBox, never> & FormulaTextBoxMembers;
+export type FormulaTextBoxState = Omit<FormulaTextBox, never> &
+  FormulaTextBoxMembers;

@@ -7,7 +7,17 @@ import type { Palette } from './glyph-palette.ts';
  * (zoom 1), measured from the trial ink runs (shaft 13x5, head tip at the frame right edge,
  * 45° feather bands 5px wide merging into the shaft edges). */
 const FLETCHED_ARROW: readonly [number, number][] = [
-  [1, 5], [8, 5], [5, 1], [10, 1], [13, 5], [16, 7.5], [13, 10], [10, 14], [5, 14], [8, 10], [1, 10],
+  [1, 5],
+  [8, 5],
+  [5, 1],
+  [10, 1],
+  [13, 5],
+  [16, 7.5],
+  [13, 10],
+  [10, 14],
+  [5, 14],
+  [8, 10],
+  [1, 10],
 ];
 
 export function paintFletchedArrow(
@@ -23,8 +33,10 @@ export function paintFletchedArrow(
   ctx.rotate((angle * Math.PI) / 180);
   ctx.beginPath();
   FLETCHED_ARROW.forEach(([x, y], i) => {
-    const px = (x - 8) * z, py = (y - 7) * z;
-    if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    const px = (x - 8) * z,
+      py = (y - 7) * z;
+    if (i) ctx.lineTo(px, py);
+    else ctx.moveTo(px, py);
   });
   ctx.closePath();
   ctx.fillStyle = palette.fill;

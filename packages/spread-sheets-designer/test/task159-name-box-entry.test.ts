@@ -14,7 +14,12 @@ function setup(): { d: any; wb: any } {
   const wb = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 2 });
   wb.getSheet(0).name('NB');
   wb.getSheet(1).name('NB2');
-  const d: any = { gc: GC, getWorkbook: () => wb, invalidate: () => undefined, setNameBoxSelection: () => undefined };
+  const d: any = {
+    gc: GC,
+    getWorkbook: () => wb,
+    invalidate: () => undefined,
+    setNameBoxSelection: () => undefined,
+  };
   return { d, wb };
 }
 
@@ -25,7 +30,14 @@ function run(text: string): { sheet: string; sel: string; act: string } | null {
   sheet.setActiveCell(7, 5);
   if (!commitDesignerReference(d, text)) return null;
   const active = wb.getActiveSheet();
-  return { sheet: active.name(), sel: active.getSelections().map((r: any) => `${r.row},${r.col},${r.rowCount},${r.colCount}`).join('|'), act: `${active.getActiveRowIndex()},${active.getActiveColumnIndex()}` };
+  return {
+    sheet: active.name(),
+    sel: active
+      .getSelections()
+      .map((r: any) => `${r.row},${r.col},${r.rowCount},${r.colCount}`)
+      .join('|'),
+    act: `${active.getActiveRowIndex()},${active.getActiveColumnIndex()}`,
+  };
 }
 
 const TRIAL: [string, string, string, string][] = [
@@ -75,7 +87,21 @@ describe('TASK 159 name box entry grammar (trial parity)', () => {
   }
 
   it('shows the invalid-reference alert (commit returns false) for what the trial rejects', () => {
-    for (const typed of [' b5 ', 'a1:b2 ', '=B2', 'A1 B2', 'NB2!A1:B2,C3', ',A1', 'A1,', 'Sheet99!A1', '0:3', '1:1048577', 'R3C3', 'A1048577', 'foo bar']) {
+    for (const typed of [
+      ' b5 ',
+      'a1:b2 ',
+      '=B2',
+      'A1 B2',
+      'NB2!A1:B2,C3',
+      ',A1',
+      'A1,',
+      'Sheet99!A1',
+      '0:3',
+      '1:1048577',
+      'R3C3',
+      'A1048577',
+      'foo bar',
+    ]) {
       expect(run(typed), JSON.stringify(typed)).toBeNull();
     }
   });
@@ -84,9 +110,21 @@ describe('TASK 159 name box entry grammar (trial parity)', () => {
     const { d, wb } = setup();
     wb.getSheet(0).setSelection(7, 5, 1, 1);
     expect(commitDesignerReference(d, '')).toBe(true);
-    expect(wb.getActiveSheet().getSelections().map((r: any) => `${r.row},${r.col},${r.rowCount},${r.colCount}`)).toEqual(['7,5,1,1']);
+    expect(
+      wb
+        .getActiveSheet()
+        .getSelections()
+        .map((r: any) => `${r.row},${r.col},${r.rowCount},${r.colCount}`),
+    ).toEqual(['7,5,1,1']);
     expect(commitDesignerReference(d, 'XFE1')).toBe(true);
-    expect((wb.getCustomNames() as any[]).map((n) => n.getName())).toContain('XFE1');
-    expect(wb.getActiveSheet().getSelections().map((r: any) => `${r.row},${r.col},${r.rowCount},${r.colCount}`)).toEqual(['7,5,1,1']);
+    expect((wb.getCustomNames() as any[]).map((n) => n.getName())).toContain(
+      'XFE1',
+    );
+    expect(
+      wb
+        .getActiveSheet()
+        .getSelections()
+        .map((r: any) => `${r.row},${r.col},${r.rowCount},${r.colCount}`),
+    ).toEqual(['7,5,1,1']);
   });
 });

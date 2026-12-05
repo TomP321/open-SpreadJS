@@ -12,7 +12,10 @@ export const moveCellCommands: Record<string, SweepCommand> = {
       const targetIndex = num(options.targetIndex);
       const sheet = wb.getSheetFromName(String(options.sheetName));
       if (!sheet || targetIndex === undefined) return false;
-      return wb.changeSheetIndex(sheet.name(), Math.max(0, Math.min(wb.getSheetCount() - 1, targetIndex)));
+      return wb.changeSheetIndex(
+        sheet.name(),
+        Math.max(0, Math.min(wb.getSheetCount() - 1, targetIndex)),
+      );
     },
   },
   moveToNextCell: {

@@ -14,7 +14,5 @@ export const TABLE_THEME_JSON: Record<string, ThemeJSON> = {
   ...TABLE_THEME_JSON_MEDIUM,
   ...TABLE_THEME_JSON_PROFESSIONAL,
 };
-;
-
 export { THEME_COLORS } from './table-theme-colors.ts';
 export { THEME_COLORS_2013 } from './table-theme-colors-2013.ts';

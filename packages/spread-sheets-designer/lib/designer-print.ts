@@ -3,9 +3,17 @@
  * galleries and the Page Setup / Custom Header-Footer dialog openers.
  * The class methods are thin wrappers around these functions. */
 import type { DesignerApi as Designer } from './designer-api.ts';
-import { printInfoOf, recordView, workbookInternals } from './core-internals.ts';
+import {
+  printInfoOf,
+  recordView,
+  workbookInternals,
+} from './core-internals.ts';
 import type { Worksheet } from './core-internals.ts';
-import { applyPageSetupDraft, pageSetupDraft, type PageSetupDraft } from './page-setup.ts';
+import {
+  applyPageSetupDraft,
+  pageSetupDraft,
+  type PageSetupDraft,
+} from './page-setup.ts';
 import { activeSheet } from './commands/actions.ts';
 import { messageText } from './resolve.ts';
 
@@ -16,18 +24,30 @@ export function syncPageLayoutDefaults(d: Designer, sheet: Worksheet): void {
   if (d._pageSetupSynced.has(sheet)) return;
   d._pageSetupSynced.add(sheet);
   const pi = printInfoOf(sheet);
-  if (pi.showRowHeader() === 0) pi.showRowHeader(sheet.options.rowHeaderVisible === false ? 1 : 2);
-  if (pi.showColumnHeader() === 0) pi.showColumnHeader(sheet.options.colHeaderVisible === false ? 1 : 2);
+  if (pi.showRowHeader() === 0)
+    pi.showRowHeader(sheet.options.rowHeaderVisible === false ? 1 : 2);
+  if (pi.showColumnHeader() === 0)
+    pi.showColumnHeader(sheet.options.colHeaderVisible === false ? 1 : 2);
   pi.firstPageNumber(pi.firstPageNumber());
 }
 /** Opens the Themes / Colors / Fonts gallery anchored at its ribbon button. */
 export function openThemeMenu(d: Designer, command: string): void {
-  const control = d.host.querySelector<HTMLElement>(`[data-command="ribbon.${command}"]`);
+  const control = d.host.querySelector<HTMLElement>(
+    `[data-command="ribbon.${command}"]`,
+  );
   const rect = control?.getBoundingClientRect() ?? new DOMRect(0, 0, 0, 0);
   d._menuOwner = control;
   // Trial toggle (TASK 60 item 1): a press on the control that owns the open gallery dismisses it.
-  if (d._menuToggleClosedByPress) { d._menuToggleClosedByPress = false; return; }
-  d.openMenu = { command, anchor: rect, level: 0, nonce: Date.now() + Math.random() };
+  if (d._menuToggleClosedByPress) {
+    d._menuToggleClosedByPress = false;
+    return;
+  }
+  d.openMenu = {
+    command,
+    anchor: rect,
+    level: 0,
+    nonce: Date.now() + Math.random(),
+  };
   d.invalidate();
 }
 /**
@@ -55,7 +75,11 @@ export function applyThemeFonts(d: Designer, name: string): void {
   const font = fonts[name] as { clone(): unknown } | undefined;
   if (font) patchThemeSheets(d, 'font', font);
 }
-function patchThemeSheets(d: Designer, part: 'colors' | 'font', scheme: { clone(): unknown }): void {
+function patchThemeSheets(
+  d: Designer,
+  part: 'colors' | 'font',
+  scheme: { clone(): unknown },
+): void {
   for (const sheet of d.getWorkbook().sheets) {
     // Clone so the shared built-in instances are never mutated.
     const theme = sheet.currentTheme().clone();
@@ -70,9 +94,21 @@ function patchThemeSheets(d: Designer, part: 'colors' | 'font', scheme: { clone(
 export function printDesigner(d: Designer): void {
   const workbook = workbookInternals(d.getWorkbook());
   if (typeof workbook.print === 'function') workbook.print();
-  else d.showMessageBox(messageText(d, 'printUnavailable', 'Printing is not available in this build.'), messageText(d, 'print', 'Print'), 3);
+  else
+    d.showMessageBox(
+      messageText(
+        d,
+        'printUnavailable',
+        'Printing is not available in this build.',
+      ),
+      messageText(d, 'print', 'Print'),
+      3,
+    );
 }
-export function showPageSetup(d: Designer, initialTab: 'page' | 'margins' | 'header' | 'print' = 'page'): void {
+export function showPageSetup(
+  d: Designer,
+  initialTab: 'page' | 'margins' | 'header' | 'print' = 'page',
+): void {
   const sheet = activeSheet(d);
   const draft = pageSetupDraft(sheet);
   d.showDialog('pageSetupDialog', { draft, kind: initialTab }, (data) => {
@@ -85,8 +121,21 @@ export function showPageSetup(d: Designer, initialTab: 'page' | 'margins' | 'hea
   });
   if (d.dialog) d.dialog.initialTab = initialTab;
 }
-export function showCustomHeaderFooter(d: Designer, kind: 'header' | 'footer', current: Record<string, string>, done: (values: Record<string, string>) => void): void {
-  d.showDialog(kind === 'header' ? 'customHeaderDialog' : 'customFooterDialog', { ...current }, (data) => {
-    done({ left: String(data.left ?? ''), center: String(data.center ?? ''), right: String(data.right ?? '') });
-  });
+export function showCustomHeaderFooter(
+  d: Designer,
+  kind: 'header' | 'footer',
+  current: Record<string, string>,
+  done: (values: Record<string, string>) => void,
+): void {
+  d.showDialog(
+    kind === 'header' ? 'customHeaderDialog' : 'customFooterDialog',
+    { ...current },
+    (data) => {
+      done({
+        left: String(data.left ?? ''),
+        center: String(data.center ?? ''),
+        right: String(data.right ?? ''),
+      });
+    },
+  );
 }

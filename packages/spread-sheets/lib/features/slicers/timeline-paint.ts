@@ -15,7 +15,10 @@ export interface TimelinePaintState {
 }
 
 export function paintTimeline(
-  ctx: CanvasRenderingContext2D, style: SlicerStyle, slicer: PivotTableTimelineSlicer, state: TimelinePaintState,
+  ctx: CanvasRenderingContext2D,
+  style: SlicerStyle,
+  slicer: PivotTableTimelineSlicer,
+  state: TimelinePaintState,
 ): void {
   const { zoom, width, height } = state;
   const layout = timelineLayout(slicer, currentBuckets(slicer));
@@ -32,8 +35,7 @@ export function paintTimeline(
     ctx.strokeRect(0.5, 0.5, width - 1, height - 1);
     ctx.strokeStyle = '#a8c4e4';
     ctx.strokeRect(1.5, 1.5, width - 3, height - 3);
-  }
-  else {
+  } else {
     ctx.strokeStyle = '#969696';
     ctx.lineWidth = 1;
     ctx.strokeRect(0.5, 0.5, width - 1, height - 1);

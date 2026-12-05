@@ -17,8 +17,12 @@ const sheetOf = (json: object) => {
 };
 
 /** A1's cell record in the sheet's own JSON (`data.dataTable[0][0]`). */
-const cellJson = (sheet: ReturnType<typeof sheetOf>): Record<string, unknown> => {
-  const data = sheet.toJSON().data as unknown as { dataTable: Record<string, Record<string, unknown>> };
+const cellJson = (
+  sheet: ReturnType<typeof sheetOf>,
+): Record<string, unknown> => {
+  const data = sheet.toJSON().data as unknown as {
+    dataTable: Record<string, Record<string, unknown>>;
+  };
   return data.dataTable['0']['0'] as Record<string, unknown>;
 };
 
@@ -36,10 +40,22 @@ describe('TASK 157: LineBorder colour', () => {
     expect(new LineBorder('black', 1).toJSON()).toEqual({ style: 1 });
     expect(new LineBorder(undefined, 0).toJSON()).toEqual({ style: 0 });
     // '#000000'/'#000' are NOT the default spelling: the trial writes them out verbatim.
-    expect(new LineBorder('#000000', 1).toJSON()).toEqual({ color: '#000000', style: 1 });
-    expect(new LineBorder('#000', 1).toJSON()).toEqual({ color: '#000', style: 1 });
-    expect(new LineBorder('Accent 1', 1).toJSON()).toEqual({ color: 'Accent 1', style: 1 });
-    expect(new LineBorder('red', 1).toJSON()).toEqual({ color: 'red', style: 1 });
+    expect(new LineBorder('#000000', 1).toJSON()).toEqual({
+      color: '#000000',
+      style: 1,
+    });
+    expect(new LineBorder('#000', 1).toJSON()).toEqual({
+      color: '#000',
+      style: 1,
+    });
+    expect(new LineBorder('Accent 1', 1).toJSON()).toEqual({
+      color: 'Accent 1',
+      style: 1,
+    });
+    expect(new LineBorder('red', 1).toJSON()).toEqual({
+      color: 'red',
+      style: 1,
+    });
   });
 
   it('a Style-assigned border reads back with colour black and serializes without it', () => {
@@ -48,28 +64,59 @@ describe('TASK 157: LineBorder colour', () => {
     const style = new Style();
     style.borderBottom = new LineBorder(undefined, 1);
     sheet.setStyle(0, 0, style);
-    const live = sheet.getStyle(0, 0)?.borderBottom as InstanceType<typeof LineBorder>;
+    const live = sheet.getStyle(0, 0)?.borderBottom as InstanceType<
+      typeof LineBorder
+    >;
     expect(live.color).toBe('black');
     expect(live.style).toBe(1);
-    expect((sheet.getActualStyle(0, 0).borderBottom as InstanceType<typeof LineBorder> | undefined)?.color).toBe('black');
-    expect((cellJson(sheet).style as Record<string, unknown>).borderBottom).toEqual({ style: 1 });
+    expect(
+      (
+        sheet.getActualStyle(0, 0).borderBottom as
+          InstanceType<typeof LineBorder> | undefined
+      )?.color,
+    ).toBe('black');
+    expect(
+      (cellJson(sheet).style as Record<string, unknown>).borderBottom,
+    ).toEqual({ style: 1 });
   });
 
   it('importing {"style":1} reports colour black and re-serializes without the colour', () => {
     const sheet = sheetOf({
       namedStyles: [],
-      sheets: { Sheet1: { name: 'Sheet1', data: { dataTable: { 0: { 0: { style: { borderBottom: { style: 1 } } } } } } } },
+      sheets: {
+        Sheet1: {
+          name: 'Sheet1',
+          data: {
+            dataTable: { 0: { 0: { style: { borderBottom: { style: 1 } } } } },
+          },
+        },
+      },
     });
-    const border = sheet.getStyle(0, 0)?.borderBottom as InstanceType<typeof LineBorder>;
+    const border = sheet.getStyle(0, 0)?.borderBottom as InstanceType<
+      typeof LineBorder
+    >;
     expect(border.color).toBe('black');
     expect(border.style).toBe(1);
-    expect((cellJson(sheet).style as Record<string, unknown>).borderBottom).toEqual({ style: 1 });
+    expect(
+      (cellJson(sheet).style as Record<string, unknown>).borderBottom,
+    ).toEqual({ style: 1 });
   });
 
   it('an explicit black colour is dropped on export like the trial does', () => {
     const sheet = sheetOf({
       namedStyles: [],
-      sheets: { Sheet1: { name: 'Sheet1', data: { dataTable: { 0: { 0: { style: { borderBottom: { style: 1, color: 'black' } } } } } } } },
+      sheets: {
+        Sheet1: {
+          name: 'Sheet1',
+          data: {
+            dataTable: {
+              0: {
+                0: { style: { borderBottom: { style: 1, color: 'black' } } },
+              },
+            },
+          },
+        },
+      },
     });
     expect(cellJson(sheet).style).toEqual({ borderBottom: { style: 1 } });
   });
@@ -77,11 +124,26 @@ describe('TASK 157: LineBorder colour', () => {
   it('an explicit non-default colour round-trips', () => {
     const sheet = sheetOf({
       namedStyles: [],
-      sheets: { Sheet1: { name: 'Sheet1', data: { dataTable: { 0: { 0: { style: { borderBottom: { style: 3, color: '#ff0000' } } } } } } } },
+      sheets: {
+        Sheet1: {
+          name: 'Sheet1',
+          data: {
+            dataTable: {
+              0: {
+                0: { style: { borderBottom: { style: 3, color: '#ff0000' } } },
+              },
+            },
+          },
+        },
+      },
     });
-    const border = sheet.getStyle(0, 0)?.borderBottom as InstanceType<typeof LineBorder>;
+    const border = sheet.getStyle(0, 0)?.borderBottom as InstanceType<
+      typeof LineBorder
+    >;
     expect(border.color).toBe('#ff0000');
     expect(border.style).toBe(3);
-    expect((cellJson(sheet).style as Record<string, unknown>).borderBottom).toEqual({ color: '#ff0000', style: 3 });
+    expect(
+      (cellJson(sheet).style as Record<string, unknown>).borderBottom,
+    ).toEqual({ color: '#ff0000', style: 3 });
   });
 });

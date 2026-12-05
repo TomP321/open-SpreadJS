@@ -8,7 +8,8 @@ export type Style = GC.Spread.Sheets.Style;
 export type Hyperlink = GC.Spread.Sheets.IHyperlink;
 export type PrintInfo = GC.Spread.Sheets.Print.PrintInfo;
 export type Table = GC.Spread.Sheets.Tables.Table;
-export type DataValidator = GC.Spread.Sheets.DataValidation.DefaultDataValidator;
+export type DataValidator =
+  GC.Spread.Sheets.DataValidation.DefaultDataValidator;
 export type SheetArea = GC.Spread.Sheets.SheetArea;
 export type StorageType = GC.Spread.Sheets.StorageType;
 

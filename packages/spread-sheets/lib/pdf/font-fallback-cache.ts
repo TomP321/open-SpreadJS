@@ -7,7 +7,12 @@ export type FallbackProvider = (font: string) => PdfFontData | null | undefined;
 /** Cache of resolved fallback fonts, keyed by `familyList|flags`. */
 export const fallbackCache = new Map<string, TrueTypeFont | null>();
 
-export function callProvider(provider: FallbackProvider, familyList: string, bold: boolean, italic: boolean): TrueTypeFont | null {
+export function callProvider(
+  provider: FallbackProvider,
+  familyList: string,
+  bold: boolean,
+  italic: boolean,
+): TrueTypeFont | null {
   const cacheKey = `${familyList}|${bold ? 'b' : ''}${italic ? 'i' : ''}`;
   if (fallbackCache.has(cacheKey)) {
     // TASK 129: refresh LRU position (the family list varies per printed sheet,
@@ -22,9 +27,12 @@ export function callProvider(provider: FallbackProvider, familyList: string, bol
     const result = provider(familyList);
     const bytes = toFontBytes(result);
     if (bytes) font = parseFontData(bytes, 'PDFFontsManager.fallbackFont');
-    else if (typeof result === 'string' && result.trim()) font = registeredFont(result, bold, italic);
+    else if (typeof result === 'string' && result.trim())
+      font = registeredFont(result, bold, italic);
   } catch (error) {
-    console.warn(`Sheetsmith savePDF: PDFFontsManager.fallbackFont threw: ${String(error)}`);
+    console.warn(
+      `Sheetsmith savePDF: PDFFontsManager.fallbackFont threw: ${String(error)}`,
+    );
   }
   fallbackCache.set(cacheKey, font);
   // TASK 129: bounded LRU — keys are arbitrary font-family lists seen while printing.

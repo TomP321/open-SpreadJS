@@ -17,5 +17,13 @@ export const PreviewTextCanvas: FC = () => {
     ctx.textBaseline = 'alphabetic';
     ctx.fillText('Text', 77, 39);
   }, []);
-  return <canvas ref={paintPreview} className="gc-bd-preview-text" width={160} height={70} aria-hidden="true" />;
+  return (
+    <canvas
+      ref={paintPreview}
+      className="gc-bd-preview-text"
+      width={160}
+      height={70}
+      aria-hidden="true"
+    />
+  );
 };

@@ -28,15 +28,25 @@ describe('Designer shell keyboard lifecycle', () => {
   it('keeps one global shortcut listener across renders and releases it on destroy', async () => {
     const calculate = vi.spyOn(designer, 'calculate');
     const sheetHost = designer.sheetHost;
-    const recalculate = (shiftKey = false) => act(() => {
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'F9', shiftKey, bubbles: true, cancelable: true }));
-    });
+    const recalculate = (shiftKey = false) =>
+      act(() => {
+        document.body.dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key: 'F9',
+            shiftKey,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      });
 
     expect(host.contains(sheetHost)).toBe(true);
     recalculate();
     expect(calculate).toHaveBeenCalledExactlyOnceWith(true);
 
-    await act(async () => designer.setConfigProviderTheme({ token: { fontSize: 20 } }));
+    await act(async () =>
+      designer.setConfigProviderTheme({ token: { fontSize: 20 } }),
+    );
     expect(host.contains(sheetHost)).toBe(true);
     recalculate(true);
     expect(calculate.mock.calls).toEqual([[true], [false]]);
@@ -54,7 +64,11 @@ describe('Designer shell keyboard lifecycle', () => {
     target.addEventListener('keydown', onTarget);
     target.addEventListener('keypress', onTarget);
     const press = (type: string) => {
-      const event = new KeyboardEvent(type, { key: 'F10', bubbles: true, cancelable: true });
+      const event = new KeyboardEvent(type, {
+        key: 'F10',
+        bubbles: true,
+        cancelable: true,
+      });
       act(() => target.dispatchEvent(event));
       return event;
     };

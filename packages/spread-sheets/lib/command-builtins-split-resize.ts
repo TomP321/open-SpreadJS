@@ -9,9 +9,14 @@ export const splitResizeCommands: Record<string, SweepCommand> = {
       const sheet = sheetAt(context, options);
       const size = num(options.size);
       // Axis descriptors arrive through the open command options; preserve the existing array/coordinate guards.
-      const columns = Array.isArray(options.columns) ? (options.columns as { col?: number }[]) : [];
+      const columns = Array.isArray(options.columns)
+        ? (options.columns as { col?: number }[])
+        : [];
       if (!sheet || size === undefined || !columns.length) return undefined; // trial: null without the option set
-      return commandConstants.resizeColumn.execute?.(context, options, isUndo) ?? true;
+      return (
+        commandConstants.resizeColumn.execute?.(context, options, isUndo) ??
+        true
+      );
     },
   },
   splitResizeRow: {
@@ -20,9 +25,13 @@ export const splitResizeCommands: Record<string, SweepCommand> = {
       const sheet = sheetAt(context, options);
       const size = num(options.size);
       // Axis descriptors arrive through the open command options; preserve the existing array/coordinate guards.
-      const rows = Array.isArray(options.rows) ? (options.rows as { row?: number }[]) : [];
+      const rows = Array.isArray(options.rows)
+        ? (options.rows as { row?: number }[])
+        : [];
       if (!sheet || size === undefined || !rows.length) return undefined; // trial: null without the option set
-      return commandConstants.resizeRow.execute?.(context, options, isUndo) ?? true;
+      return (
+        commandConstants.resizeRow.execute?.(context, options, isUndo) ?? true
+      );
     },
   },
 };

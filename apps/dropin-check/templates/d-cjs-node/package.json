@@ -4,7 +4,9 @@
   "version": "1.0.0",
   "type": "commonjs",
   "main": "src/main.cjs",
-  "scripts": { "build": "esbuild src/main.cjs --bundle --platform=browser --format=iife --outfile=dist/bundle.js" },
+  "scripts": {
+    "build": "esbuild src/main.cjs --bundle --platform=browser --format=iife --outfile=dist/bundle.js"
+  },
   "dependencies": {
     "@mescius/spread-sheets": "file:{{TARBALLS}}/sheetsmith-spread-sheets-{{VERSION}}.tgz"
   },

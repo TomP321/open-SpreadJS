@@ -1,5 +1,5 @@
-import type { DesignerConfigProviderTheme } from "./config-provider-theme.ts";
-import { createRoot, type Root } from "react-dom/client";
+import type { DesignerConfigProviderTheme } from './config-provider-theme.ts';
+import { createRoot, type Root } from 'react-dom/client';
 import type {
   CommandState,
   ICommand,
@@ -8,7 +8,7 @@ import type {
   ITheme,
   MessageBoxIcon,
   MessageBoxButtons,
-} from "./types.ts";
+} from './types.ts';
 import type {
   CommentUiFacade,
   ContextMenuState,
@@ -28,40 +28,53 @@ import type {
   ClipboardData,
   RibbonMenuState,
   DockPane,
-} from "./designer-api.ts";
-import { CommandNames, TemplateNames } from "./names-generated.ts";
+} from './designer-api.ts';
+import { CommandNames, TemplateNames } from './names-generated.ts';
 import {
   activateDockPane as activateDockPaneHelper,
   dockPaneVisible,
   dockStackOpen,
   setDockPane as setDockPaneHelper,
-} from "./dock-panes.ts";
-import { DefaultConfig, ToolBarModeConfig } from "./config.ts";
-import { mergeConfig } from "./config-merge.ts";
-import { defaultTheme } from "./theme-default.ts";
-import { getResources, messageText } from "./resolve.ts";
-import { activeSheet } from "./commands/actions.ts";
-import { selectedShapes as insertSelectedShapes } from "./commands/insert.ts";
-import { shapesOf, type DesignerShape, type GCRoot, type Style, type Workbook, type Worksheet } from "./core-internals.ts";
-import type { GC } from "@mescius/spread-sheets";
-import { registerBuiltinTemplates } from "./dialogs/templates.ts";
-import { type SortLevel } from "./data-engine.ts";
-import { type SettingValue } from "./settings-model.ts";
-import { FindReplaceController } from "./find.ts";
-import { DialogHost } from "./dialogs/DialogHost.tsx";
-import { emitDesignerEvent, getActive, getTemplate, registerTemplate, setActiveDesigner } from "./designer-registry.ts";
+} from './dock-panes.ts';
+import { DefaultConfig, ToolBarModeConfig } from './config.ts';
+import { mergeConfig } from './config-merge.ts';
+import { defaultTheme } from './theme-default.ts';
+import { getResources, messageText } from './resolve.ts';
+import { activeSheet } from './commands/actions.ts';
+import { selectedShapes as insertSelectedShapes } from './commands/insert.ts';
+import {
+  shapesOf,
+  type DesignerShape,
+  type GCRoot,
+  type Style,
+  type Workbook,
+  type Worksheet,
+} from './core-internals.ts';
+import type { GC } from '@mescius/spread-sheets';
+import { registerBuiltinTemplates } from './dialogs/templates.ts';
+import { type SortLevel } from './data-engine.ts';
+import { type SettingValue } from './settings-model.ts';
+import { FindReplaceController } from './find.ts';
+import { DialogHost } from './dialogs/DialogHost.tsx';
+import {
+  emitDesignerEvent,
+  getActive,
+  getTemplate,
+  registerTemplate,
+  setActiveDesigner,
+} from './designer-registry.ts';
 import {
   executeDesignerBuiltin,
   executeDesignerCommand,
   executeDesignerSpecial,
-} from "./designer-commands.ts";
+} from './designer-commands.ts';
 import {
   computeCommandState,
   commitDesignerReference,
   getDesignerSelectionInfo,
   searchDesignerCommands,
-} from "./designer-state.ts";
-import { bindDesignerWorkbookEvents } from "./designer-events.ts";
+} from './designer-state.ts';
+import { bindDesignerWorkbookEvents } from './designer-events.ts';
 import {
   createCustomCellStyle,
   showCellTagDialog,
@@ -80,7 +93,7 @@ import {
   showPasteSpecial,
   showRichTextDialog,
   showTransformCells,
-} from "./designer-dialogs.ts";
+} from './designer-dialogs.ts';
 import {
   addCellState,
   clearPivotStyleElement,
@@ -100,7 +113,7 @@ import {
   showNewTableStyleDialog,
   type CellStatesDraft,
   type PivotStyleDraft,
-} from "./designer-custom-styles.ts";
+} from './designer-custom-styles.ts';
 import {
   deleteConditionalRule,
   duplicateConditionalRule,
@@ -116,8 +129,8 @@ import {
   toggleConditionalRuleStop,
   type ConditionalRuleDraft,
   type QuickRuleKind,
-} from "./designer-conditional-formatting.ts";
-import type { TableStyleDraft } from "./dialogs/TableStyleDialogs.tsx";
+} from './designer-conditional-formatting.ts';
+import type { TableStyleDraft } from './dialogs/TableStyleDialogs.tsx';
 import {
   confirmDeleteName,
   deleteName,
@@ -144,7 +157,7 @@ import {
   showTextToColumns,
   showZoom,
   showInsertSlicerDialog,
-} from "./designer-data-dialogs.ts";
+} from './designer-data-dialogs.ts';
 import {
   applyFocusCellColor,
   ensureStructureEditable,
@@ -167,7 +180,7 @@ import {
   applySelectionCellType,
   zoomToSelection,
   pickWorksheetBackground,
-} from "./designer-sheet-dialogs.ts";
+} from './designer-sheet-dialogs.ts';
 import {
   armDrawTool,
   beginShapeTextEdit,
@@ -189,13 +202,13 @@ import {
   showShapeSizeDialog,
   showSparklineDialog,
   showChartAltTextDialog,
-} from "./designer-shapes.ts";
+} from './designer-shapes.ts';
 import {
   hasActiveFormulaSparkline,
   hasActiveSparkline,
   hasActiveTable,
   hasSelectedChart,
-} from "./contextual-actions.ts";
+} from './contextual-actions.ts';
 import {
   applyThemeColors,
   applyThemeFonts,
@@ -205,13 +218,13 @@ import {
   showCustomHeaderFooter,
   showPageSetup,
   syncPageLayoutDefaults,
-} from "./designer-print.ts";
+} from './designer-print.ts';
 import {
   applyUndoableAction,
   commitFormula,
   restoreUndoable,
   runUndoable,
-} from "./designer-undo.ts";
+} from './designer-undo.ts';
 import {
   activePivot,
   hasActivePivot,
@@ -227,23 +240,62 @@ import {
   showReportFilterPages,
   showValueFieldSettings,
   type PivotTable as PivotTableType,
-} from "./pivot-designer.ts";
-import { newWorkbook, openFile, saveFile } from "./designer-file.ts";
-import { designerSetWorkbook, designerDestroy } from "./designer-class/workbook-lifecycle.ts";
-import { designerSetConfig, designerGetCommand, designerSetCommandState } from "./designer-class/configuration.ts";
-import { designerBind, designerUnbind, designerUnbindAll } from "./designer-class/event-subscriptions.ts";
-import { designerInvalidate, designerInvalidateNow } from "./designer-class/render-invalidation.ts";
-import { designerUpdateGlobalCommands } from "./designer-class/global-commands.ts";
-import { designerShowDialog, designerCloseStackedDialog } from "./designer-class/dialog-open.ts";
-import { designerCloseDialog } from "./designer-class/dialog-close.ts";
-import { designerShowMessageBox, designerCloseMessageBox } from "./designer-class/message-box.ts";
-import { designerOpenSaveFileDialog, designerCloseSaveFileDialog } from "./designer-class/save-file-dialog.ts";
-import { designerRenderApp, designerApplyThemeToHost } from "./designer-class/theme.ts";
-import { designerCommentUi, designerNavigateComment } from "./designer-class/comments.ts";
-import { designerSetCalculationMode, designerCalculationMode, designerCalculate } from "./designer-class/calculation.ts";
-import { designerInsertFunctionText } from "./designer-class/formula-insertion.ts";
+} from './pivot-designer.ts';
+import { newWorkbook, openFile, saveFile } from './designer-file.ts';
+import {
+  designerSetWorkbook,
+  designerDestroy,
+} from './designer-class/workbook-lifecycle.ts';
+import {
+  designerSetConfig,
+  designerGetCommand,
+  designerSetCommandState,
+} from './designer-class/configuration.ts';
+import {
+  designerBind,
+  designerUnbind,
+  designerUnbindAll,
+} from './designer-class/event-subscriptions.ts';
+import {
+  designerInvalidate,
+  designerInvalidateNow,
+} from './designer-class/render-invalidation.ts';
+import { designerUpdateGlobalCommands } from './designer-class/global-commands.ts';
+import {
+  designerShowDialog,
+  designerCloseStackedDialog,
+} from './designer-class/dialog-open.ts';
+import { designerCloseDialog } from './designer-class/dialog-close.ts';
+import {
+  designerShowMessageBox,
+  designerCloseMessageBox,
+} from './designer-class/message-box.ts';
+import {
+  designerOpenSaveFileDialog,
+  designerCloseSaveFileDialog,
+} from './designer-class/save-file-dialog.ts';
+import {
+  designerRenderApp,
+  designerApplyThemeToHost,
+} from './designer-class/theme.ts';
+import {
+  designerCommentUi,
+  designerNavigateComment,
+} from './designer-class/comments.ts';
+import {
+  designerSetCalculationMode,
+  designerCalculationMode,
+  designerCalculate,
+} from './designer-class/calculation.ts';
+import { designerInsertFunctionText } from './designer-class/formula-insertion.ts';
 
-import { resolveDesignerHost, requireDesignerCore, initializeDesignerResources, attachInitialWorkbookHost, initializeWorkbookBindings } from "./designer-class/initialization.ts";
+import {
+  resolveDesignerHost,
+  requireDesignerCore,
+  initializeDesignerResources,
+  attachInitialWorkbookHost,
+  initializeWorkbookBindings,
+} from './designer-class/initialization.ts';
 
 export type {
   CommentUiFacade,
@@ -270,7 +322,7 @@ export {
   showDialog,
   closeDialog,
   showMessageBox,
-} from "./designer-registry.ts";
+} from './designer-registry.ts';
 
 /**
  * Editor imperativo di fogli di calcolo con ribbon, dialoghi e workbook ospitato.
@@ -333,7 +385,7 @@ export class Designer implements DesignerApi {
   saveFileDialog: SaveFileDialogState | null = null;
   private saveFileDialogDone: ((result: SaveFileResult | null) => void) | null =
     null;
-  activeTab = "home";
+  activeTab = 'home';
   collapsed = false;
   fileMenuOpen = false;
   openMenu: RibbonMenuState | null = null;
@@ -360,16 +412,16 @@ export class Designer implements DesignerApi {
     spreadOptions?: Record<string, unknown>,
   ) {
     this.host = resolveDesignerHost(host);
-    this.host.classList.add("gc-designer-container", "en");
-    this.host.style.position = this.host.style.position || "relative";
+    this.host.classList.add('gc-designer-container', 'en');
+    this.host.style.position = this.host.style.position || 'relative';
     this.gc = requireDesignerCore();
     this.resources = getResources();
     initializeDesignerResources(this);
     this.config = mergeConfig(DefaultConfig, config ?? null);
     this.findController = new FindReplaceController(this);
 
-    this.sheetHost = document.createElement("div");
-    this.sheetHost.className = "gc-designer-sheet-host";
+    this.sheetHost = document.createElement('div');
+    this.sheetHost.className = 'gc-designer-sheet-host';
 
     if (spread) {
       // The public constructor accepts an externally supplied workbook as unknown;
@@ -399,7 +451,7 @@ export class Designer implements DesignerApi {
     this.updateGlobalCommands();
     queueMicrotask(() => {
       this.resolveInitialized();
-      this.emit("DesignerResetDone", { designer: this });
+      this.emit('DesignerResetDone', { designer: this });
     });
   }
 
@@ -615,7 +667,7 @@ export class Designer implements DesignerApi {
   /** @internal True while the Style dialog is temporarily replaced by Format Cells (TASK 111). */
   _newCellStyleHandoff = false;
   /** @internal The Style dialog's name field, preserved across the Format... round-trip. */
-  _newCellStylePendingName = "";
+  _newCellStylePendingName = '';
   _applyingPainter = false;
   _clipboard: ClipboardData | null = null;
   /** Chart Cut/Copy payload (chart JSON); consumed by paste when a chart is copied. */
@@ -640,7 +692,7 @@ export class Designer implements DesignerApi {
   _protectedWorkbook = false;
   _structureProtection: { protected: boolean; password: string } = {
     protected: false,
-    password: "",
+    password: '',
   };
   _focusCell = false;
   _focusAutoHighlight = true;
@@ -772,7 +824,7 @@ export class Designer implements DesignerApi {
   }
 
   /** Arms the drag-on-sheet placement tool for shapes/text boxes/form controls. */
-  armDrawTool(tool: NonNullable<Designer["drawTool"]>): void {
+  armDrawTool(tool: NonNullable<Designer['drawTool']>): void {
     armDrawTool(this, tool);
   }
   /** Completes a draw-tool drag with the sheet-pixel rectangle the user drew. */
@@ -784,7 +836,7 @@ export class Designer implements DesignerApi {
   }): void {
     finishDrawTool(this, box);
   }
-  async placePicture(mode: "in" | "over"): Promise<void> {
+  async placePicture(mode: 'in' | 'over'): Promise<void> {
     await placePicture(this, mode);
   }
 
@@ -834,7 +886,7 @@ export class Designer implements DesignerApi {
     showCellTagDialog(this, row, col);
   }
   /** Tag... on a row/column header cell: the trial titles these dialogs per header kind. */
-  showHeaderTag(axis: "row" | "col", index: number): void {
+  showHeaderTag(axis: 'row' | 'col', index: number): void {
     showHeaderTag(this, axis, index);
   }
   /** Tag... on the sheet corner. */
@@ -984,7 +1036,7 @@ export class Designer implements DesignerApi {
     pickConditionalQuickRuleStyle(this);
   }
   /** Headers... dialog (row/column header cells), entry point for the row/col context menus. */
-  showHeadersDialog(axis?: "row" | "col", index?: number): void {
+  showHeadersDialog(axis?: 'row' | 'col', index?: number): void {
     showHeadersDialog(this, axis, index);
   }
   /** Outline Column... dialog (indicator options stored on the worksheet). */
@@ -1066,7 +1118,7 @@ export class Designer implements DesignerApi {
   showCellStyleFormat(): void {
     startNewCellStyleFormat(this);
   }
-  insertFunctionText(name: string, suffix = "("): void {
+  insertFunctionText(name: string, suffix = '('): void {
     designerInsertFunctionText(this, name, suffix);
   }
   showInsertTable(): void {
@@ -1185,7 +1237,7 @@ export class Designer implements DesignerApi {
   showRemoveDuplicates(): void {
     showRemoveDuplicates(this);
   }
-  showGroupDialog(kind: "group" | "ungroup"): void {
+  showGroupDialog(kind: 'group' | 'ungroup'): void {
     showGroupDialog(this, kind);
   }
   showTextToColumns(): void {
@@ -1271,14 +1323,14 @@ export class Designer implements DesignerApi {
     showFormatComment(this);
   }
   showInsertPicture(): void {
-    this.notImplementedPlugin("Picture");
+    this.notImplementedPlugin('Picture');
   }
   notImplementedPlugin(feature: string): void {
     this.showMessageBox(
       messageText(
         this,
-        "pluginMissing",
-        "{0} requires a plugin that is not installed.\nInstall the corresponding SpreadJS plugin to use this feature.",
+        'pluginMissing',
+        '{0} requires a plugin that is not installed.\nInstall the corresponding SpreadJS plugin to use this feature.',
         [feature],
       ),
       feature,
@@ -1322,12 +1374,12 @@ export class Designer implements DesignerApi {
     pickWorksheetBackground(this);
   }
   showPageSetup(
-    initialTab: "page" | "margins" | "header" | "print" = "page",
+    initialTab: 'page' | 'margins' | 'header' | 'print' = 'page',
   ): void {
     showPageSetup(this, initialTab);
   }
   showCustomHeaderFooter(
-    kind: "header" | "footer",
+    kind: 'header' | 'footer',
     current: Record<string, string>,
     done: (values: Record<string, string>) => void,
   ): void {
@@ -1341,11 +1393,11 @@ export class Designer implements DesignerApi {
     showUnhideSheet(this);
   }
 
-  showDimensionDialog(axis: "row" | "column"): void {
+  showDimensionDialog(axis: 'row' | 'column'): void {
     showDimensionDialog(this, axis);
   }
   /** TASK 68: Standard Height / Standard Width (the `defaultRowHeight`/`defaultColumnWidth` commands). */
-  showDefaultDimensionDialog(axis: "row" | "column"): void {
+  showDefaultDimensionDialog(axis: 'row' | 'column'): void {
     showDefaultDimensionDialog(this, axis);
   }
   /** TASK 68: Insert Slicer dialog over the active sheet's pivot fields. */
@@ -1354,7 +1406,7 @@ export class Designer implements DesignerApi {
   }
   /** TASK 68: chart dialog commands (`changeChartTypeDialog`, `selectData`, `moveChartDialog`). */
   showChartCommandDialog(
-    kind: "changeChartType" | "selectData" | "moveChart",
+    kind: 'changeChartType' | 'selectData' | 'moveChart',
   ): void {
     showChartCommandDialog(this, kind);
   }
@@ -1388,11 +1440,11 @@ export class Designer implements DesignerApi {
    * writes it too); suspending the calculation service is how our engine
    * implements the manual mode.
    */
-  setCalculationMode(mode: "automatic" | "partial" | "manual"): void {
+  setCalculationMode(mode: 'automatic' | 'partial' | 'manual'): void {
     designerSetCalculationMode(this, mode);
   }
   /** Calculation mode as the workbook reports it. */
-  get calculationMode(): "automatic" | "partial" | "manual" {
+  get calculationMode(): 'automatic' | 'partial' | 'manual' {
     return designerCalculationMode(this);
   }
   /** Recalculates everything (F9 / Calculate Now) or the active sheet only (Shift+F9 / Calculate Sheet).
@@ -1401,7 +1453,7 @@ export class Designer implements DesignerApi {
     designerCalculate(this, all);
   }
 
-  openFind(mode: "find" | "replace", searchText?: string): void {
+  openFind(mode: 'find' | 'replace', searchText?: string): void {
     this.findController.open(mode, searchText);
   }
   showDialog(
@@ -1428,7 +1480,15 @@ export class Designer implements DesignerApi {
     validCallback?: DesignerEventHandler,
     popupElement?: HTMLElement,
   ): void {
-    designerShowDialog(this, templateName, bindingData, successCallback, errCallback, validCallback, popupElement);
+    designerShowDialog(
+      this,
+      templateName,
+      bindingData,
+      successCallback,
+      errCallback,
+      validCallback,
+      popupElement,
+    );
   }
   closeDialog(templateName: string, submitValue: boolean): void {
     designerCloseDialog(this, templateName, submitValue);
@@ -1457,7 +1517,15 @@ export class Designer implements DesignerApi {
     errCallback?: DesignerEventHandler,
     buttons?: MessageBoxButtons,
   ): void {
-    designerShowMessageBox(this, text, title, icon, successCallback, errCallback, buttons);
+    designerShowMessageBox(
+      this,
+      text,
+      title,
+      icon,
+      successCallback,
+      errCallback,
+      buttons,
+    );
   }
   closeMessageBox(result: number): void {
     designerCloseMessageBox(this, result);
@@ -1465,7 +1533,7 @@ export class Designer implements DesignerApi {
   /** TASK 128: open the backstage "Save File" dialog (File ▸ Export and the modified-file
    *  save-first flow) and wait for OK (name + Excel file type) or Cancel (null). */
   openSaveFileDialog(
-    kind: SaveFileDialogState["kind"],
+    kind: SaveFileDialogState['kind'],
   ): Promise<SaveFileResult | null> {
     return designerOpenSaveFileDialog(this, kind);
   }
@@ -1506,7 +1574,10 @@ export class Designer implements DesignerApi {
     this.renderApp();
   }
   private renderApp(): void {
-    designerRenderApp(this, this.consumerConfigProviderTheme ?? this.configProviderTheme);
+    designerRenderApp(
+      this,
+      this.consumerConfigProviderTheme ?? this.configProviderTheme,
+    );
   }
   /**
    * Fonde le chiavi storiche del tema; null le riporta ai valori predefiniti.
@@ -1594,7 +1665,7 @@ export function getActiveDesigner(): Designer | undefined {
  */
 export function findControl(host: HTMLElement | string): Designer | undefined {
   const element =
-    typeof host === "string" ? document.getElementById(host) : host;
+    typeof host === 'string' ? document.getElementById(host) : host;
   if (!element) return undefined;
   for (const designer of [getActive()])
     // The active registry stores the concrete Designer behind its structural facade.

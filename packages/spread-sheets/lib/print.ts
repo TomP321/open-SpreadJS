@@ -6,9 +6,22 @@
  * the trial through that public surface). Linear sizes are hundredths of an
  * inch; the paginator converts to CSS pixels at 96 dpi for page geometry.
  */
-export { HUNDREDTHS_TO_PX, paperSizePx, colLetters, quoteSheetName, printAreaFormula } from './print/units.ts';
+export {
+  HUNDREDTHS_TO_PX,
+  paperSizePx,
+  colLetters,
+  quoteSheetName,
+  printAreaFormula,
+} from './print/units.ts';
 export { PaperSize } from './print/paper-size.ts';
-export type { PrintMargins, PageSectionOptions, PageHeaderFooterOptions, PageCustomHeaderFooterOptions, WatermarkItem, PageHeaderFooterInput } from './print/print-option-types.ts';
+export type {
+  PrintMargins,
+  PageSectionOptions,
+  PageHeaderFooterOptions,
+  PageCustomHeaderFooterOptions,
+  WatermarkItem,
+  PageHeaderFooterInput,
+} from './print/print-option-types.ts';
 export { PRINT_INFO_DEFAULTS, PRINT_AREA_NAME } from './print/print-options.ts';
 export { printCellHasContent, printTextAlign } from './print/cell-content.ts';
 export { PrintInfo } from './print/print-info.ts';

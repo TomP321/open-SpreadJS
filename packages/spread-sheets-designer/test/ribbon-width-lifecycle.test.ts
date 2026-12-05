@@ -19,13 +19,27 @@ describe('ribbon width subscription', () => {
   function render(target: HTMLElement) {
     // The hook only consumes the Designer host; no workbook is needed by this fixture.
     const designer = { host: target } as DesignerApi;
-    act(() => root.render(createElement(StrictMode, null,
-      createElement(DesignerContext.Provider, { value: designer }, createElement(WidthProbe)))));
+    act(() =>
+      root.render(
+        createElement(
+          StrictMode,
+          null,
+          createElement(
+            DesignerContext.Provider,
+            { value: designer },
+            createElement(WidthProbe),
+          ),
+        ),
+      ),
+    );
   }
 
   function resizeHost(target: HTMLElement, width: number) {
-    Object.defineProperty(target, 'clientWidth', { configurable: true, value: width });
-    act(() => activeObservers.get(target)?.forEach(notify => notify()));
+    Object.defineProperty(target, 'clientWidth', {
+      configurable: true,
+      value: width,
+    });
+    act(() => activeObservers.get(target)?.forEach((notify) => notify()));
   }
 
   beforeEach(() => {
@@ -34,19 +48,23 @@ describe('ribbon width subscription', () => {
     document.body.append(container, host);
     root = createRoot(container);
     activeObservers = new Map();
-    vi.stubGlobal('ResizeObserver', class {
-      private target?: HTMLElement;
-      constructor(private notify: () => void) {}
-      observe(target: HTMLElement) {
-        this.target = target;
-        const callbacks = activeObservers.get(target) ?? new Set();
-        callbacks.add(this.notify);
-        activeObservers.set(target, callbacks);
-      }
-      disconnect() {
-        if (this.target) activeObservers.get(this.target)?.delete(this.notify);
-      }
-    });
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        private target?: HTMLElement;
+        constructor(private notify: () => void) {}
+        observe(target: HTMLElement) {
+          this.target = target;
+          const callbacks = activeObservers.get(target) ?? new Set();
+          callbacks.add(this.notify);
+          activeObservers.set(target, callbacks);
+        }
+        disconnect() {
+          if (this.target)
+            activeObservers.get(this.target)?.delete(this.notify);
+        }
+      },
+    );
     vi.stubGlobal('innerWidth', 900);
   });
 
@@ -86,8 +104,12 @@ describe('ribbon width subscription', () => {
 
     act(() => root.render(null));
     expect(activeObservers.get(replacement)?.size).toBe(0);
-    const added = addListener.mock.calls.filter(([event]) => event === 'resize').map(([, listener]) => listener);
-    const removed = removeListener.mock.calls.filter(([event]) => event === 'resize').map(([, listener]) => listener);
+    const added = addListener.mock.calls
+      .filter(([event]) => event === 'resize')
+      .map(([, listener]) => listener);
+    const removed = removeListener.mock.calls
+      .filter(([event]) => event === 'resize')
+      .map(([, listener]) => listener);
     expect(added.length).toBeGreaterThan(0);
     expect(removed).toEqual(added);
   });

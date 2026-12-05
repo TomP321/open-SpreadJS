@@ -38,7 +38,10 @@
  */
 import { GC } from './generated/enums.ts';
 import type { Worksheet } from './worksheet.ts';
-import { DEFAULT_ROW_DELIMITER, DEFAULT_COLUMN_DELIMITER } from './csv-delimiters.ts';
+import {
+  DEFAULT_ROW_DELIMITER,
+  DEFAULT_COLUMN_DELIMITER,
+} from './csv-delimiters.ts';
 import { parseRows } from './csv-parse-rows.ts';
 import { parseCsvField } from './csv-field.ts';
 
@@ -65,8 +68,14 @@ export function setCsv(
     rows.forEach((fields, lineIndex) => {
       fields.forEach((field, fieldIndex) => {
         const { value, format } = parseCsvField(field);
-        sheet.setValue(row + lineIndex, column + fieldIndex, value, SheetArea.viewport);
-        if (format) sheet.setFormatter(row + lineIndex, column + fieldIndex, format);
+        sheet.setValue(
+          row + lineIndex,
+          column + fieldIndex,
+          value,
+          SheetArea.viewport,
+        );
+        if (format)
+          sheet.setFormatter(row + lineIndex, column + fieldIndex, format);
       });
     });
   } finally {

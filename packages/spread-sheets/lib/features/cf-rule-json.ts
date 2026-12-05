@@ -20,7 +20,14 @@ export function ruleFromJSON(json: JsonRecord): ConditionRuleBase | null {
       rule = new NormalConditionRule(type);
       break;
     case RuleType.dataBarRule:
-      rule = new DataBarRule(ScaleType.automin, 0, ScaleType.automax, 0, '#638ec6', []);
+      rule = new DataBarRule(
+        ScaleType.automin,
+        0,
+        ScaleType.automax,
+        0,
+        '#638ec6',
+        [],
+      );
       break;
     case RuleType.iconSetRule:
       rule = new IconSetRule(0, []);

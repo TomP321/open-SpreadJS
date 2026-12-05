@@ -29,7 +29,8 @@ export class SparseGrid<T> {
   }
   *entries(): IterableIterator<[number, number, T]> {
     for (const chunk of this.chunks.values())
-      for (const [row, cells] of chunk) for (const [col, value] of cells.ascending()) yield [row, col, value];
+      for (const [row, cells] of chunk)
+        for (const [col, value] of cells.ascending()) yield [row, col, value];
   }
   /**
    * TASK 145: allocation-free `entries()` traversal (same stream, no per-entry tuple, no
@@ -39,7 +40,8 @@ export class SparseGrid<T> {
   forEach(onEntry: (row: number, col: number, value: T) => void): void {
     for (const chunk of this.chunks.values())
       for (const [row, cells] of chunk) {
-        const cols = cells.cols, vals = cells.vals;
+        const cols = cells.cols,
+          vals = cells.vals;
         for (let i = 0; i < cols.length; i++) onEntry(row, cols[i]!, vals[i]!);
       }
   }
@@ -63,7 +65,10 @@ export class SparseGrid<T> {
       for (const row of rowKeys) {
         const cells = chunk.get(row);
         if (!cells) continue;
-        for (const [col, value] of reverse ? cells.descending() : cells.ascending()) yield [row, col, value];
+        for (const [col, value] of reverse
+          ? cells.descending()
+          : cells.ascending())
+          yield [row, col, value];
       }
     }
   }
@@ -72,10 +77,18 @@ export class SparseGrid<T> {
   }
   get size(): number {
     let count = 0;
-    for (const chunk of this.chunks.values()) for (const row of chunk.values()) count += row.size;
+    for (const chunk of this.chunks.values())
+      for (const row of chunk.values()) count += row.size;
     return count;
   }
-  shift(axis: 'row' | 'col', index: number, count: number, remove: boolean, crossStart = Number.NEGATIVE_INFINITY, crossEnd = Number.POSITIVE_INFINITY): void {
+  shift(
+    axis: 'row' | 'col',
+    index: number,
+    count: number,
+    remove: boolean,
+    crossStart = Number.NEGATIVE_INFINITY,
+    crossEnd = Number.POSITIVE_INFINITY,
+  ): void {
     shiftGrid(this, axis, index, count, remove, crossStart, crossEnd);
   }
 }

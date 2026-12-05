@@ -1,4 +1,4 @@
-import type { GC } from "@mescius/spread-sheets";
+import type { GC } from '@mescius/spread-sheets';
 
 export type PivotTable = GC.Spread.Pivot.PivotTable;
 

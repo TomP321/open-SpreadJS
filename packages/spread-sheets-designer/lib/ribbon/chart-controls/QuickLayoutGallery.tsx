@@ -16,9 +16,15 @@ export const QuickLayoutGallery: FC = () => {
   return (
     <Flex wrap="wrap">
       {quickLayoutPresets.map((preset, index) => (
-        <ChartGalleryTile key={index} role="option" label={`Layout${index + 1}`}
-          hint={quickLayoutTooltips[index]} data-command="ribbon.quickLayoutListContent"
-          data-value={`layout${index + 1}`} onClick={() => handlePick(index + 1)}>
+        <ChartGalleryTile
+          key={index}
+          role="option"
+          label={`Layout${index + 1}`}
+          hint={quickLayoutTooltips[index]}
+          data-command="ribbon.quickLayoutListContent"
+          data-value={`layout${index + 1}`}
+          onClick={() => handlePick(index + 1)}
+        >
           <QuickLayoutThumb preset={preset} />
         </ChartGalleryTile>
       ))}

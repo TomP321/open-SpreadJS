@@ -10,7 +10,9 @@ import { ratingPreview } from './rating-preview.tsx';
 import { quarterPreview } from './quarter-preview.tsx';
 import { boxPreview } from './box-preview.tsx';
 
-interface IconSetPreviewProps { id: string }
+interface IconSetPreviewProps {
+  id: string;
+}
 
 export const IconSetPreview: React.FC<IconSetPreviewProps> = ({ id }) => {
   return (
@@ -28,16 +30,27 @@ export const IconSetPreview: React.FC<IconSetPreviewProps> = ({ id }) => {
 
 function renderIconSet(id: string): React.ReactNode {
   switch (true) {
-    case id.includes("Arrows"): return arrowPreview(id);
-    case id === "iconSet3Triangles": return trianglePreview();
-    case id.includes("TrafficLights") || id === "iconSetFourRedToBlack": return trafficLightPreview(id);
-    case id === "iconSetThreeSigns": return signPreview();
-    case id.includes("Symbols"): return symbolPreview(id);
-    case id === "iconSetThreeFlags": return flagPreview();
-    case id === "iconSetThreeStars": return starPreview();
-    case id.includes("Ratings"): return ratingPreview(id);
-    case id === "iconSetFiveQuarters": return quarterPreview();
-    case id === "iconSetFiveBoxes": return boxPreview();
-    default: return null;
+    case id.includes('Arrows'):
+      return arrowPreview(id);
+    case id === 'iconSet3Triangles':
+      return trianglePreview();
+    case id.includes('TrafficLights') || id === 'iconSetFourRedToBlack':
+      return trafficLightPreview(id);
+    case id === 'iconSetThreeSigns':
+      return signPreview();
+    case id.includes('Symbols'):
+      return symbolPreview(id);
+    case id === 'iconSetThreeFlags':
+      return flagPreview();
+    case id === 'iconSetThreeStars':
+      return starPreview();
+    case id.includes('Ratings'):
+      return ratingPreview(id);
+    case id === 'iconSetFiveQuarters':
+      return quarterPreview();
+    case id === 'iconSetFiveBoxes':
+      return boxPreview();
+    default:
+      return null;
   }
 }

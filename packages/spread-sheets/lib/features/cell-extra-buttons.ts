@@ -3,7 +3,27 @@ import { enumValue } from './cell-extra-enum.ts';
 
 const POSITIONS = ['left', 'right', 'leftOfText', 'rightOfText'];
 const VISIBILITIES = ['always', 'onSelected', 'onEditing'];
-const IMAGE_TYPES = ['none', 'custom', 'clear', 'cancel', 'ok', 'dropdown', 'ellipsis', 'left', 'right', 'plus', 'minus', 'undo', 'redo', 'search', 'separator', 'spinLeft', 'spinRight', 'collapse', 'expand'];
+const IMAGE_TYPES = [
+  'none',
+  'custom',
+  'clear',
+  'cancel',
+  'ok',
+  'dropdown',
+  'ellipsis',
+  'left',
+  'right',
+  'plus',
+  'minus',
+  'undo',
+  'redo',
+  'search',
+  'separator',
+  'spinLeft',
+  'spinRight',
+  'collapse',
+  'expand',
+];
 const CAPTION_ALIGNS = ['left', 'right'];
 
 export interface ResolvedButton {
@@ -35,24 +55,53 @@ export function resolveButton(option: unknown, index: number): ResolvedButton {
   return {
     index,
     option: source,
-    position: enumValue(source.position, POSITIONS, 1, { left: 0, right: 1, leftOfText: 2, rightOfText: 3 }),
-    imageType: enumValue(source.imageType, IMAGE_TYPES, 0, Object.fromEntries(IMAGE_TYPES.map((name, i) => [name, i]))),
-    visibility: enumValue(source.visibility, VISIBILITIES, 0, { always: 0, onSelected: 1, onEditing: 2 }),
-    captionAlign: enumValue(source.captionAlign, CAPTION_ALIGNS, 1, { left: 0, right: 1 }),
+    position: enumValue(source.position, POSITIONS, 1, {
+      left: 0,
+      right: 1,
+      leftOfText: 2,
+      rightOfText: 3,
+    }),
+    imageType: enumValue(
+      source.imageType,
+      IMAGE_TYPES,
+      0,
+      Object.fromEntries(IMAGE_TYPES.map((name, i) => [name, i])),
+    ),
+    visibility: enumValue(source.visibility, VISIBILITIES, 0, {
+      always: 0,
+      onSelected: 1,
+      onEditing: 2,
+    }),
+    captionAlign: enumValue(source.captionAlign, CAPTION_ALIGNS, 1, {
+      left: 0,
+      right: 1,
+    }),
     enabled: source.enabled !== false,
     useButtonStyle: !!source.useButtonStyle,
-    width: typeof source.width === 'number' && Number.isFinite(source.width) ? source.width : undefined,
+    width:
+      typeof source.width === 'number' && Number.isFinite(source.width)
+        ? source.width
+        : undefined,
     caption: String(source.caption ?? ''),
     imageSrc: String(source.imageSrc ?? ''),
     imageWidth: Number(imageSize.width ?? 16) || 16,
     imageHeight: Number(imageSize.height ?? 16) || 16,
-    backColor: source.buttonBackColor == null || source.buttonBackColor === '' ? undefined : String(source.buttonBackColor),
-    hoverBackColor: source.hoverBackColor == null || source.hoverBackColor === '' ? undefined : String(source.hoverBackColor),
+    backColor:
+      source.buttonBackColor == null || source.buttonBackColor === ''
+        ? undefined
+        : String(source.buttonBackColor),
+    hoverBackColor:
+      source.hoverBackColor == null || source.hoverBackColor === ''
+        ? undefined
+        : String(source.hoverBackColor),
   };
 }
 
 /** All resolved buttons of a style, filtered by visibility against the paint context. */
-export function visibleButtons(style: Record<string, unknown>, state: { active: boolean; editing: boolean }): ResolvedButton[] {
+export function visibleButtons(
+  style: Record<string, unknown>,
+  state: { active: boolean; editing: boolean },
+): ResolvedButton[] {
   const list = style.cellButtons;
   if (!Array.isArray(list) || !list.length) return [];
   const result: ResolvedButton[] = [];

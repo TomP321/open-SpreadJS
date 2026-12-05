@@ -2,17 +2,26 @@
 import { describe, expect, it } from 'vitest';
 import '../lib/calc/engine.ts';
 import { functionCatalog } from '../lib/calc/function-catalog.ts';
-import { FormulaHints, builtinHintNames } from '../lib/features/formula-hints.ts';
+import {
+  FormulaHints,
+  builtinHintNames,
+} from '../lib/features/formula-hints.ts';
 import type { Workbook } from '../lib/model.ts';
 
 describe('function catalog', () => {
   it.each([
     ['AVERAGE', 'number1, [number2], ...'],
     ['AVERAGEIF', 'range, criteria, [average_range]'],
-    ['AVERAGEIFS', 'average_range, criteria_range1, criteria1, [criteria_range2], [criteria2], ...'],
+    [
+      'AVERAGEIFS',
+      'average_range, criteria_range1, criteria1, [criteria_range2], [criteria2], ...',
+    ],
     ['COUNT', 'value1, [value2], ...'],
     ['COUNTA', 'value1, [value2], ...'],
-    ['COUNTIFS', 'criteria_range1, criteria1, [criteria_range2], [criteria2], ...'],
+    [
+      'COUNTIFS',
+      'criteria_range1, criteria1, [criteria_range2], [criteria2], ...',
+    ],
     ['IF', 'logical_test, value_if_true, [value_if_false]'],
     ['INDEX', 'array, row_num, [column_num]'],
     ['LEFT', 'text, [num_chars]'],
@@ -24,27 +33,39 @@ describe('function catalog', () => {
     ['SUBTOTAL', 'function_num, ref1, [ref2], ...'],
     ['SUM', 'number1, [number2], ...'],
     ['SUMIF', 'range, criteria, [sum_range]'],
-    ['SUMIFS', 'sum_range, criteria_range1, criteria1, [criteria_range2], [criteria2], ...'],
+    [
+      'SUMIFS',
+      'sum_range, criteria_range1, criteria1, [criteria_range2], [criteria2], ...',
+    ],
     ['VLOOKUP', 'lookup_value, table_array, col_index_num, [range_lookup]'],
     ['NOW', ''],
   ])('shows the documented signature for %s', (name, signature) => {
     const anchor = document.createElement('div');
-    const workbook = { getCustomFunction: () => undefined } as unknown as Workbook;
+    const workbook = {
+      getCustomFunction: () => undefined,
+    } as unknown as Workbook;
     const hints = new FormulaHints(workbook, anchor, () => {});
     const formula = `=${name}(`;
     hints.update(formula, formula.length);
-    expect(document.querySelector('[role=tooltip]')?.textContent).toBe(`${name}(${signature})`);
+    expect(document.querySelector('[role=tooltip]')?.textContent).toBe(
+      `${name}(${signature})`,
+    );
     expect(functionCatalog[name].description.trim()).not.toBe('');
     hints.close();
   });
   it('gives every autocomplete function a description and signature', () => {
-    const names = [...new Set(builtinHintNames().map(name => name.toUpperCase()))].sort();
+    const names = [
+      ...new Set(builtinHintNames().map((name) => name.toUpperCase())),
+    ].sort();
     for (const name of names) {
       const entry = functionCatalog[name];
       expect(entry, `catalog entry for ${name}`).toBeDefined();
       expect(entry.description.trim(), `description for ${name}`).not.toBe('');
-      expect(Array.isArray(entry.parameters), `signature for ${name}`).toBe(true);
-      for (const parameter of entry.parameters) expect(parameter.trim(), `parameter in ${name}`).not.toBe('');
+      expect(Array.isArray(entry.parameters), `signature for ${name}`).toBe(
+        true,
+      );
+      for (const parameter of entry.parameters)
+        expect(parameter.trim(), `parameter in ${name}`).not.toBe('');
     }
   });
   it.each([
@@ -133,9 +154,15 @@ describe('function catalog', () => {
     ['=SJS.UUID(', '[number]'],
     ['=WINDOWDEF(', '[partition_by]'],
   ])('highlights the active argument in %s', (formula, expected) => {
-    const hints = new FormulaHints({ getCustomFunction: () => undefined } as unknown as Workbook, document.createElement('div'), () => {});
+    const hints = new FormulaHints(
+      { getCustomFunction: () => undefined } as unknown as Workbook,
+      document.createElement('div'),
+      () => {},
+    );
     hints.update(formula, formula.length);
-    expect(document.querySelector('[role=tooltip] b')?.textContent).toBe(expected);
+    expect(document.querySelector('[role=tooltip] b')?.textContent).toBe(
+      expected,
+    );
     hints.close();
   });
 });

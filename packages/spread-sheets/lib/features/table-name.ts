@@ -1,4 +1,3 @@
-
 export function isValidTableName(name: string): boolean {
   if (!/^[A-Za-z_][A-Za-z0-9_.]*$/.test(name)) return false;
   if (/^(TRUE|FALSE)$/i.test(name)) return false;

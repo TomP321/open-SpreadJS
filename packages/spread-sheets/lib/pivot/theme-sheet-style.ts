@@ -13,11 +13,24 @@ export const sheetStyleMethods = {
     const color = (value: unknown): unknown =>
       typeof value === 'string' ? resolveThemeColor(value, scheme) : value;
     for (const key of ['backColor', 'foreColor'])
-      if ((asRecord(this))[key] !== undefined) styleFields[key] = color((asRecord(this))[key]);
-    for (const key of ['fontFamily', 'fontSize', 'fontStyle', 'fontWeight', 'font'])
-      if ((asRecord(this))[key] !== undefined) styleFields[key] = (asRecord(this))[key];
+      if (asRecord(this)[key] !== undefined)
+        styleFields[key] = color(asRecord(this)[key]);
+    for (const key of [
+      'fontFamily',
+      'fontSize',
+      'fontStyle',
+      'fontWeight',
+      'font',
+    ])
+      if (asRecord(this)[key] !== undefined)
+        styleFields[key] = asRecord(this)[key];
     // Literal keys identify the declared border properties.
-    for (const key of ['borderLeft', 'borderTop', 'borderRight', 'borderBottom'] as const) {
+    for (const key of [
+      'borderLeft',
+      'borderTop',
+      'borderRight',
+      'borderBottom',
+    ] as const) {
       // `borderHorizontal`/`borderVertical` describe the grid lines between
       // cells; the trial paints them once, so they expand to one side only.
       let border = this[key];
@@ -27,13 +40,14 @@ export const sheetStyleMethods = {
       }
       if (border) styleFields[key] = { ...border, color: color(border.color) };
     }
-    if (this.textDecoration !== undefined) style.textDecoration = this.textDecoration;
+    if (this.textDecoration !== undefined)
+      style.textDecoration = this.textDecoration;
     // TASK 116: `setStyle(pivotArea, style)` accepts a worksheet Style, whose `formatter` is
     // the number format the trial applies to the matching pivot cells.
-    const formatter = (asRecord(this)).formatter;
+    const formatter = asRecord(this).formatter;
     if (typeof formatter === 'string' && formatter) style.formatter = formatter;
     return style;
-  }
+  },
 } satisfies ThisType<PivotTableStyle>;
 
 declare module './theme-style.ts' {

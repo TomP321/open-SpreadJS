@@ -2,7 +2,12 @@ import { type DefinedFunction } from './common.ts';
 import { getBuiltin } from '../evaluate.ts';
 import { error, ErrorCode } from '../values.ts';
 
-export function alias(name: string, target: string, min: number, max: number): DefinedFunction {
+export function alias(
+  name: string,
+  target: string,
+  min: number,
+  max: number,
+): DefinedFunction {
   return {
     name,
     min,

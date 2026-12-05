@@ -11,7 +11,9 @@ export function normalizedChartRange(receiver: Chart): string {
   const sheetName = state._sheet?.name() ?? 'Sheet1';
   const join = (r: Rect) => {
     const raw = r.sheet ?? sheetName;
-    const name = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(raw) ? raw : `'${String(raw).replace(/'/g, "''")}'`;
+    const name = /^[A-Za-z_][A-Za-z0-9_.]*$/.test(raw)
+      ? raw
+      : `'${String(raw).replace(/'/g, "''")}'`;
     return `${name}!$${colLetters(r.col)}$${r.row + 1}:$${colLetters(r.col + r.colCount - 1)}$${r.row + r.rowCount}`;
   };
   return rects.map(join).join(',');

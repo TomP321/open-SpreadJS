@@ -1,4 +1,8 @@
-import { buildDateGroups, buildNumberGroups, buildTextGroups } from './grouping.ts';
+import {
+  buildDateGroups,
+  buildNumberGroups,
+  buildTextGroups,
+} from './grouping.ts';
 import { PivotDataType } from './types.ts';
 import type { PivotTableState } from './pivot-table-state.ts';
 export const pivotCacheGroupsMethods = {
@@ -8,33 +12,67 @@ export const pivotCacheGroupsMethods = {
       const originIndex = this.cache.fieldIndex.get(group.origin);
       if (originIndex === undefined) continue;
       const origin = this.cache.fields[originIndex]!;
-      const values = this.cache.rows.map(row => row[originIndex]);
+      const values = this.cache.rows.map((row) => row[originIndex]);
       if (group.kind === 'date') {
         // The group kind identifies the date spec stored in the open record.
-        const spec = group.spec as { by: number; groupInterval?: number; start?: Date; end?: Date };
+        const spec = group.spec as {
+          by: number;
+          groupInterval?: number;
+          start?: Date;
+          end?: Date;
+        };
         const derived = buildDateGroups(values, spec.by, spec);
-        this.cache.addDerivedField(group.name, derived.column, PivotDataType.string, derived.items);
-        this.cache.fields[this.cache.fieldIndex.get(group.name)!]!.fieldGroup = derived.fieldGroup;
+        this.cache.addDerivedField(
+          group.name,
+          derived.column,
+          PivotDataType.string,
+          derived.items,
+        );
+        this.cache.fields[this.cache.fieldIndex.get(group.name)!]!.fieldGroup =
+          derived.fieldGroup;
         // the origin field gains the trial's `fieldGroup: { par: 2 }` marker
         // Numeric derived groups always supply the array of group items.
         origin.fieldGroup = { par: 2 };
         origin.dataType = PivotDataType.date;
-        this.derived.set(group.name, { ...derived, kind: 'date', origin: group.origin });
+        this.derived.set(group.name, {
+          ...derived,
+          kind: 'date',
+          origin: group.origin,
+        });
       } else if (group.kind === 'number') {
         // Number groups store numeric bounds in their open spec.
         const spec = group.spec as { by: number; start?: number; end?: number };
         const derived = buildNumberGroups(values, spec);
         this.cache.regroupField(group.origin, derived.column, derived.items);
         // Numeric derived groups always supply the array of group items.
-        origin.fieldGroup = { ...derived.fieldGroup, groupItems: (derived.fieldGroup.groupItems as unknown[]) };
-        this.derived.set(group.origin, { ...derived, kind: 'number', origin: group.origin });
+        origin.fieldGroup = {
+          ...derived.fieldGroup,
+          groupItems: derived.fieldGroup.groupItems as unknown[],
+        };
+        this.derived.set(group.origin, {
+          ...derived,
+          kind: 'number',
+          origin: group.origin,
+        });
       } else {
         // Text groups store the named item map in their open spec.
-        const spec = group.spec as { fieldName: string; groupItems: Record<string, (string | number)[]> };
+        const spec = group.spec as {
+          fieldName: string;
+          groupItems: Record<string, (string | number)[]>;
+        };
         const derived = buildTextGroups(values, spec, origin.items);
-        this.cache.addDerivedField(group.name, derived.column, PivotDataType.string);
-        this.cache.fields[this.cache.fieldIndex.get(group.name)!]!.fieldGroup = derived.fieldGroup;
-        this.derived.set(group.name, { ...derived, kind: 'text', origin: group.origin });
+        this.cache.addDerivedField(
+          group.name,
+          derived.column,
+          PivotDataType.string,
+        );
+        this.cache.fields[this.cache.fieldIndex.get(group.name)!]!.fieldGroup =
+          derived.fieldGroup;
+        this.derived.set(group.name, {
+          ...derived,
+          kind: 'text',
+          origin: group.origin,
+        });
       }
     }
     // `base` is the origin field's cache index; the date origin gains a
@@ -49,8 +87,12 @@ export const pivotCacheGroupsMethods = {
         origin.fieldGroup = derived.fieldGroup;
       }
     }
-    for (const origin of new Set(this.groups.filter(g => g.kind === 'date').map(g => g.origin))) {
-      const count = this.groups.filter(g => g.kind === 'date' && g.origin === origin).length;
+    for (const origin of new Set(
+      this.groups.filter((g) => g.kind === 'date').map((g) => g.origin),
+    )) {
+      const count = this.groups.filter(
+        (g) => g.kind === 'date' && g.origin === origin,
+      ).length;
       const field = this.cache.fields[this.cache.fieldIndex.get(origin)!];
       if (field) field.fieldGroup = { par: count + 2 };
     }

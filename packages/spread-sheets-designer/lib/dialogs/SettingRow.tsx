@@ -1,6 +1,9 @@
 import React, { type FC } from 'react';
 import { Flex } from 'antd';
-import type { SettingField, SettingRow as SettingRowModel } from '../settings-model.ts';
+import type {
+  SettingField,
+  SettingRow as SettingRowModel,
+} from '../settings-model.ts';
 import { SettingsGroup } from './SettingsGroup.tsx';
 import { FieldRow } from './SettingFieldRow.tsx';
 import { GroupBlock } from './SettingGroupBlock.tsx';
@@ -22,18 +25,38 @@ export const SettingRow: FC<SettingRowProps> = ({ row }) => {
   const wide = row.groups.length === 1 && !!row.right?.length && !!left?.title;
   if (wide && left?.title) {
     return (
-      <SettingsGroup title={rt(designer, left.title)} bordered={left.bordered} wide>
+      <SettingsGroup
+        title={rt(designer, left.title)}
+        bordered={left.bordered}
+        wide
+      >
         <Flex className="gc-setting-group-cols" wrap gap="middle" align="start">
-          <Flex className="gc-setting-group-col" vertical gap="small">{left.fields.map(field)}</Flex>
-          <Flex className="gc-setting-group-col" vertical gap="small">{row.right?.map((group, at) => <React.Fragment key={at}>{group.fields.map(field)}</React.Fragment>)}</Flex>
+          <Flex className="gc-setting-group-col" vertical gap="small">
+            {left.fields.map(field)}
+          </Flex>
+          <Flex className="gc-setting-group-col" vertical gap="small">
+            {row.right?.map((group, at) => (
+              <React.Fragment key={at}>
+                {group.fields.map(field)}
+              </React.Fragment>
+            ))}
+          </Flex>
         </Flex>
       </SettingsGroup>
     );
   }
   return (
     <Flex className="gc-setting-row" wrap gap="middle" align="start">
-      {row.groups.map((group, at) => <GroupBlock key={at} group={group} />)}
-      {row.right?.length ? <Flex className="gc-setting-row-right" vertical gap="small">{row.right.map((group, at) => <GroupBlock key={at} group={group} />)}</Flex> : null}
+      {row.groups.map((group, at) => (
+        <GroupBlock key={at} group={group} />
+      ))}
+      {row.right?.length ? (
+        <Flex className="gc-setting-row-right" vertical gap="small">
+          {row.right.map((group, at) => (
+            <GroupBlock key={at} group={group} />
+          ))}
+        </Flex>
+      ) : null}
     </Flex>
   );
 };

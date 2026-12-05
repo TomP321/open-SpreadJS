@@ -38,7 +38,10 @@ export const STAT_EXTRA_LEGACY_F_HYPERGEOM_FUNCTIONS: DefinedFunction[] = [
       return error(ErrorCode.num);
     return normalizeNumber(
       (combinations(populationSuccesses, sampleSuccesses) *
-        combinations(populationSize - populationSuccesses, sampleSize - sampleSuccesses)) /
+        combinations(
+          populationSize - populationSuccesses,
+          sampleSize - sampleSuccesses,
+        )) /
         combinations(populationSize, sampleSize),
     );
   }),

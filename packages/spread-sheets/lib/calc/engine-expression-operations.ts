@@ -3,19 +3,41 @@ import { AstNode, astToText, collectRefs, parseFormula } from './parser.ts';
 import { getActiveCalcLanguagePackage } from './language-packages.ts';
 import { AreaRef, isReference } from './values.ts';
 import { fromExpression, toExpression } from './engine-ast.ts';
-import { evaluateFormulaAsyncValue, evaluateFormulaValue } from './engine-eval.ts';
+import {
+  evaluateFormulaAsyncValue,
+  evaluateFormulaValue,
+} from './engine-eval.ts';
 import type { CalcEngine } from './engine.ts';
 
 export interface EngineExpressionOperationsMethods {
-  evaluateFormulaValue(context: Worksheet | object, formula: string, baseRow?: number, baseCol?: number, useR1C1?: boolean, preserveArrayResult?: boolean): unknown;
-  evaluateFormulaAsyncValue(context: Worksheet | object, formula: string, baseRow?: number, baseCol?: number): Promise<unknown>;
+  evaluateFormulaValue(
+    context: Worksheet | object,
+    formula: string,
+    baseRow?: number,
+    baseCol?: number,
+    useR1C1?: boolean,
+    preserveArrayResult?: boolean,
+  ): unknown;
+  evaluateFormulaAsyncValue(
+    context: Worksheet | object,
+    formula: string,
+    baseRow?: number,
+    baseCol?: number,
+  ): Promise<unknown>;
   resolveContextSheet(context: Worksheet | object): Worksheet | undefined;
-  formulaRanges(formula: string, sheet: Worksheet, baseRow?: number, baseCol?: number, r1c1?: boolean): AreaRef[];
+  formulaRanges(
+    formula: string,
+    sheet: Worksheet,
+    baseRow?: number,
+    baseCol?: number,
+    r1c1?: boolean,
+  ): AreaRef[];
   astToExpression(ast: AstNode): unknown;
   expressionToText(expression: unknown, r1c1?: boolean): string;
 }
 
-export const engineExpressionOperationsMethods: EngineExpressionOperationsMethods & ThisType<CalcEngine> = {
+export const engineExpressionOperationsMethods: EngineExpressionOperationsMethods &
+  ThisType<CalcEngine> = {
   evaluateFormulaValue(
     context: Worksheet | object,
     formula: string,
@@ -24,7 +46,15 @@ export const engineExpressionOperationsMethods: EngineExpressionOperationsMethod
     useR1C1 = false,
     preserveArrayResult = false,
   ): unknown {
-    return evaluateFormulaValue(this, context, formula, baseRow, baseCol, useR1C1, preserveArrayResult);
+    return evaluateFormulaValue(
+      this,
+      context,
+      formula,
+      baseRow,
+      baseCol,
+      useR1C1,
+      preserveArrayResult,
+    );
   },
 
   evaluateFormulaAsyncValue(
@@ -40,17 +70,27 @@ export const engineExpressionOperationsMethods: EngineExpressionOperationsMethod
     // The context may be a worksheet-like object or a descriptor with dynamic keys.
     const record = context as Record<string, unknown>;
     // Preserve the structural worksheet check (rather than imposing instanceof).
-    if (context && typeof record.getRowCount === 'function') return context as Worksheet;
+    if (context && typeof record.getRowCount === 'function')
+      return context as Worksheet;
     const name = record.sheetName ?? record.name;
     if (typeof name === 'string') return this.sheetFromName(name);
     return this.workbook.sheets[0];
   },
 
-  formulaRanges(formula: string, sheet: Worksheet, baseRow = 0, baseCol = 0, r1c1 = false): AreaRef[] {
+  formulaRanges(
+    formula: string,
+    sheet: Worksheet,
+    baseRow = 0,
+    baseCol = 0,
+    r1c1 = false,
+  ): AreaRef[] {
     let ast: AstNode;
     try {
       // Public helper: accepts the active language package's formula form.
-      ast = parseFormula(formula, { r1c1, language: getActiveCalcLanguagePackage() });
+      ast = parseFormula(formula, {
+        r1c1,
+        language: getActiveCalcLanguagePackage(),
+      });
     } catch {
       return [];
     }

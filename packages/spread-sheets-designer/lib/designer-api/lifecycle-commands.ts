@@ -11,7 +11,10 @@ export interface DesignerLifecycleCommands {
    * getCommandState, setCommandState, showDialog, closeDialog,
    * closeMessageBox, invalidate, refresh, ...) */
   invalidateNow(): void;
-  searchCommands(query: string, limit?: number): { name: string; title: string; iconClass?: string }[];
+  searchCommands(
+    query: string,
+    limit?: number,
+  ): { name: string; title: string; iconClass?: string }[];
   readonly recentCommands: string[];
 
   /* workbook */
@@ -32,6 +35,8 @@ export interface DesignerLifecycleCommands {
   /** TASK 128: the backstage "Save File" dialog (File ▸ Export and the modified-file
    *  save-first confirmation). Resolves with the typed name + chosen Excel file type on OK,
    *  null on Cancel. @internal-ish: the official keeps this dialog internal to the designer. */
-  openSaveFileDialog(kind: 'excel' | 'csv' | 'json' | 'javascript' | 'pdf'): Promise<SaveFileResult | null>;
+  openSaveFileDialog(
+    kind: 'excel' | 'csv' | 'json' | 'javascript' | 'pdf',
+  ): Promise<SaveFileResult | null>;
   closeSaveFileDialog(result: SaveFileResult | null): void;
 }

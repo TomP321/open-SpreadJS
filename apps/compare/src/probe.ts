@@ -26,10 +26,12 @@ window.__addonUrls = {
 
 function normalise(value: unknown, depth = 0): unknown {
   if (value === undefined) return null;
-  if (value === null || typeof value !== 'object') return typeof value === 'function' ? '[function]' : value;
+  if (value === null || typeof value !== 'object')
+    return typeof value === 'function' ? '[function]' : value;
   if (value instanceof Date) return { date: value.toISOString() };
   if (depth > 8) return '[depth]';
-  if (Array.isArray(value)) return value.map(item => normalise(item, depth + 1));
+  if (Array.isArray(value))
+    return value.map((item) => normalise(item, depth + 1));
   const out: Record<string, unknown> = {};
   for (const key of Object.keys(value as object).sort()) {
     if (key.startsWith('_')) continue;
@@ -40,7 +42,10 @@ function normalise(value: unknown, depth = 0): unknown {
   return out;
 }
 
-async function execute(GC: typeof Sheetsmith, source: string): Promise<unknown> {
+async function execute(
+  GC: typeof Sheetsmith,
+  source: string,
+): Promise<unknown> {
   const host = document.getElementById('hosts')!;
   const el = document.createElement('div');
   el.style.cssText = 'width:400px;height:300px';
@@ -48,23 +53,40 @@ async function execute(GC: typeof Sheetsmith, source: string): Promise<unknown> 
   const wb = new GC.Spread.Sheets.Workbook(el);
   window.__probeRun = (window.__probeRun || 0) + 1; // 0=official, 1=ours for each segment pair
   try {
-    return normalise(await new Function('GC', 'wb', 'sheet', 'run', `return (${source});`)(GC, wb, wb.getActiveSheet(), window.__probeRun - 1));
+    return normalise(
+      await new Function('GC', 'wb', 'sheet', 'run', `return (${source});`)(
+        GC,
+        wb,
+        wb.getActiveSheet(),
+        window.__probeRun - 1,
+      ),
+    );
   } catch (error) {
     return { thrown: String((error as Error)?.message ?? error) };
   } finally {
-    try { wb.destroy(); } catch { /* ignore */ }
+    try {
+      wb.destroy();
+    } catch {
+      /* ignore */
+    }
     el.remove();
   }
 }
 
 declare global {
   interface Window {
-    __probe: { ready: boolean; run(source: string): Promise<{ official: unknown; ours: unknown }> };
+    __probe: {
+      ready: boolean;
+      run(source: string): Promise<{ official: unknown; ours: unknown }>;
+    };
   }
 }
 window.__probe = {
   ready: true,
   async run(source: string) {
-    return { official: await execute(Official as unknown as typeof Sheetsmith, source), ours: await execute(Sheetsmith, source) };
+    return {
+      official: await execute(Official as unknown as typeof Sheetsmith, source),
+      ours: await execute(Sheetsmith, source),
+    };
   },
 };

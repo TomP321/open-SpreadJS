@@ -12,24 +12,65 @@ const N = 50000; // data rows
 const F_ROWS = 1666; // rows with formulas in cols 15..17 -> 1666*3 + 2 = 5000 formulas
 
 const HEADER = [
-  'Codice', 'Descrizione', 'Comune', 'Note', 'Quantità', 'Prezzo', 'Importo', 'Aliquota',
-  'Data', 'Scadenza', 'Stato', 'Costo', 'Margine', 'Sconto', 'Totale', 'Tassa', 'Bonus',
-  'Check', 'Riferimento', 'Flag',
+  'Codice',
+  'Descrizione',
+  'Comune',
+  'Note',
+  'Quantità',
+  'Prezzo',
+  'Importo',
+  'Aliquota',
+  'Data',
+  'Scadenza',
+  'Stato',
+  'Costo',
+  'Margine',
+  'Sconto',
+  'Totale',
+  'Tassa',
+  'Bonus',
+  'Check',
+  'Riferimento',
+  'Flag',
 ];
 const PRODOTTI = [
-  'Olio extravergine d\'oliva', 'Vino Chianti Classico DOCG', 'Pasta integrale biologica',
-  'Caffè in grani — tostatura lenta', 'Prosciutto crudo di Parma', 'Pecorino romano DOP',
-  'Miele di acacia unifloreale', 'Biscotti integrali senza zucchero', 'Acqua frizzante naturale',
+  "Olio extravergine d'oliva",
+  'Vino Chianti Classico DOCG',
+  'Pasta integrale biologica',
+  'Caffè in grani — tostatura lenta',
+  'Prosciutto crudo di Parma',
+  'Pecorino romano DOP',
+  'Miele di acacia unifloreale',
+  'Biscotti integrali senza zucchero',
+  'Acqua frizzante naturale',
   'Passata di pomodoro San Marzano',
 ];
 const COMUNI = [
-  'Bologna', 'Firenze', 'Torino', 'Napoli', 'Venezia', 'Palermo', 'Bari', 'Genova',
-  'Trieste', 'Cosenza', 'Agrigento', 'Lecce', 'Cesena', 'Rieti', 'Chieti',
+  'Bologna',
+  'Firenze',
+  'Torino',
+  'Napoli',
+  'Venezia',
+  'Palermo',
+  'Bari',
+  'Genova',
+  'Trieste',
+  'Cosenza',
+  'Agrigento',
+  'Lecce',
+  'Cesena',
+  'Rieti',
+  'Chieti',
 ];
 const NOTE = [
-  'consegna entro la fine del mese', 'residuo solfato nei limiti', 'qualità superiore — verifica fatta',
-  'cliente storico (da oltre 10 anni)', 'lotto con scadenza ravvicinata', 'sconto quantità applicato',
-  'pagamento a 30 giorni fine mese', 'imballaggio in cassa di legno',
+  'consegna entro la fine del mese',
+  'residuo solfato nei limiti',
+  'qualità superiore — verifica fatta',
+  'cliente storico (da oltre 10 anni)',
+  'lotto con scadenza ravvicinata',
+  'sconto quantità applicato',
+  'pagamento a 30 giorni fine mese',
+  'imballaggio in cassa di legno',
 ];
 const STATI = ['Pagato', 'Da fatturare', 'In attesa', 'Annullato'];
 
@@ -58,7 +99,11 @@ export function install(): any {
         const sh = wb.getSheet(0);
         sh.name('Dati');
         // TASK 119 probe: the harness applies its demo data at startup — wipe it.
-        for (const st2 of [S.StorageType.data, S.StorageType.style, S.StorageType.formula]) {
+        for (const st2 of [
+          S.StorageType.data,
+          S.StorageType.style,
+          S.StorageType.formula,
+        ]) {
           sh.clear(-1, -1, -1, -1, S.SheetArea.viewport, st2);
         }
         if (wb.getSheetCount() < 2) wb.addSheet(1, new S.Worksheet('Elenco'));
@@ -107,9 +152,21 @@ export function install(): any {
         let nF = 0;
         for (let r = 0; r < F_ROWS; r++) {
           const er = r + 2; // Excel row number (header is row 1)
-          sh.setFormula(r + 1, 15, '=SOMMA(E' + er + ':G' + er + ')+Elenco!$B$1');
-          sh.setFormula(r + 1, 16, '=SE(E' + er + '>F' + er + ',E' + er + ',F' + er + ')*Elenco!$B$1');
-          sh.setFormula(r + 1, 17, '=CERCA.VERT(A' + er + ',Elenco!$A$2:$B$101,2,FALSO)*Elenco!$B$1');
+          sh.setFormula(
+            r + 1,
+            15,
+            '=SOMMA(E' + er + ':G' + er + ')+Elenco!$B$1',
+          );
+          sh.setFormula(
+            r + 1,
+            16,
+            '=SE(E' + er + '>F' + er + ',E' + er + ',F' + er + ')*Elenco!$B$1',
+          );
+          sh.setFormula(
+            r + 1,
+            17,
+            '=CERCA.VERT(A' + er + ',Elenco!$A$2:$B$101,2,FALSO)*Elenco!$B$1',
+          );
           nF += 3;
         }
         for (let r = F_ROWS; r < F_ROWS + 2; r++) {
@@ -132,7 +189,8 @@ export function install(): any {
         el.setRowCount(105);
         el.setColumnCount(6);
         const list: any[][] = [['Codice', 1]];
-        for (let i = 0; i < 100; i++) list.push(['ART-' + (100000 + i), 20 + i * 2.5]);
+        for (let i = 0; i < 100; i++)
+          list.push(['ART-' + (100000 + i), 20 + i * 2.5]);
         el.setArray(0, 0, list);
         el.setValue(0, 2, 'Parametro di ricalcolo → B1');
         el.setColumnWidth(0, 160);
@@ -166,7 +224,10 @@ export function install(): any {
         tst.font = 'bold 13px "Calibri", sans-serif';
         tst.formatter = '"€ "#,##0.00';
         sh.getRange(N + 1, 0, 1, 20).setStyle(tst);
-        const widths = [90, 260, 110, 230, 70, 90, 120, 80, 95, 95, 110, 110, 100, 70, 120, 110, 90, 90, 90, 80];
+        const widths = [
+          90, 260, 110, 230, 70, 90, 120, 80, 95, 95, 110, 110, 100, 70, 120,
+          110, 90, 90, 90, 80,
+        ];
         for (let c = 0; c < 20; c++) sh.setColumnWidth(c, widths[c]);
 
         // Table on the price list (xlsx cannot carry a sheet filter and a table over
@@ -216,7 +277,8 @@ export function install(): any {
         wb.resumePaint();
 
         // Let the 5,000 formulas settle before export.
-        for (let i = 0; i < 600 && sh.getValue(1, 17) == null; i++) await sleep(50);
+        for (let i = 0; i < 600 && sh.getValue(1, 17) == null; i++)
+          await sleep(50);
         const settle = performance.now();
 
         const blob: Blob = await new Promise((res, rej) => {
@@ -225,7 +287,13 @@ export function install(): any {
             (x: any) => {
               if (settled) return;
               settled = true;
-              res(x instanceof Blob ? x : x && x.blob ? x.blob : rej(new Error('unexpected export result ' + x)));
+              res(
+                x instanceof Blob
+                  ? x
+                  : x && x.blob
+                    ? x.blob
+                    : rej(new Error('unexpected export result ' + x)),
+              );
             },
             (e: any) => {
               if (settled) return;
@@ -249,26 +317,33 @@ export function install(): any {
           total: sh.getValue(N + 1, 6),
           vlookup: sh.getValue(1, 17),
           param: el.getValue(0, 1),
-          tables: wb.getSheetCount() > 1 ? wb.getSheet(1).tables.all().length : 0,
+          tables:
+            wb.getSheetCount() > 1 ? wb.getSheet(1).tables.all().length : 0,
           cf: cf.count(),
         };
       } finally {
         try {
           wb.resumeCalcService(false);
-        } catch { /* already resumed */ }
+        } catch {
+          /* already resumed */
+        }
         try {
           wb.resumeEvent();
-        } catch { /* already resumed */ }
+        } catch {
+          /* already resumed */
+        }
         try {
           wb.resumePaint();
-        } catch { /* already resumed */ }
+        } catch {
+          /* already resumed */
+        }
         G.done = true;
       }
     },
   };
   W.__G = G;
   void G.run().catch((e: any) => {
-    G.result = { error: String(e && e.stack || e).slice(0, 1200) };
+    G.result = { error: String((e && e.stack) || e).slice(0, 1200) };
     G.done = true;
   });
   return G;

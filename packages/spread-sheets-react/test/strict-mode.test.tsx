@@ -15,12 +15,18 @@ it('StrictMode double-mount leaves one live workbook, no duplicate canvases, ini
   const host = document.createElement('div');
   const root = createRoot(host);
   const seen: GC.Spread.Sheets.Workbook[] = [];
-  const initialized = vi.fn((wb: GC.Spread.Sheets.Workbook) => { seen.push(wb); });
-  act(() => root.render(
-    <React.StrictMode>
-      <SpreadSheets workbookInitialized={initialized}><Worksheet name="Strict" /></SpreadSheets>
-    </React.StrictMode>,
-  ));
+  const initialized = vi.fn((wb: GC.Spread.Sheets.Workbook) => {
+    seen.push(wb);
+  });
+  act(() =>
+    root.render(
+      <React.StrictMode>
+        <SpreadSheets workbookInitialized={initialized}>
+          <Worksheet name="Strict" />
+        </SpreadSheets>
+      </React.StrictMode>,
+    ),
+  );
   // StrictMode unmounts and remounts once: the initializer runs per mount (as in the official wrapper),
   // every earlier workbook was destroyed, and only the last one is still alive.
   expect(initialized.mock.calls.length).toBeGreaterThanOrEqual(1);
@@ -33,38 +39,60 @@ it('StrictMode double-mount leaves one live workbook, no duplicate canvases, ini
   act(() => root.unmount());
   const plainHost = document.createElement('div');
   const plainRoot = createRoot(plainHost);
-  act(() => plainRoot.render(<SpreadSheets><Worksheet name="Plain" /></SpreadSheets>));
+  act(() =>
+    plainRoot.render(
+      <SpreadSheets>
+        <Worksheet name="Plain" />
+      </SpreadSheets>,
+    ),
+  );
   const plainCanvases = plainHost.querySelectorAll('canvas').length;
   act(() => plainRoot.unmount());
 
   const strictHost = document.createElement('div');
   const strictRoot = createRoot(strictHost);
-  act(() => strictRoot.render(
-    <React.StrictMode>
-      <SpreadSheets><Worksheet name="Strict" /></SpreadSheets>
-    </React.StrictMode>,
-  ));
+  act(() =>
+    strictRoot.render(
+      <React.StrictMode>
+        <SpreadSheets>
+          <Worksheet name="Strict" />
+        </SpreadSheets>
+      </React.StrictMode>,
+    ),
+  );
   expect(strictHost.querySelectorAll('canvas').length).toBe(plainCanvases);
   act(() => strictRoot.unmount());
   expect(strictHost.querySelectorAll('canvas').length).toBe(0);
 });
 
-it('StrictMode prop updates keep one workbook and apply every changed prop once', () => {  const host = document.createElement('div');
+it('StrictMode prop updates keep one workbook and apply every changed prop once', () => {
+  const host = document.createElement('div');
   const root = createRoot(host);
   let workbook: GC.Spread.Sheets.Workbook | undefined;
   const seen = new Set<GC.Spread.Sheets.Workbook>();
-  const initialized = (wb: GC.Spread.Sheets.Workbook) => { workbook = wb; seen.add(wb); };
-  act(() => root.render(
-    <React.StrictMode>
-      <SpreadSheets workbookInitialized={initialized}><Worksheet name="A" rowCount={30} /></SpreadSheets>
-    </React.StrictMode>,
-  ));
+  const initialized = (wb: GC.Spread.Sheets.Workbook) => {
+    workbook = wb;
+    seen.add(wb);
+  };
+  act(() =>
+    root.render(
+      <React.StrictMode>
+        <SpreadSheets workbookInitialized={initialized}>
+          <Worksheet name="A" rowCount={30} />
+        </SpreadSheets>
+      </React.StrictMode>,
+    ),
+  );
   expect(workbook!.getSheet(0).getRowCount()).toBe(30);
-  act(() => root.render(
-    <React.StrictMode>
-      <SpreadSheets workbookInitialized={initialized}><Worksheet name="B" rowCount={60} /></SpreadSheets>
-    </React.StrictMode>,
-  ));
+  act(() =>
+    root.render(
+      <React.StrictMode>
+        <SpreadSheets workbookInitialized={initialized}>
+          <Worksheet name="B" rowCount={60} />
+        </SpreadSheets>
+      </React.StrictMode>,
+    ),
+  );
   expect(workbook!.getSheet(0).name()).toBe('B');
   expect(workbook!.getSheet(0).getRowCount()).toBe(60);
   // All mounts share the same live workbook id only across updates, not across the StrictMode remount.

@@ -65,7 +65,9 @@ describe('axes', () => {
   it('hiding an axis marks it deleted in the JSON', () => {
     const { chart } = fixture();
     chart.axes({ primaryCategory: { visible: false } });
-    const ax = spaceOf(chart).chart.plotArea.axes.find((a: any) => Number(a.AxisType) === 0);
+    const ax = spaceOf(chart).chart.plotArea.axes.find(
+      (a: any) => Number(a.AxisType) === 0,
+    );
     expect(ax.delete).toBe(true);
     expect((chart.axes() as any).primaryCategory.visible).toBe(false);
   });
@@ -75,7 +77,10 @@ describe('data labels', () => {
   it('chart-level getter is minimal until set; set only merges true flags', () => {
     const { chart } = fixture();
     expect(chart.dataLabels()).toEqual({
-      showValue: false, showSeriesName: false, showCategoryName: false, showDataLabelsRange: false,
+      showValue: false,
+      showSeriesName: false,
+      showCategoryName: false,
+      showDataLabelsRange: false,
     });
     chart.dataLabels({ showValue: true });
     expect((chart.dataLabels() as any).showValue).toBe(true);
@@ -108,7 +113,10 @@ describe('data labels', () => {
 describe('style accessors', () => {
   it('chartArea/plotArea colours serialize as colour objects', () => {
     const { chart } = fixture();
-    chart.chartArea({ backColor: 'yellow', border: { color: 'blue', width: 2 } });
+    chart.chartArea({
+      backColor: 'yellow',
+      border: { color: 'blue', width: 2 },
+    });
     // chartArea styling lives on the chartSpace-level spPr (ECMA-376 layout).
     const spPr = spaceOf(chart).spPr;
     expect(spPr.solidFill.srgbClr.val).toEqual([255, 255, 0]);
@@ -140,7 +148,9 @@ describe('style accessors', () => {
     expect(spaceOf(chart).chart.plotVisOnly).toBe(false);
     expect(chart.ignoreHidden()).toBe(false);
     chart.useAnimation(true);
-    const useAnimation = chart.toJSON().shapeData.graphicFrame.graphic.graphicData.chart.useAnimation;
+    const useAnimation =
+      chart.toJSON().shapeData.graphicFrame.graphic.graphicData.chart
+        .useAnimation;
     expect(useAnimation).toBe(true);
     chart.displayBlanksAs(2);
     expect(chart.displayBlanksAs()).toBe(2);

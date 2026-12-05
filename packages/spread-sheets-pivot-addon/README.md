@@ -49,14 +49,27 @@ const workbook = new GC.Spread.Sheets.Workbook();
 try {
   const sheet = workbook.getActiveSheet();
   sheet.setArray(0, 0, [
-    ['Region', 'Amount'], ['East', 10], ['West', 20], ['East', 5],
+    ['Region', 'Amount'],
+    ['East', 10],
+    ['West', 20],
+    ['East', 5],
   ]);
   sheet.tables.add('Sales', 0, 0, 4, 2);
   const pivot = sheet.pivotTables.add(
-    'RegionalTotals', 'Sales', 0, 4, Pivot.PivotTableLayoutType.compact, 'Medium2',
+    'RegionalTotals',
+    'Sales',
+    0,
+    4,
+    Pivot.PivotTableLayoutType.compact,
+    'Medium2',
   );
   pivot.add('Region', 'Region', Pivot.PivotTableFieldType.rowField);
-  pivot.add('Amount', 'Sum of Amount', Pivot.PivotTableFieldType.valueField, GC.Pivot.SubtotalType.sum);
+  pivot.add(
+    'Amount',
+    'Sum of Amount',
+    Pivot.PivotTableFieldType.valueField,
+    GC.Pivot.SubtotalType.sum,
+  );
 
   const content = pivot.getRange().content;
   if (!content) throw new Error('Pivot content is unavailable');
@@ -95,15 +108,15 @@ L’add-on non esporta componenti React propri.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `sheet.pivotTables.add(name, source, row, col, layout, style)` | Crea una pivot | Sorgente: tabella per nome o intervallo; ancora con indici da zero |
-| `pivot.add(sourceField, caption, fieldType, subtotalType?)` | Aggiunge un campo | Intestazione, etichetta, ruolo e aggregazione opzionale |
-| `GC.Spread.Pivot.PivotTableLayoutType` / `PivotTableFieldType` | Configura layout e ruolo | Es. `compact`, `rowField`, `valueField` |
-| `GC.Pivot.SubtotalType` | Sceglie l’aggregazione | Es. `sum` |
-| `pivot.getRange()` | Legge gli intervalli effettivi | Filtri pagina e contenuto; controlla `null` |
-| `pivot.refresh()` | Ricostruisce il riepilogo | A partire dalla sorgente |
-| `sheet.pivotTables.get(name)`, `all()`, `remove(name)` | Cerca, elenca o rimuove pivot | Collezione del foglio |
+| Export / API                                                   | Che cosa fa                    | Note                                                               |
+| -------------------------------------------------------------- | ------------------------------ | ------------------------------------------------------------------ |
+| `sheet.pivotTables.add(name, source, row, col, layout, style)` | Crea una pivot                 | Sorgente: tabella per nome o intervallo; ancora con indici da zero |
+| `pivot.add(sourceField, caption, fieldType, subtotalType?)`    | Aggiunge un campo              | Intestazione, etichetta, ruolo e aggregazione opzionale            |
+| `GC.Spread.Pivot.PivotTableLayoutType` / `PivotTableFieldType` | Configura layout e ruolo       | Es. `compact`, `rowField`, `valueField`                            |
+| `GC.Pivot.SubtotalType`                                        | Sceglie l’aggregazione         | Es. `sum`                                                          |
+| `pivot.getRange()`                                             | Legge gli intervalli effettivi | Filtri pagina e contenuto; controlla `null`                        |
+| `pivot.refresh()`                                              | Ricostruisce il riepilogo      | A partire dalla sorgente                                           |
+| `sheet.pivotTables.get(name)`, `all()`, `remove(name)`         | Cerca, elenca o rimuove pivot  | Collezione del foglio                                              |
 
 ## Migrazione dagli import precedenti
 
@@ -129,12 +142,12 @@ import '@sheetsmith/spread-sheets-pivot-addon';
 Sostituisci `<file-prefix>` con il prefisso effettivo del file nel pacchetto
 installato: i nomi dei file sono quelli del componente di riferimento.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.pivot.pivottables.esm.js` | ESM |
-| `dist/<file-prefix>.pivot.pivottables.cjs` | CommonJS |
-| `dist/<file-prefix>.pivot.pivottables.min.js` | Script tag (compatibile AMD/CommonJS) |
-| `dist/<file-prefix>.pivot.pivottables.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| Percorso                                               | Formato                               |
+| ------------------------------------------------------ | ------------------------------------- |
+| `dist/<file-prefix>.pivot.pivottables.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.pivot.pivottables.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.pivot.pivottables.min.js`          | Script tag (compatibile AMD/CommonJS) |
+| `dist/<file-prefix>.pivot.pivottables.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
 
 Per gli script tag, carica prima il core, poi l’add-on (adatta i percorsi
 agli alias installati):

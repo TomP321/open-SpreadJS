@@ -20,7 +20,13 @@ export class ThemeFont {
   private _carriesTables = false;
   /** True for the built-in gallery entries (`ThemeFonts.Office` and friends). */
   private _gallery = false;
-  constructor(name: string, headingFont: string, bodyFont: string, headingEastAsianFont?: string, bodyEastAsianFont?: string) {
+  constructor(
+    name: string,
+    headingFont: string,
+    bodyFont: string,
+    headingEastAsianFont?: string,
+    bodyEastAsianFont?: string,
+  ) {
     this._name = String(name ?? '');
     this._heading = String(headingFont ?? '');
     this._body = String(bodyFont ?? '');
@@ -37,9 +43,15 @@ export class ThemeFont {
     }
   }
   /** @internal Typed readers for the renderer and the designer. */
-  _nameValue(): string { return this._name; }
-  /** @internal */ _getHeading(): string { return this._heading; }
-  /** @internal */ _getBody(): string { return this._body; }
+  _nameValue(): string {
+    return this._name;
+  }
+  /** @internal */ _getHeading(): string {
+    return this._heading;
+  }
+  /** @internal */ _getBody(): string {
+    return this._body;
+  }
   name(value?: string): string | this {
     if (value === undefined) return this._name;
     this._name = String(value);
@@ -69,24 +81,42 @@ export class ThemeFont {
   }
   /** Gets/sets the heading fallback of one script (`'Jpan'`, `'Arab'`, …); a script
    *  without a fallback answers `undefined`, matching the trial (TASK 105). */
-  headingFontScriptTypeface(script: string, typeface?: string): string | this | undefined {
+  headingFontScriptTypeface(
+    script: string,
+    typeface?: string,
+  ): string | this | undefined {
     const found = this._headingScripts.find((entry) => entry.script === script);
     if (typeface === undefined) return found ? found.typeface : undefined;
     if (found) found.typeface = String(typeface);
-    else this._headingScripts.push({ script: String(script), typeface: String(typeface) });
+    else
+      this._headingScripts.push({
+        script: String(script),
+        typeface: String(typeface),
+      });
     return this;
   }
   /** Legge o imposta il font del corpo per un codice di sistema di scrittura; in lettura restituisce undefined se il codice è assente. */
-  bodyFontScriptTypeface(script: string, typeface?: string): string | this | undefined {
+  bodyFontScriptTypeface(
+    script: string,
+    typeface?: string,
+  ): string | this | undefined {
     const found = this._bodyScripts.find((entry) => entry.script === script);
     if (typeface === undefined) return found ? found.typeface : undefined;
     if (found) found.typeface = String(typeface);
-    else this._bodyScripts.push({ script: String(script), typeface: String(typeface) });
+    else
+      this._bodyScripts.push({
+        script: String(script),
+        typeface: String(typeface),
+      });
     return this;
   }
   /** Builds a font pair from a serialised record. */
   static fromJSON(json: Record<string, unknown> | undefined): ThemeFont {
-    return new ThemeFont(String(json?.name ?? ''), String(json?.headingFont ?? ''), String(json?.bodyFont ?? '')).fromJSON(json);
+    return new ThemeFont(
+      String(json?.name ?? ''),
+      String(json?.headingFont ?? ''),
+      String(json?.bodyFont ?? ''),
+    ).fromJSON(json);
   }
 }
 

@@ -9,8 +9,11 @@ export const resizeColumnCommands: Record<string, SweepCommand> = {
       const sheet = sheetAt(context, options);
       const size = num(options.size);
       // Axis descriptors arrive through the open command options; preserve the existing array/coordinate guards.
-      const columns = Array.isArray(options.columns) ? (options.columns as { firstCol?: number; lastCol?: number }[]) : [];
-      if (!sheet || size === undefined || size < 0 || !columns.length) return false;
+      const columns = Array.isArray(options.columns)
+        ? (options.columns as { firstCol?: number; lastCol?: number }[])
+        : [];
+      if (!sheet || size === undefined || size < 0 || !columns.length)
+        return false;
       // TASK 139 (battery `g2.resizeRow_rowForm`: the trial ignores a `{col}`/`{row}` entry
       // and returns false — the documented span form `{firstCol, lastCol}` is required).
       const entries: number[] = [];
@@ -23,7 +26,12 @@ export const resizeColumnCommands: Record<string, SweepCommand> = {
       if (!entries.length) return false;
       if (isUndo) {
         // Replay reads the saved command-specific state from the open options record.
-        if (options._sizes) restoreAxisSizes(sheet, options._sizes as [number, number | undefined][], 'col');
+        if (options._sizes)
+          restoreAxisSizes(
+            sheet,
+            options._sizes as [number, number | undefined][],
+            'col',
+          );
         return true;
       }
       options._sizes = saveAxisSizes(sheet, entries, 'col');

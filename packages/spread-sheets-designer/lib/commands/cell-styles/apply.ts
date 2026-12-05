@@ -10,9 +10,16 @@ import { CELL_STYLES } from './gallery.ts';
  *  materialises the previously resolved properties into the cell style and re-points parentName. */
 function copyStyleFields(source: object | null, target: object): void {
   if (!source) return;
-  const from = recordView(source), to = recordView(target);
+  const from = recordView(source),
+    to = recordView(target);
   for (const [key, value] of Object.entries(from)) {
-    if (value === undefined || key === 'name' || key === 'parentName' || typeof value === 'function') continue;
+    if (
+      value === undefined ||
+      key === 'name' ||
+      key === 'parentName' ||
+      typeof value === 'function'
+    )
+      continue;
     to[key] = value;
   }
 }
@@ -30,15 +37,21 @@ export function registerCellStyleTemplate(d: Designer, name: string): void {
 
 /** Point every selected cell's style at a workbook named style through its `parentName`. */
 function setCellStyleParentName(d: Designer, name: string): void {
-  const sheet = activeSheet(d), GC = d.gc;
+  const sheet = activeSheet(d),
+    GC = d.gc;
   for (const range of activeRanges(sheet)) {
-    const r = Math.max(0, range.row), c = Math.max(0, range.col);
-    const rc = range.rowCount < 0 ? sheet.getRowCount() : Math.max(1, range.rowCount);
-    const cc = range.colCount < 0 ? sheet.getColumnCount() : Math.max(1, range.colCount);
+    const r = Math.max(0, range.row),
+      c = Math.max(0, range.col);
+    const rc =
+      range.rowCount < 0 ? sheet.getRowCount() : Math.max(1, range.rowCount);
+    const cc =
+      range.colCount < 0 ? sheet.getColumnCount() : Math.max(1, range.colCount);
     if (rc * cc > 4096) {
       // Very large selection: skip the per-cell merge of previous resolved styles.
       // Options-object form of our core's Style constructor (the contract lists positional args only).
-      sheet.getRange(r, c, rc, cc).setStyle(createStyle(GC, { parentName: name }));
+      sheet
+        .getRange(r, c, rc, cc)
+        .setStyle(createStyle(GC, { parentName: name }));
       continue;
     }
     for (let row = r; row < r + rc; row++) {
@@ -54,7 +67,11 @@ function setCellStyleParentName(d: Designer, name: string): void {
 
 /** Register one built-in gallery style as a workbook named style (trial materialization,
  *  TASK 111): exact properties from `built` (theme tokens kept as tokens, `builtInId` marker). */
-function registerBuiltInStyle(d: Designer, name: string, props: Record<string, unknown>): void {
+function registerBuiltInStyle(
+  d: Designer,
+  name: string,
+  props: Record<string, unknown>,
+): void {
   const wb: Workbook = d.getWorkbook();
   if (wb.getNamedStyle(name)) return;
   const style = new d.gc.Spread.Sheets.Style();

@@ -93,7 +93,8 @@ export function dmPlacementOrder(n: number): [number, number][] {
     col++;
   } while (row < n || col < n);
   function has(r: number, c: number): boolean {
-    for (let i = order.length - 1; i >= 0; i--) if (order[i][0] === r && order[i][1] === c) return true;
+    for (let i = order.length - 1; i >= 0; i--)
+      if (order[i][0] === r && order[i][1] === c) return true;
     return false;
   }
   return order;

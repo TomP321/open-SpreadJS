@@ -18,9 +18,15 @@ export function insertLinkedPicture(d: Designer): void {
   const source = internals(sheet)._clipboardSource?.();
   if (!source) return;
   const wb: Workbook = d.getWorkbook();
-  const sourceSheet = wb.sheets.find((item) => item.name() === source.sheetName) ?? sheet;
+  const sourceSheet =
+    wb.sheets.find((item) => item.name() === source.sheetName) ?? sheet;
   const reference = `=${sheetQuote(sourceSheet.name())}!$${columnLabel(source.col)}$${source.row + 1}:$${columnLabel(source.col + source.colCount - 1)}$${source.row + source.rowCount}`;
-  const box = rangeToPixels(sourceSheet, { row: source.row, col: source.col, rowCount: source.rowCount, colCount: source.colCount });
+  const box = rangeToPixels(sourceSheet, {
+    row: source.row,
+    col: source.col,
+    rowCount: source.rowCount,
+    colCount: source.colCount,
+  });
   const at = topCell(sheet);
   /* Trial geometry (TASK 77 probes .probe/t77/run/t77-picture.json / t77-picture-anchor.json,
    * measured on both sides): the picture sits 20 px right and 20 px down from the paste target's
@@ -32,9 +38,21 @@ export function insertLinkedPicture(d: Designer): void {
    * workbook's 110/62 px columns and 20 px rows). Our core keeps camera shapes in its own flat
    * shape JSON (the recorded core serialization gap every shape-gallery command is compared
    * through the public accessors for), so the inserted shape is behavior-parity, not byte-parity. */
-  const origin = rangeToPixels(sheet, { row: at.row, col: at.col, rowCount: 1, colCount: 1 });
+  const origin = rangeToPixels(sheet, {
+    row: at.row,
+    col: at.col,
+    rowCount: 1,
+    colCount: 1,
+  });
   const name = shapesOf(sheet).uniqueName(d.nextShapeName('Picture'));
-  const shape = shapesOf(sheet).addCameraShape(name, reference, origin.x + 20, origin.y + 20, box.width + 1, box.height + 1);
+  const shape = shapesOf(sheet).addCameraShape(
+    name,
+    reference,
+    origin.x + 20,
+    origin.y + 20,
+    box.width + 1,
+    box.height + 1,
+  );
   /* Trial answer of `allowResize()` on this shape is the numeric 0 (not `false`), and the shape
    * serializes it as such; the designer writes the trial's own value (core stores it verbatim). */
   shape.allowResize(0);

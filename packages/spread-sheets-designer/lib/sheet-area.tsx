@@ -11,11 +11,25 @@ export { tabStripMenuTarget } from './sheet-area/context-menu.ts';
 export const SheetArea: FC = () => {
   const designer = useDesigner();
   const { token } = theme.useToken();
-  const bindSheetArea = useCallback((target: HTMLDivElement | null): void => {
-    if (!target) return;
-    if (designer.sheetHost.parentElement !== target) target.appendChild(designer.sheetHost);
-  }, [designer]);
-  const handleContextMenu = (event: React.MouseEvent): void => handleSheetContextMenu(designer, event);
-  const handleDoubleClick = (event: React.MouseEvent): void => handleSheetDoubleClick(designer, event);
-  return <div className="gc-designer-sheet-area" style={{ background: token.colorBgContainer }} ref={bindSheetArea} onContextMenu={handleContextMenu} onDoubleClick={handleDoubleClick} />;
+  const bindSheetArea = useCallback(
+    (target: HTMLDivElement | null): void => {
+      if (!target) return;
+      if (designer.sheetHost.parentElement !== target)
+        target.appendChild(designer.sheetHost);
+    },
+    [designer],
+  );
+  const handleContextMenu = (event: React.MouseEvent): void =>
+    handleSheetContextMenu(designer, event);
+  const handleDoubleClick = (event: React.MouseEvent): void =>
+    handleSheetDoubleClick(designer, event);
+  return (
+    <div
+      className="gc-designer-sheet-area"
+      style={{ background: token.colorBgContainer }}
+      ref={bindSheetArea}
+      onContextMenu={handleContextMenu}
+      onDoubleClick={handleDoubleClick}
+    />
+  );
 };

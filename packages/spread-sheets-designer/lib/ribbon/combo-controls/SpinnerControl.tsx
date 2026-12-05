@@ -11,7 +11,11 @@ export interface SpinnerControlProps {
   title: string;
 }
 
-export const SpinnerControl: FC<SpinnerControlProps> = ({ name, state, title }) => {
+export const SpinnerControl: FC<SpinnerControlProps> = ({
+  name,
+  state,
+  title,
+}) => {
   const designer = useDesigner();
   const display = `${state.value ?? 100}${name === 'fitPageScale' ? '%' : ''}`;
   const [draft, setDraft] = useState({ source: display, text: display });
@@ -30,24 +34,60 @@ export const SpinnerControl: FC<SpinnerControlProps> = ({ name, state, title }) 
   };
   return (
     <Tooltip title={title} placement="bottom" zIndex={10001}>
-      <div role="group" data-command={`ribbon.${name}`} aria-label={title} className="gc-designer-ribbon-spinner">
-        <Input size="small" variant="borderless" aria-label={title} role="spinbutton" aria-valuemin={10} aria-valuemax={400}
-          aria-valuenow={Number.isFinite(Number.parseFloat(value)) ? Number.parseFloat(value) : undefined}
-          value={value} disabled={disabled}
-          onChange={(event) => setDraft({ source: display, text: event.target.value })}
-          onPressEnter={() => handleCommit()} onBlur={() => handleCommit()}
+      <div
+        role="group"
+        data-command={`ribbon.${name}`}
+        aria-label={title}
+        className="gc-designer-ribbon-spinner"
+      >
+        <Input
+          size="small"
+          variant="borderless"
+          aria-label={title}
+          role="spinbutton"
+          aria-valuemin={10}
+          aria-valuemax={400}
+          aria-valuenow={
+            Number.isFinite(Number.parseFloat(value))
+              ? Number.parseFloat(value)
+              : undefined
+          }
+          value={value}
+          disabled={disabled}
+          onChange={(event) =>
+            setDraft({ source: display, text: event.target.value })
+          }
+          onPressEnter={() => handleCommit()}
+          onBlur={() => handleCommit()}
           onKeyDown={(event) => {
             if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
             event.preventDefault();
-            handleCommit(String(Number.parseFloat(value) + (event.key === 'ArrowUp' ? 1 : -1)));
-          }} />
+            handleCommit(
+              String(
+                Number.parseFloat(value) + (event.key === 'ArrowUp' ? 1 : -1),
+              ),
+            );
+          }}
+        />
         <span className="gc-designer-ribbon-spinner-buttons gc-designer-spinner-arrows">
-          <Button size="small" type="text" aria-label={`Increase ${title}`} disabled={disabled}
-            className="gc-designer-ribbon-spinner-up" onClick={() => handleCommit(String(Number.parseFloat(value) + 1))}>
+          <Button
+            size="small"
+            type="text"
+            aria-label={`Increase ${title}`}
+            disabled={disabled}
+            className="gc-designer-ribbon-spinner-up"
+            onClick={() => handleCommit(String(Number.parseFloat(value) + 1))}
+          >
             <DropdownTriangle />
           </Button>
-          <Button size="small" type="text" aria-label={`Decrease ${title}`} disabled={disabled}
-            className="gc-designer-ribbon-spinner-down" onClick={() => handleCommit(String(Number.parseFloat(value) - 1))}>
+          <Button
+            size="small"
+            type="text"
+            aria-label={`Decrease ${title}`}
+            disabled={disabled}
+            className="gc-designer-ribbon-spinner-down"
+            onClick={() => handleCommit(String(Number.parseFloat(value) - 1))}
+          >
             <DropdownTriangle />
           </Button>
         </span>

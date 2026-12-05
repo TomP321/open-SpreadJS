@@ -22,11 +22,25 @@ function paint(workbook) {
   sheet.setValue(2, 1, 430);
   sheet.setValue(3, 0, 'Total');
   sheet.setFormula(3, 1, '=B2+B3');
-  sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 360, 8, 420, 260, 'A1:B3');
+  sheet.charts.add(
+    'UnitsChart',
+    GC.Spread.Sheets.Charts.ChartType.columnClustered,
+    360,
+    8,
+    420,
+    260,
+    'A1:B3',
+  );
   sheet.resumePaint();
   const layout = {
-    hostRect: (() => { const host = workbook.getContainer ? workbook.getContainer() : null; const r = host ? host.getBoundingClientRect() : null; return r ? `${Math.round(r.width)}x${Math.round(r.height)}` : 'n/a'; })(),
-    canvases: Array.from(document.querySelectorAll('canvas')).map((c) => `${c.width}x${c.height}`),
+    hostRect: (() => {
+      const host = workbook.getContainer ? workbook.getContainer() : null;
+      const r = host ? host.getBoundingClientRect() : null;
+      return r ? `${Math.round(r.width)}x${Math.round(r.height)}` : 'n/a';
+    })(),
+    canvases: Array.from(document.querySelectorAll('canvas')).map(
+      (c) => `${c.width}x${c.height}`,
+    ),
     bodyHeight: document.body.scrollHeight,
   };
   window.__RESULT__ = {
@@ -42,7 +56,13 @@ function paint(workbook) {
 
 function App() {
   return (
-    <SpreadSheets workbookInitialized={(workbook) => requestAnimationFrame(() => requestAnimationFrame(() => paint(workbook)))}>
+    <SpreadSheets
+      workbookInitialized={(workbook) =>
+        requestAnimationFrame(() =>
+          requestAnimationFrame(() => paint(workbook)),
+        )
+      }
+    >
       <Worksheet name="Reactive">
         <Column width={150} />
         <Column width={110} />

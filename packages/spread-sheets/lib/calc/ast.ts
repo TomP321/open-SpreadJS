@@ -5,6 +5,28 @@
  */
 
 export type { AstNode } from './ast-union.ts';
-export type { NumberNode, StringNode, BooleanNode, ErrorNode, MissingNode, NameNode } from './ast-literals.ts';
-export type { RefNode, RangeNode, UnionNode, IntersectNode, SpillNode, StructuredNode } from './ast-references.ts';
-export type { BinaryNode, UnaryNode, PercentNode, ParenNode, FunctionNode, ArrayNode, CallNode } from './ast-expressions.ts';
+export type {
+  NumberNode,
+  StringNode,
+  BooleanNode,
+  ErrorNode,
+  MissingNode,
+  NameNode,
+} from './ast-literals.ts';
+export type {
+  RefNode,
+  RangeNode,
+  UnionNode,
+  IntersectNode,
+  SpillNode,
+  StructuredNode,
+} from './ast-references.ts';
+export type {
+  BinaryNode,
+  UnaryNode,
+  PercentNode,
+  ParenNode,
+  FunctionNode,
+  ArrayNode,
+  CallNode,
+} from './ast-expressions.ts';

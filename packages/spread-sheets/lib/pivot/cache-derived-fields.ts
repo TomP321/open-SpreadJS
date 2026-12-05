@@ -1,10 +1,21 @@
 import type { CacheField } from './engine-model.ts';
 import type { PivotCache } from './cache.ts';
 import type { PivotDataType } from './types.ts';
-export function addDerivedField(this: PivotCache, name: string, column: (string | null)[], dataType: PivotDataType, itemsOverride?: string[]): void {
+export function addDerivedField(
+  this: PivotCache,
+  name: string,
+  column: (string | null)[],
+  dataType: PivotDataType,
+  itemsOverride?: string[],
+): void {
   let index = this.fieldIndex.get(name);
   const field: CacheField = {
-    name, dataType, items: [], itemIndex: new Map(), buckets: [], column,
+    name,
+    dataType,
+    items: [],
+    itemIndex: new Map(),
+    buckets: [],
+    column,
   };
   for (const item of itemsOverride ?? []) {
     if (field.itemIndex.has(item)) continue;
@@ -32,7 +43,12 @@ export function addDerivedField(this: PivotCache, name: string, column: (string 
     this.fields[index] = field;
   }
 }
-export function regroupField(this: PivotCache, name: string, column: (string | null)[], items: string[]): void {
+export function regroupField(
+  this: PivotCache,
+  name: string,
+  column: (string | null)[],
+  items: string[],
+): void {
   const index = this.fieldIndex.get(name);
   if (index === undefined) return;
   const field = this.fields[index]!;

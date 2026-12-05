@@ -4,7 +4,13 @@ import type { WorkbookRenderer } from '../rendering.ts';
 export interface OutlineHit {
   what: 'empty' | 'rgh' | 'cgh' | 'rg' | 'cg';
   /** The trial sends `info: null` for the strip background (`what: 'empty'`). */
-  info?: { index?: number; isExpanded?: boolean; level?: number; lineDirection?: number; paintLine?: boolean } | null;
+  info?: {
+    index?: number;
+    isExpanded?: boolean;
+    level?: number;
+    lineDirection?: number;
+    paintLine?: boolean;
+  } | null;
 }
 
 /**
@@ -23,7 +29,11 @@ export interface OutlineHit {
  * `hitTest().outlineHitInfo` contract (`{what, info}`), painted and hit-tested off the
  * same geometry as `drawOutlines`.
  */
-export function outlineHit(renderer: WorkbookRenderer, x: number, y: number): OutlineHit | null {
+export function outlineHit(
+  renderer: WorkbookRenderer,
+  x: number,
+  y: number,
+): OutlineHit | null {
   const s = renderer.sheet;
   if (!s || (!renderer.rowGutter && !renderer.colGutter)) return null;
   if (!(x >= 0 && y >= 0)) return null;
@@ -32,7 +42,10 @@ export function outlineHit(renderer: WorkbookRenderer, x: number, y: number): Ou
   const z = renderer.zoom || 1;
   const rowMax = s.rowOutlines.getMaxLevel();
   const colMax = s.columnOutlines.getMaxLevel();
-  const info = (group: { start: number; end: number; level: number; summary: number }, model: { _collapsedAt(index: number): boolean }) => ({
+  const info = (
+    group: { start: number; end: number; level: number; summary: number },
+    model: { _collapsedAt(index: number): boolean },
+  ) => ({
     isExpanded: !model._collapsedAt(group.start),
     level: group.level,
     paintLine: true,
@@ -42,14 +55,18 @@ export function outlineHit(renderer: WorkbookRenderer, x: number, y: number): Ou
   // Level buttons first (they sit in the corner where both bands overlap).
   if (renderer.rowGutter && x >= 2) {
     for (let level = 0; level <= rowMax + 1; level++) {
-      const left = 2 + level * 17, top = renderer.colGutter + 1;
-      if (x >= left && x < left + 17 && y >= top && y < top + 17) return { what: 'rgh', info: { index: level } };
+      const left = 2 + level * 17,
+        top = renderer.colGutter + 1;
+      if (x >= left && x < left + 17 && y >= top && y < top + 17)
+        return { what: 'rgh', info: { index: level } };
     }
   }
   if (renderer.colGutter && y >= 2) {
     for (let level = 0; level <= colMax + 1; level++) {
-      const left = renderer.rowGutter + 11, top = 2 + level * 17;
-      if (x >= left && x < left + 17 && y >= top && y < top + 17) return { what: 'cgh', info: { index: level } };
+      const left = renderer.rowGutter + 11,
+        top = 2 + level * 17;
+      if (x >= left && x < left + 17 && y >= top && y < top + 17)
+        return { what: 'cgh', info: { index: level } };
     }
   }
   // The trial's group-button zone is the painted 18 px box inset by 2 (probe boxes `[4,142,18,156]`).

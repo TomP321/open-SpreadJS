@@ -1,7 +1,11 @@
 import { PivotBoundSlicer } from './pivot-bound-slicer.ts';
 import { PivotSlicerData } from './pivot-item-data.ts';
 import type { Worksheet } from '../../worksheet.ts';
-import { bindPivotItems, pushPivotItems, applyPivotItemIndexes } from './pivot-item-binding.ts';
+import {
+  bindPivotItems,
+  pushPivotItems,
+  applyPivotItemIndexes,
+} from './pivot-item-binding.ts';
 import type { JsonRecord } from '../../serialization.ts';
 import { pivotItemCacheJson } from './pivot-item-cache.ts';
 
@@ -26,19 +30,28 @@ export class PivotTableItemSlicer extends PivotBoundSlicer {
     bindPivotItems(this, sheet, ptName, field);
   }
 
-  override nameInFormula(): string { return `SlicerCache_${this.columnNameValue}`; }
-  sourceName(): string { return this.columnNameValue; }
-  protected fieldName(): string { return this.columnNameValue; }
+  override nameInFormula(): string {
+    return `SlicerCache_${this.columnNameValue}`;
+  }
+  sourceName(): string {
+    return this.columnNameValue;
+  }
+  protected fieldName(): string {
+    return this.columnNameValue;
+  }
 
   protected pushSelection(): void {
     pushPivotItems(this);
   }
 
   protected resetSelection(): void {
-    for (const pivot of this.pivots()) pivot._setSlicerSelection(this.columnNameValue, null);
+    for (const pivot of this.pivots())
+      pivot._setSlicerSelection(this.columnNameValue, null);
   }
 
-  protected _refreshData(): void { this.pivotData?.refresh(); }
+  protected _refreshData(): void {
+    this.pivotData?.refresh();
+  }
 
   /** Aggiorna i dati degli elementi, riapplica la selezione ai report collegati e pianifica il ridisegno. */
   override refresh(): void {
@@ -47,7 +60,9 @@ export class PivotTableItemSlicer extends PivotBoundSlicer {
     this._sheet?._view()?.schedule();
   }
 
-  protected _dataKeys(): readonly string[] { return this.pivotData?.keys ?? []; }
+  protected _dataKeys(): readonly string[] {
+    return this.pivotData?.keys ?? [];
+  }
 
   /** Trial: item slicers cache a `{x, s, nd}` entry per displayed item. */
   _toCacheJSON(tabId: number): JsonRecord | null {
@@ -56,7 +71,10 @@ export class PivotTableItemSlicer extends PivotBoundSlicer {
 
   /** @internal Re-apply a selection restored from `slicerCaches` (exclusive indexes). */
   _restoreSelection(exclusiveIndexes: number[] | null): void {
-    if (exclusiveIndexes === null) { this._pending = null; return; }
+    if (exclusiveIndexes === null) {
+      this._pending = null;
+      return;
+    }
     this._refreshData();
     if (this._dataKeys().length) this._applySelectionIndexes(exclusiveIndexes);
     else this._pending = [...exclusiveIndexes];
@@ -77,9 +95,15 @@ export class PivotTableItemSlicer extends PivotBoundSlicer {
     super.fromJSON(json);
     // The pivot binding and the item selection live in the workbook
     // `slicerCaches` section; explicit keys are only a compatibility fallback.
-    const names = (Array.isArray(json.pivotTableNames) ? json.pivotTableNames : [json.pivotTableName])
-      .map(String).filter(name => name && name !== 'undefined');
+    const names = (
+      Array.isArray(json.pivotTableNames)
+        ? json.pivotTableNames
+        : [json.pivotTableName]
+    )
+      .map(String)
+      .filter((name) => name && name !== 'undefined');
     if (names.length) this.customProps.pivotTables = names;
-    if (typeof json.columnName === 'string' && json.columnName) this.columnNameValue = json.columnName;
+    if (typeof json.columnName === 'string' && json.columnName)
+      this.columnNameValue = json.columnName;
   }
 }

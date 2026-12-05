@@ -14,15 +14,37 @@ import type { Worksheet } from '../lib/model.ts';
 
 const Shapes = GC.Spread.Sheets.Shapes;
 
-const surface = (obj: unknown): Record<string, unknown> => obj as Record<string, unknown>;
+const surface = (obj: unknown): Record<string, unknown> =>
+  obj as Record<string, unknown>;
 
 describe('TASK 81 ShapeBase family: no text() off Shape', () => {
   const sheet = new GC.Spread.Sheets.Worksheet('Data') as Worksheet;
-  const picture = sheet.shapes.addPictureShape('P1', 'data:image/png;base64,x', 0, 0, 10, 10);
-  const camera = sheet.shapes.addCameraShape('C1', '=Data!$A$1:$B$2', 20, 0, 30, 20);
+  const picture = sheet.shapes.addPictureShape(
+    'P1',
+    'data:image/png;base64,x',
+    0,
+    0,
+    10,
+    10,
+  );
+  const camera = sheet.shapes.addCameraShape(
+    'C1',
+    '=Data!$A$1:$B$2',
+    20,
+    0,
+    30,
+    20,
+  );
   const connector = sheet.shapes.addConnector('K1', 0, 40, 0, 90, 40);
   const control = sheet.shapes.addFormControl('F1', 'checkBox', 100, 0, 20, 20);
-  const rect = sheet.shapes.add('R1', Shapes.AutoShapeType.rectangle, 140, 0, 20, 20);
+  const rect = sheet.shapes.add(
+    'R1',
+    Shapes.AutoShapeType.rectangle,
+    140,
+    0,
+    20,
+    20,
+  );
   const group = sheet.shapes.group([picture, rect])!;
 
   it('class hierarchy matches the official d.ts', () => {
@@ -42,12 +64,18 @@ describe('TASK 81 ShapeBase family: no text() off Shape', () => {
 
   it('text-bearing accessors live only on Shape and FormControlShape', () => {
     for (const item of [picture, camera, connector, group]) {
-      expect(typeof surface(item).text, `${item.name()}.text`).toBe('undefined');
-      expect(typeof surface(item).textColor, `${item.name()}.textColor`).toBe('undefined');
+      expect(typeof surface(item).text, `${item.name()}.text`).toBe(
+        'undefined',
+      );
+      expect(typeof surface(item).textColor, `${item.name()}.textColor`).toBe(
+        'undefined',
+      );
     }
     for (const item of [rect, control]) {
       expect(typeof surface(item).text, `${item.name()}.text`).toBe('function');
-      expect(typeof surface(item).textColor, `${item.name()}.textColor`).toBe('function');
+      expect(typeof surface(item).textColor, `${item.name()}.textColor`).toBe(
+        'function',
+      );
     }
     // The trial's text-bearing handle answers the accessor pair; the others stay functional.
     rect.text('hello');
@@ -64,8 +92,15 @@ describe('TASK 81 ShapeBase family: no text() off Shape', () => {
     expect(picture.pictureFormat()).toEqual({ grayscale: true });
     picture.geometryType('oval');
     expect(picture.geometryType()).toBe('oval');
-    expect([picture.getOriginalWidth(), picture.getOriginalHeight()]).toEqual([0, 0]); // not loaded
-    expect([picture.x(), picture.y(), picture.width(), picture.height()]).toEqual([0, 0, 10, 10]);
+    expect([picture.getOriginalWidth(), picture.getOriginalHeight()]).toEqual([
+      0, 0,
+    ]); // not loaded
+    expect([
+      picture.x(),
+      picture.y(),
+      picture.width(),
+      picture.height(),
+    ]).toEqual([0, 0, 10, 10]);
     expect(camera.doubleClickCommand('openUrl')).toBe(camera);
     camera.rotate(30);
     expect(camera.rotate()).toBe(30);
@@ -90,7 +125,9 @@ describe('TASK 81 ShapeBase family: no text() off Shape', () => {
     expect(typeof surface(restoredPicture).text).toBe('undefined');
     expect(typeof surface(restoredRect).text).toBe('function');
     expect(restoredRect.text()).toBe('hello'); // text written in the fixture above, serialized and restored
-    expect((restoredCamera as unknown as CameraShape).range()).toBe('=Data!$A$1:$B$2');
+    expect((restoredCamera as unknown as CameraShape).range()).toBe(
+      '=Data!$A$1:$B$2',
+    );
   });
 
   it('group entries carry the drawing-pipeline probes but no shape-style surface', () => {

@@ -1,7 +1,10 @@
 import type { GC } from '@mescius/spread-sheets';
 
 /** `axes` element patch helper: the trial's four axis toggles plus the titles. */
-function patchChartAxes(chart: GC.Spread.Sheets.Charts.Chart, patch: Record<string, unknown>): void {
+function patchChartAxes(
+  chart: GC.Spread.Sheets.Charts.Chart,
+  patch: Record<string, unknown>,
+): void {
   const current: Record<string, unknown> = chart.axes() ?? {};
   chart.axes({ ...current, ...patch });
 }
@@ -10,19 +13,29 @@ function patchChartAxes(chart: GC.Spread.Sheets.Charts.Chart, patch: Record<stri
  * The trial's axis menu ids map onto the contract's `IAxes` members: the
  * horizontal axis is the category axis, the vertical one is the value axis.
  */
-export function axisKeyOf(name: string): 'primaryCategory' | 'primaryValue' | 'secondaryCategory' | 'secondaryValue' {
+export function axisKeyOf(
+  name: string,
+): 'primaryCategory' | 'primaryValue' | 'secondaryCategory' | 'secondaryValue' {
   const secondary = name.includes('Secondary');
   const horizontal = name.includes('Horizontal');
   if (secondary) return horizontal ? 'secondaryCategory' : 'secondaryValue';
   return horizontal ? 'primaryCategory' : 'primaryValue';
 }
 
-export function axisOf(chart: GC.Spread.Sheets.Charts.Chart, key: string): Record<string, unknown> {
-  const axes: Record<string, Record<string, unknown> | undefined> = chart.axes() ?? {};
+export function axisOf(
+  chart: GC.Spread.Sheets.Charts.Chart,
+  key: string,
+): Record<string, unknown> {
+  const axes: Record<string, Record<string, unknown> | undefined> =
+    chart.axes() ?? {};
   return axes[key] ?? {};
 }
 
-export function patchChartAxis(chart: GC.Spread.Sheets.Charts.Chart, key: string, patch: Record<string, unknown>): void {
+export function patchChartAxis(
+  chart: GC.Spread.Sheets.Charts.Chart,
+  key: string,
+  patch: Record<string, unknown>,
+): void {
   patchChartAxes(chart, { [key]: { ...axisOf(chart, key), ...patch } });
 }
 
@@ -31,7 +44,10 @@ export function patchChartAxis(chart: GC.Spread.Sheets.Charts.Chart, key: string
  * (`.probe/t74/measure24-official.json`: every activated axis title reports the
  * literal text `"Axis Titles"`).
  */
-export function axisTitleText(name: string): string { void name; return 'Axis Titles'; }
+export function axisTitleText(name: string): string {
+  void name;
+  return 'Axis Titles';
+}
 
 /**
  * Grid-line rows are named for the direction of the LINES they draw, not the
@@ -39,7 +55,9 @@ export function axisTitleText(name: string): string { void name; return 'Axis Ti
  * ones to the category axis (measured: `gridLinesPrimaryMajorHorizontal`
  * toggles `primaryValue.majorGridLine`, `…MajorVertical` the category axis).
  */
-export function gridAxisKeyOf(name: string): 'primaryCategory' | 'primaryValue' | 'secondaryCategory' | 'secondaryValue' {
+export function gridAxisKeyOf(
+  name: string,
+): 'primaryCategory' | 'primaryValue' | 'secondaryCategory' | 'secondaryValue' {
   const secondary = name.includes('Secondary');
   const horizontal = name.includes('Horizontal');
   if (secondary) return horizontal ? 'secondaryValue' : 'secondaryCategory';

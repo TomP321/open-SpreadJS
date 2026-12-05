@@ -8,6 +8,12 @@
 
 export { parseStructuredSpec } from './structured-spec.ts';
 export { resolveStructuredAreas } from './structured-areas.ts';
-export { validateStructured, resolveStructured } from './structured-resolution.ts';
-export { registerStructuredDependencies, registerTableNameDependencies } from './structured-dependencies.ts';
+export {
+  validateStructured,
+  resolveStructured,
+} from './structured-resolution.ts';
+export {
+  registerStructuredDependencies,
+  registerTableNameDependencies,
+} from './structured-dependencies.ts';
 export { DYNAMIC_GATED_NAMES, validate } from './formula-validation.ts';

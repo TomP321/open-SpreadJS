@@ -1,5 +1,9 @@
 export { booleanText } from './formatter-boolean.ts';
-export { dateToSerial, serialToDate, dateSerialForSSF } from './formatter-date-serial.ts';
+export {
+  dateToSerial,
+  serialToDate,
+  dateSerialForSSF,
+} from './formatter-date-serial.ts';
 export { splitSections } from './formatter-sections.ts';
 export { sectionScaleDivisor } from './formatter-scale.ts';
 export type { FormatToken } from './formatter-fraction-tokens.ts';

@@ -21,9 +21,15 @@ const shapeSources = {
 /** Raccoglie i JSDoc originali delle dichiarazioni delle classi di oggetti flottanti e forme. */
 export function drawingContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
-  for (const [namespace, sources] of Object.entries({ FloatingObjects: floatingSources, Shapes: shapeSources })) {
+  for (const [namespace, sources] of Object.entries({
+    FloatingObjects: floatingSources,
+    Shapes: shapeSources,
+  })) {
     for (const [name, file] of Object.entries(sources)) {
-      docs.set(`GC.Spread.Sheets.${namespace}.${name}`, originalDeclarationDoc(name, `features/${file}`));
+      docs.set(
+        `GC.Spread.Sheets.${namespace}.${name}`,
+        originalDeclarationDoc(name, `features/${file}`),
+      );
     }
   }
   return docs;

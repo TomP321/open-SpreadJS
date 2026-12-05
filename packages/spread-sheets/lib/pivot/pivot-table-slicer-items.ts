@@ -9,9 +9,12 @@ export const pivotSlicerItemsMethods = {
     const index = this.cache.fieldIndex.get(fieldName);
     if (index === undefined) return [];
     const field = this.cache.fields[index]!;
-    return field.items.map(key => ({
+    return field.items.map((key) => ({
       key,
-      text: field.dataType === PivotDataType.date ? String(usDateFromKey(key)) : key,
+      text:
+        field.dataType === PivotDataType.date
+          ? String(usDateFromKey(key))
+          : key,
     }));
   },
   /** @internal timeline data: sorted unique date times (ms) of a date field. */

@@ -8,11 +8,13 @@ describe('commands and undo', () => {
       s = wb.getSheet(0),
       cm = wb.commandManager(),
       um = wb.undoManager();
-    const execute = vi.fn((context: unknown, options: CommandOptions, isUndo: boolean) => {
-      expect(context).toBe(wb);
-      s.setValue(0, 0, isUndo ? null : options.value);
-      return true;
-    });
+    const execute = vi.fn(
+      (context: unknown, options: CommandOptions, isUndo: boolean) => {
+        expect(context).toBe(wb);
+        s.setValue(0, 0, isUndo ? null : options.value);
+        return true;
+      },
+    );
     cm.register('put', { canUndo: true, execute });
     // Trial: executing an unregistered command name returns null (probed via
     // `collapseRowOutline`/`DefineColumn` on the trial core); TASK 44.
@@ -42,14 +44,26 @@ describe('commands and undo', () => {
       cm = wb.commandManager(),
       um = wb.undoManager();
     s.setValue(0, 0, 'before');
-    cm.execute({ cmd: 'editCell', sheetName: s.name(), row: 0, col: 0, newValue: 'after' });
+    cm.execute({
+      cmd: 'editCell',
+      sheetName: s.name(),
+      row: 0,
+      col: 0,
+      newValue: 'after',
+    });
     expect(s.getValue(0, 0)).toBe('after');
     um.undo();
     expect(s.getValue(0, 0)).toBe('before');
     um.redo();
     expect(s.getValue(0, 0)).toBe('after');
     s.setFormula(1, 1, 'A1');
-    cm.execute({ cmd: 'editCell', sheetName: s.name(), row: 1, col: 1, newValue: 9 });
+    cm.execute({
+      cmd: 'editCell',
+      sheetName: s.name(),
+      row: 1,
+      col: 1,
+      newValue: 9,
+    });
     um.undo();
     expect(s.getFormula(1, 1)).toBe('A1');
     um.redo();
@@ -65,7 +79,8 @@ describe('commands and undo', () => {
       um = wb.undoManager();
     expect(um.maxSize()).toBe(2147483647);
     expect(um.maxSize(2)).toBe(um);
-    for (let i = 0; i < 3; i++) cm.execute({ cmd: 'editCell', row: 0, col: 0, newValue: i });
+    for (let i = 0; i < 3; i++)
+      cm.execute({ cmd: 'editCell', row: 0, col: 0, newValue: i });
     expect(um.getUndoStack()).toHaveLength(2);
     um.clear();
     wb.options.allowUndo = false;

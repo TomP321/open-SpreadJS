@@ -22,14 +22,16 @@ export function weekdayNumber(date: Date, type: number): number {
     // TASK 124 (measured): the trial's WEEKDAY(1,16) behaves like the default Sunday-start
     // numbering (2), not the Excel 16 (Monday=1) mapping.
     case 17:
-      return (day + 6) % 7 + 1;
+      return ((day + 6) % 7) + 1;
     default:
       return day + 1;
   }
 }
 
 export function isoWeekNumber(date: Date): number {
-  const target = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+  const target = new Date(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+  );
   const day = target.getDay() || 7;
   target.setUTCDate(target.getDate() + 4 - day);
   const yearStart = new Date(Date.UTC(target.getFullYear(), 0, 1));

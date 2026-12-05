@@ -12,7 +12,6 @@ export interface PdfFontFaces {
   boldItalic?: PdfFontData;
 }
 
-
 type FaceRecord = Record<TrueTypeFace, TrueTypeFont | undefined>;
 
 const FACES: TrueTypeFace[] = ['normal', 'bold', 'italic', 'boldItalic'];
@@ -21,7 +20,9 @@ const registry = new Map<string, FaceRecord>();
 
 /** Registry key: trimmed, lower-cased family name. */
 function familyKey(name: string): string {
-  return String(name ?? '').trim().toLowerCase();
+  return String(name ?? '')
+    .trim()
+    .toLowerCase();
 }
 
 /** The family names of a CSS font-family list, quotes removed, in order. */
@@ -35,20 +36,35 @@ export function fontFamilies(cssFamily: string): string[] {
 }
 
 /** Pick the face of a registered family for bold/italic flags (nearest match). */
-function pickFace(record: FaceRecord, bold: boolean, italic: boolean): TrueTypeFont | undefined {
+function pickFace(
+  record: FaceRecord,
+  bold: boolean,
+  italic: boolean,
+): TrueTypeFont | undefined {
   let order: TrueTypeFace[];
   switch (true) {
-    case !!(bold && italic): order = ['boldItalic', 'bold', 'italic', 'normal']; break;
-    case !!bold: order = ['bold', 'boldItalic', 'normal', 'italic']; break;
-    case !!italic: order = ['italic', 'boldItalic', 'normal', 'bold']; break;
-    default: order = ['normal', 'italic', 'bold', 'boldItalic'];
+    case !!(bold && italic):
+      order = ['boldItalic', 'bold', 'italic', 'normal'];
+      break;
+    case !!bold:
+      order = ['bold', 'boldItalic', 'normal', 'italic'];
+      break;
+    case !!italic:
+      order = ['italic', 'boldItalic', 'normal', 'bold'];
+      break;
+    default:
+      order = ['normal', 'italic', 'bold', 'boldItalic'];
   }
   for (const face of order) if (record[face]) return record[face];
   return undefined;
 }
 
 /** The registered face for a CSS font-family list, or null. */
-export function registeredFont(familyList: string, bold: boolean, italic: boolean): TrueTypeFont | null {
+export function registeredFont(
+  familyList: string,
+  bold: boolean,
+  italic: boolean,
+): TrueTypeFont | null {
   for (const family of fontFamilies(familyList)) {
     const record = registry.get(familyKey(family));
     if (!record) continue;
@@ -60,23 +76,39 @@ export function registeredFont(familyList: string, bold: boolean, italic: boolea
 
 export function registerFont(name: string, font: PdfFontFaces): void {
   if (typeof name !== 'string' || !name.trim()) {
-    throw new TypeError('PDFFontsManager.registerFont: "name" must be a non-empty string.');
+    throw new TypeError(
+      'PDFFontsManager.registerFont: "name" must be a non-empty string.',
+    );
   }
   if (!font || typeof font !== 'object') {
-    throw new TypeError('PDFFontsManager.registerFont: "font" must be an object with normal, bold, italic and/or boldItalic font data.');
+    throw new TypeError(
+      'PDFFontsManager.registerFont: "font" must be an object with normal, bold, italic and/or boldItalic font data.',
+    );
   }
-  const record: FaceRecord = { normal: undefined, bold: undefined, italic: undefined, boldItalic: undefined };
+  const record: FaceRecord = {
+    normal: undefined,
+    bold: undefined,
+    italic: undefined,
+    boldItalic: undefined,
+  };
   let count = 0;
   for (const face of FACES) {
     const value = font[face];
     if (value === undefined || value === null || value === '') continue;
-    record[face] = parseFontData(value, `PDFFontsManager.registerFont("${name}").${face}`);
+    record[face] = parseFontData(
+      value,
+      `PDFFontsManager.registerFont("${name}").${face}`,
+    );
     count++;
   }
   if (!count) {
-    throw new TypeError('PDFFontsManager.registerFont: "font" must provide at least one of normal, bold, italic or boldItalic.');
+    throw new TypeError(
+      'PDFFontsManager.registerFont: "font" must provide at least one of normal, bold, italic or boldItalic.',
+    );
   }
   registry.set(familyKey(name), record);
 }
 
-export function clearFontRegistry(): void { registry.clear(); }
+export function clearFontRegistry(): void {
+  registry.clear();
+}

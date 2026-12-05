@@ -18,8 +18,28 @@ export function bracket(g: GeomCtx, dir: number): void {
     return;
   }
   const { ctx, x, y, w, h } = g;
-  if (dir > 0) ctx.ellipse(x + 0.98 * w, y + 0.5 * h, 0.98 * w, 0.5 * h, 0, -Math.PI / 2, Math.PI / 2, true);
-  else ctx.ellipse(x + 0.02 * w, y + 0.5 * h, 0.98 * w, 0.5 * h, 0, -Math.PI / 2, Math.PI / 2, false);
+  if (dir > 0)
+    ctx.ellipse(
+      x + 0.98 * w,
+      y + 0.5 * h,
+      0.98 * w,
+      0.5 * h,
+      0,
+      -Math.PI / 2,
+      Math.PI / 2,
+      true,
+    );
+  else
+    ctx.ellipse(
+      x + 0.02 * w,
+      y + 0.5 * h,
+      0.98 * w,
+      0.5 * h,
+      0,
+      -Math.PI / 2,
+      Math.PI / 2,
+      false,
+    );
 }
 
 /** Braces: a spine that pinches to a point at the middle of the box ("{" / "}"; 2 = "{ }"). */

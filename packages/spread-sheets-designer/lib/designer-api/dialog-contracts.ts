@@ -1,4 +1,8 @@
-import type { IDialogTemplate, MessageBoxIcon, MessageBoxButtons } from '../types.ts';
+import type {
+  IDialogTemplate,
+  MessageBoxIcon,
+  MessageBoxButtons,
+} from '../types.ts';
 
 /**
  * Dialog binding data: the record the template renderer and the dialog

@@ -19,7 +19,7 @@ export function constantTerm(b: number): string {
 export function polynomialText(coeffs: number[], degree: number): string {
   const terms = coeffs
     .map((c, p) => ({ c, p }))
-    .filter(t => t.c !== 0 && t.p <= degree)
+    .filter((t) => t.c !== 0 && t.p <= degree)
     .reverse();
   if (!terms.length) return 'y = 0';
   let text = '';

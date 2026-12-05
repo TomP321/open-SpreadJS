@@ -12,11 +12,26 @@
  */
 import { ByteSink } from './pdf-byte-sink.ts';
 import { PdfRef, PdfHexString } from './pdf-scalar-values.ts';
-import { PdfArray, PdfDict, writeValue, type PdfValue } from './pdf-container-values.ts';
+import {
+  PdfArray,
+  PdfDict,
+  writeValue,
+  type PdfValue,
+} from './pdf-container-values.ts';
 
 export { ByteSink } from './pdf-byte-sink.ts';
-export { PdfName, PdfRef, PdfTextString, PdfHexString } from './pdf-scalar-values.ts';
-export { PdfArray, PdfDict, writeValue, type PdfValue } from './pdf-container-values.ts';
+export {
+  PdfName,
+  PdfRef,
+  PdfTextString,
+  PdfHexString,
+} from './pdf-scalar-values.ts';
+export {
+  PdfArray,
+  PdfDict,
+  writeValue,
+  type PdfValue,
+} from './pdf-container-values.ts';
 export { pdfNumber, pdfNumberText } from './pdf-number.ts';
 export { encodeWinAnsi } from './pdf-string-encoding.ts';
 export { deflate } from './pdf-compression.ts';
@@ -53,7 +68,11 @@ export class PdfWriter {
     this.objects[number - 1] = { dict, stream: data };
   }
   /** Serialize the document. Every reserved object must have been filled in. */
-  build(root: PdfDict, info: PdfDict | null, documentId: Uint8Array): Uint8Array {
+  build(
+    root: PdfDict,
+    info: PdfDict | null,
+    documentId: Uint8Array,
+  ): Uint8Array {
     const rootRef = new PdfRef(this.addObject(root));
     const infoRef = info ? new PdfRef(this.addObject(info)) : null;
     const out = new ByteSink();
@@ -79,12 +98,19 @@ export class PdfWriter {
     const startxref = out.length;
     out.pushAscii(`xref\n0 ${this.objects.length + 1}\n`);
     out.pushAscii('0000000000 65535 f \n');
-    for (const offset of offsets) out.pushAscii(`${String(offset).padStart(10, '0')} 00000 n \n`);
+    for (const offset of offsets)
+      out.pushAscii(`${String(offset).padStart(10, '0')} 00000 n \n`);
     const trailer = new PdfDict();
     trailer.set('Size', this.objects.length + 1);
     trailer.set('Root', rootRef);
     if (infoRef) trailer.set('Info', infoRef);
-    trailer.set('ID', new PdfArray([new PdfHexString(documentId), new PdfHexString(documentId)]));
+    trailer.set(
+      'ID',
+      new PdfArray([
+        new PdfHexString(documentId),
+        new PdfHexString(documentId),
+      ]),
+    );
     out.pushAscii('trailer\n');
     trailer.write(out);
     out.pushAscii(`\nstartxref\n${startxref}\n%%EOF\n`);

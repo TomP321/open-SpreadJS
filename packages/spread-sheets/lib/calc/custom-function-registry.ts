@@ -7,7 +7,10 @@ const globalFunctions = new Map<string, Function>();
  * Registra o sostituisce una funzione per tutti i workbook con un nome che non distingue maiuscole e minuscole.
  * @returns {Function} - L'istanza della funzione fornita. Le formule delle celle già analizzate mantengono i binding precedenti fino alla ricostruzione.
  */
-export function defineGlobalCustomFunction(name: string, fn: Function): Function {
+export function defineGlobalCustomFunction(
+  name: string,
+  fn: Function,
+): Function {
   globalFunctions.set(name.toUpperCase(), fn);
   return fn;
 }
@@ -40,8 +43,11 @@ function builtinAdapter(builtIn: BuiltinFunction): Function {
  * @returns {Function | Function[] | undefined} - Funzione, lista, o undefined per un nome sconosciuto.
  * @remarks Gli adapter delle funzioni integrate espongono i metadati; le chiamate dirette a evaluate non hanno un contesto di valutazione del foglio.
  */
-export function findGlobalFunction(name?: string): Function | Function[] | undefined {
-  if (!name) return [...builtinList().map(builtinAdapter), ...globalFunctions.values()];
+export function findGlobalFunction(
+  name?: string,
+): Function | Function[] | undefined {
+  if (!name)
+    return [...builtinList().map(builtinAdapter), ...globalFunctions.values()];
   const upper = name.toUpperCase();
   return globalFunctions.get(upper) ?? builtinAdapterIfBuiltin(upper);
 }

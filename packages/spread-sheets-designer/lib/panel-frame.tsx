@@ -13,7 +13,15 @@ import { Button, theme, Typography } from 'antd';
 /** The panel close glyph: two crossed strokes (our own vector, no text node — the official image div is empty). */
 export const PanelCloseGlyph: FC = () => {
   return (
-    <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.2" aria-hidden="true">
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 14 14"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.2"
+      aria-hidden="true"
+    >
       <path d="M2.6 2.6l8.8 8.8M11.4 2.6 2.6 11.4" />
     </svg>
   );
@@ -29,17 +37,39 @@ interface PanelFrameProps {
   children: React.ReactNode;
 }
 
-export const PanelFrame: FC<PanelFrameProps> = ({ pane, closeLabel, onClose, style, children }) => {
+export const PanelFrame: FC<PanelFrameProps> = ({
+  pane,
+  closeLabel,
+  onClose,
+  style,
+  children,
+}) => {
   const { token } = theme.useToken();
   return (
-    <div className={`gc-designer-panel ${pane} gc-designer-dock-panel`}
-      style={{ background: token.colorBgContainer, color: token.colorText, fontFamily: token.fontFamily,
-        fontSize: token.fontSize, lineHeight: token.lineHeight,
-        borderInlineStart: `${token.lineWidth}px solid ${token.colorBorderSecondary}`, ...style }}>
+    <div
+      className={`gc-designer-panel ${pane} gc-designer-dock-panel`}
+      style={{
+        background: token.colorBgContainer,
+        color: token.colorText,
+        fontFamily: token.fontFamily,
+        fontSize: token.fontSize,
+        lineHeight: token.lineHeight,
+        borderInlineStart: `${token.lineWidth}px solid ${token.colorBorderSecondary}`,
+        ...style,
+      }}
+    >
       <div>
         <div className="gc-designer-resize-container">
           <div className="gc-designer-panel-dialog-container gc-designer-panel-right-border">
-            <Button className="gc-designer-panel-dialog-close-button-container" type="text" style={{ top: token.paddingSM, right: token.paddingSM }} aria-label={closeLabel} title={closeLabel} icon={<PanelCloseGlyph />} onClick={onClose} />
+            <Button
+              className="gc-designer-panel-dialog-close-button-container"
+              type="text"
+              style={{ top: token.paddingSM, right: token.paddingSM }}
+              aria-label={closeLabel}
+              title={closeLabel}
+              icon={<PanelCloseGlyph />}
+              onClick={onClose}
+            />
             {children}
           </div>
         </div>
@@ -56,8 +86,21 @@ interface PanelTitleProps {
 export const PanelTitle: FC<PanelTitleProps> = ({ children }) => {
   const { token } = theme.useToken();
   return (
-    <div className="gc-designer-panel-title" style={{ marginBottom: token.marginSM, paddingInlineEnd: token.controlHeight }}>
-      <Typography.Text className="gc-designer-text" strong ellipsis style={{ fontSize: token.fontSizeLG }}>{children}</Typography.Text>
+    <div
+      className="gc-designer-panel-title"
+      style={{
+        marginBottom: token.marginSM,
+        paddingInlineEnd: token.controlHeight,
+      }}
+    >
+      <Typography.Text
+        className="gc-designer-text"
+        strong
+        ellipsis
+        style={{ fontSize: token.fontSizeLG }}
+      >
+        {children}
+      </Typography.Text>
     </div>
   );
 };

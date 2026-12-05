@@ -1,5 +1,8 @@
 // jsdom lacks the browser observer used by Ant Design's multiline input.
-if (typeof window !== 'undefined' && typeof globalThis.ResizeObserver === 'undefined') {
+if (
+  typeof window !== 'undefined' &&
+  typeof globalThis.ResizeObserver === 'undefined'
+) {
   globalThis.ResizeObserver = class {
     observe(): void {}
     unobserve(): void {}
@@ -17,13 +20,18 @@ if (typeof window !== 'undefined' && typeof window.matchMedia === 'undefined') {
     removeListener() {},
     addEventListener() {},
     removeEventListener() {},
-    dispatchEvent() { return true; },
+    dispatchEvent() {
+      return true;
+    },
   });
 }
 
 // jsdom implements computed styles but not the pseudo-element argument. Supply
 // the element's computed style for scrollbar probes; retain native element styles.
-if (typeof window !== 'undefined' && window.navigator.userAgent.includes('jsdom')) {
+if (
+  typeof window !== 'undefined' &&
+  window.navigator.userAgent.includes('jsdom')
+) {
   const getComputedStyle = window.getComputedStyle.bind(window);
   window.getComputedStyle = (element) => getComputedStyle(element);
 }

@@ -13,7 +13,9 @@ import { italianResources } from './resources.ts';
 interface DesignerHost {
   Spread?: {
     Sheets?: {
-      Designer?: { setResources?: (resources: Record<string, unknown>) => void };
+      Designer?: {
+        setResources?: (resources: Record<string, unknown>) => void;
+      };
       DesignerResources?: Record<string, unknown>;
     };
   };
@@ -25,5 +27,6 @@ const gcRoot = (globalThis as { GC?: DesignerHost }).GC;
 const sheets = gcRoot?.Spread?.Sheets;
 if (sheets) {
   sheets.DesignerResources = italianResources;
-  if (sheets.Designer?.setResources) sheets.Designer.setResources(italianResources);
+  if (sheets.Designer?.setResources)
+    sheets.Designer.setResources(italianResources);
 }

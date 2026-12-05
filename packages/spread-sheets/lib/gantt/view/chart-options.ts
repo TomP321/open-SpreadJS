@@ -1,5 +1,9 @@
 import type { Task } from '../project.ts';
-import type { GanttGridlines, IProgressLine, Timescale } from '../appearance.ts';
+import type {
+  GanttGridlines,
+  IProgressLine,
+  Timescale,
+} from '../appearance.ts';
 import type { GanttArrow } from './arrows.ts';
 
 export interface GanttChartTask {

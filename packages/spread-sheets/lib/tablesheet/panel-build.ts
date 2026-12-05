@@ -33,7 +33,8 @@ export function build(this: PanelState): void {
   this.groupPanel.append(groupHeader, this.groupList);
 
   const cross = document.createElement('div');
-  cross.className = 'gc-table-sheet-group-panel gc-table-sheet-cross-panel gc-table-sheet-cross-column gc-table-sheet-hidden';
+  cross.className =
+    'gc-table-sheet-group-panel gc-table-sheet-cross-panel gc-table-sheet-cross-column gc-table-sheet-hidden';
   const crossHeader = document.createElement('span');
   crossHeader.className = 'gc-table-sheet-group-header';
   crossHeader.textContent = ttext('cross', 'Cross');
@@ -48,7 +49,13 @@ export function build(this: PanelState): void {
   fake.className = 'fake-ftb-workbook';
   fake.style.display = 'none';
 
-  this.root.append(this.fieldContainer, this.groupPanel, cross, this.summary, fake);
+  this.root.append(
+    this.fieldContainer,
+    this.groupPanel,
+    cross,
+    this.summary,
+    fake,
+  );
   this.host.append(this.root);
   this.host.addEventListener('dragover', this.hostDragOver);
   this.host.addEventListener('drop', this.hostDrop);
@@ -61,7 +68,8 @@ export function build(this: PanelState): void {
 }
 
 export function layout(this: PanelState): void {
-  const height = this.host.clientHeight || this.root.getBoundingClientRect().height || 500;
+  const height =
+    this.host.clientHeight || this.root.getBoundingClientRect().height || 500;
   const fieldArea = this.options.fieldAreaVisible !== false;
   const groupArea = this.options.groupAreaVisible !== false;
   let fields = fieldArea ? Math.round(height * 0.4) : 0;
@@ -72,6 +80,8 @@ export function layout(this: PanelState): void {
   this.fieldContainer.style.display = fieldArea ? '' : 'none';
   this.groupPanel.style.height = groups + 'px';
   this.groupPanel.style.display = groupArea ? '' : 'none';
-  this.summary.style.height = Math.max(0, height - fields - groups - (fieldArea && groupArea ? 10 : 8)) + 'px';
+  this.summary.style.height =
+    Math.max(0, height - fields - groups - (fieldArea && groupArea ? 10 : 8)) +
+    'px';
   this.summary.style.display = fieldArea || groupArea ? '' : 'none';
 }

@@ -17,5 +17,13 @@ export function noteSortRange(
   sortInfo: unknown[],
   succeeded: boolean,
 ): void {
-  if (succeeded) sheet.sortStateValue = { row, col, rowCount, colCount, byRow: byRows, sortConditions: sortInfo };
+  if (succeeded)
+    sheet.sortStateValue = {
+      row,
+      col,
+      rowCount,
+      colCount,
+      byRow: byRows,
+      sortConditions: sortInfo,
+    };
 }

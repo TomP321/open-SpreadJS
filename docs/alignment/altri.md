@@ -6,7 +6,6 @@ Branch: `align/altri` (base `ec36e81`); working tree iniziale pulito.
 
 - [x] Tranche 1 — I/O: separare lettura/scrittura XLSX e SJS, scanner XML, disegni, feature e stili, installazione. 1.558 righe iniziali nei sette file sopra soglia; API e test immutati. Baseline storica e locale: 10 file, 55 test.
 
-
   - Separati per responsabilità: parser XML generico/scanner/righe; disegni, chart e anchor/base64; validazioni, formattazione condizionale, tabelle, commenti e hyperlink; colori/formati e lettori/scrittori stili; conversione SJS nodi/stili; import metadata e partial values; lettura XLSX, opzioni vista, serializzazione righe e metadata del pacchetto.
   - 7 sorgenti esistenti divisi, 33 moduli interni aggiunti. Entry point invariato; gli export dei vecchi moduli restano accessibili. Nessuna modifica a test, gate o API pubblica, nessun formatter; nessuna nuova allocazione per cella. Le verifiche sono state eseguite in sequenza.
   - `npm run build -w @sheetsmith/spread-sheets-io` — OK (ESM, CJS, UMD e tipi).
@@ -30,40 +29,40 @@ Branch: `align/altri` (base `ec36e81`); working tree iniziale pulito.
 
 ### Inventario STD-07 (wc -l, iniziale → attuale)
 
-| File | Righe (prima → dopo) | Stato |
-|---|---:|---|
-| `packages/compat/scripts/coverage.ts` | 257 → 24 | diviso |
-| `packages/spread-sheets-io/lib/drawings.ts` | 386 → 12 | diviso |
-| `packages/spread-sheets-io/lib/features.ts` | 179 → 5 | diviso |
-| `packages/spread-sheets-io/lib/install.ts` | 129 → 89 | diviso |
-| `packages/spread-sheets-io/lib/sjs.ts` | 113 → 78 | diviso |
-| `packages/spread-sheets-io/lib/styles.ts` | 170 → 4 | diviso |
-| `packages/spread-sheets-io/lib/xlsx.ts` | 356 → 3 | diviso |
-| `packages/spread-sheets-io/lib/xml.ts` | 225 → 37 | diviso |
+| File                                        | Righe (prima → dopo) | Stato  |
+| ------------------------------------------- | -------------------: | ------ |
+| `packages/compat/scripts/coverage.ts`       |             257 → 24 | diviso |
+| `packages/spread-sheets-io/lib/drawings.ts` |             386 → 12 | diviso |
+| `packages/spread-sheets-io/lib/features.ts` |              179 → 5 | diviso |
+| `packages/spread-sheets-io/lib/install.ts`  |             129 → 89 | diviso |
+| `packages/spread-sheets-io/lib/sjs.ts`      |             113 → 78 | diviso |
+| `packages/spread-sheets-io/lib/styles.ts`   |              170 → 4 | diviso |
+| `packages/spread-sheets-io/lib/xlsx.ts`     |              356 → 3 | diviso |
+| `packages/spread-sheets-io/lib/xml.ts`      |             225 → 37 | diviso |
 
 I file di test non sono oggetto di suddivisione (B7: solo percorsi import modificabili); inventario separato per trasparenza.
 
-| Test | Righe | Stato |
-|---|---:|---|
-| `packages/spread-sheets-barcode/test/addon.test.ts` | 111 | eccezione motivata (B7) |
-| `packages/spread-sheets-charts/test/addon.test.ts` | 112 | eccezione motivata (B7) |
-| `packages/spread-sheets-io/test/task115-drawings.test.ts` | 216 | eccezione motivata (B7) |
-| `packages/spread-sheets-io/test/task115-xlsx.test.ts` | 235 | eccezione motivata (B7) |
-| `packages/spread-sheets-io/test/task128-csv-import.test.ts` | 108 | eccezione motivata (B7) |
-| `packages/spread-sheets-languagepackages/test/addon.test.ts` | 133 | eccezione motivata (B7) |
-| `packages/spread-sheets-pdf/test/addon.test.ts` | 106 | eccezione motivata (B7) |
-| `packages/spread-sheets-pivot-addon/test/addon.test.ts` | 118 | eccezione motivata (B7) |
-| `packages/spread-sheets-print/test/addon.test.ts` | 116 | eccezione motivata (B7) |
-| `packages/spread-sheets-resources-it/test/resources-it.test.ts` | 120 | eccezione motivata (B7) |
-| `packages/spread-sheets-shapes/test/addon.test.ts` | 110 | eccezione motivata (B7) |
-| `packages/spread-sheets-slicers/test/addon.test.ts` | 116 | eccezione motivata (B7) |
+| Test                                                            | Righe | Stato                   |
+| --------------------------------------------------------------- | ----: | ----------------------- |
+| `packages/spread-sheets-barcode/test/addon.test.ts`             |   111 | eccezione motivata (B7) |
+| `packages/spread-sheets-charts/test/addon.test.ts`              |   112 | eccezione motivata (B7) |
+| `packages/spread-sheets-io/test/task115-drawings.test.ts`       |   216 | eccezione motivata (B7) |
+| `packages/spread-sheets-io/test/task115-xlsx.test.ts`           |   235 | eccezione motivata (B7) |
+| `packages/spread-sheets-io/test/task128-csv-import.test.ts`     |   108 | eccezione motivata (B7) |
+| `packages/spread-sheets-languagepackages/test/addon.test.ts`    |   133 | eccezione motivata (B7) |
+| `packages/spread-sheets-pdf/test/addon.test.ts`                 |   106 | eccezione motivata (B7) |
+| `packages/spread-sheets-pivot-addon/test/addon.test.ts`         |   118 | eccezione motivata (B7) |
+| `packages/spread-sheets-print/test/addon.test.ts`               |   116 | eccezione motivata (B7) |
+| `packages/spread-sheets-resources-it/test/resources-it.test.ts` |   120 | eccezione motivata (B7) |
+| `packages/spread-sheets-shapes/test/addon.test.ts`              |   110 | eccezione motivata (B7) |
+| `packages/spread-sheets-slicers/test/addon.test.ts`             |   116 | eccezione motivata (B7) |
 
 ### Dati generati >100 righe (wc -l)
 
-| File | Righe | Stato |
-|---|---:|---|
-| `packages/compat/api-inventory.json` | 71132 | eccezione motivata (soli dati) |
-| `packages/compat/test/enum-facts.json` | 3163 | eccezione motivata (soli dati) |
+| File                                   | Righe | Stato                          |
+| -------------------------------------- | ----: | ------------------------------ |
+| `packages/compat/api-inventory.json`   | 71132 | eccezione motivata (soli dati) |
+| `packages/compat/test/enum-facts.json` |  3163 | eccezione motivata (soli dati) |
 
 ## STD-09 — Stile TypeScript [x]
 
@@ -71,13 +70,13 @@ I file di test non sono oggetto di suddivisione (B7: solo percorsi import modifi
   - Esplicitate le asserzioni necessarie ai confini host/script-tag e alla riflessione del bundle; tolte quelle ridondanti nel registro cultura e nelle fixture. Eliminati i ternari annidati delle fixture e dell'inventario mediante ritorni anticipati e helper interni; switch per i tipi di dichiarazione nel contatore. Import locali degli script con estensione reale. Nessuna modifica a API pubblica, test, configurazioni, misure del gate o comportamento. Nessuna voce di changelog (refactor interno, Sensei).
   - Audit AST TypeScript sui 57 file di sorgente/script della tranche: 0 keyword `any`, 0 ternari annidati, 36 asserzioni `as` residue motivate in loco (conteggio AST include la doppia asserzione del marker). La catena di type guard AST rimasta e le dichiarazioni JS mancanti di JSDOM sono motivate in `altri-exceptions.md`.
   - `npm run build -w <ws>`, `npm run typecheck -w <ws>`, `npm test -w <ws> -- --maxWorkers=4` — OK su tutti i 13 workspace, in sequenza. Conteggi locali prima → dopo:
-    | Workspace (prefisso @sheetsmith/) | File | Test |
-    |---|---:|---:|
-    | spread-sheets-barcode | 2 → 2 | 6 → 6 |
-    | spread-sheets-charts, -ganttsheet, -languagepackages, -pdf, -pivot-addon, -print, -reportsheet-addon, -shapes, -slicers, -tablesheet (ciascuno) | 1 → 1 | 4 → 4 |
-    | spread-sheets-resources-it | 1 → 1 | 6 → 6 |
-    | compat | 4 → 4 | 255 → 255 |
-    | Totale | 17 → 17 | 307 → 307 |
+    | Workspace (prefisso @sheetsmith/)                                                                                                               |    File |      Test |
+    | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------: | --------: |
+    | spread-sheets-barcode                                                                                                                           |   2 → 2 |     6 → 6 |
+    | spread-sheets-charts, -ganttsheet, -languagepackages, -pdf, -pivot-addon, -print, -reportsheet-addon, -shapes, -slicers, -tablesheet (ciascuno) |   1 → 1 |     4 → 4 |
+    | spread-sheets-resources-it                                                                                                                      |   1 → 1 |     6 → 6 |
+    | compat                                                                                                                                          |   4 → 4 | 255 → 255 |
+    | Totale                                                                                                                                          | 17 → 17 | 307 → 307 |
   - `npm run coverage:api -w @sheetsmith/compat` prima/dopo — OK: 207/207 classi, 1796/1796 metodi, 252/252 enum, 1369/1369 dichiarazioni. Inventario rigenerato invariato; report in /tmp (preload solo per redirezione della destinazione, come tranche STD-07 compat), identico byte per byte con `cmp`, SHA-256 `9f59cd2597059ae68c966b7c35c4c8b6f46215de399184074c14b6da6fd99651`. Nessuna modifica a report di root.
   - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4 test/calc/performance.test.ts test/performance.test.ts test/rendering.test.ts test/t80-rendering-draw.test.ts` — OK: 4 file / 39 test, core non modificato.
   - `npm run lint` — OK. File maggiori (`wc -l`): risorse `register.ts` 99, compat `inventory.ts` 96, I/O `xlsx-write-rows.ts` 95, `xlsx-read.ts` 91, `install.ts` 89. Nessun nuovo sorgente sopra 100 righe.

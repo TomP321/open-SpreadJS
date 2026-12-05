@@ -1,5 +1,13 @@
 import { expect, it } from 'vitest';
-import { GC, Data, Pivot, Spread, blocksToText, designerSerializationMode, userColor } from '../lib/main.ts';
+import {
+  GC,
+  Data,
+  Pivot,
+  Spread,
+  blocksToText,
+  designerSerializationMode,
+  userColor,
+} from '../lib/main.ts';
 import { setDesignerSerializationMode } from '../lib/serialization-mode.ts';
 
 it('uses the named namespaces to construct and calculate a workbook and manage data', () => {
@@ -41,11 +49,13 @@ it('assigns a stable CSS color to each user', () => {
 
 it('flattens reply blocks in order with a fallback for unknown mentions', () => {
   const { ContentType } = Spread.Sheets.ThreadedComments;
-  expect(blocksToText([
-    { type: ContentType.text, value: 'Hi ' },
-    { type: ContentType.mention, userId: 'unknown-user-public-entry' },
-    { type: ContentType.text, value: ' — ' },
-    { type: ContentType.link, href: 'https://example.test', text: 'details' },
-  ])).toBe('Hi @unknown-user-public-entry — details');
+  expect(
+    blocksToText([
+      { type: ContentType.text, value: 'Hi ' },
+      { type: ContentType.mention, userId: 'unknown-user-public-entry' },
+      { type: ContentType.text, value: ' — ' },
+      { type: ContentType.link, href: 'https://example.test', text: 'details' },
+    ]),
+  ).toBe('Hi @unknown-user-public-entry — details');
   expect(blocksToText([])).toBe('');
 });

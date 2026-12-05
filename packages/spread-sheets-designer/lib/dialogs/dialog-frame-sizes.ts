@@ -60,27 +60,46 @@ const FRAME_SIZES: ReadonlyMap<string, readonly [number, number?]> = new Map([
   ['tableStyleDialogTemplate', [589, 421.7]],
   ['moveChartDialogTemplate', [438, 280.7]],
   ['newNameTemplate', [388, 290.7]],
-  ['pivoTtableStyleDialogTemplate', [589, 416.7]],]);
+  ['pivoTtableStyleDialogTemplate', [589, 416.7]],
+]);
 
 /** Outer size of the Find and Replace frame per active tab (the Replace tab shows a second row). */
-const FIND_SIZES: Readonly<Record<string, readonly [number, number?]>> = { find: [508, 204.66], replace: [527, 240.66] };
+const FIND_SIZES: Readonly<Record<string, readonly [number, number?]>> = {
+  find: [508, 204.66],
+  replace: [527, 240.66],
+};
 
 /** Outer size of the quick conditional-format dialogs per rule kind (each kind lays its row out differently). */
 const QUICK_RULE_SIZES: Readonly<Record<string, readonly [number, number?]>> = {
-  greaterThan: [460.3, 158.66], lessThan: [460.3, 158.66], between: [681.4, 158.66], equalTo: [464.3, 158.66],
-  textContains: [464.3, 158.66], dateOccurring: [419.3, 155.66], duplicate: [389.3, 155.66],
-  top10: [442.3, 155.66], bottom10: [442.3, 155.66], top10Percent: [456.3, 155.66], bottom10Percent: [456.3, 155.66],
-  aboveAverage: [388.8, 155.66], belowAverage: [388.8, 155.66],
+  greaterThan: [460.3, 158.66],
+  lessThan: [460.3, 158.66],
+  between: [681.4, 158.66],
+  equalTo: [464.3, 158.66],
+  textContains: [464.3, 158.66],
+  dateOccurring: [419.3, 155.66],
+  duplicate: [389.3, 155.66],
+  top10: [442.3, 155.66],
+  bottom10: [442.3, 155.66],
+  top10Percent: [456.3, 155.66],
+  bottom10Percent: [456.3, 155.66],
+  aboveAverage: [388.8, 155.66],
+  belowAverage: [388.8, 155.66],
 };
 
 import { newRuleFrameSize } from './cf-new-rule-sizes.ts';
 
 /** Fixed frame size of the template `name`, if the reference fixes one. */
-export function dialogFrameSize(name: string, activeTab?: string): readonly [number, number?] | undefined {
+export function dialogFrameSize(
+  name: string,
+  activeTab?: string,
+): readonly [number, number?] | undefined {
   if (name === 'findDialogTemplate') return FIND_SIZES[activeTab ?? 'find'];
-  if (name === 'conditionalFormatQuickRuleDialogTemplate') return QUICK_RULE_SIZES[activeTab ?? ''];
+  if (name === 'conditionalFormatQuickRuleDialogTemplate')
+    return QUICK_RULE_SIZES[activeTab ?? ''];
   // The Text to Columns wizard is one template for the three steps; the reference sizes each step.
-  if (name.startsWith('textToColumnDialogWizard')) return activeTab === '2' ? [548, 516.66] : [548, 524.66];
-  if (name === 'newFormattingRuleDialogTemplate') return newRuleFrameSize(activeTab ?? '0');
+  if (name.startsWith('textToColumnDialogWizard'))
+    return activeTab === '2' ? [548, 516.66] : [548, 524.66];
+  if (name === 'newFormattingRuleDialogTemplate')
+    return newRuleFrameSize(activeTab ?? '0');
   return FRAME_SIZES.get(name);
 }

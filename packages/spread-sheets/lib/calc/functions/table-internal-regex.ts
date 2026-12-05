@@ -9,7 +9,11 @@ export function regexTestImpl(args: Args, strict: boolean): Value {
   const pattern = textScalar(args, 1);
   if (!text.ok) return text.error;
   if (!pattern.ok) return pattern.error;
-  if (strict && (typeof text.value !== 'string' || typeof pattern.value !== 'string')) return error(ErrorCode.value);
+  if (
+    strict &&
+    (typeof text.value !== 'string' || typeof pattern.value !== 'string')
+  )
+    return error(ErrorCode.value);
   if (typeof text.value === 'number' || typeof text.value === 'boolean') {
     if (strict) return error(ErrorCode.value);
   }
@@ -38,12 +42,19 @@ export function regexExtractImpl(args: Args, strict: boolean): Value {
   const pattern = textScalar(args, 1);
   if (!text.ok) return text.error;
   if (!pattern.ok) return pattern.error;
-  if (strict && (typeof text.value !== 'string' || typeof pattern.value !== 'string')) return error(ErrorCode.value);
+  if (
+    strict &&
+    (typeof text.value !== 'string' || typeof pattern.value !== 'string')
+  )
+    return error(ErrorCode.value);
   const flags = args.isMissing(2) ? '' : coerceFlags(args);
   if (flags === undefined) return error(ErrorCode.value);
   let re: RegExp;
   try {
-    re = new RegExp(String(pattern.value), flags.includes('g') ? flags : flags + 'g');
+    re = new RegExp(
+      String(pattern.value),
+      flags.includes('g') ? flags : flags + 'g',
+    );
   } catch {
     return error(ErrorCode.value);
   }
@@ -59,7 +70,12 @@ export function regexReplaceImpl(args: Args, strict: boolean): Value {
   if (!text.ok) return text.error;
   if (!pattern.ok) return pattern.error;
   if (!replacement.ok) return replacement.error;
-  if (strict && (typeof text.value !== 'string' || typeof pattern.value !== 'string' || typeof replacement.value !== 'string'))
+  if (
+    strict &&
+    (typeof text.value !== 'string' ||
+      typeof pattern.value !== 'string' ||
+      typeof replacement.value !== 'string')
+  )
     return error(ErrorCode.value); // measured: GC.REGEXREPLACE("foo","bar",1) -> #VALUE!
   let re: RegExp;
   try {
@@ -72,9 +88,11 @@ export function regexReplaceImpl(args: Args, strict: boolean): Value {
     if (strict) return error(ErrorCode.value);
     const occurrence = argValue(args, 3);
     if (isError(occurrence)) return occurrence;
-    if (typeof occurrence !== 'number' && typeof occurrence !== 'boolean') return error(ErrorCode.value);
+    if (typeof occurrence !== 'number' && typeof occurrence !== 'boolean')
+      return error(ErrorCode.value);
     // measured: REGEXREPLACE(1,2,3,4,5) answers #VALUE!
-    if (typeof occurrence === 'number' && Math.trunc(occurrence) > 3) return error(ErrorCode.value);
+    if (typeof occurrence === 'number' && Math.trunc(occurrence) > 3)
+      return error(ErrorCode.value);
   }
   if (!args.isMissing(4) && strict) return error(ErrorCode.value);
   return scalarToText(text.value).replace(re, scalarToText(replacement.value));

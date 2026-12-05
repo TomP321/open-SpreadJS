@@ -19,8 +19,14 @@ const EXCEL = {
   html: '<html xmlns:v="urn:schemas-microsoft-com:vml" xmlns:o="urn:schemas-microsoft-com:office:office"><head></head><body><table border="0" cellpadding="0"> <tr><td class=xl65>pp1</td><td class=xl66 x:str>pp2</td></tr> <tr><td class=xl65>pp3</td><td class=xl66>pp4</td></tr></table></body></html>',
 };
 
-test('Firefox: pasting Excel HTML without a style block stores the engine default font (ui-excel-paste)', async ({ browserName, baseURL }) => {
-  test.skip(browserName !== 'firefox', 'Firefox-side pin of the per-engine fallback');
+test('Firefox: pasting Excel HTML without a style block stores the engine default font (ui-excel-paste)', async ({
+  browserName,
+  baseURL,
+}) => {
+  test.skip(
+    browserName !== 'firefox',
+    'Firefox-side pin of the per-engine fallback',
+  );
   test.slow();
   const browser = await firefox.launch({
     firefoxUserPrefs: {
@@ -31,16 +37,29 @@ test('Firefox: pasting Excel HTML without a style block stores the engine defaul
     },
   });
   try {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 800 }, deviceScaleFactor: 1 });
+    const context = await browser.newContext({
+      viewport: { width: 1440, height: 800 },
+      deviceScaleFactor: 1,
+    });
     const page = await context.newPage();
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
-    await page.goto(`${baseURL}/?side=ours&embed=1&platform=win`, { waitUntil: 'networkidle' });
-    await page.waitForFunction(() => (window as any).__designerCompare?.ready === true, null, { timeout: 60_000 });
+    await page.goto(`${baseURL}/?side=ours&embed=1&platform=win`, {
+      waitUntil: 'networkidle',
+    });
+    await page.waitForFunction(
+      () => (window as any).__designerCompare?.ready === true,
+      null,
+      { timeout: 60_000 },
+    );
     await page.waitForTimeout(400);
     const spot = await page.evaluate(() => {
-      const c = [...document.querySelectorAll('canvas')].map((n) => n.getBoundingClientRect()).sort((a, b) => b.width * b.height - a.width * b.height)[0];
-      const rc = (window as any).__designerCompare.spread.getActiveSheet().getCellRect(10, 2);
+      const c = [...document.querySelectorAll('canvas')]
+        .map((n) => n.getBoundingClientRect())
+        .sort((a, b) => b.width * b.height - a.width * b.height)[0];
+      const rc = (window as any).__designerCompare.spread
+        .getActiveSheet()
+        .getCellRect(10, 2);
       return { x: c.x + rc.x + rc.width / 2, y: c.y + rc.y + rc.height / 2 };
     });
     await page.mouse.click(spot.x, spot.y); // real click: the grid must own the focus before any chord
@@ -53,14 +72,29 @@ test('Firefox: pasting Excel HTML without a style block stores the engine defaul
       await navigator.clipboard.write([item]);
     }, EXCEL);
     await expect
-      .poll(async () => page.evaluate(async () => { const items = await navigator.clipboard.read(); for (const i of items) if ([...i.types].includes('text/html')) return 'html'; return 'none'; }), { timeout: 10_000 })
+      .poll(
+        async () =>
+          page.evaluate(async () => {
+            const items = await navigator.clipboard.read();
+            for (const i of items)
+              if ([...i.types].includes('text/html')) return 'html';
+            return 'none';
+          }),
+        { timeout: 10_000 },
+      )
       .toBe('html');
     await page.keyboard.press('Control+v');
     await page.waitForTimeout(600);
     const snap = await page.evaluate(() => {
       const s = (window as any).__designerCompare.spread.getActiveSheet();
       const st = s.getStyle(10, 2);
-      return { v: s.getValue(10, 2), v2: s.getValue(11, 3), font: st?.font, fontSize: st?.fontSize, family: st?.fontFamily };
+      return {
+        v: s.getValue(10, 2),
+        v2: s.getValue(11, 3),
+        font: st?.font,
+        fontSize: st?.fontSize,
+        family: st?.fontFamily,
+      };
     });
     expect(errors, 'page errors: ' + errors.join(' | ')).toEqual([]);
     expect(String(snap.v)).toBe('pp1');

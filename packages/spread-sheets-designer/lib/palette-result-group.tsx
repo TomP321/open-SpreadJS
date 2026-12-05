@@ -8,7 +8,10 @@ interface PaletteResultGroupProps {
   children: ReactNode;
 }
 
-export const PaletteResultGroup: FC<PaletteResultGroupProps> = ({ label, children }) => {
+export const PaletteResultGroup: FC<PaletteResultGroupProps> = ({
+  label,
+  children,
+}) => {
   const { resources } = useDesigner();
   const title = resolveText(label, resources);
   return (

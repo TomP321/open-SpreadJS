@@ -1,11 +1,23 @@
-import { ScalarValue, CalcError, error, ErrorCode, dateToSerial, parseNumberText, isError } from '../values.ts';
+import {
+  ScalarValue,
+  CalcError,
+  error,
+  ErrorCode,
+  dateToSerial,
+  parseNumberText,
+  isError,
+} from '../values.ts';
 import { EvalContext, raiseError } from '../evaluate.ts';
 import { makeCriterion, matchesCriterion } from './common.ts';
 
-export function fieldIndex(database: ScalarValue[][], field: ScalarValue): number | CalcError {
+export function fieldIndex(
+  database: ScalarValue[][],
+  field: ScalarValue,
+): number | CalcError {
   if (typeof field === 'number') {
     const index = Math.trunc(field);
-    if (index < 1 || index > (database[0]?.length ?? 0)) return error(ErrorCode.value);
+    if (index < 1 || index > (database[0]?.length ?? 0))
+      return error(ErrorCode.value);
     return index - 1;
   }
   const name = String(field ?? '').toLowerCase();
@@ -22,14 +34,22 @@ export function matchingRows(
 ): ScalarValue[][] {
   const headers = database[0] ?? [];
   const criteriaHeaders = criteria[0] ?? [];
-  const columns: { index: number; criterion: ReturnType<typeof makeCriterion> }[][] = [];
+  const columns: {
+    index: number;
+    criterion: ReturnType<typeof makeCriterion>;
+  }[][] = [];
   for (let row = 1; row < criteria.length; row++) {
-    const conditions: { index: number; criterion: ReturnType<typeof makeCriterion> }[] = [];
+    const conditions: {
+      index: number;
+      criterion: ReturnType<typeof makeCriterion>;
+    }[] = [];
     for (let col = 0; col < criteriaHeaders.length; col++) {
       const value = criteria[row]?.[col] ?? null;
       if (value === null || value === '') continue;
       const header = String(criteriaHeaders[col] ?? '').toLowerCase();
-      const index = headers.findIndex((item) => String(item ?? '').toLowerCase() === header);
+      const index = headers.findIndex(
+        (item) => String(item ?? '').toLowerCase() === header,
+      );
       if (index < 0) return [];
       conditions.push({ index, criterion: makeCriterion(value) });
     }

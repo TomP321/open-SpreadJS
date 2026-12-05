@@ -21,9 +21,11 @@ function norm(v: any): Rec {
   if (v === null || v === undefined) return { t: 'empty' };
   if (v instanceof Date) return { t: 'date', v: v.toISOString() };
   const ty = typeof v;
-  if (ty === 'number') return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
+  if (ty === 'number')
+    return Number.isFinite(v) ? { t: 'num', v } : { t: 'numinf', v: String(v) };
   if (ty === 'boolean') return { t: 'bool', v };
-  if (ty === 'string') return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
+  if (ty === 'string')
+    return /^#/.test(v) ? { t: 'err', v } : { t: 'str', v: v.slice(0, 80) };
   if (Array.isArray(v)) return { t: 'arr', v: v.slice(0, 12).map(norm) };
   const s = String(v);
   if (s.startsWith('#')) return { t: 'err', v: s };
@@ -55,51 +57,185 @@ function eqv(a: Rec, b: Rec): boolean {
 }
 
 const CASES: { id: string; formula: string; expect: Rec }[] = [
-  { id: 'BC_CODABAR#4', formula: 'BC_CODABAR(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
-  { id: 'BC_CODE128#4', formula: 'BC_CODE128(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
+  {
+    id: 'BC_CODABAR#4',
+    formula: 'BC_CODABAR(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
+  {
+    id: 'BC_CODE128#4',
+    formula: 'BC_CODE128(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
   { id: 'BC_CODE39#0', formula: 'BC_CODE39(1,2,3)', expect: { t: 'obj' } },
-  { id: 'BC_CODE39#2', formula: 'BC_CODE39(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_CODE39#3', formula: 'BC_CODE39(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_CODE39#4', formula: 'BC_CODE39(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
+  {
+    id: 'BC_CODE39#2',
+    formula: 'BC_CODE39(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_CODE39#3',
+    formula: 'BC_CODE39(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_CODE39#4',
+    formula: 'BC_CODE39(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
   { id: 'BC_CODE49#0', formula: 'BC_CODE49(1,2,3)', expect: { t: 'obj' } },
-  { id: 'BC_CODE49#1', formula: 'BC_CODE49("foo","bar")', expect: { t: 'obj' } },
-  { id: 'BC_CODE49#2', formula: 'BC_CODE49(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_CODE49#3', formula: 'BC_CODE49(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_CODE49#4', formula: 'BC_CODE49(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
+  {
+    id: 'BC_CODE49#1',
+    formula: 'BC_CODE49("foo","bar")',
+    expect: { t: 'obj' },
+  },
+  {
+    id: 'BC_CODE49#2',
+    formula: 'BC_CODE49(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_CODE49#3',
+    formula: 'BC_CODE49(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_CODE49#4',
+    formula: 'BC_CODE49(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
   { id: 'BC_CODE93#0', formula: 'BC_CODE93(1,2,3)', expect: { t: 'obj' } },
-  { id: 'BC_CODE93#2', formula: 'BC_CODE93(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_CODE93#3', formula: 'BC_CODE93(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_CODE93#4', formula: 'BC_CODE93(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
-  { id: 'BC_DATAMATRIX#0', formula: 'BC_DATAMATRIX(1,2,3)', expect: { t: 'obj' } },
-  { id: 'BC_DATAMATRIX#1', formula: 'BC_DATAMATRIX("foo","bar")', expect: { t: 'obj' } },
-  { id: 'BC_DATAMATRIX#2', formula: 'BC_DATAMATRIX(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_DATAMATRIX#3', formula: 'BC_DATAMATRIX(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_DATAMATRIX#4', formula: 'BC_DATAMATRIX(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
+  {
+    id: 'BC_CODE93#2',
+    formula: 'BC_CODE93(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_CODE93#3',
+    formula: 'BC_CODE93(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_CODE93#4',
+    formula: 'BC_CODE93(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
+  {
+    id: 'BC_DATAMATRIX#0',
+    formula: 'BC_DATAMATRIX(1,2,3)',
+    expect: { t: 'obj' },
+  },
+  {
+    id: 'BC_DATAMATRIX#1',
+    formula: 'BC_DATAMATRIX("foo","bar")',
+    expect: { t: 'obj' },
+  },
+  {
+    id: 'BC_DATAMATRIX#2',
+    formula: 'BC_DATAMATRIX(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_DATAMATRIX#3',
+    formula: 'BC_DATAMATRIX(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_DATAMATRIX#4',
+    formula: 'BC_DATAMATRIX(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
   { id: 'BC_EAN13#0', formula: 'BC_EAN13(1,2,3)', expect: { t: 'obj' } },
-  { id: 'BC_EAN13#4', formula: 'BC_EAN13(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
+  {
+    id: 'BC_EAN13#4',
+    formula: 'BC_EAN13(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
   { id: 'BC_EAN8#0', formula: 'BC_EAN8(1,2,3)', expect: { t: 'obj' } },
-  { id: 'BC_EAN8#4', formula: 'BC_EAN8(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
-  { id: 'BC_EAN8#5', formula: 'BC_EAN8(0,-1,10000000000,0.5)', expect: { t: 'obj' } },
+  {
+    id: 'BC_EAN8#4',
+    formula: 'BC_EAN8(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
+  {
+    id: 'BC_EAN8#5',
+    formula: 'BC_EAN8(0,-1,10000000000,0.5)',
+    expect: { t: 'obj' },
+  },
   { id: 'BC_GS1_128#0', formula: 'BC_GS1_128(1,2,3)', expect: { t: 'obj' } },
-  { id: 'BC_GS1_128#1', formula: 'BC_GS1_128("foo","bar")', expect: { t: 'obj' } },
-  { id: 'BC_GS1_128#2', formula: 'BC_GS1_128(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_GS1_128#3', formula: 'BC_GS1_128(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_GS1_128#4', formula: 'BC_GS1_128(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
+  {
+    id: 'BC_GS1_128#1',
+    formula: 'BC_GS1_128("foo","bar")',
+    expect: { t: 'obj' },
+  },
+  {
+    id: 'BC_GS1_128#2',
+    formula: 'BC_GS1_128(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_GS1_128#3',
+    formula: 'BC_GS1_128(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_GS1_128#4',
+    formula: 'BC_GS1_128(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
   { id: 'BC_PDF417#0', formula: 'BC_PDF417(1,2,3)', expect: { t: 'obj' } },
-  { id: 'BC_PDF417#1', formula: 'BC_PDF417("foo","bar")', expect: { t: 'obj' } },
-  { id: 'BC_PDF417#2', formula: 'BC_PDF417(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_PDF417#3', formula: 'BC_PDF417(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_PDF417#4', formula: 'BC_PDF417(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },
-  { id: 'BC_PDF417#5', formula: 'BC_PDF417(0,-1,10000000000,0.5)', expect: { t: 'err', v: "#VALUE!" } },
+  {
+    id: 'BC_PDF417#1',
+    formula: 'BC_PDF417("foo","bar")',
+    expect: { t: 'obj' },
+  },
+  {
+    id: 'BC_PDF417#2',
+    formula: 'BC_PDF417(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_PDF417#3',
+    formula: 'BC_PDF417(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_PDF417#4',
+    formula: 'BC_PDF417(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
+  {
+    id: 'BC_PDF417#5',
+    formula: 'BC_PDF417(0,-1,10000000000,0.5)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
   { id: 'BC_QRCODE#0', formula: 'BC_QRCODE(1,2,3)', expect: { t: 'obj' } },
-  { id: 'BC_QRCODE#1', formula: 'BC_QRCODE("foo","bar")', expect: { t: 'obj' } },
-  { id: 'BC_QRCODE#2', formula: 'BC_QRCODE(A1:A3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_QRCODE#3', formula: 'BC_QRCODE(B1:C3,1,2)', expect: { t: 'err', v: "#VALUE!" } },
-  { id: 'BC_QRCODE#4', formula: 'BC_QRCODE(D1,1,2)', expect: { t: 'err', v: "#DIV/0!" } },];
-
+  {
+    id: 'BC_QRCODE#1',
+    formula: 'BC_QRCODE("foo","bar")',
+    expect: { t: 'obj' },
+  },
+  {
+    id: 'BC_QRCODE#2',
+    formula: 'BC_QRCODE(A1:A3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_QRCODE#3',
+    formula: 'BC_QRCODE(B1:C3,1,2)',
+    expect: { t: 'err', v: '#VALUE!' },
+  },
+  {
+    id: 'BC_QRCODE#4',
+    formula: 'BC_QRCODE(D1,1,2)',
+    expect: { t: 'err', v: '#DIV/0!' },
+  },
+];
 
 // The BC_* formula layer is registered by the barcode add-in (TASK 72).
-(GC.Spread.Sheets as unknown as { _registerBarcodeFunctions?: () => void })._registerBarcodeFunctions?.();
+(
+  GC.Spread.Sheets as unknown as { _registerBarcodeFunctions?: () => void }
+)._registerBarcodeFunctions?.();
 
 const wb = new GC.Spread.Sheets.Workbook();
 const sh = wb.getActiveSheet();

@@ -44,17 +44,17 @@ Carica `dist/<file-prefix>.sheets.all.min.js` prima di
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `sheet.slicers.add(name, targetName, itemName, style?, type?)` | Crea uno slicer per una sorgente e un campo esistenti | Default: `GC.Spread.Sheets.Slicers.SlicerType.table` |
-| `Slicers.SlicerType.pivotTable`, `pivotTimeline` | Seleziona elementi pivot o timeline di date | Target = nome pivot |
-| `slicer.sourceName()`, `captionName(value?)` | Legge il campo associato e legge/imposta la didascalia | |
-| `slicer.width(value?)`, `height(value?)` | Legge o aggiorna le dimensioni | Pixel |
-| `sheet.slicers.get(name)`, `all(targetName?, itemName?)` | Ricerca per nome o elenca per sorgente/campo | get restituisce undefined se assente |
-| `sheet.slicers.remove(name)`, `clear()` | Rimuove uno slicer o svuota la collezione | |
-| `table.getSlicerData()` | Accede al modello condiviso | Della tabella |
-| `data.getExclusiveData(columnName)` | Legge i valori distinti | Indici da zero |
-| `data.doFilter(columnName, condition)`, `doUnfilter(columnName)` | Seleziona valori o azzera il filtro | Per colonna |
+| Export / API                                                     | Che cosa fa                                            | Note                                                 |
+| ---------------------------------------------------------------- | ------------------------------------------------------ | ---------------------------------------------------- |
+| `sheet.slicers.add(name, targetName, itemName, style?, type?)`   | Crea uno slicer per una sorgente e un campo esistenti  | Default: `GC.Spread.Sheets.Slicers.SlicerType.table` |
+| `Slicers.SlicerType.pivotTable`, `pivotTimeline`                 | Seleziona elementi pivot o timeline di date            | Target = nome pivot                                  |
+| `slicer.sourceName()`, `captionName(value?)`                     | Legge il campo associato e legge/imposta la didascalia |                                                      |
+| `slicer.width(value?)`, `height(value?)`                         | Legge o aggiorna le dimensioni                         | Pixel                                                |
+| `sheet.slicers.get(name)`, `all(targetName?, itemName?)`         | Ricerca per nome o elenca per sorgente/campo           | get restituisce undefined se assente                 |
+| `sheet.slicers.remove(name)`, `clear()`                          | Rimuove uno slicer o svuota la collezione              |                                                      |
+| `table.getSlicerData()`                                          | Accede al modello condiviso                            | Della tabella                                        |
+| `data.getExclusiveData(columnName)`                              | Legge i valori distinti                                | Indici da zero                                       |
+| `data.doFilter(columnName, condition)`, `doUnfilter(columnName)` | Seleziona valori o azzera il filtro                    | Per colonna                                          |
 
 ## Esempio TypeScript
 
@@ -67,7 +67,12 @@ import '@sheetsmith/spread-sheets-slicers';
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
   const sheet = workbook.getActiveSheet();
-  sheet.setArray(0, 0, [['Region', 'Amount'], ['East', 10], ['West', 20], ['East', 30]]);
+  sheet.setArray(0, 0, [
+    ['Region', 'Amount'],
+    ['East', 10],
+    ['West', 20],
+    ['East', 30],
+  ]);
   const table = sheet.tables.add('Sales', 0, 0, 4, 2);
   const slicer = sheet.slicers.add('Regions', 'Sales', 'Region');
   slicer.captionName('Sales regions');
@@ -149,15 +154,40 @@ sheet.tables.add('Sales', 0, 0, 3, 3);
 **Wrong:**
 
 ```ts
-sheet.slicers.add('Dates', 'Sales', 'Date', undefined, Slicers.SlicerType.pivotTimeline);
+sheet.slicers.add(
+  'Dates',
+  'Sales',
+  'Date',
+  undefined,
+  Slicers.SlicerType.pivotTimeline,
+);
 ```
 
 **Correct:**
 
 ```ts
-sheet.pivotTables.add('Summary', 'Sales', 5, 5, GC.Spread.Pivot.PivotTableLayoutType.compact, 'Medium2');
-const region = sheet.slicers.add('Regions', 'Summary', 'Region', undefined, Slicers.SlicerType.pivotTable);
-const timeline = sheet.slicers.add('Dates', 'Summary', 'Date', undefined, Slicers.SlicerType.pivotTimeline);
+sheet.pivotTables.add(
+  'Summary',
+  'Sales',
+  5,
+  5,
+  GC.Spread.Pivot.PivotTableLayoutType.compact,
+  'Medium2',
+);
+const region = sheet.slicers.add(
+  'Regions',
+  'Summary',
+  'Region',
+  undefined,
+  Slicers.SlicerType.pivotTable,
+);
+const timeline = sheet.slicers.add(
+  'Dates',
+  'Summary',
+  'Date',
+  undefined,
+  Slicers.SlicerType.pivotTimeline,
+);
 console.log(sheet.slicers.all('Summary').length); // 2
 ```
 

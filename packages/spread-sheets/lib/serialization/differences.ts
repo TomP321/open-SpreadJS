@@ -1,8 +1,17 @@
 import { object, type JsonRecord } from './json-record.ts';
 
-export function differences(actual: unknown, expected: unknown, path = '$'): string[] {
+export function differences(
+  actual: unknown,
+  expected: unknown,
+  path = '$',
+): string[] {
   if (Object.is(actual, expected)) return [];
-  if (actual && expected && typeof actual === 'object' && typeof expected === 'object') {
+  if (
+    actual &&
+    expected &&
+    typeof actual === 'object' &&
+    typeof expected === 'object'
+  ) {
     const a = object(actual),
       b = object(expected);
     /* TASK 144: SSJSON is the FILE format — a hole in a live array (`toJSON()` answers

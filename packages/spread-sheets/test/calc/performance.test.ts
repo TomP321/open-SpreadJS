@@ -14,7 +14,8 @@ describe('calculation engine performance', () => {
     const samples: number[] = [];
     for (let round = 0; round < 3; round++) {
       const start = performance.now();
-      for (let index = 0; index < 100_000; index++) parseFormula('SUM(A1:B2)+A3*4');
+      for (let index = 0; index < 100_000; index++)
+        parseFormula('SUM(A1:B2)+A3*4');
       samples.push(performance.now() - start);
     }
     const elapsed = median(samples);
@@ -30,7 +31,8 @@ describe('calculation engine performance', () => {
     sheet.setRowCount(100_010);
     workbook.suspendCalcService();
     sheet.setValue(0, 0, 1);
-    for (let row = 1; row < 100_000; row++) sheet.setFormula(row, 0, `=A${row}+1`);
+    for (let row = 1; row < 100_000; row++)
+      sheet.setFormula(row, 0, `=A${row}+1`);
     const start = performance.now();
     workbook.resumeCalcService();
     const elapsed = performance.now() - start;
@@ -50,7 +52,8 @@ describe('calculation engine performance', () => {
     sheet.setColumnCount(10);
     workbook.suspendCalcService();
     for (let row = 0; row < 20; row++) sheet.setValue(row, 0, row);
-    for (let row = 0; row < 10_000; row++) sheet.setFormula(row, 1, '=SUM(A1:A20)');
+    for (let row = 0; row < 10_000; row++)
+      sheet.setFormula(row, 1, '=SUM(A1:A20)');
     workbook.resumeCalcService();
     // Warm up the recalc paths before measuring.
     for (let round = 0; round < 8; round++) sheet.setValue(9, 0, 9);
@@ -61,7 +64,9 @@ describe('calculation engine performance', () => {
       samples.push(performance.now() - start);
     }
     const elapsed = median(samples);
-    console.log(`10k SUM recalculation: ${elapsed.toFixed(1)} ms (median of 5)`);
+    console.log(
+      `10k SUM recalculation: ${elapsed.toFixed(1)} ms (median of 5)`,
+    );
     // The production bundle recalculates this in well under 50 ms; Vitest's
     // module runner is slower and noisier, so this is a regression guard.
     expect(elapsed).toBeLessThan(120);

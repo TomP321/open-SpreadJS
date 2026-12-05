@@ -20,7 +20,8 @@ export function looseNumberText(section: string, value: number): string | null {
   const minInt = (intPart.match(/0/g) ?? []).length;
   const grouped = intPart.includes(',') || intPart.includes('.');
   const decimals = (decPart.match(/0/g) ?? []).length;
-  const percent = /%/.test(section.slice(core.index + text.length)) || /%/.test(text);
+  const percent =
+    /%/.test(section.slice(core.index + text.length)) || /%/.test(text);
   const scaled = Math.abs(value) * (percent ? 100 : 1);
   const fixed = scaled.toFixed(decimals);
   const [int0, frac] = fixed.split('.');
@@ -28,7 +29,9 @@ export function looseNumberText(section: string, value: number): string | null {
   if (minInt > int.length) int = int.padStart(minInt, '0');
   if (grouped) int = int.replace(/\B(?=(\d{3})+(?!\B))/g, ',');
   const tail = section.slice(core.index + text.length);
-  return section.slice(0, core.index) + int + (decimals ? '.' + frac : '') + tail;
+  return (
+    section.slice(0, core.index) + int + (decimals ? '.' + frac : '') + tail
+  );
 }
 
 /** One dev warning per unparsable pattern (a broken code must not spam every repaint). */
@@ -36,5 +39,7 @@ const warnedFormats = new Set<string>();
 export function warnUnparsable(format: string): void {
   if (warnedFormats.has(format)) return;
   warnedFormats.add(format);
-  console.warn(`Sheetsmith: NotImplemented: GeneralFormatter format ${format} — the value is shown the General way.`);
+  console.warn(
+    `Sheetsmith: NotImplemented: GeneralFormatter format ${format} — the value is shown the General way.`,
+  );
 }

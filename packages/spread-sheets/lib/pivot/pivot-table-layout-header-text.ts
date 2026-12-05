@@ -1,11 +1,26 @@
 import type { ColLeaf, PivotLabel } from './pivot-table-layout-types.ts';
 import type { PivotFieldModel } from './engine.ts';
-import { COLUMN_LABELS_CAPTION, GRAND_TOTAL_CAPTION } from './pivot-table-defaults.ts';
-export function layoutHeaderText(leaves: ColLeaf[], colFields: PivotFieldModel[], valueFields: PivotFieldModel[], valuesOuter: boolean, headerRows: number, showValuesRow: boolean, levelRowBase: number, label: PivotLabel): string[][] {
+import {
+  COLUMN_LABELS_CAPTION,
+  GRAND_TOTAL_CAPTION,
+} from './pivot-table-defaults.ts';
+export function layoutHeaderText(
+  leaves: ColLeaf[],
+  colFields: PivotFieldModel[],
+  valueFields: PivotFieldModel[],
+  valuesOuter: boolean,
+  headerRows: number,
+  showValuesRow: boolean,
+  levelRowBase: number,
+  label: PivotLabel,
+): string[][] {
   const headerText: string[][] = [];
-  for (let r = 0; r < headerRows; r++) headerText.push(new Array<string>(leaves.length).fill(''));
+  for (let r = 0; r < headerRows; r++)
+    headerText.push(new Array<string>(leaves.length).fill(''));
   const groupOf = new Map<PivotFieldModel, number>();
-  (valuesOuter ? valueFields : [valueFields[0]!]).forEach((value, index) => groupOf.set(value, index));
+  (valuesOuter ? valueFields : [valueFields[0]!]).forEach((value, index) =>
+    groupOf.set(value, index),
+  );
   const captioned = new Set<string>();
   leaves.forEach((leaf, index) => {
     const caption = leaf.value.displayName;
@@ -14,7 +29,10 @@ export function layoutHeaderText(leaves: ColLeaf[], colFields: PivotFieldModel[]
       return;
     }
     if (showValuesRow) {
-      if (leaf.kind === 'grand') headerText[1]![index] = valuesOuter ? ` Total ${caption}` : GRAND_TOTAL_CAPTION;
+      if (leaf.kind === 'grand')
+        headerText[1]![index] = valuesOuter
+          ? ` Total ${caption}`
+          : GRAND_TOTAL_CAPTION;
       else if (leaf.groupStart) headerText[1]![index] = caption;
     }
     for (let level = 0; level < colFields.length; level++) {
@@ -28,10 +46,14 @@ export function layoutHeaderText(leaves: ColLeaf[], colFields: PivotFieldModel[]
           headerText[row]![index] = label(colFields[level], leaf.path[level]);
         }
       } else if (leaf.kind === 'subtotal') {
-        if (level === leaf.level) headerText[row]![index] = `${label(colFields[level], leaf.path[level])} Total`;
-      } else if (!showValuesRow && level === 0) headerText[row]![index] = GRAND_TOTAL_CAPTION;
+        if (level === leaf.level)
+          headerText[row]![index] =
+            `${label(colFields[level], leaf.path[level])} Total`;
+      } else if (!showValuesRow && level === 0)
+        headerText[row]![index] = GRAND_TOTAL_CAPTION;
     }
   });
-  if (colFields.length && leaves.length) headerText[0]![0] = COLUMN_LABELS_CAPTION;
+  if (colFields.length && leaves.length)
+    headerText[0]![0] = COLUMN_LABELS_CAPTION;
   return headerText;
 }

@@ -25,9 +25,26 @@ function makeDesigner(workbook: GC.Spread.Sheets.Workbook): any {
     invalidate: () => undefined,
     _workbookHandlers: [],
     _recentCommands: [],
-    messages: [] as { text: string; title: string; icon: number; buttons: number }[],
-    showMessageBox: (text: string, title: string, icon: number, success?: () => void, error?: () => void, buttons?: number) => {
-      d.messages.push({ text, title, icon, buttons: buttons ?? MessageBoxButtons.ok });
+    messages: [] as {
+      text: string;
+      title: string;
+      icon: number;
+      buttons: number;
+    }[],
+    showMessageBox: (
+      text: string,
+      title: string,
+      icon: number,
+      success?: () => void,
+      error?: () => void,
+      buttons?: number,
+    ) => {
+      d.messages.push({
+        text,
+        title,
+        icon,
+        buttons: buttons ?? MessageBoxButtons.ok,
+      });
       d.lastCallbacks = { success, error };
     },
   };
@@ -41,18 +58,30 @@ beforeEach(() => {
   wb = new GC.Spread.Sheets.Workbook();
   const sheet = wb.getActiveSheet();
   sheet.setValue(0, 0, 'North');
-  sheet.setDataValidator(0, 0, DV.createListValidator('North,South,East,West') as never);
+  sheet.setDataValidator(
+    0,
+    0,
+    DV.createListValidator('North,South,East,West') as never,
+  );
   d = makeDesigner(wb);
   bindDesignerWorkbookEvents(d);
 });
 
 describe('EditValidationFailed → alert dialog (TASK 108)', () => {
   it('shows the default Stop alert and refuses the write', () => {
-    wb.commandManager().execute({ cmd: 'editCell', sheetName: wb.getActiveSheet().name(), row: 0, col: 0, newValue: 'XYZ' });
+    wb.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: wb.getActiveSheet().name(),
+      row: 0,
+      col: 0,
+      newValue: 'XYZ',
+    });
     expect(d.messages).toHaveLength(1);
     const box = d.messages[0];
     expect(box.title).toBe('SpreadJS Designer');
-    expect(box.text).toBe('The Value you entered is not valid.\n\nA user has restricted values that can be entered into this cell.');
+    expect(box.text).toBe(
+      'The Value you entered is not valid.\n\nA user has restricted values that can be entered into this cell.',
+    );
     expect(box.icon).toBe(MessageBoxIcon.error);
     expect(box.buttons).toBe(MessageBoxButtons.okCancel);
     expect(wb.getActiveSheet().getValue(0, 0)).toBe('North');
@@ -64,11 +93,30 @@ describe('EditValidationFailed → alert dialog (TASK 108)', () => {
     validator.errorTitle('Bad region');
     validator.errorMessage('Value must be in the list');
     sheet.setDataValidator(0, 0, validator as never);
-    let retried = 0, cancelled = 0;
+    let retried = 0,
+      cancelled = 0;
     // Headless sheet: fake the view the designer reads the interaction hooks through.
-    (sheet as any)._view = () => ({ interaction: { validationRetry: () => { retried += 1; }, validationCancel: () => { cancelled += 1; } } });
-    wb.commandManager().execute({ cmd: 'editCell', sheetName: sheet.name(), row: 0, col: 0, newValue: 'QZ' });
-    expect(d.messages[0]).toMatchObject({ title: 'Bad region', text: 'Value must be in the list' });
+    (sheet as any)._view = () => ({
+      interaction: {
+        validationRetry: () => {
+          retried += 1;
+        },
+        validationCancel: () => {
+          cancelled += 1;
+        },
+      },
+    });
+    wb.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: sheet.name(),
+      row: 0,
+      col: 0,
+      newValue: 'QZ',
+    });
+    expect(d.messages[0]).toMatchObject({
+      title: 'Bad region',
+      text: 'Value must be in the list',
+    });
     d.lastCallbacks.success(1);
     expect(retried).toBe(1);
     d.lastCallbacks.error();
@@ -80,13 +128,25 @@ describe('EditValidationFailed → alert dialog (TASK 108)', () => {
     const warn = DV.createListValidator('North,South');
     warn.errorStyle(1);
     sheet.setDataValidator(0, 0, warn as never);
-    wb.commandManager().execute({ cmd: 'editCell', sheetName: sheet.name(), row: 0, col: 0, newValue: 'X' });
+    wb.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: sheet.name(),
+      row: 0,
+      col: 0,
+      newValue: 'X',
+    });
     expect(d.messages[0].icon).toBe(MessageBoxIcon.warning);
 
     const info = DV.createListValidator('North,South');
     info.errorStyle(2);
     sheet.setDataValidator(0, 0, info as never);
-    wb.commandManager().execute({ cmd: 'editCell', sheetName: sheet.name(), row: 0, col: 0, newValue: 'Y' });
+    wb.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: sheet.name(),
+      row: 0,
+      col: 0,
+      newValue: 'Y',
+    });
     expect(d.messages).toHaveLength(2);
     expect(d.messages[1].icon).toBe(MessageBoxIcon.info);
     expect(d.messages[1].buttons).toBe(MessageBoxButtons.ok);
@@ -98,7 +158,13 @@ describe('EditValidationFailed → alert dialog (TASK 108)', () => {
     const silent = DV.createListValidator('North,South');
     silent.showErrorMessage(false);
     sheet.setDataValidator(0, 0, silent as never);
-    wb.commandManager().execute({ cmd: 'editCell', sheetName: sheet.name(), row: 0, col: 0, newValue: 'Whatever' });
+    wb.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: sheet.name(),
+      row: 0,
+      col: 0,
+      newValue: 'Whatever',
+    });
     expect(d.messages).toHaveLength(0);
     expect(sheet.getValue(0, 0)).toBe('Whatever');
     // The plain value API is not an edit: validators never dialog there.

@@ -1,6 +1,11 @@
 /** Workbook context menu (the contract's `ContextMenu` class, viewed structurally): the designer takes ownership of `onOpenMenu` while it runs. */
 interface ContextMenuLike {
-  onOpenMenu(menuData: unknown, itemsDataForShown: unknown, hitInfo: unknown, spread: unknown): boolean;
+  onOpenMenu(
+    menuData: unknown,
+    itemsDataForShown: unknown,
+    hitInfo: unknown,
+    spread: unknown,
+  ): boolean;
 }
 
 /** Suppress the workbook's menu while the Designer provides its own menu. */

@@ -1,29 +1,46 @@
 import { PivotDataType, SubtotalType } from './types.ts';
 export function sortTypeName(sortType: number): string {
   switch (sortType) {
-    case 1: return 'descending';
-    case 2: return 'manual';
-    default: return 'ascending';
+    case 1:
+      return 'descending';
+    case 2:
+      return 'manual';
+    default:
+      return 'ascending';
   }
 }
 
 export function capitalize(key: string): string {
-  return String(key).replace(/^(light|medium|dark)/i, match => match.charAt(0).toUpperCase() + match.slice(1));
+  return String(key).replace(
+    /^(light|medium|dark)/i,
+    (match) => match.charAt(0).toUpperCase() + match.slice(1),
+  );
 }
 
 export function ooxmlSubtotal(subtotal: SubtotalType | undefined): string {
   switch (subtotal) {
-    case SubtotalType.count: return 'count';
-    case SubtotalType.average: return 'average';
-    case SubtotalType.max: return 'max';
-    case SubtotalType.min: return 'min';
-    case SubtotalType.product: return 'product';
-    case SubtotalType.countNums: return 'countNums';
-    case SubtotalType.stdDev: return 'stdDev';
-    case SubtotalType.stdDevp: return 'stdDevp';
-    case SubtotalType.varr: return 'var';
-    case SubtotalType.varp: return 'varp';
-    default: return 'sum';
+    case SubtotalType.count:
+      return 'count';
+    case SubtotalType.average:
+      return 'average';
+    case SubtotalType.max:
+      return 'max';
+    case SubtotalType.min:
+      return 'min';
+    case SubtotalType.product:
+      return 'product';
+    case SubtotalType.countNums:
+      return 'countNums';
+    case SubtotalType.stdDev:
+      return 'stdDev';
+    case SubtotalType.stdDevp:
+      return 'stdDevp';
+    case SubtotalType.varr:
+      return 'var';
+    case SubtotalType.varp:
+      return 'varp';
+    default:
+      return 'sum';
   }
 }
 
@@ -49,17 +66,28 @@ export function usDateFromKey(key: string | undefined): unknown {
 
 export function subtotalFromName(name: unknown): SubtotalType {
   switch (String(name ?? 'sum')) {
-    case 'count': return SubtotalType.count;
-    case 'average': return SubtotalType.average;
-    case 'max': return SubtotalType.max;
-    case 'min': return SubtotalType.min;
-    case 'product': return SubtotalType.product;
-    case 'countNums': return SubtotalType.countNums;
-    case 'stdDev': return SubtotalType.stdDev;
-    case 'stdDevp': return SubtotalType.stdDevp;
-    case 'var': return SubtotalType.varr;
-    case 'varp': return SubtotalType.varp;
-    default: return SubtotalType.sum;
+    case 'count':
+      return SubtotalType.count;
+    case 'average':
+      return SubtotalType.average;
+    case 'max':
+      return SubtotalType.max;
+    case 'min':
+      return SubtotalType.min;
+    case 'product':
+      return SubtotalType.product;
+    case 'countNums':
+      return SubtotalType.countNums;
+    case 'stdDev':
+      return SubtotalType.stdDev;
+    case 'stdDevp':
+      return SubtotalType.stdDevp;
+    case 'var':
+      return SubtotalType.varr;
+    case 'varp':
+      return SubtotalType.varp;
+    default:
+      return SubtotalType.sum;
   }
 }
 

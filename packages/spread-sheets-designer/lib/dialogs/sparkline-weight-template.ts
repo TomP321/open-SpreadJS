@@ -9,9 +9,21 @@ import { sr } from './template-resource.ts';
  * input prefilled with the current POINTS value, OK/Cancel.
  */
 export const sparklineWeightTemplate: IDialogTemplate = {
-  templateName: 'sparklineWeightDialogTemplate', title: sr('sparklineWeight'), modal: true,
+  templateName: 'sparklineWeightDialogTemplate',
+  title: sr('sparklineWeight'),
+  modal: true,
   content: [
-    row([text(sr('enterTheSparklineWeightPt'), 'gc-dialog-label'), { type: 'TextEditor', bindingPath: 'weight', className: 'gc-sparkline-weight-value' }]),
+    row([
+      text(sr('enterTheSparklineWeightPt'), 'gc-dialog-label'),
+      {
+        type: 'TextEditor',
+        bindingPath: 'weight',
+        className: 'gc-sparkline-weight-value',
+      },
+    ]),
   ],
-  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+  buttons: [
+    { text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true },
+    { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true },
+  ],
 };

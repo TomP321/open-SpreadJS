@@ -8,7 +8,10 @@
  */
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
-import { normalizeLabelPosition, typeDefaultLabelPosition } from '../lib/features/charts/dlabels.ts';
+import {
+  normalizeLabelPosition,
+  typeDefaultLabelPosition,
+} from '../lib/features/charts/dlabels.ts';
 const { Workbook } = GC.Spread.Sheets;
 const { ChartType } = GC.Spread.Sheets.Charts;
 
@@ -21,52 +24,121 @@ function chartOf(type: keyof typeof ChartType) {
     ['Oranges', 4, 6, 7],
     ['Pears', 7, 2, 5],
   ]);
-  return sheet.charts.add('C', (ChartType as any)[type], 10, 10, 420, 280, 'A1:D4', 0) as any;
+  return sheet.charts.add(
+    'C',
+    (ChartType as any)[type],
+    10,
+    10,
+    420,
+    280,
+    'A1:D4',
+    0,
+  ) as any;
 }
 
 function spaceOf(chart: any): any {
-  return chart.toJSON().shapeData.graphicFrame.graphic.graphicData.chart.chartSpace;
+  return chart.toJSON().shapeData.graphicFrame.graphic.graphicData.chart
+    .chartSpace;
 }
 
 describe('data label position normalisation (trial matrices)', () => {
   it('column family rejects bestFit/below/right/above and maps left to insideEnd', () => {
-    for (const type of ['columnClustered', 'columnStacked', 'columnStacked100'] as const) {
+    for (const type of [
+      'columnClustered',
+      'columnStacked',
+      'columnStacked100',
+    ] as const) {
       const chart = chartOf(type);
-      for (const [written, stored] of [[0, 6], [1, 6], [2, 2], [3, 3], [4, 4], [5, 4], [6, 6], [7, 6], [8, 6]] as const) {
+      for (const [written, stored] of [
+        [0, 6],
+        [1, 6],
+        [2, 2],
+        [3, 3],
+        [4, 4],
+        [5, 4],
+        [6, 6],
+        [7, 6],
+        [8, 6],
+      ] as const) {
         chart.dataLabels({ showValue: true, position: written });
         const ser = spaceOf(chart).chart.plotArea.chartGroups[0].ser;
-        expect(ser.every((s: any) => s.dLbls.dLblPos === stored), `${type} pos ${written}`).toBe(true);
-        expect(chart.dataLabels().position, `${type} getter ${written}`).toBe(stored);
+        expect(
+          ser.every((s: any) => s.dLbls.dLblPos === stored),
+          `${type} pos ${written}`,
+        ).toBe(true);
+        expect(chart.dataLabels().position, `${type} getter ${written}`).toBe(
+          stored,
+        );
       }
     }
   });
 
   it('horizontal bars map insideEnd/left/right/above to 4', () => {
     const chart = chartOf('barClustered');
-    for (const [written, stored] of [[0, 6], [1, 6], [2, 2], [3, 3], [4, 4], [5, 4], [7, 4], [8, 4]] as const) {
+    for (const [written, stored] of [
+      [0, 6],
+      [1, 6],
+      [2, 2],
+      [3, 3],
+      [4, 4],
+      [5, 4],
+      [7, 4],
+      [8, 4],
+    ] as const) {
       chart.dataLabels({ showValue: true, position: written });
-      expect(spaceOf(chart).chart.plotArea.chartGroups[0].ser[0].dLbls.dLblPos, `pos ${written}`).toBe(stored);
+      expect(
+        spaceOf(chart).chart.plotArea.chartGroups[0].ser[0].dLbls.dLblPos,
+        `pos ${written}`,
+      ).toBe(stored);
     }
   });
 
   it('line family rejects bestFit (7), insideEnd and outsideEnd (both 2)', () => {
     const chart = chartOf('line');
-    for (const [written, stored] of [[0, 7], [1, 1], [2, 2], [4, 2], [6, 2], [8, 8]] as const) {
+    for (const [written, stored] of [
+      [0, 7],
+      [1, 1],
+      [2, 2],
+      [4, 2],
+      [6, 2],
+      [8, 8],
+    ] as const) {
       chart.dataLabels({ showValue: true, position: written });
-      expect(spaceOf(chart).chart.plotArea.chartGroups[0].ser[0].dLbls.dLblPos, `pos ${written}`).toBe(stored);
+      expect(
+        spaceOf(chart).chart.plotArea.chartGroups[0].ser[0].dLbls.dLblPos,
+        `pos ${written}`,
+      ).toBe(stored);
     }
   });
 
   it('scatter maps outsideEnd to centre; pie maps below/insideBase to 0 and above to 6', () => {
     const scatter = chartOf('xyScatter');
-    for (const [written, stored] of [[0, 7], [1, 1], [2, 2], [6, 2], [8, 8]] as const) {
+    for (const [written, stored] of [
+      [0, 7],
+      [1, 1],
+      [2, 2],
+      [6, 2],
+      [8, 8],
+    ] as const) {
       scatter.dataLabels({ showValue: true, position: written });
-      expect(spaceOf(scatter).chart.plotArea.chartGroups[0].ser[0].dLbls.dLblPos, `scatter pos ${written}`).toBe(stored);
+      expect(
+        spaceOf(scatter).chart.plotArea.chartGroups[0].ser[0].dLbls.dLblPos,
+        `scatter pos ${written}`,
+      ).toBe(stored);
     }
     const pie = chartOf('pie');
-    for (const [written, stored] of [[1, 0], [3, 0], [4, 4], [6, 6], [8, 6]] as const) {
+    for (const [written, stored] of [
+      [1, 0],
+      [3, 0],
+      [4, 4],
+      [6, 6],
+      [8, 6],
+    ] as const) {
       pie.dataLabels({ showValue: true, position: written });
-      expect(spaceOf(pie).chart.plotArea.chartGroups[0].ser[0].dLbls.dLblPos, `pie pos ${written}`).toBe(stored);
+      expect(
+        spaceOf(pie).chart.plotArea.chartGroups[0].ser[0].dLbls.dLblPos,
+        `pie pos ${written}`,
+      ).toBe(stored);
     }
   });
 
@@ -75,7 +147,10 @@ describe('data label position normalisation (trial matrices)', () => {
     for (const written of [0, 2, 6]) {
       chart.dataLabels({ showValue: true, position: written });
       const ser = spaceOf(chart).chart.plotArea.chartGroups[0].ser;
-      expect(ser.every((s: any) => !('dLblPos' in s.dLbls)), `pos ${written}`).toBe(true);
+      expect(
+        ser.every((s: any) => !('dLblPos' in s.dLbls)),
+        `pos ${written}`,
+      ).toBe(true);
       expect(chart.dataLabels().position).toBe(2);
     }
     expect(typeDefaultLabelPosition(8)).toBe(2);
@@ -84,10 +159,18 @@ describe('data label position normalisation (trial matrices)', () => {
 
   it('font options write a txPr template and the getter reflects it', () => {
     const chart = chartOf('columnClustered');
-    chart.dataLabels({ showValue: true, fontSize: 16, color: 'red', fontBold: true });
+    chart.dataLabels({
+      showValue: true,
+      fontSize: 16,
+      color: 'red',
+      fontBold: true,
+    });
     const d = spaceOf(chart).chart.plotArea.chartGroups[0].ser[0].dLbls;
     expect(d.txPr.p[0].elements[0].rPr).toEqual({
-      latin: { typeface: '+mn-lt' }, sz: 16, b: true, solidFill: { srgbClr: { val: [255, 0, 0] } },
+      latin: { typeface: '+mn-lt' },
+      sz: 16,
+      b: true,
+      solidFill: { srgbClr: { val: [255, 0, 0] } },
     });
     expect(d.txPr.p[0].pPr.defRPr.sz).toBe(16);
     const back = chart.dataLabels();
@@ -101,7 +184,12 @@ describe('data label position normalisation (trial matrices)', () => {
 
   it('a following flag-only write preserves the txPr template (trial)', () => {
     const chart = chartOf('columnClustered');
-    chart.dataLabels({ showValue: true, fontSize: 16, color: 'red', fontBold: true });
+    chart.dataLabels({
+      showValue: true,
+      fontSize: 16,
+      color: 'red',
+      fontBold: true,
+    });
     chart.dataLabels({ showCategoryName: true });
     const d = spaceOf(chart).chart.plotArea.chartGroups[0].ser[0].dLbls;
     expect(d.txPr.p[0].elements[0].rPr.sz).toBe(16);
@@ -122,30 +210,59 @@ describe('axis elements through chart.axes()', () => {
 
   it('major gridline styling nests under spPr.ln', () => {
     const chart = chartOf('columnClustered');
-    chart.axes({ primaryValue: { majorGridLine: { visible: true, width: 2, color: 'rgb(255,0,0)', dashStyle: 1 } } });
+    chart.axes({
+      primaryValue: {
+        majorGridLine: {
+          visible: true,
+          width: 2,
+          color: 'rgb(255,0,0)',
+          dashStyle: 1,
+        },
+      },
+    });
     // Trial quirk: the gridline `dashStyle` is ignored (no prstDash written).
     expect(spaceOf(chart).chart.plotArea.axes[1].majorGridlines).toMatchObject({
       spPr: { ln: { solidFill: { srgbClr: { val: [255, 0, 0] } }, w: 2 } },
     });
-    expect(spaceOf(chart).chart.plotArea.axes[1].majorGridlines.spPr.ln.prstDash).toBeUndefined();
-    expect(chart.axes().primaryValue.majorGridLine).toMatchObject({ visible: true, width: 2, color: 'rgb(255,0,0)', dashStyle: 0 });
+    expect(
+      spaceOf(chart).chart.plotArea.axes[1].majorGridlines.spPr.ln.prstDash,
+    ).toBeUndefined();
+    expect(chart.axes().primaryValue.majorGridLine).toMatchObject({
+      visible: true,
+      width: 2,
+      color: 'rgb(255,0,0)',
+      dashStyle: 0,
+    });
   });
 
   it('axis lineStyle colours parse user colours into the axis spPr', () => {
     const chart = chartOf('columnClustered');
     chart.axes({ primaryValue: { lineStyle: { color: 'blue', width: 2 } } });
-    expect(spaceOf(chart).chart.plotArea.axes[1].spPr.ln).toMatchObject({ solidFill: { srgbClr: { val: [0, 0, 255] } }, w: 2 });
-    expect(chart.axes().primaryValue.lineStyle).toMatchObject({ color: 'rgb(0,0,255)', width: 2 });
+    expect(spaceOf(chart).chart.plotArea.axes[1].spPr.ln).toMatchObject({
+      solidFill: { srgbClr: { val: [0, 0, 255] } },
+      w: 2,
+    });
+    expect(chart.axes().primaryValue.lineStyle).toMatchObject({
+      color: 'rgb(0,0,255)',
+      width: 2,
+    });
   });
 
   it('minor gridlines default to rgb(242,242,242) with the full getter shape', () => {
     const chart = chartOf('columnClustered');
     chart.axes({ primaryValue: { minorGridLine: { visible: true } } });
     expect(spaceOf(chart).chart.plotArea.axes[1].minorGridlines).toEqual({
-      spPr: { ln: { solidFill: { srgbClr: { val: [242, 242, 242] } }, w: 1 }, effectLst: {} },
+      spPr: {
+        ln: { solidFill: { srgbClr: { val: [242, 242, 242] } }, w: 1 },
+        effectLst: {},
+      },
     });
     expect(chart.axes().primaryValue.minorGridLine).toEqual({
-      width: 1, transparency: 0, color: 'rgb(242,242,242)', dashStyle: 0, visible: true,
+      width: 1,
+      transparency: 0,
+      color: 'rgb(242,242,242)',
+      dashStyle: 0,
+      visible: true,
     });
   });
 
@@ -157,12 +274,25 @@ describe('axis elements through chart.axes()', () => {
     expect(title.tx.rich.p[0].elements[0].t).toBe('Sales');
     expect(title.tx.rich.p[0].elements[0].rPr.sz).toBeUndefined();
     expect(chart.axes().primaryValue.title).toEqual({
-      text: 'Sales', color: 'rgb(89,89,89)', fontFamily: 'Calibri', fontSize: 13.33, transparency: 0,
+      text: 'Sales',
+      color: 'rgb(89,89,89)',
+      fontFamily: 'Calibri',
+      fontSize: 13.33,
+      transparency: 0,
     });
-    chart.axes({ primaryValue: { title: { text: 'Sales', fontSize: 16, bold: true, color: 'red' } } });
-    const rPr = spaceOf(chart).chart.plotArea.axes[1].title.tx.rich.p[0].elements[0].rPr;
+    chart.axes({
+      primaryValue: {
+        title: { text: 'Sales', fontSize: 16, bold: true, color: 'red' },
+      },
+    });
+    const rPr =
+      spaceOf(chart).chart.plotArea.axes[1].title.tx.rich.p[0].elements[0].rPr;
     // Trial quirk: `bold` is ignored for axis titles (b stays false).
-    expect(rPr).toMatchObject({ sz: 16, b: false, solidFill: { srgbClr: { val: [255, 0, 0] } } });
+    expect(rPr).toMatchObject({
+      sz: 16,
+      b: false,
+      solidFill: { srgbClr: { val: [255, 0, 0] } },
+    });
   });
 
   it('axis style colour lands in the axis txPr and reads back', () => {
@@ -170,8 +300,13 @@ describe('axis elements through chart.axes()', () => {
     chart.axes({ primaryCategory: { style: { fontSize: 16, color: 'red' } } });
     const txPr = spaceOf(chart).chart.plotArea.axes[0].txPr;
     expect(txPr.p[0].elements[0].rPr.sz).toBe(16);
-    expect(txPr.p[0].elements[0].rPr.solidFill).toEqual({ srgbClr: { val: [255, 0, 0] } });
-    expect(chart.axes().primaryCategory.style).toMatchObject({ fontSize: 16, color: 'rgb(255,0,0)' });
+    expect(txPr.p[0].elements[0].rPr.solidFill).toEqual({
+      srgbClr: { val: [255, 0, 0] },
+    });
+    expect(chart.axes().primaryCategory.style).toMatchObject({
+      fontSize: 16,
+      color: 'rgb(255,0,0)',
+    });
   });
 });
 

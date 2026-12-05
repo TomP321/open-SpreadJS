@@ -1,8 +1,19 @@
 import { EvalContext, toMatrix, Args } from '../evaluate.ts';
-import { Value, CalcArray, ReferenceValue, isReference, isArray, ScalarValue, isError } from '../values.ts';
+import {
+  Value,
+  CalcArray,
+  ReferenceValue,
+  isReference,
+  isArray,
+  ScalarValue,
+  isError,
+} from '../values.ts';
 import { scalarOf, truthy } from './logical-scalar.ts';
 
-export function arrayCondition(ctx: EvalContext, value: Value): CalcArray | undefined {
+export function arrayCondition(
+  ctx: EvalContext,
+  value: Value,
+): CalcArray | undefined {
   if (value instanceof ReferenceValue) {
     if (value.areas.length !== 1) return undefined;
     const area = value.areas[0]!;
@@ -26,10 +37,14 @@ export function selectArray(
 ): Value {
   const trueValue = trueNode();
   const falseValue = falseNode();
-  const trueMatrix = isReference(trueValue) || isArray(trueValue) ? toMatrix(ctx, trueValue) : [[scalarOf(ctx, trueValue)]];
-  const falseMatrix = isReference(falseValue) || isArray(falseValue)
-    ? toMatrix(ctx, falseValue)
-    : [[scalarOf(ctx, falseValue)]];
+  const trueMatrix =
+    isReference(trueValue) || isArray(trueValue)
+      ? toMatrix(ctx, trueValue)
+      : [[scalarOf(ctx, trueValue)]];
+  const falseMatrix =
+    isReference(falseValue) || isArray(falseValue)
+      ? toMatrix(ctx, falseValue)
+      : [[scalarOf(ctx, falseValue)]];
   const rows = condition.rowCount;
   const cols = condition.colCount;
   const result: ScalarValue[][] = [];

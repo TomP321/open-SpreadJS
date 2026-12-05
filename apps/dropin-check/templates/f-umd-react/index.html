@@ -3,7 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <title>drop-in sample (f) React wrapper through script tags</title>
-    <link rel="stylesheet" href="./node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
+    <link
+      rel="stylesheet"
+      href="./node_modules/@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css"
+    />
   </head>
   <body>
     <div id="sheet" style="width: 980px; height: 480px"></div>
@@ -17,7 +20,12 @@
     <script>
       (function () {
         var host = document.getElementById('sheet');
-        var reactNamespace = (window.GC && window.GC.Spread && window.GC.Spread.Sheets && window.GC.Spread.Sheets.React) || null;
+        var reactNamespace =
+          (window.GC &&
+            window.GC.Spread &&
+            window.GC.Spread.Sheets &&
+            window.GC.Spread.Sheets.React) ||
+          null;
         var SpreadSheets = reactNamespace && reactNamespace.SpreadSheets;
         var Worksheet = reactNamespace && reactNamespace.Worksheet;
         function paint(workbook) {
@@ -34,13 +42,27 @@
           sheet.setValue(2, 1, 430);
           sheet.setValue(3, 0, 'Total');
           sheet.setFormula(3, 1, '=B2+B3');
-          sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 360, 8, 420, 260, 'A1:B3');
+          sheet.charts.add(
+            'UnitsChart',
+            GC.Spread.Sheets.Charts.ChartType.columnClustered,
+            360,
+            8,
+            420,
+            260,
+            'A1:B3',
+          );
           sheet.resumePaint();
           window.__RESULT__ = {
             reactGlobalType: typeof window.React,
             reactDOMGlobalType: typeof window.ReactDOM,
             reactNamespaceType: typeof reactNamespace,
-            namespaceKeys: reactNamespace ? Object.keys(reactNamespace).filter(function (key) { return key !== "__esModule"; }).sort() : [],
+            namespaceKeys: reactNamespace
+              ? Object.keys(reactNamespace)
+                  .filter(function (key) {
+                    return key !== '__esModule';
+                  })
+                  .sort()
+              : [],
             sheetName: sheet.name(),
             columnWidth: sheet.getColumnWidth(0),
             formulaValue: sheet.getValue(3, 1),
@@ -49,13 +71,23 @@
           };
           window.__READY__ = true;
         }
-        if (typeof SpreadSheets !== 'function' || typeof Worksheet !== 'function') {
+        if (
+          typeof SpreadSheets !== 'function' ||
+          typeof Worksheet !== 'function'
+        ) {
           window.__RESULT__ = {
             reactGlobalType: typeof window.React,
             reactDOMGlobalType: typeof window.ReactDOM,
             reactNamespaceType: typeof reactNamespace,
-            namespaceKeys: reactNamespace ? Object.keys(reactNamespace).filter(function (key) { return key !== "__esModule"; }).sort() : [],
-            failure: 'the wrapper script tag did not install GC.Spread.Sheets.React.{SpreadSheets,Worksheet}',
+            namespaceKeys: reactNamespace
+              ? Object.keys(reactNamespace)
+                  .filter(function (key) {
+                    return key !== '__esModule';
+                  })
+                  .sort()
+              : [],
+            failure:
+              'the wrapper script tag did not install GC.Spread.Sheets.React.{SpreadSheets,Worksheet}',
           };
           window.__READY__ = true;
           return;
@@ -64,9 +96,17 @@
         root.render(
           React.createElement(
             SpreadSheets,
-            { workbookInitialized: function (workbook) { requestAnimationFrame(function () { requestAnimationFrame(function () { paint(workbook); }); }); } },
-            React.createElement(Worksheet, { name: 'Reactive' })
-          )
+            {
+              workbookInitialized: function (workbook) {
+                requestAnimationFrame(function () {
+                  requestAnimationFrame(function () {
+                    paint(workbook);
+                  });
+                });
+              },
+            },
+            React.createElement(Worksheet, { name: 'Reactive' }),
+          ),
         );
       })();
     </script>

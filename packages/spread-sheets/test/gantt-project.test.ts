@@ -38,15 +38,25 @@ describe('Gantt independent task scheduling', () => {
     const project = new Project('P');
     project.startDate = new Date(2025, 0, 6, 8);
     const [first, second, manual] = project.addTasks([
-      { name: 'A', duration: '2d' }, { name: 'B', duration: '0d' },
-      { name: 'M', mode: 'Manual', start: new Date(2025, 0, 8, 8), duration: '2d' },
+      { name: 'A', duration: '2d' },
+      { name: 'B', duration: '0d' },
+      {
+        name: 'M',
+        mode: 'Manual',
+        start: new Date(2025, 0, 8, 8),
+        duration: '2d',
+      },
     ]);
     expect(first!.start).toEqual(new Date(2025, 0, 6, 8));
     expect(first!.finish).toEqual(new Date(2025, 0, 7, 17));
     expect(second!.isMilestone).toBe(true);
     expect(manual!.finish).toEqual(new Date(2025, 0, 9, 17));
     expect(project.count).toBe(4);
-    expect(project.root.duration).toEqual({ value: 4, unit: 'Day', time: 115200000 });
+    expect(project.root.duration).toEqual({
+      value: 4,
+      unit: 'Day',
+      time: 115200000,
+    });
     first!.duration = '3d';
     expect(first!.finish).toEqual(new Date(2025, 0, 8, 17));
   });
@@ -70,14 +80,21 @@ it('reschedules a finish-to-start successor after editing its predecessor', () =
   project.getTask(1).duration = '3d';
   expect(project.getTask(2).start).toEqual(new Date(2025, 0, 9, 8));
   expect(project.getTask(2).finish).toEqual(new Date(2025, 0, 9, 17));
-  expect(project.root.duration).toEqual({ value: 4, unit: 'Day', time: 115200000 });
+  expect(project.root.duration).toEqual({
+    value: 4,
+    unit: 'Day',
+    time: 115200000,
+  });
 });
 
 it('rolls completion up by child duration after edits', () => {
   const project = new Project('test');
   project.startDate = new Date(2025, 0, 6, 8);
-  project.addTasks([{ name: 'a', duration: '2d', complete: 50 },
-    { name: 'b', duration: '1d', complete: 100 }, { name: 'c', duration: '1d' }]);
+  project.addTasks([
+    { name: 'a', duration: '2d', complete: 50 },
+    { name: 'b', duration: '1d', complete: 100 },
+    { name: 'c', duration: '1d' },
+  ]);
   project.indentTasks([2, 3]);
   expect(project.getTask(1).complete).toBe(50);
   project.getTask(2).complete = 25;
@@ -104,8 +121,10 @@ it('uses the last task level when adding tasks unless a level is supplied', () =
   project.indentTasks([2, 3]);
   project.addTasks(1);
   project.addTasks(1, 1);
-  expect(project.tasks.map(task => task.level)).toEqual([0, 1, 2, 2, 2, 1]);
-  expect(project.tasks.slice(1).map(task => task.parent?.taskNumber)).toEqual([0, 1, 1, 1, 0]);
+  expect(project.tasks.map((task) => task.level)).toEqual([0, 1, 2, 2, 2, 1]);
+  expect(project.tasks.slice(1).map((task) => task.parent?.taskNumber)).toEqual(
+    [0, 1, 1, 1, 0],
+  );
 });
 
 it('allows a nonzero-duration task to be marked as a milestone', () => {
@@ -124,7 +143,9 @@ it('rejects a dependency cycle and formats finish-to-start links without a suffi
   project.addDependency({ fromTaskNumber: 1, toTaskNumber: 2 });
   expect(project.getTask(1).successors).toBe('2');
   expect(project.getTask(2).predecessors).toBe('1');
-  expect(() => project.addDependency({ fromTaskNumber: 2, toTaskNumber: 1 })).toThrow('invalidDependency');
+  expect(() =>
+    project.addDependency({ fromTaskNumber: 2, toTaskNumber: 1 }),
+  ).toThrow('invalidDependency');
   expect(project.dependencies).toHaveLength(1);
   expect(project.getTask(2).start).toEqual(new Date(2025, 0, 7, 8));
 });
@@ -134,19 +155,26 @@ it.each([
   ['SS', new Date(2025, 0, 6, 8), new Date(2025, 0, 6, 17)],
   ['FF', new Date(2025, 0, 8, 8), new Date(2025, 0, 8, 17)],
   ['SF', new Date(2025, 0, 6, 8), new Date(2025, 0, 6, 17)],
-] as const)('schedules a %s dependency added through the model API', (type, start, finish) => {
-  const project = new Project('Q');
-  project.startDate = new Date(2025, 0, 6, 8);
-  project.addTasks([{ duration: '3d' }, { duration: '1d' }]);
-  project.addDependency({ fromTaskNumber: 1, toTaskNumber: 2, type });
-  expect(project.getTask(2).start).toEqual(start);
-  expect(project.getTask(2).finish).toEqual(finish);
-});
+] as const)(
+  'schedules a %s dependency added through the model API',
+  (type, start, finish) => {
+    const project = new Project('Q');
+    project.startDate = new Date(2025, 0, 6, 8);
+    project.addTasks([{ duration: '3d' }, { duration: '1d' }]);
+    project.addDependency({ fromTaskNumber: 1, toTaskNumber: 2, type });
+    expect(project.getTask(2).start).toEqual(start);
+    expect(project.getTask(2).finish).toEqual(finish);
+  },
+);
 
 it('schedules a predecessor appearing later in the task list', () => {
   const project = new Project('Q');
   project.startDate = new Date(2025, 0, 6, 8);
-  project.addTasks([{ duration: '1d' }, { duration: '2d' }, { duration: '3d' }]);
+  project.addTasks([
+    { duration: '1d' },
+    { duration: '2d' },
+    { duration: '3d' },
+  ]);
   project.addDependency({ fromTaskNumber: 3, toTaskNumber: 1, type: 'FS' });
   expect(project.getTask(1).start).toEqual(new Date(2025, 0, 9, 8));
   expect(project.root.finish).toEqual(new Date(2025, 0, 9, 17));
@@ -155,7 +183,12 @@ it('schedules a predecessor appearing later in the task list', () => {
 it('uses the latest constraint among mixed dependencies', () => {
   const project = new Project('Q');
   project.startDate = new Date(2025, 0, 6, 8);
-  project.addTasks([{ duration: '3d' }, { duration: '1d' }, { duration: '1d' }, { duration: '1d' }]);
+  project.addTasks([
+    { duration: '3d' },
+    { duration: '1d' },
+    { duration: '1d' },
+    { duration: '1d' },
+  ]);
   project.addDependency([
     { fromTaskNumber: 1, toTaskNumber: 2, type: 'SS' },
     { fromTaskNumber: 2, toTaskNumber: 3, type: 'FF' },
@@ -181,7 +214,11 @@ it('resets the project summary when its last tasks are removed', () => {
 it('derives a manual task duration from its supplied start and finish', () => {
   const project = new Project('Probe');
   project.startDate = new Date(2025, 0, 6, 8);
-  const [task] = project.addTasks({ mode: 'Manual', start: new Date(2025, 0, 6, 8), finish: new Date(2025, 0, 8, 17) });
+  const [task] = project.addTasks({
+    mode: 'Manual',
+    start: new Date(2025, 0, 6, 8),
+    finish: new Date(2025, 0, 8, 17),
+  });
   expect(task!.duration).toEqual({ value: 3, unit: 'Day', time: 86400000 });
   expect(task!.finish).toEqual(new Date(2025, 0, 8, 17));
 });
@@ -194,7 +231,7 @@ it('clears rolled-up completion when all child durations become zero', () => {
   project.getTask(2).complete = 1;
   project.getTask(2).duration = '0d';
   project.getTask(3).duration = '0d';
-  expect(project.tasks.map(task => task.complete)).toEqual([0, 0, 1, 0]);
+  expect(project.tasks.map((task) => task.complete)).toEqual([0, 0, 1, 0]);
 });
 
 it('recalculates dates and summaries when task dates are edited', () => {
@@ -233,15 +270,25 @@ it('recalculates a manual finish on duration edits and auto tasks on calendar re
   // project keeps running on Jan 6. A range that really covers a day (`start <= Jan 6 < finish`,
   // case `mon_asStart` / `r06_08`) does push the task to the next working day.
   const calendar = Calendar.standard.copyTo('holiday');
-  calendar.customWorkWeeks.push(new CustomWorkWeek(Array.from({ length: 7 }, () => []),
-    new Date(2025, 0, 6), new Date(2025, 0, 6)));
+  calendar.customWorkWeeks.push(
+    new CustomWorkWeek(
+      Array.from({ length: 7 }, () => []),
+      new Date(2025, 0, 6),
+      new Date(2025, 0, 6),
+    ),
+  );
   other.calendar = calendar;
   expect(other.getTask(1).start).toEqual(new Date(2025, 0, 6, 8));
   expect(other.root.finish).toEqual(new Date(2025, 0, 6, 17));
 
   const covering = Calendar.standard.copyTo('covering');
-  covering.customWorkWeeks.push(new CustomWorkWeek(Array.from({ length: 7 }, () => []),
-    new Date(2025, 0, 6), new Date(2025, 0, 7)));
+  covering.customWorkWeeks.push(
+    new CustomWorkWeek(
+      Array.from({ length: 7 }, () => []),
+      new Date(2025, 0, 6),
+      new Date(2025, 0, 7),
+    ),
+  );
   other.calendar = covering;
   expect(other.getTask(1).start).toEqual(new Date(2025, 0, 7, 8));
   expect(other.root.finish).toEqual(new Date(2025, 0, 7, 17));

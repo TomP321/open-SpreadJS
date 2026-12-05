@@ -11,15 +11,29 @@ import { SUBTOTAL_ITEMS } from '../lib/pivot-designer.ts';
 describe('TASK 120: Value Field Settings subtotal list keeps every trial entry', () => {
   it("has the trial's 11 items, in the trial's order", () => {
     expect(SUBTOTAL_ITEMS.map((item) => item.text)).toEqual([
-      'Sum', 'Count', 'Average', 'Max', 'Min', 'Product', 'Count Numbers', 'StdDev', 'StdDevp', 'Var', 'Varp',
+      'Sum',
+      'Count',
+      'Average',
+      'Max',
+      'Min',
+      'Product',
+      'Count Numbers',
+      'StdDev',
+      'StdDevp',
+      'Var',
+      'Varp',
     ]);
   });
 
   it('the scroll-below-the-fold entries are present (measured by the paired gate)', () => {
     for (const text of ['Count Numbers', 'StdDev', 'StdDevp', 'Var', 'Varp']) {
-      expect(SUBTOTAL_ITEMS.some((item) => item.text === text), text).toBe(true);
+      expect(
+        SUBTOTAL_ITEMS.some((item) => item.text === text),
+        text,
+      ).toBe(true);
     }
     // labelKey slots (resources dialogs.*) back the localized captions the trial shows.
-    for (const item of SUBTOTAL_ITEMS) expect(typeof item.labelKey, item.text).toBe('string');
+    for (const item of SUBTOTAL_ITEMS)
+      expect(typeof item.labelKey, item.text).toBe('string');
   });
 });

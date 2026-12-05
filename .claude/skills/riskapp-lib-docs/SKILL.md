@@ -51,13 +51,21 @@ corretto:
 ## Failure Mode: dimenticare la normalizzazione su Form.Item
 
 **Wrong:**
+
 ```tsx
-<Form.Item name="amount"><InputCurrency /></Form.Item>
+<Form.Item name="amount">
+  <InputCurrency />
+</Form.Item>
 ```
 
 **Correct:**
+
 ```tsx
-<Form.Item name="amount" trigger="onValueChange" getValueFromEvent={(v) => v.floatValue}>
+<Form.Item
+  name="amount"
+  trigger="onValueChange"
+  getValueFromEvent={(v) => v.floatValue}
+>
   <InputCurrency />
 </Form.Item>
 ```

@@ -6,9 +6,30 @@ import { GC } from '../generated/enums.ts';
 
 const Print = GC.Spread.Sheets.Print;
 
-export function appendPageModels(raw: PageModel[], sheet: Worksheet, sheetIndex: () => number, pi: PrintInfo, geometry: { paperW: number; paperH: number; area: PageModel['pageImageableArea'] }, axes: ReturnType<typeof paginateAxes>): void {
+export function appendPageModels(
+  raw: PageModel[],
+  sheet: Worksheet,
+  sheetIndex: () => number,
+  pi: PrintInfo,
+  geometry: {
+    paperW: number;
+    paperH: number;
+    area: PageModel['pageImageableArea'];
+  },
+  axes: ReturnType<typeof paginateAxes>,
+): void {
   const { paperW, paperH, area } = geometry;
-  const { rowSplit, colSplit, rowHeaderWidth, colHeaderHeight, repeatRowRange, repeatColRange, repeatRowSize, repeatColSize, scale } = axes;
+  const {
+    rowSplit,
+    colSplit,
+    rowHeaderWidth,
+    colHeaderHeight,
+    repeatRowRange,
+    repeatColRange,
+    repeatRowSize,
+    repeatColSize,
+    scale,
+  } = axes;
   const order = pi.pageOrder();
   const first = pi.firstPageNumber();
   const vCount = rowSplit.starts.length;
@@ -16,9 +37,11 @@ export function appendPageModels(raw: PageModel[], sheet: Worksheet, sheetIndex:
   const combos: [number, number][] = [];
   // "Down, then over": walk the row pages of each column band first.
   if (order === Print.PrintPageOrder.overThenDown) {
-    for (let r = 0; r < vCount; r++) for (let c = 0; c < hCount; c++) combos.push([r, c]);
+    for (let r = 0; r < vCount; r++)
+      for (let c = 0; c < hCount; c++) combos.push([r, c]);
   } else {
-    for (let c = 0; c < hCount; c++) for (let r = 0; r < vCount; r++) combos.push([r, c]);
+    for (let c = 0; c < hCount; c++)
+      for (let r = 0; r < vCount; r++) combos.push([r, c]);
   }
   combos.forEach(([r, c], index) => {
     raw.push({

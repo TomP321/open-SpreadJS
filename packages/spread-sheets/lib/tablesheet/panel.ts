@@ -1,7 +1,12 @@
 import type { TableSheet } from './index.ts';
 import { Workbook } from '../workbook.ts';
 import { clearWorkbookHost } from '../features/controls.ts';
-import type { PanelOptions, ViewColumn, SummaryField, GroupEntry } from './panel-types.ts';
+import type {
+  PanelOptions,
+  ViewColumn,
+  SummaryField,
+  GroupEntry,
+} from './panel-types.ts';
 import { panelState } from './panel-state.ts';
 import { build, layout } from './panel-build.ts';
 import { createMini } from './panel-mini-create.ts';
@@ -11,8 +16,6 @@ import { addGroup, removeGroup, beginRename } from './panel-group-model.ts';
 import { renderGroups } from './panel-group-list.ts';
 import { renderSummary } from './panel-summary.ts';
 import { commitSummary, writeSummaries } from './panel-summary-model.ts';
-
-
 
 /**
  * Pannello DOM dei campi per un TableSheet associato, con un workbook incorporato per
@@ -32,7 +35,14 @@ export class TableSheetPanel {
   /** HTML5 drag state (kept for programmatic drops). */
   private drag?: { field: string; index: number; group: boolean };
   /** Mouse-drag state started on the field mini-workbook or a group item. */
-  private pointerDrag?: { field: string; index: number; group: boolean; x: number; y: number; active: boolean };
+  private pointerDrag?: {
+    field: string;
+    index: number;
+    group: boolean;
+    x: number;
+    y: number;
+    active: boolean;
+  };
   private mini?: Workbook;
   private documentDragCleanup?: () => void;
   private root!: HTMLElement;
@@ -45,7 +55,9 @@ export class TableSheetPanel {
   /** Uncommitted summary rows created through the "Add Summary Field" button. */
   private summaryDrafts: SummaryField[] = [];
   private resize?: ResizeObserver;
-  private readonly hostDragOver = (event: DragEvent): void => { if (this.drag?.group) event.preventDefault(); };
+  private readonly hostDragOver = (event: DragEvent): void => {
+    if (this.drag?.group) event.preventDefault();
+  };
   private readonly hostDrop = (event: DragEvent): void => {
     if (!this.drag?.group || !this.sheet) return;
     event.preventDefault();
@@ -56,7 +68,12 @@ export class TableSheetPanel {
   };
 
   /** Crea il pannello nell'host fornito e si sottoscrive al foglio e alla sua vista corrente. */
-  constructor(private name: string, sheet: TableSheet, private host: HTMLElement, private options: PanelOptions = {}) {
+  constructor(
+    private name: string,
+    sheet: TableSheet,
+    private host: HTMLElement,
+    private options: PanelOptions = {},
+  ) {
     TableSheetPanel.controls.set(host, this);
     this.build();
     this.attach(sheet);
@@ -80,7 +97,9 @@ export class TableSheetPanel {
     this.unsubscribe?.();
     this.unsubscribeSheet?.();
     this.sheet = sheet;
-    this.unsubscribeSheet = sheet._onDataViewChanged(() => this.subscribeView());
+    this.unsubscribeSheet = sheet._onDataViewChanged(() =>
+      this.subscribeView(),
+    );
     this.subscribeView();
   }
 
@@ -129,7 +148,9 @@ export class TableSheetPanel {
 
   private columns(): ViewColumn[] {
     // getColumn without an index returns the array; panel columns expose the UI metadata.
-    return (this.sheet?.getDataView()?.getColumn() as ViewColumn[] | undefined) ?? [];
+    return (
+      (this.sheet?.getDataView()?.getColumn() as ViewColumn[] | undefined) ?? []
+    );
   }
 
   /** Map a base (non-group) column index to the table-sheet viewport column. */
@@ -165,7 +186,7 @@ export class TableSheetPanel {
   }
 
   private hasGroup(field: string): number {
-    return this.groups().findIndex(group => group.field === field);
+    return this.groups().findIndex((group) => group.field === field);
   }
 
   private addGroup(field: string): void {
@@ -185,7 +206,11 @@ export class TableSheetPanel {
     renderGroups.call(panelState(this));
   }
 
-  private beginRename(input: HTMLInputElement, group: GroupEntry, index: number): void {
+  private beginRename(
+    input: HTMLInputElement,
+    group: GroupEntry,
+    index: number,
+  ): void {
     beginRename.call(panelState(this), input, group, index);
   }
 
@@ -194,11 +219,19 @@ export class TableSheetPanel {
     renderSummary.call(panelState(this));
   }
 
-  private commitSummary(field: string, index: number, kind: 'formula' | 'caption' | 'slice', value: string): void {
+  private commitSummary(
+    field: string,
+    index: number,
+    kind: 'formula' | 'caption' | 'slice',
+    value: string,
+  ): void {
     commitSummary.call(panelState(this), field, index, kind, value);
   }
 
-  private writeSummaries(field: string, update: (summaries: SummaryField[]) => SummaryField[]): void {
+  private writeSummaries(
+    field: string,
+    update: (summaries: SummaryField[]) => SummaryField[],
+  ): void {
     writeSummaries.call(panelState(this), field, update);
   }
 
@@ -230,8 +263,11 @@ export class TableSheetPanel {
   }
 
   /** Cerca per elemento host esatto o id; restituisce null dopo destroy, undefined per un host non registrato o mancante. */
-  static findControl(host: HTMLElement | string): TableSheetPanel | null | undefined {
-    const element = typeof host === 'string' ? document.getElementById(host) : host;
+  static findControl(
+    host: HTMLElement | string,
+  ): TableSheetPanel | null | undefined {
+    const element =
+      typeof host === 'string' ? document.getElementById(host) : host;
     return element ? this.controls.get(element) : undefined;
   }
 

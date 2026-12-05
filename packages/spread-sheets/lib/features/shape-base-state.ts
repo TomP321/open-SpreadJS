@@ -22,7 +22,11 @@ interface ShapeBaseMembers {
   setStartPx(kind: 'row' | 'column', px: number): void;
   applyNumber(key: GeomKey, numeric: number): void;
   evaluate(key: string, formula: string): number;
-  paintTo(context: CanvasRenderingContext2D, width: number, height: number): void;
+  paintTo(
+    context: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+  ): void;
 }
 
 export type ShapeBaseState = Omit<ShapeBase, never> & ShapeBaseMembers;

@@ -44,14 +44,24 @@ export function needsSheetQuotes(name: string): boolean {
   if (name.endsWith('.')) return true; // `Sheet.`, `A.` (trial-measured)
   if (name.includes('.')) {
     const dot = name.indexOf('.');
-    const head = name.slice(0, dot), tail = name.slice(dot + 1);
-    if (!head || tail.includes('.') || !/^[A-Za-z0-9_]*$/.test(tail)) return false;
+    const head = name.slice(0, dot),
+      tail = name.slice(dot + 1);
+    if (!head || tail.includes('.') || !/^[A-Za-z0-9_]*$/.test(tail))
+      return false;
     return needsSheetQuotes(head); // `A1.A2`, `A1.B2` follow their head
   }
   if (name === 'R' || name === 'C') return true;
-  if (R_ANY_DIGITS.test(name) || R_RC_WITH_DIGITS.test(name) || R_RC_UNDERSCORE.test(name) || R_ROW_TRAILING_C.test(name) || R_C_WITH_DIGITS.test(name)) return true;
+  if (
+    R_ANY_DIGITS.test(name) ||
+    R_RC_WITH_DIGITS.test(name) ||
+    R_RC_UNDERSCORE.test(name) ||
+    R_ROW_TRAILING_C.test(name) ||
+    R_C_WITH_DIGITS.test(name)
+  )
+    return true;
   if (/^RC$/i.test(name)) return true;
-  if (R_COLUMN_WILDCARD.test(name) && !name.toUpperCase().includes('C')) return true;
+  if (R_COLUMN_WILDCARD.test(name) && !name.toUpperCase().includes('C'))
+    return true;
   if (R_UNDERSCORE_COLUMN.test(name)) return true;
   if (C_ANY_DIGITS.test(name)) return true;
   return a1Like(name);

@@ -2,7 +2,16 @@ import type { Rect } from './layout.ts';
 import type { JsonRecord } from './types.ts';
 import type { AxisFont } from './paint-axis-style.ts';
 
-export function drawAxisTitles(ctx: CanvasRenderingContext2D, plot: Rect, axesInfo: JsonRecord, showValues: boolean, showCategories: boolean, horizontal: boolean, valueFont: AxisFont, catFont: AxisFont): void {
+export function drawAxisTitles(
+  ctx: CanvasRenderingContext2D,
+  plot: Rect,
+  axesInfo: JsonRecord,
+  showValues: boolean,
+  showCategories: boolean,
+  horizontal: boolean,
+  valueFont: AxisFont,
+  catFont: AxisFont,
+): void {
   // Axis titles (chart.axes({ primaryValue: { title: {...} } })).
   const valTitleText = String(axesInfo.primaryValue?.title?.text ?? '');
   if (valTitleText && showValues) {
@@ -24,6 +33,10 @@ export function drawAxisTitles(ctx: CanvasRenderingContext2D, plot: Rect, axesIn
     ctx.textBaseline = 'bottom';
     // Trial: the category title sits in the band right below the category
     // labels (and lifts the bottom legend by the same 18 px).
-    ctx.fillText(catTitleText, plot.x + plot.width / 2, plot.y + plot.height + 34);
+    ctx.fillText(
+      catTitleText,
+      plot.x + plot.width / 2,
+      plot.y + plot.height + 34,
+    );
   }
 }

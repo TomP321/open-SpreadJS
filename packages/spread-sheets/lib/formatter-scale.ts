@@ -1,8 +1,13 @@
 /** TASK 155 item 5: the run of bare scale commas directly touching the last placeholder
  *  (`#,##0,"K"` -> 1, `#,##0,,,"M"` -> 3, `#,##0,"K,"` -> 1: the quoted comma is a literal). */
-export function scaleCommasAfter(lastDig: number, toks: { k: string }[]): number {
+export function scaleCommasAfter(
+  lastDig: number,
+  toks: { k: string }[],
+): number {
   let run = 0;
-  for (let i = lastDig + 1; i < toks.length; i++) if (toks[i].k === 'comma') run++; else break;
+  for (let i = lastDig + 1; i < toks.length; i++)
+    if (toks[i].k === 'comma') run++;
+    else break;
   return run;
 }
 /**
@@ -12,11 +17,16 @@ export function scaleCommasAfter(lastDig: number, toks: { k: string }[]): number
  * percent and exponent sections are never scaled.
  */
 export function sectionScaleDivisor(section: string): number {
-  if (/%|[eE][+-]/.test(section.replace(/"[^"]*"|\\.|\[[^\]]*\]|_.|\*[^\s]?/g, ''))) return 1;
+  if (
+    /%|[eE][+-]/.test(
+      section.replace(/"[^"]*"|\\.|\[[^\]]*\]|_.|\*[^\s]?/g, ''),
+    )
+  )
+    return 1;
   const last = lastDigitAt(section);
   if (last < 0) return 1;
   let run = 0;
-  for (let i = last; i < section.length; ) {
+  for (let i = last; i < section.length;) {
     if (section[i] !== ',') break;
     run++;
     i++;
@@ -33,25 +43,40 @@ function lastDigitAt(section: string): number {
   let last = -1;
   for (let i = 0; i < section.length; i++) {
     const ch = section[i];
-    if (ch === '#') { last = i + 1; continue; }
-    if (ch === '0') { last = i + 1; continue; }
+    if (ch === '#') {
+      last = i + 1;
+      continue;
+    }
+    if (ch === '0') {
+      last = i + 1;
+      continue;
+    }
     if (ch === '"') {
       let k = i + 1;
       while (k < section.length) {
-        if (section[k] === '"' && section[k + 1] === '"') { k += 2; continue; }
+        if (section[k] === '"' && section[k + 1] === '"') {
+          k += 2;
+          continue;
+        }
         if (section[k] === '"') break;
         k++;
       }
       i = k;
       continue;
     }
-    if (ch === '\\') { i++; continue; }
+    if (ch === '\\') {
+      i++;
+      continue;
+    }
     if (ch === '[') {
       const end = section.indexOf(']', i);
       i = end < 0 ? section.length : end;
       continue;
     }
-    if (ch === '_') { i++; continue; }
+    if (ch === '_') {
+      i++;
+      continue;
+    }
   }
   return last;
 }

@@ -17,12 +17,34 @@ const mapItems = (sheet: Worksheet): unknown[] =>
     .map((item, index) => (item ? [index, item.level] : null))
     .filter(Boolean);
 /** `[index, level, collapsed, viewCollapsed]` for every serialised outline entry. */
-const outlineMap = (sheet: Worksheet, axis: 'rowOutlines' | 'columnOutlines' = 'rowOutlines'): [number, number, number, number][] =>
-  (sheet.toJSON()[axis] as { items: ({ level: number; collapsed: boolean; viewCollapsed: boolean } | null)[] }).items
-    .map((item, index) => (item ? [index, item.level, item.collapsed ? 1 : 0, item.viewCollapsed ? 1 : 0] : null))
+const outlineMap = (
+  sheet: Worksheet,
+  axis: 'rowOutlines' | 'columnOutlines' = 'rowOutlines',
+): [number, number, number, number][] =>
+  (
+    sheet.toJSON()[axis] as {
+      items: ({
+        level: number;
+        collapsed: boolean;
+        viewCollapsed: boolean;
+      } | null)[];
+    }
+  ).items
+    .map((item, index) =>
+      item
+        ? [
+            index,
+            item.level,
+            item.collapsed ? 1 : 0,
+            item.viewCollapsed ? 1 : 0,
+          ]
+        : null,
+    )
     .filter((row): row is [number, number, number, number] => row !== null);
 /** Fails loudly when a group the test expects is missing. */
-function need(info: InstanceType<typeof OutlineInfo> | null): InstanceType<typeof OutlineInfo> {
+function need(
+  info: InstanceType<typeof OutlineInfo> | null,
+): InstanceType<typeof OutlineInfo> {
   if (!info) throw new Error('expected an outline group');
   return info;
 }
@@ -48,18 +70,31 @@ describe('Outline groups', () => {
     const workbook = new Workbook(undefined, { sheetCount: 1 });
     workbook.getActiveSheet().rowOutlines.fromJSON(sheet.toJSON().rowOutlines);
     expect(workbook.getActiveSheet().rowOutlines.direction()).toBe(0);
-    workbook.getActiveSheet().columnOutlines.fromJSON(sheet.toJSON().columnOutlines);
+    workbook
+      .getActiveSheet()
+      .columnOutlines.fromJSON(sheet.toJSON().columnOutlines);
     expect(workbook.getActiveSheet().columnOutlines.direction()).toBe(1);
   });
 
   it('groups levels rows, keeps the maximum level and reports levels outside groups as -1', () => {
     const sheet = groupedSheet();
     const outline = sheet.rowOutlines;
-    expect([0, 1, 2, 3, 4, 5, 6, 11, 12].map((index) => outline.getLevel(index))).toEqual([
-      -1, -1, 0, 0, 1, 1, 0, 0, -1,
-    ]);
+    expect(
+      [0, 1, 2, 3, 4, 5, 6, 11, 12].map((index) => outline.getLevel(index)),
+    ).toEqual([-1, -1, 0, 0, 1, 1, 0, 0, -1]);
     expect(outline.getMaxLevel()).toBe(1);
-    expect(mapItems(sheet)).toEqual([[2, 0], [3, 0], [4, 1], [5, 1], [6, 0], [7, 0], [8, 0], [9, 0], [10, 0], [11, 0]]);
+    expect(mapItems(sheet)).toEqual([
+      [2, 0],
+      [3, 0],
+      [4, 1],
+      [5, 1],
+      [6, 0],
+      [7, 0],
+      [8, 0],
+      [9, 0],
+      [10, 0],
+      [11, 0],
+    ]);
     expect(outline.isGroupEnd(2, 0)).toBe(false);
     expect(outline.isGroupEnd(6, 0)).toBe(false);
   });
@@ -68,7 +103,9 @@ describe('Outline groups', () => {
     const sheet = new Worksheet('Twice');
     sheet.rowOutlines.group(2, 4);
     sheet.rowOutlines.group(2, 4);
-    expect([2, 3, 4, 5, 6].map((index) => sheet.rowOutlines.getLevel(index))).toEqual([1, 1, 1, 1, -1]);
+    expect(
+      [2, 3, 4, 5, 6].map((index) => sheet.rowOutlines.getLevel(index)),
+    ).toEqual([1, 1, 1, 1, -1]);
     expect(sheet.rowOutlines.getMaxLevel()).toBe(1);
   });
 });
@@ -100,14 +137,23 @@ describe('Outlines.OutlineInfo', () => {
     const nested = need(outline.find(4, 1));
     expect(outline.find(5, 1)).toBe(nested);
     expect(need(outline.find(5, 1)).parent).toBe(outer);
-    expect(outer.children.map((child) => [child.start, child.end, child.level])).toEqual([[4, 5, 1]]);
+    expect(
+      outer.children.map((child) => [child.start, child.end, child.level]),
+    ).toEqual([[4, 5, 1]]);
     expect(outer.children[0]).toBe(nested);
   });
 
   it('carries start, end, level, model, parent and children as own properties (trial order)', () => {
     const outline = groupedSheet().rowOutlines;
     const info = need(outline.find(2, 0));
-    expect(Object.keys(info)).toEqual(['children', 'parent', 'model', 'start', 'end', 'level']);
+    expect(Object.keys(info)).toEqual([
+      'children',
+      'parent',
+      'model',
+      'start',
+      'end',
+      'level',
+    ]);
     expect(info.model).toBe(outline);
     expect(info.start).toBe(2);
     expect(info.end).toBe(11);
@@ -130,9 +176,19 @@ describe('Outlines.OutlineInfo', () => {
     outline.group(4, 2);
     outline.group(5, 1);
     const info = need(outline.find(2, 0));
-    expect([info.start, info.end, info.level, info.state()]).toEqual([2, 11, 0, 0]);
-    expect(info.children.map((child) => [child.start, child.end, child.level])).toEqual([[4, 5, 1]]);
-    expect(info.children[0].children.map((child) => [child.start, child.end, child.level])).toEqual([[5, 5, 2]]);
+    expect([info.start, info.end, info.level, info.state()]).toEqual([
+      2, 11, 0, 0,
+    ]);
+    expect(
+      info.children.map((child) => [child.start, child.end, child.level]),
+    ).toEqual([[4, 5, 1]]);
+    expect(
+      info.children[0].children.map((child) => [
+        child.start,
+        child.end,
+        child.level,
+      ]),
+    ).toEqual([[5, 5, 2]]);
     expect(outline.getLevel(2)).toBe(0);
     expect(outline.getLevel(5)).toBe(2);
     expect(outline.getMaxLevel()).toBe(2);
@@ -141,7 +197,12 @@ describe('Outlines.OutlineInfo', () => {
   it('contains(index) covers the whole group range', () => {
     const outline = groupedSheet().rowOutlines;
     const info = need(outline.find(4, 1));
-    expect([info.contains(3), info.contains(4), info.contains(5), info.contains(6)]).toEqual([false, true, true, false]);
+    expect([
+      info.contains(3),
+      info.contains(4),
+      info.contains(5),
+      info.contains(6),
+    ]).toEqual([false, true, true, false]);
   });
 
   it('state() and getState(groupInfo) report the collapsed state of the group', () => {
@@ -183,11 +244,21 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     const outline = sheet.rowOutlines;
     outline.group(2, 4);
     outline.setCollapsed(2, true);
-    expect([1, 2, 3, 4, 5, 6, 7].map((index) => outline.getLevel(index))).toEqual([-1, 0, 0, 0, 0, -1, -1]);
-    expect([1, 2, 3, 4, 5, 6, 7].map((index) => outline.getCollapsed(index))).toEqual([false, true, false, false, false, true, false]);
-    expect([1, 2, 3, 4, 5, 6, 7].map((index) => outline.isCollapsed(index))).toEqual([false, true, true, true, true, false, false]);
-    expect([1, 2, 3, 4, 5, 6, 7].map((index) => sheet.getRowVisible(index))).toEqual([true, false, false, false, false, true, true]);
-    expect((sheet.toJSON().rowOutlines as { items: unknown[] }).items[6]).toEqual({
+    expect(
+      [1, 2, 3, 4, 5, 6, 7].map((index) => outline.getLevel(index)),
+    ).toEqual([-1, 0, 0, 0, 0, -1, -1]);
+    expect(
+      [1, 2, 3, 4, 5, 6, 7].map((index) => outline.getCollapsed(index)),
+    ).toEqual([false, true, false, false, false, true, false]);
+    expect(
+      [1, 2, 3, 4, 5, 6, 7].map((index) => outline.isCollapsed(index)),
+    ).toEqual([false, true, true, true, true, false, false]);
+    expect(
+      [1, 2, 3, 4, 5, 6, 7].map((index) => sheet.getRowVisible(index)),
+    ).toEqual([true, false, false, false, false, true, true]);
+    expect(
+      (sheet.toJSON().rowOutlines as { items: unknown[] }).items[6],
+    ).toEqual({
       level: -1,
       collapsed: true,
       viewCollapsed: false,
@@ -201,10 +272,16 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     outline.group(2, 4);
     outline.setCollapsed(2, true);
     outline.setCollapsed(2, false);
-    expect([2, 3, 4, 5, 6, 7].map((index) => outline.getLevel(index))).toEqual([0, 0, 0, 0, -1, -1]);
-    expect([2, 3, 4, 5, 6, 7].map((index) => sheet.getRowVisible(index))).toEqual([true, true, true, true, true, true]);
+    expect([2, 3, 4, 5, 6, 7].map((index) => outline.getLevel(index))).toEqual([
+      0, 0, 0, 0, -1, -1,
+    ]);
+    expect(
+      [2, 3, 4, 5, 6, 7].map((index) => sheet.getRowVisible(index)),
+    ).toEqual([true, true, true, true, true, true]);
     const info = outline.find(2, 0)!;
-    expect([info.start, info.end, info.level, info.state()]).toEqual([2, 5, 0, 0]);
+    expect([info.start, info.end, info.level, info.state()]).toEqual([
+      2, 5, 0, 0,
+    ]);
   });
 
   it('expand(level, expand) and expandGroup follow the trial collapse snapshots', () => {
@@ -212,30 +289,67 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     const outline = sheet.rowOutlines;
     outline.group(2, 10);
     outline.group(4, 2);
-    const visible = () => [2, 3, 4, 5, 6, 11, 12].map((index) => sheet.getRowVisible(index));
+    const visible = () =>
+      [2, 3, 4, 5, 6, 11, 12].map((index) => sheet.getRowVisible(index));
     outline.expand(0, false);
     expect(outlineMap(sheet)).toEqual([
-      [2, 0, 0, 1], [3, 0, 0, 1], [4, 1, 0, 1], [5, 1, 0, 1], [6, 0, 0, 1], [7, 0, 0, 1], [8, 0, 0, 1], [9, 0, 0, 1],
-      [10, 0, 0, 1], [11, 0, 0, 1], [12, -1, 1, 0],
+      [2, 0, 0, 1],
+      [3, 0, 0, 1],
+      [4, 1, 0, 1],
+      [5, 1, 0, 1],
+      [6, 0, 0, 1],
+      [7, 0, 0, 1],
+      [8, 0, 0, 1],
+      [9, 0, 0, 1],
+      [10, 0, 0, 1],
+      [11, 0, 0, 1],
+      [12, -1, 1, 0],
     ]);
     expect(visible()).toEqual([false, false, false, false, false, false, true]);
     outline.expand(1, true);
     expect(outlineMap(sheet)).toEqual([
-      [2, 0, 0, 1], [3, 0, 0, 1], [4, 1, 0, 0], [5, 1, 0, 0], [6, 0, 0, 1], [7, 0, 0, 1], [8, 0, 0, 1], [9, 0, 0, 1],
-      [10, 0, 0, 1], [11, 0, 0, 1], [12, -1, 1, 0],
+      [2, 0, 0, 1],
+      [3, 0, 0, 1],
+      [4, 1, 0, 0],
+      [5, 1, 0, 0],
+      [6, 0, 0, 1],
+      [7, 0, 0, 1],
+      [8, 0, 0, 1],
+      [9, 0, 0, 1],
+      [10, 0, 0, 1],
+      [11, 0, 0, 1],
+      [12, -1, 1, 0],
     ]);
     expect(visible()).toEqual([false, false, true, true, false, false, true]);
     outline.expandGroup(outline.find(4, 1)!, false);
     expect(outlineMap(sheet)).toEqual([
-      [2, 0, 0, 1], [3, 0, 0, 1], [4, 1, 0, 1], [5, 1, 0, 1], [6, 0, 1, 1], [7, 0, 0, 1], [8, 0, 0, 1], [9, 0, 0, 1],
-      [10, 0, 0, 1], [11, 0, 0, 1], [12, -1, 1, 0],
+      [2, 0, 0, 1],
+      [3, 0, 0, 1],
+      [4, 1, 0, 1],
+      [5, 1, 0, 1],
+      [6, 0, 1, 1],
+      [7, 0, 0, 1],
+      [8, 0, 0, 1],
+      [9, 0, 0, 1],
+      [10, 0, 0, 1],
+      [11, 0, 0, 1],
+      [12, -1, 1, 0],
     ]);
     expect(visible()).toEqual([false, false, false, false, false, false, true]);
     // Expanding the outer group reveals everything except the still-collapsed nested group.
     outline.expandGroup(outline.find(2, 0)!, true);
     expect(outlineMap(sheet)).toEqual([
-      [2, 0, 0, 0], [3, 0, 0, 0], [4, 1, 0, 1], [5, 1, 0, 1], [6, 0, 1, 0], [7, 0, 0, 0], [8, 0, 0, 0], [9, 0, 0, 0],
-      [10, 0, 0, 0], [11, 0, 0, 0], [12, -1, 0, 0],
+      [2, 0, 0, 0],
+      [3, 0, 0, 0],
+      [4, 1, 0, 1],
+      [5, 1, 0, 1],
+      [6, 0, 1, 0],
+      [7, 0, 0, 0],
+      [8, 0, 0, 0],
+      [9, 0, 0, 0],
+      [10, 0, 0, 0],
+      [11, 0, 0, 0],
+      [12, -1, 0, 0],
     ]);
     expect(visible()).toEqual([true, true, false, false, true, true, true]);
   });
@@ -246,17 +360,31 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     outline.group(2, 10);
     outline.group(12, 3);
     outline.setCollapsed(2, true);
-    expect((sheet.toJSON().rowOutlines as { itemsData: unknown[] }).itemsData).toEqual([
+    expect(
+      (sheet.toJSON().rowOutlines as { itemsData: unknown[] }).itemsData,
+    ).toEqual([
       { index: 2, count: 1, info: { level: 0, collapsed: true } },
       { index: 3, count: 12, info: { level: 0, collapsed: false } },
       { index: 15, count: 1, info: { level: -1, collapsed: true } },
     ]);
-    expect([10, 11, 12, 13, 14, 15].map((index) => outline.getLevel(index))).toEqual([0, 0, 0, 0, 0, -1]);
-    expect([2, 11, 12, 13, 14, 15].map((index) => outline.getCollapsed(index))).toEqual([true, false, false, false, false, true]);
-    expect([11, 12, 13, 14, 15].map((index) => sheet.getRowVisible(index))).toEqual([false, false, false, false, true]);
+    expect(
+      [10, 11, 12, 13, 14, 15].map((index) => outline.getLevel(index)),
+    ).toEqual([0, 0, 0, 0, 0, -1]);
+    expect(
+      [2, 11, 12, 13, 14, 15].map((index) => outline.getCollapsed(index)),
+    ).toEqual([true, false, false, false, false, true]);
+    expect(
+      [11, 12, 13, 14, 15].map((index) => sheet.getRowVisible(index)),
+    ).toEqual([false, false, false, false, true]);
     // The two adjacent groups at the same level form one group in the trial too.
-    expect([outline.find(2, 0)!, outline.find(12, 0)!, outline.find(14, 0)!].map((info) => [info.start, info.end, info.state()])).toEqual([
-      [2, 14, 1], [2, 14, 1], [2, 14, 1],
+    expect(
+      [outline.find(2, 0)!, outline.find(12, 0)!, outline.find(14, 0)!].map(
+        (info) => [info.start, info.end, info.state()],
+      ),
+    ).toEqual([
+      [2, 14, 1],
+      [2, 14, 1],
+      [2, 14, 1],
     ]);
   });
 
@@ -266,10 +394,12 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     outline.group(2, 4);
     outline.group(4, 2);
     outline.ungroupRange(4, 2);
-    expect([2, 3, 4, 5, 6].map((index) => outline.getLevel(index))).toEqual([0, 0, 0, 0, -1]);
-    expect((sheet.toJSON().rowOutlines as { itemsData: unknown[] }).itemsData).toEqual([
-      { index: 2, count: 4, info: { level: 0, collapsed: false } },
+    expect([2, 3, 4, 5, 6].map((index) => outline.getLevel(index))).toEqual([
+      0, 0, 0, 0, -1,
     ]);
+    expect(
+      (sheet.toJSON().rowOutlines as { itemsData: unknown[] }).itemsData,
+    ).toEqual([{ index: 2, count: 4, info: { level: 0, collapsed: false } }]);
     outline.ungroup();
     expect(sheet.toJSON().rowOutlines).toEqual({ items: [] });
 
@@ -277,7 +407,9 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     outline.group(2, 10);
     outline.group(2, 10);
     outline.ungroupRange(2, 10);
-    expect([2, 3, 11, 12].map((index) => outline.getLevel(index))).toEqual([0, 0, 0, -1]);
+    expect([2, 3, 11, 12].map((index) => outline.getLevel(index))).toEqual([
+      0, 0, 0, -1,
+    ]);
     expect(outline.getMaxLevel()).toBe(0);
   });
 
@@ -286,10 +418,12 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     const outline = sheet.rowOutlines;
     outline.group(2, 10);
     outline.ungroupRange(4, 3);
-    expect([1, 2, 3, 4, 5, 6, 7, 10, 11, 12].map((index) => outline.getLevel(index))).toEqual([
-      -1, 0, 0, -1, -1, -1, 0, 0, 0, -1,
-    ]);
-    expect((sheet.toJSON().rowOutlines as { itemsData: unknown[] }).itemsData).toEqual([
+    expect(
+      [1, 2, 3, 4, 5, 6, 7, 10, 11, 12].map((index) => outline.getLevel(index)),
+    ).toEqual([-1, 0, 0, -1, -1, -1, 0, 0, 0, -1]);
+    expect(
+      (sheet.toJSON().rowOutlines as { itemsData: unknown[] }).itemsData,
+    ).toEqual([
       { index: 2, count: 2, info: { level: 0, collapsed: false } },
       { index: 4, count: 3, info: { level: -1, collapsed: false } },
       { index: 7, count: 5, info: { level: 0, collapsed: false } },
@@ -299,7 +433,9 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     outline.group(2, 10);
     outline.group(4, 2);
     outline.ungroupRange(3, 2);
-    expect([2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((index) => outline.getLevel(index))).toEqual([0, -1, 0, 1, 0, 0, 0, 0, 0, 0]);
+    expect(
+      [2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((index) => outline.getLevel(index)),
+    ).toEqual([0, -1, 0, 1, 0, 0, 0, 0, 0, 0]);
     expect(outline.getMaxLevel()).toBe(1);
   });
 
@@ -310,10 +446,18 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     outline.group(4, 2);
     outline.setCollapsed(4, true);
     outline.ungroupRange(4, 2);
-    expect([2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((index) => outline.getLevel(index))).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
-    expect([2, 4, 5, 6, 11].map((index) => outline.getCollapsed(index))).toEqual([false, true, false, true, false]);
-    expect([2, 4, 5, 6, 11].map((index) => outline.isCollapsed(index))).toEqual([false, true, true, false, false]);
-    expect([2, 3, 4, 5, 6, 11, 12].map((index) => sheet.getRowVisible(index))).toEqual([true, true, false, false, true, true, true]);
+    expect(
+      [2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((index) => outline.getLevel(index)),
+    ).toEqual([0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
+    expect(
+      [2, 4, 5, 6, 11].map((index) => outline.getCollapsed(index)),
+    ).toEqual([false, true, false, true, false]);
+    expect([2, 4, 5, 6, 11].map((index) => outline.isCollapsed(index))).toEqual(
+      [false, true, true, false, false],
+    );
+    expect(
+      [2, 3, 4, 5, 6, 11, 12].map((index) => sheet.getRowVisible(index)),
+    ).toEqual([true, true, false, false, true, true, true]);
     expect(outline.find(4, 1)).toBeNull();
   });
 
@@ -322,14 +466,24 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     const outline = sheet.rowOutlines;
     outline.direction(0);
     outline.group(2, 4);
-    expect([1, 2, 3, 4, 5, 6, 7].map((index) => outline.getLevel(index))).toEqual([-1, 0, 0, 0, 0, -1, -1]);
+    expect(
+      [1, 2, 3, 4, 5, 6, 7].map((index) => outline.getLevel(index)),
+    ).toEqual([-1, 0, 0, 0, 0, -1, -1]);
     outline.setCollapsed(3, true);
-    expect([1, 2, 3, 4, 5, 6].map((index) => outline.getCollapsed(index))).toEqual([true, false, true, false, false, false]);
-    expect([1, 2, 3, 4, 5, 6].map((index) => outline.isCollapsed(index))).toEqual([false, true, true, true, true, false]);
-    expect([1, 2, 3, 4, 5, 6].map((index) => sheet.getRowVisible(index))).toEqual([true, false, false, false, false, true]);
+    expect(
+      [1, 2, 3, 4, 5, 6].map((index) => outline.getCollapsed(index)),
+    ).toEqual([true, false, true, false, false, false]);
+    expect(
+      [1, 2, 3, 4, 5, 6].map((index) => outline.isCollapsed(index)),
+    ).toEqual([false, true, true, true, true, false]);
+    expect(
+      [1, 2, 3, 4, 5, 6].map((index) => sheet.getRowVisible(index)),
+    ).toEqual([true, false, false, false, false, true]);
     expect(outline.find(2, 0)).toMatchObject({ start: 2, end: 5, level: 0 });
     expect(outline.find(2, 0)!.state()).toBe(1);
-    expect((sheet.toJSON().rowOutlines as { itemsData: unknown[] }).itemsData).toEqual([
+    expect(
+      (sheet.toJSON().rowOutlines as { itemsData: unknown[] }).itemsData,
+    ).toEqual([
       { index: 1, count: 1, info: { level: -1, collapsed: true } },
       { index: 2, count: 1, info: { level: 0, collapsed: false } },
       { index: 3, count: 1, info: { level: 0, collapsed: true } },
@@ -345,11 +499,17 @@ describe('Outline collapsing, expanding and ungrouping', () => {
     workbook.setActiveSheet(workbook.getActiveSheet().name());
     workbook.getActiveSheet().rowOutlines.fromJSON(json.rowOutlines);
     const outline = workbook.getActiveSheet().rowOutlines;
-    expect([2, 4, 5, 6, 11, 12].map((index) => outline.getCollapsed(index))).toEqual([false, true, false, true, false, false]);
-    expect([2, 3, 4, 5, 6, 11, 12].map((index) => workbook.getActiveSheet().getRowVisible(index))).toEqual([
-      true, true, false, false, true, true, true,
-    ]);
-    expect(workbook.getActiveSheet().rowOutlines.toJSON()).toEqual(json.rowOutlines);
+    expect(
+      [2, 4, 5, 6, 11, 12].map((index) => outline.getCollapsed(index)),
+    ).toEqual([false, true, false, true, false, false]);
+    expect(
+      [2, 3, 4, 5, 6, 11, 12].map((index) =>
+        workbook.getActiveSheet().getRowVisible(index),
+      ),
+    ).toEqual([true, true, false, false, true, true, true]);
+    expect(workbook.getActiveSheet().rowOutlines.toJSON()).toEqual(
+      json.rowOutlines,
+    );
     expect(workbook.getActiveSheet().rowOutlines.direction()).toBe(1);
   });
 });

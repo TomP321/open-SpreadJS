@@ -12,9 +12,19 @@ it('registers Italian resources on import and exposes the five public exports', 
     // Import only after clearing the language to prove automatic registration.
     const entry = await import('@sheetsmith/spread-sheets-resources-it');
     expect(Object.keys(entry).sort()).toEqual([
-      'culture', 'cultureDisplayName', 'cultureName', 'registerItalian', 'resources',
+      'culture',
+      'cultureDisplayName',
+      'cultureName',
+      'registerItalian',
+      'resources',
     ]);
-    const { culture, cultureDisplayName, cultureName, registerItalian, resources } = entry;
+    const {
+      culture,
+      cultureDisplayName,
+      cultureName,
+      registerItalian,
+      resources,
+    } = entry;
 
     expect(cultureName).toBe('it-it');
     expect(cultureDisplayName).toBe('it-IT');
@@ -23,7 +33,9 @@ it('registers Italian resources on import and exposes the five public exports', 
       DateTimeFormat: { shortDatePattern: 'dd/MM/yyyy' },
       NumberFormat: { numberDecimalSeparator: ',', currencySymbol: '€' },
     });
-    expect(resources).toMatchObject({ contextMenu: { 'gc.spread.copy': 'Copia' } });
+    expect(resources).toMatchObject({
+      contextMenu: { 'gc.spread.copy': 'Copia' },
+    });
     expect(cultures.getCultureInfo(cultureDisplayName)).toBe(originalCulture);
     expect(cultures.getResources(cultureName)).toMatchObject(resources);
     expect(cultures.culture()).toBe('en-US');
@@ -37,7 +49,9 @@ it('registers Italian resources on import and exposes the five public exports', 
       sheet.setFormula(1, 0, '=SOMMA(A1;1,5)');
       expect(sheet.getValue(1, 0)).toBe(2.5);
       expect(sheet.getFormula(1, 0)).toBe('SOMMA(A1;1,5)');
-      expect(cultures.getCultureInfo(cultureName).NumberFormat.currencySymbol).toBe('€');
+      expect(
+        cultures.getCultureInfo(cultureName).NumberFormat.currencySymbol,
+      ).toBe('€');
 
       languages.languagePackages('');
       expect(sheet.getFormula(1, 0)).toBe('SUM(A1,1.5)');

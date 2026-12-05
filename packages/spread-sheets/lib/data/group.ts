@@ -1,6 +1,10 @@
 export type GroupDescription = { field: string; [key: string]: unknown };
 
-export function groupRows<T>(rows: T[], groups: GroupDescription[], value: (row: T, field: string) => unknown): T[] {
+export function groupRows<T>(
+  rows: T[],
+  groups: GroupDescription[],
+  value: (row: T, field: string) => unknown,
+): T[] {
   const visit = (items: T[], level: number): T[] => {
     const group = groups[level];
     if (!group) return items;
@@ -11,7 +15,7 @@ export function groupRows<T>(rows: T[], groups: GroupDescription[], value: (row:
       if (bucket) bucket.push(row);
       else buckets.set(key, [row]);
     }
-    return [...buckets.values()].flatMap(bucket => visit(bucket, level + 1));
+    return [...buckets.values()].flatMap((bucket) => visit(bucket, level + 1));
   };
   return visit(rows, 0);
 }

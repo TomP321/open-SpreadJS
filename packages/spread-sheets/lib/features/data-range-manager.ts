@@ -2,7 +2,11 @@ import { Range } from '../primitives.ts';
 import type { Worksheet } from '../worksheet.ts';
 import { notImplemented } from '../not-implemented.ts';
 
-import type { IDataProvider, IDataRangeOptions, DataRangeRecord } from './data-range-types.ts';
+import type {
+  IDataProvider,
+  IDataRangeOptions,
+  DataRangeRecord,
+} from './data-range-types.ts';
 import { DataRange } from './data-range.ts';
 import { loadDataRanges } from './data-range-load.ts';
 
@@ -28,7 +32,8 @@ export class DataRangeManager {
   add(
     name: string,
     dataProvider: IDataProvider | string,
-    range: Range | { row: number, col: number, rowCount: number, colCount: number },
+    range:
+      Range | { row: number; col: number; rowCount: number; colCount: number },
     options?: Partial<IDataRangeOptions>,
   ): DataRange {
     this._ensureLoaded();
@@ -66,8 +71,7 @@ export class DataRangeManager {
   /** Rimuove tutte le registrazioni e invoca gli hook onDestroy dei relativi provider. */
   clear(): void {
     this._ensureLoaded();
-    for (const range of this.ranges.values())
-      range.dataProvider?.onDestroy?.();
+    for (const range of this.ranges.values()) range.dataProvider?.onDestroy?.();
     this.ranges.clear();
     this._syncJSON();
   }
@@ -88,8 +92,9 @@ export class DataRangeManager {
 
   // --- sheet wiring -------------------------------------------------------------
   /** Value layer: a covered cell answers its provider shadow value. */
-  _valueAt(row: number, col: number): { found: boolean, value?: unknown } {
-    if (!this.loaded && !this.ranges.size && !this.sheet.extraJSON.dataRanges) return { found: false };
+  _valueAt(row: number, col: number): { found: boolean; value?: unknown } {
+    if (!this.loaded && !this.ranges.size && !this.sheet.extraJSON.dataRanges)
+      return { found: false };
     this._ensureLoaded();
     for (const range of this.ranges.values()) {
       const hit = range._valueAt(row, col);
@@ -101,7 +106,8 @@ export class DataRangeManager {
   /** A direct model write inside a data range is dropped by the trial. */
   _blocksWrite(row: number, col: number): boolean {
     if (!this.ranges.size) return false;
-    for (const range of this.ranges.values()) if (range._covers(row, col)) return true;
+    for (const range of this.ranges.values())
+      if (range._covers(row, col)) return true;
     return false;
   }
 

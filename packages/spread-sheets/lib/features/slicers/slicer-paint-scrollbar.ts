@@ -3,7 +3,13 @@ import type { ScrollbarRect } from './slicer-grid-layout.ts';
 
 /** Trial scrollbar: #f0f0f0 track (1px inside the thumb rect), thumb #cdcdcd with
  *  #c3c3c3 left / #bcbcbc right / #bbbbbb top / #bebebe bottom edges, chevrons #606060. */
-export function paintScrollbar(ctx: CanvasRenderingContext2D, bar: ScrollbarRect, first: number, count: number, capacity: number): void {
+export function paintScrollbar(
+  ctx: CanvasRenderingContext2D,
+  bar: ScrollbarRect,
+  first: number,
+  count: number,
+  capacity: number,
+): void {
   ctx.save();
   ctx.fillStyle = '#f0f0f0';
   ctx.fillRect(bar.x + 1, bar.y, bar.width - 1, bar.height);
@@ -21,12 +27,27 @@ export function paintScrollbar(ctx: CanvasRenderingContext2D, bar: ScrollbarRect
   ctx.fillRect(bar.x + 1, top + bar.thumbHeight - 1, bar.width - 2, 1);
   ctx.strokeStyle = '#606060';
   ctx.lineWidth = 2;
-  paintChevron(ctx, bar.x + Math.floor(bar.width / 2), bar.y + Math.floor(bar.buttonHeight / 2) + 1, true);
-  paintChevron(ctx, bar.x + Math.floor(bar.width / 2), bar.y + bar.height - Math.floor(bar.buttonHeight / 2) - 2, false);
+  paintChevron(
+    ctx,
+    bar.x + Math.floor(bar.width / 2),
+    bar.y + Math.floor(bar.buttonHeight / 2) + 1,
+    true,
+  );
+  paintChevron(
+    ctx,
+    bar.x + Math.floor(bar.width / 2),
+    bar.y + bar.height - Math.floor(bar.buttonHeight / 2) - 2,
+    false,
+  );
   ctx.restore();
 }
 
-function paintChevron(ctx: CanvasRenderingContext2D, cx: number, cy: number, up: boolean): void {
+function paintChevron(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  up: boolean,
+): void {
   // Trial scan: 2px arms, ~10px wide, ~5px tall (apex at the centre).
   ctx.beginPath();
   ctx.moveTo(cx - 4.5, cy + (up ? 3 : -3));

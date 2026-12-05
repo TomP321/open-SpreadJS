@@ -2,7 +2,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { GC } from '../lib/main.ts';
 import { type ICalcEngine } from '../lib/calc.ts';
 import defaults from '../lib/worksheet-defaults.json';
-const { Worksheet, Workbook, Style, SheetArea, StorageType, CopyToOptions, Events } = GC.Spread.Sheets;
+const {
+  Worksheet,
+  Workbook,
+  Style,
+  SheetArea,
+  StorageType,
+  CopyToOptions,
+  Events,
+} = GC.Spread.Sheets;
 describe('Worksheet', () => {
   for (const key of Object.keys(defaults))
     it(`initializes independent options.${key}`, () => {
@@ -61,8 +69,10 @@ describe('Worksheet', () => {
     // TASK 137 (TASK 134 fact `A.outOfGridWrites`: writes beyond the sheet's row/column count are
     // dropped), so widen the grid before the AA10 write (column 26 > default 20 columns).
     s.setColumnCount(30);
-    const setA1 = (a1: string, value: unknown): void => (s.setValue as (...args: unknown[]) => void)(a1, value);
-    const getA1 = (a1: string): unknown => (s.getValue as (...args: unknown[]) => unknown)(a1);
+    const setA1 = (a1: string, value: unknown): void =>
+      (s.setValue as (...args: unknown[]) => void)(a1, value);
+    const getA1 = (a1: string): unknown =>
+      (s.getValue as (...args: unknown[]) => unknown)(a1);
     setA1('B2', 'x');
     expect(s.getValue(1, 1)).toBe('x');
     expect(getA1('B2')).toBe('x');
@@ -72,16 +82,30 @@ describe('Worksheet', () => {
   it('resolves cell > row > column > default, with named parent chains and cycles', () => {
     const wb = new Workbook(),
       s = wb.getSheet(0);
-    const base = Object.assign(new Style(), { name: 'Base', foreColor: 'navy', font: '12px Arial' });
+    const base = Object.assign(new Style(), {
+      name: 'Base',
+      foreColor: 'navy',
+      font: '12px Arial',
+    });
     wb.addNamedStyle(base);
     expect(wb.getNamedStyle('BASE')).toBe(base);
     expect(wb.getNamedStyles()).toEqual([base]);
-    const local = Object.assign(new Style(), { name: 'Local', parentName: 'Base', formatter: '0.00' });
+    const local = Object.assign(new Style(), {
+      name: 'Local',
+      parentName: 'Base',
+      formatter: '0.00',
+    });
     s.addNamedStyle(local);
     expect(s.getNamedStyles()).toEqual([local]);
     expect(s.getNamedStyle('LOCAL')).toBe(local);
-    s.setDefaultStyle(Object.assign(new Style(), { backColor: 'white', wordWrap: true }));
-    s.setStyle(-1, 2, Object.assign(new Style(), { backColor: 'blue', locked: false }));
+    s.setDefaultStyle(
+      Object.assign(new Style(), { backColor: 'white', wordWrap: true }),
+    );
+    s.setStyle(
+      -1,
+      2,
+      Object.assign(new Style(), { backColor: 'blue', locked: false }),
+    );
     s.setStyle(1, -1, Object.assign(new Style(), { backColor: 'green' }));
     s.setStyleName(1, 2, 'Local');
     expect(s.getStyleName(1, 2)).toBe('Local');
@@ -197,11 +221,21 @@ describe('Worksheet', () => {
   it('stores spans, selections, active cells and pane settings', () => {
     const s = new Worksheet('State');
     s.addSpan(1, 1, 2, 3);
-    expect(s.getSpan(2, 3)).toMatchObject({ row: 1, col: 1, rowCount: 2, colCount: 3 });
+    expect(s.getSpan(2, 3)).toMatchObject({
+      row: 1,
+      col: 1,
+      rowCount: 2,
+      colCount: 3,
+    });
     // Trial (TASK 117 probe): re-adding the exact same span is a silent no-op.
     s.addSpan(1, 1, 2, 3);
     expect(s.getSpans()).toHaveLength(1);
-    expect(s.getSpan(2, 3)).toMatchObject({ row: 1, col: 1, rowCount: 2, colCount: 3 });
+    expect(s.getSpan(2, 3)).toMatchObject({
+      row: 1,
+      col: 1,
+      rowCount: 2,
+      colCount: 3,
+    });
     expect(s.getSpan(5, 5)).toBeNull();
     expect(() => s.addSpan(2, 2, 2, 2)).toThrow('Overlapping');
     expect(s.getSpans(new GC.Spread.Sheets.Range(0, 0, 1, 1))).toEqual([]);
@@ -215,7 +249,12 @@ describe('Worksheet', () => {
     s.setActiveCell(7, 6);
     expect(s.getActiveRowIndex()).toBe(7);
     expect(s.getActiveColumnIndex()).toBe(6);
-    expect(s.getSelections()[0]).toMatchObject({ row: 7, col: 6, rowCount: 1, colCount: 1 });
+    expect(s.getSelections()[0]).toMatchObject({
+      row: 7,
+      col: 6,
+      rowCount: 1,
+      colCount: 1,
+    });
     s.frozenRowCount(2);
     s.frozenColumnCount(3);
     s.frozenTrailingRowCount(1, true);
@@ -240,12 +279,18 @@ describe('Worksheet', () => {
     expect(s.zoom()).toBe(2);
     // TASK 127 (`.probe/t127` official parity): out-of-range factors are clamped, never thrown;
     // non-finite values are ignored; numeric strings are coerced.
-    s.zoom(0); expect(s.zoom()).toBe(0.25);
-    s.zoom(-3); expect(s.zoom()).toBe(0.25);
-    s.zoom(0.01); expect(s.zoom()).toBe(0.25);
-    s.zoom(150); expect(s.zoom()).toBe(4);
-    s.zoom(NaN); expect(s.zoom()).toBe(4);
-    s.zoom('2' as unknown as number); expect(s.zoom()).toBe(2);
+    s.zoom(0);
+    expect(s.zoom()).toBe(0.25);
+    s.zoom(-3);
+    expect(s.zoom()).toBe(0.25);
+    s.zoom(0.01);
+    expect(s.zoom()).toBe(0.25);
+    s.zoom(150);
+    expect(s.zoom()).toBe(4);
+    s.zoom(NaN);
+    expect(s.zoom()).toBe(4);
+    s.zoom('2' as unknown as number);
+    expect(s.zoom()).toBe(2);
   });
   it('clears selected storage without affecting other cell fields', () => {
     const s = new Worksheet('Clear');
@@ -259,7 +304,14 @@ describe('Worksheet', () => {
     expect(s.getValue(1, 1)).toBeNull();
     expect(s.getTag(1, 1)).toBe('tag');
     expect(s.getStyle(1, 1)?.backColor).toBe('red');
-    s.clear(1, 1, 1, 1, SheetArea.viewport, StorageType.style | StorageType.tag | StorageType.comment);
+    s.clear(
+      1,
+      1,
+      1,
+      1,
+      SheetArea.viewport,
+      StorageType.style | StorageType.tag | StorageType.comment,
+    );
     expect(s.getStyle(1, 1)).toBeNull();
     // TASK 134 (batt5 `dvRemove.v0`, trial probe `clearTag`): cleared cell fields read as null.
     expect(s.getTag(1, 1)).toBeNull();
@@ -292,7 +344,12 @@ describe('Worksheet', () => {
     expect(s.getStyle(0, 0)?.backColor).toBe('red');
     s.addSpan(3, 0, 2, 2);
     s.copyTo(3, 0, 7, 0, 2, 2, CopyToOptions.span);
-    expect(s.getSpan(8, 1)).toMatchObject({ row: 7, col: 0, rowCount: 2, colCount: 2 });
+    expect(s.getSpan(8, 1)).toMatchObject({
+      row: 7,
+      col: 0,
+      rowCount: 2,
+      colCount: 2,
+    });
   });
   it('tracks dirty values like the trial (each change reports the value it replaced), limits ranges, clears and suspends tracking', () => {
     const s = new Worksheet('Dirty');
@@ -302,7 +359,9 @@ describe('Worksheet', () => {
     expect(s.isDirty()).toBe(true);
     expect(s.hasPendingChanges()).toBe(true);
     // Trial probe `dirty6`: setValue a then b reports oldValue 'a'.
-    expect(s.getDirtyCells(0, 0, 3, 3)).toEqual([{ row: 1, col: 1, oldValue: 1, newValue: 2 }]);
+    expect(s.getDirtyCells(0, 0, 3, 3)).toEqual([
+      { row: 1, col: 1, oldValue: 1, newValue: 2 },
+    ]);
     s.clearPendingChanges({ row: 0, col: 0, rowCount: 3, colCount: 3 });
     expect(s.getDirtyCells()).toHaveLength(1);
     s.clearPendingChanges();
@@ -314,12 +373,18 @@ describe('Worksheet', () => {
     s.resumeDirty();
     expect(s.isDirtySuspended()).toBe(false);
     s.setValue(0, 0, 8);
-    expect(s.getDirtyCells()).toEqual([{ row: 0, col: 0, oldValue: 7, newValue: 8 }]);
+    expect(s.getDirtyCells()).toEqual([
+      { row: 0, col: 0, oldValue: 7, newValue: 8 },
+    ]);
   });
   it('queues calculator notifications through nested workbook and sheet suspension', () => {
     const wb = new Workbook(),
       s = wb.getSheet(0);
-    const engine: ICalcEngine = { formulaChanged: vi.fn(), valueChanged: vi.fn(), recalculate: vi.fn() };
+    const engine: ICalcEngine = {
+      formulaChanged: vi.fn(),
+      valueChanged: vi.fn(),
+      recalculate: vi.fn(),
+    };
     s._setCalcEngine(engine);
     wb.suspendCalcService();
     wb.suspendCalcService();
@@ -331,7 +396,12 @@ describe('Worksheet', () => {
     wb.resumeCalcService();
     expect(engine.recalculate).not.toHaveBeenCalled();
     s.resumeCalcService();
-    expect(engine.formulaChanged).toHaveBeenCalledExactlyOnceWith(s, 0, 0, 'A3');
+    expect(engine.formulaChanged).toHaveBeenCalledExactlyOnceWith(
+      s,
+      0,
+      0,
+      'A3',
+    );
     expect(engine.valueChanged).toHaveBeenCalledExactlyOnceWith(s, 1, 0, 42);
     expect(engine.recalculate).toHaveBeenCalledExactlyOnceWith(s, false);
     const handler = vi.fn();
@@ -346,7 +416,12 @@ describe('Worksheet', () => {
     s.resumeCalcService(true);
     expect(engine.recalculate).toHaveBeenLastCalledWith(s, true);
     expect(handler).toHaveBeenCalledTimes(1);
-    expect(handler.mock.calls[0][1]).toMatchObject({ row: 0, col: 0, rowCount: 1, colCount: 1 });
+    expect(handler.mock.calls[0][1]).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 1,
+      colCount: 1,
+    });
   });
   it('emits public cell and dimension event argument shapes', () => {
     const s = new Worksheet('Events'),
@@ -391,7 +466,12 @@ it('copies whole columns sparsely, adjusts copied formulas, tracks changes and s
   expect(s.getValue(999999, 3)).toBe(7);
   expect(s.getStyle(-1, 3)?.backColor).toBe('red');
   expect(s.getFormula(0, 3)).toBe('C1+$B$2');
-  expect(s.getDirtyCells()).toContainEqual({ row: 999999, col: 3, oldValue: undefined, newValue: 7 });
+  expect(s.getDirtyCells()).toContainEqual({
+    row: 999999,
+    col: 3,
+    oldValue: undefined,
+    newValue: 7,
+  });
   const validator = { type: 'placeholder' };
   s.getRange(1, 1, 2, 2).validator(validator);
   expect(s.getCell(2, 2).validator()).toBe(validator);

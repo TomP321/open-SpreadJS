@@ -26,17 +26,25 @@ afterEach(() => {
 });
 
 function openCombo(label: string): HTMLElement {
-  const field = Array.from(host.querySelectorAll('[role=combobox]')).find((e) => e.getAttribute('aria-label') === label) as HTMLElement;
+  const field = Array.from(host.querySelectorAll('[role=combobox]')).find(
+    (e) => e.getAttribute('aria-label') === label,
+  ) as HTMLElement;
   act(() => {
-    field.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    field.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
   });
   return field;
 }
 
 const pickOption = (text: string): void => {
-  const option = Array.from(document.querySelectorAll('[role=option]')).find((e) => (e.textContent || '').trim() === text) as HTMLElement;
+  const option = Array.from(document.querySelectorAll('[role=option]')).find(
+    (e) => (e.textContent || '').trim() === text,
+  ) as HTMLElement;
   act(() => {
-    option.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    option.dispatchEvent(
+      new MouseEvent('click', { bubbles: true, cancelable: true }),
+    );
   });
 };
 
@@ -45,12 +53,18 @@ describe('combo pick is a no-op when the value does not change (ex/fc-alignment 
     const seen: unknown[] = [];
     const root = createRoot(host);
     act(() => {
-      root.render(React.createElement(CustomSelect, {
-        value: 3,
-        ariaLabel: 'Horizontal:',
-        options: [{ text: 'General', value: 3 }, { text: 'Left', value: 0 }, { text: 'Center', value: 1 }],
-        onChange: (next: unknown) => seen.push(next),
-      }));
+      root.render(
+        React.createElement(CustomSelect, {
+          value: 3,
+          ariaLabel: 'Horizontal:',
+          options: [
+            { text: 'General', value: 3 },
+            { text: 'Left', value: 0 },
+            { text: 'Center', value: 1 },
+          ],
+          onChange: (next: unknown) => seen.push(next),
+        }),
+      );
     });
     openCombo('Horizontal:');
     pickOption('General');
@@ -66,11 +80,18 @@ describe('edited dialog data reaches the OK submit in the same turn (ex/fc-align
   it('an input event republishes dialog.data with its __touched marker before any render turn', () => {
     const template: any = {
       title: 'Commit probe',
-      content: [{ type: 'TextEditor', bindingPath: 'note', className: 'probe-input' }],
+      content: [
+        { type: 'TextEditor', bindingPath: 'note', className: 'probe-input' },
+      ],
       buttons: [{ text: 'OK', buttonType: 'Ok' }],
     };
     const data: any = { note: '' };
-    const designer: any = { dialog: { name: 'commitProbe', template, data }, resources: {}, closeDialog: vi.fn(), invalidate: vi.fn() };
+    const designer: any = {
+      dialog: { name: 'commitProbe', template, data },
+      resources: {},
+      closeDialog: vi.fn(),
+      invalidate: vi.fn(),
+    };
     const root = createRoot(host);
     act(() => {
       root.render(React.createElement(DialogHost, { designer } as any));
@@ -78,7 +99,10 @@ describe('edited dialog data reaches the OK submit in the same turn (ex/fc-align
     const input = host.querySelector('input.probe-input') as HTMLInputElement;
     // No act(): blur-before-OK dispatches the editor event and the submit in one turn.
     input.focus();
-    const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+    const setter = Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )!.set!;
     setter.call(input, 'x');
     input.dispatchEvent(new Event('input', { bubbles: true }));
     expect((designer.dialog.data as any).note).toBe('x');

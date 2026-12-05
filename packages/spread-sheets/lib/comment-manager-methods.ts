@@ -10,7 +10,12 @@ declare module './comment-manager.ts' {
      * Bounding cell range of all comments (trial probe `comments:usedrange-json`):
      * `{}` when there is none, `{ minRow, minCol, maxRow, maxCol }` otherwise.
      */
-    getUsedRange(): { minRow?: number; minCol?: number; maxRow?: number; maxCol?: number };
+    getUsedRange(): {
+      minRow?: number;
+      minCol?: number;
+      maxRow?: number;
+      maxCol?: number;
+    };
     /**
      * The comment whose on-screen box contains the given host-relative point,
      * or `null` (trial probe returned `null` for a point over no comment;
@@ -28,9 +33,13 @@ declare module './comment-manager.ts' {
 }
 /** Install extracted methods once, in their original order with class descriptors. */
 export function installCommentManagerMethods(prototype: object): void {
-  for (const methods of [commentManagerRangeMethods, commentManagerJsonMethods]) {
+  for (const methods of [
+    commentManagerRangeMethods,
+    commentManagerJsonMethods,
+  ]) {
     const descriptors = Object.getOwnPropertyDescriptors(methods);
-    for (const descriptor of Object.values(descriptors)) descriptor.enumerable = false;
+    for (const descriptor of Object.values(descriptors))
+      descriptor.enumerable = false;
     Object.defineProperties(prototype, descriptors);
   }
 }

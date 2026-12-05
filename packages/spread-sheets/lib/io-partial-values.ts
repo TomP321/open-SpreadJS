@@ -1,4 +1,9 @@
-import type { ExternalReferenceLike, PartialValuesMap, SheetMap, IoFileParser } from './io-reference-types.ts';
+import type {
+  ExternalReferenceLike,
+  PartialValuesMap,
+  SheetMap,
+  IoFileParser,
+} from './io-reference-types.ts';
 import { referencedValues } from './io-referenced-values.ts';
 
 const fileParsers: IoFileParser[] = [];
@@ -29,7 +34,11 @@ export function getPartialValues(
 ): void {
   if (!Array.isArray(refList) || refList.length === 0) return; // trial: silent no-op
   // Trial calls getFile synchronously; a throwing getFile escapes the call.
-  const entries: { path: string; ref: ExternalReferenceLike; file: File | Blob }[] = [];
+  const entries: {
+    path: string;
+    ref: ExternalReferenceLike;
+    file: File | Blob;
+  }[] = [];
   for (const ref of refList) {
     const path = ref.filePath || ref.name || '';
     const file = getFile(path);

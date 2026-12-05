@@ -22,7 +22,11 @@ export class Padding implements PaddingLike {
     this.left = Number(left ?? 0);
   }
   /** Copy of this padding as a new `Padding` (the reference answers a distinct object). */
-  clone(): Padding { return new Padding(this.top, this.right, this.bottom, this.left); }
+  clone(): Padding {
+    return new Padding(this.top, this.right, this.bottom, this.left);
+  }
   /** CSS shorthand: `top right bottom left`, in pixels. */
-  toString(): string { return `${this.top}px ${this.right}px ${this.bottom}px ${this.left}px`; }
+  toString(): string {
+    return `${this.top}px ${this.right}px ${this.bottom}px ${this.left}px`;
+  }
 }

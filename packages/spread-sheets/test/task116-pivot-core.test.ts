@@ -28,8 +28,12 @@ function setup(): { sheet: any; pivot: any } {
   const workbook = new GC.Spread.Sheets.Workbook();
   const sheet: any = workbook.getActiveSheet();
   sheet.name('Data');
-  DATA.forEach((row, r) => row.forEach((value, c) => sheet.setValue(r, c, value)));
-  sheet.tables.add('Source1', 0, 0, DATA.length, 3, undefined, { showHeader: true });
+  DATA.forEach((row, r) =>
+    row.forEach((value, c) => sheet.setValue(r, c, value)),
+  );
+  sheet.tables.add('Source1', 0, 0, DATA.length, 3, undefined, {
+    showHeader: true,
+  });
   return { sheet, pivot: undefined as any };
 }
 
@@ -48,8 +52,16 @@ describe('TASK 116: trial default layout', () => {
 
   it('an explicit compact layout is kept (drop-in callers pin it)', () => {
     const { sheet } = setup();
-    sheet.pivotTables.add('P1', 'Source1', 6, 1, P().PivotTableLayoutType.compact);
-    expect(sheet.pivotTables.get('P1').layoutType()).toBe(P().PivotTableLayoutType.compact);
+    sheet.pivotTables.add(
+      'P1',
+      'Source1',
+      6,
+      1,
+      P().PivotTableLayoutType.compact,
+    );
+    expect(sheet.pivotTables.get('P1').layoutType()).toBe(
+      P().PivotTableLayoutType.compact,
+    );
   });
 });
 
@@ -59,8 +71,18 @@ describe('TASK 116: row field without a data field', () => {
     sheet.pivotTables.add('P1', 'Source1', 8, 1);
     const pivot = sheet.pivotTables.get('P1');
     pivot.add('Region', 'Region', P().PivotTableFieldType.rowField);
-    const column = [7, 8, 9, 10, 11, 12, 13].map((r) => sheet.getValue(r, 1) ?? '');
-    expect(column).toEqual(['', 'Region', 'East', 'North', 'South', 'West', 'Grand Total']);
+    const column = [7, 8, 9, 10, 11, 12, 13].map(
+      (r) => sheet.getValue(r, 1) ?? '',
+    );
+    expect(column).toEqual([
+      '',
+      'Region',
+      'East',
+      'North',
+      'South',
+      'West',
+      'Grand Total',
+    ]);
     // No stray value columns: the columns right of the labels stay empty.
     for (let r = 8; r <= 13; r++) expect(sheet.getValue(r, 2) ?? '').toBe('');
   });
@@ -77,7 +99,8 @@ describe('TASK 116: row field without a data field', () => {
   it('a pivot with no fields keeps the blank placeholder area (fresh report)', () => {
     const { sheet } = setup();
     sheet.pivotTables.add('P1', 'Source1', 8, 1);
-    for (let r = 8; r < 12; r++) for (let c = 1; c < 4; c++) expect(sheet.getValue(r, c) ?? '').toBe('');
+    for (let r = 8; r < 12; r++)
+      for (let c = 1; c < 4; c++) expect(sheet.getValue(r, c) ?? '').toBe('');
   });
 });
 
@@ -87,7 +110,12 @@ describe('TASK 116: show value as', () => {
     sheet.pivotTables.add('P1', 'Source1', 8, 1);
     const pivot = sheet.pivotTables.get('P1');
     pivot.add('Region', 'Region', P().PivotTableFieldType.rowField);
-    pivot.add('Q1', 'Sum of Q1', P().PivotTableFieldType.valueField, P().SubtotalType.sum);
+    pivot.add(
+      'Q1',
+      'Sum of Q1',
+      P().PivotTableFieldType.valueField,
+      P().SubtotalType.sum,
+    );
     pivot.showDataAs('Sum of Q1', { showDataAs: 1 } as any);
     const round = (v: unknown) => Math.round(Number(v) * 10000) / 10000;
     expect(round(sheet.getValue(9, 2))).toBe(0.1899); // East 75 / 395 — the trial's exact ratio
@@ -104,12 +132,23 @@ describe('TASK 116: show value as', () => {
     sheet.pivotTables.add('P1', 'Source1', 8, 1);
     const pivot = sheet.pivotTables.get('P1');
     pivot.add('Region', 'Region', P().PivotTableFieldType.rowField);
-    pivot.add('Q1', 'Sum of Q1', P().PivotTableFieldType.valueField, P().SubtotalType.sum);
-    pivot.add('Q2', 'Sum of Q2', P().PivotTableFieldType.valueField, P().SubtotalType.sum);
+    pivot.add(
+      'Q1',
+      'Sum of Q1',
+      P().PivotTableFieldType.valueField,
+      P().SubtotalType.sum,
+    );
+    pivot.add(
+      'Q2',
+      'Sum of Q2',
+      P().PivotTableFieldType.valueField,
+      P().SubtotalType.sum,
+    );
     pivot.showDataAs('Sum of Q2', { showDataAs: 2 } as any);
     // Trial grid (two row fields North/South + Sub): every single-item row, subtotal and
     // Grand Total cell of the measure shows 1 under % of Row Total.
-    for (const row of [9, 10, 11, 12]) expect(Math.round(Number(sheet.getValue(row, 3)))).toBe(1);
+    for (const row of [9, 10, 11, 12])
+      expect(Math.round(Number(sheet.getValue(row, 3)))).toBe(1);
     expect(Math.round(Number(sheet.getValue(13, 3)))).toBe(1);
   });
 
@@ -118,8 +157,18 @@ describe('TASK 116: show value as', () => {
     sheet.pivotTables.add('P1', 'Source1', 8, 1);
     const pivot = sheet.pivotTables.get('P1');
     pivot.add('Region', 'Region', P().PivotTableFieldType.rowField);
-    pivot.add('Q1', 'Sum of Q1', P().PivotTableFieldType.valueField, P().SubtotalType.sum);
-    pivot.add('Q2', 'Sum of Q2', P().PivotTableFieldType.valueField, P().SubtotalType.sum);
+    pivot.add(
+      'Q1',
+      'Sum of Q1',
+      P().PivotTableFieldType.valueField,
+      P().SubtotalType.sum,
+    );
+    pivot.add(
+      'Q2',
+      'Sum of Q2',
+      P().PivotTableFieldType.valueField,
+      P().SubtotalType.sum,
+    );
     pivot.showDataAs('Sum of Q2', { showDataAs: 3 } as any);
     const east = Math.round(Number(sheet.getValue(9, 3)) * 10000000) / 10000000;
     expect(east).toBe(0.3); // East 30 / (10 + 20 + 30 + 40) — the trial's mode-3 rule (80/435 there)
@@ -130,7 +179,12 @@ describe('TASK 116: show value as', () => {
     sheet.pivotTables.add('P1', 'Source1', 8, 1);
     const pivot = sheet.pivotTables.get('P1');
     pivot.add('Region', 'Region', P().PivotTableFieldType.rowField);
-    pivot.add('Q1', 'Sum of Q1', P().PivotTableFieldType.valueField, P().SubtotalType.sum);
+    pivot.add(
+      'Q1',
+      'Sum of Q1',
+      P().PivotTableFieldType.valueField,
+      P().SubtotalType.sum,
+    );
     pivot.showDataAs('Sum of Q1', { showDataAs: 1 } as any);
     const entry = (sheet.parent.toJSON().sheets.Data.pivotTables as any[])[0];
     expect(entry.dataFields[0].showDataAs).toBe('percentOfTotal');
@@ -141,7 +195,12 @@ describe('TASK 116: show value as', () => {
     sheet.pivotTables.add('P1', 'Source1', 8, 1);
     const pivot = sheet.pivotTables.get('P1');
     pivot.add('Region', 'Region', P().PivotTableFieldType.rowField);
-    pivot.add('Q1', 'Sum of Q1', P().PivotTableFieldType.valueField, P().SubtotalType.sum);
+    pivot.add(
+      'Q1',
+      'Sum of Q1',
+      P().PivotTableFieldType.valueField,
+      P().SubtotalType.sum,
+    );
     pivot.showDataAs('Sum of Q1', { showDataAs: 1 } as any);
     pivot.showDataAs('Sum of Q1', null as any);
     expect(sheet.getValue(9, 2)).toBe(75);
@@ -153,11 +212,25 @@ describe('TASK 116: show value as', () => {
     sheet.pivotTables.add('P1', 'Source1', 8, 1);
     const pivot = sheet.pivotTables.get('P1');
     pivot.add('Region', 'Region', P().PivotTableFieldType.rowField);
-    pivot.add('Q1', 'Sum of Q1', P().PivotTableFieldType.valueField, P().SubtotalType.sum);
+    pivot.add(
+      'Q1',
+      'Sum of Q1',
+      P().PivotTableFieldType.valueField,
+      P().SubtotalType.sum,
+    );
     const style = new GC.Spread.Sheets.Style();
     style.formatter = '#,##0.00';
     // The trial's area shape (its own serialization): data: [{field, subtotalTypes:[8]}].
-    pivot.setStyle([{ row: [], col: [], data: [{ field: 'Sum of Q1', subtotalTypes: [P().SubtotalType.sum] }] }] as any, style);
+    pivot.setStyle(
+      [
+        {
+          row: [],
+          col: [],
+          data: [{ field: 'Sum of Q1', subtotalTypes: [P().SubtotalType.sum] }],
+        },
+      ] as any,
+      style,
+    );
     expect(sheet.getCell(9, 2).formatter()).toBe('#,##0.00');
     expect(sheet.getCell(9, 2).text()).toBe('75.00');
     expect(sheet.getCell(13, 2).text()).toBe('395.00'); // the Grand Total cell of the measure

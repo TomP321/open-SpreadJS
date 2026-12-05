@@ -11,9 +11,13 @@ import { printCellHasContent, printTextAlign } from './cell-content.ts';
  * completely empty sheet with no pages at all (probe m). Comments,
  * row/column styles and DOM floating objects do not count (probes p/q/x).
  */
-export function contentBounds(sheet: Worksheet): { row1: number; col1: number; row2: number; col2: number } | null {
-  const rows = sheet._rowLayout(), cols = sheet._columnLayout();
-  let row2 = -1, col2 = -1;
+export function contentBounds(
+  sheet: Worksheet,
+): { row1: number; col1: number; row2: number; col2: number } | null {
+  const rows = sheet._rowLayout(),
+    cols = sheet._columnLayout();
+  let row2 = -1,
+    col2 = -1;
   const put = (r: number, c: number): void => {
     if (r >= 0 && r < rows.count && r > row2) row2 = r;
     if (c >= 0 && c < cols.count && c > col2) col2 = c;
@@ -25,17 +29,33 @@ export function contentBounds(sheet: Worksheet): { row1: number; col1: number; r
   // `_usedRange()` always answers at least (0,0), which must not be taken
   // as content (probe m: an empty sheet prints no pages).
   // Bound-sheet subclasses optionally expose this hook; Worksheet itself does not.
-  if (typeof (sheet as Worksheet & { getDataView?: unknown }).getDataView === 'function') {
+  if (
+    typeof (sheet as Worksheet & { getDataView?: unknown }).getDataView ===
+    'function'
+  ) {
     const bound = sheet._usedRange();
     put(bound.row, bound.col);
   }
-  for (const span of sheet.area().spans) put(span.row + span.rowCount - 1, span.col + span.colCount - 1);
-  const lastTouched = (layout: { indexAtOffset(o: number): number; count: number }, end: number): number =>
-    Math.max(0, Math.min(layout.indexAtOffset(Math.max(0, end) - 0.5), layout.count - 1));
+  for (const span of sheet.area().spans)
+    put(span.row + span.rowCount - 1, span.col + span.colCount - 1);
+  const lastTouched = (
+    layout: { indexAtOffset(o: number): number; count: number },
+    end: number,
+  ): number =>
+    Math.max(
+      0,
+      Math.min(layout.indexAtOffset(Math.max(0, end) - 0.5), layout.count - 1),
+    );
   for (const pic of sheet.pictures.all())
-    put(lastTouched(rows, Number(pic.y()) + Number(pic.height())), lastTouched(cols, Number(pic.x()) + Number(pic.width())));
+    put(
+      lastTouched(rows, Number(pic.y()) + Number(pic.height())),
+      lastTouched(cols, Number(pic.x()) + Number(pic.width())),
+    );
   for (const shape of sheet.shapes?.all() ?? [])
-    put(lastTouched(rows, Number(shape.y()) + Number(shape.height())), lastTouched(cols, Number(shape.x()) + Number(shape.width())));
+    put(
+      lastTouched(rows, Number(shape.y()) + Number(shape.height())),
+      lastTouched(cols, Number(shape.x()) + Number(shape.width())),
+    );
   if (row2 < 0 || col2 < 0) return null;
   // Overflow spill (TASK 117 probe `v2-official-inv.pdf`: the sheet's data
   // ends at column H, but the long `TOTALE …` text spills into the empty
@@ -57,16 +77,33 @@ export function contentBounds(sheet: Worksheet): { row1: number; col1: number; r
       if (align === 'right') continue;
       ctx.font = canvasFont(style);
       const natural = cols.prefixSum(c) + cols.getSize(c);
-      let edge = Math.max(natural, cols.prefixSum(c) + 2 + ctx.measureText(text).width + 2);
+      let edge = Math.max(
+        natural,
+        cols.prefixSum(c) + 2 + ctx.measureText(text).width + 2,
+      );
       if (align === 'center') {
         // Centred text spills both ways; only the right edge widens col2.
-        edge = Math.max(edge, cols.prefixSum(c) + cols.getSize(c) / 2 + ctx.measureText(text).width / 2 + 2);
+        edge = Math.max(
+          edge,
+          cols.prefixSum(c) +
+            cols.getSize(c) / 2 +
+            ctx.measureText(text).width / 2 +
+            2,
+        );
       }
       for (let k = c + 1; k < cols.count && cols.prefixSum(k) < edge; k++)
-        if (printCellHasContent(sheet, r, k)) { edge = cols.prefixSum(k); break; }
-      const last = Math.min(cols.indexAtOffset(Math.max(0, edge - 0.5)), cols.count - 1);
+        if (printCellHasContent(sheet, r, k)) {
+          edge = cols.prefixSum(k);
+          break;
+        }
+      const last = Math.min(
+        cols.indexAtOffset(Math.max(0, edge - 0.5)),
+        cols.count - 1,
+      );
       if (last > col2) col2 = last;
     }
-  } catch { /* no canvas: keep the un-spilled range */ }
+  } catch {
+    /* no canvas: keep the un-spilled range */
+  }
   return { row1: 0, col1: 0, row2, col2 };
 }

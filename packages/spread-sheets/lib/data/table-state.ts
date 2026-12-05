@@ -9,7 +9,10 @@ export interface TableState extends Pick<Table, keyof Table> {
   childParents: Map<Row, Row>;
   remoteSnapshot: { row: Row; values: Row; source?: Row; sourceValues?: Row }[];
   formulas: Map<string, AstNode>;
-  changes: Map<Row, { type: 'insert' | 'update' | 'delete'; oldDataItem?: Row; index?: number }>;
+  changes: Map<
+    Row,
+    { type: 'insert' | 'update' | 'delete'; oldDataItem?: Row; index?: number }
+  >;
   sourceIndexes: Map<Row, number>;
   nextSourceIndex: number;
   writeSource(row: Row, values: Row): void;

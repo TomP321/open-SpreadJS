@@ -22,17 +22,31 @@ function mountDesigner(): { d: any; sheet: any } {
     disconnect(): void {}
   };
   const host = document.createElement('div');
-  Object.defineProperties(host, { clientWidth: { configurable: true, value: 800 }, clientHeight: { configurable: true, value: 500 } });
+  Object.defineProperties(host, {
+    clientWidth: { configurable: true, value: 800 },
+    clientHeight: { configurable: true, value: 500 },
+  });
   document.body.appendChild(host);
   const d = new Designer(host) as any;
   const sheet = d.getWorkbook().getActiveSheet();
-  sheet.setArray(1, 1, [['North', 'Q1', 'Q2'], [10, 20, 30], [40, 50, 60], [70, 80, 90], [100, 110, 120]]);
+  sheet.setArray(1, 1, [
+    ['North', 'Q1', 'Q2'],
+    [10, 20, 30],
+    [40, 50, 60],
+    [70, 80, 90],
+    [100, 110, 120],
+  ]);
   sheet.setSelection(1, 1, 5, 3);
   d.getWorkbook().undoManager().clear();
   return { d, sheet };
 }
 
-const cmds = (d: any) => d.getWorkbook().undoManager().getUndoStack().map((x: any) => x.cmd);
+const cmds = (d: any) =>
+  d
+    .getWorkbook()
+    .undoManager()
+    .getUndoStack()
+    .map((x: any) => x.cmd);
 
 describe('TASK 157: Format as Table + Convert to Range (trial semantics)', () => {
   let d: any;
@@ -45,9 +59,26 @@ describe('TASK 157: Format as Table + Convert to Range (trial semantics)', () =>
   it('applying a built-in table style creates the table and the header renders bold', () => {
     const mounted = mountDesigner();
     d = mounted.d;
-    applyBuiltin(d, 'applyTable', { data: { row: 1, col: 1, rowCount: 5, colCount: 3, style: 'Light1', headerRows: 1 } });
+    applyBuiltin(d, 'applyTable', {
+      data: {
+        row: 1,
+        col: 1,
+        rowCount: 5,
+        colCount: 3,
+        style: 'Light1',
+        headerRows: 1,
+      },
+    });
     const tables = mounted.sheet.tables.all();
-    expect(tables.map((t: any) => [t.name(), t.range().row, t.range().col, t.range().rowCount, t.range().colCount])).toEqual([['Table1', 1, 1, 5, 3]]);
+    expect(
+      tables.map((t: any) => [
+        t.name(),
+        t.range().row,
+        t.range().col,
+        t.range().rowCount,
+        t.range().colCount,
+      ]),
+    ).toEqual([['Table1', 1, 1, 5, 3]]);
     expect(mounted.sheet.getActualStyle(1, 1).fontWeight).toBe('bold'); // trial: header bold while the table exists
     expect(mounted.sheet.getStyle(1, 1)?.fontWeight ?? null).toBe(null); // trial: the cell carries no own style yet
     expect(mounted.sheet.getValue(1, 1)).toBe('North'); // the header text survives
@@ -56,8 +87,18 @@ describe('TASK 157: Format as Table + Convert to Range (trial semantics)', () =>
   it('Convert to Range keeps the data and bakes the theme look into the cells', () => {
     const mounted = mountDesigner();
     d = mounted.d;
-    applyBuiltin(d, 'applyTable', { data: { row: 1, col: 1, rowCount: 5, colCount: 3, style: 'Light1', headerRows: 1 } });
-    const headerFillBefore = mounted.sheet.getActualStyle(1, 1).backColor ?? null;
+    applyBuiltin(d, 'applyTable', {
+      data: {
+        row: 1,
+        col: 1,
+        rowCount: 5,
+        colCount: 3,
+        style: 'Light1',
+        headerRows: 1,
+      },
+    });
+    const headerFillBefore =
+      mounted.sheet.getActualStyle(1, 1).backColor ?? null;
     d.runUndoable('convertTableToRange', { table: 'Table1' });
     const sheet = mounted.sheet;
     expect(sheet.tables.all()).toEqual([]); // the table record is gone
@@ -73,7 +114,16 @@ describe('TASK 157: Format as Table + Convert to Range (trial semantics)', () =>
   it('the trial undo labels: Designer.formatAsTable then tableToRange', () => {
     const mounted = mountDesigner();
     d = mounted.d;
-    d.runUndoable('applyTable', { data: { row: 1, col: 1, rowCount: 5, colCount: 3, style: 'Light1', headerRows: 1 } });
+    d.runUndoable('applyTable', {
+      data: {
+        row: 1,
+        col: 1,
+        rowCount: 5,
+        colCount: 3,
+        style: 'Light1',
+        headerRows: 1,
+      },
+    });
     expect(cmds(d)).toEqual(['Designer.formatAsTable']);
     d.runUndoable('convertTableToRange', { table: 'Table1' });
     expect(cmds(d)).toEqual(['Designer.formatAsTable', 'tableToRange']);
@@ -94,10 +144,21 @@ describe('TASK 157: Format as Table + Convert to Range (trial semantics)', () =>
   it('the confirm dialog text matches the trial', () => {
     const mounted = mountDesigner();
     d = mounted.d;
-    applyBuiltin(d, 'applyTable', { data: { row: 1, col: 1, rowCount: 5, colCount: 3, style: 'Light1', headerRows: 1 } });
+    applyBuiltin(d, 'applyTable', {
+      data: {
+        row: 1,
+        col: 1,
+        rowCount: 5,
+        colCount: 3,
+        style: 'Light1',
+        headerRows: 1,
+      },
+    });
     d.showConvertTableDialog('Table1');
     expect(d.messageBox).toBeTruthy();
-    expect(String(d.messageBox.text)).toBe('Do you want to convert the table to a normal range ?');
+    expect(String(d.messageBox.text)).toBe(
+      'Do you want to convert the table to a normal range ?',
+    );
     expect(String(d.messageBox.title)).toBe('SpreadJS Designer');
     d.closeMessageBox(1); // OK
     expect(mounted.sheet.tables.all()).toEqual([]);

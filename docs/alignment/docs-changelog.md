@@ -1,6 +1,7 @@
 # [Unreleased] — traccia docs
 
 ### Changed
+
 - Core: documentazione di installazione e uso di Workbook/Worksheet, annotazioni JSDoc originali per il modello e relative primitive anche nelle dichiarazioni ESM/CJS. Corretto l'esempio delle formule (`sheet.setValue(0, 1, '=1+2')` → `sheet.setFormula(0, 1, '=A1+2')`); nessuna modifica alla firma degli export o al comportamento. Il README mostra la migrazione del default import già decisa in STD-03.
 - Core: JSDoc originali su formatter, culture e temi anche nelle dichiarazioni ESM/CJS; indicati la natura globale della cultura, i formati parzialmente supportati, i valori condivisi delle gallerie e l'uso dei manager dal workbook. Prima/dopo: `new GC.Spread.Formatter.GeneralFormatter('0.00', 'en-US').format(3)` → stessa chiamata, ora documentata nell'IDE; nessuna migrazione, firma o comportamento modificati.
 - Core: JSDoc originali su comandi, storico undo/redo, transazioni, eventi e identità utente anche nelle dichiarazioni ESM/CJS. Esplicitati gli effetti sullo storico, il perimetro delle transazioni (celle, non modifiche strutturali), i codici delle scorciatoie e il limite dell'evento di cambio utente. Prima/dopo: `workbook.commandManager().execute({ cmd: 'editCell', row: 0, col: 0, newValue: 42 })` → stessa API, con documentazione nell'IDE; nessuna modifica di firma o migrazione.
@@ -34,6 +35,7 @@
 - Core: JSDoc originali per le quattro classi, i 21 enum e getColor del namespace Charts, anche nelle dichiarazioni ESM/CJS. Precisati i vincoli delle serie, degli indici, delle coordinate, della formattazione e delle opzioni non rese. Prima/dopo: `chart.series().set(0, { dataLabels: { showValue: true, position: Charts.DataLabelPosition.outsideEnd } })` → stessa API, ora con documentazione nell'IDE sulla normalizzazione della posizione per famiglia. Nessuna modifica di firma o comportamento, nessuna migrazione.
 
 ### Added
+
 - Core (AGT-02): skill consumer `skills/spread-sheets/SKILL.md` nel pacchetto npm, con setup, lifecycle, API principali, formule, batch, JSON, add-on, I/O e wrapper React. Prima: nessuna skill distribuita; dopo: guida disponibile direttamente nel pacchetto installato. API e import invariati, nessuna migrazione; gli esempi usano gli export esistenti.
 
 - Core: localize the README and the entry-point, model and cell-access JSDoc in Italian, following the company documentation style. Before/after: `import { GC } from '@sheetsmith/spread-sheets'; new GC.Spread.Sheets.Workbook()` → the same API with Italian usage guidance. No signature, behavior or migration change.

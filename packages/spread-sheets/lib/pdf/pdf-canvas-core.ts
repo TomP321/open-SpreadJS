@@ -1,7 +1,17 @@
 import { pdfNumberText } from './pdf-writer.ts';
-import { createPdfReport, type PdfReport, type PdfResourcePool } from './pdf-resources.ts';
+import {
+  createPdfReport,
+  type PdfReport,
+  type PdfResourcePool,
+} from './pdf-resources.ts';
 import type { EmbeddedTrueTypeFont } from './pdf-embedded.ts';
-import { PX_TO_PT, IDENTITY_MATRIX, type CanvasState, type PdfCanvasContextOptions, type Base14Key } from './pdf-canvas-state.ts';
+import {
+  PX_TO_PT,
+  IDENTITY_MATRIX,
+  type CanvasState,
+  type PdfCanvasContextOptions,
+  type Base14Key,
+} from './pdf-canvas-state.ts';
 
 /** Shared page state for the internal canvas recorder layers. */
 export abstract class PdfCanvasCore {
@@ -57,10 +67,18 @@ export abstract class PdfCanvasCore {
   count(key: string): void {
     this.report.counts[key] = (this.report.counts[key] ?? 0) + 1;
   }
-  get unsupported(): Record<string, number> { return this.report.counts; }
-  get missingChars(): Set<number> { return this.report.missingChars; }
-  protected write(text: string): void { this.out.push(text); }
-  protected num(value: number): string { return pdfNumberText(value); }
+  get unsupported(): Record<string, number> {
+    return this.report.counts;
+  }
+  get missingChars(): Set<number> {
+    return this.report.missingChars;
+  }
+  protected write(text: string): void {
+    this.out.push(text);
+  }
+  protected num(value: number): string {
+    return pdfNumberText(value);
+  }
 
   /** Device (PDF user space, points, y up) of a user-space pixel coordinate. */
   protected dx(x: number, y: number): number {

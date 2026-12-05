@@ -9,10 +9,24 @@ import { sr } from './template-resource.ts';
  * the Go To Special dialog.
  */
 export const gotoTemplate: IDialogTemplate = {
-  templateName: TemplateNames.GotoDialogTemplate ?? 'gotoDialogTemplate', title: sr('goTo'), modal: true,
+  templateName: TemplateNames.GotoDialogTemplate ?? 'gotoDialogTemplate',
+  title: sr('goTo'),
+  modal: true,
   content: [{ type: 'GoToEditor' }],
   buttons: [
-    { text: sr('special'), closeAfterClick: false, click: (context) => { const ctx = buttonCtx(context); ctx.designer.closeDialog(TemplateNames.GotoDialogTemplate ?? 'gotoDialogTemplate', false); ctx.designer.showGoToSpecial(); return false; } },
+    {
+      text: sr('special'),
+      closeAfterClick: false,
+      click: (context) => {
+        const ctx = buttonCtx(context);
+        ctx.designer.closeDialog(
+          TemplateNames.GotoDialogTemplate ?? 'gotoDialogTemplate',
+          false,
+        );
+        ctx.designer.showGoToSpecial();
+        return false;
+      },
+    },
     { text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true },
     { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true },
   ],
@@ -20,14 +34,26 @@ export const gotoTemplate: IDialogTemplate = {
 
 /** Go To Special: the trial's `Select` radio groups; OK selects the matches. */
 export const gotoSpecialTemplate: IDialogTemplate = {
-  templateName: TemplateNames.GotoSpecialDialogTemplate ?? 'gotoSpecialDialogTemplate', title: sr('goToSpecial'), modal: true,
+  templateName:
+    TemplateNames.GotoSpecialDialogTemplate ?? 'gotoSpecialDialogTemplate',
+  title: sr('goToSpecial'),
+  modal: true,
   content: [{ type: 'GoToSpecialEditor' }],
-  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+  buttons: [
+    { text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true },
+    { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true },
+  ],
 };
 
 /** Series (Home > Fill > Series): direction/type/date-unit radios and step/stop. */
 export const fillSeriesTemplate: IDialogTemplate = {
-  templateName: TemplateNames.FillSeriesDialogTemplate ?? 'fillSeriesDialogTemplate', title: sr('series'), modal: true,
+  templateName:
+    TemplateNames.FillSeriesDialogTemplate ?? 'fillSeriesDialogTemplate',
+  title: sr('series'),
+  modal: true,
   content: [{ type: 'SeriesEditor' }],
-  buttons: [{ text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true }, { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true }],
+  buttons: [
+    { text: '${res.ok}', buttonType: 'Ok', closeAfterClick: true },
+    { text: '${res.cancel}', buttonType: 'Cancel', closeAfterClick: true },
+  ],
 };

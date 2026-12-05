@@ -10,30 +10,54 @@ export interface TableElementStyle {
   bold: boolean;
   /** Point size, already suffixed (`'11pt'`). */
   size: string;
-  borders: Record<'left' | 'right' | 'top' | 'bottom' | 'horizontal' | 'vertical', TableBorderStyle>;
+  borders: Record<
+    'left' | 'right' | 'top' | 'bottom' | 'horizontal' | 'vertical',
+    TableBorderStyle
+  >;
 }
 
 // Preserve the literal key tuple used to index the six border slots.
-export const BORDER_KEYS = ['left', 'right', 'top', 'bottom', 'horizontal', 'vertical'] as const;
+export const BORDER_KEYS = [
+  'left',
+  'right',
+  'top',
+  'bottom',
+  'horizontal',
+  'vertical',
+] as const;
 
 /** The style a freshly opened element carries (the trial's untouched element). */
 export function emptyTableElementStyle(): TableElementStyle {
   const none = (): TableBorderStyle => ({ style: 0 });
   return {
-    family: 'Calibri', italic: false, bold: false, size: '11pt',
-    borders: { left: none(), right: none(), top: none(), bottom: none(), horizontal: none(), vertical: none() },
+    family: 'Calibri',
+    italic: false,
+    bold: false,
+    size: '11pt',
+    borders: {
+      left: none(),
+      right: none(),
+      top: none(),
+      bottom: none(),
+      horizontal: none(),
+      vertical: none(),
+    },
   };
 }
 
 /** The JSON the trial writes for one element style (all six borders always present). */
-export function tableElementStyleJSON(style: TableElementStyle): Record<string, unknown> {
+export function tableElementStyleJSON(
+  style: TableElementStyle,
+): Record<string, unknown> {
   const font = `${style.italic ? 'italic' : 'normal'} ${style.bold ? 'bold' : 'normal'} ${style.size} ${style.family}`;
   const record: Record<string, unknown> = {};
   if (style.backColor) record.backColor = style.backColor;
   if (style.foreColor) record.foreColor = style.foreColor;
   for (const key of BORDER_KEYS) {
     const border = style.borders[key];
-    record[`border${key[0]!.toUpperCase()}${key.slice(1)}`] = border.color ? { color: border.color, style: border.style } : { style: border.style };
+    record[`border${key[0]!.toUpperCase()}${key.slice(1)}`] = border.color
+      ? { color: border.color, style: border.style }
+      : { style: border.style };
   }
   record.fontStyle = style.italic ? 'italic' : 'normal';
   record.fontWeight = style.bold ? 'bold' : 'normal';
@@ -44,7 +68,9 @@ export function tableElementStyleJSON(style: TableElementStyle): Record<string, 
 }
 
 /** The dialog body's `style` record for a stored theme element (undefined = untouched). */
-export function tableElementStyleFromRecord(value: Record<string, unknown> | undefined): TableElementStyle {
+export function tableElementStyleFromRecord(
+  value: Record<string, unknown> | undefined,
+): TableElementStyle {
   return value ? tableElementStyleFromJSON(value) : emptyTableElementStyle();
 }
 
@@ -62,7 +88,10 @@ export function tableElementStyleFromJSON(value: unknown): TableElementStyle {
     const border = record[`border${key[0]!.toUpperCase()}${key.slice(1)}`];
     if (border && typeof border === 'object') {
       const line = recordView(border);
-      style.borders[key] = { style: Number(line.style ?? 0), color: line.color ? String(line.color) : undefined };
+      style.borders[key] = {
+        style: Number(line.style ?? 0),
+        color: line.color ? String(line.color) : undefined,
+      };
     }
   }
   return style;

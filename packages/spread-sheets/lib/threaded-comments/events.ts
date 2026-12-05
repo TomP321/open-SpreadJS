@@ -5,7 +5,14 @@ import type { ThreadedComment } from './thread.ts';
 import type { ThreadedCommentManager } from './manager.ts';
 import { managerState } from './state.ts';
 
-export function changingArgs(manager: ThreadedCommentManager, thread: ThreadedComment, propertyName: string, replyIndex: number, newValue: unknown, oldValue: unknown): JsonRecord {
+export function changingArgs(
+  manager: ThreadedCommentManager,
+  thread: ThreadedComment,
+  propertyName: string,
+  replyIndex: number,
+  newValue: unknown,
+  oldValue: unknown,
+): JsonRecord {
   const state = managerState(manager);
   return {
     sheet: state.sheet,
@@ -21,7 +28,13 @@ export function changingArgs(manager: ThreadedCommentManager, thread: ThreadedCo
   };
 }
 
-export function cellArgs(manager: ThreadedCommentManager, row: number, col: number, thread: ThreadedComment | undefined, propertyName: string): JsonRecord {
+export function cellArgs(
+  manager: ThreadedCommentManager,
+  row: number,
+  col: number,
+  thread: ThreadedComment | undefined,
+  propertyName: string,
+): JsonRecord {
   const state = managerState(manager);
   return {
     sheet: state.sheet,
@@ -33,15 +46,35 @@ export function cellArgs(manager: ThreadedCommentManager, row: number, col: numb
   };
 }
 
-export function notifyMentions(manager: ThreadedCommentManager, blocks: IContentBlock[], thread: ThreadedComment): void {
+export function notifyMentions(
+  manager: ThreadedCommentManager,
+  blocks: IContentBlock[],
+  thread: ThreadedComment,
+): void {
   const state = managerState(manager);
-  const mentions = (blocks ?? []).filter((block) => block.type === ContentType.mention).map((block) => block.userId);
+  const mentions = (blocks ?? [])
+    .filter((block) => block.type === ContentType.mention)
+    .map((block) => block.userId);
   if (!mentions.length) return;
   const sheet = state.sheet;
   if (!sheet) return;
-  const args = { sheet, sheetName: sheet.name(), threadedComment: thread, row: thread.row(), col: thread.col(), userList: mentions };
+  const args = {
+    sheet,
+    sheetName: sheet.name(),
+    threadedComment: thread,
+    row: thread.row(),
+    col: thread.col(),
+    userList: mentions,
+  };
   sheet._emit(Events.UserMentioning, args);
   for (const userId of mentions) {
-    sheet._emit(Events.UserMentioned, { sheet, sheetName: sheet.name(), threadedComment: thread, row: thread.row(), col: thread.col(), userId });
+    sheet._emit(Events.UserMentioned, {
+      sheet,
+      sheetName: sheet.name(),
+      threadedComment: thread,
+      row: thread.row(),
+      col: thread.col(),
+      userId,
+    });
   }
 }

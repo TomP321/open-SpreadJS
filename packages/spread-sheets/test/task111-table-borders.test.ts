@@ -13,12 +13,21 @@ import { GC } from '../lib/main.ts';
 function tableSheet(): any {
   const workbook = new GC.Spread.Sheets.Workbook();
   const sheet = workbook.getActiveSheet() as any;
-  sheet.setArray(0, 0, [['A', 'B'], [1, 2], [3, 4], [5, 6]]);
+  sheet.setArray(0, 0, [
+    ['A', 'B'],
+    [1, 2],
+    [3, 4],
+    [5, 6],
+  ]);
   return sheet;
 }
 const up = (v: any) => (v ? { style: v.style, color: String(v.color) } : null);
 // Placement is the behavior under test (colors are asserted live against the trial).
-const topOf = (t: any) => ({ style: Number((t.style().toJSON() as any).wholeTableStyle?.borderTop?.style ?? 0) });
+const topOf = (t: any) => ({
+  style: Number(
+    (t.style().toJSON() as any).wholeTableStyle?.borderTop?.style ?? 0,
+  ),
+});
 
 describe('TASK 111 whole-table border placement', () => {
   it('header shown: top border on the header row only, not on the first data row', () => {
@@ -40,9 +49,15 @@ describe('TASK 111 whole-table border placement', () => {
   it('footer shown: the bottom border moves from the last data row to the footer row', () => {
     const sheet = tableSheet();
     const t = sheet.tables.add('T111C', 0, 0, 4, 2, 'light3');
-    expect(up(sheet.getActualStyle(3, 0).borderBottom)).toMatchObject({ style: Number((t.style().toJSON() as any).wholeTableStyle.borderBottom.style) });
+    expect(up(sheet.getActualStyle(3, 0).borderBottom)).toMatchObject({
+      style: Number(
+        (t.style().toJSON() as any).wholeTableStyle.borderBottom.style,
+      ),
+    });
     t.showFooter(true);
     expect(sheet.getActualStyle(3, 0).borderBottom).toBeFalsy();
-    expect(up(sheet.getActualStyle(4, 0).borderBottom)).toMatchObject({ style: 1 });
+    expect(up(sheet.getActualStyle(4, 0).borderBottom)).toMatchObject({
+      style: 1,
+    });
   });
 });

@@ -25,14 +25,23 @@ function mountDesigner(): any {
   const wb = d.getWorkbook();
   const sh = wb.getActiveSheet();
   sh.name('Data');
-  sh.setArray(0, 0, [['Region', 'Q1', 'Q2'], ['North', 120, 135], ['South', 90, 105]]);
+  sh.setArray(0, 0, [
+    ['Region', 'Q1', 'Q2'],
+    ['North', 120, 135],
+    ['South', 90, 105],
+  ]);
   sh.setFormula(3, 1, '=SUM(B2:B3)');
   wb.undoManager().clear();
   return { d, wb, sh };
 }
 
-const cmds = (wb: any) => wb.undoManager().getUndoStack().map((x: any) => x.cmd);
-const run = (d: any, name: string): any => d.getCommand(name).execute(d, name, {}, {});
+const cmds = (wb: any) =>
+  wb
+    .undoManager()
+    .getUndoStack()
+    .map((x: any) => x.cmd);
+const run = (d: any, name: string): any =>
+  d.getCommand(name).execute(d, name, {}, {});
 
 describe('TASK 139 Designer undo bridge (battery dsn.*)', () => {
   let mounted: any;
@@ -63,7 +72,11 @@ describe('TASK 139 Designer undo bridge (battery dsn.*)', () => {
   it('one undo reverses a row insert that shifted a table (battery dsn.insertRows_table official stepRets [null,null,null,true], step0 `dBase` empty): the compound shift is ONE undo step', () => {
     mounted = mountDesigner();
     const { d, wb, sh } = mounted;
-    sh.setArray(2, 0, [['a', 'b'], [1, 2], [3, 4]]);
+    sh.setArray(2, 0, [
+      ['a', 'b'],
+      [1, 2],
+      [3, 4],
+    ]);
     sh.tables.add('MyTable', 2, 0, 4, 2, 'TableStyleLight1');
     const rowOf = () => (sh.toJSON().tables as { row: number }[])[0].row;
     expect(rowOf()).toBe(2);
@@ -117,7 +130,13 @@ describe('TASK 139 Designer undo bridge (battery dsn.*)', () => {
   it('hosts the cell-edit commit under the CORE `editCell` command — the Designer installs no override (battery ui.type_enter official cmds=["editCell"])', () => {
     mounted = mountDesigner();
     const { wb, sh } = mounted;
-    wb.commandManager().execute({ cmd: 'editCell', sheetName: sh.name(), row: 5, col: 5, newValue: '123' });
+    wb.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: sh.name(),
+      row: 5,
+      col: 5,
+      newValue: '123',
+    });
     expect(cmds(wb)).toEqual(['editCell']);
     // TASK 155 item 1 (probe `.probe/t155/battery-z.js`, `final15.json` `undo_redo_text`, official
     // side): a TEXT `newValue` without the `autoFormat` option is parsed like typing — the trial
@@ -130,7 +149,13 @@ describe('TASK 139 Designer undo bridge (battery dsn.*)', () => {
   it('the ribbon Undo/Redo commands resolve to an empty record (battery ui.ribbon_undo official `step0.ribbon:undo.ret={}` / `step1.ribbon:redo.ret={}`)', () => {
     mounted = mountDesigner();
     const { d, wb, sh } = mounted;
-    wb.commandManager().execute({ cmd: 'editCell', sheetName: sh.name(), row: 6, col: 6, newValue: '45' });
+    wb.commandManager().execute({
+      cmd: 'editCell',
+      sheetName: sh.name(),
+      row: 6,
+      col: 6,
+      newValue: '45',
+    });
     expect(run(d, 'undo')).toEqual({});
     expect(sh.getValue(6, 6)).toBeNull();
     expect(run(d, 'redo')).toEqual({});

@@ -22,7 +22,10 @@ import type { Worksheet } from './worksheet.ts';
  * gets an empty `autoFormatter` as well), a command-level commit of a non-text value leaves the
  * cell style-free.
  */
-function editAutoFormatterPayload(text: unknown, value: unknown): Record<string, unknown> | undefined {
+function editAutoFormatterPayload(
+  text: unknown,
+  value: unknown,
+): Record<string, unknown> | undefined {
   let source: string | undefined;
   if (typeof text === 'string') source = text;
   else if (typeof value === 'string') source = value;
@@ -32,10 +35,16 @@ function editAutoFormatterPayload(text: unknown, value: unknown): Record<string,
 }
 
 /** The cell's OWN style record (not the inherited cascade), cloned so the entry survives the write. */
-export function captureEditStyle(sheet: Worksheet, row: number, col: number): Style | string | undefined {
+export function captureEditStyle(
+  sheet: Worksheet,
+  row: number,
+  col: number,
+): Style | string | undefined {
   const record = sheet._getCellStyleRecord(row, col);
   if (record === undefined || typeof record === 'string') return record;
-  return typeof record.clone === 'function' ? record.clone() : Object.assign(new Style(), record);
+  return typeof record.clone === 'function'
+    ? record.clone()
+    : Object.assign(new Style(), record);
 }
 
 /**
@@ -44,7 +53,13 @@ export function captureEditStyle(sheet: Worksheet, row: number, col: number): St
  * `_autoFormatter` slot (measured own keys `_id`, `_autoFormatter`) and serializes it as the
  * `autoFormatter` member. Returns `false` when the trial writes no marker at all (TASK 139).
  */
-export function writeAutoFormatter(sheet: Worksheet, row: number, col: number, text: unknown, value: unknown): boolean {
+export function writeAutoFormatter(
+  sheet: Worksheet,
+  row: number,
+  col: number,
+  text: unknown,
+  value: unknown,
+): boolean {
   const payload = editAutoFormatterPayload(text, value);
   if (payload === undefined) return false;
   const previous = sheet._getCellStyleRecord(row, col);
@@ -61,7 +76,12 @@ export function writeAutoFormatter(sheet: Worksheet, row: number, col: number, t
 }
 
 /** TASK 138/139 (`e-undo`, `g1.editCell_value` `u1`): roll the style record back to exactly what the cell had before the edit. */
-export function restoreEditStyle(sheet: Worksheet, row: number, col: number, style: Style | string | undefined): void {
+export function restoreEditStyle(
+  sheet: Worksheet,
+  row: number,
+  col: number,
+  style: Style | string | undefined,
+): void {
   if (typeof style === 'string') sheet._setCellStyleRecord(row, col, style);
   else if (style === undefined) sheet.setStyle(row, col, null);
   else sheet.setStyle(row, col, style);

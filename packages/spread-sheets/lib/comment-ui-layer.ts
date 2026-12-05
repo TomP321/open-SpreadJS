@@ -9,7 +9,14 @@ export const commentLayerMethods = {
 
   ensureLayer(): HTMLElement {
     if (!this.layer) {
-      this.layer = el('div', PANEL_CLASS, { ...ABSOLUTE, left: '0', top: '0', width: '0', height: '0', zIndex: '6' });
+      this.layer = el('div', PANEL_CLASS, {
+        ...ABSOLUTE,
+        left: '0',
+        top: '0',
+        width: '0',
+        height: '0',
+        zIndex: '6',
+      });
       this.view.root.append(this.layer);
       // TASK 136 (battery keys ui-comment-date-copy, ui-comment-hl, ui-cobj-hl, ui-comment-date):
       // the trial's active comment intercepts clicks on its box; during a pending copy such a
@@ -27,5 +34,5 @@ export const commentLayerMethods = {
   /** TASK 136: set by the interaction so a click on the comment box can reset the copy. */
   setPointerHook(fn: (row: number, col: number) => void): void {
     this.pointerHook = fn;
-  }
+  },
 } satisfies ThisType<CommentUiState>;

@@ -6,7 +6,8 @@ export function collectPrintImages(sheet: Worksheet): string[] {
   const bg = sheet.getBackgroundImageInfo();
   if (bg.backgroundImage) sources.push(bg.backgroundImage);
   const pi = sheet.printInfo();
-  for (const item of pi.watermark()) if (item.imageSrc) sources.push(item.imageSrc);
+  for (const item of pi.watermark())
+    if (item.imageSrc) sources.push(item.imageSrc);
   // Printed pictures are embedded too (TASK 117: the trial's PDF carries one
   // image XObject per page for every anchored picture).
   for (const pic of sheet.pictures.all()) {
@@ -30,7 +31,8 @@ export type PageImageMap = Record<string, HTMLImageElement>;
 /** Preload images with a bounded wait so printing never hangs on broken srcs. */
 export function loadPrintImages(sources: string[]): Promise<PageImageMap> {
   const done: PageImageMap = {};
-  if (typeof Image === 'undefined' || !sources.length) return Promise.resolve(done);
+  if (typeof Image === 'undefined' || !sources.length)
+    return Promise.resolve(done);
   return new Promise((resolve) => {
     let pending = sources.length;
     let settled = false;

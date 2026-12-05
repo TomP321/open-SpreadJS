@@ -1,4 +1,3 @@
-
 export type JsonRecord = Record<string, unknown>;
 export function object(value: unknown): JsonRecord {
   // JSON members are accessed by string keys after the runtime object check.

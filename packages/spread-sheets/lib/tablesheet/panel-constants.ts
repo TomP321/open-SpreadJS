@@ -1,7 +1,11 @@
 import { ltext } from '../localization.ts';
 
 /** TableSheet panel captions (`tablePanel.*` language namespace). */
-export const ttext = (key: string, fallback: string, ...args: (string | number)[]) => ltext(`tablePanel.${key}`, fallback, ...args);
+export const ttext = (
+  key: string,
+  fallback: string,
+  ...args: (string | number)[]
+) => ltext(`tablePanel.${key}`, fallback, ...args);
 
 /** Field-list row height of the embedded mini-workbook (measured from the reference panel). */
 export const MINI_ROW_HEIGHT = 20;

@@ -10,11 +10,15 @@ import type { TableTheme } from './table-style.ts';
  * manager.add('MyTableTheme');
  * manager.get('MyTableTheme');
  */
-export class CustomThemeManagerBase<T extends { name(value?: string): unknown } = TableTheme> {
+export class CustomThemeManagerBase<
+  T extends { name(value?: string): unknown } = TableTheme,
+> {
   private readonly themes = new Map<string, T>();
   constructor(_workbook?: Workbook) {
     if (new.target === CustomThemeManagerBase)
-      throw new TypeError("Cannot read properties of undefined (reading 'create')");
+      throw new TypeError(
+        "Cannot read properties of undefined (reading 'create')",
+      );
   }
   /** @internal The store, keyed by lower-cased theme name. */
   _themes(): Map<string, T> {

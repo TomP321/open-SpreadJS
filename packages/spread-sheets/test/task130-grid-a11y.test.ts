@@ -25,31 +25,45 @@ const { CultureManager } = GC.Spread.Common;
 (globalThis as Record<string, unknown>).CanvasRenderingContext2D ??= class {};
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
   value() {
-    return new Proxy({}, {
-      get: (t, k: string) => {
-        if (k in t) return (t as Record<string, unknown>)[k];
-        if (k === 'measureText') return (s: unknown) => ({ width: String(s).length * 6 });
-        if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop: () => undefined });
-        return (...a: unknown[]) => void a;
+    return new Proxy(
+      {},
+      {
+        get: (t, k: string) => {
+          if (k in t) return (t as Record<string, unknown>)[k];
+          if (k === 'measureText')
+            return (s: unknown) => ({ width: String(s).length * 6 });
+          if (k === 'createLinearGradient' || k === 'createRadialGradient')
+            return () => ({ addColorStop: () => undefined });
+          return (...a: unknown[]) => void a;
+        },
+        set: (t, k: string, v) => {
+          (t as Record<string, unknown>)[k] = v;
+          return true;
+        },
       },
-      set: (t, k: string, v) => { (t as Record<string, unknown>)[k] = v; return true; },
-    });
+    );
   },
   configurable: true,
 });
 
 type WorkbookT = InstanceType<typeof GC.Spread.Sheets.Workbook>;
 
-function makeWorkbook(options?: Record<string, unknown>): { workbook: WorkbookT; host: HTMLElement } {
+function makeWorkbook(options?: Record<string, unknown>): {
+  workbook: WorkbookT;
+  host: HTMLElement;
+} {
   const host = document.createElement('div');
   document.body.appendChild(host);
   const workbook = new GC.Spread.Sheets.Workbook(host, options as never);
   return { workbook, host };
 }
 
-const editor = (host: HTMLElement): HTMLElement => host.querySelector<HTMLElement>('.gc-cell-editor')!;
-const live = (host: HTMLElement): HTMLElement | null => host.querySelector('[aria-live]');
-const label = (host: HTMLElement): string | null => editor(host).getAttribute('aria-label');
+const editor = (host: HTMLElement): HTMLElement =>
+  host.querySelector<HTMLElement>('.gc-cell-editor')!;
+const live = (host: HTMLElement): HTMLElement | null =>
+  host.querySelector('[aria-live]');
+const label = (host: HTMLElement): string | null =>
+  editor(host).getAttribute('aria-label');
 
 describe('TASK 130 grid accessibility host', () => {
   let workbook: WorkbookT;
@@ -84,7 +98,11 @@ describe('TASK 130 grid accessibility host', () => {
   it('enableAccessibility: editor role/label + polite live region announcing address and value', () => {
     ({ workbook, host } = makeWorkbook({ enableAccessibility: true }));
     const sheet = workbook.getActiveSheet();
-    sheet.setArray(0, 0, [['Region', 'Q1', 'Q2'], ['North', 120, 1.5], ['South', 90, 105]]);
+    sheet.setArray(0, 0, [
+      ['Region', 'Q1', 'Q2'],
+      ['North', 120, 1.5],
+      ['South', 90, 105],
+    ]);
     expect(editor(host).getAttribute('role')).toBe('textbox');
     expect(editor(host).getAttribute('aria-multiline')).toBe('false');
     const region = live(host)!;
@@ -103,7 +121,9 @@ describe('TASK 130 grid accessibility host', () => {
     sheet.setValue(1, 1, 120);
     sheet.setFormula(1, 2, 'SUM(B2:B2)');
     sheet.setActiveCell(1, 2); // C2
-    expect(label(host)).toBe('cell C2 has value 120, has formula =SUM(B2:B2), ');
+    expect(label(host)).toBe(
+      'cell C2 has value 120, has formula =SUM(B2:B2), ',
+    );
   });
 
   it('it-IT culture: words stay English, the value follows the culture (official measured)', () => {
@@ -141,7 +161,9 @@ describe('TASK 130 grid accessibility host', () => {
     sheet.setValue(1, 1, 7);
     sheet.setActiveCell(0, 0);
     expect(live(host)).toBeNull();
-    (workbook.options as unknown as Record<string, unknown>).enableAccessibility = true;
+    (
+      workbook.options as unknown as Record<string, unknown>
+    ).enableAccessibility = true;
     sheet.setActiveCell(1, 1);
     expect(editor(host).getAttribute('role')).toBe('textbox');
     expect(label(host)).toBe('cell B2 has value 7, ');

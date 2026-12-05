@@ -8,4 +8,6 @@ interface SparkView {
   options?: Record<string, string | number | boolean>;
 }
 export type Spark = SparkView & GC.Spread.Sheets.Sparklines.Sparkline;
-export type SparkGroup = GC.Spread.Sheets.Sparklines.SparklineGroup & { _members?: Spark[] };
+export type SparkGroup = GC.Spread.Sheets.Sparklines.SparklineGroup & {
+  _members?: Spark[];
+};

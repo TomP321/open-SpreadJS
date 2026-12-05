@@ -13,7 +13,13 @@ interface PaletteResultOptionProps {
   onRun: (item: PaletteGroup['items'][number]) => void;
 }
 
-export const PaletteResultOption: FC<PaletteResultOptionProps> = ({ item, index, active, onHighlight, onRun }) => {
+export const PaletteResultOption: FC<PaletteResultOptionProps> = ({
+  item,
+  index,
+  active,
+  onHighlight,
+  onRun,
+}) => {
   const { resources } = useDesigner();
   const { token } = theme.useToken();
   return (
@@ -26,12 +32,18 @@ export const PaletteResultOption: FC<PaletteResultOptionProps> = ({ item, index,
       color={active ? 'primary' : 'default'}
       variant={active ? 'filled' : 'text'}
       className="os-command-palette-option gc-command-palette-list-item"
-      icon={item.iconClass ? <DesignerIcon className={item.iconClass} size={token.fontSizeLG} /> : undefined}
+      icon={
+        item.iconClass ? (
+          <DesignerIcon className={item.iconClass} size={token.fontSizeLG} />
+        ) : undefined
+      }
       onMouseEnter={() => onHighlight(index)}
       onMouseDown={(event) => event.preventDefault()}
       onClick={() => onRun(item)}
     >
-      <Typography.Text ellipsis>{resolveText(item.title, resources)}</Typography.Text>
+      <Typography.Text ellipsis>
+        {resolveText(item.title, resources)}
+      </Typography.Text>
     </Button>
   );
 };

@@ -10,7 +10,11 @@ import { paintLayout } from './paint-layout.ts';
 import { paintCellGrid } from './paint-cell-grid.ts';
 import { paintOverflow } from './paint-overflow.ts';
 import { paintHeaders } from './paint-headers.ts';
-import { drawBackgroundImage, paintPictures, watermarkMatchesPage } from './paint-pictures.ts';
+import {
+  drawBackgroundImage,
+  paintPictures,
+  watermarkMatchesPage,
+} from './paint-pictures.ts';
 import { paintPageHeaderFooter } from './paint-header-footer.ts';
 
 /** Paint one page of one sheet (paper-space CSS pixels, 96 dpi). */
@@ -30,11 +34,17 @@ export function paintPrintPage(
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, page.paperSize.width, page.paperSize.height);
   const bgInfo = sheet.getBackgroundImageInfo?.();
-  const bgImage = bgInfo?.backgroundImage ? images[bgInfo.backgroundImage] : undefined;
-  if (bgImage && bgInfo?.option && bgInfo.option.paintOrder !== 'over-content') drawBackgroundImage(ctx, bgImage, bgInfo.option, area);
+  const bgImage = bgInfo?.backgroundImage
+    ? images[bgInfo.backgroundImage]
+    : undefined;
+  if (bgImage && bgInfo?.option && bgInfo.option.paintOrder !== 'over-content')
+    drawBackgroundImage(ctx, bgImage, bgInfo.option, area);
   const layout = paintLayout(sheet, page, pi);
   // `General` number shortening (PDF export only, see `pdfGeneralNumber`).
-  const decSep = String(CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat?.numberDecimalSeparator ?? '.');
+  const decSep = String(
+    CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat
+      ?.numberDecimalSeparator ?? '.',
+  );
   const cellFont = (style: Style): string => {
     let font = typeof style.font === 'string' && style.font ? style.font : '';
     if (!font) {
@@ -43,20 +53,50 @@ export function paintPrintPage(
     }
     return scaleFont(font, scale);
   };
-  const pdfText = (text: string, value: unknown, style: Style, availWidth: number): string =>
+  const pdfText = (
+    text: string,
+    value: unknown,
+    style: Style,
+    availWidth: number,
+  ): string =>
     opts?.pdfGeneralNumbers && typeof value === 'number'
-      ? pdfGeneralNumber(value, text, style, availWidth, (t) => { ctx.font = cellFont(style); return ctx.measureText(t).width; }, decSep)
+      ? pdfGeneralNumber(
+          value,
+          text,
+          style,
+          availWidth,
+          (t) => {
+            ctx.font = cellFont(style);
+            return ctx.measureText(t).width;
+          },
+          decSep,
+        )
       : text;
   paintCellGrid(ctx, sheet, pi, scale, area, layout, pdfText);
   paintOverflow(ctx, sheet, scale, area, layout, cellFont, pdfText);
   paintHeaders(ctx, sheet, pi, page, scale, area, layout);
   paintPictures(ctx, sheet, scale, area, layout, images);
-  if (bgImage && bgInfo?.option?.paintOrder === 'over-content') drawBackgroundImage(ctx, bgImage, bgInfo.option, area);
-  paintPageHeaderFooter(ctx, pi, page, { pageNumber: page.pageNumber, pageCount }, images, area, margin);
+  if (bgImage && bgInfo?.option?.paintOrder === 'over-content')
+    drawBackgroundImage(ctx, bgImage, bgInfo.option, area);
+  paintPageHeaderFooter(
+    ctx,
+    pi,
+    page,
+    { pageNumber: page.pageNumber, pageCount },
+    images,
+    area,
+    margin,
+  );
   for (const item of pi.watermark()) {
     const image = images[item.imageSrc];
     if (!image || !watermarkMatchesPage(item.page, page.pageNumber)) continue;
-    ctx.drawImage(image, area.x + item.x, area.y + item.y, item.width, item.height);
+    ctx.drawImage(
+      image,
+      area.x + item.x,
+      area.y + item.y,
+      item.width,
+      item.height,
+    );
   }
   ctx.restore();
 }

@@ -78,7 +78,9 @@ import { GC } from '@sheetsmith/spread-sheets';
 import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
 import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
-const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet')!);
+const workbook = new GC.Spread.Sheets.Workbook(
+  document.getElementById('sheet')!,
+);
 const sheet = workbook.getActiveSheet();
 sheet.setValue(0, 0, 'Totale');
 sheet.setFormula(0, 1, '=1+2');
@@ -93,7 +95,11 @@ Negli esempi che seguono, sostituisci i segnaposto negli import con i nomi degli
 alias effettivamente installati (vedi Installazione).
 
 ```tsx
-import { SpreadSheets, Worksheet, Column } from '<spread-sheets-react esistente>';
+import {
+  SpreadSheets,
+  Worksheet,
+  Column,
+} from '<spread-sheets-react esistente>';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
 
@@ -188,7 +194,7 @@ di calcolo italiana; seleziona esplicitamente la cultura dell'interfaccia:
 
 ```ts
 import { GC } from '<spread-sheets esistente>';
-import '@sheetsmith/spread-sheets-resources-it';         // registra la cultura it-it
+import '@sheetsmith/spread-sheets-resources-it'; // registra la cultura it-it
 
 GC.Spread.Common.CultureManager.culture('it-it');
 const wb = new GC.Spread.Sheets.Workbook();
@@ -206,26 +212,26 @@ lingua. Dettagli: [docs/MIGRATION.md](docs/MIGRATION.md) § 7.
 Superficie API (misurata rispetto alle dichiarazioni pubbliche di riferimento, `npm run coverage:api`):
 **classi 207/207, metodi/funzioni 1796/1796, enum 252/252, dichiarazioni 1369/1369 (100%)**.
 La presenza di una dichiarazione non garantisce che il comportamento sia equivalente — la tabella qui sotto indica
-cosa è verificato *comportamentalmente*. Dettagli ed evidenze:
+cosa è verificato _comportamentalmente_. Dettagli ed evidenze:
 [docs/STATUS.md](docs/STATUS.md), [docs/API_COVERAGE.md](docs/API_COVERAGE.md),
 [docs/DESIGNER.md](docs/DESIGNER.md), [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
-| Modulo | Stato | Note |
-| --- | --- | --- |
-| Modello Workbook/Worksheet, memorizzazione sparsa | fatto | celle sparse in blocchi, dimensioni Fenwick, eventi, undo |
-| Rendering canvas + interazione | fatto | disegno solo del viewport, batching rAF, modifica, trascinamento/riempimento, tab |
-| Motore di formule (494 funzioni built-in) | fatto | grafo delle dipendenze, ricalcolo incrementale; 1373/1373 casi dell'oracle differenziale |
-| Stili e formati numerici | fatto | stili nominati, tutti gli accessor CellRange; tabella di 64 formati verificata rispetto alla versione di prova |
-| Tabelle, ordinamento e filtri, formattazione condizionale | fatto | 60 stili di tabella integrati, tutti i 20 set di icone disegnati in vettoriale |
-| Convalida dei dati, tipi di cella, commenti, hyperlink, outline | fatto | commenti tradizionali e discussioni: supporto parziale |
-| Grafici (12 famiglie + DataCharts) | fatto | JSON chartSpace identico byte per byte alla versione di prova, rendering su canvas |
-| Tabelle pivot (+pannello, slicer, timeline) | fatto | motore + pannello; GETPIVOTDATA, raggruppamenti, viste |
-| Sparkline (24 tipi), forme, codici a barre | fatto | payload EAN/UPC/QR decodificati con lettori standard |
-| Stampa / PDF | parziale | `savePDF` con sottoinsiemi TrueType incorporati; UI di anteprima di stampa parziale |
-| Plugin IO (XLSX/CSV/SSJSON) | parziale | lettura/scrittura XLSX per le funzionalità implementate in entrambe le direzioni rispetto alla versione di prova; supporto di base SJS e cifratura XLSX per le varianti implementate |
-| GC.Data (`TableView`), TableSheet, Gantt, ReportSheet | parziale | vedi le sezioni STATUS.md per modulo |
-| Componente Designer | fatto (differenze note) | controlli Ant Design, struttura di config e comandi mantenuta; i confronti visivi precedenti al refactoring riportavano residui DPR-2 di copertura del testo (STATUS.md, TASK 57) |
-| Wrapper React / Designer React | fatto | props mantenute; componenti funzionali, provider e hook |
+| Modulo                                                          | Stato                   | Note                                                                                                                                                                                 |
+| --------------------------------------------------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Modello Workbook/Worksheet, memorizzazione sparsa               | fatto                   | celle sparse in blocchi, dimensioni Fenwick, eventi, undo                                                                                                                            |
+| Rendering canvas + interazione                                  | fatto                   | disegno solo del viewport, batching rAF, modifica, trascinamento/riempimento, tab                                                                                                    |
+| Motore di formule (494 funzioni built-in)                       | fatto                   | grafo delle dipendenze, ricalcolo incrementale; 1373/1373 casi dell'oracle differenziale                                                                                             |
+| Stili e formati numerici                                        | fatto                   | stili nominati, tutti gli accessor CellRange; tabella di 64 formati verificata rispetto alla versione di prova                                                                       |
+| Tabelle, ordinamento e filtri, formattazione condizionale       | fatto                   | 60 stili di tabella integrati, tutti i 20 set di icone disegnati in vettoriale                                                                                                       |
+| Convalida dei dati, tipi di cella, commenti, hyperlink, outline | fatto                   | commenti tradizionali e discussioni: supporto parziale                                                                                                                               |
+| Grafici (12 famiglie + DataCharts)                              | fatto                   | JSON chartSpace identico byte per byte alla versione di prova, rendering su canvas                                                                                                   |
+| Tabelle pivot (+pannello, slicer, timeline)                     | fatto                   | motore + pannello; GETPIVOTDATA, raggruppamenti, viste                                                                                                                               |
+| Sparkline (24 tipi), forme, codici a barre                      | fatto                   | payload EAN/UPC/QR decodificati con lettori standard                                                                                                                                 |
+| Stampa / PDF                                                    | parziale                | `savePDF` con sottoinsiemi TrueType incorporati; UI di anteprima di stampa parziale                                                                                                  |
+| Plugin IO (XLSX/CSV/SSJSON)                                     | parziale                | lettura/scrittura XLSX per le funzionalità implementate in entrambe le direzioni rispetto alla versione di prova; supporto di base SJS e cifratura XLSX per le varianti implementate |
+| GC.Data (`TableView`), TableSheet, Gantt, ReportSheet           | parziale                | vedi le sezioni STATUS.md per modulo                                                                                                                                                 |
+| Componente Designer                                             | fatto (differenze note) | controlli Ant Design, struttura di config e comandi mantenuta; i confronti visivi precedenti al refactoring riportavano residui DPR-2 di copertura del testo (STATUS.md, TASK 57)    |
+| Wrapper React / Designer React                                  | fatto                   | props mantenute; componenti funzionali, provider e hook                                                                                                                              |
 
 I membri non implementati sono dichiarati per compatibilità dei tipi e nelle build
 di sviluppo lanciano un errore o emettono un avviso `NotImplemented`; sono elencati nel report di copertura — nessun metodo è sostituito silenziosamente da una funzione vuota.
@@ -235,43 +241,43 @@ di sviluppo lanciano un errore o emettono un avviso `NotImplemented`; sono elenc
 I 19 pacchetti pubblicabili sono in versione `0.1.1`. Quelli con un corrispettivo di riferimento si possono installare tramite alias uno-a-uno (vedi
 [docs/MIGRATION.md](docs/MIGRATION.md) § 1 per il blocco completo di alias):
 
-| Nome npm (`@sheetsmith/…`) | Suffisso del pacchetto di riferimento | Contenuto |
-| --- | --- | --- |
-| `spread-sheets` | `spread-sheets` | core: modello, memorizzazione sparsa, renderer canvas, motore di formule (494 funzioni integrate), eventi, undo |
-| `spread-sheets-react` | `spread-sheets-react` | wrapper `<SpreadSheets>`, `<Worksheet>`, `<Column>` (props del wrapper di riferimento) + UMD script-tag |
-| `spread-sheets-io` | `spread-sheets-io` | plugin di import/export XLSX / CSV / SSJSON |
-| `spread-sheets-barcode` | `spread-sheets-barcode` | formule `BC_*` per codici a barre + tipi di cella (EAN/UPC/QR/…) |
-| `spread-sheets-charts` | `spread-sheets-charts` | superficie dell'add-in dei grafici (anche il core disegna i grafici) |
-| `spread-sheets-shapes` | `spread-sheets-shapes` | superficie dell'add-in delle forme (anche il core disegna le forme) |
-| `spread-sheets-print` | `spread-sheets-print` | modello di impaginazione/stampa + anteprima |
-| `spread-sheets-pdf` | `spread-sheets-pdf` | `savePDF` con sottoinsiemi TrueType incorporati |
-| `spread-sheets-languagepackages` | `spread-sheets-languagepackages` | risorse di localizzazione/formule |
-| `spread-sheets-ganttsheet` | `spread-sheets-ganttsheet` | add-in del foglio Gantt |
-| `spread-sheets-pivot-addon` | `spread-sheets-pivot-addon` | motore pivot + superficie dell'add-in del pannello dei campi |
-| `spread-sheets-reportsheet-addon` | `spread-sheets-reportsheet-addon` | add-in del foglio report |
-| `spread-sheets-slicers` | `spread-sheets-slicers` | superficie dell'add-in slicer + timeline |
-| `spread-sheets-tablesheet` | `spread-sheets-tablesheet` | add-in `GC.Data` TableSheet |
-| `spread-sheets-designer` | `spread-sheets-designer` | componente Designer (ribbon, dialoghi, barra di stato, comandi) |
-| `spread-sheets-designer-react` | `spread-sheets-designer-react` | wrapper React `<Designer>` (props del wrapper di riferimento) + UMD script-tag |
-| `spread-sheets-designer-resources-en` | `spread-sheets-designer-resources-en` | stringhe UI inglesi (import a effetto collaterale) |
-| `spread-sheets-designer-resources-it` | *(nessun corrispettivo)* | stringhe italiane dell’interfaccia Designer |
-| `spread-sheets-resources-it` | *(nessun corrispettivo)* | cultura `it-it` + stringhe UI del core italiano (import a effetto collaterale, docs/MIGRATION.md § 7) |
+| Nome npm (`@sheetsmith/…`)            | Suffisso del pacchetto di riferimento | Contenuto                                                                                                       |
+| ------------------------------------- | ------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `spread-sheets`                       | `spread-sheets`                       | core: modello, memorizzazione sparsa, renderer canvas, motore di formule (494 funzioni integrate), eventi, undo |
+| `spread-sheets-react`                 | `spread-sheets-react`                 | wrapper `<SpreadSheets>`, `<Worksheet>`, `<Column>` (props del wrapper di riferimento) + UMD script-tag         |
+| `spread-sheets-io`                    | `spread-sheets-io`                    | plugin di import/export XLSX / CSV / SSJSON                                                                     |
+| `spread-sheets-barcode`               | `spread-sheets-barcode`               | formule `BC_*` per codici a barre + tipi di cella (EAN/UPC/QR/…)                                                |
+| `spread-sheets-charts`                | `spread-sheets-charts`                | superficie dell'add-in dei grafici (anche il core disegna i grafici)                                            |
+| `spread-sheets-shapes`                | `spread-sheets-shapes`                | superficie dell'add-in delle forme (anche il core disegna le forme)                                             |
+| `spread-sheets-print`                 | `spread-sheets-print`                 | modello di impaginazione/stampa + anteprima                                                                     |
+| `spread-sheets-pdf`                   | `spread-sheets-pdf`                   | `savePDF` con sottoinsiemi TrueType incorporati                                                                 |
+| `spread-sheets-languagepackages`      | `spread-sheets-languagepackages`      | risorse di localizzazione/formule                                                                               |
+| `spread-sheets-ganttsheet`            | `spread-sheets-ganttsheet`            | add-in del foglio Gantt                                                                                         |
+| `spread-sheets-pivot-addon`           | `spread-sheets-pivot-addon`           | motore pivot + superficie dell'add-in del pannello dei campi                                                    |
+| `spread-sheets-reportsheet-addon`     | `spread-sheets-reportsheet-addon`     | add-in del foglio report                                                                                        |
+| `spread-sheets-slicers`               | `spread-sheets-slicers`               | superficie dell'add-in slicer + timeline                                                                        |
+| `spread-sheets-tablesheet`            | `spread-sheets-tablesheet`            | add-in `GC.Data` TableSheet                                                                                     |
+| `spread-sheets-designer`              | `spread-sheets-designer`              | componente Designer (ribbon, dialoghi, barra di stato, comandi)                                                 |
+| `spread-sheets-designer-react`        | `spread-sheets-designer-react`        | wrapper React `<Designer>` (props del wrapper di riferimento) + UMD script-tag                                  |
+| `spread-sheets-designer-resources-en` | `spread-sheets-designer-resources-en` | stringhe UI inglesi (import a effetto collaterale)                                                              |
+| `spread-sheets-designer-resources-it` | _(nessun corrispettivo)_              | stringhe italiane dell’interfaccia Designer                                                                     |
+| `spread-sheets-resources-it`          | _(nessun corrispettivo)_              | cultura `it-it` + stringhe UI del core italiano (import a effetto collaterale, docs/MIGRATION.md § 7)           |
 
 ## Prestazioni
 
 Misure storiche, raccolte prima dell’allineamento ad Ant Design e al nuovo bundler, sulla stessa macchina/browser headless con le build di produzione — tabelle complete in [docs/PERFORMANCE.md](docs/PERFORMANCE.md):
 
-| | @sheetsmith | versione di prova di riferimento 19.2.5 |
-| --- | ---: | ---: |
-| Aprire un foglio virtuale 1.000.000 x 16.384 | **0.3 ms** | 1.164 ms |
-| `setArray` di 200.000 x 20 valori | **6.9 s** | 230 s (33x) |
-| `setValue` di 100k celle (suspendPaint) | **309 ms** | 6.633 ms |
-| Scrivere + ricalcolare una catena di formule di profondità 100k | **1.1 s** | 8.0 s (7x) |
-| 100k oggetti `Style` tutti distinti + pittura | **0.6 s** | ~15 s (24x) |
-| Scorrere 1000 righe (p95 per passo) | **19.0 ms** | 34.4 ms |
-| Heap JS dopo l'intero benchmark | **131 MiB** | 246 MiB |
-| Bundle core completo (min/gzip) | **559 KiB gz** | 1.86 MiB gz |
-| Bundle Designer (min/gzip) | **819 KiB gz** | 1.96 MiB gz |
+|                                                                 |    @sheetsmith | versione di prova di riferimento 19.2.5 |
+| --------------------------------------------------------------- | -------------: | --------------------------------------: |
+| Aprire un foglio virtuale 1.000.000 x 16.384                    |     **0.3 ms** |                                1.164 ms |
+| `setArray` di 200.000 x 20 valori                               |      **6.9 s** |                             230 s (33x) |
+| `setValue` di 100k celle (suspendPaint)                         |     **309 ms** |                                6.633 ms |
+| Scrivere + ricalcolare una catena di formule di profondità 100k |      **1.1 s** |                              8.0 s (7x) |
+| 100k oggetti `Style` tutti distinti + pittura                   |      **0.6 s** |                             ~15 s (24x) |
+| Scorrere 1000 righe (p95 per passo)                             |    **19.0 ms** |                                 34.4 ms |
+| Heap JS dopo l'intero benchmark                                 |    **131 MiB** |                                 246 MiB |
+| Bundle core completo (min/gzip)                                 | **559 KiB gz** |                             1.86 MiB gz |
+| Bundle Designer (min/gzip)                                      | **819 KiB gz** |                             1.96 MiB gz |
 
 Memorizzazione sparsa in blocchi con somme parziali di Fenwick (hit-testing O(log n)), disegno su canvas
 solo del viewport raggruppato in `requestAnimationFrame`, e un servizio di calcolo con grafo
@@ -384,23 +390,23 @@ worktree git per integrazioni pulite e il server MCP web-vision per screenshot e
 
 **Coder.** (cronologia della fase iniziale)
 
-| Quando | Coder | Modello | Dove ha girato |
-|---|---|---|---|
-| 2026-11-06 → 11-18, in modo discontinuo | [OpenAI Codex CLI](https://github.com/openai/codex) | modelli OpenAI (gpt-6.1-terra nelle esecuzioni successive) | cloud |
-| 2026-11-06, brevemente | dsh (DeepSeek harness), headless | DeepSeek flash | cloud |
-| 2026-11-08 → fine della fase iniziale, l'unico coder dal 11-18 | [opencode](https://opencode.ai) **v2.1.4**, `opencode run --auto` | **Strata Qwen3.8-Flash-Next** | **locale**, due macchine |
+| Quando                                                         | Coder                                                             | Modello                                                    | Dove ha girato           |
+| -------------------------------------------------------------- | ----------------------------------------------------------------- | ---------------------------------------------------------- | ------------------------ |
+| 2026-11-06 → 11-18, in modo discontinuo                        | [OpenAI Codex CLI](https://github.com/openai/codex)               | modelli OpenAI (gpt-6.1-terra nelle esecuzioni successive) | cloud                    |
+| 2026-11-06, brevemente                                         | dsh (DeepSeek harness), headless                                  | DeepSeek flash                                             | cloud                    |
+| 2026-11-08 → fine della fase iniziale, l'unico coder dal 11-18 | [opencode](https://opencode.ai) **v2.1.4**, `opencode run --auto` | **Strata Qwen3.8-Flash-Next**                              | **locale**, due macchine |
 
 Le due macchine Strata locali:
 
-| | Macchina 1 | Macchina 2 |
-|---|---|---|
-| Pesi | UD-IQ4_XS v3.1 (4-bit) | GSQ-RCO IQ3_XXS (circa 3-bit) |
-| Hardware | 4 × RTX 4060 Ti 16 GB, 118 GB RAM | 1 × RTX 3060 12 GB, 62 GB RAM |
-| Motore | Server di inferenza Strata, API OpenAI-compatibile, una sessione (`parallel 1`) | stesso motore, raggiunto tramite un tunnel SSH |
-| Contesto | 512k token (524.288) | 512k token (524.288) |
-| Decodifica speculativa | Layer draft MTP, 4 token draft | Layer draft MTP |
-| Throughput | circa 38–40 token/s | circa 40 token/s |
-| Sforzo di ragionamento | medio | basso (i pesi a 3-bit tendevano a sovrapensare) |
+|                        | Macchina 1                                                                      | Macchina 2                                      |
+| ---------------------- | ------------------------------------------------------------------------------- | ----------------------------------------------- |
+| Pesi                   | UD-IQ4_XS v3.1 (4-bit)                                                          | GSQ-RCO IQ3_XXS (circa 3-bit)                   |
+| Hardware               | 4 × RTX 4060 Ti 16 GB, 118 GB RAM                                               | 1 × RTX 3060 12 GB, 62 GB RAM                   |
+| Motore                 | Server di inferenza Strata, API OpenAI-compatibile, una sessione (`parallel 1`) | stesso motore, raggiunto tramite un tunnel SSH  |
+| Contesto               | 512k token (524.288)                                                            | 512k token (524.288)                            |
+| Decodifica speculativa | Layer draft MTP, 4 token draft                                                  | Layer draft MTP                                 |
+| Throughput             | circa 38–40 token/s                                                             | circa 40 token/s                                |
+| Sforzo di ragionamento | medio                                                                           | basso (i pesi a 3-bit tendevano a sovrapensare) |
 
 **L'harness attorno a opencode.** Ogni macchina esegue una coda (`feature-queue.sh`):
 

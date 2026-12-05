@@ -19,7 +19,9 @@ type Sheet = ReturnType<InstanceType<typeof SS.Workbook>['getActiveSheet']>;
 function sheetWithValues(rows: unknown[][]): Sheet {
   const workbook = new GC.Spread.Sheets.Workbook();
   const sheet = workbook.getActiveSheet();
-  rows.forEach((row, r) => row.forEach((value, c) => sheet.setValue(r, c, value)));
+  rows.forEach((row, r) =>
+    row.forEach((value, c) => sheet.setValue(r, c, value)),
+  );
   return sheet;
 }
 
@@ -31,7 +33,9 @@ describe('sortRange transaction contract (trial-probed, TASK 78)', () => {
     sheet.setStyle(0, 0, new SS.Style({ backColor: 'red' }));
     sheet.setTag(0, 0, 'zero');
     sheet.comments.add(0, 0, 'note on row 0');
-    expect(sheet.sortRange(0, 0, 3, 1, true, [{ index: 0, ascending: true }])).toBe(true);
+    expect(
+      sheet.sortRange(0, 0, 3, 1, true, [{ index: 0, ascending: true }]),
+    ).toBe(true);
     expect([0, 1, 2].map((r) => sheet.getValue(r, 0))).toEqual([1, 2, 3]);
     // row 0 (value 3) lands on target 2; style and tag travel with it
     const backColor = (r: number): unknown => {
@@ -43,7 +47,13 @@ describe('sortRange transaction contract (trial-probed, TASK 78)', () => {
     expect(backColor(0)).toBeUndefined();
     expect(sheet.getTag(0, 0)).toBeUndefined();
     const note = sheet.comments.all()[0];
-    expect(note ? (typeof note.rowIndex === 'function' ? note.rowIndex() : note.rowIndex) : -1).toBe(2);
+    expect(
+      note
+        ? typeof note.rowIndex === 'function'
+          ? note.rowIndex()
+          : note.rowIndex
+        : -1,
+    ).toBe(2);
   });
 
   it('carries formulas with their cells and shifts relative references by the move delta', () => {
@@ -52,7 +62,9 @@ describe('sortRange transaction contract (trial-probed, TASK 78)', () => {
     // ids 3,1,2 -> ascending order [1,2,3]: source row 0 (id 3) lands on target 2
     [3, 1, 2].forEach((v, r) => sheet.setValue(r, 0, v));
     sheet.setFormula(0, 1, '=A1+A2'); // references rows 0 and 1
-    expect(sheet.sortRange(0, 0, 3, 2, true, [{ index: 0, ascending: true }])).toBe(true);
+    expect(
+      sheet.sortRange(0, 0, 3, 2, true, [{ index: 0, ascending: true }]),
+    ).toBe(true);
     expect(sheet.getFormula(0, 1)).toBeNull();
     expect(sheet.getFormula(2, 1)).toBe('A3+A4'); // +2 rows with the cell
   });
@@ -72,26 +84,44 @@ describe('sortRange transaction contract (trial-probed, TASK 78)', () => {
     const sheet = workbook.getActiveSheet();
     [3, 1, 2].forEach((v, r) => sheet.setValue(r, 0, v));
     const fired: { name: string; info: unknown }[] = [];
-    for (const name of ['RangeChanged', 'RangeSorting', 'RangeSorted', 'CellChanged', 'ValueChanged'] as const)
+    for (const name of [
+      'RangeChanged',
+      'RangeSorting',
+      'RangeSorted',
+      'CellChanged',
+      'ValueChanged',
+    ] as const)
       sheet.bind(SS.Events[name], (_e, info) => fired.push({ name, info }));
     sheet.sortRange(0, 0, 3, 1, true, [{ index: 0, ascending: true }]);
     expect(fired.map((f) => f.name)).toEqual(['RangeChanged']);
     const info = fired[0]!.info as unknown as {
-      row: number; col: number; rowCount: number; colCount: number; action: number; isUndo: boolean;
+      row: number;
+      col: number;
+      rowCount: number;
+      colCount: number;
+      action: number;
+      isUndo: boolean;
       changedCells: { row: number; col: number }[];
     };
-    expect([info.row, info.col, info.rowCount, info.colCount]).toEqual([0, 0, 3, 1]);
+    expect([info.row, info.col, info.rowCount, info.colCount]).toEqual([
+      0, 0, 3, 1,
+    ]);
     expect(info.action).toBe(SS.RangeChangedAction.sort);
     expect(info.isUndo).toBe(false);
     expect(info.changedCells.length).toBe(3); // the whole column changed
-    expect(info.changedCells.every((cell) => typeof cell.row === 'number' && typeof cell.col === 'number')).toBe(true);
+    expect(
+      info.changedCells.every(
+        (cell) => typeof cell.row === 'number' && typeof cell.col === 'number',
+      ),
+    ).toBe(true);
   });
 
   it('does not report unchanged cells in changedCells', () => {
     const sheet = sheetWithValues([[1], [3], [2]]);
     let changed = 0;
     sheet.bind(SS.Events.RangeChanged, (_e, info) => {
-      changed = ((info as { changedCells?: unknown[] }).changedCells ?? []).length;
+      changed = ((info as { changedCells?: unknown[] }).changedCells ?? [])
+        .length;
     });
     sheet.sortRange(0, 0, 3, 1, true, [{ index: 0, ascending: true }]);
     expect(changed).toBe(2); // row 0 keeps value 1
@@ -106,7 +136,11 @@ describe('sortRange transaction contract (trial-probed, TASK 78)', () => {
     expect(sheet.getValue(0, 2)).toBe(3);
     expect(sheet.getValue(0, 1)).toBe(5); // C1 + 2 = 3 + 2, recalculated in place
     const styleColor = sheet.getStyle(0, 2) as { backColor?: unknown } | null;
-    expect(typeof styleColor?.backColor === 'string' ? styleColor.backColor : (styleColor?.backColor as () => string)?.()).toBe('blue');
+    expect(
+      typeof styleColor?.backColor === 'string'
+        ? styleColor.backColor
+        : (styleColor?.backColor as () => string)?.(),
+    ).toBe('blue');
   });
 });
 
@@ -181,7 +215,9 @@ describe('bulk calculation coalescing (TASK 78)', () => {
     // at (0,5) and still required > 0.
     let recalcNotices = 0;
     sheet.bind(SS.Events.RangeChanged, (_e, info) => {
-      const cells = (info as { changedCells?: { row?: number; col?: number }[] }).changedCells;
+      const cells = (
+        info as { changedCells?: { row?: number; col?: number }[] }
+      ).changedCells;
       if (cells?.some((c) => c.row === 0 && c.col === 5)) recalcNotices++;
     });
     sheet.suspendCalcService();
@@ -195,9 +231,31 @@ describe('bulk calculation coalescing (TASK 78)', () => {
 describe('ordered sparse-grid traversal (TASK 78)', () => {
   it('iterates a SparseGrid in (row, col) order whatever the insertion order', () => {
     const grid = new SparseGrid<number>();
-    for (const [row, col] of [[5, 300], [300, 1], [5, 2], [5, 1], [0, 9], [256, 0]] as const) grid.set(row, col, row * 10 + col);
-    expect([...grid.orderedEntries()].map(([r, c]) => [r, c])).toEqual([[0, 9], [5, 1], [5, 2], [5, 300], [256, 0], [300, 1]]);
-    expect([...grid.orderedEntries(true)].map(([r, c]) => [r, c])).toEqual([[300, 1], [256, 0], [5, 300], [5, 2], [5, 1], [0, 9]]);
+    for (const [row, col] of [
+      [5, 300],
+      [300, 1],
+      [5, 2],
+      [5, 1],
+      [0, 9],
+      [256, 0],
+    ] as const)
+      grid.set(row, col, row * 10 + col);
+    expect([...grid.orderedEntries()].map(([r, c]) => [r, c])).toEqual([
+      [0, 9],
+      [5, 1],
+      [5, 2],
+      [5, 300],
+      [256, 0],
+      [300, 1],
+    ]);
+    expect([...grid.orderedEntries(true)].map(([r, c]) => [r, c])).toEqual([
+      [300, 1],
+      [256, 0],
+      [5, 300],
+      [5, 2],
+      [5, 1],
+      [0, 9],
+    ]);
   });
 
   it('merges numeric, overflow and metadata stores of a CellStore in row order', () => {
@@ -209,15 +267,25 @@ describe('ordered sparse-grid traversal (TASK 78)', () => {
     cells.setValue(7, 1, 70);
     cells.set(2, 2, { value: 'styled', tag: 'x' });
     const seen = [...cells.orderedEntries()].map(([r, c]) => [r, c]);
-    expect(seen).toEqual([[1, 0], [1, 2], [2, 2], [4, 0], [4, 3], [7, 1]]);
-    expect([...cells.orderedEntries(true)].map(([r, c]) => [r, c])).toEqual([...seen].reverse());
+    expect(seen).toEqual([
+      [1, 0],
+      [1, 2],
+      [2, 2],
+      [4, 0],
+      [4, 3],
+      [7, 1],
+    ]);
+    expect([...cells.orderedEntries(true)].map(([r, c]) => [r, c])).toEqual(
+      [...seen].reverse(),
+    );
   });
 
   it('finds interleaved numeric and text matches in scan order after reverse insertion', () => {
     const workbook = new GC.Spread.Sheets.Workbook();
     const sheet = workbook.getActiveSheet();
     // insert bottom-up so the raw storage order is the reverse of the scan order
-    for (let r = 199; r >= 0; r--) sheet.setValue(r, r % 7, r % 13 === 0 ? `hit ${r}` : r);
+    for (let r = 199; r >= 0; r--)
+      sheet.setValue(r, r % 7, r % 13 === 0 ? `hit ${r}` : r);
     const cond = new SS.Search.SearchCondition();
     cond.searchString = 'hit';
     const hits: number[] = [];
@@ -230,7 +298,9 @@ describe('ordered sparse-grid traversal (TASK 78)', () => {
       hits.push(res.foundRowIndex);
       row = res.foundRowIndex + 1;
     }
-    expect(hits).toEqual([0, 13, 26, 39, 52, 65, 78, 91, 104, 117, 130, 143, 156, 169, 182, 195]);
+    expect(hits).toEqual([
+      0, 13, 26, 39, 52, 65, 78, 91, 104, 117, 130, 143, 156, 169, 182, 195,
+    ]);
     // backwards scan of the same window starts at the last row (trial semantics:
     // rowStart/columnStart bound the window; nOrder walks it from its far end)
     cond.searchOrder = SS.Search.SearchOrder.nOrder;

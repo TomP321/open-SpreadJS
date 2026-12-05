@@ -23,7 +23,9 @@ describe('Excel formatter', () => {
   });
   it('selects conditional colors and returns numeric content tokens', () => {
     const data: Record<string, unknown> = {};
-    expect(new GeneralFormatter('0.0;[Red](0.0)').format(-12.3, data)).toBe('(12.3)');
+    expect(new GeneralFormatter('0.0;[Red](0.0)').format(-12.3, data)).toBe(
+      '(12.3)',
+    );
     expect(data).toMatchObject({
       value: 'Red',
       conditionalForeColor: 'Red',
@@ -69,9 +71,13 @@ describe('Excel formatter', () => {
     // `0.604166` is 30/12/1899 14:30 (probed 2026-11-25 via export/import round trip).
     expect(dateToSerial(new Date(1900, 0, 1))).toBe(2);
     expect(dateToSerial(new Date(1899, 11, 30))).toBe(0);
-    expect(serialToDate(0.6041666666666666)).toEqual(new Date(1899, 11, 30, 14, 30));
+    expect(serialToDate(0.6041666666666666)).toEqual(
+      new Date(1899, 11, 30, 14, 30),
+    );
     expect(dateToSerial(new Date(1900, 2, 1))).toBe(61);
-    expect(new GeneralFormatter('yyyy-mm-dd').format(new Date(2024, 1, 29))).toBe('2024-02-29');
+    expect(
+      new GeneralFormatter('yyyy-mm-dd').format(new Date(2024, 1, 29)),
+    ).toBe('2024-02-29');
   });
 });
 describe('culture registration', () => {
@@ -115,7 +121,16 @@ describe('culture registration', () => {
     expect(ja.fontScriptCode).toBeUndefined();
     // The ten Japanese equivalence pairs transcribed through the public API.
     expect(ja.equalCharacters).toEqual([
-      '―ゝゞ゠ヽヾー', '㆐㆑㇤㇥', '‸⁊', '.․', '&⁋', '%⁏', '$⁒', '#⁗', '"⁍', '‹⁓',
+      '―ゝゞ゠ヽヾー',
+      '㆐㆑㇤㇥',
+      '‸⁊',
+      '.․',
+      '&⁋',
+      '%⁏',
+      '$⁒',
+      '#⁗',
+      '"⁍',
+      '‹⁓',
     ]);
     expect(ja.DateTimeFormat.amDesignator).toBe('午前');
     expect(ja.DateTimeFormat.pmDesignator).toBe('午後');
@@ -124,8 +139,12 @@ describe('culture registration', () => {
     expect(ja.NumberFormat.currencySymbol).toBe('¥');
     // Current culture feeds an unnamed formatter (trial `culture:current-effect`).
     CultureManager.culture('ja-jp');
-    expect(new GC.Spread.Formatter.GeneralFormatter('0.00').format(1.5)).toBe('1.50');
-    expect(new GC.Spread.Formatter.GeneralFormatter('mmmm d, yyyy').format(45351)).toBe('2月 29, 2024');
+    expect(new GC.Spread.Formatter.GeneralFormatter('0.00').format(1.5)).toBe(
+      '1.50',
+    );
+    expect(
+      new GC.Spread.Formatter.GeneralFormatter('mmmm d, yyyy').format(45351),
+    ).toBe('2月 29, 2024');
   });
   it('formats and parses registered separators and translated date names', () => {
     const c = new CultureInfo();
@@ -139,8 +158,12 @@ describe('culture registration', () => {
     const f = new GeneralFormatter('#,##0.00', 'test-de');
     expect(f.format(1234.5)).toBe('1.234,50');
     expect(f.parse('€1.234,50')).toBe(1234.5);
-    expect(new GeneralFormatter('mmmm d, yyyy', 'test-de').format(45351)).toBe('Februar 29, 2024');
-    expect(new GeneralFormatter('General', 'test-de').parse('29/02/2024')).toEqual(new Date(2024, 1, 29));
+    expect(new GeneralFormatter('mmmm d, yyyy', 'test-de').format(45351)).toBe(
+      'Februar 29, 2024',
+    );
+    expect(
+      new GeneralFormatter('General', 'test-de').parse('29/02/2024'),
+    ).toEqual(new Date(2024, 1, 29));
     expect(CultureManager.culture('test-de')).toBe('test-de');
     expect(new GeneralFormatter('0.00').format(1.5)).toBe('1,50');
   });

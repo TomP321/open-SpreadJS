@@ -10,7 +10,20 @@ interface FormatSelectProps {
   'aria-label'?: string;
 }
 
-export const FormatSelect: FC<FormatSelectProps> = ({ value, onChange, items, className, style, 'aria-label': ariaLabel }) => (
-  <DialogCombo className={className} style={style} ariaLabel={ariaLabel ?? ''} value={value}
-    options={items} onChange={(next) => onChange(String(next))} />
+export const FormatSelect: FC<FormatSelectProps> = ({
+  value,
+  onChange,
+  items,
+  className,
+  style,
+  'aria-label': ariaLabel,
+}) => (
+  <DialogCombo
+    className={className}
+    style={style}
+    ariaLabel={ariaLabel ?? ''}
+    value={value}
+    options={items}
+    onChange={(next) => onChange(String(next))}
+  />
 );

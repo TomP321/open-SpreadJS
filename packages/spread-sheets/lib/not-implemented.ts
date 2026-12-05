@@ -9,9 +9,13 @@ interface StubEntry {
 const entries: StubEntry[] = entriesRaw;
 
 export const STUB = Symbol.for('@sheetsmith/NotImplemented');
-export function notImplemented(path: string): never { throw new Error(`NotImplemented: ${path}`); }
+export function notImplemented(path: string): never {
+  throw new Error(`NotImplemented: ${path}`);
+}
 function fallback(path: string) {
-  const fn = function () { return notImplemented(path); };
+  const fn = function () {
+    return notImplemented(path);
+  };
   Object.defineProperty(fn, STUB, { value: true });
   return fn;
 }
@@ -38,7 +42,8 @@ export function installFallbacks(root: object): void {
   };
   // Install classes before namespaces: classes may also contain nested namespaces.
   const ordered = [...entries].sort((left, right) => {
-    const depthDifference = left.path.split('.').length - right.path.split('.').length;
+    const depthDifference =
+      left.path.split('.').length - right.path.split('.').length;
     if (depthDifference) return depthDifference;
     if (left.kind === 'class') return -1;
     return right.kind === 'class' ? 1 : 0;
@@ -50,9 +55,15 @@ export function installFallbacks(root: object): void {
     const parent = resolveParent(parts);
     if (!Object.hasOwn(parent, key)) {
       if (entry.kind === 'namespace') parent[key] = {};
-      else if (entry.kind === 'class' || entry.kind === 'function') parent[key] = fallback(entry.path);
+      else if (entry.kind === 'class' || entry.kind === 'function')
+        parent[key] = fallback(entry.path);
       else {
-        Object.defineProperty(parent, key, { configurable: true, enumerable: true, get: fallback(entry.path), set: fallback(entry.path) });
+        Object.defineProperty(parent, key, {
+          configurable: true,
+          enumerable: true,
+          get: fallback(entry.path),
+          set: fallback(entry.path),
+        });
         continue;
       }
     }
@@ -65,16 +76,32 @@ export function installFallbacks(root: object): void {
         if (!Object.hasOwn(target, member.name)) {
           let parent: object | null = Object.getPrototypeOf(target);
           while (parent) {
-            const descriptor = Object.getOwnPropertyDescriptor(parent, member.name);
+            const descriptor = Object.getOwnPropertyDescriptor(
+              parent,
+              member.name,
+            );
             if (descriptor) {
               const values = [descriptor.value, descriptor.get, descriptor.set];
-              if (values.some(value => typeof value === 'function' && Reflect.get(value, STUB))) {
+              if (
+                values.some(
+                  (value) =>
+                    typeof value === 'function' && Reflect.get(value, STUB),
+                )
+              ) {
                 const path = `${entry.path}.${member.name}`;
                 if (member.declarationKind === 'MethodDeclaration') {
-                  Object.defineProperty(target, member.name, { configurable: true, writable: true, value: fallback(path) });
-                } else Object.defineProperty(target, member.name, {
-                  configurable: true, enumerable: true, get: fallback(path), set: fallback(path),
-                });
+                  Object.defineProperty(target, member.name, {
+                    configurable: true,
+                    writable: true,
+                    value: fallback(path),
+                  });
+                } else
+                  Object.defineProperty(target, member.name, {
+                    configurable: true,
+                    enumerable: true,
+                    get: fallback(path),
+                    set: fallback(path),
+                  });
               } else Object.defineProperty(target, member.name, descriptor);
               break;
             }
@@ -84,8 +111,15 @@ export function installFallbacks(root: object): void {
         continue;
       }
       const path = `${entry.path}.${member.name}`;
-      if (member.declarationKind === 'MethodDeclaration') target[member.name] = fallback(path);
-      else Object.defineProperty(target, member.name, { configurable: true, enumerable: true, get: fallback(path), set: fallback(path) });
+      if (member.declarationKind === 'MethodDeclaration')
+        target[member.name] = fallback(path);
+      else
+        Object.defineProperty(target, member.name, {
+          configurable: true,
+          enumerable: true,
+          get: fallback(path),
+          set: fallback(path),
+        });
     }
   }
 }

@@ -19,9 +19,26 @@ interface CellTypeSettingBodyProps {
   update: (path: string | undefined, value: unknown) => void;
 }
 
-export const CellTypeSettingBody: FC<CellTypeSettingBodyProps> = ({ data, update }) => {
+export const CellTypeSettingBody: FC<CellTypeSettingBodyProps> = ({
+  data,
+  update,
+}) => {
   const keys = Object.keys(data).filter((key) => !META_KEYS.has(key));
-  return <Flex vertical gap="small" className="gc-celltype-setting-dialog" style={{ minWidth: 0 }}>{keys.map((fieldKey) =>
-    <CellTypeSettingRow key={fieldKey} fieldKey={fieldKey} value={data[fieldKey]} update={update} />
-  )}</Flex>;
+  return (
+    <Flex
+      vertical
+      gap="small"
+      className="gc-celltype-setting-dialog"
+      style={{ minWidth: 0 }}
+    >
+      {keys.map((fieldKey) => (
+        <CellTypeSettingRow
+          key={fieldKey}
+          fieldKey={fieldKey}
+          value={data[fieldKey]}
+          update={update}
+        />
+      ))}
+    </Flex>
+  );
 };

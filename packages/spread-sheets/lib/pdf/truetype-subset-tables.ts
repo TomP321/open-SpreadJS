@@ -1,15 +1,43 @@
-import { Writer, readU16, type TableRef, TAG_HEAD, TAG_HHEA, TAG_HMTX, TAG_LOCA, TAG_MAXP, TAG_GLYF, OPTIONAL_TABLES } from './truetype-subset-io.ts';
+import {
+  Writer,
+  readU16,
+  type TableRef,
+  TAG_HEAD,
+  TAG_HHEA,
+  TAG_HMTX,
+  TAG_LOCA,
+  TAG_MAXP,
+  TAG_GLYF,
+  OPTIONAL_TABLES,
+} from './truetype-subset-io.ts';
 import { type GlyphRange } from './truetype-subset-glyphs.ts';
 
-export function buildSubsetTables(source: Uint8Array, view: DataView, tables: Map<string, TableRef>, head: TableRef, hhea: TableRef, hmtx: TableRef, glyf: TableRef, originalNumberOfHMetrics: number, newNumGlyphs: number, keep: Uint8Array, ranges: GlyphRange[], buildMaxp: () => Uint8Array) {
+export function buildSubsetTables(
+  source: Uint8Array,
+  view: DataView,
+  tables: Map<string, TableRef>,
+  head: TableRef,
+  hhea: TableRef,
+  hmtx: TableRef,
+  glyf: TableRef,
+  originalNumberOfHMetrics: number,
+  newNumGlyphs: number,
+  keep: Uint8Array,
+  ranges: GlyphRange[],
+  buildMaxp: () => Uint8Array,
+) {
   // hmtx values for a kept id (the source may collapse trailing advances).
   const advanceOf = (gid: number): number =>
     gid < originalNumberOfHMetrics
       ? readU16(view, hmtx.offset + gid * 4)
       : readU16(view, hmtx.offset + (originalNumberOfHMetrics - 1) * 4);
   const lsbOf = (gid: number): number => {
-    if (gid < originalNumberOfHMetrics) return readU16(view, hmtx.offset + gid * 4 + 2);
-    const at = hmtx.offset + originalNumberOfHMetrics * 4 + (gid - originalNumberOfHMetrics) * 2;
+    if (gid < originalNumberOfHMetrics)
+      return readU16(view, hmtx.offset + gid * 4 + 2);
+    const at =
+      hmtx.offset +
+      originalNumberOfHMetrics * 4 +
+      (gid - originalNumberOfHMetrics) * 2;
     return at + 2 <= hmtx.offset + hmtx.length ? readU16(view, at) : 0;
   };
 
@@ -40,7 +68,11 @@ export function buildSubsetTables(source: Uint8Array, view: DataView, tables: Ma
   hheaData.raw(source.subarray(hhea.offset, hhea.offset + hhea.length));
   // numberOfHMetrics (u16 at offset 34): every kept id gets an explicit pair.
   const hheaBytes = new Uint8Array(hheaData.take());
-  new DataView(hheaBytes.buffer, hheaBytes.byteOffset, hheaBytes.byteLength).setUint16(34, newNumGlyphs);
+  new DataView(
+    hheaBytes.buffer,
+    hheaBytes.byteOffset,
+    hheaBytes.byteLength,
+  ).setUint16(34, newNumGlyphs);
 
   const maxpBytes = buildMaxp();
 
@@ -59,7 +91,11 @@ export function buildSubsetTables(source: Uint8Array, view: DataView, tables: Ma
   built.set(TAG_GLYF, new Uint8Array(glyfData.take()));
   for (const tag of OPTIONAL_TABLES) {
     const table = tables.get(tag);
-    if (table && table.length > 0) built.set(tag, source.subarray(table.offset, table.offset + table.length));
+    if (table && table.length > 0)
+      built.set(
+        tag,
+        source.subarray(table.offset, table.offset + table.length),
+      );
   }
   return built;
 }

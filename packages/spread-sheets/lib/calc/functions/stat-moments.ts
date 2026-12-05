@@ -22,7 +22,8 @@ export function stdev(
   directBoolError = false,
 ): Value {
   let mode: Parameters<typeof numbers>[2] = NUMBER_MODES.average;
-  if (aMode) mode = directBoolError ? NUMBER_MODES.avar : NUMBER_MODES.avarCoerce;
+  if (aMode)
+    mode = directBoolError ? NUMBER_MODES.avar : NUMBER_MODES.avarCoerce;
   const values = numbers(args, ctx, mode);
   if (sample && values.length < 2) return error(ErrorCode.div0);
   if (!values.length) return error(ErrorCode.div0);

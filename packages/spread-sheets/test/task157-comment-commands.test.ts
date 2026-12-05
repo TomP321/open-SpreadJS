@@ -22,15 +22,32 @@ stubCanvas2d();
 function book(): InstanceType<typeof Workbook> {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 600 }, clientHeight: { configurable: true, value: 400 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 600 },
+    clientHeight: { configurable: true, value: 400 },
+  });
   const wb = new Workbook(element);
   wb.getSheet(0).setValue(3, 3, 34);
   wb.undoManager().clear();
   return wb;
 }
-const run = (wb: InstanceType<typeof Workbook>, cmd: string, extra: Record<string, unknown> = {}) =>
-  wb.commandManager().execute({ cmd, sheetName: wb.getSheet(0).name(), row: 3, col: 3, ...extra });
-const stack = (wb: InstanceType<typeof Workbook>) => wb.undoManager().getUndoStack().map((x: any) => x.cmd);
+const run = (
+  wb: InstanceType<typeof Workbook>,
+  cmd: string,
+  extra: Record<string, unknown> = {},
+) =>
+  wb.commandManager().execute({
+    cmd,
+    sheetName: wb.getSheet(0).name(),
+    row: 3,
+    col: 3,
+    ...extra,
+  });
+const stack = (wb: InstanceType<typeof Workbook>) =>
+  wb
+    .undoManager()
+    .getUndoStack()
+    .map((x: any) => x.cmd);
 const note = (wb: InstanceType<typeof Workbook>) => {
   const c = wb.getSheet(0).getRange(3, 3, 1, 1).comment();
   return c ? c.text() : null;
@@ -84,7 +101,12 @@ describe('TASK 157: comment commands answer like the trial', () => {
   });
   it('the Designer menu path (viaDesigner) performs the insert the trial records', () => {
     const wb = book();
-    expect(run(wb, 'insertComment', { viaDesigner: true, _historyCmd: 'gc.spread.contextMenu.insertComment' })).toBe(true);
+    expect(
+      run(wb, 'insertComment', {
+        viaDesigner: true,
+        _historyCmd: 'gc.spread.contextMenu.insertComment',
+      }),
+    ).toBe(true);
     expect(note(wb)).toBe('');
     expect(stack(wb)).toEqual(['gc.spread.contextMenu.insertComment']);
     wb.undoManager().undo();

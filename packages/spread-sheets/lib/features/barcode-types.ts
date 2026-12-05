@@ -53,7 +53,13 @@ export interface BarcodeLayout {
   /** Quiet-zone padding (modules) around the drawn symbol, baked into x/y. */
   quiet?: { left: number; top: number; right: number; bottom: number };
   /** Label text rectangle when the label is shown (centred at `cx`). */
-  label?: { text: string; cx: number; baseline: number; top: number; height: number };
+  label?: {
+    text: string;
+    cx: number;
+    baseline: number;
+    top: number;
+    height: number;
+  };
   /** Rectangle every painted pixel lies in (cell bounds). */
   clip: { x: number; y: number; width: number; height: number };
 }

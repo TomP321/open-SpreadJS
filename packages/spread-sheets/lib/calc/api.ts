@@ -1,4 +1,8 @@
-import { ExpressionType, Expression, RangeReferenceRelative } from './api-expression-types.ts';
+import {
+  ExpressionType,
+  Expression,
+  RangeReferenceRelative,
+} from './api-expression-types.ts';
 import { CalcError, CalcArray } from './values.ts';
 import { evaluateFormula, evaluateFormulaAsync } from './api-context.ts';
 import { formulaToExpression } from './api-expression-materialize.ts';
@@ -6,8 +10,20 @@ import { expressionToFormula } from './api-expression-decode.ts';
 import { formulaToRanges } from './api-ranges.ts';
 import { rangeToFormula, rangesToFormula } from './api-range-format.ts';
 import { goalSeek } from './api-goal-seek.ts';
-import { AsyncEvaluateContext, AsyncFunction, AsyncFunctionEvaluateMode, Function, defineGlobalCustomFunction, findGlobalFunction, removeGlobalFunction } from './functions-api.ts';
-import { languagePackages, getActiveCalcLanguagePackage, addCalcLanguagePackageDescriptions } from './language-packages.ts';
+import {
+  AsyncEvaluateContext,
+  AsyncFunction,
+  AsyncFunctionEvaluateMode,
+  Function,
+  defineGlobalCustomFunction,
+  findGlobalFunction,
+  removeGlobalFunction,
+} from './functions-api.ts';
+import {
+  languagePackages,
+  getActiveCalcLanguagePackage,
+  addCalcLanguagePackageDescriptions,
+} from './language-packages.ts';
 import { registerItalianCalcLanguagePackage } from './italian-language-package.ts';
 
 // The core ships the built-in Italian package REGISTRY entry (TASK 89). Activation still
@@ -15,7 +31,11 @@ import { registerItalianCalcLanguagePackage } from './italian-language-package.t
 // without a package behaves exactly as before this feature existed.
 registerItalianCalcLanguagePackage();
 
-export { ExpressionType, Expression, RangeReferenceRelative } from './api-expression-types.ts';
+export {
+  ExpressionType,
+  Expression,
+  RangeReferenceRelative,
+} from './api-expression-types.ts';
 export { evaluateFormula, evaluateFormulaAsync } from './api-context.ts';
 export { expressionToFormula } from './api-expression-decode.ts';
 export { formulaToRanges } from './api-ranges.ts';
@@ -24,7 +44,15 @@ export { goalSeek } from './api-goal-seek.ts';
 export { rangeToFormula, rangesToFormula } from './api-range-format.ts';
 export { formulaToExpression } from './api-expression-materialize.ts';
 export { CalcArray, CalcError } from './values.ts';
-export { AsyncEvaluateContext, AsyncFunction, AsyncFunctionEvaluateMode, Function, defineGlobalCustomFunction, findGlobalFunction, removeGlobalFunction } from './functions-api.ts';
+export {
+  AsyncEvaluateContext,
+  AsyncFunction,
+  AsyncFunctionEvaluateMode,
+  Function,
+  defineGlobalCustomFunction,
+  findGlobalFunction,
+  removeGlobalFunction,
+} from './functions-api.ts';
 export { translateRefs } from './parser.ts';
 export { isError } from './values.ts';
 

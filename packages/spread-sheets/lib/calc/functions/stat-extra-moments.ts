@@ -2,7 +2,11 @@ export function mean(values: number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
-export function varianceOf(values: number[]): { variance: number; mean: number; ss: number } {
+export function varianceOf(values: number[]): {
+  variance: number;
+  mean: number;
+  ss: number;
+} {
   const average = mean(values);
   let ss = 0;
   for (const value of values) ss += (value - average) ** 2;

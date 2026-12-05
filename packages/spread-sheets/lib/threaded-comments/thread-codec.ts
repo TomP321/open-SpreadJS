@@ -7,13 +7,18 @@ export function serializeThreads(manager: ThreadedCommentManager): JsonRecord {
   const result: JsonRecord = {};
   for (const thread of manager.all()) {
     // Each row slot is populated here with a column-keyed record.
-    const byRow = (result[String(thread.row())] as JsonRecord | undefined) ?? (result[String(thread.row())] = {});
+    const byRow =
+      (result[String(thread.row())] as JsonRecord | undefined) ??
+      (result[String(thread.row())] = {});
     byRow[String(thread.col())] = thread.toJSON();
   }
   return result;
 }
 
-export function deserializeThreads(manager: ThreadedCommentManager, data: JsonRecord): void {
+export function deserializeThreads(
+  manager: ThreadedCommentManager,
+  data: JsonRecord,
+): void {
   const state = managerState(manager);
   state.threads.clear();
   for (const [rowKey, byCol] of Object.entries(data ?? {})) {

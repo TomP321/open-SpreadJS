@@ -4,11 +4,21 @@ import { SubtotalType } from './types.ts';
 // layout geometry helpers
 
 export function missingText(options: IPivotTableOption): string {
-  if (options.showMissing && options.missingCaption !== undefined && options.missingCaption !== '') return String(options.missingCaption);
+  if (
+    options.showMissing &&
+    options.missingCaption !== undefined &&
+    options.missingCaption !== ''
+  )
+    return String(options.missingCaption);
   return '';
 }
 
-export function aggregateRows(cache: PivotCache, rows: number[], sourceName: string, subtotal: SubtotalType): number | null {
+export function aggregateRows(
+  cache: PivotCache,
+  rows: number[],
+  sourceName: string,
+  subtotal: SubtotalType,
+): number | null {
   const index = cache.fieldIndex.get(sourceName);
   if (index === undefined) return null;
   const aggregator = new Aggregator();
@@ -19,6 +29,7 @@ export function aggregateRows(cache: PivotCache, rows: number[], sourceName: str
 
 /** The trial stores aggregated values with 14 significant digits. */
 export function roundPivotValue(value: number): number {
-  if (!Number.isFinite(value) || value === 0 || Number.isInteger(value)) return value;
+  if (!Number.isFinite(value) || value === 0 || Number.isInteger(value))
+    return value;
   return Number(value.toPrecision(14));
 }

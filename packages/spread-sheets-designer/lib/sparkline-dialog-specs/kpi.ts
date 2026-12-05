@@ -13,7 +13,10 @@ export const kpiSpecs: Record<string, SparkDialogSpec> = {
       { key: 'forecast', label: 'Forecast:', kind: 'text', def: '0' },
       { key: 'tickUnit', label: 'TickUnit:', kind: 'text', def: '0' },
     ],
-    args: (v) => ['measure', 'target', 'maxi', 'good', 'bad', 'forecast', 'tickUnit'].map((key) => raw(v, key)),
+    args: (v) =>
+      ['measure', 'target', 'maxi', 'good', 'bad', 'forecast', 'tickUnit'].map(
+        (key) => raw(v, key),
+      ),
   },
   GAUGEKPISPARKLINE: {
     title: 'GaugeKPISparkline Setting',
@@ -30,7 +33,21 @@ export const kpiSpecs: Record<string, SparkDialogSpec> = {
       { key: 'radiusRatio', label: 'RadiusRatio:', kind: 'text', def: '0' },
     ],
     // Slots 5..9 (the label fonts/colors) stay empty, like the trial's formula.
-    args: (v) => [raw(v, 'targetValue'), raw(v, 'currentValue'), raw(v, 'minValue'), raw(v, 'maxValue'), raw(v, 'showLabel'), '', '', '', '', '', raw(v, 'minAngle'), raw(v, 'maxAngle'), raw(v, 'radiusRatio')],
+    args: (v) => [
+      raw(v, 'targetValue'),
+      raw(v, 'currentValue'),
+      raw(v, 'minValue'),
+      raw(v, 'maxValue'),
+      raw(v, 'showLabel'),
+      '',
+      '',
+      '',
+      '',
+      '',
+      raw(v, 'minAngle'),
+      raw(v, 'maxAngle'),
+      raw(v, 'radiusRatio'),
+    ],
   },
   PROGRESSSPARKLINE: {
     title: 'ProgressSparkline Setting',

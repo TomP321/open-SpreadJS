@@ -3,7 +3,8 @@ export const pivotLayoutControlMethods = {
   autoFitColumn(): void {
     if (!this.layoutModel || !this.sheet.setColumnWidth) return;
     const maxCol = this.col + this.layoutModel.colCount;
-    const width = (text: string): number => Math.min(400, Math.max(40, Math.round(String(text).length * 7.2 + 12)));
+    const width = (text: string): number =>
+      Math.min(400, Math.max(40, Math.round(String(text).length * 7.2 + 12)));
     for (let col = this.col; col < maxCol; col++) {
       let best = 0;
       for (const cell of this.layoutModel.cells)
@@ -14,15 +15,24 @@ export const pivotLayoutControlMethods = {
       if (best > 0) this.sheet.setColumnWidth(col, best);
     }
   },
-  suspendLayout(): void { this.suspendCount++; },
+  suspendLayout(): void {
+    this.suspendCount++;
+  },
   resumeLayout(): void {
     if (this.suspendCount > 0) this.suspendCount--;
-    if (this.suspendCount === 0 && this._stale) { this._stale = false; this._apply(); }
+    if (this.suspendCount === 0 && this._stale) {
+      this._stale = false;
+      this._apply();
+    }
   },
   /** @internal anchor position (grid coordinates). */
-  _position(): { row: number; col: number } { return { row: this.row, col: this.col }; },
+  _position(): { row: number; col: number } {
+    return { row: this.row, col: this.col };
+  },
   /** @internal workbook cache id (trial `pivotCaches` numbering). */
-  _setCacheId(id: number): void { this.cacheId = String(id); },
+  _setCacheId(id: number): void {
+    this.cacheId = String(id);
+  },
 } satisfies ThisType<PivotTableState>;
 export interface PivotLayoutControlApi {
   /** Stima in pixel la larghezza delle colonne di output dal testo renderizzato; modifica la larghezza delle colonne del foglio. */

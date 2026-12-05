@@ -1,6 +1,6 @@
-import type { DesignerApi as Designer } from "../../designer-api.ts";
-import type { IButtonGroup, ICommandGroup } from "../../types.ts";
-import { currentRibbon } from "../../app-helpers.ts";
+import type { DesignerApi as Designer } from '../../designer-api.ts';
+import type { IButtonGroup, ICommandGroup } from '../../types.ts';
+import { currentRibbon } from '../../app-helpers.ts';
 
 export function findGroup(
   designer: Designer,
@@ -20,11 +20,12 @@ export function findNode(
   commandName: string,
 ): ICommandGroup | string | undefined {
   const { panels } = currentRibbon(designer);
-  const root = panels.find((panel) => panel.id === designer.activeTab) ?? panels[0];
+  const root =
+    panels.find((panel) => panel.id === designer.activeTab) ?? panels[0];
   let found: ICommandGroup | string | undefined;
   const walk = (node: ICommandGroup | string): void => {
     if (found) return;
-    if (typeof node === "string") {
+    if (typeof node === 'string') {
       if (node === commandName) found = node;
       return;
     }

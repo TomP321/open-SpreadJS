@@ -27,7 +27,12 @@ export const STAT_EXTRA_GAMMA_FUNCTIONS: DefinedFunction[] = [
       return normalizeNumber(sum);
     }
     return normalizeNumber(
-      Math.exp((alpha - 1) * Math.log(x) - x / beta - lgamma(alpha) - alpha * Math.log(beta)),
+      Math.exp(
+        (alpha - 1) * Math.log(x) -
+          x / beta -
+          lgamma(alpha) -
+          alpha * Math.log(beta),
+      ),
     );
   }),
   define('GAMMAINV', 3, 3, (args) => {

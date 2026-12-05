@@ -9,10 +9,16 @@ function expressionToAst(expression: unknown): unknown {
   if (record._node) return record._node;
   const type = Number(record.type);
   // Legacy expression arguments are array-shaped; retain their existing map semantics.
-  const args = (record.arguments as unknown[] | undefined)?.map(expressionToAst);
+  const args = (record.arguments as unknown[] | undefined)?.map(
+    expressionToAst,
+  );
   switch (type) {
     case 2:
-      return { kind: 'number', value: Number(record.value), raw: String(record.value) };
+      return {
+        kind: 'number',
+        value: Number(record.value),
+        raw: String(record.value),
+      };
     case 3:
       return { kind: 'string', value: String(record.value) };
     case 4:
@@ -50,14 +56,24 @@ function expressionToAst(expression: unknown): unknown {
         const callee = expressionToAst(record.callee);
         return callee ? { kind: 'call', callee, args } : undefined;
       }
-      return { kind: 'function', name: String(record.functionName ?? ''), args: args ?? [] };
+      return {
+        kind: 'function',
+        name: String(record.functionName ?? ''),
+        args: args ?? [],
+      };
     }
     case 9: {
       const operator = String(record.operator ?? '');
-      const argument = record.argument ? expressionToAst(record.argument) : undefined;
-      if (argument && (operator === '-' || operator === '+' || operator === '@'))
+      const argument = record.argument
+        ? expressionToAst(record.argument)
+        : undefined;
+      if (
+        argument &&
+        (operator === '-' || operator === '+' || operator === '@')
+      )
         return { kind: 'unary', op: operator, operand: argument };
-      if (argument && operator === '%') return { kind: 'percent', operand: argument };
+      if (argument && operator === '%')
+        return { kind: 'percent', operand: argument };
       if (operator === ',') return { kind: 'union', parts: args ?? [] };
       const left = record.left ? expressionToAst(record.left) : undefined;
       const right = record.right ? expressionToAst(record.right) : undefined;
@@ -67,7 +83,9 @@ function expressionToAst(expression: unknown): unknown {
       return { kind: 'binary', op: operator, left, right };
     }
     case 10: {
-      const inner = record.argument ? expressionToAst(record.argument) : undefined;
+      const inner = record.argument
+        ? expressionToAst(record.argument)
+        : undefined;
       return inner ? { kind: 'paren', inner } : undefined;
     }
     default:

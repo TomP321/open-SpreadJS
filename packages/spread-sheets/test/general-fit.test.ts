@@ -13,7 +13,8 @@ const { GeneralFormatter } = GC.Spread.Formatter;
 
 /** Fixed 10 px per character: the candidate strings themselves carry the algorithm. */
 const measure = (text: string): number => text.length * 10;
-const fit = (value: number, base: string, chars: number): string | null => generalFitText(value, base, chars * 10, measure);
+const fit = (value: number, base: string, chars: number): string | null =>
+  generalFitText(value, base, chars * 10, measure);
 
 afterEach(() => {
   CultureManager.culture('en-us');
@@ -97,8 +98,12 @@ describe('General uses the culture separators (supervisor 2b)', () => {
   it('formats General with `,` decimals under it-it and `.` under en-us', () => {
     expect(CultureManager.culture('it-it')).toBe('it-IT');
     expect(new GeneralFormatter('General').format(396.5)).toBe('396,5');
-    expect(new GeneralFormatter('General').format(-0.2222222)).toBe('-0,2222222');
-    expect(new GeneralFormatter('General').format(1.2345e-12)).toBe('1,2345e-12');
+    expect(new GeneralFormatter('General').format(-0.2222222)).toBe(
+      '-0,2222222',
+    );
+    expect(new GeneralFormatter('General').format(1.2345e-12)).toBe(
+      '1,2345e-12',
+    );
     expect(generalNumberText(396.5)).toBe('396,5');
     expect(new GeneralFormatter('#,##0.00').format(1234.5)).toBe('1.234,50');
     CultureManager.culture('en-us');

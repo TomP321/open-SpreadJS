@@ -9,11 +9,21 @@ export function pickFile(accept: string): Promise<File | null> {
     input.className = 'gc-designer-file-input';
     input.style.display = 'none';
     document.body.appendChild(input);
-    const finish = (file: File | null): void => { input.remove(); resolve(file); };
+    const finish = (file: File | null): void => {
+      input.remove();
+      resolve(file);
+    };
     input.onchange = () => finish(input.files?.[0] ?? null);
     // A cancelled picker fires no event at all in most browsers; focus-return
     // cleanup keeps the backstage usable (resolve(null)) after the dialog closes.
-    window.addEventListener('focus', () => setTimeout(() => { if (!input.files?.length) finish(null); }, 1500), { once: true });
+    window.addEventListener(
+      'focus',
+      () =>
+        setTimeout(() => {
+          if (!input.files?.length) finish(null);
+        }, 1500),
+      { once: true },
+    );
     input.click();
   });
 }

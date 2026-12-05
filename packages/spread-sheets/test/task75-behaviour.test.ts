@@ -9,7 +9,10 @@ const { Workbook, Range } = SS;
 const { ChartType } = SS.Charts;
 
 /** The sweep fixture sheet `Data`: header row + four numeric rows, F = Total. */
-function fixture(): { wb: InstanceType<typeof Workbook>; sheet: ReturnType<InstanceType<typeof Workbook>['getActiveSheet']> } {
+function fixture(): {
+  wb: InstanceType<typeof Workbook>;
+  sheet: ReturnType<InstanceType<typeof Workbook>['getActiveSheet']>;
+} {
   const wb = new Workbook();
   const sheet = wb.getActiveSheet();
   sheet.name('Data');
@@ -24,8 +27,19 @@ function fixture(): { wb: InstanceType<typeof Workbook>; sheet: ReturnType<Insta
 }
 
 function chartSpace(chart: unknown): Record<string, never> {
-  return (chart as { toJSON(): { shapeData: { graphicFrame: { graphic: { graphicData: { chart: { chartSpace: Record<string, never> } } } } } } })
-    .toJSON().shapeData.graphicFrame.graphic.graphicData.chart.chartSpace;
+  return (
+    chart as {
+      toJSON(): {
+        shapeData: {
+          graphicFrame: {
+            graphic: {
+              graphicData: { chart: { chartSpace: Record<string, never> } };
+            };
+          };
+        };
+      };
+    }
+  ).toJSON().shapeData.graphicFrame.graphic.graphicData.chart.chartSpace;
 }
 
 describe('TASK 75 r5 filter restore', () => {
@@ -35,7 +49,13 @@ describe('TASK 75 r5 filter restore', () => {
     const { sheet } = fixture();
     const filter = new SS.Filter.HideRowFilter(new Range(0, 1, 5, 4));
     sheet.rowFilter(filter);
-    filter.addFilterItem(0, new SS.ConditionalFormatting.Condition(1, { compareType: 0, expected: 135 }));
+    filter.addFilterItem(
+      0,
+      new SS.ConditionalFormatting.Condition(1, {
+        compareType: 0,
+        expected: 135,
+      }),
+    );
     filter.filter(0);
     expect(sheet.toJSON().rows).toBeDefined();
     filter.reset();
@@ -47,7 +67,13 @@ describe('TASK 75 r5 filter restore', () => {
     const { sheet } = fixture();
     const filter = new SS.Filter.HideRowFilter(new Range(0, 1, 5, 4));
     sheet.rowFilter(filter);
-    filter.addFilterItem(0, new SS.ConditionalFormatting.Condition(1, { compareType: 0, expected: 135 }));
+    filter.addFilterItem(
+      0,
+      new SS.ConditionalFormatting.Condition(1, {
+        compareType: 0,
+        expected: 135,
+      }),
+    );
     filter.filter(0);
     filter.unfilter();
     expect(sheet.toJSON().rows).toBeUndefined();
@@ -68,21 +94,52 @@ describe('TASK 75 r5 bubble chart over one cell', () => {
     // Trial (bubbleChart gallery item on a single cell): `ser.length` 1, yVal the cell,
     // sizes the literal 1 — ours produced no series at all.
     const { sheet } = fixture();
-    const chart = sheet.charts.add('Bubble', ChartType.bubble, 350, 20, 300, 200, 'B2');
-    const groups = (chartSpace(chart).chart as { plotArea: { chartGroups: Record<string, never>[] } }).plotArea.chartGroups;
+    const chart = sheet.charts.add(
+      'Bubble',
+      ChartType.bubble,
+      350,
+      20,
+      300,
+      200,
+      'B2',
+    );
+    const groups = (
+      chartSpace(chart).chart as {
+        plotArea: { chartGroups: Record<string, never>[] };
+      }
+    ).plotArea.chartGroups;
     expect(groups[0].chartType).toBe(3);
     const ser = groups[0].ser as Record<string, never>[];
     expect(ser).toHaveLength(1);
     expect(ser[0].xVal).toBeUndefined();
-    expect((ser[0].yVal as { numRef: { f: string } }).numRef.f).toBe('Data!$B$2');
-    expect((ser[0].bubbleSize as { numLit: { ptCount: number; pt: string[] } }).numLit).toMatchObject({ ptCount: 1, pt: ['1'] });
-    expect((ser[0].spPr as { solidFill: unknown }).solidFill).toEqual({ schemeClr: { val: 4 } });
+    expect((ser[0].yVal as { numRef: { f: string } }).numRef.f).toBe(
+      'Data!$B$2',
+    );
+    expect(
+      (ser[0].bubbleSize as { numLit: { ptCount: number; pt: string[] } })
+        .numLit,
+    ).toMatchObject({ ptCount: 1, pt: ['1'] });
+    expect((ser[0].spPr as { solidFill: unknown }).solidFill).toEqual({
+      schemeClr: { val: 4 },
+    });
   });
 
   it('still writes xVal when the range carries a category column', () => {
     const { sheet } = fixture();
-    const chart = sheet.charts.add('Bubble2', ChartType.bubble, 350, 20, 300, 200, 'A1:C5');
-    const groups = (chartSpace(chart).chart as { plotArea: { chartGroups: Record<string, never>[] } }).plotArea.chartGroups;
+    const chart = sheet.charts.add(
+      'Bubble2',
+      ChartType.bubble,
+      350,
+      20,
+      300,
+      200,
+      'A1:C5',
+    );
+    const groups = (
+      chartSpace(chart).chart as {
+        plotArea: { chartGroups: Record<string, never>[] };
+      }
+    ).plotArea.chartGroups;
     const ser = groups[0].ser as Record<string, never>[];
     expect(ser.length).toBeGreaterThan(0);
     expect(ser[0].xVal).toBeDefined();
@@ -97,18 +154,52 @@ describe('TASK 75 r5 stock series-count validation', () => {
     // Trial probe `.probe/t75r5/p4.json`: HLC accepts A1:D5 (3 series) and refuses B2 (1),
     // A1:C5 (2) and A1:E5 (4); ours only validated the OHLC families.
     const { sheet } = fixture();
-    const add = (range: string) => () => sheet.charts.add('C' + range, ChartType.stockHLC, 350, 20, 300, 200, range);
+    const add = (range: string) => () =>
+      sheet.charts.add(
+        'C' + range,
+        ChartType.stockHLC,
+        350,
+        20,
+        300,
+        200,
+        range,
+      );
     expect(add('B2')).toThrow(message('high price, low price, closing price'));
-    expect(add('A1:C5')).toThrow(message('high price, low price, closing price'));
-    expect(add('A1:E5')).toThrow(message('high price, low price, closing price'));
+    expect(add('A1:C5')).toThrow(
+      message('high price, low price, closing price'),
+    );
+    expect(add('A1:E5')).toThrow(
+      message('high price, low price, closing price'),
+    );
     expect(add('A1:D5')).not.toThrow();
   });
 
   it('rejects an OHLC range with too MANY series as well', () => {
     const { sheet } = fixture();
-    expect(() => sheet.charts.add('C2', ChartType.stockOHLC, 350, 20, 300, 200, 'A1:F5', 1))
-      .toThrow(message('opening price, high price, low price, closing price'));
-    expect(() => sheet.charts.add('C3', ChartType.stockOHLC, 350, 20, 300, 200, 'A1:E5', 1)).not.toThrow();
+    expect(() =>
+      sheet.charts.add(
+        'C2',
+        ChartType.stockOHLC,
+        350,
+        20,
+        300,
+        200,
+        'A1:F5',
+        1,
+      ),
+    ).toThrow(message('opening price, high price, low price, closing price'));
+    expect(() =>
+      sheet.charts.add(
+        'C3',
+        ChartType.stockOHLC,
+        350,
+        20,
+        300,
+        200,
+        'A1:E5',
+        1,
+      ),
+    ).not.toThrow();
   });
 });
 
@@ -117,14 +208,29 @@ describe('TASK 75 r5 gallery combo series styles', () => {
     // Measured for all three presets in `.probe/t75r5/p2.json`; `series().add()` alone does
     // NOT do this (`.probe/t75r5/p3.json`), so it is a property of the gallery preset.
     const { sheet } = fixture();
-    const chart = sheet.charts.add('Combo', ChartType.columnClustered, 350, 20, 300, 200, 'B2:E4');
+    const chart = sheet.charts.add(
+      'Combo',
+      ChartType.columnClustered,
+      350,
+      20,
+      300,
+      200,
+      'B2:E4',
+    );
     const series = chart.series();
     const built = series.get() as { yValues: string }[];
     series.remove(built.length - 1);
-    series.add({ yValues: built[built.length - 1].yValues, chartType: ChartType.line });
-    (chart as unknown as { _applyGalleryComboStyle(): void })._applyGalleryComboStyle();
+    series.add({
+      yValues: built[built.length - 1].yValues,
+      chartType: ChartType.line,
+    });
+    (
+      chart as unknown as { _applyGalleryComboStyle(): void }
+    )._applyGalleryComboStyle();
     const space = chartSpace(chart);
-    const groups = (space.chart as { plotArea: { chartGroups: Record<string, never>[] } }).plotArea.chartGroups;
+    const groups = (
+      space.chart as { plotArea: { chartGroups: Record<string, never>[] } }
+    ).plotArea.chartGroups;
     expect((space.chart as { dispBlanksAs: number }).dispBlanksAs).toBe(1);
     const bar = groups[0].ser as Record<string, never>[];
     expect(bar[0].spPr).toEqual({
@@ -132,25 +238,56 @@ describe('TASK 75 r5 gallery combo series styles', () => {
       ln: { solidFill: { srgbClr: { val: [0, 0, 0] } }, w: 0, prstDash: 0 },
     });
     expect(bar[0].extLst).toEqual({
-      ext: [{
-        uri: '{6F2FDCE9-48DA-4B69-8628-5D25D57E5C99}',
-        dataObject: { extDataType: 0, spPr: { solidFill: { srgbClr: { val: [255, 255, 255] } }, ln: { noFill: true } } },
-      }],
+      ext: [
+        {
+          uri: '{6F2FDCE9-48DA-4B69-8628-5D25D57E5C99}',
+          dataObject: {
+            extDataType: 0,
+            spPr: {
+              solidFill: { srgbClr: { val: [255, 255, 255] } },
+              ln: { noFill: true },
+            },
+          },
+        },
+      ],
     });
     const line = groups[1].ser as Record<string, never>[];
-    expect(line[0].spPr).toEqual({ solidFill: { schemeClr: { val: 6 } }, ln: { w: 2 } });
+    expect(line[0].spPr).toEqual({
+      solidFill: { schemeClr: { val: 6 } },
+      ln: { w: 2 },
+    });
     expect(line[0].extLst).toBeUndefined();
   });
 
   it('gives an AREA first group the black line but no dataObject extension', () => {
     // comboChartColumnAndArea: group 0 is areaStacked — `ln` only, the bar group carries the extLst.
     const { sheet } = fixture();
-    const chart = sheet.charts.add('Combo2', ChartType.areaStacked, 350, 20, 300, 200, 'B2:E4');
-    (chart as unknown as { _applyGalleryComboStyle(): void })._applyGalleryComboStyle();
-    const groups = (chartSpace(chart).chart as { plotArea: { chartGroups: Record<string, never>[] } }).plotArea.chartGroups;
+    const chart = sheet.charts.add(
+      'Combo2',
+      ChartType.areaStacked,
+      350,
+      20,
+      300,
+      200,
+      'B2:E4',
+    );
+    (
+      chart as unknown as { _applyGalleryComboStyle(): void }
+    )._applyGalleryComboStyle();
+    const groups = (
+      chartSpace(chart).chart as {
+        plotArea: { chartGroups: Record<string, never>[] };
+      }
+    ).plotArea.chartGroups;
     const area = groups[0].ser as Record<string, never>[];
-    expect((area[0].spPr as Record<string, never>).ln).toEqual({ solidFill: { srgbClr: { val: [0, 0, 0] } }, w: 0, prstDash: 0 });
+    expect((area[0].spPr as Record<string, never>).ln).toEqual({
+      solidFill: { srgbClr: { val: [0, 0, 0] } },
+      w: 0,
+      prstDash: 0,
+    });
     expect(area[0].extLst).toBeUndefined();
-    expect((chartSpace(chart).chart as { dispBlanksAs: number }).dispBlanksAs).toBe(1);
+    expect(
+      (chartSpace(chart).chart as { dispBlanksAs: number }).dispBlanksAs,
+    ).toBe(1);
   });
 });

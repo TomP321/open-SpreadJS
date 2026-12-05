@@ -10,15 +10,29 @@ import { emptyTableTheme } from '../core-internals.ts';
 export function clearTableStyleOfSelection(designer: Designer): void {
   const sheet = activeSheet(designer);
   const bounds = selectionBounds(sheet);
-  const table = sheet.tables.all().find((item) => item.range().contains(Math.max(0, bounds.row), Math.max(0, bounds.col)));
+  const table = sheet.tables
+    .all()
+    .find((item) =>
+      item.range().contains(Math.max(0, bounds.row), Math.max(0, bounds.col)),
+    );
   if (!table) {
     /* TASK 144 (battery `clearTableStyle`): the created table spans the SELECTION exactly
      * (`rowCount: 5`, no current-region growth), unlike the Format-as-Table galleries. */
-    const row = Math.max(0, bounds.row), col = Math.max(0, bounds.col);
-    const rowCount = Math.max(1, bounds.rowCount), colCount = Math.max(1, bounds.colCount);
-    let name = 'Table1', i = 1;
+    const row = Math.max(0, bounds.row),
+      col = Math.max(0, bounds.col);
+    const rowCount = Math.max(1, bounds.rowCount),
+      colCount = Math.max(1, bounds.colCount);
+    let name = 'Table1',
+      i = 1;
     while (sheet.tables.findByName(name)) name = `Table${++i}`;
-    const created = sheet.tables.add(name, row, col, rowCount, colCount, 'medium2');
+    const created = sheet.tables.add(
+      name,
+      row,
+      col,
+      rowCount,
+      colCount,
+      'medium2',
+    );
     created?.showResizeHandle?.(true);
     designer.invalidate();
     return;

@@ -72,4 +72,12 @@ export interface LanguagePackage {
   readonly localToEnglish: ReadonlyMap<string, string>;
 }
 
-export { registerCalcLanguagePackage, addCalcLanguagePackageDescriptions, getCalcLanguagePackage, registeredCalcLanguagePackageNames, languagePackages, getActiveCalcLanguagePackage, resetCalcLanguagePackages } from './language-package-registry.ts';
+export {
+  registerCalcLanguagePackage,
+  addCalcLanguagePackageDescriptions,
+  getCalcLanguagePackage,
+  registeredCalcLanguagePackageNames,
+  languagePackages,
+  getActiveCalcLanguagePackage,
+  resetCalcLanguagePackages,
+} from './language-package-registry.ts';

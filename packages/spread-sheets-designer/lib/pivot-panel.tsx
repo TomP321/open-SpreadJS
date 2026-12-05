@@ -32,9 +32,15 @@ export const PivotFieldListPanel: FC = () => {
   return (
     <PanelFrame
       pane="gc-designer-pivot-table-panel"
-      closeLabel={resolveText('${res.panels.close}', designer.resources) || 'Close'}
+      closeLabel={
+        resolveText('${res.panels.close}', designer.resources) || 'Close'
+      }
       onClose={handleClose}
-      style={designer.pivotFieldListOpen && dockPaneVisible(designer, 'pivot') ? undefined : { display: 'none' }}
+      style={
+        designer.pivotFieldListOpen && dockPaneVisible(designer, 'pivot')
+          ? undefined
+          : { display: 'none' }
+      }
     >
       <div className="gc-designer-pivot-table-fields" ref={releaseHost}>
         <div className="gc-designer-pivot-table-fields-host" ref={attachHost} />

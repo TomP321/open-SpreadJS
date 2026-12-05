@@ -7,12 +7,17 @@ import { getPath } from '../features/binding.ts';
  * path (TASK 132 trial `t132-s4`: the official dirty-report item carries both the
  * `customer` object and a flat `customer.name` entry).
  */
-export function boundView(sheet: Worksheet, row: number): Record<string, unknown> {
+export function boundView(
+  sheet: Worksheet,
+  row: number,
+): Record<string, unknown> {
   const record = sheet.source?.[row];
-  const view: Record<string, unknown> = record && typeof record === 'object' ? { ...record } : {};
+  const view: Record<string, unknown> =
+    record && typeof record === 'object' ? { ...record } : {};
   for (const [, column] of sheet.boundColumns) {
     const columnName = column.name;
-    if (typeof column.value === 'function') view[columnName] = column.value(record) ?? null;
+    if (typeof column.value === 'function')
+      view[columnName] = column.value(record) ?? null;
     else if (record === undefined) view[columnName] = null;
     else view[columnName] = getPath(record, column.name) ?? null;
   }
@@ -43,7 +48,9 @@ export function getDataItem(sheet: Worksheet, row: number): unknown {
   // column shows its computed result) — the live record is never written by the read.
   if (item !== undefined && item !== null) {
     // Keep the original in-operator semantics for bound records supplied by consumers.
-    const missing = [...sheet.boundColumns.values()].filter((column) => !(column.name in (item as object)));
+    const missing = [...sheet.boundColumns.values()].filter(
+      (column) => !(column.name in (item as object)),
+    );
     return missing.length ? boundView(sheet, row) : item;
   }
   if (item === null) return item;
@@ -57,7 +64,10 @@ export function getDataItem(sheet: Worksheet, row: number): unknown {
  * when nothing is bound or the index is outside the sheet, `undefined` when the
  * column exists but carries no data column (trial-verified distinction).
  */
-export function getDataColumnName(sheet: Worksheet, column: number): string | null | undefined {
+export function getDataColumnName(
+  sheet: Worksheet,
+  column: number,
+): string | null | undefined {
   if (!boundItems(sheet)) return null;
   if (column < 0 || column >= sheet.getColumnCount()) return null;
   return sheet.boundColumns.get(column)?.name ?? undefined;

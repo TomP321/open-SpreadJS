@@ -16,7 +16,7 @@
  *    pattern with its own punctuation: "#.##0,00" -> "1.234,50", "0,00%" -> "18,99%", while a
  *    canonical "#,##0.00" stays "1.234,50" — so dialog output and hand-written code agree.
  */
- 
+
 import { afterEach, describe, expect, it } from 'vitest';
 import { GeneralFormatter } from '../lib/formatter.ts';
 import { CultureManager } from '../lib/culture.ts';
@@ -44,14 +44,19 @@ describe('TASK 116 number-format codes (trial measurements)', () => {
       ['0,00;-0,00', -1234.5, '-1,235'],
     ];
     for (const [format, value, expected] of cases)
-      expect(new GeneralFormatter(format).format(value), `${format} ${value}`).toBe(expected);
+      expect(
+        new GeneralFormatter(format).format(value),
+        `${format} ${value}`,
+      ).toBe(expected);
   });
 
   it('counts a comma inside the fractional part as extra decimal places', () => {
     expect(new GeneralFormatter('0.00,00').format(1234.5)).toBe('1234.5000');
     expect(new GeneralFormatter('0.00,0').format(12.34567)).toBe('12.346');
     expect(new GeneralFormatter('0.0,00').format(1234.5)).toBe('1234.500');
-    expect(new GeneralFormatter('#,##0.00,00').format(1234.5)).toBe('1,234.5000');
+    expect(new GeneralFormatter('#,##0.00,00').format(1234.5)).toBe(
+      '1,234.5000',
+    );
     // Excel scaling commas are untouched.
     expect(new GeneralFormatter('0.0,,').format(1234567)).toBe('1.2');
   });
@@ -87,7 +92,9 @@ describe('TASK 116 Italian notation under it-IT', () => {
     expect(new GeneralFormatter('#,##0').format(1234.5)).toBe('1.235');
     expect(new GeneralFormatter('#,##0').format(-1234)).toBe('-1.234');
     expect(new GeneralFormatter('0.00%').format(0.1234)).toBe('12,34%');
-    expect(new GeneralFormatter('[$€-410] #,##0.00').format(1234.5)).toBe('€ 1.234,50');
+    expect(new GeneralFormatter('[$€-410] #,##0.00').format(1234.5)).toBe(
+      '€ 1.234,50',
+    );
     expect(new GeneralFormatter('0.00').format(1234.5)).toBe('1234,50');
   });
 });

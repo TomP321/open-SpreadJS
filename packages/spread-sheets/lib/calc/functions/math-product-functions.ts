@@ -1,5 +1,13 @@
 import { define, type DefinedFunction } from './common.ts';
-import { CalcArray, error, ErrorCode, ScalarValue, isError, parseNumberText, normalizeNumber } from '../values.ts';
+import {
+  CalcArray,
+  error,
+  ErrorCode,
+  ScalarValue,
+  isError,
+  parseNumberText,
+  normalizeNumber,
+} from '../values.ts';
 import { applyProduct, pairAggregate } from './math-products.ts';
 import { raiseError } from '../evaluate.ts';
 import { criteriaSum } from './math-criteria.ts';
@@ -16,7 +24,8 @@ export const MATH_PRODUCT_FUNCTIONS: DefinedFunction[] = [
       }
       const rows = result.rowCount;
       const cols = result.colCount;
-      if (array.rowCount !== rows || array.colCount !== cols) return error(ErrorCode.value);
+      if (array.rowCount !== rows || array.colCount !== cols)
+        return error(ErrorCode.value);
       const product: ScalarValue[][] = [];
       for (let r = 0; r < rows; r++) {
         const row: ScalarValue[] = [];
@@ -42,7 +51,13 @@ export const MATH_PRODUCT_FUNCTIONS: DefinedFunction[] = [
   }),
   define('SUMIF', 2, 3, (args, ctx) => criteriaSum(args, ctx, 'sum')),
   define('SUMIFS', 3, 255, (args, ctx) => multiCriteria(args, ctx, 'sum')),
-  define('SUMX2MY2', 2, 2, (args, ctx) => pairAggregate(args, ctx, (a, b) => a * a - b * b)),
-  define('SUMX2PY2', 2, 2, (args, ctx) => pairAggregate(args, ctx, (a, b) => a * a + b * b)),
-  define('SUMXMY2', 2, 2, (args, ctx) => pairAggregate(args, ctx, (a, b) => (a - b) * (a - b))),
+  define('SUMX2MY2', 2, 2, (args, ctx) =>
+    pairAggregate(args, ctx, (a, b) => a * a - b * b),
+  ),
+  define('SUMX2PY2', 2, 2, (args, ctx) =>
+    pairAggregate(args, ctx, (a, b) => a * a + b * b),
+  ),
+  define('SUMXMY2', 2, 2, (args, ctx) =>
+    pairAggregate(args, ctx, (a, b) => (a - b) * (a - b)),
+  ),
 ];

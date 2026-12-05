@@ -15,9 +15,15 @@ interface CommandPaletteResultsProps {
   onRun: (item: PaletteEntry) => void;
 }
 
-export const CommandPaletteResults: FC<CommandPaletteResultsProps> = ({ groups, activeIndex, onHighlight, onRun }) => {
+export const CommandPaletteResults: FC<CommandPaletteResultsProps> = ({
+  groups,
+  activeIndex,
+  onHighlight,
+  onRun,
+}) => {
   const { resources } = useDesigner();
-  const label = resolveText('${res.panels.commandPalette}', resources) || 'Command Palette';
+  const label =
+    resolveText('${res.panels.commandPalette}', resources) || 'Command Palette';
   let offset = 0;
   const groupsWithOffsets = groups.map((group) => {
     const startIndex = offset;
@@ -25,7 +31,13 @@ export const CommandPaletteResults: FC<CommandPaletteResultsProps> = ({ groups, 
     return { group, startIndex };
   });
   return (
-    <Flex vertical gap="small" role="listbox" aria-label={label} className="gc-command-palette-list">
+    <Flex
+      vertical
+      gap="small"
+      role="listbox"
+      aria-label={label}
+      className="gc-command-palette-list"
+    >
       {groupsWithOffsets.map(({ group, startIndex }) => (
         <PaletteResultGroup key={group.label} label={group.label}>
           {group.items.map((item, offset) => (

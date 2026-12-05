@@ -3,12 +3,24 @@ import { Value, error, ErrorCode } from '../values.ts';
 import { complexArg, formatComplex } from './engineering-complex.ts';
 import { define, type DefinedFunction } from './common.ts';
 
-function complexSin(value: { re: number; im: number }): { re: number; im: number } {
-  return { re: Math.sin(value.re) * Math.cosh(value.im), im: Math.cos(value.re) * Math.sinh(value.im) };
+function complexSin(value: { re: number; im: number }): {
+  re: number;
+  im: number;
+} {
+  return {
+    re: Math.sin(value.re) * Math.cosh(value.im),
+    im: Math.cos(value.re) * Math.sinh(value.im),
+  };
 }
 
-function complexCos(value: { re: number; im: number }): { re: number; im: number } {
-  return { re: Math.cos(value.re) * Math.cosh(value.im), im: -Math.sin(value.re) * Math.sinh(value.im) };
+function complexCos(value: { re: number; im: number }): {
+  re: number;
+  im: number;
+} {
+  return {
+    re: Math.cos(value.re) * Math.cosh(value.im),
+    im: -Math.sin(value.re) * Math.sinh(value.im),
+  };
 }
 
 function complexTrig(
@@ -33,17 +45,29 @@ export const ENGINEERING_COMPLEX_TRIG_FUNCTIONS: DefinedFunction[] = [
     const sin = complexSin(value);
     const cos = complexCos(value);
     const denominator = cos.re * cos.re + cos.im * cos.im;
-    return formatComplex((sin.re * cos.re + sin.im * cos.im) / denominator, (sin.im * cos.re - sin.re * cos.im) / denominator, value.suffix);
+    return formatComplex(
+      (sin.re * cos.re + sin.im * cos.im) / denominator,
+      (sin.im * cos.re - sin.re * cos.im) / denominator,
+      value.suffix,
+    );
   }),
   define('IMSINH', 1, 1, (args) => {
     const value = complexArg(args, 0);
     if (!value) return error(ErrorCode.num);
-    return formatComplex(Math.sinh(value.re) * Math.cos(value.im), Math.cosh(value.re) * Math.sin(value.im), value.suffix);
+    return formatComplex(
+      Math.sinh(value.re) * Math.cos(value.im),
+      Math.cosh(value.re) * Math.sin(value.im),
+      value.suffix,
+    );
   }),
   define('IMCOSH', 1, 1, (args) => {
     const value = complexArg(args, 0);
     if (!value) return error(ErrorCode.num);
-    return formatComplex(Math.cosh(value.re) * Math.cos(value.im), Math.sinh(value.re) * Math.sin(value.im), value.suffix);
+    return formatComplex(
+      Math.cosh(value.re) * Math.cos(value.im),
+      Math.sinh(value.re) * Math.sin(value.im),
+      value.suffix,
+    );
   }),
   define('IMSEC', 1, 1, (args) => {
     const value = complexArg(args, 0);
@@ -57,7 +81,11 @@ export const ENGINEERING_COMPLEX_TRIG_FUNCTIONS: DefinedFunction[] = [
     const cos = complexCos(value);
     const denominator = cos.re * cos.re + cos.im * cos.im;
     if (denominator === 0) return error(ErrorCode.num);
-    return formatComplex(cos.re / denominator, -cos.im / denominator, value.suffix);
+    return formatComplex(
+      cos.re / denominator,
+      -cos.im / denominator,
+      value.suffix,
+    );
   }),
   define('IMCSC', 1, 1, (args) => {
     const value = complexArg(args, 0);
@@ -70,6 +98,10 @@ export const ENGINEERING_COMPLEX_TRIG_FUNCTIONS: DefinedFunction[] = [
     const sin = complexSin(value);
     const denominator = sin.re * sin.re + sin.im * sin.im;
     if (denominator === 0) return error(ErrorCode.num);
-    return formatComplex(sin.re / denominator, -sin.im / denominator, value.suffix);
+    return formatComplex(
+      sin.re / denominator,
+      -sin.im / denominator,
+      value.suffix,
+    );
   }),
 ];

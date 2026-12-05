@@ -14,13 +14,27 @@ import { writeIconSetJSON, readIconSetJSON } from './cf-icon-set-json.ts';
 export class IconSetRule extends ScaleRule {
   iconSet: number | string = 0;
   /** La selezione delle icone avviene nel calcolo della visualizzazione della raccolta, non nella condizione di stile. */
-  override evaluate(): Style | null { return null; }
+  override evaluate(): Style | null {
+    return null;
+  }
   criteria: IconCriterion[] = [];
   iconInfos: { iconSetType: number | string; iconIndex: number }[] = [];
   reverse = false;
   iconOnly = false;
   constructor(iconSetType: number | string, ranges: Range[]) {
-    super(RuleType.iconSetRule, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, undefined, ranges);
+    super(
+      RuleType.iconSetRule,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      ranges,
+    );
     this.iconSet = iconSetType;
     this.resetCriteria();
     // TASK 115: the trial's IconSetRule never exposes the scale slots (its icons use `iconCriteria`) —
@@ -39,14 +53,20 @@ export class IconSetRule extends ScaleRule {
   }
   private resetCriteria(): void {
     const count = iconCount(this.iconSet);
-    this.criteria = Array.from({ length: Math.max(0, count - 1) }, (_, index) => {
-      // TASK 134 (batt5b `icon_*.json`, TASK 149b re-probe): the API's default percentile
-      // boundaries are plain NUMBERS (33/67); the official DIALOG passes its widget text as
-      // formula strings ("=33"/"=67") — the Designer dialog sets those via `iconCriteria()`.
-      const boundary = Math.round(((index + 1) * 100) / count);
-      return new IconCriterion(true, 4, boundary);
-    });
-    this.iconInfos = Array.from({ length: count }, (_, index) => ({ iconSetType: this.iconSet, iconIndex: index }));
+    this.criteria = Array.from(
+      { length: Math.max(0, count - 1) },
+      (_, index) => {
+        // TASK 134 (batt5b `icon_*.json`, TASK 149b re-probe): the API's default percentile
+        // boundaries are plain NUMBERS (33/67); the official DIALOG passes its widget text as
+        // formula strings ("=33"/"=67") — the Designer dialog sets those via `iconCriteria()`.
+        const boundary = Math.round(((index + 1) * 100) / count);
+        return new IconCriterion(true, 4, boundary);
+      },
+    );
+    this.iconInfos = Array.from({ length: count }, (_, index) => ({
+      iconSetType: this.iconSet,
+      iconIndex: index,
+    }));
   }
   /** Crea un descrittore di icona usando un indice a partire da 0 nel set; non restituisce un’immagine. */
   static getIcon(iconSetType: number, iconIndex: number): unknown {
@@ -66,7 +86,9 @@ export class IconSetRule extends ScaleRule {
     return this;
   }
   /** @remarks Parziale: memorizza i descrittori per la serializzazione e il conteggio in ordine inverso, non per disegnare le singole icone. */
-  icons(iconInfos?: { iconSetType: number | string; iconIndex: number }[]): { iconSetType: number | string; iconIndex: number }[] | this {
+  icons(
+    iconInfos?: { iconSetType: number | string; iconIndex: number }[],
+  ): { iconSetType: number | string; iconIndex: number }[] | this {
     if (iconInfos === undefined) return this.iconInfos;
     this.iconInfos = iconInfos;
     return this;

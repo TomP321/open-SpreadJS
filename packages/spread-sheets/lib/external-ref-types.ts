@@ -3,7 +3,13 @@ export type ExternalSheetValues = Map<number, Map<number, unknown>>;
 
 export interface ExternalReferenceItem {
   target: { row: number; col: number; sheetName: string };
-  source: { row: number; col: number; rowCount: number; colCount: number; sheetName: string };
+  source: {
+    row: number;
+    col: number;
+    rowCount: number;
+    colCount: number;
+    sheetName: string;
+  };
 }
 
 export interface ExternalReferenceEntry {

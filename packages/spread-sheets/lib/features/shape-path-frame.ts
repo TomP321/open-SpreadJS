@@ -7,18 +7,44 @@ export function frame(g: GeomCtx, t: number, openSide: number): void {
     // Half frame: the band along the top and left edges. Both free ends taper to a point in
     // the trial (a short diagonal cut), so the shape reads as a frame, not as a plain L.
     const a = Math.min(0.2, t);
-    polygon(g, [[0, 0], [1, 0], [1 - 1.5 * a, a], [a, a], [a, 1 - 1.5 * a], [0, 1]]);
+    polygon(g, [
+      [0, 0],
+      [1, 0],
+      [1 - 1.5 * a, a],
+      [a, a],
+      [a, 1 - 1.5 * a],
+      [0, 1],
+    ]);
     return;
   }
   ctx.rect(x, y, w, h);
   const it = t * min(w, h);
   if (openSide === 4) ctx.rect(x + it, y + it, w - 2 * it, h - 2 * it);
-  else { ctx.moveTo(x + it, y + it); ctx.lineTo(x + it, y + h - it); ctx.lineTo(x + w - it, y + h - it); ctx.lineTo(x + w - it, y + it); ctx.closePath(); }
+  else {
+    ctx.moveTo(x + it, y + it);
+    ctx.lineTo(x + it, y + h - it);
+    ctx.lineTo(x + w - it, y + h - it);
+    ctx.lineTo(x + w - it, y + it);
+    ctx.closePath();
+  }
 }
 
 export function plus(g: GeomCtx, band: number): void {
   const b = band;
-  polygon(g, [[b, 0], [1 - b, 0], [1 - b, b], [1, b], [1, 1 - b], [1 - b, 1 - b], [1 - b, 1], [b, 1], [b, 1 - b], [0, 1 - b], [0, b], [b, b]]);
+  polygon(g, [
+    [b, 0],
+    [1 - b, 0],
+    [1 - b, b],
+    [1, b],
+    [1, 1 - b],
+    [1 - b, 1 - b],
+    [1 - b, 1],
+    [b, 1],
+    [b, 1 - b],
+    [0, 1 - b],
+    [0, b],
+    [b, b],
+  ]);
 }
 
 /** Plaque: a rectangle whose corners are cut by small inward scallops. */

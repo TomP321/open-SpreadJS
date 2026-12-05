@@ -21,14 +21,22 @@ import { barcodeRecord } from './barcode-arg-record.ts';
 import { barcodeArgsAccepted } from './barcode-arg-validation.ts';
 import { barcodePaintSpec } from './barcode-arg-paint.ts';
 export type { BarcodeInfo } from './barcode-info.ts';
-export { BARCODE_INFOS, infoForSymbology, symbologyKey, LINEAR_SYMBOLOGIES } from './barcode-info.ts';
+export {
+  BARCODE_INFOS,
+  infoForSymbology,
+  symbologyKey,
+  LINEAR_SYMBOLOGIES,
+} from './barcode-info.ts';
 export type { BarcodeArgsSource } from './barcode-arg-values.ts';
 export { barcodeRecord } from './barcode-arg-record.ts';
 export { gs1Check, ean8Check } from './barcode-arg-check-digit.ts';
 export { barcodeArgsAccepted } from './barcode-arg-validation.ts';
 export { barcodePaintSpec } from './barcode-arg-paint.ts';
 /** The parse + validate + paint-spec pipeline used by both the formula and the classes. */
-export function barcodeSpecFromArgs(symbology: string, args: BarcodeArgsSource): { record: Record<string, unknown>; spec: BarcodePaintSpec } | null {
+export function barcodeSpecFromArgs(
+  symbology: string,
+  args: BarcodeArgsSource,
+): { record: Record<string, unknown>; spec: BarcodePaintSpec } | null {
   const info = infoForSymbology(symbology);
   if (!info) return null;
   const record = barcodeRecord(info.type, args);
@@ -42,6 +50,7 @@ export function barcodeSpecFromArgs(symbology: string, args: BarcodeArgsSource):
  */
 export function barcodePaintValue(value: unknown): BarcodePaintSpec | null {
   const record = asRecord(asRecord(value)?.value);
-  if (!record || record.isBarcode !== true || typeof record.type !== 'string') return null;
+  if (!record || record.isBarcode !== true || typeof record.type !== 'string')
+    return null;
   return barcodePaintSpec(record.type, record);
 }

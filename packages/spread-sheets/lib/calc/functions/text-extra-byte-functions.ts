@@ -1,7 +1,12 @@
 import { define, type DefinedFunction } from './common.ts';
 import { textArg } from './text.ts';
 import { error, ErrorCode } from '../values.ts';
-import { byteSliceLeft, byteSliceRight, byteSliceMid, byteLength } from './text-extra-byte.ts';
+import {
+  byteSliceLeft,
+  byteSliceRight,
+  byteSliceMid,
+  byteLength,
+} from './text-extra-byte.ts';
 
 export const TEXT_EXTRA_BYTE_FUNCTIONS: DefinedFunction[] = [
   define('LEFTB', 1, 2, (args) => {
@@ -36,7 +41,9 @@ export const TEXT_EXTRA_BYTE_FUNCTIONS: DefinedFunction[] = [
     const needle = textArg(args, 0);
     const haystack = textArg(args, 1);
     const start = args.isMissing(2) ? 1 : Math.trunc(args.number(2));
-    const found = haystack.toLowerCase().indexOf(needle.toLowerCase(), start - 1);
+    const found = haystack
+      .toLowerCase()
+      .indexOf(needle.toLowerCase(), start - 1);
     if (found < 0) return error(ErrorCode.value);
     return byteLength(haystack.slice(0, found)) + 1;
   }),

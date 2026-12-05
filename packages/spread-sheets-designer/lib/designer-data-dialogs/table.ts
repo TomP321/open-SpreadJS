@@ -15,14 +15,20 @@ import { columnName } from './column-reference.ts';
 export function showInsertTable(d: Designer): void {
   const sheet = activeSheet(d);
   const range = activeRanges(sheet)[0];
-  const bounds = { row: Math.max(0, range?.row ?? 0), col: Math.max(0, range?.col ?? 0), rowCount: Math.max(1, range?.rowCount ?? 1), colCount: Math.max(1, range?.colCount ?? 1) };
+  const bounds = {
+    row: Math.max(0, range?.row ?? 0),
+    col: Math.max(0, range?.col ?? 0),
+    rowCount: Math.max(1, range?.rowCount ?? 1),
+    colCount: Math.max(1, range?.colCount ?? 1),
+  };
   const region = bounds;
   const endCol = region.col + Math.max(1, region.colCount) - 1;
   const endRow = region.row + Math.max(1, region.rowCount) - 1;
   /* TASK 109: the trial's range editor prints a single-cell range as one cell. */
-  const reference = region.rowCount === 1 && region.colCount === 1
-    ? `$${columnName(region.col)}$${region.row + 1}`
-    : `$${columnName(region.col)}$${region.row + 1}:$${columnName(endCol)}$${endRow + 1}`;
+  const reference =
+    region.rowCount === 1 && region.colCount === 1
+      ? `$${columnName(region.col)}$${region.row + 1}`
+      : `$${columnName(region.col)}$${region.row + 1}:$${columnName(endCol)}$${endRow + 1}`;
   /* TASK 109 re-measurement: the trial's table always starts with Header Row ON
    * (its 1x1 table from a numeric $B$2 has showHeader() === true); the header NAMES
    * come from the first row when it is text and fall back to Column1..n otherwise. */
@@ -33,7 +39,14 @@ export function showInsertTable(d: Designer): void {
     const value = sheet.getValue(region.row, region.col + i);
     headers.push(typeof value === 'string' ? value : `Column${i + 1}`);
   }
-  d.showDialog(TemplateNames.InsertTableDialogTemplate ?? 'insertTableDialogTemplate', { range: reference, hasHeaders, headers: headers.join(', '), tableStyle: 'medium2' },
+  d.showDialog(
+    TemplateNames.InsertTableDialogTemplate ?? 'insertTableDialogTemplate',
+    {
+      range: reference,
+      hasHeaders,
+      headers: headers.join(', '),
+      tableStyle: 'medium2',
+    },
     (data) => {
       d.runUndoable('applyTable', { data });
       /* TASK 146 battery (table-chart/insertTable/ok, official probe): after creating the table the
@@ -45,5 +58,14 @@ export function showInsertTable(d: Designer): void {
         sheet.setActiveCell(area.row, area.col);
         sheet.setSelection(area.row, area.col, area.rowCount, area.colCount);
       }
-    }, (error) => { if (dialogErrorMessage(error) !== 'Cancelled') d.showMessageBox(String(error), messageText(d, 'createTable', 'Create Table'), 3); });
+    },
+    (error) => {
+      if (dialogErrorMessage(error) !== 'Cancelled')
+        d.showMessageBox(
+          String(error),
+          messageText(d, 'createTable', 'Create Table'),
+          3,
+        );
+    },
+  );
 }

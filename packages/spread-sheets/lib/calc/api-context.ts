@@ -7,7 +7,8 @@ export function engineOf(context: unknown): CalcEngine | undefined {
   // The context accepts structural workbook/sheet objects, not just class instances.
   const record = context as { getParent?: () => Workbook };
   const parent = record.getParent?.();
-  if (parent && typeof parent._calcEngine === 'function') return parent._calcEngine();
+  if (parent && typeof parent._calcEngine === 'function')
+    return parent._calcEngine();
   // No nominal check: direct workbook-like contexts use the same duck-typed method.
   const workbook = context as Workbook;
   if (typeof workbook._calcEngine === 'function') return workbook._calcEngine();
@@ -33,7 +34,14 @@ export function evaluateFormula(
 ): unknown {
   const engine = engineOf(context);
   if (!engine) return error(ErrorCode.value);
-  return engine.evaluateFormulaValue(context, formula, baseRow ?? 0, baseColumn ?? 0, useR1C1, preserveArrayResult);
+  return engine.evaluateFormulaValue(
+    context,
+    formula,
+    baseRow ?? 0,
+    baseColumn ?? 0,
+    useR1C1,
+    preserveArrayResult,
+  );
 }
 
 /**
@@ -50,5 +58,10 @@ export function evaluateFormulaAsync(
 ): Promise<unknown> {
   const engine = engineOf(context);
   if (!engine) return Promise.resolve(error(ErrorCode.value));
-  return engine.evaluateFormulaAsyncValue(context, formula, baseRow ?? 0, baseColumn ?? 0);
+  return engine.evaluateFormulaAsyncValue(
+    context,
+    formula,
+    baseRow ?? 0,
+    baseColumn ?? 0,
+  );
 }

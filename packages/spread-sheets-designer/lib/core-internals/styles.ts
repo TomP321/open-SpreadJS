@@ -7,7 +7,9 @@ import type { GC } from '@mescius/spread-sheets';
  * `null` on a sheet whose theme has not loaded yet so the galleries fall back to the
  * base palette.
  */
-export function themeColors(sheet: Worksheet): GC.Spread.Sheets.ColorScheme | null {
+export function themeColors(
+  sheet: Worksheet,
+): GC.Spread.Sheets.ColorScheme | null {
   const theme = sheet.currentTheme();
   if (!theme || typeof theme.colors !== 'function') return null;
   const colors: GC.Spread.Sheets.ColorScheme | undefined = theme.colors();
@@ -18,9 +20,15 @@ export function themeColors(sheet: Worksheet): GC.Spread.Sheets.ColorScheme | nu
  * `Style` constructor as our core implements it: besides the contract's
  * positional parameters it accepts a single plain-options record.
  */
-export function createStyle(gc: GCRoot, options: Record<string, unknown>): Style {
+export function createStyle(
+  gc: GCRoot,
+  options: Record<string, unknown>,
+): Style {
   // The core implements the extra record constructor overload, absent from the contract.
-  const StyleConstructor = gc.Spread.Sheets.Style as (new (options: Record<string, unknown>) => Style) & typeof gc.Spread.Sheets.Style;
+  const StyleConstructor = gc.Spread.Sheets.Style as (new (
+    options: Record<string, unknown>,
+  ) => Style) &
+    typeof gc.Spread.Sheets.Style;
   return new StyleConstructor(options);
 }
 

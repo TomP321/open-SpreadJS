@@ -1,14 +1,20 @@
-import type { Designer } from "../designer.ts";
-import { messageText } from "../resolve.ts";
-import { designerPrivateState } from "./private-state.ts";
+import type { Designer } from '../designer.ts';
+import { messageText } from '../resolve.ts';
+import { designerPrivateState } from './private-state.ts';
 
-export function designerCloseDialog(designer: Designer, templateName: string, submitValue: boolean): void {
+export function designerCloseDialog(
+  designer: Designer,
+  templateName: string,
+  submitValue: boolean,
+): void {
   const state = designerPrivateState(designer);
   state._dialogBelow = state._dialogBelow ?? []; // prototype-`call` harnesses may not have run the field initializer
   if (!designer.dialog || designer.dialog.name !== templateName) {
     /* TASK 148 (trial battery): a dialog parked BELOW the top closes by its own name too — the
      * bottom dialog's own close button must remove it without touching the top one. */
-    const parkedIndex = state._dialogBelow.findIndex((entry) => entry.name === templateName);
+    const parkedIndex = state._dialogBelow.findIndex(
+      (entry) => entry.name === templateName,
+    );
     if (parkedIndex >= 0) {
       const entry = state._dialogBelow.splice(parkedIndex, 1)[0]!;
       if (!submitValue) entry.error?.(new Error('Cancelled'));
@@ -49,13 +55,19 @@ export function designerCloseDialog(designer: Designer, templateName: string, su
         else
           designer.showMessageBox(
             // Callbacks may throw non-Error values that carry a message; preserve that lookup.
-            String((error as { message?: unknown } | null | undefined)?.message ?? error),
-            messageText(designer, "error", "Error"),
+            String(
+              (error as { message?: unknown } | null | undefined)?.message ??
+                error,
+            ),
+            messageText(designer, 'error', 'Error'),
             3,
           );
       }
-      if (designer.dialog === dialog) { designer.dialog = null; state._dialogBelow = []; }
-      else if (designer.dialog && !state._dialogBelow.includes(dialog)) state._dialogBelow.push(dialog); // the OK opened a companion: park the parent under it (TASK 148: showDialog already parked it when the companion was modal-stacked)
+      if (designer.dialog === dialog) {
+        designer.dialog = null;
+        state._dialogBelow = [];
+      } else if (designer.dialog && !state._dialogBelow.includes(dialog))
+        state._dialogBelow.push(dialog); // the OK opened a companion: park the parent under it (TASK 148: showDialog already parked it when the companion was modal-stacked)
       designer.invalidateNow();
       restoreBelow();
       return;
@@ -69,8 +81,11 @@ export function designerCloseDialog(designer: Designer, templateName: string, su
       else
         designer.showMessageBox(
           // Callbacks may throw non-Error values that carry a message; preserve that lookup.
-          String((error as { message?: unknown } | null | undefined)?.message ?? error),
-          messageText(designer, "error", "Error"),
+          String(
+            (error as { message?: unknown } | null | undefined)?.message ??
+              error,
+          ),
+          messageText(designer, 'error', 'Error'),
           3,
         );
     }
@@ -78,7 +93,7 @@ export function designerCloseDialog(designer: Designer, templateName: string, su
   } else {
     designer.dialog = null;
     designer.invalidateNow();
-    dialog.error?.(new Error("Cancelled"));
+    dialog.error?.(new Error('Cancelled'));
     restoreBelow();
   }
 }

@@ -8,22 +8,34 @@ export const pivotDetailsMethods = {
     const details = this.getPivotDetails(cell.node.fieldInfos);
     if (!details || !details.length) return false;
     // The pivot sheet exposes a minimal parent type; drill-down uses the workbook surface at runtime.
-    const wb = this.sheet.parent as unknown as {
-      addSheet(index: number): void;
-      getSheet(index: number): { name(n: string): void; setArray(r: number, c: number, data: unknown[][]): void } | null;
-      getActiveSheetIndex(): number;
-      setActiveSheet?(index: number): void;
-      getSheetFromName(name: string): unknown;
-    } | undefined;
+    const wb = this.sheet.parent as unknown as
+      | {
+          addSheet(index: number): void;
+          getSheet(index: number): {
+            name(n: string): void;
+            setArray(r: number, c: number, data: unknown[][]): void;
+          } | null;
+          getActiveSheetIndex(): number;
+          setActiveSheet?(index: number): void;
+          getSheetFromName(name: string): unknown;
+        }
+      | undefined;
     if (!wb?.addSheet) return false;
-    const lastItem = String(cell.node.fieldInfos[cell.node.fieldInfos.length - 1]?.fieldItem ?? this.pivotName);
+    const lastItem = String(
+      cell.node.fieldInfos[cell.node.fieldInfos.length - 1]?.fieldItem ??
+        this.pivotName,
+    );
     let name = `${lastItem} Details`;
-    for (let n = 2; wb.getSheetFromName(name); n++) name = `${lastItem} Details ${n}`;
+    for (let n = 2; wb.getSheetFromName(name); n++)
+      name = `${lastItem} Details ${n}`;
     let at = -1;
     for (let i = 0; i < 512; i++) {
       const candidate: unknown = wb.getSheet(i);
       if (!candidate) break;
-      if (candidate === this.sheet) { at = i; break; }
+      if (candidate === this.sheet) {
+        at = i;
+        break;
+      }
     }
     const index = (at >= 0 ? at : wb.getActiveSheetIndex()) + 1;
     wb.addSheet(index);

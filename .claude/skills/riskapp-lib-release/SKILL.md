@@ -26,6 +26,7 @@ commit del codice.
 - Breaking change: la voce deve dire **come adeguare il codice consumer**.
   ```markdown
   ### Changed
+
   - **BREAKING**: `SmartTable` column prop renamed `ordering` → `sortable`.
     Migration: rename the prop in every `<SmartTable columns={...} />` usage.
   ```

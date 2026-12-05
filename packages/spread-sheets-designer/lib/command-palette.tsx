@@ -1,8 +1,18 @@
 import { Card, Flex, Input, Button, theme, type InputRef } from 'antd';
-import { type CSSProperties, type FC, type KeyboardEvent, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  type FC,
+  type KeyboardEvent,
+  useRef,
+  useState,
+} from 'react';
 import { useDesigner, useDesignerVersion } from './store.ts';
 import { resolveText } from './resolve.ts';
-import { buildPaletteGroups, PALETTE_SUGGESTIONS, type PaletteItem } from './command-palette-model.ts';
+import {
+  buildPaletteGroups,
+  PALETTE_SUGGESTIONS,
+  type PaletteItem,
+} from './command-palette-model.ts';
 import { CommandPaletteResults } from './command-palette-results.tsx';
 import { PaletteSearchIcon } from './palette-search-icon.tsx';
 
@@ -17,7 +27,9 @@ export const CommandPalette: FC = () => {
   const searchInput = useRef<InputRef>(null);
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
-  const close = (): void => { designer.executeSpecial('commandPaletteButton', null); };
+  const close = (): void => {
+    designer.executeSpecial('commandPaletteButton', null);
+  };
   const known = designer.searchCommands('', Number.MAX_SAFE_INTEGER);
   const titleMap = new Map(known.map((item) => [item.name, item]));
   const handleRun = (item: PaletteItem & { findText?: string }): void => {
@@ -29,26 +41,47 @@ export const CommandPalette: FC = () => {
   const groups = buildPaletteGroups(
     query,
     query.trim() ? designer.searchCommands(query, 8) : [],
-    designer.recentCommands.map((name) => titleMap.get(name)).filter((item): item is PaletteItem => !!item).slice(0, 5),
-    PALETTE_SUGGESTIONS.map((name) => titleMap.get(name)).filter((item): item is PaletteItem => !!item),
+    designer.recentCommands
+      .map((name) => titleMap.get(name))
+      .filter((item): item is PaletteItem => !!item)
+      .slice(0, 5),
+    PALETTE_SUGGESTIONS.map((name) => titleMap.get(name)).filter(
+      (item): item is PaletteItem => !!item,
+    ),
   );
   const flat = groups.flatMap((group) => group.items);
   const clampedIndex = Math.min(index, Math.max(0, flat.length - 1));
   const handleKeyDown = (event: KeyboardEvent): void => {
     switch (event.key) {
-      case 'Escape': event.stopPropagation(); close(); break;
+      case 'Escape':
+        event.stopPropagation();
+        close();
+        break;
       case 'Enter': {
         event.preventDefault();
         const item = flat[clampedIndex];
         if (item) handleRun(item);
         break;
       }
-      case 'ArrowDown': event.preventDefault(); setIndex(flat.length ? (clampedIndex + 1) % flat.length : 0); break;
-      case 'ArrowUp': event.preventDefault(); setIndex(flat.length ? (clampedIndex - 1 + flat.length) % flat.length : 0); break;
+      case 'ArrowDown':
+        event.preventDefault();
+        setIndex(flat.length ? (clampedIndex + 1) % flat.length : 0);
+        break;
+      case 'ArrowUp':
+        event.preventDefault();
+        setIndex(
+          flat.length ? (clampedIndex - 1 + flat.length) % flat.length : 0,
+        );
+        break;
     }
   };
-  const handleQueryChange = (value: string): void => { setQuery(value); setIndex(0); };
-  const searchLabel = resolveText('${res.panels.paletteSearch}', designer.resources) || 'Search for actions, text, and more';
+  const handleQueryChange = (value: string): void => {
+    setQuery(value);
+    setIndex(0);
+  };
+  const searchLabel =
+    resolveText('${res.panels.paletteSearch}', designer.resources) ||
+    'Search for actions, text, and more';
   const clearLabel = resolveText('${res.clear}', designer.resources) || 'Clear';
   // Nested inputs and buttons still read the host's legacy font variable.
   const surfaceStyle: CSSProperties & { '--designer-font': string } = {
@@ -87,11 +120,21 @@ export const CommandPalette: FC = () => {
                 aria-label={clearLabel}
                 title={clearLabel}
                 type="text"
-                onClick={() => { handleQueryChange(''); searchInput.current?.focus(); }}
-              >×</Button>
+                onClick={() => {
+                  handleQueryChange('');
+                  searchInput.current?.focus();
+                }}
+              >
+                ×
+              </Button>
             )}
           </Flex>
-          <CommandPaletteResults groups={groups} activeIndex={clampedIndex} onHighlight={setIndex} onRun={handleRun} />
+          <CommandPaletteResults
+            groups={groups}
+            activeIndex={clampedIndex}
+            onHighlight={setIndex}
+            onRun={handleRun}
+          />
         </Flex>
       </Card>
     </div>

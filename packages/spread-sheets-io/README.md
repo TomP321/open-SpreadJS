@@ -54,7 +54,9 @@ async function roundTrip(): Promise<void> {
     );
     const file = new File([blob], 'report.xlsx');
     await new Promise<void>((resolve, reject) =>
-      target.import(file, () => resolve(), reject, { fileType: FileType.excel }),
+      target.import(file, () => resolve(), reject, {
+        fileType: FileType.excel,
+      }),
     );
     console.log(target.getActiveSheet().getValue(0, 0)); // Relazione trimestrale
   } finally {
@@ -135,12 +137,12 @@ garantisce la fedeltà completa al formato.
 I metodi e i tipi delle opzioni appartengono al namespace `GC.Spread.Sheets`
 del core, non al modulo I/O.
 
-| Export | Che cosa fa | Note |
-| --- | --- | --- |
-| `workbook.import(file, success, error, options)` | Carica XLSX (default), SSJSON o CSV. | Seleziona il formato con `FileType`. |
-| `workbook.export(success, error, options)` | Serializza il workbook, oppure un foglio/intervallo per CSV. | Passa un Blob alla callback di successo. |
-| `workbook.open(file, success, error, options)` | Carica SJS, oppure delega a import Excel. | Riconosce le estensioni .xlsx, .xltx, .xlsm e .xltm. |
-| `workbook.save(success, error, options)` | Serializza il workbook in un archivio SJS ZIP. | Passa un Blob alla callback di successo. |
+| Export                                           | Che cosa fa                                                  | Note                                                 |
+| ------------------------------------------------ | ------------------------------------------------------------ | ---------------------------------------------------- |
+| `workbook.import(file, success, error, options)` | Carica XLSX (default), SSJSON o CSV.                         | Seleziona il formato con `FileType`.                 |
+| `workbook.export(success, error, options)`       | Serializza il workbook, oppure un foglio/intervallo per CSV. | Passa un Blob alla callback di successo.             |
+| `workbook.open(file, success, error, options)`   | Carica SJS, oppure delega a import Excel.                    | Riconosce le estensioni .xlsx, .xltx, .xlsm e .xltm. |
+| `workbook.save(success, error, options)`         | Serializza il workbook in un archivio SJS ZIP.               | Passa un Blob alla callback di successo.             |
 
 ### Migrazione dagli import precedenti
 
@@ -167,12 +169,12 @@ import '@sheetsmith/spread-sheets-io';
 Nei percorsi sostituisci `<file-prefix>` con il prefisso effettivo dei file
 installati in `dist/`: i nomi corrispondono a quelli del pacchetto di riferimento.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.sheets.io.esm.js` | ESM (import per effetti collaterali) |
-| `dist/<file-prefix>.sheets.io.cjs` | CommonJS (`require('@sheetsmith/spread-sheets-io')`) |
-| `dist/<file-prefix>.sheets.io.umd.js` | Script tag browser (supporta AMD/CommonJS); carica prima il core perché esista il globale `GC` |
-| `dist/<file-prefix>.sheets.io.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
+| Percorso                                       | Formato                                                                                        |
+| ---------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `dist/<file-prefix>.sheets.io.esm.js`          | ESM (import per effetti collaterali)                                                           |
+| `dist/<file-prefix>.sheets.io.cjs`             | CommonJS (`require('@sheetsmith/spread-sheets-io')`)                                           |
+| `dist/<file-prefix>.sheets.io.umd.js`          | Script tag browser (supporta AMD/CommonJS); carica prima il core perché esista il globale `GC` |
+| `dist/<file-prefix>.sheets.io.d.ts` / `.d.cts` | Dichiarazioni dei tipi                                                                         |
 
 Licenza: MIT ([LICENSE.md](LICENSE.md)). Note di terze parti: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 

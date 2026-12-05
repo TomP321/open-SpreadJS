@@ -10,15 +10,22 @@ interface SparklineGalleryTileProps {
   item: (typeof sparklineGroups)[number]['items'][number];
 }
 
-export const SparklineGalleryTile: FC<SparklineGalleryTileProps> = ({ item }) => {
+export const SparklineGalleryTile: FC<SparklineGalleryTileProps> = ({
+  item,
+}) => {
   const d = useDesigner();
   const handleInsert = (): void => {
     d.openMenu = null;
     d.executeCommand(item.command);
   };
   return (
-    <GalleryTile label={resource(d, item.title) || item.command}
-      thumbnail={{ paint: sparklinePainter(sparklineKinds[item.command] ?? 'line'), size: 50 }}
-      onClick={handleInsert} />
+    <GalleryTile
+      label={resource(d, item.title) || item.command}
+      thumbnail={{
+        paint: sparklinePainter(sparklineKinds[item.command] ?? 'line'),
+        size: 50,
+      }}
+      onClick={handleInsert}
+    />
   );
 };

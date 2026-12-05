@@ -33,8 +33,9 @@ Files: `src/command-palette.tsx`, `src/styles.css` (and the generated `styles/*.
 `src/find.ts`, `src/designer.ts`, `src/designer-api.ts`, `src/ribbon/controls.tsx`.
 
 Specs 1, 2, 3 and 4 stay failing and are reported to the supervisor instead of being
-edited; all four fail inside the *official* iteration of their own loop:
-* `panels.spec.ts:60/:92/:210` — `clickByText(page, 'Command Palette')` sorts the
+edited; all four fail inside the _official_ iteration of their own loop:
+
+- `panels.spec.ts:60/:92/:210` — `clickByText(page, 'Command Palette')` sorts the
   identical-text candidates by area and picks the ribbon **group caption**
   (`gc-designer-ribbon-group-title` 90x11 at 868,126) instead of the button
   (`gc-designer-ribbon-text` 66x32 at 880,75). That caption exists in the trial with the
@@ -42,15 +43,15 @@ edited; all four fail inside the *official* iteration of their own loop:
   `.gc-designer-command-palette` is never created (evidence: `.probe/t18/click-repro.mjs`,
   `click-official.png`, `click-ours.png`). One authorised-style step fix would be to click
   the trigger button (`.gc-command-palette-trigger-button`).
-* `panels.spec.ts:210` additionally asserts trial behaviour the trial does not show:
+- `panels.spec.ts:210` additionally asserts trial behaviour the trial does not show:
   the wrong-password message is `...be sure to use the correct capitalization.` with no
   "of the keys", and `sheet.setFormula` on a protected sheet does **not** throw there
   (`formulaBlocked` false on both sides), while line 270 requires true
   (evidence: `.probe/t18/spec4-wrong-official.png`, `spec4-wrong-ours.png`,
   `protect-parity.mjs`). Our implementation currently keeps the "of the keys" wording
   that this spec expects, so the message text is an open item, not silently changed.
-* `panels.spec.ts:110` — the trial 19.2.5 never docks a formula editor panel: after
-  clicking *Show Formula Editor* the checkbox is checked, no
+- `panels.spec.ts:110` — the trial 19.2.5 never docks a formula editor panel: after
+  clicking _Show Formula Editor_ the checkbox is checked, no
   `.gc-designer-formula-editor-panel` element is ever created (also not at 900/1200px
   viewports, and not in a production `vite build` + `vite preview`), and the official
   bundle throws `TypeError: Cannot read properties of undefined (reading 'unobserve')`
@@ -60,8 +61,8 @@ edited; all four fail inside the *official* iteration of their own loop:
   the trial bundle (evidence: `.probe/t18/formula-heights.mjs`,
   `formula-official-720/900/1200.png`, `formula-ours.png`). Ours docks the panel at
   0,614 1280x84 and edits the formula, so there is no reference to compare against.
-Only the supervisor-authorised line in spec 2 was touched
-(`expect(results[0]).toEqual([0])` -> `toBe(0)`). No threshold, mask or gate was changed.
+  Only the supervisor-authorised line in spec 2 was touched
+  (`expect(results[0]).toEqual([0])` -> `toBe(0)`). No threshold, mask or gate was changed.
 
 Validation: `pnpm -r build`, `pnpm -r typecheck`, `pnpm -r test` (designer 22 files /
 170 tests) and `pnpm lint` pass. The full Designer Playwright suite on a fresh build
@@ -134,7 +135,6 @@ and workspace lint passed.
 The full Designer browser run finished **91 passed / 22 failed** (one tab-menu
 pixel gate and 21 DPR 2 ribbon pixel gates). It overlapped subsequent Designer
 builds, so those counts cannot establish final-build parity.
-
 
 ## M6d priority test correction — 2026-11-08 (incomplete)
 
@@ -290,7 +290,6 @@ Validation: `pnpm -r build`, `pnpm -r typecheck`, `pnpm -r test` and
 the previously recorded DPR 2 ribbon pixel gates, with thresholds unchanged.
 An earlier browser run overlapping the build was interrupted and excluded.
 
-
 ## M6d continuation — sheet Unhide
 
 The sheet-tab Unhide command now opens a list of hidden sheets instead of
@@ -353,8 +352,6 @@ unchanged DPR 2 gates remain at the values in the table below. The workspace
 build, typecheck and unit tests pass; lint fails on five unused variables in
 pre-existing ignored root `.probe` scripts.
 
-
-
 ## M6b continuation — 2026-11-07
 
 The fourteen failures retained by review `fe7e1bf` are resolved at DPR 1, with the
@@ -398,16 +395,16 @@ The group/control/launcher DOM gate passes **48/48** cases (24 at each DPR).
 Current ribbon measurements (percent exact RGB difference after the retained icon
 exclusions; each column names host width in CSS pixels):
 
-| Tab | DPR 1, 1280 | 1024 | 640 | DPR 2, 1280 | 1024 | 640 |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Home | 0.069 | 0.090 | 0.044 | **0.603** | **0.784** | **0.752** |
-| Insert | 0.152 | 0.196 | 0.144 | **0.772** | **0.996** | **1.029** |
-| Page Layout | 0.193 | 0.232 | 0.125 | **1.469** | **1.597** | **1.159** |
-| Formulas | 0.007 | 0.009 | 0.054 | **1.547** | **1.578** | **1.051** |
-| Data | 0.257 | 0.331 | 0.055 | **1.187** | **1.525** | **1.092** |
-| Review | 0.006 | 0.008 | 0.353 | 0.265 | 0.337 | **0.711** |
-| View | 0.146 | 0.188 | 0.055 | **1.502** | **1.924** | **0.913** |
-| Settings | 0.006 | 0.008 | 0.056 | 0.481 | **0.612** | **0.980** |
+| Tab         | DPR 1, 1280 |  1024 |   640 | DPR 2, 1280 |      1024 |       640 |
+| ----------- | ----------: | ----: | ----: | ----------: | --------: | --------: |
+| Home        |       0.069 | 0.090 | 0.044 |   **0.603** | **0.784** | **0.752** |
+| Insert      |       0.152 | 0.196 | 0.144 |   **0.772** | **0.996** | **1.029** |
+| Page Layout |       0.193 | 0.232 | 0.125 |   **1.469** | **1.597** | **1.159** |
+| Formulas    |       0.007 | 0.009 | 0.054 |   **1.547** | **1.578** | **1.051** |
+| Data        |       0.257 | 0.331 | 0.055 |   **1.187** | **1.525** | **1.092** |
+| Review      |       0.006 | 0.008 | 0.353 |       0.265 |     0.337 | **0.711** |
+| View        |       0.146 | 0.188 | 0.055 |   **1.502** | **1.924** | **0.913** |
+| Settings    |       0.006 | 0.008 | 0.056 |       0.481 | **0.612** | **0.980** |
 
 The default Format Cells Number dialog is **0.452%** at DPR 1; conditional formatting
 remains **0.040%**. The number-format menu's existing DOM/pixel test also passes.
@@ -431,22 +428,22 @@ describe the earlier baseline; the continuation above and this coverage table re
 Shell presence, stored metadata and passing core type declarations do not establish
 full command or dialog compatibility.
 
-| Area | Working / retained | Remaining gaps |
-| --- | --- | --- |
-| Adaptive ribbon | All eight tabs have observed collapse rules; a descending 1920–500 sweep compares every group against the trial. Collapsed groups expose their controls. | Custom-config adaptation, full popup layout coverage and DPR 2 pixel parity. The continuation implements narrow tab scrolling and corrects DPR 1 collapsed captions. |
-| Icons | Hand-authored SVGs for every configured icon class, including chart previews, sparklines, page layout and viewport commands. Unit coverage renders 16px/32px variants; ribbon large boxes follow the trial's 24px size. See `packages/spread-sheets-designer/ICONS.md`. | No claim of complete perceptual icon fidelity or DPR 2 browser verification. Some commands share artwork; cell-type gallery previews remain simplified. |
-| Shell / launchers | Formula panel is 37px; sheet origin matches y=179 at 1280×720. Font, Alignment and Number launchers open the corresponding Format Cells tab. Launcher arrow is independently drawn. | Page/sheet launchers open the four-tab Page Setup dialog (task 7). |
-| Home | Existing clipboard, font, alignment, formats, tables, CF and editing actions retained. Cell Styles crash fixed. Undo uses before/after snapshots with a stable originating-sheet key. | M6a editor/template/advanced CF dialog gaps remain. Sheet insertion/deletion and workbook-level changes are not covered by the sheet snapshot bridge. |
-| Insert | Table and hyperlink dialogs, checkbox insertion; all visible main groups and chart/sparkline entry menus retained. Chart launchers are disabled without a usable chart module. Picture (in/over cells), shape gallery + drag placement + selection/resize/rotate/text/hyperlink/grouping, camera shape, form controls, text boxes, sparkline gallery + Create Sparklines dialog and the barcode dialog are implemented against the trial (see "Insert tab (task 3)" below). The contextual **Shape Format** ribbon tab and the real barcode encoders are delivered by task 8 (see its section). | Pivot/slicer modules are absent from this trial configuration. Sparkline types outside the formula set report `NotImplemented`. Table range/header editing is functional (drag handle + dialog) but not yet conformance-tested. |
-| Formulas | Category lists, formula-bar insertion, Insert Function dialog, Name Manager listing/editing/deletion, workbook/sheet scopes and New Name, calculation mode selection and calculate actions, Show Formulas option. | Function lists/search/category filtering are incomplete; More Functions does not expose all functions. Name Manager table filters and undo coverage remain incomplete. Formula editor panel is explicitly unsupported. Calculation options need differential tests. |
-| Data | Selection sort/filter, validation creation/removal, duplicate compaction, explicit grouping/ungrouping, show/hide detail, text splitting and a subtotal entry dialog. | Sort has a simplified header heuristic and one sort level. Validation now has the trial's four tabs; highlight icon/position controls and full dialog layout parity remain incomplete. Duplicate column selection is not implemented. Text-to-columns is a single-step delimiter split, without quoted fields or fixed-width mode. Subtotal handling is incomplete; Auto Outline reports `NotImplemented`. Data Binding / What-If modules are absent. |
-| Page Layout | Groups and menus; view gridline/header toggles; every print setup command writes through `sheet.printInfo()` / `isPrintLineVisible()` / page-break setters / `backgroundImage()` and the ribbon state reads it back (task 7). Themes/Colors/Fonts galleries apply through `sheet.currentTheme()`; Print Area (with the `Print_Area` defined name), Breaks with drawn print lines, Print Titles via the Page Setup "Sheet" tab and `Workbook.print()` are wired. | The trial's Margins/Size dropdowns are canvas-drawn galleries (no DOM rows) while ours use DOM rows with the same items. Watermarks, full header/footer design and a print-preview pane remain unimplemented. |
-| Review | Legacy comment editing/deletion/navigation; protection dialogs callable from Home/context menu; basic unpassworded protection stores public option names. | The trial ribbon uses threaded comments, while ours uses legacy notes. Show Panel, password-based sheet protection and workbook-structure enforcement explicitly report `NotImplemented`; passwords are not stored in sheet options. No extra Protect ribbon group was invented: it is absent in the observed trial configuration. |
-| View | Header/gridline/tab/new-tab toggles, zoom dialog/default zoom, leading/trailing freeze and unfreeze actions. | Zoom-to-selection needs conformance work. Focus Cell, Selection Pane, Command Palette and the formula editor panel report `NotImplemented`; no new-window command was observed. No formula-bar visibility toggle was observed in this trial's View tab. |
-| Settings | Spread/sheet dialog entry points and a small subset of live options. | Dialog layouts and option coverage differ substantially; scrollbar controls do not reproduce the trial. |
-| Context menus | Entry lists, order, separators, submenu contents and enablement now match the trial in every observed context (plain cell, cell in table, row header, column header, corner, cell after copy/cut, cell in table after copy, sheet tab, chart, shape) — `apps/designer-compare/test/context-entries.spec.ts`. Placement (task 9): menus open at the pointer, flip above/left on overflow, clamp to the grid-host top and are never scroll-clipped — see "Context-menu placement and height (task 9)" below; `test/context-menu-placement.spec.ts` compares the menu rectangle at four grid corners on both sides within 4px. The Paste Options icon row has the trial's six buttons and each one pastes with its own mode; the Paste Special dialog has the trial's 11 paste options, 5 operations, skip blanks/transpose. Submenu entries act on the model with the trial's semantics (Table ▸ Totals Row / Convert to Range with the confirm dialog, Insert ▸ Table Rows Above, Delete ▸ Table Rows — band-scoped row shifts that keep the sheet row count — Insert Copied Cells ▸ Shift Cells, Sort ▸ A→Z / Z→A, chart/shape Bring/Send z-order). Every dialog entry opens a working dialog (task 61, see "Context menus (task 61)" below). | The trial's `Format Plot Area...` variant and full per-run rich-text editing remain simplified; the trial's Create Cell Template / Paste Link behaviour has no equivalent in this build, and the trial merges charts into `shapes.all()` while our core keeps the collections separate (z-order compared per collection). |
-| Format Cells | All ten tabs editable. No-change OK preserves styles; only edited fields apply. Numeric validation operators, font styles, border clearing and padding string shape corrected. Cell Button supports add/delete/reorder; Decoration uses corner-fold/icon structures; Mask uses public pattern/placeholder/exclusion fields. | The four extra tabs remain partial UI implementations. Label options, full button/image controls, mask examples/keyword list and rendering of padding/buttons/decoration/masks in core are not implemented. Number options and mixed-selection semantics need broader tests. Template introspection still differs from the custom rendered body. |
-| Cell Styles | All built-in style sections, tile labels and order now match the trial (paired spec `cell-styles-tiles.spec.ts`). The ten cell-type tiles register the trial's workbook named styles (`colorPicker-cellbutton` … `clear-cellbutton`, identical `cellButtons`/`dropDowns`/`formatter` JSON) and point the selection at them through `parentName`; the cell type is left untouched like the trial. `New Cell Style...` opens the "Style" dialog with the same auto name and creates a workbook named style that appears as a Custom tile and applies through `parentName` (verified paired, task 63). | Custom-tile previews are plain label chips; the applied gallery buttons' dropdown editors (calendar/color/slider popups) are not implemented yet. |
+| Area              | Working / retained                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Remaining gaps                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Adaptive ribbon   | All eight tabs have observed collapse rules; a descending 1920–500 sweep compares every group against the trial. Collapsed groups expose their controls.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | Custom-config adaptation, full popup layout coverage and DPR 2 pixel parity. The continuation implements narrow tab scrolling and corrects DPR 1 collapsed captions.                                                                                                                                                                                                                                                                                  |
+| Icons             | Hand-authored SVGs for every configured icon class, including chart previews, sparklines, page layout and viewport commands. Unit coverage renders 16px/32px variants; ribbon large boxes follow the trial's 24px size. See `packages/spread-sheets-designer/ICONS.md`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | No claim of complete perceptual icon fidelity or DPR 2 browser verification. Some commands share artwork; cell-type gallery previews remain simplified.                                                                                                                                                                                                                                                                                               |
+| Shell / launchers | Formula panel is 37px; sheet origin matches y=179 at 1280×720. Font, Alignment and Number launchers open the corresponding Format Cells tab. Launcher arrow is independently drawn.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Page/sheet launchers open the four-tab Page Setup dialog (task 7).                                                                                                                                                                                                                                                                                                                                                                                    |
+| Home              | Existing clipboard, font, alignment, formats, tables, CF and editing actions retained. Cell Styles crash fixed. Undo uses before/after snapshots with a stable originating-sheet key.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | M6a editor/template/advanced CF dialog gaps remain. Sheet insertion/deletion and workbook-level changes are not covered by the sheet snapshot bridge.                                                                                                                                                                                                                                                                                                 |
+| Insert            | Table and hyperlink dialogs, checkbox insertion; all visible main groups and chart/sparkline entry menus retained. Chart launchers are disabled without a usable chart module. Picture (in/over cells), shape gallery + drag placement + selection/resize/rotate/text/hyperlink/grouping, camera shape, form controls, text boxes, sparkline gallery + Create Sparklines dialog and the barcode dialog are implemented against the trial (see "Insert tab (task 3)" below). The contextual **Shape Format** ribbon tab and the real barcode encoders are delivered by task 8 (see its section).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Pivot/slicer modules are absent from this trial configuration. Sparkline types outside the formula set report `NotImplemented`. Table range/header editing is functional (drag handle + dialog) but not yet conformance-tested.                                                                                                                                                                                                                       |
+| Formulas          | Category lists, formula-bar insertion, Insert Function dialog, Name Manager listing/editing/deletion, workbook/sheet scopes and New Name, calculation mode selection and calculate actions, Show Formulas option.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | Function lists/search/category filtering are incomplete; More Functions does not expose all functions. Name Manager table filters and undo coverage remain incomplete. Formula editor panel is explicitly unsupported. Calculation options need differential tests.                                                                                                                                                                                   |
+| Data              | Selection sort/filter, validation creation/removal, duplicate compaction, explicit grouping/ungrouping, show/hide detail, text splitting and a subtotal entry dialog.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | Sort has a simplified header heuristic and one sort level. Validation now has the trial's four tabs; highlight icon/position controls and full dialog layout parity remain incomplete. Duplicate column selection is not implemented. Text-to-columns is a single-step delimiter split, without quoted fields or fixed-width mode. Subtotal handling is incomplete; Auto Outline reports `NotImplemented`. Data Binding / What-If modules are absent. |
+| Page Layout       | Groups and menus; view gridline/header toggles; every print setup command writes through `sheet.printInfo()` / `isPrintLineVisible()` / page-break setters / `backgroundImage()` and the ribbon state reads it back (task 7). Themes/Colors/Fonts galleries apply through `sheet.currentTheme()`; Print Area (with the `Print_Area` defined name), Breaks with drawn print lines, Print Titles via the Page Setup "Sheet" tab and `Workbook.print()` are wired.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | The trial's Margins/Size dropdowns are canvas-drawn galleries (no DOM rows) while ours use DOM rows with the same items. Watermarks, full header/footer design and a print-preview pane remain unimplemented.                                                                                                                                                                                                                                         |
+| Review            | Legacy comment editing/deletion/navigation; protection dialogs callable from Home/context menu; basic unpassworded protection stores public option names.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | The trial ribbon uses threaded comments, while ours uses legacy notes. Show Panel, password-based sheet protection and workbook-structure enforcement explicitly report `NotImplemented`; passwords are not stored in sheet options. No extra Protect ribbon group was invented: it is absent in the observed trial configuration.                                                                                                                    |
+| View              | Header/gridline/tab/new-tab toggles, zoom dialog/default zoom, leading/trailing freeze and unfreeze actions.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Zoom-to-selection needs conformance work. Focus Cell, Selection Pane, Command Palette and the formula editor panel report `NotImplemented`; no new-window command was observed. No formula-bar visibility toggle was observed in this trial's View tab.                                                                                                                                                                                               |
+| Settings          | Spread/sheet dialog entry points and a small subset of live options.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | Dialog layouts and option coverage differ substantially; scrollbar controls do not reproduce the trial.                                                                                                                                                                                                                                                                                                                                               |
+| Context menus     | Entry lists, order, separators, submenu contents and enablement now match the trial in every observed context (plain cell, cell in table, row header, column header, corner, cell after copy/cut, cell in table after copy, sheet tab, chart, shape) — `apps/designer-compare/test/context-entries.spec.ts`. Placement (task 9): menus open at the pointer, flip above/left on overflow, clamp to the grid-host top and are never scroll-clipped — see "Context-menu placement and height (task 9)" below; `test/context-menu-placement.spec.ts` compares the menu rectangle at four grid corners on both sides within 4px. The Paste Options icon row has the trial's six buttons and each one pastes with its own mode; the Paste Special dialog has the trial's 11 paste options, 5 operations, skip blanks/transpose. Submenu entries act on the model with the trial's semantics (Table ▸ Totals Row / Convert to Range with the confirm dialog, Insert ▸ Table Rows Above, Delete ▸ Table Rows — band-scoped row shifts that keep the sheet row count — Insert Copied Cells ▸ Shift Cells, Sort ▸ A→Z / Z→A, chart/shape Bring/Send z-order). Every dialog entry opens a working dialog (task 61, see "Context menus (task 61)" below). | The trial's `Format Plot Area...` variant and full per-run rich-text editing remain simplified; the trial's Create Cell Template / Paste Link behaviour has no equivalent in this build, and the trial merges charts into `shapes.all()` while our core keeps the collections separate (z-order compared per collection).                                                                                                                             |
+| Format Cells      | All ten tabs editable. No-change OK preserves styles; only edited fields apply. Numeric validation operators, font styles, border clearing and padding string shape corrected. Cell Button supports add/delete/reorder; Decoration uses corner-fold/icon structures; Mask uses public pattern/placeholder/exclusion fields.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | The four extra tabs remain partial UI implementations. Label options, full button/image controls, mask examples/keyword list and rendering of padding/buttons/decoration/masks in core are not implemented. Number options and mixed-selection semantics need broader tests. Template introspection still differs from the custom rendered body.                                                                                                      |
+| Cell Styles       | All built-in style sections, tile labels and order now match the trial (paired spec `cell-styles-tiles.spec.ts`). The ten cell-type tiles register the trial's workbook named styles (`colorPicker-cellbutton` … `clear-cellbutton`, identical `cellButtons`/`dropDowns`/`formatter` JSON) and point the selection at them through `parentName`; the cell type is left untouched like the trial. `New Cell Style...` opens the "Style" dialog with the same auto name and creates a workbook named style that appears as a Custom tile and applies through `parentName` (verified paired, task 63).                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | Custom-tile previews are plain label chips; the applied gallery buttons' dropdown editors (calendar/color/slider popups) are not implemented yet.                                                                                                                                                                                                                                                                                                     |
 
 ### Collapse measurements
 
@@ -456,14 +453,14 @@ in `.probe/adaptive-thresholds.mjs` measured adjacent 1px boundaries; the retain
 Playwright sweep verifies both implementations in descending 50px steps plus 500px.
 Review and Settings do not collapse between 1920 and 500.
 
-| Tab | Collapse order / width at or below |
-| --- | --- |
-| Home | Editing 1566 → Cells 1408 → Styles 1296 → Number 982 → Alignment 913 → Font 693 → Clipboard 531 → Undo 504 |
-| Insert | Controls 829 → Illustrations 757 → Charts 606 |
-| Page Layout | Sheet Options 1178 → Scale to Fit 988 → Background 894 → Page Setup 782 |
-| Formulas | Calculation 1088 → Formula Auditing 954 → Functions Library 872 |
-| Data | Outline 897 → Data Tools 821 → Sort & Filter 671 → Queries & Connections 520 |
-| View | Viewport 998 → Zoom 908 → Show/Hide 788 |
+| Tab         | Collapse order / width at or below                                                                         |
+| ----------- | ---------------------------------------------------------------------------------------------------------- |
+| Home        | Editing 1566 → Cells 1408 → Styles 1296 → Number 982 → Alignment 913 → Font 693 → Clipboard 531 → Undo 504 |
+| Insert      | Controls 829 → Illustrations 757 → Charts 606                                                              |
+| Page Layout | Sheet Options 1178 → Scale to Fit 988 → Background 894 → Page Setup 782                                    |
+| Formulas    | Calculation 1088 → Formula Auditing 954 → Functions Library 872                                            |
+| Data        | Outline 897 → Data Tools 821 → Sort & Filter 671 → Queries & Connections 520                               |
+| View        | Viewport 998 → Zoom 908 → Show/Hide 788                                                                    |
 
 ### Review findings and validation
 
@@ -498,7 +495,6 @@ mask differing text, backgrounds or controls. The older Home gate remains intact
 The number-format menu now has a pixel assertion as well as its existing DOM gate.
 Fresh measurements and remaining failures are recorded below after validation.
 
-
 Earlier review validation on 2026-11-07 (before this continuation): `pnpm -r build`, `pnpm -r typecheck`,
 `pnpm -r test` (**641 tests**, including 33 Designer tests), and `pnpm lint` pass.
 The final compare app rebuild also passes; Vite retains its bundle-size warnings.
@@ -512,16 +508,16 @@ Values below are exact RGB difference after icon exclusions, at DPR 1. Bold valu
 fail the unchanged 0.5% limit. The 640px tab rail, collapsed captions/arrows, Page Layout
 controls and Data enablement/text remain visible differences.
 
-| Tab | 1280 | 1024 | 640 |
-| --- | ---: | ---: | ---: |
-| Home | 0.069% | 0.090% | **1.088%** |
-| Insert | 0.461% | **0.595%** | **2.106%** |
+| Tab         |       1280 |       1024 |        640 |
+| ----------- | ---------: | ---------: | ---------: |
+| Home        |     0.069% |     0.090% | **1.088%** |
+| Insert      |     0.461% | **0.595%** | **2.106%** |
 | Page Layout | **1.356%** | **2.177%** | **3.440%** |
-| Formulas | 0.007% | 0.009% | **1.490%** |
-| Data | **0.748%** | **0.963%** | **1.133%** |
-| Review | 0.216% | 0.275% | **1.876%** |
-| View | 0.146% | 0.188% | **1.640%** |
-| Settings | 0.307% | 0.391% | **1.604%** |
+| Formulas    |     0.007% |     0.009% | **1.490%** |
+| Data        | **0.748%** | **0.963%** | **1.133%** |
+| Review      |     0.216% |     0.275% | **1.876%** |
+| View        |     0.146% |     0.188% | **1.640%** |
+| Settings    |     0.307% |     0.391% | **1.604%** |
 
 - Format Cells: **0.572%**; fails the 0.5% gate.
 
@@ -549,7 +545,6 @@ production source remains linted.
 above must be resolved before calling this milestone complete. No core source changes
 and no commits were made in this review.
 
-
 ## Scope delivered
 
 The milestone adds a framework-agnostic Designer that is consumed through npm aliases and exposes
@@ -559,7 +554,7 @@ the public `GC.Spread.Sheets.Designer` namespace:
   `@sheetsmith/spread-sheets-designer`. The vanilla `new GC.Spread.Sheets.Designer.Designer(host)`
   API works without the host application importing React.
 - `packages/spread-sheets-designer-react` — `<Designer config styleInfo spreadOptions
-  designerInitialized className />` wrapper.
+designerInitialized className />` wrapper.
 - `packages/spread-sheets-designer-resources-en` — English labels consumed by `setResources`
   (and registered on import just like the official resource package).
 - `apps/designer-compare` — the official 19.2.5 trial and this implementation in one Vite app,
@@ -604,15 +599,15 @@ and the tab bar stays visible as in the trial.
 
 ### Home tab
 
-| Area | Implemented |
-| --- | --- |
-| Clipboard | Paste gallery (all/formulas/values/formatting/transpose/link options), cut, copy, format painter with armed state |
-| Font | family, size, grow/shrink, bold, italic, single/double underline, borders menu, fill and font colour palettes |
-| Alignment | top/middle/bottom, left/centre/right, orientation, wrap, indent, merge/unmerge |
-| Number | format combo (General/Number/Currency/Accounting/date/time/percentage/fraction/scientific/text), percent, comma, decimal increase/decrease, more formats |
-| Styles | conditional-formatting menus wired to the M4 CF model (highlight, top/bottom, data bars, colour scales, icon sets, clear rules), Format as Table gallery, Cell Styles gallery |
-| Cells | insert/delete rows, columns and sheets; row/column auto-fit, hide/unhide, lock/unlock; `Insert Cells...`/`Delete Cells...` shift selected cells |
-| Editing | AutoSum and functions, fill directions, clear variants, sort, filter, find/replace |
+| Area      | Implemented                                                                                                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Clipboard | Paste gallery (all/formulas/values/formatting/transpose/link options), cut, copy, format painter with armed state                                                             |
+| Font      | family, size, grow/shrink, bold, italic, single/double underline, borders menu, fill and font colour palettes                                                                 |
+| Alignment | top/middle/bottom, left/centre/right, orientation, wrap, indent, merge/unmerge                                                                                                |
+| Number    | format combo (General/Number/Currency/Accounting/date/time/percentage/fraction/scientific/text), percent, comma, decimal increase/decrease, more formats                      |
+| Styles    | conditional-formatting menus wired to the M4 CF model (highlight, top/bottom, data bars, colour scales, icon sets, clear rules), Format as Table gallery, Cell Styles gallery |
+| Cells     | insert/delete rows, columns and sheets; row/column auto-fit, hide/unhide, lock/unlock; `Insert Cells...`/`Delete Cells...` shift selected cells                               |
+| Editing   | AutoSum and functions, fill directions, clear variants, sort, filter, find/replace                                                                                            |
 
 All commands operate on the selection and reflect state through workbook subscriptions (bold,
 alignment, wrap, merge, number format, colours, undo/redo, format painter, etc.). Everything that
@@ -711,7 +706,7 @@ Facts below were read from the trial's runtime DOM / public API (`?side=official
   shape both ordering submenus are disabled. Pictures add Place in Cell / Reset Picture & Size /
   Change Picture.
 - **Core shape API** now follows the public `GC.Spread.Sheets.Shapes` surface: `new Shape(sheet,
-  name, autoShapeTypeOrModel, left, top, width, height)`, `shapes.add(name, type, …)`,
+name, autoShapeTypeOrModel, left, top, width, height)`, `shapes.add(name, type, …)`,
   `addCameraShape`/`addPictureShape`/`addFormControl(name, FormControlType, …)`/`addConnector`,
   `group(Shape[]) -> GroupShape`, `ungroup(GroupShape)`, `zIndex(name, index)`, and on the shape
   `type/rotate/isTextBox/adjustments/style/canPrint/showHandle/getFormula/setFormula/toImageSrc(Async)`;
@@ -740,23 +735,23 @@ read from the official bundles.
 
 **Dialogs opened by context-menu entries (trial title, measured size, contents):**
 
-| Entry | Trial dialog | Size |
-| --- | --- | --- |
-| `Insert...` (cell) | `Insert`: radios Shift cells right / Shift cells down / Entire row / Entire column | 228×257 |
-| `Delete...` (cell) | `Delete`: radios Shift cells left / Shift cells up / Entire row / Entire column | 228×257 |
-| `Paste Special...` | `Paste Special`: Paste = All, Formulas, Values, Formats, Comments, Validation, All using Source theme, All except borders, Column widths, Formulas and number formats, Value and number formats; Operation = None, Add, Subtract, Multiply, Divide, Transform; Skip blanks, Transpose; buttons Paste Link / OK / Cancel | 401×328 |
-| `Rich text...` | `Rich Text Dialog`: font family + size editors over the edit surface | 668×432 |
-| `Default Value...` | `Default Value Dialog`: `The default value:` editor | 313×129 |
-| `Tag...` (cell, corner) | `Cell Tag Dialog`: Tag textarea + OK / Cancel / **Clear** | 334×191 |
-| `Tag...` (row / column header) | `Row Tag Dialog` / `Column Tag Dialog` (same body, different title) | 334×191 |
-| `Define Name...` | `New Name`: Name, Scope, Refer to, Comment | 388×291 |
-| `Link...` | `Hyperlink`: Text to display, ScreenTip, Target, Link Color/Reset, Visited Link Color/Reset, tabs Web Page / This Document / Email Address, Address, buttons Remove / OK / Cancel | 438×529 |
-| `Transform Cells...` | `Transform Cells`: `Formula:` `= LAMBDA( x, … )`, `Scope: By Cell` | 414×168 |
-| `Create Cell Template...` | **the trial opens no dialog in this build** (only the menu stays up) | — |
-| `Row Height...` / `Column Width...` | `Row Height` / `Column Width`: current size prefilled | 231×122 / 244×122 |
-| `Headers...` | `Header Cells`: tabs Row Header / Column Header over ForeColor, BackColor, BorderLeft/Right/Top/Bottom, DiagonalUp/Down, BorderRadius (`0 0 0 0`), Font, Formatter, HAlign, VAlign, TextIndent, Locked, WordWrap, ShrinkToFit, Vertical Text, Value | 738×717 |
-| `Table ▸ Convert to Range` | Confirm box: title: reference Designer product name, `Do you want to convert the table to a normal range ?`, OK / Cancel (only OK converts; values and styles are kept) | — |
-| `Outline Column...` | `Outline Column`: Show Indicator, Show Image, Custom Indicator Image, Show CheckBox, Max Level | 377×189 |
+| Entry                               | Trial dialog                                                                                                                                                                                                                                                                                                            | Size              |
+| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------- |
+| `Insert...` (cell)                  | `Insert`: radios Shift cells right / Shift cells down / Entire row / Entire column                                                                                                                                                                                                                                      | 228×257           |
+| `Delete...` (cell)                  | `Delete`: radios Shift cells left / Shift cells up / Entire row / Entire column                                                                                                                                                                                                                                         | 228×257           |
+| `Paste Special...`                  | `Paste Special`: Paste = All, Formulas, Values, Formats, Comments, Validation, All using Source theme, All except borders, Column widths, Formulas and number formats, Value and number formats; Operation = None, Add, Subtract, Multiply, Divide, Transform; Skip blanks, Transpose; buttons Paste Link / OK / Cancel | 401×328           |
+| `Rich text...`                      | `Rich Text Dialog`: font family + size editors over the edit surface                                                                                                                                                                                                                                                    | 668×432           |
+| `Default Value...`                  | `Default Value Dialog`: `The default value:` editor                                                                                                                                                                                                                                                                     | 313×129           |
+| `Tag...` (cell, corner)             | `Cell Tag Dialog`: Tag textarea + OK / Cancel / **Clear**                                                                                                                                                                                                                                                               | 334×191           |
+| `Tag...` (row / column header)      | `Row Tag Dialog` / `Column Tag Dialog` (same body, different title)                                                                                                                                                                                                                                                     | 334×191           |
+| `Define Name...`                    | `New Name`: Name, Scope, Refer to, Comment                                                                                                                                                                                                                                                                              | 388×291           |
+| `Link...`                           | `Hyperlink`: Text to display, ScreenTip, Target, Link Color/Reset, Visited Link Color/Reset, tabs Web Page / This Document / Email Address, Address, buttons Remove / OK / Cancel                                                                                                                                       | 438×529           |
+| `Transform Cells...`                | `Transform Cells`: `Formula:` `= LAMBDA( x, … )`, `Scope: By Cell`                                                                                                                                                                                                                                                      | 414×168           |
+| `Create Cell Template...`           | **the trial opens no dialog in this build** (only the menu stays up)                                                                                                                                                                                                                                                    | —                 |
+| `Row Height...` / `Column Width...` | `Row Height` / `Column Width`: current size prefilled                                                                                                                                                                                                                                                                   | 231×122 / 244×122 |
+| `Headers...`                        | `Header Cells`: tabs Row Header / Column Header over ForeColor, BackColor, BorderLeft/Right/Top/Bottom, DiagonalUp/Down, BorderRadius (`0 0 0 0`), Font, Formatter, HAlign, VAlign, TextIndent, Locked, WordWrap, ShrinkToFit, Vertical Text, Value                                                                     | 738×717           |
+| `Table ▸ Convert to Range`          | Confirm box: title: reference Designer product name, `Do you want to convert the table to a normal range ?`, OK / Cancel (only OK converts; values and styles are kept)                                                                                                                                                 | —                 |
+| `Outline Column...`                 | `Outline Column`: Show Indicator, Show Image, Custom Indicator Image, Show CheckBox, Max Level                                                                                                                                                                                                                          | 377×189           |
 
 **Paste Options icon row** (`{group}` in every clipboard context): six buttons with 24×24 icons and
 the tooltips `Paste All`, `Paste Formula`, `Paste Value`, `Paste Formatting`,
@@ -801,6 +796,7 @@ and the chart/shape z-order submenu actions),
 Range keep-all and Insert-Copied-Cells semantics).
 
 **Trial table/clipboard semantics measured this round** (`.probe/t6/t3-truth*.json`):
+
 - `Insert ▸ Table Rows Above`, `Delete ▸ Table Rows` and `Table ▸ Totals Row` shift rows only
   within the **table's own column band**: cells in other columns keep their addresses (their
   formula references still adjust, references into a removed band become `#REF!`) and the sheet
@@ -878,7 +874,7 @@ Range keep-all and Insert-Copied-Cells semantics).
 - Themes gallery: picking a built-in applies the **whole named theme** through
   `sheet.currentTheme(name)` — the trial stores the plain name (sheet JSON
   `theme: "Civic"`), the colour scheme is Civic and the font scheme is the
-  theme's own (Civic → Georgia); it is *not* a custom-theme record (measured
+  theme's own (Civic → Georgia); it is _not_ a custom-theme record (measured
   live; corrected the earlier colours-only assumption). Colors/Fonts galleries
   patch only that part into a `custom-theme` record.
 - `ThemeFonts.<name>.toJSON()` per-scheme script fallback tables: built-ins and
@@ -916,11 +912,11 @@ Range keep-all and Insert-Copied-Cells semantics).
 
 Reference dumps: `.probe/t6/styles-gallery.png`, `.probe/t6/t63-official-model.json`.
 
-- Official gallery sections and tile labels (top→bottom, DOM order): *Color, DateTime and Other
-  Cell Type Style* (Color, DateTime, DateRange, Time, Calculator / Month, Slider, NumberRange,
-  OKCancel, Clear — 5 columns), *Good, Bad and Neutral* (Normal, Bad, Good, Neutral),
-  *Data And Model* (9 tiles), *Titles and Headings* (6), *Themed Cell Style* (24 = 4×6),
-  *Number Format* (5), then footers *New Cell Style...* and *Manage Cell States*. Our gallery now
+- Official gallery sections and tile labels (top→bottom, DOM order): _Color, DateTime and Other
+  Cell Type Style_ (Color, DateTime, DateRange, Time, Calculator / Month, Slider, NumberRange,
+  OKCancel, Clear — 5 columns), _Good, Bad and Neutral_ (Normal, Bad, Good, Neutral),
+  _Data And Model_ (9 tiles), _Titles and Headings_ (6), _Themed Cell Style_ (24 = 4×6),
+  _Number Format_ (5), then footers _New Cell Style..._ and _Manage Cell States_. Our gallery now
   exposes the identical titles, labels and order (spec assertion 1).
 - Official tile DOM: `.gc-list-control-item[data-command="ribbon.cellStylesListContent"]` with
   `data-value="<template name>"` (e.g. `colorPicker-cellbutton`); ours uses the same `data-value`
@@ -936,7 +932,7 @@ Reference dumps: `.probe/t6/styles-gallery.png`, `.probe/t6/t63-official-model.j
   10 tiles × 2 sides, real mouse clicks in the ribbon gallery, cells H2..H11).
 - `New Cell Style...`: the trial shows a "Style" dialog with a "Style name:" input prefilled
   `Style 1` and Format.../OK/Cancel; OK registers the active cell's resolved style as a workbook
-  named style and the gallery gains a *Custom* section above the built-ins with a tile per named
+  named style and the gallery gains a _Custom_ section above the built-ins with a tile per named
   style; applying it sets `parentName` (spec assertion 3: auto name, Custom section position,
   tile label, `parentName` and resolved formatter all equal both sides).
 - Core: `Style.toJSON()` (own defined fields, nested `toJSON` forwarded, deep copies) added in
@@ -945,10 +941,10 @@ Reference dumps: `.probe/t6/styles-gallery.png`, `.probe/t6/t63-official-model.j
 
 ### Known gaps (task 63)
 
-- The trial materialises the previously *resolved* defaults (`hAlign`, `vAlign`, `themeFont`,
+- The trial materialises the previously _resolved_ defaults (`hAlign`, `vAlign`, `themeFont`,
   `imeMode`) into the cell's local style JSON when a tile is applied (and old gallery buttons
   accumulate in the local style when a second tile replaces the first); ours keeps the local
-  style to its previous *own* fields plus the new `parentName` — resolved model state
+  style to its previous _own_ fields plus the new `parentName` — resolved model state
   (`getActualStyle`) is what matches the trial.
 - Clicking a gallery-applied cell button in the trial opens the dropdown editor (calendar,
   colour picker, slider…); our dispatcher routes the button `command` to the designer but the
@@ -959,6 +955,7 @@ Reference dumps: `.probe/t6/styles-gallery.png`, `.probe/t6/t63-official-model.j
 ## Insert tab gaps: barcode encoders + Shape Format tab (task 8) — what was verified against the trial (black box)
 
 ### Barcode encoders (`packages/spread-sheets/src/features/barcode*.ts`)
+
 - CODE39, CODE93, CODE128 (automatic A/B/C subsets), GS1-128 (Start C + FNC1 + AI separator)
   and CODABAR are now real encoders written from the public symbology specifications, each with
   unit tests carrying reference module strings derived by hand from the spec tables
@@ -974,6 +971,7 @@ Reference dumps: `.probe/t6/styles-gallery.png`, `.probe/t6/t63-official-model.j
   `fallbackMatrix` paths now only serve CODE49.
 
 ### Shape Format contextual tab
+
 - Trial observation (official designer, shape selected): the tab sits right of Settings and
   shows the groups **Insert Shapes** (direct mini-gallery of ~27 preset icons + dropdown),
   **Shape Styles** (six "Abc" quick-style buttons + scrollbar), **Accessibility** (Alt Text),
@@ -995,6 +993,7 @@ Reference dumps: `.probe/t6/styles-gallery.png`, `.probe/t6/t63-official-model.j
   (width 200, height unchanged).
 
 ### Known gaps (task 8)
+
 - CODE49 still renders the deterministic fallback grid (not scannable); a real encoder was left
   out to keep the change scope bounded.
 - The trial's Barcode Dialog has **no** live preview panel (verified black-box: entering a
@@ -1107,7 +1106,7 @@ cell reference while a shape was selected.
 - `packages/spread-sheets/src/features/floating-objects.ts`: anchors are captured when an
   object is added to a sheet (`_captureAnchors`, called by `ShapeCollection.add` /
   `FloatingObjectCollection.add` — previously the lazy capture happened on the first paint,
-  *after* the resize, freezing the shape at its creation size); `_render` writes the anchored
+  _after_ the resize, freezing the shape at its creation size); `_render` writes the anchored
   left/top/width/height back into the model so `x()/y()/width()/height()` report the resized
   geometry like the trial; `fromJSON` restores the serialized anchors. `Shape._paint` then
   paints the canvas at the true (stretched) size.
@@ -1148,7 +1147,7 @@ non-ASCII Data Matrix samples did not decode. Fixed, all in `packages/spread-she
   for code points above 255, UTF-8 bytes) randomizes the length field and every data byte with
   the Annex P 255-state rule `stored = (value + ((149*P)%255 + 1)) % 256` (P = 1-based stream
   position; latch not randomized), supports the two-codeword length form `floor(d/250)+249,
-  d%250` for 250..1555, and pad codewords follow ISO/IEC 16022 (first pad 129, later pads
+d%250` for 250..1555, and pad codewords follow ISO/IEC 16022 (first pad 129, later pads
   129 + 253-state position value, −254 when > 254) instead of the previous
   previous-codeword derivation.
 - **Tests**: exact reference module strings for four EAN-13 and two EAN-8 codes (also

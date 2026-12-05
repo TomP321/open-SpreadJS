@@ -11,8 +11,10 @@ export function parsePageRange(text: string, total: number): number[] {
       const endRaw = dash[1].trim();
       const end = endRaw === '' ? total : Number.parseInt(endRaw, 10);
       const upper = Number.isFinite(end) ? Math.min(total, end) : total;
-      for (let i = Math.max(1, start); i <= upper; i++) if (!result.includes(i)) result.push(i);
-    } else if (start >= 1 && start <= total && !result.includes(start)) result.push(start);
+      for (let i = Math.max(1, start); i <= upper; i++)
+        if (!result.includes(i)) result.push(i);
+    } else if (start >= 1 && start <= total && !result.includes(start))
+      result.push(start);
   }
   return result;
 }

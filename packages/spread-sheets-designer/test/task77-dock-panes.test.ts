@@ -12,7 +12,12 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { beforeEach, describe, expect, it } from 'vitest';
 import { executeDesignerSpecial } from '../lib/designer-commands.ts';
-import { activateDockPane, dockPaneVisible, dockStackOpen, setDockPane } from '../lib/dock-panes.ts';
+import {
+  activateDockPane,
+  dockPaneVisible,
+  dockStackOpen,
+  setDockPane,
+} from '../lib/dock-panes.ts';
 
 function mockDesigner(): any {
   return {
@@ -27,16 +32,22 @@ function mockDesigner(): any {
 
 describe('TASK 77 dock stack state (trial-measured open/close/fallback semantics)', () => {
   let d: any;
-  beforeEach(() => { d = mockDesigner(); });
+  beforeEach(() => {
+    d = mockDesigner();
+  });
 
   it('the ribbon commands open their pane into the stack and make it the visible one', () => {
-    expect(executeDesignerSpecial(d, 'selectionPaneButton', undefined)).toBe(true);
+    expect(executeDesignerSpecial(d, 'selectionPaneButton', undefined)).toBe(
+      true,
+    );
     expect(d._dockPanes).toEqual(['selection']);
     expect(d._dockActive).toBe('selection');
     expect(d._selectionPaneOpen).toBe(true);
     expect(dockPaneVisible(d, 'selection')).toBe(true);
 
-    expect(executeDesignerSpecial(d, 'ShowThreadedComments', undefined)).toBe(true);
+    expect(executeDesignerSpecial(d, 'ShowThreadedComments', undefined)).toBe(
+      true,
+    );
     expect(d._dockPanes).toEqual(['selection', 'threaded']); // mount order preserved
     expect(d._dockActive).toBe('threaded'); // the newest open pane is visible (trial)
     expect(d._showComments).toBe(true);

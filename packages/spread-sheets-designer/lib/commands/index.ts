@@ -1,23 +1,23 @@
-import type { ICommand } from "../types.ts";
+import type { ICommand } from '../types.ts';
 /* TASK 109: import these straight from style-actions: actions.ts now imports app-helpers
  * (it opens the chart gallery), app-helpers imports config, config imports this module —
  * going through actions.ts puts a re-export in the middle of that cycle and the bindings
  * are not initialized yet when the specs below evaluate. */
-import { fontFamilies, fontSizes } from "./style-actions.ts";
+import { fontFamilies, fontSizes } from './style-actions.ts';
 import {
   moreFunctionCategories,
   ribbonFunctions,
-} from "../function-library.ts";
-import { pivotCommandSpecs } from "../pivot-ribbon.ts";
+} from '../function-library.ts';
+import { pivotCommandSpecs } from '../pivot-ribbon.ts';
 import {
   contextualCommandSpecs,
   shapeDesignCommandSpecs,
-} from "../contextual-ribbon.ts";
-import { createHomeSpecs } from "./registry/home-specs.ts";
-import { createTabSpecs } from "./registry/tab-specs.ts";
-import { addChartSpecs } from "./registry/chart-gallery.ts";
-import { addGalleryGroups } from "./registry/gallery-groups.ts";
-import { addSparklineSpecs } from "./registry/sparkline-gallery.ts";
+} from '../contextual-ribbon.ts';
+import { createHomeSpecs } from './registry/home-specs.ts';
+import { createTabSpecs } from './registry/tab-specs.ts';
+import { addChartSpecs } from './registry/chart-gallery.ts';
+import { addGalleryGroups } from './registry/gallery-groups.ts';
+import { addSparklineSpecs } from './registry/sparkline-gallery.ts';
 
 // Supply the live dependencies at the original registry initialization point.
 const specs = createHomeSpecs(fontFamilies, fontSizes);
@@ -32,8 +32,14 @@ export function createCommandMap(): Record<string, ICommand> {
   return map;
 }
 
-export { OFFICIAL_GETSTATE_COMMANDS, OFFICIAL_STATE_NO_VALUE } from "./registry/state-commands.ts";
-export { OFFICIAL_EMPTY_RECORD_COMMANDS, OFFICIAL_NO_EXECUTE_COMMANDS } from "./registry/execute-commands.ts";
+export {
+  OFFICIAL_GETSTATE_COMMANDS,
+  OFFICIAL_STATE_NO_VALUE,
+} from './registry/state-commands.ts';
+export {
+  OFFICIAL_EMPTY_RECORD_COMMANDS,
+  OFFICIAL_NO_EXECUTE_COMMANDS,
+} from './registry/execute-commands.ts';
 
 export { specs as builtinCommandSpecs };
 

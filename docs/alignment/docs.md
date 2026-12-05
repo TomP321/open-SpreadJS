@@ -3,6 +3,7 @@
 Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supervisore 2026-12-04 13:20). B11: documentazione originale, nessuna modifica al contratto né ai test esistenti; le altre librerie spettano a docs2.
 
 ## STD-11
+
 - [x] Tranche 1 — ingresso nel core: README, export del barrel, Workbook/Worksheet/CellRange e primitive del modello (Style, Range, LineBorder, Point, Rect, NameInfo). Documentare i vincoli e i limiti reali; verificare l'uso degli export e la trasmissione dei JSDoc alle dichiarazioni senza cambiare i tipi. Baseline consolidata delle tracce core: 256 file/6.768 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di comportamento.
   - Esito: README con setup senza peer, esempio valore/formula, API principali e migrazione named import; JSDoc dei 7 simboli del barrel e 9 classi del modello, inclusi vincoli e opzioni non implementate. 12 moduli di libreria modificati soltanto nei commenti (confronto AST senza commenti identico); nessuna nuova eccezione dimensionale. Propagazione documentale nelle dichiarazioni pubblicate senza modifica delle firme; 2 nuovi file di test (5 test). Eccezioni e ledger nei rispettivi registri della traccia.
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
@@ -381,278 +382,278 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 
 Percorsi dei test relativi a `packages/spread-sheets/test/`.
 
-| Export pubblico | Test che lo esercita |
-| --- | --- |
-| `GC` | `model.test.ts`, `distribution.test.ts`, `public-entry.test.ts` |
-| `Spread` | `model.test.ts`, `distribution.test.ts`, `public-entry.test.ts` |
-| `Data` | `data-manager.test.ts`, `public-entry.test.ts` |
-| `Pivot` | `public-entry.test.ts` (identità con GC.Pivot e Spread.Pivot); `pivot.test.ts` (comportamento del namespace condiviso) |
-| `designerSerializationMode` | `public-entry.test.ts` |
-| `userColor` | `public-entry.test.ts` |
-| `blocksToText` | `public-entry.test.ts` |
-| `GC.Spread.Sheets.Workbook` | `model.test.ts`, `task105-workbook.test.ts`, `serialization.test.ts`, `public-entry.test.ts` |
-| `GC.Spread.Sheets.Worksheet` | `model.test.ts`, `worksheet.test.ts`, `task105-worksheet.test.ts`, `public-entry.test.ts` |
-| `GC.Spread.Sheets.CellRange` | `range.test.ts`, `task105-cellrange-style.test.ts` |
-| `GC.Spread.Sheets.Style` | `range.test.ts`, `task105-cellrange-style.test.ts` |
-| `GC.Spread.Sheets.Range` | `range.test.ts` |
-| `GC.Spread.Sheets.LineBorder` | `range.test.ts`, `task157-lineborder.test.ts` |
-| `GC.Spread.Sheets.Point` | `range.test.ts` |
-| `GC.Spread.Sheets.Rect` | `range.test.ts` |
-| `GC.Spread.Sheets.NameInfo` | `names.test.ts` (istanza creata tramite addCustomName/getCustomName, lettura, aggiornamento e rinomina) |
-| `GC.Spread.Formatter.FormatterBase` | `task105-features.test.ts` (costruttore, valori base, JSON, sottoclasse) |
-| `GC.Spread.Formatter.GeneralFormatter` | `formatter.test.ts`, `culture-it.test.ts`, `task116-format-it.test.ts` (fallback con warning) |
-| `GC.Spread.Common.CultureInfo` | `formatter.test.ts`, `culture-it.test.ts` |
-| `GC.Spread.Common.CultureManager` | `formatter.test.ts`, `culture-it.test.ts` |
-| `GC.Spread.Sheets.Theme` | `themes.test.ts`, `task105-features.test.ts` |
-| `GC.Spread.Sheets.ColorScheme` | `themes.test.ts`, `task105-cellrange-style.test.ts` |
-| `GC.Spread.Sheets.ThemeFont` | `themes.test.ts`, `task105-features.test.ts` |
-| `GC.Spread.Sheets.ThemeColors` | `themes.test.ts` (palette e valori dei colori) |
-| `GC.Spread.Sheets.ThemeFonts` | `themes.test.ts`, `task105-features.test.ts` (catalogo, font e fallback) |
-| `GC.Spread.Sheets.Themes` | `themes.test.ts` (catalogo e font), `wb46.test.ts` |
-| `GC.Spread.Sheets.CustomThemeManagerBase` | `task105-features.test.ts` (costruzione diretta fallisce, manager concreto e JSON) |
-| `GC.Spread.Commands.CommandManager` | `commands.test.ts`, `commands-sweep.test.ts` (registrazione, contesto, dispatch, shortcut) |
-| `GC.Spread.Commands.UndoManager` | `commands.test.ts`, `task139-undo-cells.test.ts`, `task139-undo-structure.test.ts` |
-| `GC.Spread.Commands.Key` | `command-key.test.ts` (codice Enter, registrazione e rimozione shortcut) |
-| `GC.Spread.Common.Events` | `commands-sweep.test.ts`, `task105-features.test.ts` (costante CurrentUserChanged) |
-| `GC.Spread.Common.UserManager` | `task105-features.test.ts` (provider e identità), `threaded-comments.test.ts` (guest) |
-| `GC.Spread.Sheets.Events` | `selection-user-events.test.ts`, `data-features.test.ts` (binding ed emissione) |
-| `GC.Spread.Sheets.Commands.startTransaction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.Commands.endTransaction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.Commands.undoTransaction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.DataValidation.DefaultDataValidator` | `task100-datavalidation.test.ts`, `task108-validation-edit.test.ts`, `task134-cf-dv.test.ts` |
-| `GC.Spread.Sheets.DataValidation.createListValidator` | `task100-datavalidation.test.ts` |
-| `GC.Spread.Sheets.DataValidation.createFormulaListValidator` | `task100-datavalidation.test.ts` |
-| `GC.Spread.Sheets.DataValidation.createFormulaValidator` | `task100-datavalidation.test.ts` |
-| `GC.Spread.Sheets.DataValidation.createNumberValidator` | `task100-datavalidation.test.ts` |
-| `GC.Spread.Sheets.DataValidation.createTextLengthValidator` | `task100-datavalidation.test.ts` |
-| `GC.Spread.Sheets.DataValidation.createDateValidator` | `task100-datavalidation.test.ts` |
-| `GC.Spread.Sheets.DataValidation.createTimeValidator` | `task100-datavalidation.test.ts` |
-| `GC.Spread.Sheets.DataValidation.CriteriaType` | `task100-datavalidation.test.ts` |
-| `GC.Spread.Sheets.DataValidation.DataValidationResult` | `validation-enums.test.ts` (codici pubblici; nessun dispatch implementato nel core) |
-| `GC.Spread.Sheets.DataValidation.ErrorStyle` | `task100-datavalidation.test.ts`, `task108-validation-edit.test.ts` |
-| `GC.Spread.Sheets.DataValidation.HighlightPosition` | `validation-enums.test.ts` (posizione del marker sul canvas) |
-| `GC.Spread.Sheets.DataValidation.HighlightType` | `validation-enums.test.ts`, `t80-rendering-draw.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.Condition` | `task100-conditionalformatting.test.ts`, `validation-enums.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.ColorCompareType` | `validation-enums.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators` | `task100-datavalidation.test.ts`, `task100-conditionalformatting.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.ConditionType` | `task100-conditionalformatting.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.CustomValueType` | `validation-enums.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.DateCompareType` | `validation-enums.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.GeneralComparisonOperators` | `task105-features.test.ts`, `validation-enums.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.LogicalOperators` | `validation-enums.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.QuarterType` | `validation-enums.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.TextCompareType` | `task100-conditionalformatting.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.ConditionalFormats` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`, `conditional-formatting-example.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.ConditionRuleBase` | `task100-conditionalformatting.test.ts` (range, priorità, condizioni, reset) |
-| `GC.Spread.Sheets.ConditionalFormatting.NormalConditionRule` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.ScaleRule` | `task100-conditionalformatting.test.ts`, `task140-cf-scale.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.ScaleValue` | `cell-types-api.test.ts`, `task100-conditionalformatting.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.DataBarRule` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.IconCriterion` | `task100-conditionalformatting.test.ts` (soglia e JSON) |
-| `GC.Spread.Sheets.ConditionalFormatting.IconSetRule` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.SparklineRule` | `task100-conditionalformatting.test.ts` (configurazione e flag; non disegno) |
-| `GC.Spread.Sheets.ConditionalFormatting.StateRule` | `task100-conditionalformatting.test.ts` (tipo e stato; non disegno) |
-| `GC.Spread.Sheets.ConditionalFormatting.AverageConditionType` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.BarDirection` | `task100-conditionalformatting.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.DataBarAxisPosition` | `task100-conditionalformatting.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.DateOccurringType` | `task100-conditionalformatting.test.ts`, `task99-stubs.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.IconSetType` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.IconValueType` | `task100-conditionalformatting.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.RuleType` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.ScaleValueType` | `task100-conditionalformatting.test.ts`, `task140-cf-scale.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.TextComparisonOperators` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.Top10ConditionType` | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.DateExConditionExpectType` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.CF_CELL_PLACEHOLDER` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.CF_RANGE_PLACEHOLDER` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.SparklineFormulaBuilder` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.normalizeSparklineFormulaPlaceholdersForCollaboration` | `commands-sweep.test.ts` (pass-through) |
-| `GC.Spread.Sheets.ConditionalFormatting.restoreSparklineFormulaPlaceholders` | `commands-sweep.test.ts` (pass-through) |
-| `GC.Spread.Sheets.ConditionalFormatting.validateSparklineType` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ConditionalFormatting.validateSparklineOptions` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.Filter.RowFilterBase` | `task105-features.test.ts` (metodi tramite HideRowFilter e sottoclasse con hook) |
-| `GC.Spread.Sheets.Filter.HideRowFilter` | `data-features.test.ts`, `task105-features.test.ts` |
-| `GC.Spread.Sheets.Filter.FilterActionType` | `task105-features.test.ts` (azione ricevuta da onFilter) |
-| `GC.Spread.Sheets.SortState` | `sort-value-order-supervisor.test.ts`, `slicer-object.test.ts` |
-| `GC.Spread.Sheets.Outlines.Outline` | `outlines.test.ts`, `task158-outline-strip.test.ts`, `outline-enums.test.ts` |
-| `GC.Spread.Sheets.Outlines.OutlineInfo` | `outlines.test.ts` (nodi, parent/children e stati) |
-| `GC.Spread.Sheets.Outlines.OutlineDirection` | `outline-enums.test.ts` (marker prima/dopo il gruppo) |
-| `GC.Spread.Sheets.Outlines.OutlineState` | `outline-enums.test.ts` (stato e visibilità) |
-| `GC.Spread.Sheets.OutlineColumn.OutlineColumn` | `task105-worksheet.test.ts`, `scenarios-data-outlines.test.ts` (gerarchia, checkbox, visibilità e JSON) |
-| `GC.Spread.Sheets.Tables.Table` | `task101-tables.test.ts`, `task132-tables.test.ts`, `table-mutations.test.ts`, `task141-tables-calc.test.ts` |
-| `GC.Spread.Sheets.Tables.TableManager` | `task101-tables.test.ts`, `table-remove-options.test.ts` |
-| `GC.Spread.Sheets.Tables.TableColumn` | `task101-tables.test.ts`, `task132-tables.test.ts` |
-| `GC.Spread.Sheets.Tables.TableStyle` | `task101-tables.test.ts`, `table-mutations.test.ts` |
-| `GC.Spread.Sheets.Tables.TableTheme` | `task101-tables.test.ts`, `task109-tables.test.ts` |
-| `GC.Spread.Sheets.Tables.TableThemes` | `task101-tables.test.ts` (84 temi), `task109-tables.test.ts` |
-| `GC.Spread.Sheets.Tables.CustomTableThemeManager` | `task101-tables.test.ts`, `task105-features.test.ts` |
-| `GC.Spread.Sheets.Tables.TableRemoveOptions` | `table-remove-options.test.ts` (nessun flag, singoli flag e combinazione) |
-| `GC.Spread.Sheets.Bindings.CellBindingSource` | `task132-binding.test.ts`, `task105-features.test.ts` |
-| `GC.Spread.Sheets.DataRange.DataRange` | `scenarios-data-outlines.test.ts`, `task102-datacharts-datarange-menu.test.ts` |
-| `GC.Spread.Sheets.DataRange.DataRangeManager` | `scenarios-data-outlines.test.ts`, `task102-datacharts-datarange-menu.test.ts` |
-| `GC.Spread.Sheets.Comments.Comment` | `task101-comments.test.ts`, `data-features.test.ts`, `task157-comment-commands.test.ts` |
-| `GC.Spread.Sheets.Comments.CommentManager` | `task101-comments.test.ts`, `data-features.test.ts` |
-| `GC.Spread.Sheets.Comments.Padding` | `task101-comments.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.Comments.CommentState` | `comment-namespace.test.ts` (stati serializzati) |
-| `GC.Spread.Sheets.Comments.DisplayMode` | `comment-ui.test.ts` (visibilità e connettore) |
-| `GC.Spread.Sheets.MentionContextType` | `comment-namespace.test.ts` (costante; limite del payload evento) |
-| `GC.Spread.Sheets.ThreadedComments.ContentType` | `threaded-comments.test.ts`, `comment-namespace.test.ts` (blocchi link, testo e menzione) |
-| `GC.Spread.Sheets.ThreadedComments.ThreadedComment` | `threaded-comments.test.ts`, `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.ThreadedCommentManager` | `threaded-comments.test.ts`, `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.ThreadedCommentPanel` | `task95-panel.test.ts`, `panel46.test.ts` |
-| `GC.Spread.Sheets.Comments.CommentDeleteUndoAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.Comments.CommentPropertyUndoAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.ThreadedCommentFilterType` | `commands-sweep.test.ts`, `panel46.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.Reply` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.AddThreadedCommentUndoAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.RemoveThreadedCommentUndoAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.UpdateThreadedCommentUndoAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.AddThreadedCommentReplyUndoAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.RemoveThreadedCommentReplyUndoAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.UpdateThreadedCommentReplyUndoAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.NavigateNextThreadedCommentAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.NavigatePreviousThreadedCommentAction` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.cloneContentBlock` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.fromSJSThreadedComment` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.replyToIReply` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.replyToCapabilityCommentText` | `commands-sweep.test.ts` |
-| `GC.Spread.Sheets.ThreadedComments.toSJSThreadedComment` | `comment-namespace.test.ts` (primo reply, mapping autore e link) |
-| `GC.Spread.Sheets.CellTypes.Base` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.Button` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.ButtonList` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.CheckBox` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.CheckBoxList` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.ColumnHeader` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.ComboBox` | `task100-celltypes.test.ts`, `cell-types-api.test.ts`, `cell-type-display.test.ts` (lookup testo/indice/valore) |
-| `GC.Spread.Sheets.CellTypes.Corner` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.DataObject` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.Diagonal` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.FileUpload` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.HyperLink` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.RadioButtonList` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.RangeTemplate` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.RowHeader` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.Text` | `task100-celltypes.test.ts`, `cell-types-api.test.ts` |
-| `GC.Spread.Sheets.CellTypes.CheckBoxTextAlign` | `task100-celltypes.test.ts` |
-| `GC.Spread.Sheets.CellTypes.Direction` | `task100-celltypes.test.ts` |
-| `GC.Spread.Sheets.CellTypes.DivergeDirection` | `task100-celltypes.test.ts` |
-| `GC.Spread.Sheets.CellTypes.EditorType` | `task100-celltypes.test.ts` |
-| `GC.Spread.Sheets.CellTypes.EditorValueType` | `task100-celltypes.test.ts`, `cell-type-display.test.ts` (lookup testo/indice/valore) |
-| `GC.Spread.Sheets.CellTypes.HyperLinkTargetType` | `task100-celltypes.test.ts` |
-| `GC.Spread.Sheets.CellTypes.SelectionMode` | `task100-celltypes.test.ts` |
-| `GC.Spread.Sheets.CellTypes.TextAlign` | `task100-celltypes.test.ts` |
-| `GC.Spread.Sheets.CellTypes.Picture` | `cell-type-display.test.ts` (configurazione e ripristino JSON, estensione runtime) |
-| `GC.Spread.Sheets.CellState.CellStateManager` | `tablesheet.test.ts` (template, add, clear, JSON, rendering) |
-| `GC.Spread.Sheets.CellStatesType` | `tablesheet.test.ts` (hover applicato dal renderer) |
-| `GC.Spread.Sheets.ButtonImageType` | `cell-extra-enums.test.ts` (risoluzione immagine/glyph e visibilità) |
-| `GC.Spread.Sheets.ButtonPosition` | `cell-extra-enums.test.ts` (layout sinistro/destro) |
-| `GC.Spread.Sheets.ButtonVisibility` | `cell-extra-enums.test.ts` (stato selezionato, in editing e inattivo) |
-| `GC.Spread.Sheets.CalendarPage` | `cell-extra-enums.test.ts` (round-trip delle opzioni, nessuna UI picker) |
-| `GC.Spread.Sheets.CalendarStartDay` | `cell-extra-enums.test.ts` (round-trip delle opzioni) |
-| `GC.Spread.Sheets.CaptionAlignment` | `cell-extra-enums.test.ts` (risoluzione del lato della didascalia) |
-| `GC.Spread.Sheets.CornerPosition` | `cell-extra-enums.test.ts` (combinazione dei flag e coordinate dei corner fold) |
-| `GC.Spread.Sheets.DropdownListValue` | `cell-extra-enums.test.ts` (round-trip delle opzioni lista) |
-| `GC.Spread.Sheets.DropDownType` | `cell-extra-enums.test.ts`, `cell-extras.test.ts` (round-trip/JSON) |
-| `GC.Spread.Sheets.EditorStatus` | `worksheet-data-state.test.ts` (ciclo di editing e isEditing) |
-| `GC.Spread.Sheets.IconPosition` | `cell-extra-enums.test.ts` (round-trip della posizione nella decorazione) |
-| `GC.Spread.Sheets.ImeMode` | `cell-extra-enums.test.ts`, `task105-cellrange-style.test.ts` (metadati dello stile; hook no-op in `task100-celltypes.test.ts`) |
-| `GC.Spread.Sheets.LabelAlignment` | `cell-extra-enums.test.ts` (coordinate della label) |
-| `GC.Spread.Sheets.LabelVisibility` | `cell-extra-enums.test.ts`, `cell-extras.test.ts` (paint con/senza valore e visibilità) |
-| `GC.Spread.Sheets.LayoutDirection` | `cell-extra-enums.test.ts` (round-trip del layout lista) |
-| `GC.Spread.Sheets.LayoutDisplayAs` | `cell-extra-enums.test.ts` (round-trip del layout lista) |
-| `GC.Spread.Sheets.InputMask.getNamedPatterns` | `task100-statusbar-inputmask.test.ts` (elenco e rimozione) |
-| `GC.Spread.Sheets.InputMask.namedPattern` | `task100-statusbar-inputmask.test.ts`, `m5-controls.test.ts` (registrazione, lookup e rimozione) |
-| `GC.Spread.Sheets.InputMask.validatePattern` | `task100-statusbar-inputmask.test.ts`, `m5-controls.test.ts` (grammatica, quantificatori, date e messaggi di errore) |
-| `GC.Spread.Sheets.FloatingObjects.FloatingObject` | `task101-floating-objects.test.ts` (content, anchor, flags, clone, JSON) |
-| `GC.Spread.Sheets.FloatingObjects.FloatingObjectCollection` | `task101-floating-objects.test.ts` (add/remove, lookup e stacking), `shape-anchors.test.ts` |
-| `GC.Spread.Sheets.FloatingObjects.Picture` | `task101-floating-objects.test.ts` (source, bordi, stretch, dimensioni), `shape-anchors.test.ts` |
-| `GC.Spread.Sheets.Shapes.CameraShape` | `task101-shapes.test.ts`, `shapes.test.ts` (range e factory) |
-| `GC.Spread.Sheets.Shapes.ConnectorShape` | `task101-shapes.test.ts`, `shapes.test.ts` (tipo, endpoint, formula, factory) |
-| `GC.Spread.Sheets.Shapes.FormControlShape` | `task101-shapes.test.ts`, `shapes.test.ts` (options, valore e factory) |
-| `GC.Spread.Sheets.Shapes.GroupShape` | `task81-shape-classes.test.ts`, `shape-base.test.ts`, `task101-shapes.test.ts` (gruppi, spostamenti, stacking e flag) |
-| `GC.Spread.Sheets.Shapes.PictureShape` | `task101-shapes.test.ts`, `shapes.test.ts` (src, formato, dimensioni originali e factory) |
-| `GC.Spread.Sheets.Shapes.Shape` | `shapes.test.ts`, `task101-shapes.test.ts` (testo, style, formule e rotazione) |
-| `GC.Spread.Sheets.Shapes.ShapeBase` | `shape-base.test.ts`, `shape-anchors.test.ts`, `task101-shapes.test.ts` (anchor, flag, formule, snapshot) |
-| `GC.Spread.Sheets.Shapes.ShapeCollection` | `shapes.test.ts`, `task101-shapes.test.ts` (add, stacking, lookup, group, JSON e hit test) |
-| `GC.Spread.Sheets.Shapes.ShapeStyle` | `task101-shapes.test.ts`, `shapes.test.ts` (fill/line, textEffect/textFrame e merge) |
-| `GC.Spread.Sheets.ImageLayout` | `style46.test.ts`, `shape-enums.test.ts` (layout immagine DOM e limite zoom) |
-| `GC.Spread.Sheets.Shapes.ArrowheadLength` | `shape-enums.test.ts` (codici conservati nello stile raw) |
-| `GC.Spread.Sheets.Shapes.ArrowheadStyle` | `shape-enums.test.ts` (codici conservati nello stile raw) |
-| `GC.Spread.Sheets.Shapes.ArrowheadWidth` | `shape-enums.test.ts` (codici conservati nello stile raw) |
-| `GC.Spread.Sheets.Shapes.AutoShapeType` | `shapes.test.ts`, `shape-base.test.ts`, `shape-enums.test.ts` (preset nello stile e factory) |
-| `GC.Spread.Sheets.Shapes.CompoundType` | `shape-enums.test.ts` (codice conservato nello stile raw) |
-| `GC.Spread.Sheets.Shapes.ConnectorType` | `shape-enums.test.ts` (factory e preset straight/elbow/curve) |
-| `GC.Spread.Sheets.Shapes.FormControlType` | `shape-enums.test.ts` (factory ListBox) |
-| `GC.Spread.Sheets.Shapes.GradientFillType` | `shape-enums.test.ts` (codice conservato nello stile raw) |
-| `GC.Spread.Sheets.Shapes.HitTestLineEnd` | `shape-enums.test.ts` (identificatori pubblici, non esiti di hit test) |
-| `GC.Spread.Sheets.Shapes.HitTestType` | `shape-enums.test.ts` (identificatori pubblici, non esiti di hit test) |
-| `GC.Spread.Sheets.Shapes.HorizontalAlign` | `shape-enums.test.ts` (codice in textFrame) |
-| `GC.Spread.Sheets.Shapes.LinearGradientFillDirection` | `shape-enums.test.ts` (gradi conservati nello stile raw) |
-| `GC.Spread.Sheets.Shapes.LineCapStyle` | `shape-enums.test.ts` (codice conservato nello stile raw) |
-| `GC.Spread.Sheets.Shapes.LineJoinStyle` | `shape-enums.test.ts` (codice conservato nello stile raw) |
-| `GC.Spread.Sheets.Shapes.ListBoxSelectionType` | `shape-enums.test.ts` (opzioni del controllo, non interazione) |
-| `GC.Spread.Sheets.Shapes.PresetLineDashStyle` | `shape-enums.test.ts` (mapping dash del grafico) |
-| `GC.Spread.Sheets.Shapes.RadialGradientFillDirection` | `shape-enums.test.ts` (codice conservato nello stile raw) |
-| `GC.Spread.Sheets.Shapes.ResizeHandleType` | `shape-enums.test.ts` (identificatori pubblici) |
-| `GC.Spread.Sheets.Shapes.ResizeMode` | `shape-enums.test.ts` (codici pubblici, non vincoli di drag) |
-| `GC.Spread.Sheets.Shapes.ShapeFillType` | `shape-enums.test.ts` (codice conservato nello stile raw) |
-| `GC.Spread.Sheets.Shapes.SnapMode` | `shape-enums.test.ts` (lettura e scrittura del flag) |
-| `GC.Spread.Sheets.Shapes.TextDirection` | `shape-enums.test.ts` (codice in textFrame) |
-| `GC.Spread.Sheets.Shapes.TextureFillAlignment` | `shape-enums.test.ts` (codice conservato nello stile raw) |
-| `GC.Spread.Sheets.Shapes.TextureFillMirrorType` | `shape-enums.test.ts` (codice conservato nello stile raw) |
-| `GC.Spread.Sheets.Shapes.VerticalAlign` | `shape-enums.test.ts` (codice in textFrame) |
-| `GC.Spread.Sheets.Search.SearchCondition` | `search-api.test.ts`, `range-operation-enums.test.ts` (query e limiti delle coordinate) |
-| `GC.Spread.Sheets.Search.SearchResult` | `search-api.test.ts` (risultato e miss) |
-| `GC.Spread.Sheets.Search.SearchFlags` | `search-api.test.ts`, `range-operation-enums.test.ts` (blockRange non limita la scansione) |
-| `GC.Spread.Sheets.Search.SearchFoundFlags` | `search-api.test.ts` (target combinati incluse formule e commenti) |
-| `GC.Spread.Sheets.Search.SearchOrder` | `search-api.test.ts` (scansione inversa) |
-| `GC.Spread.Sheets.Fill.AutoFillType` | `task139-undo-cells.test.ts`, `task139b-merge.test.ts`, `range-operation-enums.test.ts` (comando auto e undo) |
-| `GC.Spread.Sheets.Fill.FillDateUnit` | `range-operation-enums.test.ts` (codici enum, non supporto della granularità calendario) |
-| `GC.Spread.Sheets.Fill.FillDirection` | `task155-excel.test.ts`, `task139-undo-cells.test.ts` (direzione e asse) |
-| `GC.Spread.Sheets.Fill.FillSeries` | `task105-worksheet.test.ts`, `task155-excel.test.ts` (serie per righe/colonne) |
-| `GC.Spread.Sheets.Fill.FillType` | `wb46.test.ts`, `task155-excel.test.ts`, `range-operation-enums.test.ts` (tipi di riempimento) |
-| `GC.Spread.Sheets.AutoMerge.AutoMergeDirection` | `wb46.test.ts` (registrazione, rimozione e JSON) |
-| `GC.Spread.Sheets.AutoMerge.AutoMergeMode` | `wb46.test.ts` (metadati free/restricted) |
-| `GC.Spread.Sheets.AutoMerge.SelectionMode` | `wb46.test.ts` (metadato e round-trip JSON) |
-| `GC.Spread.Sheets.ContextMenu.ContextMenu` | `m5-controls.test.ts`, `task102-datacharts-datarange-menu.test.ts` (menu indipendenti, definizioni e hook) |
-| `GC.Spread.Sheets.ContextMenu.MenuView` | `m5-controls.test.ts`, `task102-datacharts-datarange-menu.test.ts` (elementi, opzioni e metadati) |
-| `GC.Spread.Sheets.FormulaPanel.FormulaEditor` | `task102-formulapanel-calcengine.test.ts`, `formula-panel-io.test.ts` (binding, formattazione, comandi e distruzione) |
-| `GC.Spread.Sheets.FormulaPanel.findControl` | `task102-formulapanel-calcengine.test.ts`, `dom-control-lookup.test.ts` (lookup filtrato per tipo) |
-| `GC.Spread.Sheets.FormulaTextBox.FormulaTextBox` | `m5-controls.test.ts` (binding, commit con undo, refresh e cleanup) |
-| `GC.Spread.Sheets.FormulaTextBox.findControl` | `m5-controls.test.ts`, `dom-control-lookup.test.ts` (lookup e deregistrazione) |
-| `GC.Spread.Sheets.NameBox.NameBox` | `m5-controls.test.ts` (navigazione a un range e dispose) |
-| `GC.Spread.Sheets.NameBox.findControl` | `dom-control-lookup.test.ts` (lookup per id/elemento, figlio escluso e dispose) |
-| `GC.Spread.Sheets.StatusBar.StatusBar` | `m5-controls.test.ts`, `task100-statusbar-inputmask.test.ts`, `task103-statusbar-format.test.ts` (riepiloghi, zoom, lifecycle) |
-| `GC.Spread.Sheets.StatusBar.StatusItem` | `m5-controls.test.ts`, `task100-statusbar-inputmask.test.ts` (item custom, hook di lifecycle e update) |
-| `GC.Spread.Sheets.StatusBar.findControl` | `task100-statusbar-inputmask.test.ts`, `dom-control-lookup.test.ts` (lookup per host, registrazione condivisa) |
-| `GC.Spread.Sheets.Touch.TouchToolStrip` | `touch.test.ts`, `task101-touch.test.ts` (collezione, apertura, dimensioni, eventi) |
-| `GC.Spread.Sheets.Touch.TouchToolStripItem` | `touch.test.ts`, `task101-touch.test.ts` (label, font, callback e visibilità) |
-| `GC.Spread.Sheets.Touch.TouchToolStripSeparator` | `touch.test.ts`, `task101-touch.test.ts` (nomi, aggiunta e gate) |
-| `GC.Spread.Sheets.findControl` | `core46.test.ts`, `dom-control-lookup.test.ts` (lookup workbook esatto, null dopo destroy, esclusione controlli DOM) |
-| `GC.Spread.Sheets.Slicers.CustomSlicerThemeManager` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (registrazione, collisioni, sostituzione, risoluzione) |
-| `GC.Spread.Sheets.Slicers.CustomTimelineThemeManager` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (creazione TimelineStyle e aggiornamento) |
-| `GC.Spread.Sheets.Slicers.DOMTableSlicer` | `slicer-ui.test.ts`, `task102-slicers.test.ts` (proprietà flottanti e riferimenti alla tabella) |
-| `GC.Spread.Sheets.Slicers.ItemSlicer` | `slicer-ui.test.ts`, `task102-slicers.test.ts` (DOM, click, filtri, lifecycle) |
-| `GC.Spread.Sheets.Slicers.Slicer` | `slicer-object.test.ts`, `slicer-ui.test.ts`, `task102-slicers.test.ts` (geometria, eventi, stili, selezione e JSON) |
-| `GC.Spread.Sheets.Slicers.SlicerBorder` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (attributi, clonazione, JSON) |
-| `GC.Spread.Sheets.Slicers.SlicerCollection` | `slicer-object.test.ts`, `task102-slicers.test.ts` (add/get/all/remove, serializzazione) |
-| `GC.Spread.Sheets.Slicers.SlicerStyle` | `slicer-styles.test.ts`, `slicer-object.test.ts` (slot, JSON e risoluzione) |
-| `GC.Spread.Sheets.Slicers.SlicerStyleInfo` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (font, bordi, colori e JSON) |
-| `GC.Spread.Sheets.Slicers.SlicerStyles` | `slicer-styles.test.ts` (factory statiche e istanze indipendenti) |
-| `GC.Spread.Sheets.Slicers.SlicerType` | `slicer-styles.test.ts`, `task102-pivot-slicers.test.ts` (codici e factory per pivot/timeline) |
-| `GC.Spread.Sheets.Slicers.TableSlicerData` | `slicer-data.test.ts` (visibilità, selezione e aggiornamento tabella) |
-| `GC.Spread.Sheets.Slicers.TimelineLevel` | `slicer-styles.test.ts`, `task102-pivot-slicers.test.ts` (livelli della timeline) |
-| `GC.Spread.Sheets.Slicers.TimelineStyle` | `slicer-styles.test.ts`, `task102-slicers.test.ts` (slot e JSON) |
-| `GC.Spread.Sheets.Slicers.TimelineStyles` | `slicer-styles.test.ts` (factory statiche e nomi) |
-| `GC.Spread.Slicers.GeneralSlicerData` | `slicer-data.test.ts`, `task102-slicers.test.ts` (distinti, filtri, aggregati e listener) |
-| `GC.Spread.Slicers.FilteredOutDataType` | `slicer-data.test.ts` (esclusioni per colonna corrente/altra/tutte) |
-| `GC.Spread.Slicers.SlicerAggregateType` | `slicer-data.test.ts` (11 aggregati numerici e conteggi) |
-| `GC.Data.DataManager` | `data-manager.test.ts` (registro e relazioni), `tablesheet.test.ts` |
-| `GC.Data.Table` | `data-manager.test.ts` (fetch, schema, ricerca, indici, modifiche e remoto), `tablesheet.test.ts` |
-| `GC.Data.View` | `data-manager.test.ts` (proiezione, filtri, formule, gruppo, modifiche), `tablesheet.test.ts` |
-| `GC.Data.RowColumnStates` | `tablesheet.test.ts` (hasRowState), `data-state-enums.test.ts` (metadati) |
-| `GC.Data.StateRuleDirection` | `data-state-enums.test.ts` (metadati delle regole) |
-| `GC.Data.ViewArea` | `data-state-enums.test.ts` (metadati delle aree) |
+| Export pubblico                                                                                | Test che lo esercita                                                                                                            |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `GC`                                                                                           | `model.test.ts`, `distribution.test.ts`, `public-entry.test.ts`                                                                 |
+| `Spread`                                                                                       | `model.test.ts`, `distribution.test.ts`, `public-entry.test.ts`                                                                 |
+| `Data`                                                                                         | `data-manager.test.ts`, `public-entry.test.ts`                                                                                  |
+| `Pivot`                                                                                        | `public-entry.test.ts` (identità con GC.Pivot e Spread.Pivot); `pivot.test.ts` (comportamento del namespace condiviso)          |
+| `designerSerializationMode`                                                                    | `public-entry.test.ts`                                                                                                          |
+| `userColor`                                                                                    | `public-entry.test.ts`                                                                                                          |
+| `blocksToText`                                                                                 | `public-entry.test.ts`                                                                                                          |
+| `GC.Spread.Sheets.Workbook`                                                                    | `model.test.ts`, `task105-workbook.test.ts`, `serialization.test.ts`, `public-entry.test.ts`                                    |
+| `GC.Spread.Sheets.Worksheet`                                                                   | `model.test.ts`, `worksheet.test.ts`, `task105-worksheet.test.ts`, `public-entry.test.ts`                                       |
+| `GC.Spread.Sheets.CellRange`                                                                   | `range.test.ts`, `task105-cellrange-style.test.ts`                                                                              |
+| `GC.Spread.Sheets.Style`                                                                       | `range.test.ts`, `task105-cellrange-style.test.ts`                                                                              |
+| `GC.Spread.Sheets.Range`                                                                       | `range.test.ts`                                                                                                                 |
+| `GC.Spread.Sheets.LineBorder`                                                                  | `range.test.ts`, `task157-lineborder.test.ts`                                                                                   |
+| `GC.Spread.Sheets.Point`                                                                       | `range.test.ts`                                                                                                                 |
+| `GC.Spread.Sheets.Rect`                                                                        | `range.test.ts`                                                                                                                 |
+| `GC.Spread.Sheets.NameInfo`                                                                    | `names.test.ts` (istanza creata tramite addCustomName/getCustomName, lettura, aggiornamento e rinomina)                         |
+| `GC.Spread.Formatter.FormatterBase`                                                            | `task105-features.test.ts` (costruttore, valori base, JSON, sottoclasse)                                                        |
+| `GC.Spread.Formatter.GeneralFormatter`                                                         | `formatter.test.ts`, `culture-it.test.ts`, `task116-format-it.test.ts` (fallback con warning)                                   |
+| `GC.Spread.Common.CultureInfo`                                                                 | `formatter.test.ts`, `culture-it.test.ts`                                                                                       |
+| `GC.Spread.Common.CultureManager`                                                              | `formatter.test.ts`, `culture-it.test.ts`                                                                                       |
+| `GC.Spread.Sheets.Theme`                                                                       | `themes.test.ts`, `task105-features.test.ts`                                                                                    |
+| `GC.Spread.Sheets.ColorScheme`                                                                 | `themes.test.ts`, `task105-cellrange-style.test.ts`                                                                             |
+| `GC.Spread.Sheets.ThemeFont`                                                                   | `themes.test.ts`, `task105-features.test.ts`                                                                                    |
+| `GC.Spread.Sheets.ThemeColors`                                                                 | `themes.test.ts` (palette e valori dei colori)                                                                                  |
+| `GC.Spread.Sheets.ThemeFonts`                                                                  | `themes.test.ts`, `task105-features.test.ts` (catalogo, font e fallback)                                                        |
+| `GC.Spread.Sheets.Themes`                                                                      | `themes.test.ts` (catalogo e font), `wb46.test.ts`                                                                              |
+| `GC.Spread.Sheets.CustomThemeManagerBase`                                                      | `task105-features.test.ts` (costruzione diretta fallisce, manager concreto e JSON)                                              |
+| `GC.Spread.Commands.CommandManager`                                                            | `commands.test.ts`, `commands-sweep.test.ts` (registrazione, contesto, dispatch, shortcut)                                      |
+| `GC.Spread.Commands.UndoManager`                                                               | `commands.test.ts`, `task139-undo-cells.test.ts`, `task139-undo-structure.test.ts`                                              |
+| `GC.Spread.Commands.Key`                                                                       | `command-key.test.ts` (codice Enter, registrazione e rimozione shortcut)                                                        |
+| `GC.Spread.Common.Events`                                                                      | `commands-sweep.test.ts`, `task105-features.test.ts` (costante CurrentUserChanged)                                              |
+| `GC.Spread.Common.UserManager`                                                                 | `task105-features.test.ts` (provider e identità), `threaded-comments.test.ts` (guest)                                           |
+| `GC.Spread.Sheets.Events`                                                                      | `selection-user-events.test.ts`, `data-features.test.ts` (binding ed emissione)                                                 |
+| `GC.Spread.Sheets.Commands.startTransaction`                                                   | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.Commands.endTransaction`                                                     | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.Commands.undoTransaction`                                                    | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.DataValidation.DefaultDataValidator`                                         | `task100-datavalidation.test.ts`, `task108-validation-edit.test.ts`, `task134-cf-dv.test.ts`                                    |
+| `GC.Spread.Sheets.DataValidation.createListValidator`                                          | `task100-datavalidation.test.ts`                                                                                                |
+| `GC.Spread.Sheets.DataValidation.createFormulaListValidator`                                   | `task100-datavalidation.test.ts`                                                                                                |
+| `GC.Spread.Sheets.DataValidation.createFormulaValidator`                                       | `task100-datavalidation.test.ts`                                                                                                |
+| `GC.Spread.Sheets.DataValidation.createNumberValidator`                                        | `task100-datavalidation.test.ts`                                                                                                |
+| `GC.Spread.Sheets.DataValidation.createTextLengthValidator`                                    | `task100-datavalidation.test.ts`                                                                                                |
+| `GC.Spread.Sheets.DataValidation.createDateValidator`                                          | `task100-datavalidation.test.ts`                                                                                                |
+| `GC.Spread.Sheets.DataValidation.createTimeValidator`                                          | `task100-datavalidation.test.ts`                                                                                                |
+| `GC.Spread.Sheets.DataValidation.CriteriaType`                                                 | `task100-datavalidation.test.ts`                                                                                                |
+| `GC.Spread.Sheets.DataValidation.DataValidationResult`                                         | `validation-enums.test.ts` (codici pubblici; nessun dispatch implementato nel core)                                             |
+| `GC.Spread.Sheets.DataValidation.ErrorStyle`                                                   | `task100-datavalidation.test.ts`, `task108-validation-edit.test.ts`                                                             |
+| `GC.Spread.Sheets.DataValidation.HighlightPosition`                                            | `validation-enums.test.ts` (posizione del marker sul canvas)                                                                    |
+| `GC.Spread.Sheets.DataValidation.HighlightType`                                                | `validation-enums.test.ts`, `t80-rendering-draw.test.ts`                                                                        |
+| `GC.Spread.Sheets.ConditionalFormatting.Condition`                                             | `task100-conditionalformatting.test.ts`, `validation-enums.test.ts`                                                             |
+| `GC.Spread.Sheets.ConditionalFormatting.ColorCompareType`                                      | `validation-enums.test.ts`                                                                                                      |
+| `GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators`                                   | `task100-datavalidation.test.ts`, `task100-conditionalformatting.test.ts`                                                       |
+| `GC.Spread.Sheets.ConditionalFormatting.ConditionType`                                         | `task100-conditionalformatting.test.ts`                                                                                         |
+| `GC.Spread.Sheets.ConditionalFormatting.CustomValueType`                                       | `validation-enums.test.ts`                                                                                                      |
+| `GC.Spread.Sheets.ConditionalFormatting.DateCompareType`                                       | `validation-enums.test.ts`                                                                                                      |
+| `GC.Spread.Sheets.ConditionalFormatting.GeneralComparisonOperators`                            | `task105-features.test.ts`, `validation-enums.test.ts`                                                                          |
+| `GC.Spread.Sheets.ConditionalFormatting.LogicalOperators`                                      | `validation-enums.test.ts`                                                                                                      |
+| `GC.Spread.Sheets.ConditionalFormatting.QuarterType`                                           | `validation-enums.test.ts`                                                                                                      |
+| `GC.Spread.Sheets.ConditionalFormatting.TextCompareType`                                       | `task100-conditionalformatting.test.ts`                                                                                         |
+| `GC.Spread.Sheets.ConditionalFormatting.ConditionalFormats`                                    | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`, `conditional-formatting-example.test.ts`                      |
+| `GC.Spread.Sheets.ConditionalFormatting.ConditionRuleBase`                                     | `task100-conditionalformatting.test.ts` (range, priorità, condizioni, reset)                                                    |
+| `GC.Spread.Sheets.ConditionalFormatting.NormalConditionRule`                                   | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`                                                                |
+| `GC.Spread.Sheets.ConditionalFormatting.ScaleRule`                                             | `task100-conditionalformatting.test.ts`, `task140-cf-scale.test.ts`                                                             |
+| `GC.Spread.Sheets.ConditionalFormatting.ScaleValue`                                            | `cell-types-api.test.ts`, `task100-conditionalformatting.test.ts`                                                               |
+| `GC.Spread.Sheets.ConditionalFormatting.DataBarRule`                                           | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`                                                                |
+| `GC.Spread.Sheets.ConditionalFormatting.IconCriterion`                                         | `task100-conditionalformatting.test.ts` (soglia e JSON)                                                                         |
+| `GC.Spread.Sheets.ConditionalFormatting.IconSetRule`                                           | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`                                                                |
+| `GC.Spread.Sheets.ConditionalFormatting.SparklineRule`                                         | `task100-conditionalformatting.test.ts` (configurazione e flag; non disegno)                                                    |
+| `GC.Spread.Sheets.ConditionalFormatting.StateRule`                                             | `task100-conditionalformatting.test.ts` (tipo e stato; non disegno)                                                             |
+| `GC.Spread.Sheets.ConditionalFormatting.AverageConditionType`                                  | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`                                                                |
+| `GC.Spread.Sheets.ConditionalFormatting.BarDirection`                                          | `task100-conditionalformatting.test.ts`                                                                                         |
+| `GC.Spread.Sheets.ConditionalFormatting.DataBarAxisPosition`                                   | `task100-conditionalformatting.test.ts`                                                                                         |
+| `GC.Spread.Sheets.ConditionalFormatting.DateOccurringType`                                     | `task100-conditionalformatting.test.ts`, `task99-stubs.test.ts`                                                                 |
+| `GC.Spread.Sheets.ConditionalFormatting.IconSetType`                                           | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`                                                                |
+| `GC.Spread.Sheets.ConditionalFormatting.IconValueType`                                         | `task100-conditionalformatting.test.ts`                                                                                         |
+| `GC.Spread.Sheets.ConditionalFormatting.RuleType`                                              | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`                                                                |
+| `GC.Spread.Sheets.ConditionalFormatting.ScaleValueType`                                        | `task100-conditionalformatting.test.ts`, `task140-cf-scale.test.ts`                                                             |
+| `GC.Spread.Sheets.ConditionalFormatting.TextComparisonOperators`                               | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`                                                                |
+| `GC.Spread.Sheets.ConditionalFormatting.Top10ConditionType`                                    | `task100-conditionalformatting.test.ts`, `task134-cf-dv.test.ts`                                                                |
+| `GC.Spread.Sheets.ConditionalFormatting.DateExConditionExpectType`                             | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ConditionalFormatting.CF_CELL_PLACEHOLDER`                                   | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ConditionalFormatting.CF_RANGE_PLACEHOLDER`                                  | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ConditionalFormatting.SparklineFormulaBuilder`                               | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ConditionalFormatting.normalizeSparklineFormulaPlaceholdersForCollaboration` | `commands-sweep.test.ts` (pass-through)                                                                                         |
+| `GC.Spread.Sheets.ConditionalFormatting.restoreSparklineFormulaPlaceholders`                   | `commands-sweep.test.ts` (pass-through)                                                                                         |
+| `GC.Spread.Sheets.ConditionalFormatting.validateSparklineType`                                 | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ConditionalFormatting.validateSparklineOptions`                              | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.Filter.RowFilterBase`                                                        | `task105-features.test.ts` (metodi tramite HideRowFilter e sottoclasse con hook)                                                |
+| `GC.Spread.Sheets.Filter.HideRowFilter`                                                        | `data-features.test.ts`, `task105-features.test.ts`                                                                             |
+| `GC.Spread.Sheets.Filter.FilterActionType`                                                     | `task105-features.test.ts` (azione ricevuta da onFilter)                                                                        |
+| `GC.Spread.Sheets.SortState`                                                                   | `sort-value-order-supervisor.test.ts`, `slicer-object.test.ts`                                                                  |
+| `GC.Spread.Sheets.Outlines.Outline`                                                            | `outlines.test.ts`, `task158-outline-strip.test.ts`, `outline-enums.test.ts`                                                    |
+| `GC.Spread.Sheets.Outlines.OutlineInfo`                                                        | `outlines.test.ts` (nodi, parent/children e stati)                                                                              |
+| `GC.Spread.Sheets.Outlines.OutlineDirection`                                                   | `outline-enums.test.ts` (marker prima/dopo il gruppo)                                                                           |
+| `GC.Spread.Sheets.Outlines.OutlineState`                                                       | `outline-enums.test.ts` (stato e visibilità)                                                                                    |
+| `GC.Spread.Sheets.OutlineColumn.OutlineColumn`                                                 | `task105-worksheet.test.ts`, `scenarios-data-outlines.test.ts` (gerarchia, checkbox, visibilità e JSON)                         |
+| `GC.Spread.Sheets.Tables.Table`                                                                | `task101-tables.test.ts`, `task132-tables.test.ts`, `table-mutations.test.ts`, `task141-tables-calc.test.ts`                    |
+| `GC.Spread.Sheets.Tables.TableManager`                                                         | `task101-tables.test.ts`, `table-remove-options.test.ts`                                                                        |
+| `GC.Spread.Sheets.Tables.TableColumn`                                                          | `task101-tables.test.ts`, `task132-tables.test.ts`                                                                              |
+| `GC.Spread.Sheets.Tables.TableStyle`                                                           | `task101-tables.test.ts`, `table-mutations.test.ts`                                                                             |
+| `GC.Spread.Sheets.Tables.TableTheme`                                                           | `task101-tables.test.ts`, `task109-tables.test.ts`                                                                              |
+| `GC.Spread.Sheets.Tables.TableThemes`                                                          | `task101-tables.test.ts` (84 temi), `task109-tables.test.ts`                                                                    |
+| `GC.Spread.Sheets.Tables.CustomTableThemeManager`                                              | `task101-tables.test.ts`, `task105-features.test.ts`                                                                            |
+| `GC.Spread.Sheets.Tables.TableRemoveOptions`                                                   | `table-remove-options.test.ts` (nessun flag, singoli flag e combinazione)                                                       |
+| `GC.Spread.Sheets.Bindings.CellBindingSource`                                                  | `task132-binding.test.ts`, `task105-features.test.ts`                                                                           |
+| `GC.Spread.Sheets.DataRange.DataRange`                                                         | `scenarios-data-outlines.test.ts`, `task102-datacharts-datarange-menu.test.ts`                                                  |
+| `GC.Spread.Sheets.DataRange.DataRangeManager`                                                  | `scenarios-data-outlines.test.ts`, `task102-datacharts-datarange-menu.test.ts`                                                  |
+| `GC.Spread.Sheets.Comments.Comment`                                                            | `task101-comments.test.ts`, `data-features.test.ts`, `task157-comment-commands.test.ts`                                         |
+| `GC.Spread.Sheets.Comments.CommentManager`                                                     | `task101-comments.test.ts`, `data-features.test.ts`                                                                             |
+| `GC.Spread.Sheets.Comments.Padding`                                                            | `task101-comments.test.ts`, `cell-types-api.test.ts`                                                                            |
+| `GC.Spread.Sheets.Comments.CommentState`                                                       | `comment-namespace.test.ts` (stati serializzati)                                                                                |
+| `GC.Spread.Sheets.Comments.DisplayMode`                                                        | `comment-ui.test.ts` (visibilità e connettore)                                                                                  |
+| `GC.Spread.Sheets.MentionContextType`                                                          | `comment-namespace.test.ts` (costante; limite del payload evento)                                                               |
+| `GC.Spread.Sheets.ThreadedComments.ContentType`                                                | `threaded-comments.test.ts`, `comment-namespace.test.ts` (blocchi link, testo e menzione)                                       |
+| `GC.Spread.Sheets.ThreadedComments.ThreadedComment`                                            | `threaded-comments.test.ts`, `commands-sweep.test.ts`                                                                           |
+| `GC.Spread.Sheets.ThreadedComments.ThreadedCommentManager`                                     | `threaded-comments.test.ts`, `commands-sweep.test.ts`                                                                           |
+| `GC.Spread.Sheets.ThreadedComments.ThreadedCommentPanel`                                       | `task95-panel.test.ts`, `panel46.test.ts`                                                                                       |
+| `GC.Spread.Sheets.Comments.CommentDeleteUndoAction`                                            | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.Comments.CommentPropertyUndoAction`                                          | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.ThreadedCommentFilterType`                                  | `commands-sweep.test.ts`, `panel46.test.ts`                                                                                     |
+| `GC.Spread.Sheets.ThreadedComments.Reply`                                                      | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.AddThreadedCommentUndoAction`                               | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.RemoveThreadedCommentUndoAction`                            | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.UpdateThreadedCommentUndoAction`                            | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.AddThreadedCommentReplyUndoAction`                          | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.RemoveThreadedCommentReplyUndoAction`                       | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.UpdateThreadedCommentReplyUndoAction`                       | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.NavigateNextThreadedCommentAction`                          | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.NavigatePreviousThreadedCommentAction`                      | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.cloneContentBlock`                                          | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.fromSJSThreadedComment`                                     | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.replyToIReply`                                              | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.replyToCapabilityCommentText`                               | `commands-sweep.test.ts`                                                                                                        |
+| `GC.Spread.Sheets.ThreadedComments.toSJSThreadedComment`                                       | `comment-namespace.test.ts` (primo reply, mapping autore e link)                                                                |
+| `GC.Spread.Sheets.CellTypes.Base`                                                              | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.Button`                                                            | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.ButtonList`                                                        | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.CheckBox`                                                          | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.CheckBoxList`                                                      | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.ColumnHeader`                                                      | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.ComboBox`                                                          | `task100-celltypes.test.ts`, `cell-types-api.test.ts`, `cell-type-display.test.ts` (lookup testo/indice/valore)                 |
+| `GC.Spread.Sheets.CellTypes.Corner`                                                            | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.DataObject`                                                        | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.Diagonal`                                                          | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.FileUpload`                                                        | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.HyperLink`                                                         | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.RadioButtonList`                                                   | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.RangeTemplate`                                                     | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.RowHeader`                                                         | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.Text`                                                              | `task100-celltypes.test.ts`, `cell-types-api.test.ts`                                                                           |
+| `GC.Spread.Sheets.CellTypes.CheckBoxTextAlign`                                                 | `task100-celltypes.test.ts`                                                                                                     |
+| `GC.Spread.Sheets.CellTypes.Direction`                                                         | `task100-celltypes.test.ts`                                                                                                     |
+| `GC.Spread.Sheets.CellTypes.DivergeDirection`                                                  | `task100-celltypes.test.ts`                                                                                                     |
+| `GC.Spread.Sheets.CellTypes.EditorType`                                                        | `task100-celltypes.test.ts`                                                                                                     |
+| `GC.Spread.Sheets.CellTypes.EditorValueType`                                                   | `task100-celltypes.test.ts`, `cell-type-display.test.ts` (lookup testo/indice/valore)                                           |
+| `GC.Spread.Sheets.CellTypes.HyperLinkTargetType`                                               | `task100-celltypes.test.ts`                                                                                                     |
+| `GC.Spread.Sheets.CellTypes.SelectionMode`                                                     | `task100-celltypes.test.ts`                                                                                                     |
+| `GC.Spread.Sheets.CellTypes.TextAlign`                                                         | `task100-celltypes.test.ts`                                                                                                     |
+| `GC.Spread.Sheets.CellTypes.Picture`                                                           | `cell-type-display.test.ts` (configurazione e ripristino JSON, estensione runtime)                                              |
+| `GC.Spread.Sheets.CellState.CellStateManager`                                                  | `tablesheet.test.ts` (template, add, clear, JSON, rendering)                                                                    |
+| `GC.Spread.Sheets.CellStatesType`                                                              | `tablesheet.test.ts` (hover applicato dal renderer)                                                                             |
+| `GC.Spread.Sheets.ButtonImageType`                                                             | `cell-extra-enums.test.ts` (risoluzione immagine/glyph e visibilità)                                                            |
+| `GC.Spread.Sheets.ButtonPosition`                                                              | `cell-extra-enums.test.ts` (layout sinistro/destro)                                                                             |
+| `GC.Spread.Sheets.ButtonVisibility`                                                            | `cell-extra-enums.test.ts` (stato selezionato, in editing e inattivo)                                                           |
+| `GC.Spread.Sheets.CalendarPage`                                                                | `cell-extra-enums.test.ts` (round-trip delle opzioni, nessuna UI picker)                                                        |
+| `GC.Spread.Sheets.CalendarStartDay`                                                            | `cell-extra-enums.test.ts` (round-trip delle opzioni)                                                                           |
+| `GC.Spread.Sheets.CaptionAlignment`                                                            | `cell-extra-enums.test.ts` (risoluzione del lato della didascalia)                                                              |
+| `GC.Spread.Sheets.CornerPosition`                                                              | `cell-extra-enums.test.ts` (combinazione dei flag e coordinate dei corner fold)                                                 |
+| `GC.Spread.Sheets.DropdownListValue`                                                           | `cell-extra-enums.test.ts` (round-trip delle opzioni lista)                                                                     |
+| `GC.Spread.Sheets.DropDownType`                                                                | `cell-extra-enums.test.ts`, `cell-extras.test.ts` (round-trip/JSON)                                                             |
+| `GC.Spread.Sheets.EditorStatus`                                                                | `worksheet-data-state.test.ts` (ciclo di editing e isEditing)                                                                   |
+| `GC.Spread.Sheets.IconPosition`                                                                | `cell-extra-enums.test.ts` (round-trip della posizione nella decorazione)                                                       |
+| `GC.Spread.Sheets.ImeMode`                                                                     | `cell-extra-enums.test.ts`, `task105-cellrange-style.test.ts` (metadati dello stile; hook no-op in `task100-celltypes.test.ts`) |
+| `GC.Spread.Sheets.LabelAlignment`                                                              | `cell-extra-enums.test.ts` (coordinate della label)                                                                             |
+| `GC.Spread.Sheets.LabelVisibility`                                                             | `cell-extra-enums.test.ts`, `cell-extras.test.ts` (paint con/senza valore e visibilità)                                         |
+| `GC.Spread.Sheets.LayoutDirection`                                                             | `cell-extra-enums.test.ts` (round-trip del layout lista)                                                                        |
+| `GC.Spread.Sheets.LayoutDisplayAs`                                                             | `cell-extra-enums.test.ts` (round-trip del layout lista)                                                                        |
+| `GC.Spread.Sheets.InputMask.getNamedPatterns`                                                  | `task100-statusbar-inputmask.test.ts` (elenco e rimozione)                                                                      |
+| `GC.Spread.Sheets.InputMask.namedPattern`                                                      | `task100-statusbar-inputmask.test.ts`, `m5-controls.test.ts` (registrazione, lookup e rimozione)                                |
+| `GC.Spread.Sheets.InputMask.validatePattern`                                                   | `task100-statusbar-inputmask.test.ts`, `m5-controls.test.ts` (grammatica, quantificatori, date e messaggi di errore)            |
+| `GC.Spread.Sheets.FloatingObjects.FloatingObject`                                              | `task101-floating-objects.test.ts` (content, anchor, flags, clone, JSON)                                                        |
+| `GC.Spread.Sheets.FloatingObjects.FloatingObjectCollection`                                    | `task101-floating-objects.test.ts` (add/remove, lookup e stacking), `shape-anchors.test.ts`                                     |
+| `GC.Spread.Sheets.FloatingObjects.Picture`                                                     | `task101-floating-objects.test.ts` (source, bordi, stretch, dimensioni), `shape-anchors.test.ts`                                |
+| `GC.Spread.Sheets.Shapes.CameraShape`                                                          | `task101-shapes.test.ts`, `shapes.test.ts` (range e factory)                                                                    |
+| `GC.Spread.Sheets.Shapes.ConnectorShape`                                                       | `task101-shapes.test.ts`, `shapes.test.ts` (tipo, endpoint, formula, factory)                                                   |
+| `GC.Spread.Sheets.Shapes.FormControlShape`                                                     | `task101-shapes.test.ts`, `shapes.test.ts` (options, valore e factory)                                                          |
+| `GC.Spread.Sheets.Shapes.GroupShape`                                                           | `task81-shape-classes.test.ts`, `shape-base.test.ts`, `task101-shapes.test.ts` (gruppi, spostamenti, stacking e flag)           |
+| `GC.Spread.Sheets.Shapes.PictureShape`                                                         | `task101-shapes.test.ts`, `shapes.test.ts` (src, formato, dimensioni originali e factory)                                       |
+| `GC.Spread.Sheets.Shapes.Shape`                                                                | `shapes.test.ts`, `task101-shapes.test.ts` (testo, style, formule e rotazione)                                                  |
+| `GC.Spread.Sheets.Shapes.ShapeBase`                                                            | `shape-base.test.ts`, `shape-anchors.test.ts`, `task101-shapes.test.ts` (anchor, flag, formule, snapshot)                       |
+| `GC.Spread.Sheets.Shapes.ShapeCollection`                                                      | `shapes.test.ts`, `task101-shapes.test.ts` (add, stacking, lookup, group, JSON e hit test)                                      |
+| `GC.Spread.Sheets.Shapes.ShapeStyle`                                                           | `task101-shapes.test.ts`, `shapes.test.ts` (fill/line, textEffect/textFrame e merge)                                            |
+| `GC.Spread.Sheets.ImageLayout`                                                                 | `style46.test.ts`, `shape-enums.test.ts` (layout immagine DOM e limite zoom)                                                    |
+| `GC.Spread.Sheets.Shapes.ArrowheadLength`                                                      | `shape-enums.test.ts` (codici conservati nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.ArrowheadStyle`                                                       | `shape-enums.test.ts` (codici conservati nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.ArrowheadWidth`                                                       | `shape-enums.test.ts` (codici conservati nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.AutoShapeType`                                                        | `shapes.test.ts`, `shape-base.test.ts`, `shape-enums.test.ts` (preset nello stile e factory)                                    |
+| `GC.Spread.Sheets.Shapes.CompoundType`                                                         | `shape-enums.test.ts` (codice conservato nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.ConnectorType`                                                        | `shape-enums.test.ts` (factory e preset straight/elbow/curve)                                                                   |
+| `GC.Spread.Sheets.Shapes.FormControlType`                                                      | `shape-enums.test.ts` (factory ListBox)                                                                                         |
+| `GC.Spread.Sheets.Shapes.GradientFillType`                                                     | `shape-enums.test.ts` (codice conservato nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.HitTestLineEnd`                                                       | `shape-enums.test.ts` (identificatori pubblici, non esiti di hit test)                                                          |
+| `GC.Spread.Sheets.Shapes.HitTestType`                                                          | `shape-enums.test.ts` (identificatori pubblici, non esiti di hit test)                                                          |
+| `GC.Spread.Sheets.Shapes.HorizontalAlign`                                                      | `shape-enums.test.ts` (codice in textFrame)                                                                                     |
+| `GC.Spread.Sheets.Shapes.LinearGradientFillDirection`                                          | `shape-enums.test.ts` (gradi conservati nello stile raw)                                                                        |
+| `GC.Spread.Sheets.Shapes.LineCapStyle`                                                         | `shape-enums.test.ts` (codice conservato nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.LineJoinStyle`                                                        | `shape-enums.test.ts` (codice conservato nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.ListBoxSelectionType`                                                 | `shape-enums.test.ts` (opzioni del controllo, non interazione)                                                                  |
+| `GC.Spread.Sheets.Shapes.PresetLineDashStyle`                                                  | `shape-enums.test.ts` (mapping dash del grafico)                                                                                |
+| `GC.Spread.Sheets.Shapes.RadialGradientFillDirection`                                          | `shape-enums.test.ts` (codice conservato nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.ResizeHandleType`                                                     | `shape-enums.test.ts` (identificatori pubblici)                                                                                 |
+| `GC.Spread.Sheets.Shapes.ResizeMode`                                                           | `shape-enums.test.ts` (codici pubblici, non vincoli di drag)                                                                    |
+| `GC.Spread.Sheets.Shapes.ShapeFillType`                                                        | `shape-enums.test.ts` (codice conservato nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.SnapMode`                                                             | `shape-enums.test.ts` (lettura e scrittura del flag)                                                                            |
+| `GC.Spread.Sheets.Shapes.TextDirection`                                                        | `shape-enums.test.ts` (codice in textFrame)                                                                                     |
+| `GC.Spread.Sheets.Shapes.TextureFillAlignment`                                                 | `shape-enums.test.ts` (codice conservato nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.TextureFillMirrorType`                                                | `shape-enums.test.ts` (codice conservato nello stile raw)                                                                       |
+| `GC.Spread.Sheets.Shapes.VerticalAlign`                                                        | `shape-enums.test.ts` (codice in textFrame)                                                                                     |
+| `GC.Spread.Sheets.Search.SearchCondition`                                                      | `search-api.test.ts`, `range-operation-enums.test.ts` (query e limiti delle coordinate)                                         |
+| `GC.Spread.Sheets.Search.SearchResult`                                                         | `search-api.test.ts` (risultato e miss)                                                                                         |
+| `GC.Spread.Sheets.Search.SearchFlags`                                                          | `search-api.test.ts`, `range-operation-enums.test.ts` (blockRange non limita la scansione)                                      |
+| `GC.Spread.Sheets.Search.SearchFoundFlags`                                                     | `search-api.test.ts` (target combinati incluse formule e commenti)                                                              |
+| `GC.Spread.Sheets.Search.SearchOrder`                                                          | `search-api.test.ts` (scansione inversa)                                                                                        |
+| `GC.Spread.Sheets.Fill.AutoFillType`                                                           | `task139-undo-cells.test.ts`, `task139b-merge.test.ts`, `range-operation-enums.test.ts` (comando auto e undo)                   |
+| `GC.Spread.Sheets.Fill.FillDateUnit`                                                           | `range-operation-enums.test.ts` (codici enum, non supporto della granularità calendario)                                        |
+| `GC.Spread.Sheets.Fill.FillDirection`                                                          | `task155-excel.test.ts`, `task139-undo-cells.test.ts` (direzione e asse)                                                        |
+| `GC.Spread.Sheets.Fill.FillSeries`                                                             | `task105-worksheet.test.ts`, `task155-excel.test.ts` (serie per righe/colonne)                                                  |
+| `GC.Spread.Sheets.Fill.FillType`                                                               | `wb46.test.ts`, `task155-excel.test.ts`, `range-operation-enums.test.ts` (tipi di riempimento)                                  |
+| `GC.Spread.Sheets.AutoMerge.AutoMergeDirection`                                                | `wb46.test.ts` (registrazione, rimozione e JSON)                                                                                |
+| `GC.Spread.Sheets.AutoMerge.AutoMergeMode`                                                     | `wb46.test.ts` (metadati free/restricted)                                                                                       |
+| `GC.Spread.Sheets.AutoMerge.SelectionMode`                                                     | `wb46.test.ts` (metadato e round-trip JSON)                                                                                     |
+| `GC.Spread.Sheets.ContextMenu.ContextMenu`                                                     | `m5-controls.test.ts`, `task102-datacharts-datarange-menu.test.ts` (menu indipendenti, definizioni e hook)                      |
+| `GC.Spread.Sheets.ContextMenu.MenuView`                                                        | `m5-controls.test.ts`, `task102-datacharts-datarange-menu.test.ts` (elementi, opzioni e metadati)                               |
+| `GC.Spread.Sheets.FormulaPanel.FormulaEditor`                                                  | `task102-formulapanel-calcengine.test.ts`, `formula-panel-io.test.ts` (binding, formattazione, comandi e distruzione)           |
+| `GC.Spread.Sheets.FormulaPanel.findControl`                                                    | `task102-formulapanel-calcengine.test.ts`, `dom-control-lookup.test.ts` (lookup filtrato per tipo)                              |
+| `GC.Spread.Sheets.FormulaTextBox.FormulaTextBox`                                               | `m5-controls.test.ts` (binding, commit con undo, refresh e cleanup)                                                             |
+| `GC.Spread.Sheets.FormulaTextBox.findControl`                                                  | `m5-controls.test.ts`, `dom-control-lookup.test.ts` (lookup e deregistrazione)                                                  |
+| `GC.Spread.Sheets.NameBox.NameBox`                                                             | `m5-controls.test.ts` (navigazione a un range e dispose)                                                                        |
+| `GC.Spread.Sheets.NameBox.findControl`                                                         | `dom-control-lookup.test.ts` (lookup per id/elemento, figlio escluso e dispose)                                                 |
+| `GC.Spread.Sheets.StatusBar.StatusBar`                                                         | `m5-controls.test.ts`, `task100-statusbar-inputmask.test.ts`, `task103-statusbar-format.test.ts` (riepiloghi, zoom, lifecycle)  |
+| `GC.Spread.Sheets.StatusBar.StatusItem`                                                        | `m5-controls.test.ts`, `task100-statusbar-inputmask.test.ts` (item custom, hook di lifecycle e update)                          |
+| `GC.Spread.Sheets.StatusBar.findControl`                                                       | `task100-statusbar-inputmask.test.ts`, `dom-control-lookup.test.ts` (lookup per host, registrazione condivisa)                  |
+| `GC.Spread.Sheets.Touch.TouchToolStrip`                                                        | `touch.test.ts`, `task101-touch.test.ts` (collezione, apertura, dimensioni, eventi)                                             |
+| `GC.Spread.Sheets.Touch.TouchToolStripItem`                                                    | `touch.test.ts`, `task101-touch.test.ts` (label, font, callback e visibilità)                                                   |
+| `GC.Spread.Sheets.Touch.TouchToolStripSeparator`                                               | `touch.test.ts`, `task101-touch.test.ts` (nomi, aggiunta e gate)                                                                |
+| `GC.Spread.Sheets.findControl`                                                                 | `core46.test.ts`, `dom-control-lookup.test.ts` (lookup workbook esatto, null dopo destroy, esclusione controlli DOM)            |
+| `GC.Spread.Sheets.Slicers.CustomSlicerThemeManager`                                            | `slicer-styles.test.ts`, `task102-slicers.test.ts` (registrazione, collisioni, sostituzione, risoluzione)                       |
+| `GC.Spread.Sheets.Slicers.CustomTimelineThemeManager`                                          | `slicer-styles.test.ts`, `task102-slicers.test.ts` (creazione TimelineStyle e aggiornamento)                                    |
+| `GC.Spread.Sheets.Slicers.DOMTableSlicer`                                                      | `slicer-ui.test.ts`, `task102-slicers.test.ts` (proprietà flottanti e riferimenti alla tabella)                                 |
+| `GC.Spread.Sheets.Slicers.ItemSlicer`                                                          | `slicer-ui.test.ts`, `task102-slicers.test.ts` (DOM, click, filtri, lifecycle)                                                  |
+| `GC.Spread.Sheets.Slicers.Slicer`                                                              | `slicer-object.test.ts`, `slicer-ui.test.ts`, `task102-slicers.test.ts` (geometria, eventi, stili, selezione e JSON)            |
+| `GC.Spread.Sheets.Slicers.SlicerBorder`                                                        | `slicer-styles.test.ts`, `task102-slicers.test.ts` (attributi, clonazione, JSON)                                                |
+| `GC.Spread.Sheets.Slicers.SlicerCollection`                                                    | `slicer-object.test.ts`, `task102-slicers.test.ts` (add/get/all/remove, serializzazione)                                        |
+| `GC.Spread.Sheets.Slicers.SlicerStyle`                                                         | `slicer-styles.test.ts`, `slicer-object.test.ts` (slot, JSON e risoluzione)                                                     |
+| `GC.Spread.Sheets.Slicers.SlicerStyleInfo`                                                     | `slicer-styles.test.ts`, `task102-slicers.test.ts` (font, bordi, colori e JSON)                                                 |
+| `GC.Spread.Sheets.Slicers.SlicerStyles`                                                        | `slicer-styles.test.ts` (factory statiche e istanze indipendenti)                                                               |
+| `GC.Spread.Sheets.Slicers.SlicerType`                                                          | `slicer-styles.test.ts`, `task102-pivot-slicers.test.ts` (codici e factory per pivot/timeline)                                  |
+| `GC.Spread.Sheets.Slicers.TableSlicerData`                                                     | `slicer-data.test.ts` (visibilità, selezione e aggiornamento tabella)                                                           |
+| `GC.Spread.Sheets.Slicers.TimelineLevel`                                                       | `slicer-styles.test.ts`, `task102-pivot-slicers.test.ts` (livelli della timeline)                                               |
+| `GC.Spread.Sheets.Slicers.TimelineStyle`                                                       | `slicer-styles.test.ts`, `task102-slicers.test.ts` (slot e JSON)                                                                |
+| `GC.Spread.Sheets.Slicers.TimelineStyles`                                                      | `slicer-styles.test.ts` (factory statiche e nomi)                                                                               |
+| `GC.Spread.Slicers.GeneralSlicerData`                                                          | `slicer-data.test.ts`, `task102-slicers.test.ts` (distinti, filtri, aggregati e listener)                                       |
+| `GC.Spread.Slicers.FilteredOutDataType`                                                        | `slicer-data.test.ts` (esclusioni per colonna corrente/altra/tutte)                                                             |
+| `GC.Spread.Slicers.SlicerAggregateType`                                                        | `slicer-data.test.ts` (11 aggregati numerici e conteggi)                                                                        |
+| `GC.Data.DataManager`                                                                          | `data-manager.test.ts` (registro e relazioni), `tablesheet.test.ts`                                                             |
+| `GC.Data.Table`                                                                                | `data-manager.test.ts` (fetch, schema, ricerca, indici, modifiche e remoto), `tablesheet.test.ts`                               |
+| `GC.Data.View`                                                                                 | `data-manager.test.ts` (proiezione, filtri, formule, gruppo, modifiche), `tablesheet.test.ts`                                   |
+| `GC.Data.RowColumnStates`                                                                      | `tablesheet.test.ts` (hasRowState), `data-state-enums.test.ts` (metadati)                                                       |
+| `GC.Data.StateRuleDirection`                                                                   | `data-state-enums.test.ts` (metadati delle regole)                                                                              |
+| `GC.Data.ViewArea`                                                                             | `data-state-enums.test.ts` (metadati delle aree)                                                                                |
 
 | `GC.Spread.Sheets.TableSheet.TableSheet` | `tablesheet.test.ts`, `tablesheet-interchange.test.ts`, `tablesheet-print.test.ts`, `tablesheet-enums.test.ts` (binding, gruppi, gerarchie, modifiche, JSON e stampa) |
 | `GC.Spread.Sheets.TableSheet.TableSheetPanel` | `tablesheet-panel.test.ts` (campi, gruppi, summary, sorveglianza della vista, detach/destroy) |
@@ -701,7 +702,6 @@ Percorsi dei test relativi a `packages/spread-sheets/test/`.
 | `GC.Spread.Pivot.PivotTableFieldType` | `pivot.test.ts`, `pivot-enums.test.ts` (ruoli) |
 | `GC.Spread.Pivot.PivotTableLayoutType` | `pivot.test.ts`, `pivot42.test.ts` (layout e viste) |
 | `GC.Spread.Pivot.SubtotalsPosition` | `pivot.test.ts`, `task102-pivot.test.ts` (posizioni subtotali) |
-
 
 | `GC.Spread.CalcEngine.AsyncEvaluateContext` | `task102-formulapanel-calcengine.test.ts` (callback del risultato; non integrato nell'evaluator) |
 | `GC.Spread.CalcEngine.CalcArray` | `task102-formulapanel-calcengine.test.ts` (dimensioni e valori) |
@@ -964,7 +964,6 @@ Tranche 16: `scripts/data-contract-docs.ts` aggiunge 6 nomi qualificati, coprend
 
 Tranche 17: `scripts/tablesheet-contract-docs.ts` aggiunge 9 nomi qualificati, completando il namespace TableSheet e distinguendo RowColumnStates da GC.Data. Le dichiarazioni ESM/CJS contengono 246 JSDoc ciascuna: confronto AST identico al contratto privo di commenti inclusi extras e named export. I 4 moduli di libreria hanno AST identico a HEAD precedente.
 
-
 Tranche 18: `scripts/pivot-class-contract-docs.ts` aggiunge 10 nomi qualificati, incluso il namespace unito PivotTable.PivotTableViewManager. Le dichiarazioni ESM/CJS contengono 256 JSDoc ciascuna; confronto AST identico al contratto privo di commenti inclusi extras e named export. I 26 moduli di libreria hanno AST identico a HEAD precedente. I 26 enum GC.Pivot e GC.Spread.Pivot restano da documentare.
 
 Tranche 19: `scripts/pivot-enum-contract-docs.ts` aggiunge 26 nomi qualificati (15 GC.Pivot, 11 GC.Spread.Pivot). Le dichiarazioni ESM/CJS contengono 282 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, inclusi extras e named export. Il catalogo enum ha AST identico a HEAD precedente. Completati gli enum e le classi del namespace Pivot.
@@ -994,6 +993,7 @@ Tranche 30: `scripts/barcode-contract-docs.ts` aggiunge 11 nomi qualificati; l�
 Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Charts, completando l'inventario B11. Verifica incrociata con `packages/compat/api-inventory.json`: 493 dichiarazioni class/enum/function, 493 voci nelle mappe, nessun residuo o duplicato. Le dichiarazioni ESM/CJS contengono 493 JSDoc ciascuna; confronto AST identico al contratto privo di commenti, extras e named export inclusi. I sei moduli di libreria hanno AST identico a HEAD precedente.
 
 ## AGT-02
+
 - [x] Tranche unica — skill consumer del core e pack: setup senza peer, lifecycle canvas, uso delle API reali, formati/indici/batch, serializzazione e integrazione con wrapper/add-on/I/O; Failure Modes con esempi verificati. Solo documentazione e campo `files` del manifest, nessuna modifica a runtime, tipi o export. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Confronto del pack prima/dopo.
   - Esito: aggiunta `packages/spread-sheets/skills/spread-sheets/SKILL.md` con frontmatter, setup/lifecycle, API principali, tre Failure Modes, batch, JSON, I/O, barcode, peer e provider React; terminologia neutra secondo la risposta del supervisore. Inclusa `skills` nel solo campo `files`; nessun cambio di tipi, comportamento, export, dipendenze o versione.
   - Verifiche sequenziali:
@@ -1009,8 +1009,8 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
   - File maggiori di codice rimasti, invariati (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518. Cataloghi di dati esclusi; nessuna nuova eccezione dimensionale.
 - [x] AGT-02 concluso per il core: skill presente nell'artefatto npm, esempi compilati e gate verdi.
 
-
 ## Ripasso italiano — decisione 2026-12-05 00:00
+
 - [x] Ripasso 1 — ingresso nel core (tranche STD-11 n. 1): README, sette export del barrel, primitive e JSDoc dei membri Workbook/Worksheet/CellRange. Solo documentazione, nessuna modifica a firme o comportamento. Baseline sul ramo integrato: core 315 file/6.877 test passati + 1 skip preesistente, Designer 202/1.451 (piano, STD-05), compat 4/255. I due JSDoc di classe Workbook/Worksheet sono vincolati a frasi inglesi letterali in `contract-docs.test.ts`: restano temporaneamente invariati in attesa della decisione richiesta sotto; non si aggira il gate. Skill e aree successive da ripassare nelle prossime tranche.
   - Esito: README italiano secondo i riferimenti tofu/bento/guacamole, con titolo `spread-sheets`, quick start con percorso CSS reale, catalogo, contratti e migrazione. Tradotti i JSDoc dei sette export del barrel, delle primitive e dei membri introdotti nella tranche 1 (12 sorgenti, 3.175 righe); tag tipizzati ed esempi per le funzioni del barrel. Nessuna firma o comportamento modificati: confronto AST senza commenti identico per tutti i 12 file; nessuna nuova eccezione dimensionale. I due commenti di classe Workbook/Worksheet restano da tradurre per il vincolo documentale descritto sotto.
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
@@ -1114,8 +1114,8 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - Aree STD-11 12–31, skill consumer e README: assegnate a docsB/docsC/docsD (decisione supervisore 2026-12-05 01:55); nessun ulteriore intervento in questa traccia.
 
 ## Richieste al supervisore
-Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1. Risposta 22:05: applicata la terminologia neutra nei nuovi JSDoc della tranche 30; revisione dei README già esistenti demandata al supervisore come da risposta, poi recepita nel merge ff18c3dd. Risposte 23:20, 23:40, 23:50 e 00:00: risolte per il perimetro della traccia con il ripasso 1–11; le ulteriori aree, la skill consumer e il README sono assegnati a docsB/docsC/docsD dalla risposta del 2026-12-05 alle 01:55.
 
+Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1. Risposta 22:05: applicata la terminologia neutra nei nuovi JSDoc della tranche 30; revisione dei README già esistenti demandata al supervisore come da risposta, poi recepita nel merge ff18c3dd. Risposte 23:20, 23:40, 23:50 e 00:00: risolte per il perimetro della traccia con il ripasso 1–11; le ulteriori aree, la skill consumer e il README sono assegnati a docsB/docsC/docsD dalla risposta del 2026-12-05 alle 01:55.
 
 - [x] Ripasso italiano — richiesta sulle attese letterali dei test documentali: **risolta** con risposta del supervisore del 2026-12-05 alle 00:50. Applicata nella tranche residui 1–3: due stringhe in `contract-docs.test.ts`, due in `formatting-contract-docs.test.ts` e quattro in `command-contract-docs.test.ts`. I relativi otto JSDoc sono ora in italiano; per le tranche successive resta valida la stessa autorizzazione limitata alle traduzioni delle stringhe attese.
 

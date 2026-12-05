@@ -5,9 +5,13 @@ import { CultureManager } from './culture.ts';
  * package its `numberDecimalSeparator` decides (the Italian package: ','), otherwise the
  * current culture's NumberFormat (it-IT: ','); plain en builds stay on '.'.
  */
-export function cellDecimalSeparator(): string {  const pkg = getActiveCalcLanguagePackage();
+export function cellDecimalSeparator(): string {
+  const pkg = getActiveCalcLanguagePackage();
   if (pkg) return pkg.numberDecimalSeparator;
-  return CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat.numberDecimalSeparator ?? '.';
+  return (
+    CultureManager.getCultureInfo(CultureManager.culture())?.NumberFormat
+      .numberDecimalSeparator ?? '.'
+  );
 }
 
 /** TASK 136 (battery key ui-hl-only): the trial maps GC.Spread.Sheets.HyperlinkTargetType
@@ -15,9 +19,13 @@ export function cellDecimalSeparator(): string {  const pkg = getActiveCalcLangu
  * window — the page that owns the sheet never navigates. */
 export function hyperlinkTargetName(target: number | undefined): string {
   switch (target) {
-    case 1: return '_self';
-    case 2: return '_parent';
-    case 3: return '_top';
-    default: return '_blank';
+    case 1:
+      return '_self';
+    case 2:
+      return '_parent';
+    case 3:
+      return '_top';
+    default:
+      return '_blank';
   }
 }

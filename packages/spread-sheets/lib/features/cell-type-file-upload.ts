@@ -33,23 +33,41 @@ export class FileUpload extends Base {
     return this;
   }
   /** @remarks Filtro file memorizzato, non applicato da un selettore. */
-  accept(value?: string): unknown { return this.prop('accept', value); }
+  accept(value?: string): unknown {
+    return this.prop('accept', value);
+  }
   /** @remarks Flag memorizzato; non è implementata un'azione di rimozione dedicata. */
-  isClearEnabled(value?: boolean): unknown { return this.prop('isClearEnabled', value); }
+  isClearEnabled(value?: boolean): unknown {
+    return this.prop('isClearEnabled', value);
+  }
   /** @remarks Flag memorizzato; non è implementata un'azione di download. */
-  isDownloadEnabled(value?: boolean): unknown { return this.prop('isDownloadEnabled', value); }
+  isDownloadEnabled(value?: boolean): unknown {
+    return this.prop('isDownloadEnabled', value);
+  }
   /** @remarks Flag memorizzato; non è implementata un'azione di anteprima. */
-  isPreviewEnabled(value?: boolean): unknown { return this.prop('isPreviewEnabled', value); }
+  isPreviewEnabled(value?: boolean): unknown {
+    return this.prop('isPreviewEnabled', value);
+  }
   /** Distanza memorizzata in pixel; non è usata da un renderer di caricamento dedicato. */
-  marginBottom(value?: number): unknown { return this.prop('marginBottom', value); }
+  marginBottom(value?: number): unknown {
+    return this.prop('marginBottom', value);
+  }
   /** Distanza memorizzata in pixel; non è usata da un renderer di caricamento dedicato. */
-  marginLeft(value?: number): unknown { return this.prop('marginLeft', value); }
+  marginLeft(value?: number): unknown {
+    return this.prop('marginLeft', value);
+  }
   /** Distanza memorizzata in pixel; non è usata da un renderer di caricamento dedicato. */
-  marginRight(value?: number): unknown { return this.prop('marginRight', value); }
+  marginRight(value?: number): unknown {
+    return this.prop('marginRight', value);
+  }
   /** Distanza memorizzata in pixel; non è usata da un renderer di caricamento dedicato. */
-  marginTop(value?: number): unknown { return this.prop('marginTop', value); }
+  marginTop(value?: number): unknown {
+    return this.prop('marginTop', value);
+  }
   /** Limite di dimensione richiesto in byte (default 2048), non applicato. */
-  maxSize(value?: number): unknown { return this.prop('maxSize', value); }
+  maxSize(value?: number): unknown {
+    return this.prop('maxSize', value);
+  }
   /** Value path of the file info; an explicit `valuePath(undefined)` clears it to `null`. */
   valuePath(value?: string): unknown {
     if (arguments.length === 0) return this.props.valuePath;
@@ -58,21 +76,51 @@ export class FileUpload extends Base {
   }
   override fromJSON(settings: unknown): void {
     const json = asRecord(deserializeValue(settings));
-    for (const key of Object.keys(this.props)) if (json[key] !== undefined) this.props[key] = json[key];
+    for (const key of Object.keys(this.props))
+      if (json[key] !== undefined) this.props[key] = json[key];
     if (json.valuePath === null) this.props.valuePath = null;
     // JSON restore preserves the raw command; rejecting it here would change the public restore behavior.
-    if (json.previewCommand !== undefined) this.previewCommand = json.previewCommand as string | ((file: unknown) => void);
+    if (json.previewCommand !== undefined)
+      this.previewCommand = json.previewCommand as
+        string | ((file: unknown) => void);
   }
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
-    for (const key of ['marginTop', 'marginRight', 'marginBottom', 'marginLeft', 'maxSize', 'accept', 'isPreviewEnabled', 'isDownloadEnabled', 'isClearEnabled'])
-      if (this.props[key] !== undefined && this.props[key] !== ({ ...FileUpload.defaults })[key]) result[key] = this.props[key];
-    if (this.props.valuePath !== 'dataUrl') result.valuePath = this.props.valuePath ?? null;
-    if (this.previewCommand !== undefined) result.previewCommand = this.previewCommand;
+    for (const key of [
+      'marginTop',
+      'marginRight',
+      'marginBottom',
+      'marginLeft',
+      'maxSize',
+      'accept',
+      'isPreviewEnabled',
+      'isDownloadEnabled',
+      'isClearEnabled',
+    ])
+      if (
+        this.props[key] !== undefined &&
+        this.props[key] !== { ...FileUpload.defaults }[key]
+      )
+        result[key] = this.props[key];
+    if (this.props.valuePath !== 'dataUrl')
+      result.valuePath = this.props.valuePath ?? null;
+    if (this.previewCommand !== undefined)
+      result.previewCommand = this.previewCommand;
     return result;
   }
   /** Serialisation baseline: the trial only writes what differs from these values. */
-  static readonly defaults: JsonRecord = { accept: '', isClearEnabled: true, isDownloadEnabled: true, isPreviewEnabled: true, marginBottom: 2, marginLeft: 2, marginRight: 2, marginTop: 2, maxSize: 2048, valuePath: 'dataUrl' };
+  static readonly defaults: JsonRecord = {
+    accept: '',
+    isClearEnabled: true,
+    isDownloadEnabled: true,
+    isPreviewEnabled: true,
+    marginBottom: 2,
+    marginLeft: 2,
+    marginRight: 2,
+    marginTop: 2,
+    maxSize: 2048,
+    valuePath: 'dataUrl',
+  };
 }
 // The contract declares `previewCommand` as a data property; the accessor keeps it discoverable
 // on the prototype until a value is assigned.

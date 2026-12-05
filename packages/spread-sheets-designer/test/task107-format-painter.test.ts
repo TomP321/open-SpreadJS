@@ -10,7 +10,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
 import { applyBuiltin } from '../lib/commands/actions.ts';
-import { armFormatPainter, consumeFormatPainter, formatPainterRepeats } from '../lib/commands/format-painter.ts';
+import {
+  armFormatPainter,
+  consumeFormatPainter,
+  formatPainterRepeats,
+} from '../lib/commands/format-painter.ts';
 
 function makeDesigner(): { d: any; sheet: any } {
   const workbook = new GC.Spread.Sheets.Workbook();
@@ -20,7 +24,13 @@ function makeDesigner(): { d: any; sheet: any } {
   source.font('bold 14.6667px Calibri');
   source.backColor('#ffff00');
   sheet.setSelection(0, 0, 1, 1);
-  const d: any = { gc: GC, spreadsheet: workbook, getWorkbook: () => workbook, invalidate: () => undefined, _formatPainterStyle: null };
+  const d: any = {
+    gc: GC,
+    spreadsheet: workbook,
+    getWorkbook: () => workbook,
+    invalidate: () => undefined,
+    _formatPainterStyle: null,
+  };
   return { d, sheet };
 }
 

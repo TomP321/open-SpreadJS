@@ -26,7 +26,8 @@ describe('GC.Spread.Sheets.findControl (trial probe core46p/core46q)', () => {
   it('maps host elements and id strings to the workbook; children and unknown hosts answer undefined', () => {
     const host = document.createElement('div');
     host.id = 'fc-unit-host';
-    host.style.cssText = 'position:absolute;left:-2000px;top:0;width:200px;height:120px';
+    host.style.cssText =
+      'position:absolute;left:-2000px;top:0;width:200px;height:120px';
     document.body.appendChild(host);
     const inner = document.createElement('div');
     host.appendChild(inner);
@@ -46,7 +47,8 @@ describe('GC.Spread.Sheets.findControl (trial probe core46p/core46q)', () => {
   it('a destroyed workbook answers null for its former host; first registration wins', () => {
     const host = document.createElement('div');
     host.id = 'fc-unit-host2';
-    host.style.cssText = 'position:absolute;left:-2000px;top:0;width:200px;height:120px';
+    host.style.cssText =
+      'position:absolute;left:-2000px;top:0;width:200px;height:120px';
     document.body.appendChild(host);
     const wb = new Workbook(host);
     const wb2 = new Workbook(host); // trial twoWb: 'first'
@@ -69,16 +71,44 @@ describe('GC.Spread.Sheets.getTypeFromString (trial probe core46p..core46s)', ()
     expect(getTypeFromString('Text')).toBe(globalThis.Text);
     // 'Image'/'Lock' are page globals only where such classes exist; our page has none,
     // so the lookup must answer undefined there (the trial page answers its own globals).
-    if ('Image' in globalThis) expect(getTypeFromString('Image')).toBe(globalThis.Image);
+    if ('Image' in globalThis)
+      expect(getTypeFromString('Image')).toBe(globalThis.Image);
     else expect(getTypeFromString('Image')).toBeUndefined();
-    if ('Lock' in globalThis) expect(getTypeFromString('Lock')).toBe(globalThis.Lock);
+    if ('Lock' in globalThis)
+      expect(getTypeFromString('Lock')).toBe(globalThis.Lock);
     else expect(getTypeFromString('Lock')).toBeUndefined();
   });
 
   it('answers undefined for every other name, like the trial (19 names probed)', () => {
-    for (const name of ['text', 'combobox', 'button', 'checkbox', 'commandbar', 'shape', 'datamatrix',
-      'qrcode', 'pdf417', 'barcode', 'sparkline', 'line', 'image', 'lock', 'none', 'COMBOBOX',
-      'garbage', '', 'Button', 'Checkbox', 'Combobox', 'Commandbar', 'Shape', 'Image2', 'ValueType', 'Style', 'Font']) {
+    for (const name of [
+      'text',
+      'combobox',
+      'button',
+      'checkbox',
+      'commandbar',
+      'shape',
+      'datamatrix',
+      'qrcode',
+      'pdf417',
+      'barcode',
+      'sparkline',
+      'line',
+      'image',
+      'lock',
+      'none',
+      'COMBOBOX',
+      'garbage',
+      '',
+      'Button',
+      'Checkbox',
+      'Combobox',
+      'Commandbar',
+      'Shape',
+      'Image2',
+      'ValueType',
+      'Style',
+      'Font',
+    ]) {
       expect(getTypeFromString(name), name).toBeUndefined();
     }
   });

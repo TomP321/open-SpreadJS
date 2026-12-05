@@ -21,30 +21,63 @@ function makeRecorder(canvas: HTMLCanvasElement): CanvasRenderingContext2D {
     get: (_t, key: string) => {
       if (key in stored) return stored[key];
       if (key === 'canvas') return canvas;
-      if (key === 'measureText') return (t: unknown) => ({ width: String(t).length * 7, actualBoundingBoxAscent: 8, actualBoundingBoxDescent: 2 });
+      if (key === 'measureText')
+        return (t: unknown) => ({
+          width: String(t).length * 7,
+          actualBoundingBoxAscent: 8,
+          actualBoundingBoxDescent: 2,
+        });
       if (key === 'createLinearGradient' || key === 'createRadialGradient')
-        return () => ({ addColorStop: (stop: number, color: string) => log.push({ name: 'gradientStop', args: [stop, color] }) });
-      if (key === 'getTransform') return () => ({ a: window.devicePixelRatio, d: window.devicePixelRatio });
+        return () => ({
+          addColorStop: (stop: number, color: string) =>
+            log.push({ name: 'gradientStop', args: [stop, color] }),
+        });
+      if (key === 'getTransform')
+        return () => ({
+          a: window.devicePixelRatio,
+          d: window.devicePixelRatio,
+        });
       if (key === 'drawImage') return () => undefined;
-      return (...args: unknown[]) => { log.push({ name: key, args }); };
+      return (...args: unknown[]) => {
+        log.push({ name: key, args });
+      };
     },
-    set: (_t, key: string, value) => { stored[key] = value; log.push({ name: 'set:' + key, args: [value] }); return true; },
+    set: (_t, key: string, value) => {
+      stored[key] = value;
+      log.push({ name: 'set:' + key, args: [value] });
+      return true;
+    },
   };
   return new Proxy({}, handler) as unknown as CanvasRenderingContext2D;
 }
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
-  value(this: HTMLCanvasElement) { return makeRecorder(this); },
+  value(this: HTMLCanvasElement) {
+    return makeRecorder(this);
+  },
   configurable: true,
 });
 (globalThis as Record<string, unknown>).CanvasRenderingContext2D ??= class {};
 
-function view(dpr: number, width = 820, height = 340): { renderer: WorkbookRenderer; sheet: Worksheet } {
-  Object.defineProperty(window, 'devicePixelRatio', { value: dpr, configurable: true });
+function view(
+  dpr: number,
+  width = 820,
+  height = 340,
+): { renderer: WorkbookRenderer; sheet: Worksheet } {
+  Object.defineProperty(window, 'devicePixelRatio', {
+    value: dpr,
+    configurable: true,
+  });
   const host = document.createElement('div');
   const wb = new Workbook(host);
   const renderer = wb.getActiveSheet()._view()!;
-  Object.defineProperty(renderer.root, 'clientWidth', { value: width, configurable: true });
-  Object.defineProperty(renderer.root, 'clientHeight', { value: height, configurable: true });
+  Object.defineProperty(renderer.root, 'clientWidth', {
+    value: width,
+    configurable: true,
+  });
+  Object.defineProperty(renderer.root, 'clientHeight', {
+    value: height,
+    configurable: true,
+  });
   renderer.layout();
   return { renderer, sheet: wb.getActiveSheet() };
 }
@@ -55,12 +88,22 @@ function gridlineFills(): { x: number; y: number; w: number; h: number }[] {
   let style = '';
   for (const entry of log) {
     if (entry.name === 'set:fillStyle') style = String(entry.args[0]);
-    else if (entry.name === 'fillRect' && (style === '#d4d4d4' || style === 'rgb(212, 212, 212)')) out.push({ x: Number(entry.args[0]), y: Number(entry.args[1]), w: Number(entry.args[2]), h: Number(entry.args[3]) });
+    else if (
+      entry.name === 'fillRect' &&
+      (style === '#d4d4d4' || style === 'rgb(212, 212, 212)')
+    )
+      out.push({
+        x: Number(entry.args[0]),
+        y: Number(entry.args[1]),
+        w: Number(entry.args[2]),
+        h: Number(entry.args[3]),
+      });
   }
   return out;
 }
 
-const onDeviceGrid = (v: number, dpr: number) => Math.abs(v * dpr - Math.round(v * dpr)) < 1e-6;
+const onDeviceGrid = (v: number, dpr: number) =>
+  Math.abs(v * dpr - Math.round(v * dpr)) < 1e-6;
 
 describe('TASK 112 gridline device snapping', () => {
   it('at fractional dpr every gridline is exactly one device pixel, placed on the device grid', () => {
@@ -74,10 +117,12 @@ describe('TASK 112 gridline device snapping', () => {
     const fills = gridlineFills();
     expect(fills.length).toBeGreaterThan(20);
     for (const f of fills) {
-      if (f.w <= 1) { // vertical line
+      if (f.w <= 1) {
+        // vertical line
         expect(onDeviceGrid(f.x, dpr), `x=${f.x}`).toBe(true);
         expect(Math.abs(f.w * dpr - 1)).toBeLessThan(1e-9);
-      } else { // horizontal line
+      } else {
+        // horizontal line
         expect(onDeviceGrid(f.y, dpr), `y=${f.y}`).toBe(true);
         expect(Math.abs(f.h * dpr - 1)).toBeLessThan(1e-9);
       }
@@ -97,7 +142,8 @@ describe('TASK 112 gridline device snapping', () => {
     let style = '';
     for (const entry of log) {
       if (entry.name === 'set:fillStyle') style = String(entry.args[0]);
-      else if (entry.name === 'fillRect' && style === 'white') backgrounds.push(entry.args.map(Number));
+      else if (entry.name === 'fillRect' && style === 'white')
+        backgrounds.push(entry.args.map(Number));
     }
     expect(backgrounds.length).toBeGreaterThan(10);
     for (const [x, y, w, h] of backgrounds) {
@@ -121,15 +167,28 @@ describe('TASK 112 gridline device snapping', () => {
     const fills = gridlineFills();
     expect(fills.length).toBeGreaterThan(20);
     for (const f of fills) {
-      if (f.w <= 1) { expect(Number.isInteger(f.x)).toBe(true); expect(f.w).toBe(1); }
-      else { expect(Number.isInteger(f.y)).toBe(true); expect(f.h).toBe(1); }
+      if (f.w <= 1) {
+        expect(Number.isInteger(f.x)).toBe(true);
+        expect(f.w).toBe(1);
+      } else {
+        expect(Number.isInteger(f.y)).toBe(true);
+        expect(f.h).toBe(1);
+      }
     }
   });
 
   it('border thickness follows the trial: constant device pixels, independent of zoom', () => {
     const dpr = 1.5;
     const { renderer, sheet } = view(dpr);
-    sheet.getRange(1, 1, 3, 3).setBorder(new GC.Spread.Sheets.LineBorder('#4472c4', GC.Spread.Sheets.LineStyle.medium), { inside: true });
+    sheet
+      .getRange(1, 1, 3, 3)
+      .setBorder(
+        new GC.Spread.Sheets.LineBorder(
+          '#4472c4',
+          GC.Spread.Sheets.LineStyle.medium,
+        ),
+        { inside: true },
+      );
     const verticalThickness = () => {
       renderer.layout();
       log = [];
@@ -139,7 +198,11 @@ describe('TASK 112 gridline device snapping', () => {
       const thicknesses: number[] = [];
       for (const entry of log) {
         if (entry.name === 'set:fillStyle') style = String(entry.args[0]);
-        else if (entry.name === 'fillRect' && (style === '#4472c4' || (style.includes('68') && style.includes('196')))) {
+        else if (
+          entry.name === 'fillRect' &&
+          (style === '#4472c4' ||
+            (style.includes('68') && style.includes('196')))
+        ) {
           const [, , w, h] = entry.args.map(Number);
           if (w < h) thicknesses.push(Math.round(w * dpr)); // vertical border: whole device pixels
         }

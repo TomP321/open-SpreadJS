@@ -16,11 +16,25 @@ export const ColorSpectrum: FC<ColorSpectrumProps> = ({ label, onChange }) => {
       Math.max(0, Math.min(1, 1 - (event.clientY - rect.top) / rect.height)),
     );
   };
-  return <div className="gc-tab-color-spectrum" aria-label={label}
-    style={{ flex: 1, minWidth: 0, minHeight: token.controlHeight * 5,
-      border: `${token.lineWidth}px solid ${token.colorBorder}`, borderRadius: token.borderRadiusSM,
-      boxSizing: 'border-box' }}
-    onPointerDown={(event) => event.currentTarget.setPointerCapture(event.pointerId)}
-    onPointerMove={(event) => { if (event.buttons & 1) pick(event); }}
-    onClick={pick} />;
+  return (
+    <div
+      className="gc-tab-color-spectrum"
+      aria-label={label}
+      style={{
+        flex: 1,
+        minWidth: 0,
+        minHeight: token.controlHeight * 5,
+        border: `${token.lineWidth}px solid ${token.colorBorder}`,
+        borderRadius: token.borderRadiusSM,
+        boxSizing: 'border-box',
+      }}
+      onPointerDown={(event) =>
+        event.currentTarget.setPointerCapture(event.pointerId)
+      }
+      onPointerMove={(event) => {
+        if (event.buttons & 1) pick(event);
+      }}
+      onClick={pick}
+    />
+  );
 };

@@ -13,7 +13,10 @@ const { Workbook, Range } = GC.Spread.Sheets;
 const DC = GC.Spread.Sheets.DataCharts as unknown as {
   DataChart: unknown;
   DataChartManager: unknown;
-  DataChartConfigPanel: new (host: HTMLElement | string, spread: unknown) => {
+  DataChartConfigPanel: new (
+    host: HTMLElement | string,
+    spread: unknown,
+  ) => {
     attach(spread: unknown): void;
     detach(): void;
     destroy(): void;
@@ -37,22 +40,43 @@ function sheetWithTable() {
 
 const addChart = () => {
   const { sheet } = sheetWithTable();
-  return sheet.dataCharts.add('DC1', 120, 40, 460, 300, DataChartType.column) as unknown as
-    Record<string, (...args: unknown[]) => unknown> & { getChartConfig(): Record<string, unknown> };
+  return sheet.dataCharts.add(
+    'DC1',
+    120,
+    40,
+    460,
+    300,
+    DataChartType.column,
+  ) as unknown as Record<string, (...args: unknown[]) => unknown> & {
+    getChartConfig(): Record<string, unknown>;
+  };
 };
 
 describe('GC.Spread.Sheets.DataCharts namespace entry', () => {
   it('exposes the declared classes', () => {
-    for (const name of ['DataChart', 'DataChartManager', 'DataChartConfigPanel'])
+    for (const name of [
+      'DataChart',
+      'DataChartManager',
+      'DataChartConfigPanel',
+    ])
       expect(DC, name).toHaveProperty(name);
   });
 });
 
 describe('DataChart (GC.Spread.Sheets.DataCharts.DataChart)', () => {
   const geometry: [string, number][] = [
-    ['x', 11], ['y', 12], ['width', 301], ['height', 201],
-    ['startRow', 1], ['startColumn', 2], ['endRow', 3], ['endColumn', 4],
-    ['startRowOffset', 5], ['startColumnOffset', 6], ['endRowOffset', 7], ['endColumnOffset', 8],
+    ['x', 11],
+    ['y', 12],
+    ['width', 301],
+    ['height', 201],
+    ['startRow', 1],
+    ['startColumn', 2],
+    ['endRow', 3],
+    ['endColumn', 4],
+    ['startRowOffset', 5],
+    ['startColumnOffset', 6],
+    ['endRowOffset', 7],
+    ['endColumnOffset', 8],
   ];
   it.each(geometry)('%s stores the value and chains', (name, value) => {
     const chart = addChart();
@@ -60,8 +84,14 @@ describe('DataChart (GC.Spread.Sheets.DataCharts.DataChart)', () => {
     expect(chart[name]()).toBe(value);
   });
   const flags: [string, boolean][] = [
-    ['allowMove', false], ['allowResize', false], ['dynamicMove', false], ['dynamicSize', false],
-    ['isLocked', true], ['isSelected', true], ['isVisible', false], ['canPrint', false],
+    ['allowMove', false],
+    ['allowResize', false],
+    ['dynamicMove', false],
+    ['dynamicSize', false],
+    ['isLocked', true],
+    ['isSelected', true],
+    ['isVisible', false],
+    ['canPrint', false],
   ];
   it.each(flags)('%s stores the value and chains', (name, value) => {
     const chart = addChart();
@@ -80,13 +110,18 @@ describe('DataChart (GC.Spread.Sheets.DataCharts.DataChart)', () => {
   it('getChartConfig answers the default config of the created chart', () => {
     const config = addChart().getChartConfig();
     expect(Array.isArray(config.plots)).toBe(true);
-    expect((config.plots as Record<string, unknown>[])[0]).toHaveProperty('type');
+    expect((config.plots as Record<string, unknown>[])[0]).toHaveProperty(
+      'type',
+    );
     expect(config).toHaveProperty('config');
   });
   it('setChartConfig replaces the configuration', () => {
     const chart = addChart();
     const config = chart.getChartConfig();
-    (config.plots as Record<string, unknown>[])[0]!.axis = { position: 'far', visible: false };
+    (config.plots as Record<string, unknown>[])[0]!.axis = {
+      position: 'far',
+      visible: false,
+    };
     chart.setChartConfig(config);
     expect(chart.getChartConfig()).toEqual(config);
   });
@@ -95,18 +130,34 @@ describe('DataChart (GC.Spread.Sheets.DataCharts.DataChart)', () => {
 describe('DataChartManager (GC.Spread.Sheets.DataCharts.DataChartManager)', () => {
   it('add creates a chart with geometry and type', () => {
     const { sheet } = sheetWithTable();
-    const chart = sheet.dataCharts.add('DC1', 10, 20, 300, 200, DataChartType.column);
-    expect([chart.x(), chart.y(), chart.width(), chart.height()]).toEqual([10, 20, 300, 200]);
+    const chart = sheet.dataCharts.add(
+      'DC1',
+      10,
+      20,
+      300,
+      200,
+      DataChartType.column,
+    );
+    expect([chart.x(), chart.y(), chart.width(), chart.height()]).toEqual([
+      10, 20, 300, 200,
+    ]);
   });
   it('all lists the data charts of the sheet', () => {
     const { sheet } = sheetWithTable();
     sheet.dataCharts.add('DC1', 10, 10, 300, 200, DataChartType.column);
     sheet.dataCharts.add('DC2', 40, 10, 300, 200, DataChartType.bar);
-    expect(sheet.dataCharts.all().map(c => c.name())).toEqual(['DC1', 'DC2']);
+    expect(sheet.dataCharts.all().map((c) => c.name())).toEqual(['DC1', 'DC2']);
   });
   it('get answers the chart by name', () => {
     const { sheet } = sheetWithTable();
-    const chart = sheet.dataCharts.add('DC1', 10, 10, 300, 200, DataChartType.column);
+    const chart = sheet.dataCharts.add(
+      'DC1',
+      10,
+      10,
+      300,
+      200,
+      DataChartType.column,
+    );
     expect(sheet.dataCharts.get('DC1')).toBe(chart);
     expect(sheet.dataCharts.get('Nope')).toBeUndefined();
   });
@@ -131,7 +182,7 @@ describe('DataChartManager (GC.Spread.Sheets.DataCharts.DataChartManager)', () =
     sheet.dataCharts.add('DC2', 40, 10, 300, 200, DataChartType.bar);
     expect(sheet.dataCharts.zIndex('DC1')).toBe(0);
     sheet.dataCharts.zIndex('DC2', 0);
-    expect(sheet.dataCharts.all().map(c => c.name())).toEqual(['DC2', 'DC1']);
+    expect(sheet.dataCharts.all().map((c) => c.name())).toEqual(['DC2', 'DC1']);
   });
 });
 
@@ -157,11 +208,23 @@ describe('DataChartConfigPanel (GC.Spread.Sheets.DataCharts.DataChartConfigPanel
   it('destroy detaches and drops the findControl registration', () => {
     const { panel: p, host } = panel();
     p.destroy();
-    expect((DC.DataChartConfigPanel as unknown as { findControl(h: HTMLElement): unknown }).findControl(host)).toBeNull();
+    expect(
+      (
+        DC.DataChartConfigPanel as unknown as {
+          findControl(h: HTMLElement): unknown;
+        }
+      ).findControl(host),
+    ).toBeNull();
   });
   it('findControl answers the panel registered for a host', () => {
     const { panel: p, host } = panel();
-    expect((DC.DataChartConfigPanel as unknown as { findControl(h: HTMLElement): unknown }).findControl(host)).toBe(p);
+    expect(
+      (
+        DC.DataChartConfigPanel as unknown as {
+          findControl(h: HTMLElement): unknown;
+        }
+      ).findControl(host),
+    ).toBe(p);
   });
 });
 
@@ -179,9 +242,19 @@ describe('DataRange (GC.Spread.Sheets.DataRange.DataRange)', () => {
   });
   it('range reads the covered box and stores updates', () => {
     const dataRange = make();
-    expect(dataRange.range()).toMatchObject({ row: 1, col: 2, rowCount: 3, colCount: 4 });
+    expect(dataRange.range()).toMatchObject({
+      row: 1,
+      col: 2,
+      rowCount: 3,
+      colCount: 4,
+    });
     dataRange.range(new Range(0, 0, 2, 2));
-    expect(dataRange.range()).toMatchObject({ row: 0, col: 0, rowCount: 2, colCount: 2 });
+    expect(dataRange.range()).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 2,
+      colCount: 2,
+    });
   });
   it('repaint re-reads the provider without throwing', () => {
     expect(() => make().repaint()).not.toThrow();
@@ -192,14 +265,18 @@ describe('DataRangeManager (GC.Spread.Sheets.DataRange.DataRangeManager)', () =>
   const provider = { getValue: (row: number, col: number) => `${row}:${col}` };
   it('add creates and returns the data range', () => {
     const { sheet } = sheetWithTable();
-    const dataRange = sheet.dataRanges.add('d1', provider, new Range(0, 0, 2, 2));
+    const dataRange = sheet.dataRanges.add(
+      'd1',
+      provider,
+      new Range(0, 0, 2, 2),
+    );
     expect(sheet.dataRanges.get('d1')).toBe(dataRange);
   });
   it('all lists every data range of the sheet', () => {
     const { sheet } = sheetWithTable();
     sheet.dataRanges.add('d1', provider, new Range(0, 0, 2, 2));
     sheet.dataRanges.add('d2', provider, new Range(5, 5, 2, 2));
-    expect(sheet.dataRanges.all().map(d => d.name())).toEqual(['d1', 'd2']);
+    expect(sheet.dataRanges.all().map((d) => d.name())).toEqual(['d1', 'd2']);
   });
   it('get answers the data range by name', () => {
     const { sheet } = sheetWithTable();
@@ -229,18 +306,21 @@ describe('GC.Spread.Sheets.ContextMenu namespace entry', () => {
 });
 
 describe('ContextMenu (GC.Spread.Sheets.ContextMenu.ContextMenu)', () => {
-  const menu = () => new Workbook().contextMenu as unknown as {
-    menuData: { name: string; command?: string }[];
-    menuView: MenuView;
-    onOpenMenu(a: unknown, b: unknown, c: unknown, d: unknown): boolean;
-  };
+  const menu = () =>
+    new Workbook().contextMenu as unknown as {
+      menuData: { name: string; command?: string }[];
+      menuView: MenuView;
+      onOpenMenu(a: unknown, b: unknown, c: unknown, d: unknown): boolean;
+    };
   it('menuData holds the editable default menu items', () => {
     const items = menu().menuData;
     expect(Array.isArray(items)).toBe(true);
     expect(items.length).toBeGreaterThan(0);
-    expect(items.some(item => typeof item.command === 'string')).toBe(true);
+    expect(items.some((item) => typeof item.command === 'string')).toBe(true);
     items.push({ name: 'myCommand', command: 'myCommand' });
-    expect(menu().menuData.some(item => item.name === 'myCommand')).toBe(false); // per-workbook copy
+    expect(menu().menuData.some((item) => item.name === 'myCommand')).toBe(
+      false,
+    ); // per-workbook copy
     expect(items.length).toBeGreaterThan(1);
   });
   it('menuView answers the MenuView used to render the items', () => {
@@ -253,14 +333,24 @@ describe('ContextMenu (GC.Spread.Sheets.ContextMenu.ContextMenu)', () => {
 
 describe('MenuView (GC.Spread.Sheets.ContextMenu.MenuView)', () => {
   it('createMenuItemElement builds the item element with the command label', () => {
-    const element = new MenuView().createMenuItemElement({ name: 'copy', text: 'Copy', command: 'copy' } as never);
+    const element = new MenuView().createMenuItemElement({
+      name: 'copy',
+      text: 'Copy',
+      command: 'copy',
+    } as never);
     expect(element).toBeInstanceOf(HTMLElement);
     expect(element.textContent).toContain('Copy');
   });
   it('getCommandOptions answers the stored command options of an item', () => {
     const options = { pasteOption: 1 };
     const view = new MenuView();
-    expect(view.getCommandOptions({ name: 'paste', text: 'Paste', commandOptions: options } as never, {}, {})).toBe(options);
+    expect(
+      view.getCommandOptions(
+        { name: 'paste', text: 'Paste', commandOptions: options } as never,
+        {},
+        {},
+      ),
+    ).toBe(options);
   });
   it('maxHeight answers undefined until set and stores updates', () => {
     const view = new MenuView();

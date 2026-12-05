@@ -8,10 +8,19 @@ interface BackstageFieldProps {
   placeholder?: string;
 }
 
-export const BackstageField: FC<BackstageFieldProps> = ({ caption, value, onChange, placeholder }) => (
+export const BackstageField: FC<BackstageFieldProps> = ({
+  caption,
+  value,
+  onChange,
+  placeholder,
+}) => (
   <Flex vertical gap="small">
     <Typography.Text>{caption}</Typography.Text>
-    <Input aria-label={caption} value={value} placeholder={placeholder}
-      onChange={(event) => onChange(event.target.value)} />
+    <Input
+      aria-label={caption}
+      value={value}
+      placeholder={placeholder}
+      onChange={(event) => onChange(event.target.value)}
+    />
   </Flex>
 );

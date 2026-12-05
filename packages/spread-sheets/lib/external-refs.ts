@@ -9,13 +9,25 @@
  * same public calls (task 38 item 4, probe `.probe/report-item4*.json`).
  */
 
-import type { ExternalReferenceEntry, ExternalReferenceItem, ExternalSheetValues } from './external-ref-types.ts';
+import type {
+  ExternalReferenceEntry,
+  ExternalReferenceItem,
+  ExternalSheetValues,
+} from './external-ref-types.ts';
 import { updateExternalReference } from './external-ref-update.ts';
 import { externalReferencesToJSON } from './external-ref-to-json.ts';
 import { externalReferencesFromJSON } from './external-ref-from-json.ts';
 
-export type { ExternalReferenceEntry, ExternalReferenceItem, ExternalSheetValues } from './external-ref-types.ts';
-export { unquoteSheetName, splitExternalReference, looksExternal } from './external-ref-syntax.ts';
+export type {
+  ExternalReferenceEntry,
+  ExternalReferenceItem,
+  ExternalSheetValues,
+} from './external-ref-types.ts';
+export {
+  unquoteSheetName,
+  splitExternalReference,
+  looksExternal,
+} from './external-ref-syntax.ts';
 
 /** The references of one workbook, in first-seen order. */
 export class ExternalReferenceStore {
@@ -38,16 +50,28 @@ export class ExternalReferenceStore {
       if (path && !existing.path) existing.path = path;
       return existing;
     }
-    const entry: ExternalReferenceEntry = { name, path, sheetNames: [], values: new Map(), items: [] };
+    const entry: ExternalReferenceEntry = {
+      name,
+      path,
+      sheetNames: [],
+      values: new Map(),
+      items: [],
+    };
     this.list.push(entry);
     this.index.set(name.toLowerCase(), entry);
     return entry;
   }
 
   /** Records one read of an external range by a formula cell. */
-  registerItem(name: string, path: string, sheetName: string, item: ExternalReferenceItem): ExternalReferenceEntry {
+  registerItem(
+    name: string,
+    path: string,
+    sheetName: string,
+    item: ExternalReferenceItem,
+  ): ExternalReferenceEntry {
     const entry = this.register(name, path);
-    if (sheetName && !entry.sheetNames.includes(sheetName)) entry.sheetNames.push(sheetName);
+    if (sheetName && !entry.sheetNames.includes(sheetName))
+      entry.sheetNames.push(sheetName);
     const known = entry.items.some(
       (other) =>
         other.target.row === item.target.row &&
@@ -64,7 +88,10 @@ export class ExternalReferenceStore {
   }
 
   /** Loaded values of one external sheet, or `undefined` when never loaded. */
-  sheetValues(name: string, sheetName: string): ExternalSheetValues | undefined {
+  sheetValues(
+    name: string,
+    sheetName: string,
+  ): ExternalSheetValues | undefined {
     return this.find(name)?.values.get(sheetName);
   }
 
@@ -78,7 +105,12 @@ export class ExternalReferenceStore {
    * path it was given matches the path the reference was written with - an
    * update for an unknown name or a different path changes nothing.
    */
-  update(name: string, payload: unknown, filePath: string | null | undefined, merge: boolean): boolean {
+  update(
+    name: string,
+    payload: unknown,
+    filePath: string | null | undefined,
+    merge: boolean,
+  ): boolean {
     return updateExternalReference(this, name, payload, filePath, merge);
   }
 

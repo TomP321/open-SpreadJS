@@ -17,15 +17,23 @@ const LanguagePackages = GC.Spread.CalcEngine.LanguagePackages;
 (globalThis as Record<string, unknown>).CanvasRenderingContext2D ??= class {};
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
   value() {
-    return new Proxy({}, {
-      get: (t, k: string) => {
-        if (k in t) return (t as Record<string, unknown>)[k];
-        if (k === 'measureText') return (s: unknown) => ({ width: String(s).length * 6 });
-        if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop: () => undefined });
-        return (...a: unknown[]) => void a;
+    return new Proxy(
+      {},
+      {
+        get: (t, k: string) => {
+          if (k in t) return (t as Record<string, unknown>)[k];
+          if (k === 'measureText')
+            return (s: unknown) => ({ width: String(s).length * 6 });
+          if (k === 'createLinearGradient' || k === 'createRadialGradient')
+            return () => ({ addColorStop: () => undefined });
+          return (...a: unknown[]) => void a;
+        },
+        set: (t, k: string, v) => {
+          (t as Record<string, unknown>)[k] = v;
+          return true;
+        },
       },
-      set: (t, k: string, v) => { (t as Record<string, unknown>)[k] = v; return true; },
-    });
+    );
   },
   configurable: true,
 });
@@ -44,17 +52,18 @@ describe('setCsv under it-IT (Italian Excel CSV: `;`, decimal comma, dd/mm/yyyy)
   it('stores the trial values, types, formats and texts', () => {
     useIt();
     const sheet = new Worksheet('IT');
-    const text = [
-      'Nome;Valore;Data;Note',
-      'riga1;3,14;25/11/2026;normale',
-      'riga2;1.234,56;01/02/2020;"con ; punto"',
-      'riga3;-15%;1/2/2020;"multi\nlinea"',
-      'riga4;12,50%;31/12/1999;"quote ""dentro"""',
-      'riga5;àèéìòù €;TRUE;0x10',
-      'riga6;;;',
-      'riga7;1e3;;',
-      'riga8;NaN;;',
-    ].join('\r\n') + '\r\n';
+    const text =
+      [
+        'Nome;Valore;Data;Note',
+        'riga1;3,14;25/11/2026;normale',
+        'riga2;1.234,56;01/02/2020;"con ; punto"',
+        'riga3;-15%;1/2/2020;"multi\nlinea"',
+        'riga4;12,50%;31/12/1999;"quote ""dentro"""',
+        'riga5;àèéìòù €;TRUE;0x10',
+        'riga6;;;',
+        'riga7;1e3;;',
+        'riga8;NaN;;',
+      ].join('\r\n') + '\r\n';
     sheet.setCsv(0, 0, text, '\r\n', ';');
     const g = (r: number, c: number) => sheet.getValue(r, c);
     expect(g(1, 1)).toBe(3.14);
@@ -88,7 +97,13 @@ describe('setCsv under it-IT (Italian Excel CSV: `;`, decimal comma, dd/mm/yyyy)
   it('formats grouped/percent/exponent fields exactly as the trial displays them', () => {
     useIt();
     const sheet = new Worksheet('IT2');
-    sheet.setCsv(0, 0, 'a;1,234%;1.234;12.345,678;1.234.567,8;123,4;0,5%;2,3456%;1,5%;1.234%\nsecond;9\n', '\r\n', ';');
+    sheet.setCsv(
+      0,
+      0,
+      'a;1,234%;1.234;12.345,678;1.234.567,8;123,4;0,5%;2,3456%;1,5%;1.234%\nsecond;9\n',
+      '\r\n',
+      ';',
+    );
     expect(sheet.getValue(0, 1)).toBe(0.01234);
     expect(sheet.getText(0, 1)).toBe('1,23%');
     expect(sheet.getValue(0, 2)).toBe(1234);
@@ -145,23 +160,28 @@ describe('setCsv under it-IT (Italian Excel CSV: `;`, decimal comma, dd/mm/yyyy)
     expect(sheet.getValue(4, 0)).toBe('x');
     expect(sheet.getValue(4, 1)).toBeNull();
     sheet.setCsv(5, 0, 'd;e;"abc', '\r\n', ';');
-    expect([sheet.getValue(5, 0), sheet.getValue(5, 1), sheet.getValue(5, 2)]).toEqual(['d', 'e', null]);
+    expect([
+      sheet.getValue(5, 0),
+      sheet.getValue(5, 1),
+      sheet.getValue(5, 2),
+    ]).toEqual(['d', 'e', null]);
   });
 
   it('getCsv writes the culture-formatted texts, byte-for-byte like the trial', () => {
     useIt();
     const sheet = new Worksheet('G');
-    const text = [
-      'Nome;Valore;Data;Note',
-      'riga1;3,14;25/11/2026;normale',
-      'riga2;1.234,56;01/02/2020;"con ; punto"',
-      'riga3;-15%;1/2/2020;"multi\nlinea"',
-      'riga4;12,50%;31/12/1999;"quote ""dentro"""',
-      'riga5;àèéìòù €;TRUE;0x10',
-      'riga6;;;',
-      'riga7;1e3;;',
-      'riga8;NaN;;',
-    ].join('\r\n') + '\r\n';
+    const text =
+      [
+        'Nome;Valore;Data;Note',
+        'riga1;3,14;25/11/2026;normale',
+        'riga2;1.234,56;01/02/2020;"con ; punto"',
+        'riga3;-15%;1/2/2020;"multi\nlinea"',
+        'riga4;12,50%;31/12/1999;"quote ""dentro"""',
+        'riga5;àèéìòù €;TRUE;0x10',
+        'riga6;;;',
+        'riga7;1e3;;',
+        'riga8;NaN;;',
+      ].join('\r\n') + '\r\n';
     sheet.setCsv(0, 0, text, '\r\n', ';');
     const expected = [
       '"Nome";"Valore";"Data";"Note"',
@@ -173,7 +193,9 @@ describe('setCsv under it-IT (Italian Excel CSV: `;`, decimal comma, dd/mm/yyyy)
       '"riga6";"";"";""',
       '"riga7";"1,00E+03";"";""',
       '"riga8";"NaN";"";""',
-    ].map((line) => line + '\r\n').join('');
+    ]
+      .map((line) => line + '\r\n')
+      .join('');
     expect(sheet.getCsv(0, 0, 9, 4, '\r\n', ';')).toBe(expected);
     expect(sheet.getCsv(0, 0, 9, 4)).toBe(expected.replace(/;/g, '\t'));
   });
@@ -206,7 +228,9 @@ describe('sheet replacement leaves no stale calculation cells (trial `.probe/t12
       name: sheet.name(),
       rowCount: 10,
       columnCount: 8,
-      data: { dataTable: { 0: { 0: { value: 2 }, 1: { formula: 'A1+1', value: 3 } } } },
+      data: {
+        dataTable: { 0: { 0: { value: 2 }, 1: { formula: 'A1+1', value: 3 } } },
+      },
     });
     sheet.setValue(0, 0, 40);
     expect(sheet.getValue(0, 1)).toBe(41);

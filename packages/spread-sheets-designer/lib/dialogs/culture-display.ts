@@ -36,28 +36,38 @@ const SHORT_DATE_TOKENS: Record<string, string> = {
 };
 
 /** Format the Header/Footer preview date using the workbook's short date pattern. */
-export function cultureDateLabel(gc: unknown, date: Date | Dayjs = dayjs()): string {
+export function cultureDateLabel(
+  gc: unknown,
+  date: Date | Dayjs = dayjs(),
+): string {
   const manager = cultureManager(gc);
   const name = cultureName(manager);
   let pattern = 'M/d/yyyy';
   try {
-    const info = manager?.getCultureInfo?.(name) ?? manager?.cultureInfo?.(name);
+    const info =
+      manager?.getCultureInfo?.(name) ?? manager?.cultureInfo?.(name);
     pattern = info?.DateTimeFormat?.shortDatePattern ?? pattern;
   } catch {
     // A workbook without registered culture information uses the default.
   }
   const localDate = dayjs(date);
   // Convert only the numeric culture tokens (not literal text or separators).
-  return pattern.replace(/yyyy|MM|M|dd|d/g, (token) => localDate.format(SHORT_DATE_TOKENS[token]));
+  return pattern.replace(/yyyy|MM|M|dd|d/g, (token) =>
+    localDate.format(SHORT_DATE_TOKENS[token]),
+  );
 }
 
 /** Localized read-only zoom label; the command still receives integer percent points. */
 export function culturePercentLabel(gc: unknown, percent: number): string {
   const name = cultureName(cultureManager(gc));
   try {
-    return new Intl.NumberFormat([name, 'en-US'], { style: 'percent' }).format(percent / 100);
+    return new Intl.NumberFormat([name, 'en-US'], { style: 'percent' }).format(
+      percent / 100,
+    );
   } catch {
     // Workbook cultures can have custom names that are not valid BCP 47 tags.
-    return new Intl.NumberFormat('en-US', { style: 'percent' }).format(percent / 100);
+    return new Intl.NumberFormat('en-US', { style: 'percent' }).format(
+      percent / 100,
+    );
   }
 }

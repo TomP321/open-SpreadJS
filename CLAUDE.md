@@ -12,12 +12,14 @@ same public API (`GC.Spread.Sheets.*`), same install/usage, same runtime behavio
 and same look & feel — but our own code, written in TypeScript, very fast.
 
 Apps switch to us via npm aliases (migrating default imports to named imports):
+
 ```json
 "@mescius/spread-sheets": "npm:@sheetsmith/spread-sheets@^0.1.0",
 "@mescius/spread-sheets-react": "npm:@sheetsmith/spread-sheets-react@^0.1.0"
 ```
 
 ## Clean-room rules (MANDATORY)
+
 - The API contract is the **public type definitions** of `@mescius/spread-sheets@19.2.6`
   (installed as devDependency in `packages/compat`, resolved from that workspace; file
   `dist/gc.spread.sheets.d.ts`) and the public online
@@ -36,6 +38,7 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
 - Data obtained through the public API (e.g. theme colours read from `toJSON()`) is fine.
 
 ## Test integrity (MANDATORY)
+
 - Never make a gate pass by changing what it measures: no filler content added to scenarios to dilute
   pixel ratios, no masking of regions that differ, no loosening thresholds, no deleting/weakening tests.
   Scenario content must exist only to exercise the feature under test.
@@ -43,6 +46,7 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
   stop and report the remaining diff with evidence instead.
 
 ## Architecture
+
 - `packages/spread-sheets` — core, framework-agnostic TypeScript. Canvas rendering.
   Exposes `GC`, `Spread`, `Data`, `Pivot` as named ESM/CommonJS exports, and UMD
   global `window.GC`. Also `styles/gc.spread.sheets.css` + theme CSS files with the same
@@ -55,6 +59,7 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
 - `apps/compare` — side-by-side: official trial vs ours, same script, for visual diffing.
 
 ## Performance requirements
+
 - Canvas renderer, only visible viewport drawn; dirty-region repaint batched in rAF.
 - Sparse storage (row-major Map/chunked arrays), never O(rows*cols) allocation.
   Default sheet is 200 rows x 20 cols but must handle 1,000,000 x 16,384 virtually.
@@ -65,6 +70,7 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
 - No React re-renders on cell changes: React only hosts the canvas and DOM overlays.
 
 ## Engineering rules
+
 - TypeScript strict. npm workspaces. Vitest for unit tests, Playwright for e2e/visual.
 - Every public behaviour gets a unit test. Definition of done: run `npm run build`,
   `npm run typecheck`, `npm run lint` and `npm test --workspaces --if-present -- --maxWorkers=4`
@@ -75,6 +81,7 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
   and throw/warn `NotImplemented` in dev, recorded in the coverage report.
 
 ## Workflow and releases
+
 - One logical sub-task at a time. For change requests, assess requirements, public
   API, consumers and affected tests before implementation; present the impact and
   obtain developer approval (an already authorized alignment item needs no new approval).
@@ -91,6 +98,7 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
 ## Istruzioni agentiche per i moduli
 
 Prima di modificare un modulo, leggi anche il suo AGENTS.md locale:
+
 - `packages/spread-sheets/lib/AGENTS.md` (core) e `packages/spread-sheets/lib/calc/AGENTS.md` (calcolo).
 - `packages/spread-sheets-designer/lib/AGENTS.md` (Designer).
 - `packages/spread-sheets-io/lib/AGENTS.md` (I/O).
@@ -104,6 +112,7 @@ locali siano preservati. Accesso al registry ancora in attesa di credenziali
 (decisione 4); non tentare installazioni non autorizzate.
 
 ## Designer-specific clean-room rules
+
 - Contract: the public d.ts of `@mescius/spread-sheets-designer@19.2.6` and `-designer-react` (devDependencies of apps/designer-compare)
   plus the public docs (https://developer.mescius.com/spreadjs/docs/spreadjs-designer-component/ and the API reference).
 - Reading runtime STRUCTURE through the public API is allowed and required for compatibility: config/ribbon ids, nesting, command names,
@@ -115,6 +124,7 @@ locali siano preservati. Accesso al registry ancora in attesa di credenziali
 - Runtime DOM of the official designer may be inspected (class names, geometry, computed styles) as black-box observation.
 
 <!-- alignment:start -->
+
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
@@ -123,6 +133,7 @@ Ultimo aggiornamento: 2026-12-05 – Avanzamento: 35/38 item
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
 ### Checklist di audit
+
 - [!] @riskapp-it/frontend-sensei presente e aggiornato
 - [!] Dipendenze all’ultima versione
 - [x] Nessuna vulnerabilità High/Critical in produzione
@@ -132,6 +143,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [!] Standard aziendali rispettati
 
 ### Item del piano
+
 - [x] SENSEI-01 – Acquisire e sincronizzare Sensei (P0)
 - [x] SEC-01 – Aggiornare fflate (P2; retry Designer verde, flake noto)
 - [x] DEP-01 – Upgrade patch/minor tooling (P1; drop-in verde con cache Chromium locale)
@@ -172,5 +184,6 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [~] AGT-02 – Pubblicare skill dei consumatori (P1; dopo STD-11, stessa traccia align/docs)
 
 ### Come riprendere
+
 Leggi `docs/ALIGNMENT-PLAN.md`, verifica branch e stato reale, parti dal primo item non [x] seguendo l’ordine consigliato **solo dopo autorizzazione alla fase 5**; aggiorna questo blocco e il piano a ogni item chiuso.
 <!-- alignment:end -->

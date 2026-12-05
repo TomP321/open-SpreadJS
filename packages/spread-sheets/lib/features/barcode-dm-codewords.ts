@@ -45,17 +45,34 @@ export function base256Codewords(text: string, startPos = 1): number[] | null {
   for (const char of text) {
     const code = char.codePointAt(0)!;
     switch (true) {
-      case code < 0x80: bytes.push(code); break;
-      case code < 0x800: bytes.push(0xc0 | (code >> 6), 0x80 | (code & 63)); break;
-      case code < 0x10000: bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63)); break;
-      default: bytes.push(0xf0 | (code >> 18), 0x80 | ((code >> 12) & 63), 0x80 | ((code >> 6) & 63), 0x80 | (code & 63));
+      case code < 0x80:
+        bytes.push(code);
+        break;
+      case code < 0x800:
+        bytes.push(0xc0 | (code >> 6), 0x80 | (code & 63));
+        break;
+      case code < 0x10000:
+        bytes.push(
+          0xe0 | (code >> 12),
+          0x80 | ((code >> 6) & 63),
+          0x80 | (code & 63),
+        );
+        break;
+      default:
+        bytes.push(
+          0xf0 | (code >> 18),
+          0x80 | ((code >> 12) & 63),
+          0x80 | ((code >> 6) & 63),
+          0x80 | (code & 63),
+        );
     }
   }
   const n = bytes.length;
   if (n === 0 || n > 1555) return null;
   const cw: number[] = [BASE256_LATCH];
   let position = startPos; // 1-based position of the latch in the data stream
-  const randomized = (value: number): number => (value + randomize255State(++position)) % 256;
+  const randomized = (value: number): number =>
+    (value + randomize255State(++position)) % 256;
   if (n < 250) {
     cw.push(randomized(n));
   } else {
@@ -66,10 +83,12 @@ export function base256Codewords(text: string, startPos = 1): number[] | null {
 }
 
 /** Annex P randomization state for Base 256 codeword position `position` (1-based). */
-export const randomize255State = (position: number): number => ((149 * position) % 255) + 1;
+export const randomize255State = (position: number): number =>
+  ((149 * position) % 255) + 1;
 
 /** Annex P randomization state for pad position `position` (1-based). */
-export const randomize253State = (position: number): number => ((149 * position) % 253) + 1;
+export const randomize253State = (position: number): number =>
+  ((149 * position) % 253) + 1;
 
 /**
  * Pad the codeword stream to `capacity`: the first pad is 129; each further

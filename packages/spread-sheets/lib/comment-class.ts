@@ -30,7 +30,9 @@ export class Comment {
     this.content = text;
   }
   /** Internal: the sheet this comment is stored in (undefined once removed). */
-  _setOwner(sheet: Worksheet | undefined): void { this.owner = sheet; }
+  _setOwner(sheet: Worksheet | undefined): void {
+    this.owner = sheet;
+  }
   private prop(key: string, value?: unknown): unknown {
     if (value === undefined) return this.props[key] ?? COMMENT_DEFAULTS[key];
     this.props[key] = value;
@@ -49,13 +51,27 @@ export class Comment {
     // TASK 157 item 5: the `changeComment` command replay passes `viaCommand` so the host UI can
     // tell a command-driven write from a user commit (the trial records one undo entry per commit).
     if (this.owner && oldValue !== value)
-      this.owner._emit(Events.CommentChanged, { sheet: this.owner, sheetName: this.owner.name(), comment: this, row: this.row, col: this.col, propertyName: 'text', newValue: value, oldValue, viaCommand: options?.viaCommand === true ? true : undefined });
+      this.owner._emit(Events.CommentChanged, {
+        sheet: this.owner,
+        sheetName: this.owner.name(),
+        comment: this,
+        row: this.row,
+        col: this.col,
+        propertyName: 'text',
+        newValue: value,
+        oldValue,
+        viaCommand: options?.viaCommand === true ? true : undefined,
+      });
     return this;
   }
   /** Riga del foglio con indice a partire da 0, assegnata dal manager. */
-  rowIndex(): number { return this.row; }
+  rowIndex(): number {
+    return this.row;
+  }
   /** Colonna del foglio con indice a partire da 0, assegnata dal manager. */
-  colIndex(): number { return this.col; }
+  colIndex(): number {
+    return this.col;
+  }
   /** Assegna alla nota un nuovo identificativo anonimo dell'autore. */
   assignId(): void {
     this.authorId = `{${(globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx').toUpperCase()}}`;
@@ -63,7 +79,8 @@ export class Comment {
   /** Copia testo, posizione e aspetto senza associare la copia a un foglio; le proprietà di tipo oggetto sono condivise. */
   clone(): Comment {
     const copy = new Comment(this.content);
-    for (const [key, value] of Object.entries(this.props)) copy.props[key] = value;
+    for (const [key, value] of Object.entries(this.props))
+      copy.props[key] = value;
     copy.explicit = new Set(this.explicit);
     copy.locationValue = { ...this.locationValue };
     copy.locationSet = this.locationSet;
@@ -71,7 +88,10 @@ export class Comment {
     copy._position(this.row, this.col);
     return copy;
   }
-  _position(row: number, col: number): void { this.row = row; this.col = col; }
+  _position(row: number, col: number): void {
+    this.row = row;
+    this.col = col;
+  }
 }
 
 installCommentMethods(Comment.prototype);

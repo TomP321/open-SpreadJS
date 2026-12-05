@@ -20,13 +20,23 @@ it('publishes drawing class docs only at the qualified declarations and preserve
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(12);
   expect(documented.match(/\/\*\*/g)).toHaveLength(12);
-  expect(documented).toContain('Elemento DOM ancorato sopra le celle del foglio');
-  expect(documented).toContain('l\'anteprima in tempo reale campiona il canvas attualmente disegnato');
-  expect(documented).toContain('ridimensionarlo scala il layout al momento del raggruppamento');
-  expect(documented).toContain('declare namespace GC.Spread.Sheets.CellTypes { class Picture {} }');
+  expect(documented).toContain(
+    'Elemento DOM ancorato sopra le celle del foglio',
+  );
+  expect(documented).toContain(
+    "l'anteprima in tempo reale campiona il canvas attualmente disegnato",
+  );
+  expect(documented).toContain(
+    'ridimensionarlo scala il layout al momento del raggruppamento',
+  );
+  expect(documented).toContain(
+    'declare namespace GC.Spread.Sheets.CellTypes { class Picture {} }',
+  );
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
-    return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
+    return printer.printFile(
+      ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true),
+    );
   }
   expect(withoutComments(documented)).toBe(withoutComments(contract));
 });

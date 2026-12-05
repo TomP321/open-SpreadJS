@@ -12,7 +12,8 @@ export function tCdf(t: number, df: number): number {
 
 export function tPdf(t: number, df: number): number {
   return (
-    (gammaFunction((df + 1) / 2) / (Math.sqrt(df * Math.PI) * gammaFunction(df / 2))) *
+    (gammaFunction((df + 1) / 2) /
+      (Math.sqrt(df * Math.PI) * gammaFunction(df / 2))) *
     Math.pow(1 + (t * t) / df, -(df + 1) / 2)
   );
 }
@@ -42,13 +43,14 @@ export function tInv(p: number, df: number): number {
     x = normalInv(twoTail / 2);
     y = x * x;
     if (df < 5) c = c + 0.3 * (df - 4.5) * (x + 0.6);
-    c = ((((0.05 * d * x - 5) * x - 7) * x - 2) * x + b + c);
-    y = ((((((0.4 * y + 6.3) * y + 36) * y + 94.5) / c - y - 3) / b + 1) * x);
+    c = (((0.05 * d * x - 5) * x - 7) * x - 2) * x + b + c;
+    y = (((((0.4 * y + 6.3) * y + 36) * y + 94.5) / c - y - 3) / b + 1) * x;
     y = a * y * y;
     y = y > 0.002 ? Math.exp(y) - 1 : 0.5 * y * y + y;
   } else {
     y =
-      ((1 / ((((df + 6) / (df * y) - 0.089 * d - 0.822) * (df + 2) * 3)) + 0.5 / (df + 4)) *
+      ((1 / (((df + 6) / (df * y) - 0.089 * d - 0.822) * (df + 2) * 3) +
+        0.5 / (df + 4)) *
         y -
         1) *
         ((df + 1) / (df + 2)) +

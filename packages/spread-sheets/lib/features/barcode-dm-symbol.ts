@@ -31,7 +31,8 @@ export function dmSymbol(data: Uint8Array[], region: number): DMGrid {
   for (let y = 0; y < n; y++) {
     if (y % region === 0) {
       // top clock row per region band: alternation restarts at each band's edge
-      for (let x = 0; x < size; x++) out[oy][x] = x % (region + 2) % 2 === 0 ? 1 : 0;
+      for (let x = 0; x < size; x++)
+        out[oy][x] = (x % (region + 2)) % 2 === 0 ? 1 : 0;
       oy++;
     }
     let ox = 0;

@@ -6,19 +6,27 @@ import type { Worksheet } from '../lib/worksheet.ts';
 
 describe('ReportSheet parameter UI trial observations', () => {
   it('initializes the bound sheet and applies the callback value after an edit', () => {
-    const report = new Workbook(undefined, { sheetCount: 0 }).addSheetTab(0, 'Report', 3) as ReportSheet;
+    const report = new Workbook(undefined, { sheetCount: 0 }).addSheetTab(
+      0,
+      'Report',
+      3,
+    ) as ReportSheet;
     report.parameter({ x: 'old' });
     const host = document.createElement('div');
     document.body.append(host);
     let ui!: Worksheet;
     const calls: unknown[] = [];
-    report.setParametersUI(host, sheet => {
-      ui = sheet;
-      sheet.getCell(0, 0).bindingPath('x').tag('test');
-    }, (_sheet, args) => {
-      calls.push({ ...args });
-      args.newValue = 'modified';
-    });
+    report.setParametersUI(
+      host,
+      (sheet) => {
+        ui = sheet;
+        sheet.getCell(0, 0).bindingPath('x').tag('test');
+      },
+      (_sheet, args) => {
+        calls.push({ ...args });
+        args.newValue = 'modified';
+      },
+    );
     expect(ui.getValue(0, 0)).toBe('old');
     ui.setValue(0, 0, 'new');
     expect(report.parameter()).toEqual({ x: 'old' });
@@ -29,7 +37,11 @@ describe('ReportSheet parameter UI trial observations', () => {
     expect(ui.getValue(0, 0)).toBe('modified');
     ui.setTag(0, 1, 'submit');
     ui._emit('ButtonClicked', { row: 0, col: 1 });
-    expect(calls[1]).toEqual({ tag: 'submit', oldValue: undefined, newValue: undefined });
+    expect(calls[1]).toEqual({
+      tag: 'submit',
+      oldValue: undefined,
+      newValue: undefined,
+    });
     ui.getParent()?.destroy();
     host.remove();
   });

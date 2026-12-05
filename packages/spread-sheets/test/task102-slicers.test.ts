@@ -8,8 +8,17 @@
 import { describe, expect, it } from 'vitest';
 import { GC } from '../lib/main.ts';
 import {
-  Slicer, SlicerBorder, SlicerStyle, SlicerStyleInfo, TimelineStyle, ItemSlicer, DOMTableSlicer,
-  TableSlicerData, GeneralSlicerData, CustomSlicerThemeManager, CustomTimelineThemeManager,
+  Slicer,
+  SlicerBorder,
+  SlicerStyle,
+  SlicerStyleInfo,
+  TimelineStyle,
+  ItemSlicer,
+  DOMTableSlicer,
+  TableSlicerData,
+  GeneralSlicerData,
+  CustomSlicerThemeManager,
+  CustomTimelineThemeManager,
 } from '../lib/features/slicers/index.ts';
 
 const { Workbook, Point, SortState } = GC.Spread.Sheets;
@@ -31,12 +40,22 @@ const GSL = GC.Spread.Slicers as unknown as {
   SlicerAggregateType: Record<string, number>;
 };
 
-const SOURCE = [['Region', 'Amount'], ['East', 10], ['West', 20], ['East', 30], ['South', 40]];
+const SOURCE = [
+  ['Region', 'Amount'],
+  ['East', 10],
+  ['West', 20],
+  ['East', 30],
+  ['South', 40],
+];
 
 function tableSheet() {
   const wb = new Workbook();
   const sheet = wb.getActiveSheet();
-  sheet.setArray(0, 0, SOURCE.map(row => row.slice()));
+  sheet.setArray(
+    0,
+    0,
+    SOURCE.map((row) => row.slice()),
+  );
   sheet.tables.add('Sales', 0, 0, 5, 2);
   return { wb, sheet };
 }
@@ -49,9 +68,21 @@ const makeSlicer = () => {
 /** Read a member through its public accessor shape (`name(v)` chainable setter). */
 describe('namespace objects', () => {
   it('GC.Spread.Sheets.Slicers exposes every declared class (no fallback)', () => {
-    for (const name of ['Slicer', 'SlicerBorder', 'SlicerCollection', 'SlicerStyle', 'SlicerStyleInfo',
-      'SlicerStyles', 'TableSlicerData', 'ItemSlicer', 'DOMTableSlicer', 'TimelineStyle', 'TimelineStyles',
-      'CustomSlicerThemeManager', 'CustomTimelineThemeManager'])
+    for (const name of [
+      'Slicer',
+      'SlicerBorder',
+      'SlicerCollection',
+      'SlicerStyle',
+      'SlicerStyleInfo',
+      'SlicerStyles',
+      'TableSlicerData',
+      'ItemSlicer',
+      'DOMTableSlicer',
+      'TimelineStyle',
+      'TimelineStyles',
+      'CustomSlicerThemeManager',
+      'CustomTimelineThemeManager',
+    ])
       expect(SL, name).toHaveProperty(name);
   });
   it('GC.Spread.Slicers exposes GeneralSlicerData', () => {
@@ -98,10 +129,20 @@ describe('SlicerCollection (GC.Spread.Sheets.Slicers.SlicerCollection)', () => {
 describe('Slicer (GC.Spread.Sheets.Slicers.Slicer)', () => {
   // Geometry/anchor accessors: set through the member, chain, and read back.
   const roundTrip: [string, number][] = [
-    ['x', 41], ['y', 42], ['width', 201], ['height', 202],
-    ['startRow', 3], ['startColumn', 4], ['endRow', 5], ['endColumn', 6],
-    ['startRowOffset', 7], ['startColumnOffset', 8], ['endRowOffset', 9], ['endColumnOffset', 10],
-    ['itemHeight', 25], ['columnCount', 2],
+    ['x', 41],
+    ['y', 42],
+    ['width', 201],
+    ['height', 202],
+    ['startRow', 3],
+    ['startColumn', 4],
+    ['endRow', 5],
+    ['endColumn', 6],
+    ['startRowOffset', 7],
+    ['startColumnOffset', 8],
+    ['endRowOffset', 9],
+    ['endColumnOffset', 10],
+    ['itemHeight', 25],
+    ['columnCount', 2],
   ];
   it.each(roundTrip)('%s stores the value and chains', (name, value) => {
     const slicer = makeSlicer();
@@ -111,14 +152,24 @@ describe('Slicer (GC.Spread.Sheets.Slicers.Slicer)', () => {
   });
 
   const booleans: [string, boolean][] = [
-    ['allowMove', false], ['allowResize', false], ['dynamicMove', true],
-    ['isLocked', true], ['isSelected', true], ['isVisible', false], ['multiSelect', true],
-    ['showHeader', false], ['showNoDataItems', false], ['showNoDataItemsInLast', false],
+    ['allowMove', false],
+    ['allowResize', false],
+    ['dynamicMove', true],
+    ['isLocked', true],
+    ['isSelected', true],
+    ['isVisible', false],
+    ['multiSelect', true],
+    ['showHeader', false],
+    ['showNoDataItems', false],
+    ['showNoDataItemsInLast', false],
     ['visuallyNoDataItems', false],
   ];
   it.each(booleans)('%s stores the value and chains', (name, value) => {
     const slicer = makeSlicer();
-    const record = slicer as unknown as Record<string, (v?: boolean) => unknown>;
+    const record = slicer as unknown as Record<
+      string,
+      (v?: boolean) => unknown
+    >;
     expect(record[name]!(value)).toBe(slicer);
     expect(record[name]()).toBe(value);
   });
@@ -224,15 +275,25 @@ describe('SlicerBorder (GC.Spread.Sheets.Slicers.SlicerBorder)', () => {
 describe('SlicerStyleInfo (GC.Spread.Sheets.Slicers.SlicerStyleInfo)', () => {
   const info = () => new SL.SlicerStyleInfo();
   const props: [string, string][] = [
-    ['backColor', '#eeeeee'], ['foreColor', '#123456'], ['textDecoration', 'underline'],
-    ['fontStyle', 'italic'], ['fontWeight', 'bold'], ['fontSize', '12pt'], ['fontFamily', 'Calibri'],
+    ['backColor', '#eeeeee'],
+    ['foreColor', '#123456'],
+    ['textDecoration', 'underline'],
+    ['fontStyle', 'italic'],
+    ['fontWeight', 'bold'],
+    ['fontSize', '12pt'],
+    ['fontFamily', 'Calibri'],
   ];
   it.each(props)('%s round-trips', (name, value) => {
     const style = info() as unknown as Record<string, (v?: string) => unknown>;
     style[name]!(value);
     expect(style[name]()).toBe(value);
   });
-  const edges: [string][] = [['borderLeft'], ['borderTop'], ['borderRight'], ['borderBottom']];
+  const edges: [string][] = [
+    ['borderLeft'],
+    ['borderTop'],
+    ['borderRight'],
+    ['borderBottom'],
+  ];
   it.each(edges)('%s accepts a SlicerBorder and answers it back', (name) => {
     const style = info() as unknown as Record<string, (v?: unknown) => unknown>;
     const b = new SL.SlicerBorder(1, 'continuous', '#000000');
@@ -261,9 +322,15 @@ describe('SlicerStyleInfo (GC.Spread.Sheets.Slicers.SlicerStyleInfo)', () => {
 describe('SlicerStyle (GC.Spread.Sheets.Slicers.SlicerStyle)', () => {
   const style = () => new SL.SlicerStyle();
   const slots: string[] = [
-    'headerStyle', 'wholeSlicerStyle', 'selectedItemWithDataStyle', 'selectedItemWithNoDataStyle',
-    'unSelectedItemWithDataStyle', 'unSelectedItemWithNoDataStyle', 'hoveredSelectedItemWithDataStyle',
-    'hoveredSelectedItemWithNoDataStyle', 'hoveredUnSelectedItemWithDataStyle',
+    'headerStyle',
+    'wholeSlicerStyle',
+    'selectedItemWithDataStyle',
+    'selectedItemWithNoDataStyle',
+    'unSelectedItemWithDataStyle',
+    'unSelectedItemWithNoDataStyle',
+    'hoveredSelectedItemWithDataStyle',
+    'hoveredSelectedItemWithNoDataStyle',
+    'hoveredUnSelectedItemWithDataStyle',
     'hoveredUnSelectedItemWithNoDataStyle',
   ];
   it.each(slots)('%s stores a style info and answers it back', (name) => {
@@ -293,26 +360,55 @@ describe('SlicerStyle (GC.Spread.Sheets.Slicers.SlicerStyle)', () => {
     const source = SL.SlicerStyles.dark1();
     const target = new SL.SlicerStyle();
     target.fromJSON(source.toJSON());
-    expect(JSON.stringify(target.toJSON())).toBe(JSON.stringify(source.toJSON()));
+    expect(JSON.stringify(target.toJSON())).toBe(
+      JSON.stringify(source.toJSON()),
+    );
   });
 });
 
 describe('SlicerStyles (GC.Spread.Sheets.Slicers.SlicerStyles)', () => {
-  const names = ['dark1', 'dark2', 'dark3', 'dark4', 'dark5', 'dark6',
-    'light1', 'light2', 'light3', 'light4', 'light5', 'light6', 'other1', 'other2'];
+  const names = [
+    'dark1',
+    'dark2',
+    'dark3',
+    'dark4',
+    'dark5',
+    'dark6',
+    'light1',
+    'light2',
+    'light3',
+    'light4',
+    'light5',
+    'light6',
+    'other1',
+    'other2',
+  ];
   it.each(names)('%s answers a built-in SlicerStyle', (name) => {
-    const style = (SL.SlicerStyles as unknown as Record<string, () => SlicerStyle>)[name]!();
+    const style = (
+      SL.SlicerStyles as unknown as Record<string, () => SlicerStyle>
+    )[name]!();
     expect(style).toBeInstanceOf(SL.SlicerStyle);
     expect(Object.keys(style.toJSON()).length).toBeGreaterThan(1);
   });
 });
 
 describe('TimelineStyle and TimelineStyles (GC.Spread.Sheets.Slicers)', () => {
-  const slots = ['headerStyle', 'wholeSlicerStyle', 'selectionLabelStyle', 'timeLevelStyle',
-    'periodLabel1Style', 'periodLabel2Style', 'selectedTimeBlockStyle', 'unselectedTimeBlockStyle',
-    'selectedTimeBlockSpaceStyle'];
+  const slots = [
+    'headerStyle',
+    'wholeSlicerStyle',
+    'selectionLabelStyle',
+    'timeLevelStyle',
+    'periodLabel1Style',
+    'periodLabel2Style',
+    'selectedTimeBlockStyle',
+    'unselectedTimeBlockStyle',
+    'selectedTimeBlockSpaceStyle',
+  ];
   it.each(slots)('TimelineStyle.%s stores and answers a style info', (name) => {
-    const s = new SL.TimelineStyle() as unknown as Record<string, (v?: unknown) => unknown>;
+    const s = new SL.TimelineStyle() as unknown as Record<
+      string,
+      (v?: unknown) => unknown
+    >;
     const info = new SL.SlicerStyleInfo();
     info.backColor('#654321');
     (s[name] as (v: unknown) => unknown)(info);
@@ -335,22 +431,44 @@ describe('TimelineStyle and TimelineStyles (GC.Spread.Sheets.Slicers)', () => {
     const source = SL.TimelineStyles.dark3();
     const target = new SL.TimelineStyle();
     target.fromJSON(source.toJSON());
-    expect(JSON.stringify(target.toJSON())).toBe(JSON.stringify(source.toJSON()));
+    expect(JSON.stringify(target.toJSON())).toBe(
+      JSON.stringify(source.toJSON()),
+    );
   });
-  const names = ['dark1', 'dark2', 'dark3', 'dark4', 'dark5', 'dark6',
-    'light1', 'light2', 'light3', 'light4', 'light5', 'light6'];
-  it.each(names)('TimelineStyles.%s answers a built-in TimelineStyle', (name) => {
-    const style = (SL.TimelineStyles as unknown as Record<string, () => TimelineStyle>)[name]!();
-    expect(style).toBeInstanceOf(SL.TimelineStyle);
-    expect(Object.keys(style.toJSON()).length).toBeGreaterThan(1);
-  });
+  const names = [
+    'dark1',
+    'dark2',
+    'dark3',
+    'dark4',
+    'dark5',
+    'dark6',
+    'light1',
+    'light2',
+    'light3',
+    'light4',
+    'light5',
+    'light6',
+  ];
+  it.each(names)(
+    'TimelineStyles.%s answers a built-in TimelineStyle',
+    (name) => {
+      const style = (
+        SL.TimelineStyles as unknown as Record<string, () => TimelineStyle>
+      )[name]!();
+      expect(style).toBeInstanceOf(SL.TimelineStyle);
+      expect(Object.keys(style.toJSON()).length).toBeGreaterThan(1);
+    },
+  );
 });
 
 describe('TableSlicerData (GC.Spread.Sheets.Slicers.TableSlicerData)', () => {
   const data = () => {
     const { sheet } = tableSheet();
     const table = sheet.tables.all()[0]!;
-    return { table, slicerData: new SL.TableSlicerData(table as never) as TableSlicerData };
+    return {
+      table,
+      slicerData: new SL.TableSlicerData(table as never) as TableSlicerData,
+    };
   };
   it('getTable answers the bound table', () => {
     const { table, slicerData } = data();
@@ -375,16 +493,26 @@ describe('TableSlicerData (GC.Spread.Sheets.Slicers.TableSlicerData)', () => {
 
 describe('ItemSlicer (GC.Spread.Sheets.Slicers.ItemSlicer)', () => {
   const make = () => {
-    const slicerData = new GeneralSlicerData(SOURCE.slice(1).map(r => r.slice(0, 1)), ['Region']);
+    const slicerData = new GeneralSlicerData(
+      SOURCE.slice(1).map((r) => r.slice(0, 1)),
+      ['Region'],
+    );
     return new SL.ItemSlicer('item1', slicerData, 'Region');
   };
   it('name reads the slicer name', () => {
     expect(make().name()).toBe('item1');
   });
   const props: [string, unknown][] = [
-    ['captionName', 'Area'], ['columnCount', 2], ['itemHeight', 27], ['width', 123], ['height', 124],
-    ['showHeader', false], ['sortState', SortState.none], ['showNoDataItems', false],
-    ['showNoDataItemsInLast', false], ['visuallyNoDataItems', false],
+    ['captionName', 'Area'],
+    ['columnCount', 2],
+    ['itemHeight', 27],
+    ['width', 123],
+    ['height', 124],
+    ['showHeader', false],
+    ['sortState', SortState.none],
+    ['showNoDataItems', false],
+    ['showNoDataItemsInLast', false],
+    ['visuallyNoDataItems', false],
   ];
   it.each(props)('%s round-trips', (name, value) => {
     const item = make() as unknown as Record<string, (v?: unknown) => unknown>;
@@ -406,16 +534,28 @@ describe('ItemSlicer (GC.Spread.Sheets.Slicers.ItemSlicer)', () => {
 describe('DOMTableSlicer (GC.Spread.Sheets.Slicers.DOMTableSlicer)', () => {
   const make = () => {
     const { sheet } = tableSheet();
-    return new SL.DOMTableSlicer('dom1', sheet.tables.all()[0] as never, 'Region');
+    return new SL.DOMTableSlicer(
+      'dom1',
+      sheet.tables.all()[0] as never,
+      'Region',
+    );
   };
   const props: [string, unknown][] = [
-    ['captionName', 'Area'], ['columnCount', 3], ['disableResizingAndMoving', true],
-    ['itemHeight', 28], ['showHeader', false], ['showNoDataItems', false],
-    ['showNoDataItemsInLast', false], ['sortState', SortState.descending],
+    ['captionName', 'Area'],
+    ['columnCount', 3],
+    ['disableResizingAndMoving', true],
+    ['itemHeight', 28],
+    ['showHeader', false],
+    ['showNoDataItems', false],
+    ['showNoDataItemsInLast', false],
+    ['sortState', SortState.descending],
     ['visuallyNoDataItems', false],
   ];
   it.each(props)('%s round-trips', (name, value) => {
-    const slicer = make() as unknown as Record<string, (v?: unknown) => unknown>;
+    const slicer = make() as unknown as Record<
+      string,
+      (v?: unknown) => unknown
+    >;
     slicer[name]!(value);
     expect(slicer[name]()).toEqual(value);
   });
@@ -437,7 +577,9 @@ describe('DOMTableSlicer (GC.Spread.Sheets.Slicers.DOMTableSlicer)', () => {
 
 describe('CustomSlicerThemeManager / CustomTimelineThemeManager (GC.Spread.Sheets.Slicers)', () => {
   const themes = (key: 'customSlicerThemes' | 'customTimelineThemes') =>
-    (new Workbook() as unknown as Record<string, CustomSlicerThemeManager>)[key];
+    (new Workbook() as unknown as Record<string, CustomSlicerThemeManager>)[
+      key
+    ];
   it('customSlicerThemes.add registers a style by name', () => {
     const manager = themes('customSlicerThemes');
     const style = new SlicerStyle();
@@ -513,14 +655,22 @@ describe('CustomSlicerThemeManager / CustomTimelineThemeManager (GC.Spread.Sheet
 });
 
 describe('GeneralSlicerData (GC.Spread.Slicers.GeneralSlicerData)', () => {
-  const DATA = [['East', 10, '2023-01-05'], ['West', 20, '2023-04-15'], ['East', 30, '2023-10-20']];
+  const DATA = [
+    ['East', 10, '2023-01-05'],
+    ['West', 20, '2023-04-15'],
+    ['East', 30, '2023-10-20'],
+  ];
   const COLS = ['Region', 'Amount', 'Date'];
-  const make = () => new GSL.GeneralSlicerData(DATA.map(r => r.slice()), COLS.slice());
+  const make = () =>
+    new GSL.GeneralSlicerData(
+      DATA.map((r) => r.slice()),
+      COLS.slice(),
+    );
   it('columnNames lists the source columns', () => {
     expect(make().columnNames).toEqual(COLS);
   });
   it('data holds the source cells', () => {
-    expect(make().data.map(row => row[0])).toEqual(['East', 'West', 'East']);
+    expect(make().data.map((row) => row[0])).toEqual(['East', 'West', 'East']);
   });
   it('getColumnIndex maps a column name to its index', () => {
     expect(make().getColumnIndex('Amount')).toBe(1);
@@ -594,9 +744,18 @@ describe('GeneralSlicerData (GC.Spread.Slicers.GeneralSlicerData)', () => {
   it('attachListener registers a listener that receives filter events', () => {
     const model = make();
     let filtered = 0;
-    const listener = { onFiltered: () => { filtered++; }, onDataChanged: () => {}, onRowsAdded: () => {},
-      onRowsRemoved: () => {}, onColumnNameChanged: () => {}, onColumnsRemoved: () => {},
-      onPropertyChanged: () => {}, onFilteredOut: () => {} };
+    const listener = {
+      onFiltered: () => {
+        filtered++;
+      },
+      onDataChanged: () => {},
+      onRowsAdded: () => {},
+      onRowsRemoved: () => {},
+      onColumnNameChanged: () => {},
+      onColumnsRemoved: () => {},
+      onPropertyChanged: () => {},
+      onFilteredOut: () => {},
+    };
     model.attachListener(listener as never);
     model.onFiltered();
     expect(filtered).toBe(1);
@@ -607,20 +766,41 @@ describe('GeneralSlicerData (GC.Spread.Slicers.GeneralSlicerData)', () => {
   it('detachListener removes it again', () => {
     const model = make();
     let changed = 0;
-    const listener = { onDataChanged: () => { changed++; }, onFiltered: () => {}, onRowsAdded: () => {},
-      onRowsRemoved: () => {}, onColumnNameChanged: () => {}, onColumnsRemoved: () => {},
-      onPropertyChanged: () => {} };
+    const listener = {
+      onDataChanged: () => {
+        changed++;
+      },
+      onFiltered: () => {},
+      onRowsAdded: () => {},
+      onRowsRemoved: () => {},
+      onColumnNameChanged: () => {},
+      onColumnsRemoved: () => {},
+      onPropertyChanged: () => {},
+    };
     model.attachListener(listener as never);
     model.detachListener(listener as never);
-    model.onDataChanged({ columnName: 'Region', rowIndex: 0, row: 0, data: 'x' } as never);
+    model.onDataChanged({
+      columnName: 'Region',
+      rowIndex: 0,
+      row: 0,
+      data: 'x',
+    } as never);
     expect(changed).toBe(0);
   });
   it('suspendFilteredEvents batches filter events', () => {
     const model = make();
     let events = 0;
-    const listener = { onFiltered: () => { events++; }, onDataChanged: () => {}, onRowsAdded: () => {},
-      onRowsRemoved: () => {}, onColumnNameChanged: () => {}, onColumnsRemoved: () => {},
-      onPropertyChanged: () => {} };
+    const listener = {
+      onFiltered: () => {
+        events++;
+      },
+      onDataChanged: () => {},
+      onRowsAdded: () => {},
+      onRowsRemoved: () => {},
+      onColumnNameChanged: () => {},
+      onColumnsRemoved: () => {},
+      onPropertyChanged: () => {},
+    };
     model.attachListener(listener as never);
     model.suspendFilteredEvents();
     model.onFiltered();
@@ -630,9 +810,17 @@ describe('GeneralSlicerData (GC.Spread.Slicers.GeneralSlicerData)', () => {
   it('resumeFilteredEvents flushes the batched events', () => {
     const model = make();
     let events = 0;
-    const listener = { onFiltered: () => { events++; }, onDataChanged: () => {}, onRowsAdded: () => {},
-      onRowsRemoved: () => {}, onColumnNameChanged: () => {}, onColumnsRemoved: () => {},
-      onPropertyChanged: () => {} };
+    const listener = {
+      onFiltered: () => {
+        events++;
+      },
+      onDataChanged: () => {},
+      onRowsAdded: () => {},
+      onRowsRemoved: () => {},
+      onColumnNameChanged: () => {},
+      onColumnsRemoved: () => {},
+      onPropertyChanged: () => {},
+    };
     model.attachListener(listener as never);
     model.suspendFilteredEvents();
     model.onFiltered();
@@ -643,9 +831,17 @@ describe('GeneralSlicerData (GC.Spread.Slicers.GeneralSlicerData)', () => {
   it('onColumnNameChanged renames the column and notifies listeners', () => {
     const model = make();
     let renamed = '';
-    const listener = { onColumnNameChanged: (_old: string, next: string) => { renamed = next; },
-      onFiltered: () => {}, onDataChanged: () => {}, onRowsAdded: () => {}, onRowsRemoved: () => {},
-      onColumnsRemoved: () => {}, onPropertyChanged: () => {} };
+    const listener = {
+      onColumnNameChanged: (_old: string, next: string) => {
+        renamed = next;
+      },
+      onFiltered: () => {},
+      onDataChanged: () => {},
+      onRowsAdded: () => {},
+      onRowsRemoved: () => {},
+      onColumnsRemoved: () => {},
+      onPropertyChanged: () => {},
+    };
     model.attachListener(listener as never);
     model.onColumnNameChanged('Region', 'Area');
     expect(model.columnNames[0]).toBe('Area');
@@ -659,12 +855,25 @@ describe('GeneralSlicerData (GC.Spread.Slicers.GeneralSlicerData)', () => {
   it('onDataChanged refreshes cached values and notifies', () => {
     const model = make();
     let changed = 0;
-    const listener = { onDataChanged: () => { changed++; }, onFiltered: () => {}, onRowsAdded: () => {},
-      onRowsRemoved: () => {}, onColumnNameChanged: () => {}, onColumnsRemoved: () => {},
-      onPropertyChanged: () => {} };
+    const listener = {
+      onDataChanged: () => {
+        changed++;
+      },
+      onFiltered: () => {},
+      onRowsAdded: () => {},
+      onRowsRemoved: () => {},
+      onColumnNameChanged: () => {},
+      onColumnsRemoved: () => {},
+      onPropertyChanged: () => {},
+    };
     model.attachListener(listener as never);
     model.data[0]![0] = 'North';
-    model.onDataChanged({ columnName: 'Region', rowIndex: 0, row: 0, data: 'North' } as never);
+    model.onDataChanged({
+      columnName: 'Region',
+      rowIndex: 0,
+      row: 0,
+      data: 'North',
+    } as never);
     expect(changed).toBe(1);
     expect(model.getData('Region')).toContain('North');
   });
@@ -681,9 +890,17 @@ describe('GeneralSlicerData (GC.Spread.Slicers.GeneralSlicerData)', () => {
   it('onFiltered notifies attached listeners', () => {
     const model = make();
     let events = 0;
-    const listener = { onFiltered: () => { events++; }, onDataChanged: () => {}, onRowsAdded: () => {},
-      onRowsRemoved: () => {}, onColumnNameChanged: () => {}, onColumnsRemoved: () => {},
-      onPropertyChanged: () => {} };
+    const listener = {
+      onFiltered: () => {
+        events++;
+      },
+      onDataChanged: () => {},
+      onRowsAdded: () => {},
+      onRowsRemoved: () => {},
+      onColumnNameChanged: () => {},
+      onColumnsRemoved: () => {},
+      onPropertyChanged: () => {},
+    };
     model.attachListener(listener as never);
     model.onFiltered();
     expect(events).toBe(1);

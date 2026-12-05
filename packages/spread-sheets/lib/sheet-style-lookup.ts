@@ -5,11 +5,16 @@ import { getStyle } from './sheet-style-storage.ts';
 import { getDefaultStyle } from './sheet-style-default.ts';
 import { getActualStyle } from './sheet-style-actual.ts';
 
-export function _tableStyleAt(sheet: Worksheet, row: number, col: number): Style | null {    for (const table of sheet.tables.all()) {
-      const style = table._styleFor(row, col);
-      if (style) return style;
-    }
-    return null;
+export function _tableStyleAt(
+  sheet: Worksheet,
+  row: number,
+  col: number,
+): Style | null {
+  for (const table of sheet.tables.all()) {
+    const style = table._styleFor(row, col);
+    if (style) return style;
+  }
+  return null;
 }
 
 /**
@@ -22,7 +27,12 @@ export function _tableStyleAt(sheet: Worksheet, row: number, col: number): Style
  * round-trips verbatim (the trial's own `getActualStyle` throws on such a value; ours tolerates
  * it). Falls back to the resolved value when no level defines the member.
  */
-export function _themeFontRaw(sheet: Worksheet, row: number, col: number, area = VIEW): unknown {
+export function _themeFontRaw(
+  sheet: Worksheet,
+  row: number,
+  col: number,
+  area = VIEW,
+): unknown {
   const levels: (Style | null)[] = [
     row === -1 && col === -1 ? null : getStyle(sheet, row, col, area),
     row >= 0 ? getStyle(sheet, row, -1, area) : null,
@@ -35,22 +45,27 @@ export function _themeFontRaw(sheet: Worksheet, row: number, col: number, area =
   }
   return getActualStyle(sheet, row, col, area).themeFont;
 }
-export function getStyleName(sheet: Worksheet, row: number, col: number, area = VIEW): string | null | undefined {
-    // The trial keeps the applied named-style reference: a raw string stored on the cell/row/column
-    // (or, when a Style object was assigned, its `parentName`).
-    const data = sheet.area(area);
-    const raw =
-      row === -1 && col === -1
-        ? data.defaultStyle
-        : row === -1
-          ? data.colStyles.get(col)
-          : col === -1
-            ? data.rowStyles.get(row)
-            : sheet.cell(row, col, area)?.style;
-    if (typeof raw === 'string') return raw;
-    const style = raw as Style | undefined | null;
-    if (!style) return null;
-    // Trial: the applied named style's own `name` is reported; a plain Style object without a
-    // name reports `undefined` (TASK 46 probe).
-    return typeof style.name === 'string' ? style.name : undefined;
+export function getStyleName(
+  sheet: Worksheet,
+  row: number,
+  col: number,
+  area = VIEW,
+): string | null | undefined {
+  // The trial keeps the applied named-style reference: a raw string stored on the cell/row/column
+  // (or, when a Style object was assigned, its `parentName`).
+  const data = sheet.area(area);
+  const raw =
+    row === -1 && col === -1
+      ? data.defaultStyle
+      : row === -1
+        ? data.colStyles.get(col)
+        : col === -1
+          ? data.rowStyles.get(row)
+          : sheet.cell(row, col, area)?.style;
+  if (typeof raw === 'string') return raw;
+  const style = raw as Style | undefined | null;
+  if (!style) return null;
+  // Trial: the applied named style's own `name` is reported; a plain Style object without a
+  // name reports `undefined` (TASK 46 probe).
+  return typeof style.name === 'string' ? style.name : undefined;
 }

@@ -30,15 +30,35 @@ export const Backstage: FC = () => {
   };
 
   return (
-    <Flex className="gc-designer-panel gc-designer-backstage" role="dialog"
-      aria-label={resolveText('${res.ribbon.commands.fileMenuPanel}', d.resources) || 'File'}
-      style={surfaceStyle}>
+    <Flex
+      className="gc-designer-panel gc-designer-backstage"
+      role="dialog"
+      aria-label={
+        resolveText('${res.ribbon.commands.fileMenuPanel}', d.resources) ||
+        'File'
+      }
+      style={surfaceStyle}
+    >
       <BackstageNavigation category={category} onChange={setCategory} />
-      <Flex className={`gc-designer-backstage-content gc-designer-backstage-page-${category.toLowerCase()}`} vertical
-        style={{ padding: token.paddingLG }}>
-        <Typography.Title level={2} className={category === 'New' ? 'gc-designer-file-menu-new-title' : undefined}>{label(category)}</Typography.Title>
-        {category === 'New' && <NewTemplates onBlank={() => void confirmNewWorkbook(d)}
-          label={resolveText('${res.blank}', d.resources) || 'Blank'} />}
+      <Flex
+        className={`gc-designer-backstage-content gc-designer-backstage-page-${category.toLowerCase()}`}
+        vertical
+        style={{ padding: token.paddingLG }}
+      >
+        <Typography.Title
+          level={2}
+          className={
+            category === 'New' ? 'gc-designer-file-menu-new-title' : undefined
+          }
+        >
+          {label(category)}
+        </Typography.Title>
+        {category === 'New' && (
+          <NewTemplates
+            onBlank={() => void confirmNewWorkbook(d)}
+            label={resolveText('${res.blank}', d.resources) || 'Blank'}
+          />
+        )}
         {/* Pages retain options while their controls are absent from inactive pages. */}
         <OpenPage active={category === 'Open'} />
         <SavePage active={category === 'Save'} />

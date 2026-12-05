@@ -1,8 +1,23 @@
 import { Args, EvalContext } from '../evaluate.ts';
-import { Value, isError, ReferenceValue, CalcArray, error, ErrorCode } from '../values.ts';
+import {
+  Value,
+  isError,
+  ReferenceValue,
+  CalcArray,
+  error,
+  ErrorCode,
+} from '../values.ts';
 import { NestedArgs, IgnoreErrorArgs } from './math-aggregate-args.ts';
-import { averageValues, countValues, aggregateValues } from './math-aggregate-numbers.ts';
-import { varianceValues, medianValues, percentileValues } from './math-aggregate-statistics.ts';
+import {
+  averageValues,
+  countValues,
+  aggregateValues,
+} from './math-aggregate-numbers.ts';
+import {
+  varianceValues,
+  medianValues,
+  percentileValues,
+} from './math-aggregate-statistics.ts';
 import { integer } from './common.ts';
 
 export function aggregate(args: Args, ctx: EvalContext): Value {
@@ -13,10 +28,12 @@ export function aggregate(args: Args, ctx: EvalContext): Value {
   {
     const ref1 = args.value(2);
     if (isError(ref1)) return ref1;
-    if (!(ref1 instanceof ReferenceValue) && !(ref1 instanceof CalcArray)) return error(ErrorCode.value);
+    if (!(ref1 instanceof ReferenceValue) && !(ref1 instanceof CalcArray))
+      return error(ErrorCode.value);
   }
   const values: Value[] = [];
-  for (let index = 2; index < args.count; index++) values.push(args.value(index));
+  for (let index = 2; index < args.count; index++)
+    values.push(args.value(index));
   const nested = new NestedArgs(values);
   const ignoreErrors = Boolean(options & 2);
   const aggregateArg = new IgnoreErrorArgs(values, ignoreErrors);
@@ -49,9 +66,19 @@ export function aggregate(args: Args, ctx: EvalContext): Value {
     case 13:
       return aggregateValues(aggregateArg, ctx, 'mode');
     case 14:
-      return aggregateValues(aggregateArg, ctx, 'large', integer(args.number(3)));
+      return aggregateValues(
+        aggregateArg,
+        ctx,
+        'large',
+        integer(args.number(3)),
+      );
     case 15:
-      return aggregateValues(aggregateArg, ctx, 'small', integer(args.number(3)));
+      return aggregateValues(
+        aggregateArg,
+        ctx,
+        'small',
+        integer(args.number(3)),
+      );
     case 16:
       return percentileValues(aggregateArg, ctx, args.number(3));
     case 17:

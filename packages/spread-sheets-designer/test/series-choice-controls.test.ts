@@ -23,14 +23,25 @@ afterEach(() => {
 });
 
 const press = (target: HTMLElement, key: string): boolean => {
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
-  act(() => { target.dispatchEvent(event); });
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    cancelable: true,
+  });
+  act(() => {
+    target.dispatchEvent(event);
+  });
   return event.defaultPrevented;
 };
 
 function mountSeries() {
   const designer: Designer = Object.create(Designer.prototype);
-  let data: Record<string, unknown> = { seriesIn: 'columns', type: 'linear', unit: 'day', trend: false };
+  let data: Record<string, unknown> = {
+    seriesIn: 'columns',
+    type: 'linear',
+    unit: 'day',
+    trend: false,
+  };
   const update = vi.fn((path: string | undefined, value: unknown) => {
     if (!path) return;
     data = { ...data, [path]: value };
@@ -43,14 +54,29 @@ function mountSeries() {
 describe('Series choice controls', () => {
   it('preserves radio order, selected values, group-local arrow navigation and Date unit disabling', () => {
     const update = mountSeries();
-    const radios = Array.from(host.querySelectorAll<HTMLInputElement>('input[type="radio"]'));
+    const radios = Array.from(
+      host.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+    );
     expect(radios.map((radio) => radio.getAttribute('aria-label'))).toEqual([
-      T('rows', 'Rows'), T('columns', 'Columns'), T('linear', 'Linear'), T('growth', 'Growth'),
-      T('date2', 'Date'), T('autoFill', 'AutoFill'), T('day', 'Day'), T('weekday', 'Weekday'),
-      T('month', 'Month'), T('year', 'Year'),
+      T('rows', 'Rows'),
+      T('columns', 'Columns'),
+      T('linear', 'Linear'),
+      T('growth', 'Growth'),
+      T('date2', 'Date'),
+      T('autoFill', 'AutoFill'),
+      T('day', 'Day'),
+      T('weekday', 'Weekday'),
+      T('month', 'Month'),
+      T('year', 'Year'),
     ]);
-    expect(radios.filter((radio) => radio.checked)).toEqual([radios[1], radios[2], radios[6]]);
-    expect(radios.every((radio) => radio.tabIndex === 0 && !radio.name)).toBe(true);
+    expect(radios.filter((radio) => radio.checked)).toEqual([
+      radios[1],
+      radios[2],
+      radios[6],
+    ]);
+    expect(radios.every((radio) => radio.tabIndex === 0 && !radio.name)).toBe(
+      true,
+    );
     expect(radios.slice(6).every((radio) => radio.disabled)).toBe(true);
     act(() => radios[7].click());
     expect(update).not.toHaveBeenCalled();
@@ -83,7 +109,9 @@ describe('Series choice controls', () => {
 
   it('keeps Trend on a single row Tab stop with Space, Enter and click toggling', () => {
     const update = mountSeries();
-    const checkbox = host.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    const checkbox = host.querySelector<HTMLInputElement>(
+      'input[type="checkbox"]',
+    )!;
     const row = checkbox.closest<HTMLElement>('[tabindex="0"]')!;
     expect(checkbox.getAttribute('aria-label')).toBe(T('trend', 'Trend'));
     expect(checkbox.tabIndex).toBe(-1);

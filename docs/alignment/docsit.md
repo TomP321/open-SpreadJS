@@ -9,9 +9,9 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
 ## Tranche
 
 - [x] STD-11 docsit root, app ed esempi — unificare README di root in italiano
-  (titolo Sheetsmith, nessuna copia inglese, nessuna GIF); tradurre e riallineare
-  i cinque README di app/esempi già presenti. Aggiornare gli esempi d'uso e le
-  note obsolete alla realtà degli script e delle API integrate; nessun cambio al codice.
+      (titolo Sheetsmith, nessuna copia inglese, nessuna GIF); tradurre e riallineare
+      i cinque README di app/esempi già presenti. Aggiornare gli esempi d'uso e le
+      note obsolete alla realtà degli script e delle API integrate; nessun cambio al codice.
   - Esito: README principale in italiano, titolo Sheetsmith, eliminato README.it.md,
     nessuna copia inglese o GIF; preservate le informazioni storiche e distinte
     dalle misure attuali. Catalogo aggiornato a 19 pacchetti; peer/alias coerenti,
@@ -65,7 +65,7 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     96, `spread-sheets-react/lib/WorkbookController.tsx` 87.
     README più grandi: Designer React 202, React 180.
 - [x] STD-11 / AGT-02 docsit I/O — README, skill e commenti originali del modulo
-  (2077 righe di sorgente lib); solo forma e lingua.
+      (2077 righe di sorgente lib); solo forma e lingua.
   - Esito: README italiano con struttura aziendale (installazione, peer, quick
     start, contratti, limiti, catalogo dei metodi, migrazione prima/dopo, sviluppo
     e agenti AI). Un solo alias del core per applicazione, sia per l'import del
@@ -90,7 +90,7 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     I test più grandi, intatti, sono `task115-xlsx.test.ts` 235 e
     `task115-drawings.test.ts` 216. README 205 righe, skill 174.
 - [x] STD-11 / AGT-02 docsit add-on (gruppo 1/2): barcode, charts, ganttsheet,
-  languagepackages, pdf, pivot-addon.
+      languagepackages, pdf, pivot-addon.
   - Esito: sei README in italiano con titoli per suffisso, caratteristiche,
     installazione, peer, quick start, contratti e limiti, catalogo API,
     migrazione prima/dopo, formati distribuiti, sviluppo e agenti AI. Sei skill
@@ -121,7 +121,7 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     Documentazione più estesa: Gantt README 187 righe, skill 185.
     Nessuna nuova eccezione STD-07/B11.5.
 - [x] STD-11 / AGT-02 docsit add-on (gruppo 2/2): print, reportsheet-addon,
-  resources-it, shapes, slicers, tablesheet.
+      resources-it, shapes, slicers, tablesheet.
   - Esito: sei README in italiano, con titoli per suffisso, caratteristiche,
     installazione e peer, quick start, contratti e limiti, catalogo API,
     migrazione prima/dopo, formati distribuiti, sviluppo e agenti AI.

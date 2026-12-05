@@ -1,4 +1,19 @@
-import { ScalarValue, parseNumberText, normalizeNumber, raise, ErrorCode, dateToSerial, CalcError, raiseError, numberToText, SparklineExValue, BarcodeExValue, ImageExValue, isError, error } from './values.ts';
+import {
+  ScalarValue,
+  parseNumberText,
+  normalizeNumber,
+  raise,
+  ErrorCode,
+  dateToSerial,
+  CalcError,
+  raiseError,
+  numberToText,
+  SparklineExValue,
+  BarcodeExValue,
+  ImageExValue,
+  isError,
+  error,
+} from './values.ts';
 
 export function unaryPlus(value: ScalarValue): ScalarValue {
   if (typeof value === 'string') {
@@ -28,7 +43,12 @@ export function textOf(value: ScalarValue): string {
   if (typeof value === 'boolean') return value ? 'TRUE' : 'FALSE';
   if (typeof value === 'number') return numberToText(value);
   if (value instanceof Date) return numberToText(dateToSerial(value));
-  if (value instanceof SparklineExValue || value instanceof BarcodeExValue || value instanceof ImageExValue) return '';
+  if (
+    value instanceof SparklineExValue ||
+    value instanceof BarcodeExValue ||
+    value instanceof ImageExValue
+  )
+    return '';
   if (isError(value)) raiseError(value);
   raise(ErrorCode.value);
 }

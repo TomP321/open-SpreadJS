@@ -11,7 +11,14 @@ interface SettingSelectProps {
   onChange: (key: string) => void;
 }
 
-export const SettingSelect: FC<SettingSelectProps> = ({ icon, text, sub, items, value, onChange }) => {
+export const SettingSelect: FC<SettingSelectProps> = ({
+  icon,
+  text,
+  sub,
+  items,
+  value,
+  onChange,
+}) => {
   const d = useDesigner();
   const { token } = theme.useToken();
   const selected = items.find((item) => item.key === value);
@@ -19,19 +26,54 @@ export const SettingSelect: FC<SettingSelectProps> = ({ icon, text, sub, items, 
     key: item.key,
     role: 'menuitemradio',
     'aria-checked': item.key === value,
-    label: <Flex vertical><Typography.Text>{item.text}</Typography.Text>{item.sub && <Typography.Text type="secondary">{item.sub}</Typography.Text>}</Flex>,
+    label: (
+      <Flex vertical>
+        <Typography.Text>{item.text}</Typography.Text>
+        {item.sub && (
+          <Typography.Text type="secondary">{item.sub}</Typography.Text>
+        )}
+      </Flex>
+    ),
   }));
   return (
-    <Dropdown trigger={['click']} placement="bottomLeft"
-      getPopupContainer={(trigger) => trigger.closest<HTMLElement>('.gc-designer-backstage') ?? d.host}
-      menu={{ items: options, selectable: true, selectedKeys: [value], onClick: (event) => onChange(event.key) }}>
-      <Button className="gc-designer-backstage-setting" aria-haspopup="menu" icon={icon}
-        style={{ paddingBlock: token.paddingXS }}>
-        <Flex className="gc-designer-backstage-setting-text" vertical align="start">
+    <Dropdown
+      trigger={['click']}
+      placement="bottomLeft"
+      getPopupContainer={(trigger) =>
+        trigger.closest<HTMLElement>('.gc-designer-backstage') ?? d.host
+      }
+      menu={{
+        items: options,
+        selectable: true,
+        selectedKeys: [value],
+        onClick: (event) => onChange(event.key),
+      }}
+    >
+      <Button
+        className="gc-designer-backstage-setting"
+        aria-haspopup="menu"
+        icon={icon}
+        style={{ paddingBlock: token.paddingXS }}
+      >
+        <Flex
+          className="gc-designer-backstage-setting-text"
+          vertical
+          align="start"
+        >
           <Typography.Text ellipsis>{text}</Typography.Text>
-          {(sub ?? selected?.sub) !== undefined && <Typography.Text className="gc-designer-backstage-setting-sub" ellipsis>{sub ?? selected?.sub}</Typography.Text>}
+          {(sub ?? selected?.sub) !== undefined && (
+            <Typography.Text
+              className="gc-designer-backstage-setting-sub"
+              ellipsis
+            >
+              {sub ?? selected?.sub}
+            </Typography.Text>
+          )}
         </Flex>
-        <span className="gc-designer-backstage-setting-caret" aria-hidden="true" />
+        <span
+          className="gc-designer-backstage-setting-caret"
+          aria-hidden="true"
+        />
       </Button>
     </Dropdown>
   );

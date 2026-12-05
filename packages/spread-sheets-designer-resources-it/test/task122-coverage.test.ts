@@ -18,7 +18,9 @@ type Tree = Record<string, unknown>;
 
 /** Identical algorithm to the Designer's `uiKey` (resolve.ts). */
 function uiKey(text: string): string {
-  let out = text.replace(/[^A-Za-z0-9]+(.)/g, (_m, c: string) => c.toUpperCase()).replace(/[^A-Za-z0-9]/g, '');
+  let out = text
+    .replace(/[^A-Za-z0-9]+(.)/g, (_m, c: string) => c.toUpperCase())
+    .replace(/[^A-Za-z0-9]/g, '');
   out = out.charAt(0).toLowerCase() + out.slice(1);
   return /^[0-9]/.test(out) ? `n${out}` : out;
 }
@@ -38,7 +40,9 @@ const enTree = englishResources as Tree;
 /* ------------------------------------------------------------------ scan ---- */
 
 function designerSources(): string[] {
-  const root = fileURLToPath(new URL('../../spread-sheets-designer/lib', import.meta.url));
+  const root = fileURLToPath(
+    new URL('../../spread-sheets-designer/lib', import.meta.url),
+  );
   const out: string[] = [];
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir)) {
@@ -64,9 +68,13 @@ function designerSources(): string[] {
  * call `name('key'…` (optionally with a leading `designer,` argument) must then
  * resolve as `<subtree>.<key>` in the Italian tree.
  */
-const DEF_RE = /const (\w+) = \([^)]*\)[^\n]{0,60}?=>[^\n]{0,60}?\\\$\{res\.([A-Za-z0-9_.]+)\.\$\{/g;
+const DEF_RE =
+  /const (\w+) = \([^)]*\)[^\n]{0,60}?=>[^\n]{0,60}?\\\$\{res\.([A-Za-z0-9_.]+)\.\$\{/g;
 /** `T` imported from dialogs/t.js always maps to `dialogs`. */
-const GLOBAL_HELPERS: Record<string, string> = { T: 'dialogs', resource: 'full-path' };
+const GLOBAL_HELPERS: Record<string, string> = {
+  T: 'dialogs',
+  resource: 'full-path',
+};
 
 describe('TASK 122: every resource key the Designer UI asks for exists in Italian', () => {
   const sources = designerSources();
@@ -93,7 +101,10 @@ describe('TASK 122: every resource key the Designer UI asks for exists in Italia
       }
       for (const [name, subtree] of Object.entries(helpers)) {
         if (subtree === 'full-path') continue;
-        const call = new RegExp(`\\b${name}\\((?:designer, )?'([A-Za-z0-9]+)'`, 'g');
+        const call = new RegExp(
+          `\\b${name}\\((?:designer, )?'([A-Za-z0-9]+)'`,
+          'g',
+        );
         for (const match of src.matchAll(call)) {
           const path = `${subtree}.${match[1]}`;
           if (typeof leafAt(itTree, path) !== 'string') missing.add(path);
@@ -107,60 +118,171 @@ describe('TASK 122: every resource key the Designer UI asks for exists in Italia
 /* -------------------------------------------------- dynamic label registry ---- */
 
 const BARCODE_FIELDS = [
-  'Location Reference', 'Value', 'Color', 'Quiet Zone Left', 'Quiet Zone Top', 'Background Color',
-  'Quiet Zone Right', 'Quiet Zone Bottom', 'Error Correction Level', 'Model', 'Version', 'Mask',
-  'Connection', 'Connection No', 'CharCode', 'Charset', 'Show Label', 'Label Position', 'Add On',
-  'Add On Label Position', 'Text Align',
+  'Location Reference',
+  'Value',
+  'Color',
+  'Quiet Zone Left',
+  'Quiet Zone Top',
+  'Background Color',
+  'Quiet Zone Right',
+  'Quiet Zone Bottom',
+  'Error Correction Level',
+  'Model',
+  'Version',
+  'Mask',
+  'Connection',
+  'Connection No',
+  'CharCode',
+  'Charset',
+  'Show Label',
+  'Label Position',
+  'Add On',
+  'Add On Label Position',
+  'Text Align',
 ];
 const DATE_TYPES = [
-  '3/14/2001', 'Wednesday, March 14, 2001', '3/14', '3/14/01', '03/14/01', '14-Mar', '14-Mar-01', 'Mar-01',
-  'March-01', 'March 14, 2001', '3/14/01 1:30 PM', '3/14/01 13:30', 'M', 'M-01', '3/14/2001', '14-Mar-2001',
+  '3/14/2001',
+  'Wednesday, March 14, 2001',
+  '3/14',
+  '3/14/01',
+  '03/14/01',
+  '14-Mar',
+  '14-Mar-01',
+  'Mar-01',
+  'March-01',
+  'March 14, 2001',
+  '3/14/01 1:30 PM',
+  '3/14/01 13:30',
+  'M',
+  'M-01',
+  '3/14/2001',
+  '14-Mar-2001',
 ];
-const TIME_TYPES = ['1:30:00 PM', '13:30', '1:30 PM', '13:30:00', '30:00.0', '887149:30:00'];
+const TIME_TYPES = [
+  '1:30:00 PM',
+  '13:30',
+  '1:30 PM',
+  '13:30:00',
+  '30:00.0',
+  '887149:30:00',
+];
 const FRACTION_TYPES = [
-  'Up to one digit (1/4)', 'Up to two digits (21/25)', 'Up to three digits (312/943)', 'As halves (1/2)',
-  'As quarters (2/4)', 'As eighths (4/8)', 'As sixteenths (8/16)', 'As tenths (3/10)', 'As hundredths (30/100)',
+  'Up to one digit (1/4)',
+  'Up to two digits (21/25)',
+  'Up to three digits (312/943)',
+  'As halves (1/2)',
+  'As quarters (2/4)',
+  'As eighths (4/8)',
+  'As sixteenths (8/16)',
+  'As tenths (3/10)',
+  'As hundredths (30/100)',
 ];
-const SPECIAL_TYPES = ['Zip Code', 'Zip Code + 4', 'Phone Number', 'Social Security Number'];
-const SYMBOL_AND_LOCALE = ['None', 'English (United States)', 'Japanese (Japan)', 'Chinese (China)', 'Korean (Korea)'];
-const SORT_ITEMS = ['Values', 'Cell Color', 'Font Color', 'A to Z', 'Z to A', 'On Top', 'On Bottom', 'No Font Color', 'No Cell Color'];
+const SPECIAL_TYPES = [
+  'Zip Code',
+  'Zip Code + 4',
+  'Phone Number',
+  'Social Security Number',
+];
+const SYMBOL_AND_LOCALE = [
+  'None',
+  'English (United States)',
+  'Japanese (Japan)',
+  'Chinese (China)',
+  'Korean (Korea)',
+];
+const SORT_ITEMS = [
+  'Values',
+  'Cell Color',
+  'Font Color',
+  'A to Z',
+  'Z to A',
+  'On Top',
+  'On Bottom',
+  'No Font Color',
+  'No Cell Color',
+];
 const SUBTOTAL_FUNCTIONS = ['Sum', 'Count', 'Average', 'Max', 'Min', 'Product'];
 const SERIES_UNITS = ['Day', 'Weekday', 'Month', 'Year'];
 const TAB_STATES = ['normal', 'hover', 'selected'];
 const PIVOT_ELEMENTS = [
-  'Whole Table', 'Report Filter Labels', 'Report Filter Values', 'First Column stripe', 'Second Column Stripe',
-  'First Row Stripe', 'Second Row Stripe', 'First Column', 'Header Row', 'First Header Cell',
-  'Subtotal Column 1', 'Subtotal Column 2', 'Subtotal Column 3', 'Blank Row', 'Subtotal Row 1',
-  'Subtotal Row 2', 'Subtotal Row 3', 'Column SubHeading 1', 'Column SubHeading 2', 'Column SubHeading 3',
-  'Row SubHeading 1', 'Row SubHeading 2', 'Row SubHeading 3', 'Grand Total Column', 'Grand Total Row',
+  'Whole Table',
+  'Report Filter Labels',
+  'Report Filter Values',
+  'First Column stripe',
+  'Second Column Stripe',
+  'First Row Stripe',
+  'Second Row Stripe',
+  'First Column',
+  'Header Row',
+  'First Header Cell',
+  'Subtotal Column 1',
+  'Subtotal Column 2',
+  'Subtotal Column 3',
+  'Blank Row',
+  'Subtotal Row 1',
+  'Subtotal Row 2',
+  'Subtotal Row 3',
+  'Column SubHeading 1',
+  'Column SubHeading 2',
+  'Column SubHeading 3',
+  'Row SubHeading 1',
+  'Row SubHeading 2',
+  'Row SubHeading 3',
+  'Grand Total Column',
+  'Grand Total Row',
 ];
 
 /** IT values allowed to equal the English one: culture-neutral format pattern samples
  *  (digits, separators and the AM/PM designator are part of the format code, the
  *  Italian Excel shows them verbatim) and the loanword CharCode. */
 const allowedSameAsEnglishLabels = new Set<string>([
-  '3/14/2001', '3/14', '3/14/01', '03/14/01', 'M', 'M-01', '3/14/01 1:30 PM', '3/14/01 13:30',
-  '1:30:00 PM', '13:30', '1:30 PM', '13:30:00', '30:00.0', '887149:30:00',
+  '3/14/2001',
+  '3/14',
+  '3/14/01',
+  '03/14/01',
+  'M',
+  'M-01',
+  '3/14/01 1:30 PM',
+  '3/14/01 13:30',
+  '1:30:00 PM',
+  '13:30',
+  '1:30 PM',
+  '13:30:00',
+  '30:00.0',
+  '887149:30:00',
   'CharCode',
   // The Italian Excel keeps the function-name tokens Max and Min verbatim.
-  'Max', 'Min',
+  'Max',
+  'Min',
 ]);
 
 describe('TASK 122: dynamic `dialogs.<uiKey(label)>` label lookups are covered in Italian', () => {
-  const labels = [...BARCODE_FIELDS, ...DATE_TYPES, ...TIME_TYPES, ...FRACTION_TYPES, ...SPECIAL_TYPES,
-    ...SYMBOL_AND_LOCALE, ...SORT_ITEMS, ...SUBTOTAL_FUNCTIONS, ...PIVOT_ELEMENTS];
+  const labels = [
+    ...BARCODE_FIELDS,
+    ...DATE_TYPES,
+    ...TIME_TYPES,
+    ...FRACTION_TYPES,
+    ...SPECIAL_TYPES,
+    ...SYMBOL_AND_LOCALE,
+    ...SORT_ITEMS,
+    ...SUBTOTAL_FUNCTIONS,
+    ...PIVOT_ELEMENTS,
+  ];
   it.each(labels)('dialogs.%s is translated', (label) => {
     const path = `dialogs.${uiKey(label)}`;
     const italian = leafAt(itTree, path);
     const english = leafAt(enTree, path);
     expect(typeof italian, path).toBe('string');
     expect(typeof english, path).toBe('string'); // EN mirrors the literal the code falls back to
-    if (!allowedSameAsEnglishLabels.has(label)) expect(italian !== label, path).toBe(true);
+    if (!allowedSameAsEnglishLabels.has(label))
+      expect(italian !== label, path).toBe(true);
   });
 
   it('series units resolve as dialogs.day/weekday/month/year', () => {
     for (const unit of SERIES_UNITS) {
-      expect(typeof leafAt(itTree, `dialogs.${unit.toLowerCase()}`), unit).toBe('string');
+      expect(typeof leafAt(itTree, `dialogs.${unit.toLowerCase()}`), unit).toBe(
+        'string',
+      );
     }
   });
 
@@ -174,10 +296,22 @@ describe('TASK 122: dynamic `dialogs.<uiKey(label)>` label lookups are covered i
 
   it('generated column captions resolve in both spellings', () => {
     for (const letter of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')) {
-      expect(leafAt(itTree, `columnLabelsSpaced.column${letter}`), `column ${letter}`).toBe(`Colonna ${letter}`);
-      expect(leafAt(itTree, `columnLabelsCompact.column${letter}`), `column${letter}`).toBe(`Colonna ${letter}`);
-      expect(leafAt(enTree, `columnLabelsSpaced.column${letter}`), `EN column ${letter}`).toBe(`Column ${letter}`);
-      expect(leafAt(enTree, `columnLabelsCompact.column${letter}`), `EN column${letter}`).toBe(`Column${letter}`);
+      expect(
+        leafAt(itTree, `columnLabelsSpaced.column${letter}`),
+        `column ${letter}`,
+      ).toBe(`Colonna ${letter}`);
+      expect(
+        leafAt(itTree, `columnLabelsCompact.column${letter}`),
+        `column${letter}`,
+      ).toBe(`Colonna ${letter}`);
+      expect(
+        leafAt(enTree, `columnLabelsSpaced.column${letter}`),
+        `EN column ${letter}`,
+      ).toBe(`Column ${letter}`);
+      expect(
+        leafAt(enTree, `columnLabelsCompact.column${letter}`),
+        `EN column${letter}`,
+      ).toBe(`Column${letter}`);
     }
   });
 
@@ -185,11 +319,15 @@ describe('TASK 122: dynamic `dialogs.<uiKey(label)>` label lookups are covered i
     expect(leafAt(itTree, 'dialogs.rowHeight')).toBe('Altezza riga');
     expect(leafAt(itTree, 'dialogs.columnWidth')).toBe('Larghezza colonna');
     expect(leafAt(itTree, 'dialogs.rowHeightColon')).toBe('Altezza riga:');
-    expect(leafAt(itTree, 'dialogs.columnWidthColon')).toBe('Larghezza colonna:');
+    expect(leafAt(itTree, 'dialogs.columnWidthColon')).toBe(
+      'Larghezza colonna:',
+    );
     expect(leafAt(itTree, 'dialogs.standardHeight')).toBe('Altezza standard');
     expect(leafAt(itTree, 'dialogs.standardWidth')).toBe('Larghezza standard');
     expect(leafAt(itTree, 'contextMenu.rowHeight')).toBe('Altezza riga...');
-    expect(leafAt(itTree, 'contextMenu.columnWidth')).toBe('Larghezza colonna...');
+    expect(leafAt(itTree, 'contextMenu.columnWidth')).toBe(
+      'Larghezza colonna...',
+    );
   });
 
   it('the pivot-style gallery section title resolves from dialogs.custom', () => {
@@ -198,13 +336,48 @@ describe('TASK 122: dynamic `dialogs.<uiKey(label)>` label lookups are covered i
 
   it('quick conditional-format rule dialog keys (CfQuickRuleDialog dynamic keys) exist in Italian', () => {
     const quickKeys = [
-      'greaterThanDialog', 'greaterThanPrompt', 'lessThanDialog', 'lessThanPrompt', 'betweenDialog', 'betweenPrompt',
-      'equalToDialog', 'equalToPrompt', 'textThatContains', 'textContainsPrompt', 'aDateOccurring', 'dateOccurringPrompt',
-      'duplicateValuesDialog', 'duplicateContainsPrompt', 'top10ItemsDialog', 'top10PercentDialog', 'bottom10ItemsDialog',
-      'bottom10PercentDialog', 'rankTopPrompt', 'rankBottomPrompt', 'aboveAverageDialog', 'aboveAveragePrompt',
-      'belowAverageDialog', 'belowAveragePrompt', 'secondValue',
-      'lightRedFillDarkRedText', 'yellowFillDarkYellowText', 'greenFillDarkGreenText', 'lightRedFill', 'redText', 'redBorder', 'customFormat',
-      'yesterday', 'today', 'tomorrow', 'last7Days', 'lastWeek', 'thisWeek', 'nextWeek', 'lastMonth', 'thisMonth', 'nextMonth',
+      'greaterThanDialog',
+      'greaterThanPrompt',
+      'lessThanDialog',
+      'lessThanPrompt',
+      'betweenDialog',
+      'betweenPrompt',
+      'equalToDialog',
+      'equalToPrompt',
+      'textThatContains',
+      'textContainsPrompt',
+      'aDateOccurring',
+      'dateOccurringPrompt',
+      'duplicateValuesDialog',
+      'duplicateContainsPrompt',
+      'top10ItemsDialog',
+      'top10PercentDialog',
+      'bottom10ItemsDialog',
+      'bottom10PercentDialog',
+      'rankTopPrompt',
+      'rankBottomPrompt',
+      'aboveAverageDialog',
+      'aboveAveragePrompt',
+      'belowAverageDialog',
+      'belowAveragePrompt',
+      'secondValue',
+      'lightRedFillDarkRedText',
+      'yellowFillDarkYellowText',
+      'greenFillDarkGreenText',
+      'lightRedFill',
+      'redText',
+      'redBorder',
+      'customFormat',
+      'yesterday',
+      'today',
+      'tomorrow',
+      'last7Days',
+      'lastWeek',
+      'thisWeek',
+      'nextWeek',
+      'lastMonth',
+      'thisMonth',
+      'nextMonth',
     ];
     for (const key of quickKeys) {
       const path = `dialogs.${key}`;
@@ -215,17 +388,33 @@ describe('TASK 122: dynamic `dialogs.<uiKey(label)>` label lookups are covered i
   });
 
   it('SettingsDialog-introduced captions exist in both trees', () => {
-    for (const key of ['newList', 'listEntries', 'name', 'pattern', 'namedPatternsList', 'spreadSettings', 'sheetSettings']) {
+    for (const key of [
+      'newList',
+      'listEntries',
+      'name',
+      'pattern',
+      'namedPatternsList',
+      'spreadSettings',
+      'sheetSettings',
+    ]) {
       expect(typeof leafAt(enTree, `settings.${key}`), key).toBe('string');
       expect(typeof leafAt(itTree, `settings.${key}`), key).toBe('string');
     }
   });
 
   it('every function description in the tree is translated (TASK 122 item 4)', () => {
-    const enDescs = (enTree.functionDescriptions ?? {}) as Record<string, unknown>;
-    const itDescs = (itTree.functionDescriptions ?? {}) as Record<string, unknown>;
+    const enDescs = (enTree.functionDescriptions ?? {}) as Record<
+      string,
+      unknown
+    >;
+    const itDescs = (itTree.functionDescriptions ?? {}) as Record<
+      string,
+      unknown
+    >;
     expect(Object.keys(enDescs).length).toBeGreaterThan(200);
-    const same = Object.keys(enDescs).filter((name) => itDescs[name] === enDescs[name]);
+    const same = Object.keys(enDescs).filter(
+      (name) => itDescs[name] === enDescs[name],
+    );
     expect(same).toEqual([]);
     expect(itDescs.SUM).toBe('Somma i valori specificati.');
   });
@@ -235,8 +424,10 @@ describe('TASK 122: dynamic `dialogs.<uiKey(label)>` label lookups are covered i
     const walkTree = (tree: Tree, prefix: string): void => {
       for (const [key, value] of Object.entries(tree)) {
         const path = prefix ? `${prefix}.${key}` : key;
-        if (value && typeof value === 'object' && !Array.isArray(value)) walkTree(value as Tree, path);
-        else if (typeof value === 'string' && value.includes('\u00ad')) offenders.push(path);
+        if (value && typeof value === 'object' && !Array.isArray(value))
+          walkTree(value as Tree, path);
+        else if (typeof value === 'string' && value.includes('\u00ad'))
+          offenders.push(path);
       }
     };
     walkTree(itTree, '');

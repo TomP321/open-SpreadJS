@@ -9,7 +9,8 @@ export function destroyWorkbook(this: Workbook): void {
   state.destroyed = true;
   this.touchToolStrip?._detach();
   this.touchToolStrip = undefined;
-  state.renderer?.destroy(); state.renderer = undefined;
+  state.renderer?.destroy();
+  state.renderer = undefined;
   if (state.addedHostClass) state.host?.classList.remove('sheetsmith-host');
   if (state.host) detachHostMarkers(state.host);
   for (const sheet of this.sheets) {

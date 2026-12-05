@@ -1,4 +1,10 @@
-import { numberToText, dateToSerial, isError, ReferenceValue, CalcArray } from '../values.ts';
+import {
+  numberToText,
+  dateToSerial,
+  isError,
+  ReferenceValue,
+  CalcArray,
+} from '../values.ts';
 import { raiseError, Args, EvalContext } from '../evaluate.ts';
 import { entries } from './common.ts';
 
@@ -19,12 +25,20 @@ export function textArg(args: Args, index: number): string {
   return scalarText(value);
 }
 
-export function integerArg(args: Args, index: number, fallback: number): number {
+export function integerArg(
+  args: Args,
+  index: number,
+  fallback: number,
+): number {
   if (args.isMissing(index)) return fallback;
   return Math.trunc(args.number(index));
 }
 
-export function flattenText(args: Args, ctx: EvalContext, start: number): string[] {
+export function flattenText(
+  args: Args,
+  ctx: EvalContext,
+  start: number,
+): string[] {
   const result: string[] = [];
   for (let index = start; index < args.count; index++) {
     const value = args.value(index);

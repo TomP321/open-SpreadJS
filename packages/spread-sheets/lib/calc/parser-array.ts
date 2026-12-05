@@ -24,21 +24,32 @@ export function parseArrayConstant(this: ParserState): ArrayNode {
       rows.push(row);
       break;
     }
-    throw new FormulaParseError('Invalid array constant', token.start, this.text);
+    throw new FormulaParseError(
+      'Invalid array constant',
+      token.start,
+      this.text,
+    );
   }
   return { kind: 'array', rows };
 }
 
 export function parseArrayElement(this: ParserState): AstNode {
   let sign = 1;
-  while (this.peek().type === 'op' && (this.peek().text === '-' || this.peek().text === '+')) {
+  while (
+    this.peek().type === 'op' &&
+    (this.peek().text === '-' || this.peek().text === '+')
+  ) {
     if (this.next().text === '-') sign = -sign;
   }
   const token = this.peek();
   if (token.type === 'number') {
     this.next();
     // The lexer supplies a numeric payload for number tokens; Token.value is intentionally unknown.
-    return { kind: 'number', value: sign * (token.value as number), raw: (sign < 0 ? '-' : '') + token.text };
+    return {
+      kind: 'number',
+      value: sign * (token.value as number),
+      raw: (sign < 0 ? '-' : '') + token.text,
+    };
   }
   if (token.type === 'string') {
     this.next();

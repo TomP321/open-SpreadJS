@@ -2,7 +2,12 @@ import type { JsonRecord } from '../../serialization.ts';
 import type { SlicerBorderStyle } from './types.ts';
 
 // Literal slot names are shared with the style accessors.
-export const SLICER_BORDER_KEYS = ['borderLeft', 'borderTop', 'borderRight', 'borderBottom'] as const;
+export const SLICER_BORDER_KEYS = [
+  'borderLeft',
+  'borderTop',
+  'borderRight',
+  'borderBottom',
+] as const;
 
 /**
  * Descrittore modificabile del bordo delle regioni dello slicer, con larghezza in pixel, nome dello stile e stringa colore.
@@ -10,7 +15,11 @@ export const SLICER_BORDER_KEYS = ['borderLeft', 'borderTop', 'borderRight', 'bo
  */
 export class SlicerBorder {
   private props: JsonRecord;
-  constructor(borderWidth: number, borderStyle: SlicerBorderStyle | string, borderColor: string) {
+  constructor(
+    borderWidth: number,
+    borderStyle: SlicerBorderStyle | string,
+    borderColor: string,
+  ) {
     this.props = { borderWidth, borderStyle, borderColor };
   }
   private prop<T>(key: string, value?: T): T | this {
@@ -19,10 +28,26 @@ export class SlicerBorder {
     this.props[key] = value;
     return this;
   }
-  borderWidth(value?: number): number | this { return this.prop('borderWidth', value); }
-  borderStyle(value?: SlicerBorderStyle | string): SlicerBorderStyle | string | this { return this.prop('borderStyle', value); }
-  borderColor(value?: string): string | this { return this.prop('borderColor', value); }
-  toJSON(): JsonRecord { return { ...this.props }; }
-  fromJSON(json: JsonRecord): void { this.props = { borderWidth: 0, borderStyle: '', borderColor: '', ...json }; }
-  clone(): SlicerBorder { const border = new SlicerBorder(0, '', ''); border.fromJSON(this.props); return border; }
+  borderWidth(value?: number): number | this {
+    return this.prop('borderWidth', value);
+  }
+  borderStyle(
+    value?: SlicerBorderStyle | string,
+  ): SlicerBorderStyle | string | this {
+    return this.prop('borderStyle', value);
+  }
+  borderColor(value?: string): string | this {
+    return this.prop('borderColor', value);
+  }
+  toJSON(): JsonRecord {
+    return { ...this.props };
+  }
+  fromJSON(json: JsonRecord): void {
+    this.props = { borderWidth: 0, borderStyle: '', borderColor: '', ...json };
+  }
+  clone(): SlicerBorder {
+    const border = new SlicerBorder(0, '', '');
+    border.fromJSON(this.props);
+    return border;
+  }
 }

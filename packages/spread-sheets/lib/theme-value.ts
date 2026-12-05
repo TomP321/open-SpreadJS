@@ -22,7 +22,9 @@ export function themeFromValue(theme: ThemeValue | undefined | null): Theme {
 }
 
 /** Resolved theme fonts: `[heading, body]`, Calibri fallback. */
-export function themeFonts(theme: ThemeValue | undefined | null): [string, string] {
+export function themeFonts(
+  theme: ThemeValue | undefined | null,
+): [string, string] {
   const value = themeFromValue(theme);
   return [value._headingFont() || 'Calibri', value._bodyFont() || 'Calibri'];
 }
@@ -32,9 +34,14 @@ export function themeFonts(theme: ThemeValue | undefined | null): [string, strin
  * cell JSON uses (`'accent 1'`) map to the scheme's hex colours, so theme
  * references follow the workbook theme instead of the fixed default palette.
  */
-export function themePalette(theme: ThemeValue | undefined | null): Record<string, string> {
+export function themePalette(
+  theme: ThemeValue | undefined | null,
+): Record<string, string> {
   const colors = themeFromValue(theme)._colorsValue();
   const palette: Record<string, string> = {};
-  for (const key of COLOR_KEYS) palette[THEME_COLOR_NAMES[key].toLowerCase()] = colors.css(key).toLowerCase();
+  for (const key of COLOR_KEYS)
+    palette[THEME_COLOR_NAMES[key].toLowerCase()] = colors
+      .css(key)
+      .toLowerCase();
   return palette;
 }

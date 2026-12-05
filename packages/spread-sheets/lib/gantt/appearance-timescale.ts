@@ -40,22 +40,42 @@ export class Timescale {
     this.bottomTier.labelAlign = 'Center';
   }
   /** Data odierna alle 08:00 locali, calcolata a ogni lettura. */
-  get currentDate(): Date { return new Date(new Date().setHours(8, 0, 0, 0)); }
-  get zoomFactor(): number { return this.zoomValue; }
+  get currentDate(): Date {
+    return new Date(new Date().setHours(8, 0, 0, 0));
+  }
+  get zoomFactor(): number {
+    return this.zoomValue;
+  }
   /** @remarks Non implementato; emette un avviso in sviluppo e lascia invariata la scala. */
-  scroll(_pixels: number): void { warnTimescale('scroll'); }
+  scroll(_pixels: number): void {
+    warnTimescale('scroll');
+  }
   /** @remarks Non implementato; emette un avviso in sviluppo e lascia invariata la scala. */
-  scrollBy(_count: number, _unit: number): void { warnTimescale('scrollBy'); }
+  scrollBy(_count: number, _unit: number): void {
+    warnTimescale('scrollBy');
+  }
   /** @remarks Non implementato; emette un avviso in sviluppo e lascia invariata la scala. */
-  scrollOneTick(_forward: boolean): void { warnTimescale('scrollOneTick'); }
+  scrollOneTick(_forward: boolean): void {
+    warnTimescale('scrollOneTick');
+  }
   /** @remarks Non implementato; emette un avviso in sviluppo e lascia invariata la scala. */
-  scrollTo(_date: Date, _percentOfViewport?: number): void { warnTimescale('scrollTo'); }
+  scrollTo(_date: Date, _percentOfViewport?: number): void {
+    warnTimescale('scrollTo');
+  }
   /** @remarks Non implementato; emette un avviso in sviluppo e lascia invariata la scala. */
-  zoomAuto(): void { warnTimescale('zoomAuto'); }
+  zoomAuto(): void {
+    warnTimescale('zoomAuto');
+  }
   /** Aumenta la scala del 25%; adjustTierUnit viene ignorato. */
-  zoomIn(adjustTierUnit = true): void { void adjustTierUnit; this.zoomTo(this.zoomValue * 1.25, false); }
+  zoomIn(adjustTierUnit = true): void {
+    void adjustTierUnit;
+    this.zoomTo(this.zoomValue * 1.25, false);
+  }
   /** Divide la scala per 1,25; adjustTierUnit viene ignorato. */
-  zoomOut(adjustTierUnit = true): void { void adjustTierUnit; this.zoomTo(this.zoomValue / 1.25, false); }
+  zoomOut(adjustTierUnit = true): void {
+    void adjustTierUnit;
+    this.zoomTo(this.zoomValue / 1.25, false);
+  }
   /** Applica una scala finita positiva e richiede il ridisegno; adjustTierUnit viene ignorato. */
   zoomTo(zoomFactor: number, adjustTierUnit = true): void {
     void adjustTierUnit;
@@ -65,14 +85,31 @@ export class Timescale {
     }
   }
   /** @remarks Non implementato; emette un avviso in sviluppo e lascia invariata la scala. */
-  zoomToRange(_start: Date, _end: Date, _adjustTierUnit?: boolean): void { warnTimescale('zoomToRange'); }
+  zoomToRange(_start: Date, _end: Date, _adjustTierUnit?: boolean): void {
+    warnTimescale('zoomToRange');
+  }
 }
 
-instanceProperties(Timescale, 'autoFitMode', 'bottomTier', 'margin', 'maxDate', 'middleTier', 'minDate',
-  'nonWorkingTime', 'showScaleSeparator', 'tierMode', 'timescaleBottomTierTextStyle',
-  'timescaleMiddleTierTextStyle', 'timescaleTopTierTextStyle', 'topTier');
+instanceProperties(
+  Timescale,
+  'autoFitMode',
+  'bottomTier',
+  'margin',
+  'maxDate',
+  'middleTier',
+  'minDate',
+  'nonWorkingTime',
+  'showScaleSeparator',
+  'tierMode',
+  'timescaleBottomTierTextStyle',
+  'timescaleMiddleTierTextStyle',
+  'timescaleTopTierTextStyle',
+  'topTier',
+);
 
 function warnTimescale(method: string): void {
   if (typeof process === 'undefined' || process.env.NODE_ENV !== 'production')
-    console.warn(`${DEV_NOT_IMPLEMENTED}: Timescale.${method} requires the Gantt chart viewport.`);
+    console.warn(
+      `${DEV_NOT_IMPLEMENTED}: Timescale.${method} requires the Gantt chart viewport.`,
+    );
 }

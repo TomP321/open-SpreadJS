@@ -1,6 +1,13 @@
 import { ConditionRuleBase, RuleType, Condition } from './cf-base.ts';
 import { Range, Style } from '../primitives.ts';
-import { normalRuleOperator, normalRuleType, normalRuleRank, normalRuleValue1, normalRuleValue2, normalRuleFormula } from './cf-normal-operands.ts';
+import {
+  normalRuleOperator,
+  normalRuleType,
+  normalRuleRank,
+  normalRuleValue1,
+  normalRuleValue2,
+  normalRuleFormula,
+} from './cf-normal-operands.ts';
 import { createNormalCondition } from './cf-normal-condition.ts';
 import { CFType } from './cf-enums.ts';
 import { type JsonRecord } from '../serialization.ts';
@@ -101,7 +108,10 @@ export class NormalConditionRule extends ConditionRuleBase {
   text(value?: string): string | null | this {
     // TASK 134 battery 5 (`top10.get`, `avg.get`, `date1.get`, `formula1.get`, battery 5b):
     // the trial answers `null` for `text()` on every rule kind except the specific-text rule.
-    if (value === undefined) return this.ruleTypeValue === RuleType.specificTextRule ? this.textValue ?? null : null;
+    if (value === undefined)
+      return this.ruleTypeValue === RuleType.specificTextRule
+        ? (this.textValue ?? null)
+        : null;
     this.textValue = value;
     this.syncCondition();
     return this;
@@ -176,18 +186,48 @@ export class NormalConditionRule extends ConditionRuleBase {
     return createNormalCondition.call(this);
   }
   /** Valuta una cella relativamente al primo intervallo per le formule; classifica e confronti con la media richiedono la raccolta di regole. */
-  override evaluate(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): Style | null {
+  override evaluate(
+    evaluator: unknown,
+    baseRow: number,
+    baseColumn: number,
+    actual: unknown,
+  ): Style | null {
     if (this.ruleTypeValue === RuleType.formulaRule) {
       const range = this.rangesValue[0];
       // Evaluator is unknown in the public API; formula rules call the sheet hooks structurally.
-      const sheet = evaluator as { getParent?: () => { _calcEngine?: () => { translateFormula?: (text: string, rows: number, columns: number) => string } } } | undefined;
+      const sheet = evaluator as
+        | {
+            getParent?: () => {
+              _calcEngine?: () => {
+                translateFormula?: (
+                  text: string,
+                  rows: number,
+                  columns: number,
+                ) => string;
+              };
+            };
+          }
+        | undefined;
       const engine = sheet?.getParent?.()._calcEngine?.();
-      const rowOffset = range ? baseRow - range.row : 0, columnOffset = range ? baseColumn - range.col : 0;
-      const text = engine?.translateFormula?.(this.formulaValue, rowOffset, columnOffset) ?? this.formulaValue;
-      const condition = new Condition(CFType.formulaCondition, { formula: text });
-      return condition.evaluate(evaluator, baseRow, baseColumn, actual) ? (this.styleValue ?? new Style()) : null;
+      const rowOffset = range ? baseRow - range.row : 0,
+        columnOffset = range ? baseColumn - range.col : 0;
+      const text =
+        engine?.translateFormula?.(
+          this.formulaValue,
+          rowOffset,
+          columnOffset,
+        ) ?? this.formulaValue;
+      const condition = new Condition(CFType.formulaCondition, {
+        formula: text,
+      });
+      return condition.evaluate(evaluator, baseRow, baseColumn, actual)
+        ? (this.styleValue ?? new Style())
+        : null;
     }
-    if (this.ruleTypeValue === RuleType.top10Rule || this.ruleTypeValue === RuleType.averageRule) {
+    if (
+      this.ruleTypeValue === RuleType.top10Rule ||
+      this.ruleTypeValue === RuleType.averageRule
+    ) {
       return null;
     }
     return super.evaluate(evaluator, baseRow, baseColumn, actual);

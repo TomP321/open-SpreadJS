@@ -2,22 +2,66 @@ import { UNITS, PREFIXES } from './engineering-unit-data.ts';
 import { error, ErrorCode } from '../values.ts';
 import { define, type DefinedFunction } from './common.ts';
 
-export function unitFactor(unit: string): { dimension: string; factor: number } | undefined {
-  if (UNITS[unit]) return { dimension: UNITS[unit]!.dimension, factor: UNITS[unit]!.factor };
+export function unitFactor(
+  unit: string,
+): { dimension: string; factor: number } | undefined {
+  if (UNITS[unit])
+    return { dimension: UNITS[unit]!.dimension, factor: UNITS[unit]!.factor };
   // Try a metric prefix (longest first).
-  for (const prefix of ['da', 'Yi', 'Zi', 'Ei', 'Pi', 'Ti', 'Gi', 'Mi', 'ki', 'Y', 'Z', 'E', 'P', 'T', 'G', 'M', 'k', 'h', 'd', 'c', 'm', 'u', 'n', 'p', 'f', 'a', 'z', 'y']) {
+  for (const prefix of [
+    'da',
+    'Yi',
+    'Zi',
+    'Ei',
+    'Pi',
+    'Ti',
+    'Gi',
+    'Mi',
+    'ki',
+    'Y',
+    'Z',
+    'E',
+    'P',
+    'T',
+    'G',
+    'M',
+    'k',
+    'h',
+    'd',
+    'c',
+    'm',
+    'u',
+    'n',
+    'p',
+    'f',
+    'a',
+    'z',
+    'y',
+  ]) {
     if (unit.startsWith(prefix)) {
       const base = unit.slice(prefix.length);
       const definition = UNITS[base];
-      if (definition?.prefixable) return { dimension: definition.dimension, factor: definition.factor * PREFIXES[prefix]! };
+      if (definition?.prefixable)
+        return {
+          dimension: definition.dimension,
+          factor: definition.factor * PREFIXES[prefix]!,
+        };
     }
   }
   return undefined;
 }
 
-export function convertUnits(value: number, from: string, to: string): number | ReturnType<typeof error> {
+export function convertUnits(
+  value: number,
+  from: string,
+  to: string,
+): number | ReturnType<typeof error> {
   if (from === to) return value;
-  const temperature = (input: number, source: string, target: string): number | undefined => {
+  const temperature = (
+    input: number,
+    source: string,
+    target: string,
+  ): number | undefined => {
     let celsius: number;
     switch (source) {
       case 'C':

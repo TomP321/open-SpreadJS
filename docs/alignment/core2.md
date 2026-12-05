@@ -225,7 +225,6 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
 
 - [x] Tranche 15 — modello, operazioni e stili delle tabelle: `features/tables.ts` (1146), `table-ops.ts` (294), `table-style.ts` (422), `table-theme-data.ts` (160): 2.022 righe iniziali. Separare binding, mutazioni strutturali, rendering degli stili, serializzazione e classi dei temi/colonne; classificare i cataloghi statici dei temi come eccezioni B7. Entry point, firme e prototipi invariati. Baseline tranche 14: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
 
-
   - Esito: quattro entry point conservati e 39 moduli interni estratti (43 file sorgente, 2.322 righe finali; massimo 97 esclusa la classe Table). Separati modello, nomi/colonne, formule, binding e dirty rows, validazione e mutazioni strutturali, manager del foglio e dei temi custom; stile per ruolo, risoluzione palette/font, classi TableStyle/TableTheme/TableColumn, registro temi e serializzazione della tabella. I cataloghi statici dark, light, medium e professional sono lasciati intatti (eccezione B7 di soli dati).
   - Verifica AST: 40 nomi esportati invariati nei quattro entry point (17 + 6 + 12 + 5); tutte le 158 firme/membri delle sette classi conservati (120 identici, 37 corpi delegati e un costruttore con il solo blocco font estratto, verificato statement per statement). Identici 16 corpi di funzioni top-level; nella risoluzione stile verificati i tre rami header/footer/data, con la logica data estratta senza allocare oggetti aggiuntivi. Le viste interne accedono allo stesso receiver, mantenendo campi privati, prototipi, chiamate ai metodi originari e ordine di letture/scritture ed eventi. Nessun cambio a barrel pubblici, test (nemmeno import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
   - Eccezioni motivate: `features/table-model.ts` (473 righe; 92 membri della classe pubblica Table) conserva campi, firme e deleghe sullo stesso prototipo dopo estrazione delle responsabilità autonome; quattro file `table-theme-{dark,light,medium,professional}.ts` contengono solo dizionari statici di dati (verifica AST). Vedi `core2-exceptions.md`.
@@ -257,7 +256,6 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
   - Inventario verificato con `wc -l`: 49 file >100 righe complessivi, 23 da fare e 26 eccezioni motivate. Forme, oggetti flottanti e controlli conclusi; prossima sessione ancora STD-07.
 
 - [x] Tranche 17 — strumenti formula, scenari e struttura gerarchica: `formula-color.ts` (106), `formula-hints.ts` (113), `formula-panel.ts` (266), `scenario-panel.ts` (305), `scenarios.ts` (394), `outline-column.ts` (213), `outlines.ts` (501): 1.898 righe iniziali. Separare parsing, hint, comandi e binding, viste scenario e cattura/serializzazione, gerarchia e visibilità outline. Conservare i punti di ingresso, firme e prototipi. Baseline tranche 16: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
-
 
   - Esito: sette entry point conservati e 43 moduli interni estratti (50 file sorgente; 2.484 righe finali). Separati indirizzi A1 e span colorati, lingua/catalogo e parsing della chiamata formula, binding/formatter/command/hint del FormulaEditor; modello scenario, definizioni, apply/restore, cattura e JSON, layout e rendering del pannello; gerarchia per indentazione, checkbox/visibilità e JSON, albero outline, raggruppamento, collapse/expand, shift, run e JSON.
   - Verifica AST: tutti i 33 nomi esportati invariati nei sette moduli originali (6 + 9 + 5 + 1 + 7 + 2 + 3); 49 dichiarazioni top-level non-classe identiche salvo export interni. I 159 membri/firme delle sette classi sono conservati: 106 identici, 52 corpi delegati verificati token per token riconducendo le viste interne al receiver originale, un costruttore (ScenarioPanel) ricostruito esattamente reinserendo i tre blocchi DOM estratti. Campi, firme, identità e prototipi delle classi invariati; nessuna allocazione aggiuntiva per cella (solo aggregazione dei risultati di costruzione DOM del pannello). Nessuna modifica a barrel pubblico, test (nemmeno import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
@@ -325,120 +323,120 @@ Decisione supervisore 04/12 01:05 recepita: mantenere tutti i moduli di ingresso
 
 Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a packages/spread-sheets/lib).
 
-| File | Righe | Stato |
-| --- | ---: | --- |
-| `datacharts/binding.ts` | 436 → 15 | diviso |
-| `datacharts/config-panel.ts` | 193 → 93 | diviso |
-| `datacharts/data-chart.ts` | 512 → 253 | eccezione motivata |
-| `datacharts/manager.ts` | 127 → 98 | diviso |
-| `datacharts/paint-extra.ts` | 471 → 10 | diviso |
-| `datacharts/paint.ts` | 1128 → 17 | diviso |
-| `datacharts/types.ts` | 465 → 20 | diviso |
-| `features/barcode-args.ts` | 324 → 47 | diviso |
-| `features/barcode-datamatrix.ts` | 400 → 46 | diviso |
-| `features/barcode-ex.ts` | 166 → 51 | diviso |
-| `features/barcode-linear.ts` | 437 → 14 | diviso |
-| `features/barcode-pdf417.ts` | 328 → 64 | diviso |
-| `features/barcode.ts` | 625 → 23 | diviso |
-| `features/cell-extras.ts` | 375 → 21 | diviso |
-| `features/cell-type-base.ts` | 126 | eccezione motivata |
-| `features/cell-types.ts` | 1191 → 17 | diviso |
-| `features/cf-base.ts` | 185 → 6 | diviso |
-| `features/cf-data-bar-rule.ts` | 109 | eccezione motivata |
-| `features/cf-normal-rule.ts` | 194 | eccezione motivata |
-| `features/cf-rule-base.ts` | 126 | eccezione motivata |
-| `features/charts/accessors.ts` | 293 → 9 | diviso |
-| `features/charts/chart-space.ts` | 446 → 17 | diviso |
-| `features/charts/chart.ts` | 685 → 352 | eccezione motivata |
-| `features/charts/color-schemes.ts` | 107 → 9 | diviso |
-| `features/charts/data-charts.ts` | 238 → 79 | diviso |
-| `features/charts/defaults.ts` | 122 → 7 | diviso |
-| `features/charts/dlabels.ts` | 141 → 23 | diviso |
-| `features/charts/paint-data-charts.ts` | 322 → 57 | diviso |
-| `features/charts/paint-decorations.ts` | 383 → 26 | diviso |
-| `features/charts/paint-model.ts` | 284 → 36 | diviso |
-| `features/charts/paint-series.ts` | 559 → 32 | diviso |
-| `features/charts/paint.ts` | 470 → 86 | diviso |
-| `features/charts/series.ts` | 572 → 85 | diviso |
-| `features/charts/trendlines.ts` | 334 → 52 | diviso |
-| `features/conditional-formatting.ts` | 1466 → 233 | eccezione motivata |
-| `features/conditions.ts` | 658 → 201 | eccezione motivata |
-| `features/context-menu.ts` | 101 → 71 | diviso |
-| `features/controls.ts` | 263 → 13 | diviso |
-| `features/data-range-manager.ts` | 109 | eccezione motivata |
-| `features/data-range.ts` | 102 | eccezione motivata |
-| `features/data-ranges.ts` | 274 → 23 | diviso |
-| `features/data-validation.ts` | 368 → 11 | diviso |
-| `features/default-data-validator.ts` | 183 | eccezione motivata |
-| `features/filter-menu.ts` | 384 → 25 | diviso |
-| `features/filters.ts` | 631 → 206 | eccezione motivata |
-| `features/floating-object.ts` | 135 | eccezione motivata |
-| `features/floating-objects.ts` | 217 → 3 | diviso |
-| `features/formula-color.ts` | 106 → 75 | diviso |
-| `features/formula-hints.ts` | 113 → 75 | diviso |
-| `features/formula-panel.ts` | 266 → 156 | eccezione motivata |
-| `features/glyphs.ts` | 742 → 4 | diviso |
-| `features/input-mask.ts` | 189 → 4 | diviso |
-| `features/menu-icons.ts` | 382 → 1 | diviso |
-| `features/outline-column.ts` | 213 → 99 | diviso |
-| `features/outlines.ts` | 501 → 230 | eccezione motivata |
-| `features/paste-excel.ts` | 475 → 35 | diviso |
-| `features/scenario-panel.ts` | 305 → 118 | eccezione motivata |
-| `features/scenarios.ts` | 394 → 112 | eccezione motivata |
-| `features/shape-geometry.ts` | 1431 → 92 | diviso |
-| `features/shape-base.ts` | 257 | eccezione motivata |
-| `features/shape-collection.ts` | 210 | eccezione motivata |
-| `features/shape-group.ts` | 293 | eccezione motivata |
-| `features/shape-model.ts` | 277 | eccezione motivata |
-| `features/shapes.ts` | 1827 → 16 | diviso |
-| `features/slicers/collection.ts` | 224 → 107 | eccezione motivata |
-| `features/slicers/dom-slicer.ts` | 164 → 10 | diviso |
-| `features/slicers/general-data.ts` | 438 → 205 | eccezione motivata |
-| `features/slicers/install.ts` | 192 → 100 | diviso |
-| `features/slicers/paint.ts` | 475 → 23 | diviso |
-| `features/slicers/pivot-bound-slicer.ts` | 137 | eccezione motivata |
-| `features/slicers/pivot-timeline-slicer.ts` | 173 | eccezione motivata |
-| `features/slicers/pivot-slicer.ts` | 666 → 38 | diviso |
-| `features/slicers/slicer.ts` | 264 → 248 | eccezione motivata |
-| `features/slicers/state.ts` | 176 → 13 | diviso |
-| `features/slicers/styles.ts` | 243 → 16 | diviso |
-| `features/slicers/table-data.ts` | 186 → 108 | eccezione motivata |
-| `features/slicers/timeline-view.ts` | 658 → 23 | diviso |
-| `features/slicers/view.ts` | 425 → 12 | diviso |
-| `features/sparkline-draw.ts` | 712 → 8 | diviso |
-| `features/sparkline-ex.ts` | 780 → 21 | diviso |
-| `features/sparklines.ts` | 222 → 7 | diviso |
-| `features/table-model.ts` | 478 | eccezione motivata |
-| `features/table-ops.ts` | 294 → 12 | diviso |
-| `features/table-style.ts` | 422 → 13 | diviso |
-| `features/table-theme-dark.ts` | 585 | eccezione motivata |
-| `features/table-theme-data.ts` | 160 → 20 | diviso |
-| `features/table-theme-light.ts` | 1392 | eccezione motivata |
-| `features/table-theme-medium.ts` | 2155 | eccezione motivata |
-| `features/table-theme-professional.ts` | 604 | eccezione motivata |
-| `features/tables.ts` | 1146 → 22 | diviso |
-| `features/threaded-comment-panel.ts` | 735 → 208 | eccezione motivata |
-| `features/used-range.ts` | 101 → 72 | diviso |
-| `features/workbook-managers.ts` | 318 → 37 | diviso |
-| `gantt/appearance.ts` | 234 → 6 | diviso |
-| `gantt/mapping.ts` | 109 → 95 | diviso |
-| `gantt/project.ts` | 804 → 166 | eccezione motivata |
-| `gantt/sheet/index.ts` | 919 → 341 | eccezione motivata |
-| `gantt/task.ts` | 111 | eccezione motivata |
-| `gantt/view/arrows.ts` | 226 → 81 | diviso |
-| `gantt/view/chart.ts` | 617 → 75 | diviso |
-| `gantt/view/tiers.ts` | 199 → 13 | diviso |
-| `gantt/work-time.ts` | 130 → 80 | diviso |
-| `pdf/export.ts` | 209 → 67 | diviso |
-| `pdf/fonts-manager.ts` | 319 → 79 | diviso |
-| `pdf/pdf-context.ts` | 690 → 32 | diviso |
-| `pdf/pdf-embedded.ts` | 243 → 100 | diviso |
-| `pdf/pdf-fonts.ts` | 232 → 90 | diviso |
-| `pdf/pdf-resource-pool.ts` | 111 | eccezione motivata |
-| `pdf/pdf-resources.ts` | 329 → 15 | diviso |
-| `pdf/pdf-writer.ts` | 299 → 93 | diviso |
-| `pdf/truetype-subset.ts` | 465 → 81 | diviso |
-| `pdf/truetype.ts` | 422 → 85 | diviso |
+| File                                        |      Righe | Stato              |
+| ------------------------------------------- | ---------: | ------------------ |
+| `datacharts/binding.ts`                     |   436 → 15 | diviso             |
+| `datacharts/config-panel.ts`                |   193 → 93 | diviso             |
+| `datacharts/data-chart.ts`                  |  512 → 253 | eccezione motivata |
+| `datacharts/manager.ts`                     |   127 → 98 | diviso             |
+| `datacharts/paint-extra.ts`                 |   471 → 10 | diviso             |
+| `datacharts/paint.ts`                       |  1128 → 17 | diviso             |
+| `datacharts/types.ts`                       |   465 → 20 | diviso             |
+| `features/barcode-args.ts`                  |   324 → 47 | diviso             |
+| `features/barcode-datamatrix.ts`            |   400 → 46 | diviso             |
+| `features/barcode-ex.ts`                    |   166 → 51 | diviso             |
+| `features/barcode-linear.ts`                |   437 → 14 | diviso             |
+| `features/barcode-pdf417.ts`                |   328 → 64 | diviso             |
+| `features/barcode.ts`                       |   625 → 23 | diviso             |
+| `features/cell-extras.ts`                   |   375 → 21 | diviso             |
+| `features/cell-type-base.ts`                |        126 | eccezione motivata |
+| `features/cell-types.ts`                    |  1191 → 17 | diviso             |
+| `features/cf-base.ts`                       |    185 → 6 | diviso             |
+| `features/cf-data-bar-rule.ts`              |        109 | eccezione motivata |
+| `features/cf-normal-rule.ts`                |        194 | eccezione motivata |
+| `features/cf-rule-base.ts`                  |        126 | eccezione motivata |
+| `features/charts/accessors.ts`              |    293 → 9 | diviso             |
+| `features/charts/chart-space.ts`            |   446 → 17 | diviso             |
+| `features/charts/chart.ts`                  |  685 → 352 | eccezione motivata |
+| `features/charts/color-schemes.ts`          |    107 → 9 | diviso             |
+| `features/charts/data-charts.ts`            |   238 → 79 | diviso             |
+| `features/charts/defaults.ts`               |    122 → 7 | diviso             |
+| `features/charts/dlabels.ts`                |   141 → 23 | diviso             |
+| `features/charts/paint-data-charts.ts`      |   322 → 57 | diviso             |
+| `features/charts/paint-decorations.ts`      |   383 → 26 | diviso             |
+| `features/charts/paint-model.ts`            |   284 → 36 | diviso             |
+| `features/charts/paint-series.ts`           |   559 → 32 | diviso             |
+| `features/charts/paint.ts`                  |   470 → 86 | diviso             |
+| `features/charts/series.ts`                 |   572 → 85 | diviso             |
+| `features/charts/trendlines.ts`             |   334 → 52 | diviso             |
+| `features/conditional-formatting.ts`        | 1466 → 233 | eccezione motivata |
+| `features/conditions.ts`                    |  658 → 201 | eccezione motivata |
+| `features/context-menu.ts`                  |   101 → 71 | diviso             |
+| `features/controls.ts`                      |   263 → 13 | diviso             |
+| `features/data-range-manager.ts`            |        109 | eccezione motivata |
+| `features/data-range.ts`                    |        102 | eccezione motivata |
+| `features/data-ranges.ts`                   |   274 → 23 | diviso             |
+| `features/data-validation.ts`               |   368 → 11 | diviso             |
+| `features/default-data-validator.ts`        |        183 | eccezione motivata |
+| `features/filter-menu.ts`                   |   384 → 25 | diviso             |
+| `features/filters.ts`                       |  631 → 206 | eccezione motivata |
+| `features/floating-object.ts`               |        135 | eccezione motivata |
+| `features/floating-objects.ts`              |    217 → 3 | diviso             |
+| `features/formula-color.ts`                 |   106 → 75 | diviso             |
+| `features/formula-hints.ts`                 |   113 → 75 | diviso             |
+| `features/formula-panel.ts`                 |  266 → 156 | eccezione motivata |
+| `features/glyphs.ts`                        |    742 → 4 | diviso             |
+| `features/input-mask.ts`                    |    189 → 4 | diviso             |
+| `features/menu-icons.ts`                    |    382 → 1 | diviso             |
+| `features/outline-column.ts`                |   213 → 99 | diviso             |
+| `features/outlines.ts`                      |  501 → 230 | eccezione motivata |
+| `features/paste-excel.ts`                   |   475 → 35 | diviso             |
+| `features/scenario-panel.ts`                |  305 → 118 | eccezione motivata |
+| `features/scenarios.ts`                     |  394 → 112 | eccezione motivata |
+| `features/shape-geometry.ts`                |  1431 → 92 | diviso             |
+| `features/shape-base.ts`                    |        257 | eccezione motivata |
+| `features/shape-collection.ts`              |        210 | eccezione motivata |
+| `features/shape-group.ts`                   |        293 | eccezione motivata |
+| `features/shape-model.ts`                   |        277 | eccezione motivata |
+| `features/shapes.ts`                        |  1827 → 16 | diviso             |
+| `features/slicers/collection.ts`            |  224 → 107 | eccezione motivata |
+| `features/slicers/dom-slicer.ts`            |   164 → 10 | diviso             |
+| `features/slicers/general-data.ts`          |  438 → 205 | eccezione motivata |
+| `features/slicers/install.ts`               |  192 → 100 | diviso             |
+| `features/slicers/paint.ts`                 |   475 → 23 | diviso             |
+| `features/slicers/pivot-bound-slicer.ts`    |        137 | eccezione motivata |
+| `features/slicers/pivot-timeline-slicer.ts` |        173 | eccezione motivata |
+| `features/slicers/pivot-slicer.ts`          |   666 → 38 | diviso             |
+| `features/slicers/slicer.ts`                |  264 → 248 | eccezione motivata |
+| `features/slicers/state.ts`                 |   176 → 13 | diviso             |
+| `features/slicers/styles.ts`                |   243 → 16 | diviso             |
+| `features/slicers/table-data.ts`            |  186 → 108 | eccezione motivata |
+| `features/slicers/timeline-view.ts`         |   658 → 23 | diviso             |
+| `features/slicers/view.ts`                  |   425 → 12 | diviso             |
+| `features/sparkline-draw.ts`                |    712 → 8 | diviso             |
+| `features/sparkline-ex.ts`                  |   780 → 21 | diviso             |
+| `features/sparklines.ts`                    |    222 → 7 | diviso             |
+| `features/table-model.ts`                   |        478 | eccezione motivata |
+| `features/table-ops.ts`                     |   294 → 12 | diviso             |
+| `features/table-style.ts`                   |   422 → 13 | diviso             |
+| `features/table-theme-dark.ts`              |        585 | eccezione motivata |
+| `features/table-theme-data.ts`              |   160 → 20 | diviso             |
+| `features/table-theme-light.ts`             |       1392 | eccezione motivata |
+| `features/table-theme-medium.ts`            |       2155 | eccezione motivata |
+| `features/table-theme-professional.ts`      |        604 | eccezione motivata |
+| `features/tables.ts`                        |  1146 → 22 | diviso             |
+| `features/threaded-comment-panel.ts`        |  735 → 208 | eccezione motivata |
+| `features/used-range.ts`                    |   101 → 72 | diviso             |
+| `features/workbook-managers.ts`             |   318 → 37 | diviso             |
+| `gantt/appearance.ts`                       |    234 → 6 | diviso             |
+| `gantt/mapping.ts`                          |   109 → 95 | diviso             |
+| `gantt/project.ts`                          |  804 → 166 | eccezione motivata |
+| `gantt/sheet/index.ts`                      |  919 → 341 | eccezione motivata |
+| `gantt/task.ts`                             |        111 | eccezione motivata |
+| `gantt/view/arrows.ts`                      |   226 → 81 | diviso             |
+| `gantt/view/chart.ts`                       |   617 → 75 | diviso             |
+| `gantt/view/tiers.ts`                       |   199 → 13 | diviso             |
+| `gantt/work-time.ts`                        |   130 → 80 | diviso             |
+| `pdf/export.ts`                             |   209 → 67 | diviso             |
+| `pdf/fonts-manager.ts`                      |   319 → 79 | diviso             |
+| `pdf/pdf-context.ts`                        |   690 → 32 | diviso             |
+| `pdf/pdf-embedded.ts`                       |  243 → 100 | diviso             |
+| `pdf/pdf-fonts.ts`                          |   232 → 90 | diviso             |
+| `pdf/pdf-resource-pool.ts`                  |        111 | eccezione motivata |
+| `pdf/pdf-resources.ts`                      |   329 → 15 | diviso             |
+| `pdf/pdf-writer.ts`                         |   299 → 93 | diviso             |
+| `pdf/truetype-subset.ts`                    |   465 → 81 | diviso             |
+| `pdf/truetype.ts`                           |   422 → 85 | diviso             |
 
 ## STD-09 — [x] Adeguamento TypeScript e naming
 
@@ -474,7 +472,6 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 
 - [x] Tranche 3 — datacharts (intera cartella, 3.813 righe iniziali): audit di tipi, condizionali e naming mirato, preservando configurazione, binding e rendering dei grafici, entry point e contratto pubblico. Baseline tranche 2: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
 
-
   - Esito: 83 file esaminati, 35 sorgenti modificati, 3.891 righe finali. Eliminato l'any interno di lettura shape JSON (record unknown e interfacce delle sezioni opzionali, senza nuove validazioni); rimosse le asserzioni ridondanti su DOM, modello, enum, extent e binding degli eventi; tipizzate le strutture di configurazione e le letture dinamiche tramite l'helper esistente asRecord. Condizionali esplicitati per anchor shift, selezione famiglia/legenda, aree stacked e geometria polare; condivisa la classificazione dell'allineamento angolare; naming mirato degli anchor e degli inset. Conservati ordine delle operazioni, valori serializzati, fallback, cache e geometrie, senza allocazioni aggiuntive per cella.
   - Audit AST sui 83 sorgenti prima/dopo: `any` 1 → 0, asserzioni `as` (incluse const) 76 → 38, ternari annidati 12 → 0, if/else con >3 rami 1 → 0, alias di oggetti 0 → 0. Asserzioni residue commentate nel codice e motivate in `core2-exceptions.md`. Confronto AST degli entry point, tipi di configurazione e firme dei membri non privati delle classi: invariati, salvo il tipo JsonAny esclusivamente interno (nessuna esposizione da index, namespace o barrel pubblico). Nessun test, import di test, gate, configurazione o changelog consumer modificato.
   - Gate sequenziali (Node 20.20.2, npm 10.8.2):
@@ -504,7 +501,6 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra 100 righe (massimo barcode 100). Barcode concluso per STD-09; prossima sessione: altro sottogruppo coerente di features, ad esempio cell types ed extras. STD-09 resta in corso.
 
 - [x] Tranche 5 — tipi di cella, accessori e maschere di input (tutti i moduli `features/cell-*.ts` e `features/input-mask*.ts`, 2.015 righe iniziali): audit TypeScript, condizionali e naming mirato, conservando firme, prototipi, parsing Excel, layout e disegno. Baseline tranche 4: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
-
 
   - Esito: 45 file esaminati, 28 sorgenti modificati, 2.103 righe finali. Riutilizzato asRecord per le letture dinamiche e il restore JSON; rimosse asserzioni ridondanti e inferenze any nei record degli stati; nessuna nuova validazione o coercizione runtime. Conversione dei ternari annidati in layout, disegno e formati cella, case folding, meridiem e quantificatori delle maschere; switch per allineamento checkbox e parsing della grammatica. Naming mirato e conversione dell'alias interno Entry in interface. Conservati ordine dei rami, valori raw, dispatch degli editor/formatter e prototipi.
   - Audit AST sui 45 sorgenti prima/dopo: `any` espliciti 0 → 0, asserzioni `as` 68 → 14, ternari annidati 19 → 0, if/else con >3 rami 2 → 0, alias di oggetti 1 → 0. Confronto sintattico di 290 dichiarazioni/firme e ri-export invariato (inclusi il tipo JsonRecord di defaults e props, senza asserzioni ridondanti). Asserzioni residue motivate nel sorgente e in `core2-exceptions.md`. Nessuna modifica a entry point, test (neppure import), gate, configurazioni o contratto consumer; nessuna voce changelog.
@@ -536,7 +532,6 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
 
 - [x] Tranche 7 — filtri, ordinamento, validazione e data range (moduli `features/filter*.ts`, `row-filter-state.ts`, `sort*.ts`, `data-range*.ts`, `data-validation.ts`, `default-data-validator.ts`, `validator*.ts`, `validation-address.ts`; 1.987 righe iniziali): audit TypeScript, condizionali e naming mirato, preservando firme, prototipi, coercizioni JSON, ordinamento e callback. Baseline tranche 6: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
 
-
   - Esito: 46 sorgenti esaminati, 22 modificati, 2.025 righe finali. Tipizzati i campi del record di restore filtri e le viste di stato interne; riutilizzato asRecord per la deserializzazione permissiva; rimosse asserzioni ridondanti da provider, condizioni, DOM e cache sort. Esplicitati i rami annidati di selezione del filtro, dialoghi, colori e confronto valori; naming mirato sugli indici. Conservati gli accessi raw, il receiver dei callback, l'ordine dei confronti, la semantica di default e la permutazione dei record, senza allocazioni aggiuntive per cella.
   - Audit AST sui 46 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as (incluse const) 52 → 20, ternari annidati 11 → 0, if/else con >3 rami 0 → 0, alias di oggetti 2 → 0. Confronto sintattico di 199 dichiarazioni/firme/ri-export: 197 invariati, le sole due differenze riguardano RowFilterJSON e RowFilterState, tipi interni non esposti dal barrel; firme delle classi pubbliche invariate. Asserzioni residue motivate nel codice e in `core2-exceptions.md`. Nessuna modifica a test, percorsi import, gate, configurazioni o contratto consumer; nessuna voce changelog.
   - Gate sequenziali (Node 20.20.2, npm 10.8.2):
@@ -551,7 +546,6 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, nessun nuovo file sopra soglia. Aggiornate le righe di filters.ts (206) e default-data-validator.ts (183). Filtri, ordinamento, validazione e data range conclusi per STD-09; prossima sessione: altro sottogruppo coerente, ad esempio sparkline. STD-09 resta in corso.
 
 - [x] Tranche 8 — sparkline (tutti i moduli `features/sparkline*.ts`, 1.866 righe iniziali): audit TypeScript, condizionali e naming mirato; preservare costruttori ES5, dispatch di estensioni, valori raw, geometrie e API. Baseline tranche 7: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
-
 
   - Esito: 45 sorgenti esaminati, 19 modificati, 1.937 righe finali. Riutilizzato asRecord per gli accessi dinamici al JSON e ai valori formula, eliminati cast ridondanti su array/valori di errore e sullo stato dinamico delle istanze. Esplicitate le condizioni di scala, colori, flattening, marker e barre, con naming mirato. Conservati valori raw, ordine dei confronti, dispatch dei getter fluent e costruttori ES5, senza allocazioni aggiuntive per cella.
   - Audit AST sui 45 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as 34 → 23, ternari annidati 20 → 0, if/else con >3 rami 0 → 0, alias di oggetti 0 → 0. Confronto sintattico di 189 dichiarazioni/firme/ri-export invariato. Asserzioni residue motivate nel sorgente e in `core2-exceptions.md`. Nessuna modifica ai test (neppure import), ai gate, alle configurazioni o al contratto consumer; nessuna voce changelog.
@@ -597,7 +591,6 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; chart.ts 347 → 352, nessun nuovo file sopra soglia (altri file della tranche ≤100). Modello e serializzazione grafici conclusi per STD-09 con l'eccezione dell'indice JSON pubblico documentata; prossima sessione: altro sottogruppo coerente di features (ad esempio floating objects e shapes). STD-09 resta in corso.
 
 - [x] Tranche 11 — modello forme e oggetti flottanti (moduli `features/shape*.ts` esclusi `shape-path*` e `shape-geometry*`, e `features/floating*.ts`; 2.905 righe iniziali): audit TypeScript, condizionali e naming mirato, preservando firme, prototipi, forme JSON raw, ancoraggi e gestione DOM/canvas. Baseline tranche 10: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
-
 
   - Esito: 59 sorgenti esaminati, 28 modificati; 2.999 righe finali. Tipizzata l'inserzione interna di handle con generics, rimossi cast ridondanti ai tipi base/unknown, esplicitati i rami per preset connettore, restore dei tipi forma, geometria, estremi e anchor dei gruppi, allineamento del testo e stretch immagine. Rinominati alcuni identificatori locali del costruttore e del paint. Conservati ordine e numero delle chiamate ai getter virtuali, valori JSON raw e prototipi, senza nuove allocazioni per cella.
   - Audit AST sui 59 sorgenti prima/dopo: any espliciti 0 → 0, asserzioni as 241 → 216 (incluse le viste dello stato privato già motivate da STD-07), ternari annidati 11 → 0, if/else con >3 rami 2 → 0. Confronto di 444 dichiarazioni/firme/ri-export: 443 identici, unica differenza il metodo privato ShapeCollection._push reso generico per conservare il tipo di handle in ingresso; relativa vista interna tipizzata allo stesso modo. Firme pubbliche, export e prototipi invariati. Eccezioni residue motivate nel sorgente e in core2-exceptions.md. Nessuna modifica ai test (inclusi gli import), gate, configurazioni o comportamento consumer; nessuna voce changelog.
@@ -688,7 +681,6 @@ Conteggi iniziali da `wc -l` dei file TypeScript sopra 100 righe (relativi a pac
   - Inventario STD-07 verificato con wc -l: 37 eccezioni motivate, tutte le righe corrispondono al registro; formula-panel.ts 155 → 156, nessun nuovo file sopra soglia. Strumenti formula, scenari, outline e controlli conclusi per STD-09. Prossima sessione: gruppo residuo dei moduli features (paste Excel, commenti threaded, gestori workbook, context menu, used range e aggregatori non ancora auditati; circa 2.146 righe); verificare l'inventario finale delle coperture STD-09 e i cataloghi statici. STD-09 resta in corso.
 
 - [x] Tranche 17 — feature residue: paste Excel, commenti threaded, gestori workbook, context menu, used range e aggregatori (44 moduli, 2.146 righe iniziali); audit tipi, condizionali, naming e copertura finale STD-09, inclusi i cataloghi statici. L’audit AST trasversale rileva tre ternari residui in cell-type-value.ts, gantt/sheet/chart-hit.ts e gantt/view/chart-dates.ts: inclusi nella verifica di chiusura, senza riaprire altri sottogruppi. Baseline tranche 16: core 256/6.768 (+1 skip), Designer 125/1.106, compat 4/255.
-
 
   - Esito: 44 sorgenti residui esaminati (2.146 → 2.182 righe), 19 modificati; ulteriori tre correzioni puntuali nell'audit finale di tipi cella e Gantt, per 22 sorgenti modificati complessivamente. Eliminati cast ridondanti, tipizzati i record JSON raw con valori unknown, esplicitati i rami di selezione menu, formati clipboard, icone dei commenti e used range. Conservati i controlli e il dispatch originali, i valori raw, le firme, i prototipi, l'ordine delle letture e delle operazioni DOM/canvas; nessuna allocazione aggiuntiva per cella.
   - Audit AST dei 44 moduli prima/dopo: any espliciti 0 → 0, asserzioni as (esclusi as const) 36 → 14, ternari annidati 17 → 0, if/else con >3 rami 1 → 0, alias di oggetti 2 → 0. Confronto sintattico di 206 dichiarazioni/firme/ri-export su tutti i 47 moduli considerati (44 residui e tre correzioni finali): 205 invariati, unica differenza DraftStyle, tipo interno convertito da intersezione a interface con gli stessi campi. Nessuna variazione di API, test, gate, configurazioni o comportamento consumer; nessuna voce changelog.

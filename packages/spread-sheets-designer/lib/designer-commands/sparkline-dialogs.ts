@@ -1,27 +1,27 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
 
 export function executeSparklineDialog(d: Designer, name: string): boolean {
   switch (name) {
-    case "sparklinesLineSparkline":
-      d.showSparklineDialog("LINESPARKLINE");
+    case 'sparklinesLineSparkline':
+      d.showSparklineDialog('LINESPARKLINE');
       return true;
-    case "sparklinesAreaSparkline":
-      d.showSparklineDialog("AREASPARKLINE");
+    case 'sparklinesAreaSparkline':
+      d.showSparklineDialog('AREASPARKLINE');
       return true;
-    case "sparklinesColumnSparkline":
-      d.showSparklineDialog("COLUMNSPARKLINE");
+    case 'sparklinesColumnSparkline':
+      d.showSparklineDialog('COLUMNSPARKLINE');
       return true;
-    case "sparklinesWinLossSparkline":
-      d.showSparklineDialog("WINLOSSSPARKLINE");
+    case 'sparklinesWinLossSparkline':
+      d.showSparklineDialog('WINLOSSSPARKLINE');
       return true;
-    case "sparklinesHBarSparkline":
-      d.showSparklineDialog("HBARSPARKLINE");
+    case 'sparklinesHBarSparkline':
+      d.showSparklineDialog('HBARSPARKLINE');
       return true;
-    case "sparklinesVBarSparkline":
-      d.showSparklineDialog("VBARSPARKLINE");
+    case 'sparklinesVBarSparkline':
+      d.showSparklineDialog('VBARSPARKLINE');
       return true;
-    case "sparklinesPieSparkline":
-      d.showSparklineDialog("PIESPARKLINE");
+    case 'sparklinesPieSparkline':
+      d.showSparklineDialog('PIESPARKLINE');
       return true;
     /* TASK 93 item 3: the extended formula sparklines. The trial opens the
      * generic Create Sparklines dialog for STACKED/CASCADE/PARETO/HISTOGRAM/
@@ -29,53 +29,53 @@ export function executeSparklineDialog(d: Designer, name: string): boolean {
      * MONTH/YEAR/BULLET/GAUGE/PROGRESS/RANGEBLOCK/VARIANCE/LOLLIPOP/IMAGE
      * (all sizes/fields measured black-box); OK writes the formula and the
      * core draws it (features/sparkline-draw.ts). */
-    case "sparklinesStackedSparkline":
-      d.showSparklineDialog("STACKEDSPARKLINE");
+    case 'sparklinesStackedSparkline':
+      d.showSparklineDialog('STACKEDSPARKLINE');
       return true;
-    case "sparklinesCascadeSparkline":
-      d.showSparklineDialog("CASCADESPARKLINE");
+    case 'sparklinesCascadeSparkline':
+      d.showSparklineDialog('CASCADESPARKLINE');
       return true;
-    case "sparklinesParetoSparkline":
-      d.showSparklineDialog("PARETOSPARKLINE");
+    case 'sparklinesParetoSparkline':
+      d.showSparklineDialog('PARETOSPARKLINE');
       return true;
-    case "sparklinesHistogramSparkline":
-      d.showSparklineDialog("HISTOGRAMSPARKLINE");
+    case 'sparklinesHistogramSparkline':
+      d.showSparklineDialog('HISTOGRAMSPARKLINE');
       return true;
-    case "sparklinesScatterSparkline":
-      d.showSparklineDialog("SCATTERSPARKLINE");
+    case 'sparklinesScatterSparkline':
+      d.showSparklineDialog('SCATTERSPARKLINE');
       return true;
-    case "sparklinesSpreadsSparkline":
-      d.showSparklineDialog("SPREADSPARKLINE");
+    case 'sparklinesSpreadsSparkline':
+      d.showSparklineDialog('SPREADSPARKLINE');
       return true;
-    case "sparklinesMonthSparkline":
-      d.showSparklineDialog("MONTHSPARKLINE");
+    case 'sparklinesMonthSparkline':
+      d.showSparklineDialog('MONTHSPARKLINE');
       return true;
-    case "sparklinesYearSparkline":
-      d.showSparklineDialog("YEARSPARKLINE");
+    case 'sparklinesYearSparkline':
+      d.showSparklineDialog('YEARSPARKLINE');
       return true;
-    case "sparklinesBoxPlotSparkline":
-      d.showSparklineDialog("BOXPLOTSPARKLINE");
+    case 'sparklinesBoxPlotSparkline':
+      d.showSparklineDialog('BOXPLOTSPARKLINE');
       return true;
-    case "sparklinesBulletSparkline":
-      d.showSparklineDialog("BULLETSPARKLINE");
+    case 'sparklinesBulletSparkline':
+      d.showSparklineDialog('BULLETSPARKLINE');
       return true;
-    case "sparklinesVarianceSparkline":
-      d.showSparklineDialog("VARISPARKLINE");
+    case 'sparklinesVarianceSparkline':
+      d.showSparklineDialog('VARISPARKLINE');
       return true;
-    case "sparklinesRangeBlockSparkline":
-      d.showSparklineDialog("RANGEBLOCKSPARKLINE");
+    case 'sparklinesRangeBlockSparkline':
+      d.showSparklineDialog('RANGEBLOCKSPARKLINE');
       return true;
-    case "sparklinesGaugeKPISparkline":
-      d.showSparklineDialog("GAUGEKPISPARKLINE");
+    case 'sparklinesGaugeKPISparkline':
+      d.showSparklineDialog('GAUGEKPISPARKLINE');
       return true;
-    case "sparklineImageSparkline":
-      d.showSparklineDialog("IMAGE");
+    case 'sparklineImageSparkline':
+      d.showSparklineDialog('IMAGE');
       return true;
-    case "sparklinesLollipopVarianceSparkline":
-      d.showSparklineDialog("LOLLIPOPVARISPARKLINE");
+    case 'sparklinesLollipopVarianceSparkline':
+      d.showSparklineDialog('LOLLIPOPVARISPARKLINE');
       return true;
-    case "sparklinesProgressSparkline":
-      d.showSparklineDialog("PROGRESSSPARKLINE");
+    case 'sparklinesProgressSparkline':
+      d.showSparklineDialog('PROGRESSSPARKLINE');
       return true;
     default:
       return false;

@@ -1,7 +1,12 @@
 import type { Workbook } from './workbook.ts';
 import { sheetAt } from './command-context.ts';
 import type { SweepCommand } from './command-sweep-type.ts';
-import { floatingClipboard, uniqueFloatingName, readdFloating, floatingUndoSelection } from './command-floating-model.ts';
+import {
+  floatingClipboard,
+  uniqueFloatingName,
+  readdFloating,
+  floatingUndoSelection,
+} from './command-floating-model.ts';
 
 export const pasteCommands: Record<string, SweepCommand> = {
   paste: {
@@ -23,7 +28,8 @@ export const pasteCommands: Record<string, SweepCommand> = {
       if (!sheet) return false;
       if (isUndo) {
         // Replay reads the saved command-specific state from the open options record.
-        for (const name of (options._added as string[]) || []) sheet.floatingObjects.remove(name);
+        for (const name of (options._added as string[]) || [])
+          sheet.floatingObjects.remove(name);
         floatingUndoSelection(sheet);
         return true;
       }
@@ -32,7 +38,10 @@ export const pasteCommands: Record<string, SweepCommand> = {
       if (!store?.length) return false; // trial: false with an empty floating clipboard
       const names: string[] = [];
       for (const data of store) {
-        const copy = readdFloating(sheet, { ...data, name: uniqueFloatingName(sheet, String(data.name)) });
+        const copy = readdFloating(sheet, {
+          ...data,
+          name: uniqueFloatingName(sheet, String(data.name)),
+        });
         if (copy) names.push(String(copy.name()));
       }
       options._added = names;

@@ -45,7 +45,9 @@ it('configures and paginates the README sheet through the public package entry',
 it('rejects an invalid sheet index before starting the print pipeline', () => {
   const workbook = new GC.Spread.Sheets.Workbook();
   try {
-    expect(() => workbook.print(workbook.getSheetCount())).toThrow(/Invalid\s+sheet index/);
+    expect(() => workbook.print(workbook.getSheetCount())).toThrow(
+      /Invalid\s+sheet index/,
+    );
   } finally {
     workbook.destroy();
   }

@@ -30,16 +30,28 @@ sheet.setValue(3, 0, 'Total');
 sheet.setFormula(3, 1, '=SUM(B2:B3)');
 sheet.setFormatter(1, 1, '#,##0');
 sheet.setFormatter(3, 1, '#,##0');
-sheet.charts.add('UnitsChart', GC.Spread.Sheets.Charts.ChartType.columnClustered, 360, 8, 420, 260, 'A1:B3');
+sheet.charts.add(
+  'UnitsChart',
+  GC.Spread.Sheets.Charts.ChartType.columnClustered,
+  360,
+  8,
+  420,
+  260,
+  'A1:B3',
+);
 sheet.resumePaint();
 
-const hostView = document.querySelector('.sheetsmith-host, .gc-spread-sheets-host') as HTMLElement;
+const hostView = document.querySelector(
+  '.sheetsmith-host, .gc-spread-sheets-host',
+) as HTMLElement;
 window.__RESULT__ = {
   sheetName: sheet.name(),
   formulaValue: sheet.getValue(3, 1),
   formulaText: sheet.getFormula(3, 1),
   chartCount: sheet.charts.all().length,
-  chartNames: sheet.charts.all().map((chart: { name(): string }) => chart.name()),
+  chartNames: sheet.charts
+    .all()
+    .map((chart: { name(): string }) => chart.name()),
   hostClasses: Array.from(host.classList),
   hostBackColor: getComputedStyle(hostView ?? host).backgroundColor,
   cellBackColor: getComputedStyle(host).backgroundColor,

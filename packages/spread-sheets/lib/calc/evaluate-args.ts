@@ -1,4 +1,12 @@
-import { Value, Missing, MISSING, ErrorThrown, isMissing, ScalarValue, CalcArray } from './values.ts';
+import {
+  Value,
+  Missing,
+  MISSING,
+  ErrorThrown,
+  isMissing,
+  ScalarValue,
+  CalcArray,
+} from './values.ts';
 import { AstNode } from './parser.ts';
 import { type EvalContext } from './evaluate-types.ts';
 import { Evaluator } from './evaluate-class.ts';
@@ -13,7 +21,9 @@ export class Args {
     private ctx: EvalContext,
     private evaluator: Evaluator,
   ) {
-    this.cache = new Array<Value | Missing | undefined>(nodes.length).fill(undefined);
+    this.cache = new Array<Value | Missing | undefined>(nodes.length).fill(
+      undefined,
+    );
   }
   /** Reuses a cached argument list for the same function node. */
   reset(ctx: EvalContext, evaluator: Evaluator): this {

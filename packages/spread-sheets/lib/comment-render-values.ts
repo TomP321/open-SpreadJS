@@ -15,5 +15,5 @@ export const commentRenderMethods = {
       bottom: Number(padding?.bottom ?? 4),
       left: Number(padding?.left ?? 4),
     };
-  }
+  },
 } satisfies ThisType<CommentState>;

@@ -1,4 +1,7 @@
-import { chartColorPalettes, chartStylePresets } from '../../contextual-actions.ts';
+import {
+  chartColorPalettes,
+  chartStylePresets,
+} from '../../contextual-actions.ts';
 
 /**
  * Tooltip lines of the gallery items, transcribed from the running reference UI
@@ -21,16 +24,29 @@ export const quickLayoutTooltips = [
 ];
 
 /** Chart Styles tile labels — the trial names them style1..style6 (`.probe/t74/measure36`). */
-export const chartStyleTooltips = chartStylePresets.map((_, index) => `style${index + 1}`);
+export const chartStyleTooltips = chartStylePresets.map(
+  (_, index) => `style${index + 1}`,
+);
 
 /** One Change Colors row label: "Colorful Palette 4" plus the names of its bands. */
-export function colorPaletteLabel(sectionTitle: string, paletteKey: string, index: number): string {
+export function colorPaletteLabel(
+  sectionTitle: string,
+  paletteKey: string,
+  index: number,
+): string {
   return `${sectionTitle} Palette ${index + 1}\n${paletteHint(paletteKey)}`;
 }
 
 /** The six theme accents in the order the default workbook lists them. */
 const ACCENT_NAMES = ['Blue', 'Orange', 'Gray', 'Gold', 'Blue', 'Green'];
-const GRAY_NAMES = ['Dark Gray', 'Light Gray', 'Gray', 'Dark Gray', 'Light Gray', 'Gray'];
+const GRAY_NAMES = [
+  'Dark Gray',
+  'Light Gray',
+  'Gray',
+  'Dark Gray',
+  'Light Gray',
+  'Gray',
+];
 
 function tokenName(token: string): string {
   const tinted = /^(accent \d|text 1)\s+(-?\d+)$/.exec(token);
@@ -53,5 +69,7 @@ function paletteHint(key: string): string {
     return `${tokenName(tokens[0])} gradient, ${ramp}`;
   }
   const bands = tokens.slice(0, 6).map(tokenName);
-  return bands.every((name) => /Gray/.test(name)) ? GRAY_NAMES.join(', ') : bands.join(', ');
+  return bands.every((name) => /Gray/.test(name))
+    ? GRAY_NAMES.join(', ')
+    : bands.join(', ');
 }

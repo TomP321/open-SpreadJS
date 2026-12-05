@@ -6,12 +6,17 @@
 import { test, expect } from '@playwright/test';
 import { boot } from './helpers';
 
-test('the ours designer page logs no React development warnings', async ({ page }) => {
+test('the ours designer page logs no React development warnings', async ({
+  page,
+}) => {
   const consoleErrors: string[] = [];
   page.on('console', (message) => {
-    if (message.type() === 'error' || message.type() === 'warning') consoleErrors.push(message.text());
+    if (message.type() === 'error' || message.type() === 'warning')
+      consoleErrors.push(message.text());
   });
   await boot(page, 'ours');
-  const reactWarnings = consoleErrors.filter((text) => /unique "key" prop|React development|each child in a list/i.test(text));
+  const reactWarnings = consoleErrors.filter((text) =>
+    /unique "key" prop|React development|each child in a list/i.test(text),
+  );
   expect(reactWarnings, `console: ${consoleErrors.join('\n')}`).toEqual([]);
 });

@@ -23,14 +23,28 @@ import { paintFormControlBody } from './shape-control-paint.ts';
 
 export type Box = [number, number, number, number];
 
-export interface ShapeControl { objectType: string; value?: unknown; linkedCell?: string; disabled?: boolean; items?: string[]; options?: Record<string, unknown> }
+export interface ShapeControl {
+  objectType: string;
+  value?: unknown;
+  linkedCell?: string;
+  disabled?: boolean;
+  items?: string[];
+  options?: Record<string, unknown>;
+}
 
 /**
  * Draws the outline of one preset shape. `prst` is the public AutoShapeType
  * *name* (stable across versions) so unknown presets can fall back to the
  * rectangle outline.
  */
-export function addShapePath(ctx: CanvasRenderingContext2D, prst: string, x: number, y: number, w: number, h: number): void {
+export function addShapePath(
+  ctx: CanvasRenderingContext2D,
+  prst: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
   const g: GeomCtx = { ctx, x, y, w, h };
   const a = min(w, h);
   if (shapePathConnectors(g, prst)) return;
@@ -44,21 +58,45 @@ export function addShapePath(ctx: CanvasRenderingContext2D, prst: string, x: num
   if (shapePathStars(g, prst)) return;
   if (shapePathCallouts(g, prst)) return;
   if (shapePathArrows(g, prst)) return;
-  polygon(g, [[0, 0], [1, 0], [1, 1], [0, 1]]); return;
+  polygon(g, [
+    [0, 0],
+    [1, 0],
+    [1, 1],
+    [0, 1],
+  ]);
+  return;
 }
 
 /**
  * Fill + line painting for a shape. `prst` is the AutoShapeType name.
  * Exposed for the designer gallery thumbnails as well.
  */
-export function paintShape(ctx: CanvasRenderingContext2D, opts: {
-  prst: string; x: number; y: number; w: number; h: number;
-  fill?: { color?: string | null; visible?: boolean; transparency?: number } | null;
-  line?: { color?: string | null; width?: number; visible?: boolean; dash?: number } | null;
-  rotation?: number;
-  arrow?: { start?: boolean; end?: boolean };
-}): void {
-  const isLine = /Straight$|^line$|Elbow|Curved$|Connector|noHead/.test(opts.prst);
+export function paintShape(
+  ctx: CanvasRenderingContext2D,
+  opts: {
+    prst: string;
+    x: number;
+    y: number;
+    w: number;
+    h: number;
+    fill?: {
+      color?: string | null;
+      visible?: boolean;
+      transparency?: number;
+    } | null;
+    line?: {
+      color?: string | null;
+      width?: number;
+      visible?: boolean;
+      dash?: number;
+    } | null;
+    rotation?: number;
+    arrow?: { start?: boolean; end?: boolean };
+  },
+): void {
+  const isLine = /Straight$|^line$|Elbow|Curved$|Connector|noHead/.test(
+    opts.prst,
+  );
   ctx.save();
   if (opts.rotation) {
     ctx.translate(opts.x + opts.w / 2, opts.y + opts.h / 2);
@@ -67,9 +105,13 @@ export function paintShape(ctx: CanvasRenderingContext2D, opts: {
   }
   ctx.beginPath();
   addShapePath(ctx, opts.prst, opts.x, opts.y, opts.w, opts.h);
-  const lineW = Math.max(0.25, opts.line?.visible === false ? 0 : opts.line?.width ?? 2);
+  const lineW = Math.max(
+    0.25,
+    opts.line?.visible === false ? 0 : (opts.line?.width ?? 2),
+  );
   if (opts.fill?.visible !== false && !isLine) {
-    ctx.globalAlpha = 1 - Math.min(1, Math.max(0, (opts.fill?.transparency ?? 0) / 100));
+    ctx.globalAlpha =
+      1 - Math.min(1, Math.max(0, (opts.fill?.transparency ?? 0) / 100));
     ctx.fillStyle = opts.fill?.color ?? 'transparent';
     ctx.fill('evenodd');
     ctx.globalAlpha = 1;
@@ -80,13 +122,23 @@ export function paintShape(ctx: CanvasRenderingContext2D, opts: {
     if (opts.line?.dash) ctx.setLineDash([lineW * 2.5, lineW * 2]);
     ctx.stroke();
     ctx.setLineDash([]);
-    if (opts.arrow?.end) arrowHead(ctx, opts.prst, opts.x, opts.y, opts.w, opts.h, 'end');
-    if (opts.arrow?.start) arrowHead(ctx, opts.prst, opts.x, opts.y, opts.w, opts.h, 'start');
+    if (opts.arrow?.end)
+      arrowHead(ctx, opts.prst, opts.x, opts.y, opts.w, opts.h, 'end');
+    if (opts.arrow?.start)
+      arrowHead(ctx, opts.prst, opts.x, opts.y, opts.w, opts.h, 'start');
   }
   ctx.restore();
 }
 
 /** Renders the nine form-control object types onto the shape canvas. */
-export function paintFormControl(ctx: CanvasRenderingContext2D, control: ShapeControl, caption: string, x: number, y: number, w: number, h: number): void {
+export function paintFormControl(
+  ctx: CanvasRenderingContext2D,
+  control: ShapeControl,
+  caption: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
   paintFormControlBody(ctx, control, caption, x, y, w, h);
 }

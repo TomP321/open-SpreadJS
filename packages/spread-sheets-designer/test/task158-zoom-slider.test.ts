@@ -22,20 +22,41 @@ import { DesignerContext } from '../lib/store.ts';
 import { StatusBar, zoomSliderValueAt } from '../lib/status-bar.tsx';
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', { value: () => null, configurable: true });
+Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
+  value: () => null,
+  configurable: true,
+});
 
 // jsdom lays everything out at zero size; give the widgets a measurable box (x: 0..125 — the
 // trial track is 125 px wide, `.probe/t158/v15.json` `back`).
-const RECT = { x: 0, y: 0, top: 0, left: 0, right: 125, bottom: 20, width: 125, height: 20, toJSON: () => ({}) };
+const RECT = {
+  x: 0,
+  y: 0,
+  top: 0,
+  left: 0,
+  right: 125,
+  bottom: 20,
+  width: 125,
+  height: 20,
+  toJSON: () => ({}),
+};
 
 function makeDesigner(workbook: GC.Spread.Sheets.Workbook) {
   let version = 0;
   const listeners = new Set<() => void>();
   return {
     getWorkbook: () => workbook,
-    subscribe: (cb: () => void) => { listeners.add(cb); return (): void => { listeners.delete(cb); }; },
+    subscribe: (cb: () => void) => {
+      listeners.add(cb);
+      return (): void => {
+        listeners.delete(cb);
+      };
+    },
     getVersion: () => version,
-    invalidate: () => { version++; for (const cb of [...listeners]) cb(); },
+    invalidate: () => {
+      version++;
+      for (const cb of [...listeners]) cb();
+    },
     resources: {},
   };
 }
@@ -48,34 +69,63 @@ describe('status-bar zoom steps, click/drag semantics and grid mapping (TASK 158
   let originalRect: PropertyDescriptor | undefined;
 
   beforeEach(() => {
-    originalRect = Object.getOwnPropertyDescriptor(Element.prototype, 'getBoundingClientRect');
-    Object.defineProperty(Element.prototype, 'getBoundingClientRect', { value: () => RECT, configurable: true });
+    originalRect = Object.getOwnPropertyDescriptor(
+      Element.prototype,
+      'getBoundingClientRect',
+    );
+    Object.defineProperty(Element.prototype, 'getBoundingClientRect', {
+      value: () => RECT,
+      configurable: true,
+    });
     workbook = new GC.Spread.Sheets.Workbook();
     workbook.setSheetCount(1);
     designer = makeDesigner(workbook);
     host = document.createElement('div');
     document.body.append(host);
     root = createRoot(host);
-    act(() => root.render(React.createElement(DesignerContext.Provider, { value: designer as never }, React.createElement(StatusBar))));
+    act(() =>
+      root.render(
+        React.createElement(
+          DesignerContext.Provider,
+          { value: designer as never },
+          React.createElement(StatusBar),
+        ),
+      ),
+    );
   });
 
   afterEach(() => {
     act(() => root.unmount());
     host.remove();
     workbook.destroy?.();
-    if (originalRect) Object.defineProperty(Element.prototype, 'getBoundingClientRect', originalRect);
-    else delete (Element.prototype as unknown as Record<string, unknown>).getBoundingClientRect;
+    if (originalRect)
+      Object.defineProperty(
+        Element.prototype,
+        'getBoundingClientRect',
+        originalRect,
+      );
+    else
+      delete (Element.prototype as unknown as Record<string, unknown>)
+        .getBoundingClientRect;
   });
 
   const sheet = (): any => workbook.getActiveSheet();
-  const label = (): string => host.querySelector('.gc-statusbar-zoom-panel')?.textContent ?? '';
-  const zoomIn = (): HTMLElement => host.querySelector('button[aria-label="Zoom In"]')!;
-  const track = (): HTMLElement => host.querySelector('.gc-statusbar-slider-back')!;
-  const knob = (): HTMLElement => host.querySelector('[role="slider"][aria-label="Zoom"]')!;
+  const label = (): string =>
+    host.querySelector('.gc-statusbar-zoom-panel')?.textContent ?? '';
+  const zoomIn = (): HTMLElement =>
+    host.querySelector('button[aria-label="Zoom In"]')!;
+  const track = (): HTMLElement =>
+    host.querySelector('.gc-statusbar-slider-back')!;
+  const knob = (): HTMLElement =>
+    host.querySelector('[role="slider"][aria-label="Zoom"]')!;
 
   it('two ▸ clicks land on exactly 120 % and the panel says so', () => {
-    act(() => { zoomIn().dispatchEvent(new MouseEvent('click', { bubbles: true })); });
-    act(() => { zoomIn().dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+    act(() => {
+      zoomIn().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
+    act(() => {
+      zoomIn().dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    });
     expect(sheet().zoom()).toBe(1.2);
     expect(label()).toBe('120%');
   });
@@ -83,50 +133,89 @@ describe('status-bar zoom steps, click/drag semantics and grid mapping (TASK 158
   it('the measured grid mapping reproduces the trial click scan', () => {
     // `.probe/t158/v15.json` official clicks at track fractions ×125 px → sheet zoom.
     const at = (px: number) => zoomSliderValueAt(px, 0, 125);
-    expect(at(2)).toBe(0.25);                       // below px 5: the 25 % plateau
-    expect(at(5)).toBe(0.322580645161);             // g = 80/248
-    expect(at(13)).toBe(0.41935483871);             // g = 104/248
-    expect(at(31)).toBe(0.637096774194);            // g = 158/248 (`v17.json` integer scan)
-    expect(at(40)).toBe(0.745967741935);            // g = 185/248
-    expect(at(60)).toBe(1);                         // g = 248/248 — 100 % at the centre line
-    expect(at(62)).toBe(1);                         // ±2 px 100 % plateau
-    expect(at(65)).toBe(1.09677419355);             // g = 272/248
-    expect(at(93)).toBe(2.45161290323);             // g = 608/248 (battery `slider` drag)
-    expect(at(123)).toBe(3.90322580645);            // battery `slider_right` (drag to right−2)
-    expect(at(125)).toBe(4);                        // g = 992/248
+    expect(at(2)).toBe(0.25); // below px 5: the 25 % plateau
+    expect(at(5)).toBe(0.322580645161); // g = 80/248
+    expect(at(13)).toBe(0.41935483871); // g = 104/248
+    expect(at(31)).toBe(0.637096774194); // g = 158/248 (`v17.json` integer scan)
+    expect(at(40)).toBe(0.745967741935); // g = 185/248
+    expect(at(60)).toBe(1); // g = 248/248 — 100 % at the centre line
+    expect(at(62)).toBe(1); // ±2 px 100 % plateau
+    expect(at(65)).toBe(1.09677419355); // g = 272/248
+    expect(at(93)).toBe(2.45161290323); // g = 608/248 (battery `slider` drag)
+    expect(at(123)).toBe(3.90322580645); // battery `slider_right` (drag to right−2)
+    expect(at(125)).toBe(4); // g = 992/248
   });
 
   it('a track press does nothing until the release, which applies the grid value', () => {
     const target = track();
-    act(() => { target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: 60 })); });
-    expect(sheet().zoom()).toBe(1);                 // press off the knob: the trial stays put
-    act(() => { document.dispatchEvent(new MouseEvent('mousemove', { clientX: 25 })); });
-    expect(sheet().zoom()).toBe(1);                 // …and the hold changes nothing
-    act(() => { document.dispatchEvent(new MouseEvent('mouseup', { clientX: 123 })); });
-    expect(sheet().zoom()).toBe(3.90322580645);     // the release position (battery right-end)
+    act(() => {
+      target.dispatchEvent(
+        new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          clientX: 60,
+        }),
+      );
+    });
+    expect(sheet().zoom()).toBe(1); // press off the knob: the trial stays put
+    act(() => {
+      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 25 }));
+    });
+    expect(sheet().zoom()).toBe(1); // …and the hold changes nothing
+    act(() => {
+      document.dispatchEvent(new MouseEvent('mouseup', { clientX: 123 }));
+    });
+    expect(sheet().zoom()).toBe(3.90322580645); // the release position (battery right-end)
     expect(label()).toBe('390%');
     // The listener is gone: a later release does nothing.
-    act(() => { document.dispatchEvent(new MouseEvent('mouseup', { clientX: 40 })); });
+    act(() => {
+      document.dispatchEvent(new MouseEvent('mouseup', { clientX: 40 }));
+    });
     expect(sheet().zoom()).toBe(3.90322580645);
   });
 
   it('a knob press drags live along the grid', () => {
     const target = knob();
-    act(() => { target.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, clientX: 60 })); });
+    act(() => {
+      target.dispatchEvent(
+        new MouseEvent('mousedown', {
+          bubbles: true,
+          cancelable: true,
+          clientX: 60,
+        }),
+      );
+    });
     expect(sheet().zoom()).toBe(1);
-    act(() => { document.dispatchEvent(new MouseEvent('mousemove', { clientX: 93 })); });
-    expect(sheet().zoom()).toBe(2.45161290323);     // live while held (`v15.json` knob drag)
-    act(() => { document.dispatchEvent(new MouseEvent('mousemove', { clientX: 0 })); });
-    expect(sheet().zoom()).toBe(0.25);              // far left clamps at the 25 % end
-    act(() => { document.dispatchEvent(new MouseEvent('mouseup', { clientX: 0 })); });
+    act(() => {
+      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 93 }));
+    });
+    expect(sheet().zoom()).toBe(2.45161290323); // live while held (`v15.json` knob drag)
+    act(() => {
+      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 0 }));
+    });
+    expect(sheet().zoom()).toBe(0.25); // far left clamps at the 25 % end
+    act(() => {
+      document.dispatchEvent(new MouseEvent('mouseup', { clientX: 0 }));
+    });
     expect(label()).toBe('25%');
-    act(() => { document.dispatchEvent(new MouseEvent('mousemove', { clientX: 93 })); });
-    expect(sheet().zoom()).toBe(0.25);              // released: no more following
+    act(() => {
+      document.dispatchEvent(new MouseEvent('mousemove', { clientX: 93 }));
+    });
+    expect(sheet().zoom()).toBe(0.25); // released: no more following
   });
 
   it('the accessible slider changes zoom with arrow keys and reaches both bounds', () => {
     const press = (key: string, keyCode: number): void => {
-      act(() => { knob().dispatchEvent(new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true })); });
+      act(() => {
+        knob().dispatchEvent(
+          new KeyboardEvent('keydown', {
+            key,
+            keyCode,
+            bubbles: true,
+            cancelable: true,
+          }),
+        );
+      });
     };
     expect(knob().getAttribute('aria-valuetext')).toBe('100%');
     press('ArrowRight', 39);
@@ -139,12 +228,19 @@ describe('status-bar zoom steps, click/drag semantics and grid mapping (TASK 158
     press('End', 35);
     expect(sheet().zoom()).toBe(4);
     expect(knob().getAttribute('aria-valuetext')).toBe('400%');
-    act(() => { host.querySelector<HTMLButtonElement>('button[aria-label="Zoom Out"]')!.click(); });
+    act(() => {
+      host
+        .querySelector<HTMLButtonElement>('button[aria-label="Zoom Out"]')!
+        .click();
+    });
     expect(sheet().zoom()).toBe(3.9);
   });
 
   it('the % panel re-reads the sheet, so a wheel/API zoom shows up after a render', () => {
-    act(() => { sheet().zoom(1.45); designer.invalidate(); });
+    act(() => {
+      sheet().zoom(1.45);
+      designer.invalidate();
+    });
     expect(label()).toBe('145%');
   });
 });

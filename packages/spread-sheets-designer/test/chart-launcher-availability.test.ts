@@ -19,10 +19,21 @@
 import { describe, expect, it } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
 import { commandEnabled } from '../lib/commands/actions.ts';
-import { invalidateChartLauncherState, snapshotChartLauncherState } from '../lib/commands/insert.ts';
+import {
+  invalidateChartLauncherState,
+  snapshotChartLauncherState,
+} from '../lib/commands/insert.ts';
 
-const CHART_COMMANDS = ['insertChart', 'columnOrBarChartPreview', 'treeMapOrSunburstChartPreview', 'funnelOrStockChartPreview',
-  'lineOrAreaChartPreview', 'pieOrDoughnutChartPreview', 'comboChartPreview', 'scatterOrBubbleChartPreview'];
+const CHART_COMMANDS = [
+  'insertChart',
+  'columnOrBarChartPreview',
+  'treeMapOrSunburstChartPreview',
+  'funnelOrStockChartPreview',
+  'lineOrAreaChartPreview',
+  'pieOrDoughnutChartPreview',
+  'comboChartPreview',
+  'scatterOrBubbleChartPreview',
+];
 
 /** A core namespace copy with `Sheets.Charts` removed (the trial's add-on-absent state). */
 function gcWithoutCharts(): any {
@@ -39,7 +50,16 @@ function makeDesigner(options: { charts?: boolean } = {}): any {
     getCommand: () => undefined,
     getActiveSheet: () => workbook.getActiveSheet(),
     invalidate: () => undefined,
-    host: { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1000, bottom: 800, width: 1000, height: 800 }) },
+    host: {
+      getBoundingClientRect: () => ({
+        left: 0,
+        top: 0,
+        right: 1000,
+        bottom: 800,
+        width: 1000,
+        height: 800,
+      }),
+    },
     options: {},
   };
 }
@@ -48,13 +68,15 @@ describe('chart launcher enablement (trial parity)', () => {
   it('enables all eight launchers for a multi-cell selection while charts are loaded', () => {
     const d = makeDesigner();
     d.getWorkbook().getActiveSheet().setSelection(0, 0, 5, 6);
-    for (const name of CHART_COMMANDS) expect(commandEnabled(d, name), name).toBe(true);
+    for (const name of CHART_COMMANDS)
+      expect(commandEnabled(d, name), name).toBe(true);
   });
 
   it('greys all eight out when the charts feature is absent (the trial with `?plugins=none`)', () => {
     const d = makeDesigner({ charts: false });
     d.getWorkbook().getActiveSheet().setSelection(0, 0, 5, 6);
-    for (const name of CHART_COMMANDS) expect(commandEnabled(d, name), name).toBe(false);
+    for (const name of CHART_COMMANDS)
+      expect(commandEnabled(d, name), name).toBe(false);
   });
 
   it('greys all eight out for a single empty cell; data and API selections do NOT re-enable them, a user selection change does', () => {
@@ -63,15 +85,18 @@ describe('chart launcher enablement (trial parity)', () => {
     sheet.setRowCount(200);
     sheet.clear(0, 0, 200, 20, GC.Spread.Sheets.SheetArea.viewport);
     sheet.setSelection(0, 0, 1, 1);
-    for (const name of CHART_COMMANDS) expect(commandEnabled(withCharts, name), name).toBe(false);
+    for (const name of CHART_COMMANDS)
+      expect(commandEnabled(withCharts, name), name).toBe(false);
     // The trial's startup evidence: filling the selected cell through the API (or selecting a
     // data range programmatically) leaves the eight launchers greyed out — the cache is stale on
     // purpose until a USER selection change arrives (what the designer does on `byUser: true`).
     sheet.setValue(0, 0, 12);
     sheet.setSelection(0, 0, 5, 6);
-    for (const name of CHART_COMMANDS) expect(commandEnabled(withCharts, name), name).toBe(false);
+    for (const name of CHART_COMMANDS)
+      expect(commandEnabled(withCharts, name), name).toBe(false);
     invalidateChartLauncherState(withCharts);
-    for (const name of CHART_COMMANDS) expect(commandEnabled(withCharts, name), name).toBe(true);
+    for (const name of CHART_COMMANDS)
+      expect(commandEnabled(withCharts, name), name).toBe(true);
   });
 
   it('snapshots at construction and recomputes on the first read after invalidation (active-sheet switch)', () => {

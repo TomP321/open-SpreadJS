@@ -1,9 +1,9 @@
-import type { DesignerApi as Designer } from "../designer-api.ts";
-import type { ICommand } from "../types.ts";
-import { executeDesignerSpecial } from "./execute-special.ts";
-import { nextFontToggle } from "./font-toggle.ts";
-import { refocusGridAfterCommand } from "./refocus-grid.ts";
-import { messageText } from "../resolve.ts";
+import type { DesignerApi as Designer } from '../designer-api.ts';
+import type { ICommand } from '../types.ts';
+import { executeDesignerSpecial } from './execute-special.ts';
+import { nextFontToggle } from './font-toggle.ts';
+import { refocusGridAfterCommand } from './refocus-grid.ts';
+import { messageText } from '../resolve.ts';
 
 export function executeDesignerCommand(
   d: Designer,
@@ -34,7 +34,7 @@ export function executeDesignerCommand(
       )
     ) {
       d.notImplementedPlugin(
-        commandName.replace(/([a-z0-9])([A-Z])/g, "$1 $2"),
+        commandName.replace(/([a-z0-9])([A-Z])/g, '$1 $2'),
       );
       return true;
     }
@@ -52,7 +52,7 @@ export function executeDesignerCommand(
     const toggled =
       propertyName === undefined &&
       value === undefined &&
-      (commandName === "fontWeight" || commandName === "fontItalic");
+      (commandName === 'fontWeight' || commandName === 'fontItalic');
     if (command.execute)
       command.execute(
         d,
@@ -71,7 +71,7 @@ export function executeDesignerCommand(
     refocusGridAfterCommand(d);
     // The palette button itself is a UI toggle, not an "action" worth remembering.
     if (
-      commandName !== "commandPaletteButton" &&
+      commandName !== 'commandPaletteButton' &&
       !d._recentCommands.includes(commandName)
     )
       d._recentCommands.unshift(commandName);
@@ -82,7 +82,7 @@ export function executeDesignerCommand(
     d.showMessageBox(
       // Thrown values may be plain records with a message; preserve the legacy fallback.
       String((error as { message?: unknown })?.message ?? error),
-      messageText(d, "error", "Error"),
+      messageText(d, 'error', 'Error'),
       3,
     );
     return false;

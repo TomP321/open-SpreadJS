@@ -17,7 +17,8 @@ export const STAT_BETA_WEIBULL_FUNCTIONS: DefinedFunction[] = [
       x = (x - lo) / (hi - lo);
     }
     if (x < 0 || x > 1 || alpha <= 0 || beta <= 0) return error(ErrorCode.num);
-    if (args.count > 3 && args.boolean(3)) return numeric(incompleteBeta(x, alpha, beta));
+    if (args.count > 3 && args.boolean(3))
+      return numeric(incompleteBeta(x, alpha, beta));
     return numeric(betaPdf(x, alpha, beta));
   }),
   define('BETA.INV', 3, 5, (args) => {
@@ -33,9 +34,12 @@ export const STAT_BETA_WEIBULL_FUNCTIONS: DefinedFunction[] = [
     const shape = args.number(1);
     const scale = args.number(2);
     if (x < 0 || shape <= 0 || scale <= 0) return error(ErrorCode.num);
-    if (distributionBool(args, 3)) return numeric(1 - Math.exp(-Math.pow(x / scale, shape)));
+    if (distributionBool(args, 3))
+      return numeric(1 - Math.exp(-Math.pow(x / scale, shape)));
     return numeric(
-      (shape / scale) * Math.pow(x / scale, shape - 1) * Math.exp(-Math.pow(x / scale, shape)),
+      (shape / scale) *
+        Math.pow(x / scale, shape - 1) *
+        Math.exp(-Math.pow(x / scale, shape)),
     );
   }),
 ];

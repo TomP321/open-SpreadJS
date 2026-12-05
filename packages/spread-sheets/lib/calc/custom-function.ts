@@ -31,7 +31,11 @@ export interface CalcFunction {
  */
 export function assertCustomFunction(fn: unknown): void {
   // Inspect structural custom functions without a class check or an additional property trap.
-  if (!fn || typeof fn !== 'object' || typeof (fn as { evaluate?: unknown }).evaluate !== 'function')
+  if (
+    !fn ||
+    typeof fn !== 'object' ||
+    typeof (fn as { evaluate?: unknown }).evaluate !== 'function'
+  )
     throw new Error('invalid custom function');
 }
 
@@ -52,7 +56,12 @@ export class Function {
   maxArgs: number;
   typeName = 'Function';
   private readonly functionDescription?: IFunctionDescription;
-  constructor(name = '', minArgs = 0, maxArgs = 0, description?: IFunctionDescription) {
+  constructor(
+    name = '',
+    minArgs = 0,
+    maxArgs = 0,
+    description?: IFunctionDescription,
+  ) {
     this.name = name ?? '';
     this.minArgs = minArgs;
     this.maxArgs = maxArgs;

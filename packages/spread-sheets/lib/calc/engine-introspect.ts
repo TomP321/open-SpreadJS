@@ -10,6 +10,10 @@
  */
 
 export type { CellsInfo, FormulaInfo } from './introspect-types.ts';
-export { formulaCellAt, formulaInformationOf, circularReferences } from './introspect-cell.ts';
+export {
+  formulaCellAt,
+  formulaInformationOf,
+  circularReferences,
+} from './introspect-cell.ts';
 export { precedentsOf } from './introspect-precedents.ts';
 export { dependentsOfCell } from './introspect-dependents.ts';

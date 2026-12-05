@@ -8,5 +8,8 @@ var root;
 if (typeof globalThis !== 'undefined') root = globalThis;
 else if (typeof window !== 'undefined') root = window;
 else root = {};
-if (!root.ReactDOM) throw new Error('Sheetsmith React UMD: the page must load the ReactDOM UMD build (window.ReactDOM) before this script.');
+if (!root.ReactDOM)
+  throw new Error(
+    'Sheetsmith React UMD: the page must load the ReactDOM UMD build (window.ReactDOM) before this script.',
+  );
 module.exports = root.ReactDOM;

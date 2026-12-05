@@ -1,4 +1,10 @@
-import { normalizeNumber, isError, parseNumberText, ErrorCode, dateToSerial } from '../values.ts';
+import {
+  normalizeNumber,
+  isError,
+  parseNumberText,
+  ErrorCode,
+  dateToSerial,
+} from '../values.ts';
 import { Args, EvalContext, raiseError, raise } from '../evaluate.ts';
 
 export function matMul(a: number[][], b: number[][]): number[][] {
@@ -24,7 +30,9 @@ export function determinant(matrix: number[][]): number {
   let det = 1;
   for (let col = 0; col < n; col++) {
     let pivot = col;
-    for (let row = col + 1; row < n; row++) if (Math.abs(values[row]![col]!) > Math.abs(values[pivot]![col]!)) pivot = row;
+    for (let row = col + 1; row < n; row++)
+      if (Math.abs(values[row]![col]!) > Math.abs(values[pivot]![col]!))
+        pivot = row;
     if (values[pivot]![col] === 0) return 0;
     if (pivot !== col) {
       [values[pivot], values[col]] = [values[col]!, values[pivot]!];
@@ -34,7 +42,8 @@ export function determinant(matrix: number[][]): number {
     const pivotValue = values[col]![col]!;
     for (let row = col + 1; row < n; row++) {
       const factor = values[row]![col]! / pivotValue;
-      for (let c = col; c < n; c++) values[row]![c] = values[row]![c]! - factor * values[col]![c]!;
+      for (let c = col; c < n; c++)
+        values[row]![c] = values[row]![c]! - factor * values[col]![c]!;
     }
   }
   return normalizeNumber(det);
@@ -42,25 +51,38 @@ export function determinant(matrix: number[][]): number {
 
 export function invert(matrix: number[][]): number[][] | undefined {
   const n = matrix.length;
-  const values = matrix.map((row, index) => [...row, ...Array.from({ length: n }, (_, col) => (col === index ? 1 : 0))]);
+  const values = matrix.map((row, index) => [
+    ...row,
+    ...Array.from({ length: n }, (_, col) => (col === index ? 1 : 0)),
+  ]);
   for (let col = 0; col < n; col++) {
     let pivot = col;
-    for (let row = col + 1; row < n; row++) if (Math.abs(values[row]![col]!) > Math.abs(values[pivot]![col]!)) pivot = row;
+    for (let row = col + 1; row < n; row++)
+      if (Math.abs(values[row]![col]!) > Math.abs(values[pivot]![col]!))
+        pivot = row;
     if (Math.abs(values[pivot]![col]!) < 1e-15) return undefined;
     [values[pivot], values[col]] = [values[col]!, values[pivot]!];
     const pivotValue = values[col]![col]!;
-    for (let c = 0; c < 2 * n; c++) values[col]![c] = values[col]![c]! / pivotValue;
+    for (let c = 0; c < 2 * n; c++)
+      values[col]![c] = values[col]![c]! / pivotValue;
     for (let row = 0; row < n; row++) {
       if (row === col) continue;
       const factor = values[row]![col]!;
       if (!factor) continue;
-      for (let c = 0; c < 2 * n; c++) values[row]![c] = values[row]![c]! - factor * values[col]![c]!;
+      for (let c = 0; c < 2 * n; c++)
+        values[row]![c] = values[row]![c]! - factor * values[col]![c]!;
     }
   }
-  return values.map((row) => row.slice(n).map((value) => normalizeNumber(value)));
+  return values.map((row) =>
+    row.slice(n).map((value) => normalizeNumber(value)),
+  );
 }
 
-export function toNumberMatrix(args: Args, ctx: EvalContext, index: number): number[][] {
+export function toNumberMatrix(
+  args: Args,
+  ctx: EvalContext,
+  index: number,
+): number[][] {
   const array = args.array(index);
   return array.array.map((row) =>
     row.map((value) => {

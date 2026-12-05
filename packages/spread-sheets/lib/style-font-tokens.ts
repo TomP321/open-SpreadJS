@@ -13,12 +13,15 @@ export const FONT_SIZE_TOKEN = /\d+(?:\.\d+)?(?:px|pt|pc|em|rem|%|ex)/;
  * not be case-sensitive — the interned token keeps its original case for serialization parity. */
 export const ITALIC_KEYWORD = /^(?:italic|oblique)$/i;
 export const WEIGHT_KEYWORD = /^(?:bold|bolder|lighter|[1-9]00)$/i;
-export const FONT_KEYWORD = /^(?:italic|oblique|small-caps|bold|bolder|lighter|normal|[1-9]00)$/i;
+export const FONT_KEYWORD =
+  /^(?:italic|oblique|small-caps|bold|bolder|lighter|normal|[1-9]00)$/i;
 /* TASK 144: name-only shorthands materialise as `fontFamily` only when every token can
  * spell a font name (letters/digits/spaces/quotes/hyphens…); program garbage
  * (`[object Object]pt`) stays an unparsable shorthand the trial keeps verbatim. */
-export const FONT_FAMILY_TOKEN = /^[\p{L}\p{N}][\p{L}\p{N}\p{M} .,'"&()+\-_]*$/u;
+export const FONT_FAMILY_TOKEN =
+  /^[\p{L}\p{N}][\p{L}\p{N}\p{M} .,'"&()+\-_]*$/u;
 // CSS-wide keywords are not a family name: the trial splinters them over every font member
 // (`inherit` -> six `inherit` slots); we keep such a value verbatim instead, which is what a
 // canvas can still work with and what keeps `font: 'inherit'` a single member.
-export const CSS_WIDE_KEYWORD = /^(?:inherit|initial|unset|revert|revert-layer)$/i;
+export const CSS_WIDE_KEYWORD =
+  /^(?:inherit|initial|unset|revert|revert-layer)$/i;

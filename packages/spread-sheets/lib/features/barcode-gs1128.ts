@@ -1,4 +1,9 @@
-import { CODE128_FNC1, CODE128_CODE_B, CODE128_CODE_C, code128Finish } from './barcode-code128-patterns.ts';
+import {
+  CODE128_FNC1,
+  CODE128_CODE_B,
+  CODE128_CODE_C,
+  code128Finish,
+} from './barcode-code128-patterns.ts';
 import { code128BValue } from './barcode-code128-subsets.ts';
 /**
  * GS1-128 (ISO/IEC 15417 with the GS1 encodation rules): Start C followed by
@@ -23,14 +28,16 @@ export function encodeGS1128(text: string): string | null {
         return;
       }
       const even = digits.length - 1;
-      for (let i = 0; i + 1 < digits.length && i < even; i += 2) values.push(Number(digits.slice(i, i + 2)));
+      for (let i = 0; i + 1 < digits.length && i < even; i += 2)
+        values.push(Number(digits.slice(i, i + 2)));
       latch('B');
       values.push(digits.charCodeAt(even) - 32);
       latch('C');
       return;
     }
     latch('C');
-    for (let i = 0; i + 1 < digits.length; i += 2) values.push(Number(digits.slice(i, i + 2)));
+    for (let i = 0; i + 1 < digits.length; i += 2)
+      values.push(Number(digits.slice(i, i + 2)));
   };
   const pushRest = (body: string): boolean => {
     let i = 0;
@@ -61,7 +68,8 @@ export function encodeGS1128(text: string): string | null {
       values.push(CODE128_FNC1);
     }
     if (covered !== data.length) return null;
-    while (values.length > 1 && values[values.length - 1] === CODE128_FNC1) values.pop();
+    while (values.length > 1 && values[values.length - 1] === CODE128_FNC1)
+      values.pop();
     return code128Finish(105, values);
   }
   if (!pushRest(data)) return null;

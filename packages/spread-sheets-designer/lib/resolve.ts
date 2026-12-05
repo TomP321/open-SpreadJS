@@ -21,12 +21,25 @@ export function resolveText(value: unknown, resources: unknown): string {
   });
 }
 
-export function mergeResources(base: Record<string, unknown>, override: Record<string, unknown>): Record<string, unknown> {
+export function mergeResources(
+  base: Record<string, unknown>,
+  override: Record<string, unknown>,
+): Record<string, unknown> {
   const out: Record<string, unknown> = { ...base };
   for (const [key, value] of Object.entries(override)) {
     const existing = out[key];
-    if (value && typeof value === 'object' && !Array.isArray(value) && existing && typeof existing === 'object' && !Array.isArray(existing)) {
-      out[key] = mergeResources(existing as Record<string, unknown>, value as Record<string, unknown>); // Merge the dynamic enumerable keys.
+    if (
+      value &&
+      typeof value === 'object' &&
+      !Array.isArray(value) &&
+      existing &&
+      typeof existing === 'object' &&
+      !Array.isArray(existing)
+    ) {
+      out[key] = mergeResources(
+        existing as Record<string, unknown>,
+        value as Record<string, unknown>,
+      ); // Merge the dynamic enumerable keys.
     } else out[key] = value;
   }
   return out;
@@ -59,11 +72,28 @@ export function setResources(value: Record<string, unknown>): void {
 }
 
 const themeKeys: (keyof ITheme)[] = [
-  'colorForeground', 'colorForegroundDisabled', 'colorBackground', 'colorBackgroundHover',
-  'colorBackgroundSelected', 'colorBackgroundDisabled', 'colorBackground2', 'colorBackground2Hover',
-  'colorBackground2Selected', 'colorBrandForeground', 'colorBrandBackground', 'colorBrandBackgroundHover',
-  'colorBrandBackgroundSelected', 'colorStroke', 'colorStrokeHover', 'colorStrokeSelected',
-  'colorStrokeDisabled', 'borderRadiusM', 'borderRadiusL', 'borderRadiusXL', 'shadow4', 'shadow8',
+  'colorForeground',
+  'colorForegroundDisabled',
+  'colorBackground',
+  'colorBackgroundHover',
+  'colorBackgroundSelected',
+  'colorBackgroundDisabled',
+  'colorBackground2',
+  'colorBackground2Hover',
+  'colorBackground2Selected',
+  'colorBrandForeground',
+  'colorBrandBackground',
+  'colorBrandBackgroundHover',
+  'colorBrandBackgroundSelected',
+  'colorStroke',
+  'colorStrokeHover',
+  'colorStrokeSelected',
+  'colorStrokeDisabled',
+  'borderRadiusM',
+  'borderRadiusL',
+  'borderRadiusXL',
+  'shadow4',
+  'shadow8',
 ];
 
 export function themeToCss(theme: ITheme): Record<string, string> {
@@ -80,14 +110,20 @@ export function themeToCss(theme: ITheme): Record<string, string> {
  * migration scripts that generated the English values).
  */
 export function uiKey(text: string): string {
-  let out = text.replace(/[^A-Za-z0-9]+(.)/g, (_m, c: string) => c.toUpperCase()).replace(/[^A-Za-z0-9]/g, '');
+  let out = text
+    .replace(/[^A-Za-z0-9]+(.)/g, (_m, c: string) => c.toUpperCase())
+    .replace(/[^A-Za-z0-9]/g, '');
   out = out.charAt(0).toLowerCase() + out.slice(1);
   return /^[0-9]/.test(out) ? `n${out}` : out;
 }
 
 /** Display text for a value that doubles as DATA (shape names, style payloads…):
  *  looks up `<subtree>.<uiKey(text)>` and falls back to the raw value. */
-export function localizedText(resources: unknown, text: string, subtree: string): string {
+export function localizedText(
+  resources: unknown,
+  text: string,
+  subtree: string,
+): string {
   if (!text) return text;
   const found = getPath(resources, `${subtree}.${uiKey(text)}`);
   return typeof found === 'string' ? found : text;
@@ -104,7 +140,10 @@ export function messageText(
   fallback: string,
   args: (string | number)[] = [],
 ): string {
-  let text = resolveText(`\${res.messages.${key}}`, designer?.resources) || fallback;
-  args.forEach((value, index) => { text = text.split(`{${index}}`).join(String(value)); });
+  let text =
+    resolveText(`\${res.messages.${key}}`, designer?.resources) || fallback;
+  args.forEach((value, index) => {
+    text = text.split(`{${index}}`).join(String(value));
+  });
   return text;
 }

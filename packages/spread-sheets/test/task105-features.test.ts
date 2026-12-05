@@ -15,22 +15,86 @@ const SS = GC.Spread.Sheets;
 // Enum members declared by the contract but never bound in the earlier suite;
 // each answers its own name as a bindable event string (trial probe pairs).
 const UNCOVERED_EVENTS = [
-  'BeforePrint', 'CalculationProgress', 'CellClick', 'CellDoubleClick', 'ClipboardChanged', 'ClipboardChanging',
-  'ClipboardPasted', 'ClipboardPasting', 'CollaborationEndRedo', 'CollaborationEndUndo', 'CollaborationStartRedo',
-  'CollaborationStartUndo', 'ColumnChanged', 'ColumnChanging', 'ColumnWidthChanging', 'DataFetchCompleted',
-  'DragDropBlock', 'DragDropBlockCompleted', 'DragFillBlock', 'DragFillBlockCompleted', 'DragMerged', 'DragMerging',
-  'EditEnding', 'EditorStatusChanged', 'EditStarting', 'FloatingObjectLoaded', 'FloatingObjectRemoved',
-  'FloatingObjectRemoving', 'FormControlButtonClicked', 'FormControlValueChanged', 'InvalidOperation',
-  'LeftColumnChanged', 'PermissionChanged', 'PictureChanged', 'PictureSelectionChanged', 'PivotTableChanging',
-  'RangeFilterCleared', 'RangeFilterClearing', 'RangeGroupStateChanged', 'RangeGroupStateChanging',
-  'ReportGenerationStageChanged', 'ReportSheetDataChanged', 'ReportSheetDataChanging', 'ReportSheetRecordsSubmitted',
-  'ReportSheetRecordsSubmitting', 'RowChanging', 'RowHeightChanging', 'RowOperation', 'ShapeChanged', 'ShapeRemoved',
-  'ShapeRemoving', 'ShapeSelectionChanged', 'SheetChanged', 'SheetMoved', 'SheetMoving', 'SheetNameChanged',
-  'SheetNameChanging', 'SheetTabClick', 'SheetTabDoubleClick', 'SparklineChanged', 'TableColumnsChanged',
-  'TableFilterCleared', 'TableFilterClearing', 'TableFiltered', 'TableFiltering', 'TableResized', 'TableResizing',
-  'TableSheetFilterCleared', 'TableSheetFilterClearing', 'TableSheetFiltered', 'TableSheetFiltering',
-  'TableSheetSortCleared', 'TableSheetSortClearing', 'TableSheetSorted', 'TableSheetSorting', 'TopRowChanged',
-  'UserFormulaEntered', 'UserMentioning', 'ViewZoomed', 'ViewZooming',
+  'BeforePrint',
+  'CalculationProgress',
+  'CellClick',
+  'CellDoubleClick',
+  'ClipboardChanged',
+  'ClipboardChanging',
+  'ClipboardPasted',
+  'ClipboardPasting',
+  'CollaborationEndRedo',
+  'CollaborationEndUndo',
+  'CollaborationStartRedo',
+  'CollaborationStartUndo',
+  'ColumnChanged',
+  'ColumnChanging',
+  'ColumnWidthChanging',
+  'DataFetchCompleted',
+  'DragDropBlock',
+  'DragDropBlockCompleted',
+  'DragFillBlock',
+  'DragFillBlockCompleted',
+  'DragMerged',
+  'DragMerging',
+  'EditEnding',
+  'EditorStatusChanged',
+  'EditStarting',
+  'FloatingObjectLoaded',
+  'FloatingObjectRemoved',
+  'FloatingObjectRemoving',
+  'FormControlButtonClicked',
+  'FormControlValueChanged',
+  'InvalidOperation',
+  'LeftColumnChanged',
+  'PermissionChanged',
+  'PictureChanged',
+  'PictureSelectionChanged',
+  'PivotTableChanging',
+  'RangeFilterCleared',
+  'RangeFilterClearing',
+  'RangeGroupStateChanged',
+  'RangeGroupStateChanging',
+  'ReportGenerationStageChanged',
+  'ReportSheetDataChanged',
+  'ReportSheetDataChanging',
+  'ReportSheetRecordsSubmitted',
+  'ReportSheetRecordsSubmitting',
+  'RowChanging',
+  'RowHeightChanging',
+  'RowOperation',
+  'ShapeChanged',
+  'ShapeRemoved',
+  'ShapeRemoving',
+  'ShapeSelectionChanged',
+  'SheetChanged',
+  'SheetMoved',
+  'SheetMoving',
+  'SheetNameChanged',
+  'SheetNameChanging',
+  'SheetTabClick',
+  'SheetTabDoubleClick',
+  'SparklineChanged',
+  'TableColumnsChanged',
+  'TableFilterCleared',
+  'TableFilterClearing',
+  'TableFiltered',
+  'TableFiltering',
+  'TableResized',
+  'TableResizing',
+  'TableSheetFilterCleared',
+  'TableSheetFilterClearing',
+  'TableSheetFiltered',
+  'TableSheetFiltering',
+  'TableSheetSortCleared',
+  'TableSheetSortClearing',
+  'TableSheetSorted',
+  'TableSheetSorting',
+  'TopRowChanged',
+  'UserFormulaEntered',
+  'UserMentioning',
+  'ViewZoomed',
+  'ViewZooming',
 ];
 describe('GC.Spread.Sheets.Events enum members (stubs entry burned)', () => {
   for (const name of UNCOVERED_EVENTS)
@@ -54,7 +118,9 @@ describe('GC.Spread.Common.CultureInfo.TextFormat (stubs entry burned)', () => {
   it('answers the trial line-breaking defaults as an own data field', () => {
     const culture = new GC.Spread.Common.CultureInfo();
     expect(culture.TextFormat).toEqual({ lineBreakingChar: [' ', '-'] });
-    expect(Object.prototype.hasOwnProperty.call(culture, 'TextFormat')).toBe(true);
+    expect(Object.prototype.hasOwnProperty.call(culture, 'TextFormat')).toBe(
+      true,
+    );
   });
   it('is overwritable like the other culture fields (trial: members can be overwritten)', () => {
     const culture = new GC.Spread.Common.CultureInfo();
@@ -67,7 +133,9 @@ describe('GC.Spread.Common.Events (stubs entry burned)', () => {
   it('answers the single CurrentUserChanged enum member (trial probe)', () => {
     const Events = GC.Spread.Common.Events as unknown as Record<string, string>;
     expect(Events.CurrentUserChanged).toBe('CurrentUserChanged');
-    expect(Object.keys(Events).filter((key) => key === 'CurrentUserChanged')).toEqual(['CurrentUserChanged']);
+    expect(
+      Object.keys(Events).filter((key) => key === 'CurrentUserChanged'),
+    ).toEqual(['CurrentUserChanged']);
   });
 });
 
@@ -76,7 +144,8 @@ describe('GC.Spread.Common.UserManager.configure (stubs entry burned)', () => {
     const UM = GC.Spread.Common.UserManager;
     UM.configure({
       get: (id: string) => Promise.resolve({ id, name: `Custom ${id}` }),
-      search: (query: string) => Promise.resolve([{ id: 'f1', name: `Found ${query}` }]),
+      search: (query: string) =>
+        Promise.resolve([{ id: 'f1', name: `Found ${query}` }]),
     });
     const user = await UM.get('u42');
     expect(user).toMatchObject({ id: 'u42', name: 'Custom u42' });
@@ -99,11 +168,18 @@ describe('GC.Spread.Common.UserManager.configure (stubs entry burned)', () => {
 describe('GC.Spread.Sheets.Bindings.CellBindingSource.activeRecordIndex (stubs entry burned)', () => {
   it('answers 0 for a fresh source and the index passed to the constructor (trial probe)', () => {
     const records = [{ a: 1 }, { a: 2 }, { a: 3 }];
-    expect(new SS.Bindings.CellBindingSource(records).activeRecordIndex()).toBe(0);
-    expect(new SS.Bindings.CellBindingSource(records, 2).activeRecordIndex()).toBe(2);
+    expect(new SS.Bindings.CellBindingSource(records).activeRecordIndex()).toBe(
+      0,
+    );
+    expect(
+      new SS.Bindings.CellBindingSource(records, 2).activeRecordIndex(),
+    ).toBe(2);
   });
   it('sets the active record index and answers it back (trial probe)', () => {
-    const source = new SS.Bindings.CellBindingSource([{ a: 1 }, { a: 2 }, { a: 3 }], 2);
+    const source = new SS.Bindings.CellBindingSource(
+      [{ a: 1 }, { a: 2 }, { a: 3 }],
+      2,
+    );
     expect(source.activeRecordIndex(1)).toBe(1);
     expect(source.activeRecordIndex()).toBe(1);
   });
@@ -111,13 +187,16 @@ describe('GC.Spread.Sheets.Bindings.CellBindingSource.activeRecordIndex (stubs e
 
 // ---------------------------------------------------------------- ThemeFont
 describe('ThemeFont East-Asian and script-typeface accessors (stubs entry burned)', () => {
-  const office = () => SS.ThemeFonts.Office as InstanceType<typeof SS.ThemeFont>;
+  const office = () =>
+    SS.ThemeFonts.Office as InstanceType<typeof SS.ThemeFont>;
   it('bodyEastAsianFont/headingEastAsianFont answer undefined for the built-in Office font (trial probe)', () => {
     expect(office().bodyEastAsianFont()).toBeUndefined();
     expect(office().headingEastAsianFont()).toBeUndefined();
   });
   it('the East-Asian accessors set fluently and round-trip (trial probe)', () => {
-    const custom = new SS.Theme('probe-fonts').font() as InstanceType<typeof SS.ThemeFont>;
+    const custom = new SS.Theme('probe-fonts').font() as InstanceType<
+      typeof SS.ThemeFont
+    >;
     expect(custom.bodyEastAsianFont('MS Gothic')).toBe(custom);
     expect(custom.bodyEastAsianFont()).toBe('MS Gothic');
     expect(custom.headingEastAsianFont('MS Mincho')).toBe(custom);
@@ -129,7 +208,9 @@ describe('ThemeFont East-Asian and script-typeface accessors (stubs entry burned
     expect(office().bodyFontScriptTypeface('Zzzz')).toBeUndefined();
   });
   it('the script accessors set fluently and round-trip', () => {
-    const custom = new SS.Theme('probe-script').font() as InstanceType<typeof SS.ThemeFont>;
+    const custom = new SS.Theme('probe-script').font() as InstanceType<
+      typeof SS.ThemeFont
+    >;
     expect(custom.bodyFontScriptTypeface('Hans', 'FangSong')).toBe(custom);
     expect(custom.bodyFontScriptTypeface('Hans')).toBe('FangSong');
     expect(custom.headingFontScriptTypeface('Jpan', 'Klee')).toBe(custom);
@@ -138,33 +219,57 @@ describe('ThemeFont East-Asian and script-typeface accessors (stubs entry burned
 });
 
 // ---------------------------------------------------------------- Filter members
-function filteredSheet(): { sheet: InstanceType<typeof SS.Worksheet>; rf: InstanceType<typeof SS.Filter.HideRowFilter> } {
+function filteredSheet(): {
+  sheet: InstanceType<typeof SS.Worksheet>;
+  rf: InstanceType<typeof SS.Filter.HideRowFilter>;
+} {
   const sheet = new SS.Workbook(undefined, { sheetCount: 1 }).getActiveSheet();
-  ([['Num', 'Label'], [1, 'n1'], [2, 'n2'], [3, 'n3'], [4, 'n4']] as unknown[][]).forEach((row, r) => row.forEach((v, c) => sheet.setValue(r, c, v)));
+  (
+    [
+      ['Num', 'Label'],
+      [1, 'n1'],
+      [2, 'n2'],
+      [3, 'n3'],
+      [4, 'n4'],
+    ] as unknown[][]
+  ).forEach((row, r) => row.forEach((v, c) => sheet.setValue(r, c, v)));
   const rf = new SS.Filter.HideRowFilter(new SS.Range(1, 0, 4, 2));
   sheet.rowFilter(rf);
   return { sheet, rf };
 }
 const numberCondition = (expected: number) =>
-  new SS.ConditionalFormatting.Condition(SS.ConditionalFormatting.ConditionType.numberCondition, {
-    compareType: SS.ConditionalFormatting.GeneralComparisonOperators.greaterThan,
-    expected,
-  });
+  new SS.ConditionalFormatting.Condition(
+    SS.ConditionalFormatting.ConditionType.numberCondition,
+    {
+      compareType:
+        SS.ConditionalFormatting.GeneralComparisonOperators.greaterThan,
+      expected,
+    },
+  );
 describe('Filter.HideRowFilter.filterDialogVisibleInfo (stubs entry burned)', () => {
   it('answers all-visible defaults and sets fluently (trial probe)', () => {
     const { rf } = filteredSheet();
     expect(rf.filterDialogVisibleInfo()).toEqual({
-      sortByValue: true, sortByColor: true, filterByColor: true, filterByValue: true, listFilterArea: true,
+      sortByValue: true,
+      sortByColor: true,
+      filterByColor: true,
+      filterByValue: true,
+      listFilterArea: true,
     });
     expect(rf.filterDialogVisibleInfo({ filterByValue: false })).toBe(rf);
-    expect((rf.filterDialogVisibleInfo() as { filterByValue?: boolean }).filterByValue).toBe(false);
+    expect(
+      (rf.filterDialogVisibleInfo() as { filterByValue?: boolean })
+        .filterByValue,
+    ).toBe(false);
   });
 });
 describe('Filter.RowFilterBase members (stubs entry burned)', () => {
   it('extendedRange answers the filter range as a Range record (trial probe [1,0,4,2])', () => {
     const { rf } = filteredSheet();
     const range = rf.extendedRange!;
-    expect([range.row, range.col, range.rowCount, range.colCount]).toEqual([1, 0, 4, 2]);
+    expect([range.row, range.col, range.rowCount, range.colCount]).toEqual([
+      1, 0, 4, 2,
+    ]);
   });
   it('getFilteredItems answers the active conditions after filter (trial probe: 0 then 1)', () => {
     const { rf } = filteredSheet();
@@ -179,7 +284,12 @@ describe('Filter.RowFilterBase members (stubs entry burned)', () => {
     rf.filter();
     expect(sheet.getRowVisible(1)).toBe(false);
     rf.removeFilterItems(0);
-    expect([1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([true, true, true, true]);
+    expect([1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
     expect(rf.getFilteredItems().length).toBe(0);
   });
   it('sortColumn sorts the filter data rows down and up (trial probe [4,3,2,1] / [1,2,3,4])', () => {
@@ -191,31 +301,70 @@ describe('Filter.RowFilterBase members (stubs entry burned)', () => {
   });
   it('onFilter is the overridable filter-action hook: it sees filter and unfilter args and owns row hiding (trial probe)', () => {
     class HookFilter extends SS.Filter.HideRowFilter {
-      log: { action: number; filteredOutRows: number[]; columns: number[] }[] = [];
-      onFilter(args: { action: number; filteredOutRows: number[]; columns: number[] }): void {
-        this.log.push({ action: args.action, filteredOutRows: args.filteredOutRows, columns: args.columns });
+      log: { action: number; filteredOutRows: number[]; columns: number[] }[] =
+        [];
+      onFilter(args: {
+        action: number;
+        filteredOutRows: number[];
+        columns: number[];
+      }): void {
+        this.log.push({
+          action: args.action,
+          filteredOutRows: args.filteredOutRows,
+          columns: args.columns,
+        });
       }
     }
-    const sheet = new SS.Workbook(undefined, { sheetCount: 1 }).getActiveSheet();
-    ([['Num', 'Label'], [1, 'n1'], [2, 'n2'], [3, 'n3'], [4, 'n4']] as unknown[][]).forEach((row, r) => row.forEach((v, c) => sheet.setValue(r, c, v)));
+    const sheet = new SS.Workbook(undefined, {
+      sheetCount: 1,
+    }).getActiveSheet();
+    (
+      [
+        ['Num', 'Label'],
+        [1, 'n1'],
+        [2, 'n2'],
+        [3, 'n3'],
+        [4, 'n4'],
+      ] as unknown[][]
+    ).forEach((row, r) => row.forEach((v, c) => sheet.setValue(r, c, v)));
     const rf = new HookFilter(new SS.Range(1, 0, 4, 2));
     sheet.rowFilter(rf);
     rf.addFilterItem(0, numberCondition(1));
     rf.filter();
-    expect(rf.log[0]).toEqual({ action: SS.Filter.FilterActionType.filter, filteredOutRows: [1], columns: [0] });
+    expect(rf.log[0]).toEqual({
+      action: SS.Filter.FilterActionType.filter,
+      filteredOutRows: [1],
+      columns: [0],
+    });
     // the replaced hook opts out of hiding - rows stay visible (trial probe `row0Visible true`)
-    expect([1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([true, true, true, true]);
+    expect([1, 2, 3, 4].map((r) => sheet.getRowVisible(r))).toEqual([
+      true,
+      true,
+      true,
+      true,
+    ]);
     rf.unfilter(0);
-    expect(rf.log[1]).toEqual({ action: SS.Filter.FilterActionType.unfilter, filteredOutRows: [], columns: [0] });
+    expect(rf.log[1]).toEqual({
+      action: SS.Filter.FilterActionType.unfilter,
+      filteredOutRows: [],
+      columns: [0],
+    });
   });
   it('openFilterDialog is overridable and receives the filter-button hit info', () => {
     class DialogFilter extends SS.Filter.HideRowFilter {
       hits: [number, number][] = [];
-      openFilterDialog(hit: { row: number; col: number; x?: number; y?: number }): void {
+      openFilterDialog(hit: {
+        row: number;
+        col: number;
+        x?: number;
+        y?: number;
+      }): void {
         this.hits.push([hit.row, hit.col]);
       }
     }
-    const sheet = new SS.Workbook(undefined, { sheetCount: 1 }).getActiveSheet();
+    const sheet = new SS.Workbook(undefined, {
+      sheetCount: 1,
+    }).getActiveSheet();
     const rf = new DialogFilter(new SS.Range(1, 0, 4, 2));
     sheet.rowFilter(rf);
     rf.openFilterDialog({ row: 0, col: 1, x: 10, y: 10 });
@@ -225,10 +374,14 @@ describe('Filter.RowFilterBase members (stubs entry burned)', () => {
 
 // ---------------------------------------------------------------- Outlines.Outline
 describe('Outlines.Outline.suspendAdding / resumeAdding (stubs entry burned)', () => {
-  const levels = (outline: InstanceType<typeof SS.Outlines.Outline>, count: number) =>
-    Array.from({ length: count }, (_, r) => outline.getLevel(r));
+  const levels = (
+    outline: InstanceType<typeof SS.Outlines.Outline>,
+    count: number,
+  ) => Array.from({ length: count }, (_, r) => outline.getLevel(r));
   it('while adding is active, rows inserted inside or just past a group join it (trial probe)', () => {
-    const sheet = new SS.Workbook(undefined, { sheetCount: 1 }).getActiveSheet();
+    const sheet = new SS.Workbook(undefined, {
+      sheetCount: 1,
+    }).getActiveSheet();
     const outline = sheet.rowOutlines;
     outline.group(2, 2);
     expect(levels(outline, 5)).toEqual([-1, -1, 0, 0, -1]);
@@ -236,7 +389,9 @@ describe('Outlines.Outline.suspendAdding / resumeAdding (stubs entry burned)', (
     expect(levels(outline, 6)).toEqual([-1, -1, 0, 0, 0, -1]);
   });
   it('suspendAdding stops that inheritance: the inserted row stays ungrouped (trial probe)', () => {
-    const sheet = new SS.Workbook(undefined, { sheetCount: 1 }).getActiveSheet();
+    const sheet = new SS.Workbook(undefined, {
+      sheetCount: 1,
+    }).getActiveSheet();
     const outline = sheet.rowOutlines;
     outline.group(2, 2);
     outline.suspendAdding();
@@ -247,7 +402,9 @@ describe('Outlines.Outline.suspendAdding / resumeAdding (stubs entry burned)', (
     expect(levels(outline, 7)).toEqual([-1, -1, 0, 0, -1, 0, -1]);
   });
   it('suspendAdding does not disable group() itself (trial probe)', () => {
-    const sheet = new SS.Workbook(undefined, { sheetCount: 1 }).getActiveSheet();
+    const sheet = new SS.Workbook(undefined, {
+      sheetCount: 1,
+    }).getActiveSheet();
     const outline = sheet.rowOutlines;
     outline.suspendAdding();
     outline.group(1, 3);
@@ -290,28 +447,49 @@ describe('GC.Spread.Formatter.FormatterBase members (stubs entry burned)', () =>
     const fb = new F.FormatterBase('0.00', 'en-US');
     expect(fb.formatString()).toBe('0.00');
     expect(fb.formatString('x')).toBe('0.00');
-    expect(fb.toJSON()).toEqual({ formatCached: '0.00', cultureName: 'en-US', typeName: '' });
+    expect(fb.toJSON()).toEqual({
+      formatCached: '0.00',
+      cultureName: 'en-US',
+      typeName: '',
+    });
   });
   it('fromJSON copies fields onto the instance and toJSON serialises them back (trial probe)', () => {
     const fb = new F.FormatterBase('0.00', 'en-US');
     fb.fromJSON({ typeName: 'mine', extra: 7 });
     expect(fb.typeName).toBe('mine');
-    expect(fb.toJSON()).toEqual({ formatCached: '0.00', cultureName: 'en-US', typeName: 'mine', extra: 7 });
+    expect(fb.toJSON()).toEqual({
+      formatCached: '0.00',
+      cultureName: 'en-US',
+      typeName: 'mine',
+      extra: 7,
+    });
   });
   it('the documented function-subclass pattern builds on the base (trial probe)', () => {
     function MyFormatter(this: Record<string, unknown>, format?: string): void {
-      (F.FormatterBase as unknown as { apply(t: unknown, a: unknown[]): void }).apply(this, [format]);
+      (
+        F.FormatterBase as unknown as { apply(t: unknown, a: unknown[]): void }
+      ).apply(this, [format]);
     }
     MyFormatter.prototype = new F.FormatterBase();
-    (MyFormatter.prototype as { format?: (o: unknown) => string }).format = (o) => `FMT:${o}`;
-    const mf = new (MyFormatter as unknown as new (f?: string) => { typeName: string; format(o: unknown): string })('gen');
+    (MyFormatter.prototype as { format?: (o: unknown) => string }).format = (
+      o,
+    ) => `FMT:${o}`;
+    const mf = new (
+      MyFormatter as unknown as new (f?: string) => {
+        typeName: string;
+        format(o: unknown): string;
+      }
+    )('gen');
     expect(mf.typeName).toBe('');
     expect(mf.format(5)).toBe('FMT:5');
     expect(mf instanceof F.FormatterBase).toBe(true);
   });
   it('GeneralFormatter serialises formatCached + customerCultureName and formats/parses (trial probe)', () => {
     const gf = new F.GeneralFormatter('#,##0', 'en-US');
-    expect(gf.toJSON()).toEqual({ formatCached: '#,##0', customerCultureName: 'en-US' });
+    expect(gf.toJSON()).toEqual({
+      formatCached: '#,##0',
+      customerCultureName: 'en-US',
+    });
     expect(gf.formatString()).toBe('#,##0');
     expect(gf.formatString('0.0')).toBe(gf);
     expect(gf.formatString()).toBe('0.0');
@@ -324,25 +502,54 @@ describe('GC.Spread.Formatter.FormatterBase members (stubs entry burned)', () =>
 describe('ReportSheet template/regeneration members (stubs entries burned)', () => {
   async function report(): Promise<InstanceType<typeof ReportSheetC>> {
     const workbook = new SS.Workbook(undefined, { sheetCount: 0 });
-    const table = workbook.dataManager().addTable('T', { data: [{ region: 'East', city: 'A' }, { region: 'West', city: 'B' }] });
+    const table = workbook.dataManager().addTable('T', {
+      data: [
+        { region: 'East', city: 'A' },
+        { region: 'West', city: 'B' },
+      ],
+    });
     await table.fetch();
-    return workbook.addSheetTab(0, 'Report', 3) as unknown as InstanceType<typeof ReportSheetC>;
+    return workbook.addSheetTab(0, 'Report', 3) as unknown as InstanceType<
+      typeof ReportSheetC
+    >;
   }
   it('loadTemplate installs a template-sheet JSON and refresh renders it (trial probe)', async () => {
     const sheet = await report();
-    sheet.loadTemplate({ data: { dataTable: { '0': { '0': { bindingPath: { type: 'List', binding: 'T[region]' } } } } } });
-    expect(sheet.getTemplate().getTemplateCell(0, 0)).toEqual({ type: 'List', binding: 'T[region]' });
+    sheet.loadTemplate({
+      data: {
+        dataTable: {
+          '0': { '0': { bindingPath: { type: 'List', binding: 'T[region]' } } },
+        },
+      },
+    });
+    expect(sheet.getTemplate().getTemplateCell(0, 0)).toEqual({
+      type: 'List',
+      binding: 'T[region]',
+    });
     expect(sheet.getRange().rowCount).toBe(2);
   });
   it('loadTemplateAsync resolves after the template is installed (trial probe)', async () => {
     const sheet = await report();
-    await sheet.loadTemplateAsync({ data: { dataTable: { '0': { '0': { bindingPath: { type: 'Group', binding: 'T[region]' } } } } } });
-    expect(sheet.getTemplate().getTemplateCell(0, 0)).toEqual({ type: 'Group', binding: 'T[region]' });
+    await sheet.loadTemplateAsync({
+      data: {
+        dataTable: {
+          '0': {
+            '0': { bindingPath: { type: 'Group', binding: 'T[region]' } },
+          },
+        },
+      },
+    });
+    expect(sheet.getTemplate().getTemplateCell(0, 0)).toEqual({
+      type: 'Group',
+      binding: 'T[region]',
+    });
     expect(sheet.getRange().rowCount).toBe(2);
   });
   it('regenerateReport / refreshAsync / regenerateReportAsync re-render the current template (trial probe)', async () => {
     const sheet = await report();
-    sheet.getTemplate().setTemplateCell(0, 0, { type: 'Group', binding: 'T[region]' });
+    sheet
+      .getTemplate()
+      .setTemplateCell(0, 0, { type: 'Group', binding: 'T[region]' });
     sheet.refresh();
     expect(sheet.getRange().rowCount).toBe(2);
     sheet.regenerateReport();
@@ -367,22 +574,48 @@ describe('TemplateSheet settings members (stubs entry burned)', () => {
   it('pagination/layout/dataEntry round-trip the stored records; fresh answers undefined (trial probe)', async () => {
     const workbook = new SS.Workbook(undefined, { sheetCount: 0 });
     workbook.dataManager().addTable('T', { data: [{ a: 'x' }] });
-    const sheet = workbook.addSheetTab(0, 'Report', 3) as unknown as InstanceType<typeof ReportSheetC>;
+    const sheet = workbook.addSheetTab(
+      0,
+      'Report',
+      3,
+    ) as unknown as InstanceType<typeof ReportSheetC>;
     const t = sheet.getTemplate();
     expect(t.getPaginationSetting()).toBeUndefined();
     expect(t.getLayoutSetting()).toBeUndefined();
     expect(t.getDataEntrySetting()).toBeUndefined();
     t.setPaginationSetting({ titleRow: { start: 0, end: 0 } });
-    expect(t.getPaginationSetting()).toEqual({ titleRow: { start: 0, end: 0 } });
+    expect(t.getPaginationSetting()).toEqual({
+      titleRow: { start: 0, end: 0 },
+    });
     t.setLayoutSetting({ type: 'RowLayout', dataRange: 'A1:C3', rowCount: 2 });
-    expect(t.getLayoutSetting()).toEqual({ type: 'RowLayout', dataRange: 'A1:C3', rowCount: 2 });
-    t.setDataEntrySetting([{ name: 'rw', tableName: 'T', fields: [{ dbColumnName: 'a', formula: 'a', isPrimary: true }] }]);
-    expect(t.getDataEntrySetting()).toEqual([{ name: 'rw', tableName: 'T', fields: [{ dbColumnName: 'a', formula: 'a', isPrimary: true }] }]);
+    expect(t.getLayoutSetting()).toEqual({
+      type: 'RowLayout',
+      dataRange: 'A1:C3',
+      rowCount: 2,
+    });
+    t.setDataEntrySetting([
+      {
+        name: 'rw',
+        tableName: 'T',
+        fields: [{ dbColumnName: 'a', formula: 'a', isPrimary: true }],
+      },
+    ]);
+    expect(t.getDataEntrySetting()).toEqual([
+      {
+        name: 'rw',
+        tableName: 'T',
+        fields: [{ dbColumnName: 'a', formula: 'a', isPrimary: true }],
+      },
+    ]);
   });
   it('getTemplateCell answers the stored cell record and undefined for empty slots', async () => {
     const workbook = new SS.Workbook(undefined, { sheetCount: 0 });
     workbook.dataManager().addTable('T', { data: [{ a: 'x' }] });
-    const t = (workbook.addSheetTab(0, 'Report', 3) as unknown as InstanceType<typeof ReportSheetC>).getTemplate();
+    const t = (
+      workbook.addSheetTab(0, 'Report', 3) as unknown as InstanceType<
+        typeof ReportSheetC
+      >
+    ).getTemplate();
     t.setTemplateCell(0, 0, { type: 'List', binding: 'T[a]' });
     expect(t.getTemplateCell(0, 0)).toEqual({ type: 'List', binding: 'T[a]' });
     expect(t.getTemplateCell(5, 5)).toBeUndefined();
@@ -413,11 +646,21 @@ describe('CustomThemeManagerBase and the workbook theme managers (stubs entry bu
     expect(c.get('MINE')?.name()).toBe('mine');
     expect(c.add(theme)).toBeUndefined(); // duplicate names are rejected (trial probe)
     expect(c.add('plain')).toBeInstanceOf(SS.Tables.TableTheme);
-    expect(c.all().map((x) => x.name()).sort()).toEqual(['mine', 'plain']);
+    expect(
+      c
+        .all()
+        .map((x) => x.name())
+        .sort(),
+    ).toEqual(['mine', 'plain']);
     const renamed = new SS.Tables.TableTheme();
     renamed.name('renamed');
     c.update('mine', renamed);
-    expect(c.all().map((x) => x.name()).sort()).toEqual(['plain', 'renamed']);
+    expect(
+      c
+        .all()
+        .map((x) => x.name())
+        .sort(),
+    ).toEqual(['plain', 'renamed']);
     expect(c.get('mine')).toBeUndefined();
     c.remove('plain');
     c.remove('renamed');
@@ -488,6 +731,8 @@ describe('interface namespace containers answer their runtime members (stubs ent
   });
   it('GC.Spread.Sheets.NamedCellTemplates answers the manager class', () => {
     expect(typeof SS.NamedCellTemplates).toBe('object');
-    expect(typeof SS.NamedCellTemplates.NamedCellTemplatesManager).toBe('function');
+    expect(typeof SS.NamedCellTemplates.NamedCellTemplatesManager).toBe(
+      'function',
+    );
   });
 });

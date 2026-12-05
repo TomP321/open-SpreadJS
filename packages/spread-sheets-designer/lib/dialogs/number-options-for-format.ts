@@ -1,4 +1,10 @@
-import { DATE_TYPE_FORMATS, TIME_TYPE_FORMATS, FRACTION_TYPE_FORMATS, SPECIAL_TYPE_FORMATS, type NumberOptions } from './number-format-data.ts';
+import {
+  DATE_TYPE_FORMATS,
+  TIME_TYPE_FORMATS,
+  FRACTION_TYPE_FORMATS,
+  SPECIAL_TYPE_FORMATS,
+  type NumberOptions,
+} from './number-format-data.ts';
 import { LOCALE_ID } from './number-format-tokens.ts';
 
 /** Locale tags the trial prefixes codes with: `[$$-409]`, `[$-409]`, `[¥-804]`, ... */
@@ -9,17 +15,22 @@ export function numberCategoryForFormat(input: string): string {
   const code = String(input ?? '').replace(LOCALE_TAG, '');
   if (!code || code === 'General') return 'General';
   const typeOf = (list: string[]): number => list.indexOf(code);
-  let idx = typeOf(DATE_TYPE_FORMATS); if (idx >= 0 && !TIME_TYPE_FORMATS.includes(code)) return 'Date';
-  idx = typeOf(TIME_TYPE_FORMATS); if (idx >= 0 && typeOf(DATE_TYPE_FORMATS) < 0) return 'Time';
-  idx = typeOf(FRACTION_TYPE_FORMATS); if (idx >= 0) return 'Fraction';
-  idx = typeOf(SPECIAL_TYPE_FORMATS); if (idx >= 0) return 'Special';
+  let idx = typeOf(DATE_TYPE_FORMATS);
+  if (idx >= 0 && !TIME_TYPE_FORMATS.includes(code)) return 'Date';
+  idx = typeOf(TIME_TYPE_FORMATS);
+  if (idx >= 0 && typeOf(DATE_TYPE_FORMATS) < 0) return 'Time';
+  idx = typeOf(FRACTION_TYPE_FORMATS);
+  if (idx >= 0) return 'Fraction';
+  idx = typeOf(SPECIAL_TYPE_FORMATS);
+  if (idx >= 0) return 'Special';
   if (code === '@') return 'Text';
   if (code.startsWith('_(')) return 'Accounting';
   if (/[$¥₩]/.test(input)) return 'Currency';
   if (code.includes('%')) return 'Percentage';
   if (/[eE][+-]0/.test(code)) return 'Scientific';
   if (/\//.test(code) && /[?]/.test(code)) return 'Fraction';
-  if (/[ymdhs]/i.test(code)) return /[hs]/.test(code) && !/[ym]/i.test(code) ? 'Time' : 'Date';
+  if (/[ymdhs]/i.test(code))
+    return /[hs]/.test(code) && !/[ym]/i.test(code) ? 'Time' : 'Date';
   return 'Number';
 }
 

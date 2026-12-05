@@ -3,7 +3,15 @@ import { RED, YELLOW, GREEN, GRAY } from './glyph-palette.ts';
 import { paintArrow } from './glyph-arrow.ts';
 import { threeColorPalette, endpointPalette } from './glyph-icon-selection.ts';
 
-export function paintLegacyArrowSet(ctx: CanvasRenderingContext2D, iconSet: number, count: number, position: number, cx: number, cy: number, size: number): void {
+export function paintLegacyArrowSet(
+  ctx: CanvasRenderingContext2D,
+  iconSet: number,
+  count: number,
+  position: number,
+  cx: number,
+  cy: number,
+  size: number,
+): void {
   const direction = (): 'down' | 'downRight' | 'right' | 'upRight' | 'up' => {
     if (position === 0) return 'down';
     if (count === 3) return position === 1 ? 'right' : 'up';

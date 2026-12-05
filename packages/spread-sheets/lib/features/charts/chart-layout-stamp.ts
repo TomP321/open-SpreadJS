@@ -4,7 +4,8 @@ import { chartState } from './chart-state.ts';
 
 export function armChartLayoutStamp(receiver: Chart): void {
   const state = chartState(receiver);
-  if (state._lnReady || state._lnTimer || typeof setTimeout !== 'function') return;
+  if (state._lnReady || state._lnTimer || typeof setTimeout !== 'function')
+    return;
   /* TASK 144 (full-battery ground truth, both the TASK 135 runs and the 2026-11-30 rerun:
    * 0/33 chart keys): under the battery's load NO layout stamp (`plotArea.spPr.ln`,
    * `plotSurface.spPr.ln`, DataChart `series.dataLabels.spPr`) is visible 300 ms after the

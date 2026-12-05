@@ -19,25 +19,54 @@ stubCanvas2d();
 function host(sheetCount: number) {
   document.body.innerHTML = '<div id="sheet"></div>';
   const element = document.getElementById('sheet')!;
-  Object.defineProperties(element, { clientWidth: { configurable: true, value: 1258 }, clientHeight: { configurable: true, value: 720 } });
+  Object.defineProperties(element, {
+    clientWidth: { configurable: true, value: 1258 },
+    clientHeight: { configurable: true, value: 720 },
+  });
   const workbook = new Workbook(element);
-  while (workbook.getSheetCount() < sheetCount) workbook.addSheet(workbook.getSheetCount());
+  while (workbook.getSheetCount() < sheetCount)
+    workbook.addSheet(workbook.getSheetCount());
   workbook.options.allSheetsListVisible = 1;
   const view = workbook._renderer()!;
   // jsdom lays nothing out: give the renderer root its size, lay out once, paint once.
-  Object.defineProperties(view.root, { clientWidth: { configurable: true, value: 1258 }, clientHeight: { configurable: true, value: 720 } });
-  view.layout(); view.computeSlots(); view.paint();
+  Object.defineProperties(view.root, {
+    clientWidth: { configurable: true, value: 1258 },
+    clientHeight: { configurable: true, value: 720 },
+  });
+  view.layout();
+  view.computeSlots();
+  view.paint();
   const W = Number.parseFloat(view.tabs.style.width);
   const stripY = 720 - 28;
   // jsdom reports zero rects; place the strip canvas where the layout put it.
-  view.tabs.getBoundingClientRect = () => ({ x: 0, y: stripY, left: 0, top: stripY, right: W, bottom: stripY + 28, width: W, height: 28 } as DOMRect);
-  const repaint = () => { view.layout(); view.paint(); };
-  type StripHit = { navButton?: string; sheetTab?: { sheetName: string; sheetIndex: number }; resize?: boolean; blank?: boolean };
+  view.tabs.getBoundingClientRect = () =>
+    ({
+      x: 0,
+      y: stripY,
+      left: 0,
+      top: stripY,
+      right: W,
+      bottom: stripY + 28,
+      width: W,
+      height: 28,
+    }) as DOMRect;
+  const repaint = () => {
+    view.layout();
+    view.paint();
+  };
+  type StripHit = {
+    navButton?: string;
+    sheetTab?: { sheetName: string; sheetIndex: number };
+    resize?: boolean;
+    blank?: boolean;
+  };
   const fmt = (x: number): string => {
-    const info = workbook.hitTest(x, stripY + 14).tabStripHitInfo as StripHit | undefined;
+    const info = workbook.hitTest(x, stripY + 14).tabStripHitInfo as
+      StripHit | undefined;
     if (!info) return 'none';
     if (info.navButton) return 'nav:' + info.navButton;
-    if (info.sheetTab) return 'tab:' + info.sheetTab.sheetName + '@' + info.sheetTab.sheetIndex;
+    if (info.sheetTab)
+      return 'tab:' + info.sheetTab.sheetName + '@' + info.sheetTab.sheetIndex;
     if (info.resize) return 'resize';
     if (info.blank) return 'blank';
     return JSON.stringify(info);
@@ -47,8 +76,21 @@ function host(sheetCount: number) {
 
 /** jsdom has no PointerEvent, so build the same shape our handlers read. */
 function pointer(type: string, x: number, y: number, buttons: number): Event {
-  const event = new Event(type, { bubbles: true, cancelable: true }) as Event & { clientX: number; clientY: number; pointerId: number; button: number; buttons: number };
-  event.clientX = x; event.clientY = y; event.pointerId = 1; event.button = 0; event.buttons = buttons;
+  const event = new Event(type, {
+    bubbles: true,
+    cancelable: true,
+  }) as Event & {
+    clientX: number;
+    clientY: number;
+    pointerId: number;
+    button: number;
+    buttons: number;
+  };
+  event.clientX = x;
+  event.clientY = y;
+  event.pointerId = 1;
+  event.button = 0;
+  event.buttons = buttons;
   return event;
 }
 
@@ -65,15 +107,20 @@ describe('TASK 110: tab-strip hit map (trial-measured)', () => {
     expect(fmt(W - 43)).toBe('tab:newSheet@-1');
     expect(fmt(W - 13)).toBe('resize');
     // Trial naming: 'prevArrow'/'nextArrow' (not 'prev'/'next'); list/'+' report virtual sheetTabs.
-    const hitPrev = workbook.hitTest(30, 706).tabStripHitInfo as { navButton?: string };
-    const hitPlus = workbook.hitTest(W - 43, 706).tabStripHitInfo as { sheetTab?: { sheetName: string; sheetIndex: number } };
+    const hitPrev = workbook.hitTest(30, 706).tabStripHitInfo as {
+      navButton?: string;
+    };
+    const hitPlus = workbook.hitTest(W - 43, 706).tabStripHitInfo as {
+      sheetTab?: { sheetName: string; sheetIndex: number };
+    };
     expect(hitPrev.navButton).toBe('prevArrow');
     expect(hitPlus.sheetTab).toEqual({ sheetName: 'newSheet', sheetIndex: -1 });
   });
 
   it('start>0 adds the left prevButton between the list button and the tabs', () => {
     const { workbook, fmt, repaint } = host(12);
-    workbook.startSheetIndex(2); repaint();
+    workbook.startSheetIndex(2);
+    repaint();
     expect(fmt(98)).toBe('nav:prevButton');
     expect(fmt(110)).toBe('nav:prevButton');
     expect(fmt(113)).toBe('blank');
@@ -84,13 +131,19 @@ describe('TASK 110: tab-strip hit map (trial-measured)', () => {
     const { workbook, W, fmt } = host(1);
     expect(fmt(300)).toBe('blank');
     expect(fmt(W - 13)).toBe('resize');
-    expect(workbook.hitTest(300, 706).tabStripHitInfo).toMatchObject({ blank: true });
+    expect(workbook.hitTest(300, 706).tabStripHitInfo).toMatchObject({
+      blank: true,
+    });
   });
 
   it('a tab overflowing the clip is not hit-testable past the clip edge', () => {
     const { workbook, view, W, fmt, repaint } = host(12);
-    workbook.startSheetIndex(0); repaint();
-    for (const hit of view.tabHits.filter((h: { index: number }) => h.index >= 0)) expect(hit.x + hit.width).toBeLessThanOrEqual(W - 84 + 1);
+    workbook.startSheetIndex(0);
+    repaint();
+    for (const hit of view.tabHits.filter(
+      (h: { index: number }) => h.index >= 0,
+    ))
+      expect(hit.x + hit.width).toBeLessThanOrEqual(W - 84 + 1);
     // The right-cluster zone belongs to the buttons, never to a hidden tab.
     expect(fmt(W - 60)).toBe('nav:nextButton');
     expect(fmt(W - 43)).toBe('tab:newSheet@-1');
@@ -106,23 +159,29 @@ describe('TASK 110: tab-strip navigation clicks (trial semantics)', () => {
   it('nextArrow advances startSheetIndex one sheet at a time and prevArrow steps back', () => {
     const { workbook, view, W } = host(12);
     workbook.startSheetIndex(0);
-    click(view, 58); expect(workbook.startSheetIndex()).toBe(1);
-    click(view, 58); expect(workbook.startSheetIndex()).toBe(2);
-    click(view, 30); expect(workbook.startSheetIndex()).toBe(1);
-    click(view, W - 70); expect(workbook.startSheetIndex()).toBe(2); // right-cluster nextButton
+    click(view, 58);
+    expect(workbook.startSheetIndex()).toBe(1);
+    click(view, 58);
+    expect(workbook.startSheetIndex()).toBe(2);
+    click(view, 30);
+    expect(workbook.startSheetIndex()).toBe(1);
+    click(view, W - 70);
+    expect(workbook.startSheetIndex()).toBe(2); // right-cluster nextButton
   });
 
   it('arrows clamp: never below 0 and never past the last sheet', () => {
     const { workbook, view } = host(3);
     workbook.startSheetIndex(0);
-    click(view, 30); expect(workbook.startSheetIndex()).toBe(0); // prevArrow at the start
+    click(view, 30);
+    expect(workbook.startSheetIndex()).toBe(0); // prevArrow at the start
     for (let i = 0; i < 5; i++) click(view, 58);
     expect(workbook.startSheetIndex()).toBeLessThan(workbook.getSheetCount());
   });
 
   it('the newSheet (+) button appends a sheet and activates it', () => {
     const { workbook, view, repaint } = host(2);
-    workbook.startSheetIndex(0); repaint();
+    workbook.startSheetIndex(0);
+    repaint();
     const plus = view.tabHits.find((h: { index: number }) => h.index === -1)!;
     const before = workbook.getSheetCount();
     click(view, plus.x + plus.width / 2);
@@ -134,7 +193,9 @@ describe('TASK 110: tab-strip navigation clicks (trial semantics)', () => {
 describe('TASK 110: the tab-strip/scrollbar splitter', () => {
   it('dragging the splitter changes options.tabStripRatio and the strip length', () => {
     const { workbook, view, W } = host(3);
-    const splitter = view.root.querySelector<HTMLElement>('.gc-hscrollbar-splitter')!;
+    const splitter = view.root.querySelector<HTMLElement>(
+      '.gc-hscrollbar-splitter',
+    )!;
     expect(splitter).toBeTruthy();
     const before = W;
     splitter.dispatchEvent(pointer('pointerdown', before, 706, 1));

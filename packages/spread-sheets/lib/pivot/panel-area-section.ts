@@ -9,25 +9,39 @@ export const panelAreaSection = {
     section.append(textNode(panelText('drag'), 'gc-panel-areas-title'));
     const areaWrap = el('div', 'gc-panel-field-area');
     for (const area of AREAS) {
-      const box = el('div', `gc-panel-area-section gc-panel-area-section-${area.key}`);
+      const box = el(
+        'div',
+        `gc-panel-area-section gc-panel-area-section-${area.key}`,
+      );
       const title = el('div', 'gc-panel-area-item-title');
-      title.append(el('span', `gc-panel-area-icon gc-panel-area-icon-${area.key}`), gap());
+      title.append(
+        el('span', `gc-panel-area-icon gc-panel-area-icon-${area.key}`),
+        gap(),
+      );
       const titleText = el('span', 'gc-panel-area-item-title-text');
       titleText.textContent = ptext(`area.${area.key}`, area.label);
       title.append(titleText);
       const content = el('div', 'gc-panel-area-item-content');
-      for (const field of fields.filter(field => field.area === area.area).sort((a, b) => a.index - b.index))
+      for (const field of fields
+        .filter((field) => field.area === area.area)
+        .sort((a, b) => a.index - b.index))
         content.append(this.areaItem(field, area.area));
-      content.addEventListener('dragover', event => { event.preventDefault(); });
-      content.addEventListener('drop', event => {
+      content.addEventListener('dragover', (event) => {
         event.preventDefault();
-        const name = this.dragging?.name ?? event.dataTransfer?.getData('text/plain') ?? '';
+      });
+      content.addEventListener('drop', (event) => {
+        event.preventDefault();
+        const name =
+          this.dragging?.name ??
+          event.dataTransfer?.getData('text/plain') ??
+          '';
         if (!name) return;
         if (this.dragging?.from === -1) {
-          const dataType = this.fields().find(f => f.sourceName === name)?.dataType ?? PivotDataType.string;
+          const dataType =
+            this.fields().find((f) => f.sourceName === name)?.dataType ??
+            PivotDataType.string;
           this.placeField(name, dataType, area.area);
-        }
-        else this.change(() => this.pivot?.updateField(name, area.area));
+        } else this.change(() => this.pivot?.updateField(name, area.area));
         this.dragging = null;
       });
       box.append(title, content);
@@ -72,16 +86,21 @@ export const panelAreaSection = {
     const label = el('span', 'gc-panel-area-item-label');
     label.textContent = field.displayName;
     item.append(label);
-    const dropdown = el('span', 'gc-panel-area-item-icon gc-panel-field-area-list-item-dropdown');
+    const dropdown = el(
+      'span',
+      'gc-panel-area-item-icon gc-panel-field-area-list-item-dropdown',
+    );
     dropdown.setAttribute('role', 'button');
     dropdown.setAttribute('aria-haspopup', 'menu');
     dropdown.setAttribute('aria-label', field.displayName);
     item.append(dropdown);
-    item.addEventListener('dragstart', event => {
+    item.addEventListener('dragstart', (event) => {
       this.dragging = { name: field.sourceName, from: areaType };
       event.dataTransfer?.setData('text/plain', field.sourceName);
     });
-    item.addEventListener('dragend', () => { this.dragging = null; });
+    item.addEventListener('dragend', () => {
+      this.dragging = null;
+    });
     return item;
   },
 } satisfies ThisType<PanelState>;

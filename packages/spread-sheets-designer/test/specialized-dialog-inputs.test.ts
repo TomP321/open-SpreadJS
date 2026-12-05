@@ -25,7 +25,9 @@ beforeEach(() => {
   const workbook = new GC.Spread.Sheets.Workbook();
   workbook.getActiveSheet().setSelection(1, 2, 3, 2);
   designer = Object.assign(Object.create(Designer.prototype), {
-    gc: GC, resources: englishResources, getWorkbook: () => workbook,
+    gc: GC,
+    resources: englishResources,
+    getWorkbook: () => workbook,
   });
 });
 
@@ -39,7 +41,10 @@ const field = (label: string): HTMLInputElement =>
 
 const typeValue = (editor: HTMLInputElement, value: string): void => {
   act(() => {
-    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(editor, value);
+    Object.getOwnPropertyDescriptor(
+      HTMLInputElement.prototype,
+      'value',
+    )!.set!.call(editor, value);
     editor.dispatchEvent(new Event('input', { bubbles: true }));
   });
 };
@@ -47,15 +52,28 @@ const typeValue = (editor: HTMLInputElement, value: string): void => {
 describe('specialized dialog text and range editors', () => {
   it('keeps Sparkline argument order, raw formula tokens and range bindings', () => {
     const update = vi.fn();
-    act(() => root.render(createElement(FormulaSparklineBody, {
-      designer, data: { sparklineFunction: 'MONTHSPARKLINE', fields: { year: '2026' }, locationRange: 'A1' }, update,
-    })));
-    const inputs = Array.from(host.querySelectorAll('input'), (input) => input.getAttribute('aria-label'));
+    act(() =>
+      root.render(
+        createElement(FormulaSparklineBody, {
+          designer,
+          data: {
+            sparklineFunction: 'MONTHSPARKLINE',
+            fields: { year: '2026' },
+            locationRange: 'A1',
+          },
+          update,
+        }),
+      ),
+    );
+    const inputs = Array.from(host.querySelectorAll('input'), (input) =>
+      input.getAttribute('aria-label'),
+    );
     expect(inputs).toEqual(['Year', 'Month', 'Data Range', 'Location Range']);
     expect(field('Year').value).toBe('2026');
     expect(field('Month').value).toBe('1');
     expect(field('Location Range').value).toBe('A1');
-    for (const input of host.querySelectorAll('input')) expect(input.tabIndex).toBe(0);
+    for (const input of host.querySelectorAll('input'))
+      expect(input.tabIndex).toBe(0);
     typeValue(field('Month'), 'A2+1');
     expect(update).toHaveBeenLastCalledWith('fields.month', 'A2+1');
     typeValue(field('Location Range'), '$F$5');
@@ -70,11 +88,26 @@ describe('specialized dialog text and range editors', () => {
 
   it('keeps Cell Type text and numeric settings as strings and excludes metadata', () => {
     const update = vi.fn();
-    act(() => root.render(createElement(CellTypeSettingBody, {
-      designer, data: { dialogTitle: 'Button', cellTypeCommand: 'button', caption: 'Send', spacing: 4, tooltip: '' }, update,
-    })));
-    expect(Array.from(host.querySelectorAll('input'), (input) => input.getAttribute('aria-label')))
-      .toEqual(['Caption', 'Spacing', 'Tooltip']);
+    act(() =>
+      root.render(
+        createElement(CellTypeSettingBody, {
+          designer,
+          data: {
+            dialogTitle: 'Button',
+            cellTypeCommand: 'button',
+            caption: 'Send',
+            spacing: 4,
+            tooltip: '',
+          },
+          update,
+        }),
+      ),
+    );
+    expect(
+      Array.from(host.querySelectorAll('input'), (input) =>
+        input.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Caption', 'Spacing', 'Tooltip']);
     expect(field('Caption').value).toBe('Send');
     expect(field('Spacing').value).toBe('4');
     expect(field('Tooltip').value).toBe('');
@@ -85,14 +118,20 @@ describe('specialized dialog text and range editors', () => {
   });
 });
 
-
 describe('Go To and Series text editors', () => {
   it('preserves Go To selection, reference binding and autofocus', () => {
     const update = vi.fn();
     const names = ['Budget', 'Totals'];
-    const render = (reference: string) => act(() => root.render(createElement(GoToBody, {
-      designer, data: { names, reference }, update,
-    })));
+    const render = (reference: string) =>
+      act(() =>
+        root.render(
+          createElement(GoToBody, {
+            designer,
+            data: { names, reference },
+            update,
+          }),
+        ),
+      );
     render('A1');
     const editor = field(T('reference', 'Reference:'));
     expect(editor.value).toBe('A1');
@@ -113,14 +152,24 @@ describe('Go To and Series text editors', () => {
 
   it('preserves Series step and stop order, raw values and Trend disabling', () => {
     const update = vi.fn();
-    const render = (trend: boolean) => act(() => root.render(createElement(SeriesBody, {
-      designer, data: { type: 'linear', step: 2, stop: '', trend }, update,
-    })));
+    const render = (trend: boolean) =>
+      act(() =>
+        root.render(
+          createElement(SeriesBody, {
+            designer,
+            data: { type: 'linear', step: 2, stop: '', trend },
+            update,
+          }),
+        ),
+      );
     render(false);
     const step = field(T('stepValue', 'Step Value'));
     const stop = field(T('stopValue', 'Stop Value'));
-    expect(Array.from(host.querySelectorAll('input[type="text"]'), (input) => input.getAttribute('aria-label')))
-      .toEqual([T('stepValue', 'Step Value'), T('stopValue', 'Stop Value')]);
+    expect(
+      Array.from(host.querySelectorAll('input[type="text"]'), (input) =>
+        input.getAttribute('aria-label'),
+      ),
+    ).toEqual([T('stepValue', 'Step Value'), T('stopValue', 'Stop Value')]);
     expect(step.value).toBe('2');
     expect(stop.value).toBe('');
     expect(step.disabled).toBe(false);
@@ -136,7 +185,13 @@ describe('Go To and Series text editors', () => {
     typeValue(step, '');
     expect(update).toHaveBeenLastCalledWith('step', '');
 
-    act(() => host.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="Trend"]')!.click());
+    act(() =>
+      host
+        .querySelector<HTMLInputElement>(
+          'input[type="checkbox"][aria-label="Trend"]',
+        )!
+        .click(),
+    );
     expect(update).toHaveBeenLastCalledWith('trend', true);
     render(true);
     expect(step.disabled).toBe(true);

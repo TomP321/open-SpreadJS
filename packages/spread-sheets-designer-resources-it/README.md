@@ -44,7 +44,10 @@ Designer per caricare le risorse.
 Prima di creare l'editor, importa le risorse nel modulo di inizializzazione:
 
 ```ts
-import { resources, italianResources } from '@sheetsmith/spread-sheets-designer-resources-it';
+import {
+  resources,
+  italianResources,
+} from '@sheetsmith/spread-sheets-designer-resources-it';
 
 console.log(resources.ribbon.home.bold); // Grassetto
 console.log(italianResources.formatDialog.title); // Formato celle
@@ -77,9 +80,9 @@ editor. In CommonJS puoi usare `require('@sheetsmith/spread-sheets-designer-reso
 
 ## API
 
-| Export | Che cosa fa | Note |
-| --- | --- | --- |
-| `resources` | Espone il catalogo italiano registrato dal pacchetto | Named export, alias di `italianResources` |
+| Export             | Che cosa fa                                                         | Note                                      |
+| ------------------ | ------------------------------------------------------------------- | ----------------------------------------- |
+| `resources`        | Espone il catalogo italiano registrato dal pacchetto                | Named export, alias di `italianResources` |
 | `italianResources` | Espone la traduzione italiana con la struttura del catalogo inglese | Named export; da trattare in sola lettura |
 
 Non cambia l'interfaccia del pacchetto di risorse con l'allineamento:

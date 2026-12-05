@@ -14,8 +14,13 @@ describe('Gantt working time', () => {
     // finish Jan 14 17:00) was our own invention and contradicted the trial. Recorded in
     // docs/STATUS.md (TASK 54, item 2).
     const calendar = Calendar.standard.copyTo('Project calendar');
-    calendar.customWorkWeeks.push(new CustomWorkWeek(
-      Array.from({ length: 7 }, () => []), new Date(2025, 0, 10), new Date(2025, 0, 10)));
+    calendar.customWorkWeeks.push(
+      new CustomWorkWeek(
+        Array.from({ length: 7 }, () => []),
+        new Date(2025, 0, 10),
+        new Date(2025, 0, 10),
+      ),
+    );
     const start = new Date(2025, 0, 9, 8);
     const finish = new Date(2025, 0, 13, 17);
     expect(addWorkingTime(calendar, start, 3 * 8 * 3600000)).toEqual(finish);
@@ -28,30 +33,66 @@ describe('Gantt working time', () => {
     // finishes Jan 13 17:00; case `saturdayAsFinish` (Jan 10 -> Jan 11) leaves the Saturday
     // non-working, case `saturdayAsStart` (Jan 11 -> Jan 12) makes it work.
     const calendar = Calendar.standard.copyTo('range');
-    calendar.customWorkWeeks.push(new CustomWorkWeek(
-      Array.from({ length: 7 }, () => []), new Date(2025, 0, 7), new Date(2025, 0, 8)));
+    calendar.customWorkWeeks.push(
+      new CustomWorkWeek(
+        Array.from({ length: 7 }, () => []),
+        new Date(2025, 0, 7),
+        new Date(2025, 0, 8),
+      ),
+    );
     const start = new Date(2025, 0, 6, 8);
     const finish = new Date(2025, 0, 13, 17);
     expect(addWorkingTime(calendar, start, 5 * 8 * 3600000)).toEqual(finish);
     expect(workingTimeBetween(calendar, start, finish)).toBe(5 * 8 * 3600000);
 
     const saturday = Calendar.standard.copyTo('Sat');
-    const slot = (from: number, to: number) => ({ start: { hour: from, minute: 0 }, end: { hour: to, minute: 0 } });
-    saturday.customWorkWeeks.push(new CustomWorkWeek(
-      Array.from({ length: 7 }, (_, day) => day === 0 ? [] : day === 6 ? [slot(8, 12), slot(13, 17)] : [slot(8, 12), slot(13, 17)]),
-      new Date(2025, 0, 11), new Date(2025, 0, 12)));
-    expect(addWorkingTime(saturday, new Date(2025, 0, 6, 8), 6 * 8 * 3600000)).toEqual(new Date(2025, 0, 11, 17));
+    const slot = (from: number, to: number) => ({
+      start: { hour: from, minute: 0 },
+      end: { hour: to, minute: 0 },
+    });
+    saturday.customWorkWeeks.push(
+      new CustomWorkWeek(
+        Array.from({ length: 7 }, (_, day) =>
+          day === 0
+            ? []
+            : day === 6
+              ? [slot(8, 12), slot(13, 17)]
+              : [slot(8, 12), slot(13, 17)],
+        ),
+        new Date(2025, 0, 11),
+        new Date(2025, 0, 12),
+      ),
+    );
+    expect(
+      addWorkingTime(saturday, new Date(2025, 0, 6, 8), 6 * 8 * 3600000),
+    ).toEqual(new Date(2025, 0, 11, 17));
 
     const openEnd = Calendar.standard.copyTo('SatOpen');
-    openEnd.customWorkWeeks.push(new CustomWorkWeek(
-      Array.from({ length: 7 }, (_, day) => day === 0 ? [] : day === 6 ? [slot(8, 12), slot(13, 17)] : [slot(8, 12), slot(13, 17)]),
-      new Date(2025, 0, 10), new Date(2025, 0, 11)));
-    expect(addWorkingTime(openEnd, new Date(2025, 0, 6, 8), 6 * 8 * 3600000)).toEqual(new Date(2025, 0, 13, 17));
+    openEnd.customWorkWeeks.push(
+      new CustomWorkWeek(
+        Array.from({ length: 7 }, (_, day) =>
+          day === 0
+            ? []
+            : day === 6
+              ? [slot(8, 12), slot(13, 17)]
+              : [slot(8, 12), slot(13, 17)],
+        ),
+        new Date(2025, 0, 10),
+        new Date(2025, 0, 11),
+      ),
+    );
+    expect(
+      addWorkingTime(openEnd, new Date(2025, 0, 6, 8), 6 * 8 * 3600000),
+    ).toEqual(new Date(2025, 0, 13, 17));
   });
   it('matches trial task dates for a standard two-day task', () => {
     const start = new Date(2025, 0, 6, 8);
     const finish = new Date(2025, 0, 7, 17);
-    expect(addWorkingTime(Calendar.standard, start, 16 * 3600000)).toEqual(finish);
-    expect(workingTimeBetween(Calendar.standard, start, finish)).toBe(16 * 3600000);
+    expect(addWorkingTime(Calendar.standard, start, 16 * 3600000)).toEqual(
+      finish,
+    );
+    expect(workingTimeBetween(Calendar.standard, start, finish)).toBe(
+      16 * 3600000,
+    );
   });
 });

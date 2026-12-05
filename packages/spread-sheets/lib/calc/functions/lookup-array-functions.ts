@@ -1,6 +1,13 @@
 import { define, type DefinedFunction } from './common.ts';
 import { matrixOf } from './lookup-compare.ts';
-import { ScalarValue, CalcArray, ReferenceValue, CalcError, error, ErrorCode } from '../values.ts';
+import {
+  ScalarValue,
+  CalcArray,
+  ReferenceValue,
+  CalcError,
+  error,
+  ErrorCode,
+} from '../values.ts';
 
 export const LOOKUP_ARRAY_FUNCTIONS: DefinedFunction[] = [
   define('TRANSPOSE', 1, 1, (args, ctx) => {
@@ -8,7 +15,8 @@ export const LOOKUP_ARRAY_FUNCTIONS: DefinedFunction[] = [
     const rows: ScalarValue[][] = [];
     for (let col = 0; col < source.colCount; col++) {
       const row: ScalarValue[] = [];
-      for (let line = 0; line < source.rowCount; line++) row.push(source.at(line, col));
+      for (let line = 0; line < source.rowCount; line++)
+        row.push(source.at(line, col));
       rows.push(row);
     }
     return new CalcArray(rows);
@@ -35,7 +43,8 @@ export const LOOKUP_ARRAY_FUNCTIONS: DefinedFunction[] = [
   define('FORMULATEXT', 1, 1, (args, ctx) => {
     /* TASK 124 (measured): FORMULATEXT requires a reference (`=FORMULATEXT(1)` -> #VALUE!). */
     const value = args.value(0);
-    if (!(value instanceof ReferenceValue) || !value.areas.length) return error(ErrorCode.value);
+    if (!(value instanceof ReferenceValue) || !value.areas.length)
+      return error(ErrorCode.value);
     const area = value.areas[0]!;
     const formula = ctx.host.getFormulaText(area.sheet, area.r1, area.c1);
     // TASK 124 (measured): FORMULATEXT of a formula-less cell answers #N/A.

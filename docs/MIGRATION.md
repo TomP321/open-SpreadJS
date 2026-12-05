@@ -60,7 +60,7 @@ copy the lines you use, keep the official names on the left, and reinstall
   imports the core under the name **your application installs**
   (the reference `spread-sheets` package), so with the aliases above the add-ons attach to the
   very `GC` your code holds — `GC.Spread.Sheets.findControl`, `instanceof
-  GC.Spread.Sheets.Workbook` and `Designer` all see the same classes. Never mix
+GC.Spread.Sheets.Workbook` and `Designer` all see the same classes. Never mix
   an aliased core with a plain `@sheetsmith/...` (or the original reference package)
   dependency in one app: two core copies break `instanceof` identity. The
   `npm run dropin:check` gate fails the build if a second core copy appears.
@@ -76,12 +76,12 @@ specs replace the `npm:` right-hand side only).
 **Breaking change (STD-03): named exports only.** Migrate existing default imports
 as follows (the same replacements apply when using the `@sheetsmith/` names):
 
-| Package | Before | After |
-| --- | --- | --- |
-| `spread-sheets` | `import GC from '@sheetsmith/spread-sheets'` | `import { GC } from '@sheetsmith/spread-sheets'` |
-| `spread-sheets-designer` | `import GC from '@sheetsmith/spread-sheets-designer'` | `import { GC } from '@sheetsmith/spread-sheets-designer'` |
-| `spread-sheets-designer-react` | `import Designer from '@sheetsmith/spread-sheets-designer-react'` | `import { Designer } from '@sheetsmith/spread-sheets-designer-react'` |
-| `spread-sheets-resources-it`, `spread-sheets-designer-resources-en/it` | `import resources from '…'` | `import { resources } from '…'` |
+| Package                                                                | Before                                                            | After                                                                 |
+| ---------------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `spread-sheets`                                                        | `import GC from '@sheetsmith/spread-sheets'`                      | `import { GC } from '@sheetsmith/spread-sheets'`                      |
+| `spread-sheets-designer`                                               | `import GC from '@sheetsmith/spread-sheets-designer'`             | `import { GC } from '@sheetsmith/spread-sheets-designer'`             |
+| `spread-sheets-designer-react`                                         | `import Designer from '@sheetsmith/spread-sheets-designer-react'` | `import { Designer } from '@sheetsmith/spread-sheets-designer-react'` |
+| `spread-sheets-resources-it`, `spread-sheets-designer-resources-en/it` | `import resources from '…'`                                       | `import { resources } from '…'`                                       |
 
 `import * as GC from '@sheetsmith/spread-sheets'` remains supported, including for
 code shared with the reference package. For a direct reference to the mutable GC
@@ -116,7 +116,10 @@ layer without a DOM.
 UMD/IIFE bundles:
 
 ```html
-<link rel="stylesheet" href="./node_modules/@sheetsmith/spread-sheets/styles/<file-prefix>.sheets.css" />
+<link
+  rel="stylesheet"
+  href="./node_modules/@sheetsmith/spread-sheets/styles/<file-prefix>.sheets.css"
+/>
 <script src="./node_modules/@sheetsmith/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="./node_modules/@sheetsmith/spread-sheets-io/dist/<file-prefix>.sheets.io.min.js"></script>
 <script>
@@ -153,11 +156,14 @@ usually calls:
   calls it, either delete the line or guard it while migrating:
 
   ```ts
-  const sheets = GC.Spread.Sheets as unknown as { SetLicenseKey?: (key: string) => void };
+  const sheets = GC.Spread.Sheets as unknown as {
+    SetLicenseKey?: (key: string) => void;
+  };
   sheets.SetLicenseKey?.('…'); // no-op on Sheetsmith; keeps running during cleanup
   ```
 
   Once the calls are removed the types line up exactly with the d.ts contract.
+
 - The old per-workbook `{ licenseKey }`-style boot-time key checks and the trial
   watermark machinery simply do not exist on our side; nothing else in the
   Workbook options changed.
@@ -202,13 +208,18 @@ spreadsheet CSS and workbook theme remain independent.
 Before:
 
 ```ts
-designer.setTheme({ colorBrandBackground: '#217346', colorForeground: '#242424' });
+designer.setTheme({
+  colorBrandBackground: '#217346',
+  colorForeground: '#242424',
+});
 ```
 
 After, for the standalone Designer:
 
 ```ts
-designer.setConfigProviderTheme({ token: { colorPrimary: '#217346', colorText: '#242424' } });
+designer.setConfigProviderTheme({
+  token: { colorPrimary: '#217346', colorText: '#242424' },
+});
 ```
 
 For the React wrapper, use the consumer provider:
@@ -217,9 +228,11 @@ For the React wrapper, use the consumer provider:
 import { ConfigProvider, theme } from 'antd';
 import { Designer } from '@sheetsmith/spread-sheets-designer-react';
 
-<ConfigProvider theme={{ algorithm: theme.darkAlgorithm, token: { colorPrimary: '#217346' } }}>
+<ConfigProvider
+  theme={{ algorithm: theme.darkAlgorithm, token: { colorPrimary: '#217346' } }}
+>
   <Designer />
-</ConfigProvider>
+</ConfigProvider>;
 ```
 
 Precedence is the whole effective consumer theme (when defined), then the
@@ -338,7 +351,7 @@ is behaviourally verified). Deviations you can actually hit:
 - Threaded comments: partial (legacy comments are complete).
 
 **Trial quirks we reproduce on purpose** (so behaviour does not shift when you
-switch — these are *matching* the trial, not bugs to file against the trial):
+switch — these are _matching_ the trial, not bugs to file against the trial):
 
 - Charts: the deferred layout pass ~2 s after creation that stamps
   `plotArea.spPr.ln = {noFill:true}`; after series mutations `dataRange()`
@@ -405,7 +418,7 @@ Then load it after the core and switch the culture before creating workbooks/con
 
 ```ts
 import { GC } from '@sheetsmith/spread-sheets';
-import '@sheetsmith/spread-sheets-resources-it';         // side effect: registers it-it
+import '@sheetsmith/spread-sheets-resources-it'; // side effect: registers it-it
 
 GC.Spread.Common.CultureManager.culture('it-it');
 const wb = new GC.Spread.Sheets.Workbook(host);
@@ -414,7 +427,9 @@ const wb = new GC.Spread.Sheets.Workbook(host);
 ```html
 <script src="@sheetsmith/spread-sheets/dist/<file-prefix>.sheets.all.min.js"></script>
 <script src="@sheetsmith/spread-sheets-resources-it/dist/<file-prefix>.sheets.resources.it.min.js"></script>
-<script>GC.Spread.Common.CultureManager.culture('it-it');</script>
+<script>
+  GC.Spread.Common.CultureManager.culture('it-it');
+</script>
 ```
 
 What switching to `it-it` changes:
@@ -545,4 +560,3 @@ consistent either way (they come from live font measurement, not hard-coded tabl
   (`1234.5` lands bare, `3:45 PM` becomes a date serial). We recognise those patterns
   with either line ending — matching what Excel for Windows itself does with such a
   paste (docs/STATUS.md § TASK 112).
-

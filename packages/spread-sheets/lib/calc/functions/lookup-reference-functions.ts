@@ -5,8 +5,12 @@ import { error, ErrorCode } from '../values.ts';
 import { columnName } from './lookup-address.ts';
 
 export const LOOKUP_REFERENCE_FUNCTIONS: DefinedFunction[] = [
-  define('OFFSET', 3, 5, (args, ctx) => offsetReference(args, ctx), { volatile: true }),
-  define('INDIRECT', 1, 2, (args, ctx) => indirectReference(args, ctx), { volatile: true }),
+  define('OFFSET', 3, 5, (args, ctx) => offsetReference(args, ctx), {
+    volatile: true,
+  }),
+  define('INDIRECT', 1, 2, (args, ctx) => indirectReference(args, ctx), {
+    volatile: true,
+  }),
   define('ADDRESS', 2, 5, (args) => {
     const row = Math.trunc(args.number(0));
     const col = Math.trunc(args.number(1));
@@ -28,6 +32,8 @@ export const LOOKUP_REFERENCE_FUNCTIONS: DefinedFunction[] = [
       address = `R${rowAbs ? String(row) : `[${row}]`}C${colAbs ? String(col) : `[${col}]`}`;
     }
     if (!sheet) return address;
-    return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(sheet) ? `${sheet}!${address}` : `'${sheet.replace(/'/g, "''")}'!${address}`;
+    return /^[A-Za-z_][A-Za-z0-9_.]*$/.test(sheet)
+      ? `${sheet}!${address}`
+      : `'${sheet.replace(/'/g, "''")}'!${address}`;
   }),
 ];

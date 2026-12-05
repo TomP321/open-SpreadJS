@@ -23,7 +23,11 @@ afterEach(() => {
 });
 
 function press(target: HTMLElement, key: string): boolean {
-  const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+  const event = new KeyboardEvent('keydown', {
+    key,
+    bubbles: true,
+    cancelable: true,
+  });
   act(() => target.dispatchEvent(event));
   return event.defaultPrevented;
 }
@@ -36,28 +40,67 @@ function mountSpecial() {
     data = { ...data, [path]: value };
     root.render(createElement(GoToSpecialBody, { designer, data, update }));
   });
-  act(() => root.render(createElement(GoToSpecialBody, { designer, data, update })));
-  const groups = Array.from(host.querySelectorAll('[role="radiogroup"]'), (group) =>
-    Array.from(group.querySelectorAll<HTMLInputElement>('input[type="radio"]')));
+  act(() =>
+    root.render(createElement(GoToSpecialBody, { designer, data, update })),
+  );
+  const groups = Array.from(
+    host.querySelectorAll('[role="radiogroup"]'),
+    (group) =>
+      Array.from(
+        group.querySelectorAll<HTMLInputElement>('input[type="radio"]'),
+      ),
+  );
   return { groups, update };
 }
 
 describe('Go To Special radio groups', () => {
   it('keeps six distinct named groups, their localized options, selection and native Tab stops', () => {
     const { groups, update } = mountSpecial();
-    expect(groups.map((group) => group.map((radio) => radio.getAttribute('aria-label')))).toEqual([
-      [T('notes', 'Notes'), T('constants', 'Constants'), T('formulas', 'Formulas')],
-      [T('blanks', 'Blanks'), T('currentRegion', 'Current region'), T('currentArray', 'Current array'), T('objects', 'Objects')],
-      [T('rowDifferences', 'Row differences'), T('columnDifferences', 'Column differences'), T('precedents', 'Precedents'), T('dependents', 'Dependents')],
+    expect(
+      groups.map((group) =>
+        group.map((radio) => radio.getAttribute('aria-label')),
+      ),
+    ).toEqual([
+      [
+        T('notes', 'Notes'),
+        T('constants', 'Constants'),
+        T('formulas', 'Formulas'),
+      ],
+      [
+        T('blanks', 'Blanks'),
+        T('currentRegion', 'Current region'),
+        T('currentArray', 'Current array'),
+        T('objects', 'Objects'),
+      ],
+      [
+        T('rowDifferences', 'Row differences'),
+        T('columnDifferences', 'Column differences'),
+        T('precedents', 'Precedents'),
+        T('dependents', 'Dependents'),
+      ],
       [T('directOnly', 'Direct only'), T('allLevels', 'All levels')],
-      [T('lastCell', 'Last cell'), T('visibleCells', 'Visible cells only'), T('conditionalFormats', 'Conditional formats'), T('gotoDataValidation', 'Data validation')],
+      [
+        T('lastCell', 'Last cell'),
+        T('visibleCells', 'Visible cells only'),
+        T('conditionalFormats', 'Conditional formats'),
+        T('gotoDataValidation', 'Data validation'),
+      ],
       [T('all', 'All'), T('same', 'Same')],
     ]);
     expect(new Set(groups.flat().map((radio) => radio.name)).size).toBe(6);
     for (const group of groups) {
-      expect(group.every((radio) => radio.name && radio.name === group[0].name && radio.tabIndex === 0)).toBe(true);
+      expect(
+        group.every(
+          (radio) =>
+            radio.name && radio.name === group[0].name && radio.tabIndex === 0,
+        ),
+      ).toBe(true);
     }
-    expect(groups.flat().filter((radio) => radio.checked)).toEqual([groups[0][0], groups[3][0], groups[5][0]]);
+    expect(groups.flat().filter((radio) => radio.checked)).toEqual([
+      groups[0][0],
+      groups[3][0],
+      groups[5][0],
+    ]);
     expect(groups[3].every((radio) => radio.disabled)).toBe(true);
     expect(groups[5].every((radio) => radio.disabled)).toBe(true);
     act(() => groups[3][1].click());

@@ -41,16 +41,42 @@
 import { Events, type EventInfo, type ModelEvent } from '../events.ts';
 import type { Workbook } from '../workbook.ts';
 import type { Worksheet } from '../worksheet.ts';
-import { ThreadedCommentFilterType, type ThreadedComment, type ThreadedCommentManager } from '../threaded-comments.ts';
-import { findControl as findRegisteredControl, registerControl, unregisterControl } from './controls.ts';
+import {
+  ThreadedCommentFilterType,
+  type ThreadedComment,
+  type ThreadedCommentManager,
+} from '../threaded-comments.ts';
+import {
+  findControl as findRegisteredControl,
+  registerControl,
+  unregisterControl,
+} from './controls.ts';
 import { ctext, hostElement } from './threaded-comment-panel-dom.ts';
 import { panelState, type DraftCard } from './threaded-comment-panel-state.ts';
-import { createPanelHeader, createPanelScroll } from './threaded-comment-panel-layout.ts';
-import { filteredThreads, updateFilterUi } from './threaded-comment-panel-filter-state.ts';
-import { bindCommentSheet, unbindCommentSheet, detachCommentEvents, closeDocumentMenus } from './threaded-comment-panel-binding.ts';
-import { openDraftCard, postComment, hideEditorButtons } from './threaded-comment-panel-draft.ts';
+import {
+  createPanelHeader,
+  createPanelScroll,
+} from './threaded-comment-panel-layout.ts';
+import {
+  filteredThreads,
+  updateFilterUi,
+} from './threaded-comment-panel-filter-state.ts';
+import {
+  bindCommentSheet,
+  unbindCommentSheet,
+  detachCommentEvents,
+  closeDocumentMenus,
+} from './threaded-comment-panel-binding.ts';
+import {
+  openDraftCard,
+  postComment,
+  hideEditorButtons,
+} from './threaded-comment-panel-draft.ts';
 import { buildCommentCard } from './threaded-comment-card.ts';
-import { updateMentions, insertMention } from './threaded-comment-panel-mentions.ts';
+import {
+  updateMentions,
+  insertMention,
+} from './threaded-comment-panel-mentions.ts';
 import { renderPanel } from './threaded-comment-panel-render.ts';
 
 /**
@@ -75,8 +101,13 @@ export class ThreadedCommentPanel {
   private boundSheet?: Worksheet;
   private filter = ThreadedCommentFilterType.None;
   private draft?: DraftCard;
-  private changed = (): void => { this.render(); };
-  private sheetChanged = (_event: ModelEvent, _info: EventInfo): void => { this.bindSheet(); this.render(); };
+  private changed = (): void => {
+    this.render();
+  };
+  private sheetChanged = (_event: ModelEvent, _info: EventInfo): void => {
+    this.bindSheet();
+    this.render();
+  };
   private documentClosed = (event: Event): void => {
     closeDocumentMenus.call(panelState(this), event);
   };
@@ -150,7 +181,8 @@ export class ThreadedCommentPanel {
 
   /** Gets the panel for a host element or host element id; null when unknown. */
   static findControl(host: HTMLElement | string): ThreadedCommentPanel | null {
-    const element = typeof host === 'string' ? document.getElementById(host) : host;
+    const element =
+      typeof host === 'string' ? document.getElementById(host) : host;
     if (!element) return null;
     return findRegisteredControl<ThreadedCommentPanel>(element) ?? null;
   }
@@ -174,23 +206,40 @@ export class ThreadedCommentPanel {
   }
 
   /** Posts a reply (or the draft thread) from an editor element. */
-  private post(editor: HTMLElement, thread: ThreadedComment | undefined, draft: { row: number; col: number } | undefined): void {
+  private post(
+    editor: HTMLElement,
+    thread: ThreadedComment | undefined,
+    draft: { row: number; col: number } | undefined,
+  ): void {
     postComment.call(panelState(this), editor, thread, draft);
   }
 
   /** Builds one card (stored thread or draft); the trial layout: reference +
    *  "More options", per-reply avatars/names/timestamps, reply editor, menu. */
-  private buildCard(spec: { row: number; col: number; thread?: ThreadedComment; draft?: boolean }): HTMLElement {
+  private buildCard(spec: {
+    row: number;
+    col: number;
+    thread?: ThreadedComment;
+    draft?: boolean;
+  }): HTMLElement {
     return buildCommentCard.call(panelState(this), spec);
   }
 
   /** '@' mention picker (trial: user list, empty state "Couldn't find any matches"). */
-  private updateMentions(editor: HTMLElement, list: HTMLElement, hide: () => void): void {
+  private updateMentions(
+    editor: HTMLElement,
+    list: HTMLElement,
+    hide: () => void,
+  ): void {
     updateMentions.call(panelState(this), editor, list, hide);
   }
 
   /** Replace the trailing `@query` in the editor with a mention chip. */
-  private insertMention(editor: HTMLElement, userId: string, name: string): void {
+  private insertMention(
+    editor: HTMLElement,
+    userId: string,
+    name: string,
+  ): void {
     insertMention.call(panelState(this), editor, userId, name);
   }
 
@@ -201,7 +250,6 @@ export class ThreadedCommentPanel {
   private render(): void {
     renderPanel.call(panelState(this));
   }
-
 
   /**
    * Trial behaviour (probes panels46i/46j/46n): the footer always exists in the DOM; its

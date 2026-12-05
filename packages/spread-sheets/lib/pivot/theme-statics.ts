@@ -17,7 +17,9 @@ const THEMES: Record<string, PivotThemeJSON> = themesJson;
  * Per le modifiche usa un tema personalizzato invece di modificare le istanze condivise.
  */
 export class PivotTableThemes {
-  constructor() { /* static-only container, like the trial */ }
+  constructor() {
+    /* static-only container, like the trial */
+  }
 }
 
 const keys: string[] = ['light0'];
@@ -34,7 +36,7 @@ for (const key of keys) {
   const theme = new PivotTableTheme();
   theme.fromJSON(THEMES[key] ?? { name: key });
   registry.set(key, theme);
-  (asRecord(PivotTableThemes))[key] = theme;
+  asRecord(PivotTableThemes)[key] = theme;
 }
 
 /** Resolve a built-in theme by (case-insensitive) key, e.g. `medium2`. */
@@ -49,7 +51,9 @@ export function builtInPivotThemeKeys(): string[] {
 
 /** The key a theme object was registered under (undefined when it is not one
  *  of the built-in instances). */
-export function builtInPivotThemeKey(theme: PivotTableTheme): string | undefined {
+export function builtInPivotThemeKey(
+  theme: PivotTableTheme,
+): string | undefined {
   for (const [key, value] of registry) if (value === theme) return key;
   return undefined;
 }

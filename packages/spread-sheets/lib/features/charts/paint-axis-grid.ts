@@ -9,7 +9,19 @@ function hasAxisLine(model: PaintModel): boolean {
   return true;
 }
 
-export function drawValueGrid(pc: PaintContext, plot: Rect, horizontal: boolean, scale: PaintModel["scale"], majorVisible: boolean, gridColor: string, minorGrid: JsonRecord | undefined, minorColor: string, showValues: boolean, valueLabels: string[], valueFont: AxisFont): void {
+export function drawValueGrid(
+  pc: PaintContext,
+  plot: Rect,
+  horizontal: boolean,
+  scale: PaintModel['scale'],
+  majorVisible: boolean,
+  gridColor: string,
+  minorGrid: JsonRecord | undefined,
+  minorColor: string,
+  showValues: boolean,
+  valueLabels: string[],
+  valueFont: AxisFont,
+): void {
   const { ctx, model } = pc;
   // gridlines + value labels
   model.scale.ticks.forEach((tick, index) => {
@@ -18,8 +30,13 @@ export function drawValueGrid(pc: PaintContext, plot: Rect, horizontal: boolean,
       ctx.strokeStyle = gridColor;
       ctx.lineWidth = Number(model.valueAxis?.majorGridlines?.spPr?.ln?.w ?? 1);
       ctx.beginPath();
-      if (horizontal) { ctx.moveTo(plot.x + plot.width * ratio, plot.y); ctx.lineTo(plot.x + plot.width * ratio, plot.y + plot.height); }
-      else { ctx.moveTo(plot.x, plot.y + plot.height * (1 - ratio)); ctx.lineTo(plot.x + plot.width, plot.y + plot.height * (1 - ratio)); }
+      if (horizontal) {
+        ctx.moveTo(plot.x + plot.width * ratio, plot.y);
+        ctx.lineTo(plot.x + plot.width * ratio, plot.y + plot.height);
+      } else {
+        ctx.moveTo(plot.x, plot.y + plot.height * (1 - ratio));
+        ctx.lineTo(plot.x + plot.width, plot.y + plot.height * (1 - ratio));
+      }
       ctx.stroke();
     }
     if (minorGrid) {
@@ -30,8 +47,13 @@ export function drawValueGrid(pc: PaintContext, plot: Rect, horizontal: boolean,
         ctx.strokeStyle = minorColor;
         ctx.lineWidth = Number(minorGrid?.spPr?.ln?.w ?? 1);
         ctx.beginPath();
-        if (horizontal) { ctx.moveTo(plot.x + plot.width * mr, plot.y); ctx.lineTo(plot.x + plot.width * mr, plot.y + plot.height); }
-        else { ctx.moveTo(plot.x, plot.y + plot.height * (1 - mr)); ctx.lineTo(plot.x + plot.width, plot.y + plot.height * (1 - mr)); }
+        if (horizontal) {
+          ctx.moveTo(plot.x + plot.width * mr, plot.y);
+          ctx.lineTo(plot.x + plot.width * mr, plot.y + plot.height);
+        } else {
+          ctx.moveTo(plot.x, plot.y + plot.height * (1 - mr));
+          ctx.lineTo(plot.x + plot.width, plot.y + plot.height * (1 - mr));
+        }
         ctx.stroke();
       }
     }
@@ -41,11 +63,19 @@ export function drawValueGrid(pc: PaintContext, plot: Rect, horizontal: boolean,
       if (horizontal) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'top';
-        ctx.fillText(valueLabels[index], plot.x + plot.width * ratio, plot.y + plot.height + 4);
+        ctx.fillText(
+          valueLabels[index],
+          plot.x + plot.width * ratio,
+          plot.y + plot.height + 4,
+        );
       } else {
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
-        ctx.fillText(valueLabels[index], plot.x - 6, plot.y + plot.height * (1 - ratio));
+        ctx.fillText(
+          valueLabels[index],
+          plot.x - 6,
+          plot.y + plot.height * (1 - ratio),
+        );
       }
     }
   });

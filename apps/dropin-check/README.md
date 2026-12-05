@@ -48,7 +48,11 @@ nome completo del pacchetto di riferimento già importato nella tua app
 (stesso suffisso):
 
 ```json
-{ "dependencies": { "<spread-sheets esistente>": "npm:@sheetsmith/spread-sheets@^0.1.0" } }
+{
+  "dependencies": {
+    "<spread-sheets esistente>": "npm:@sheetsmith/spread-sheets@^0.1.0"
+  }
+}
 ```
 
 npm non accetta un alias `npm:` verso un tarball locale
@@ -56,7 +60,11 @@ npm non accetta un alias `npm:` verso un tarball locale
 Il gate utilizza invece una dipendenza `file:`:
 
 ```json
-{ "dependencies": { "<spread-sheets esistente>": "file:.probe/t52/tarballs/sheetsmith-spread-sheets-0.1.1.tgz" } }
+{
+  "dependencies": {
+    "<spread-sheets esistente>": "file:.probe/t52/tarballs/sheetsmith-spread-sheets-0.1.1.tgz"
+  }
+}
 ```
 
 La chiave della dipendenza, il contenuto dei pacchetti e i percorsi degli
@@ -66,19 +74,19 @@ import sono identici. Il gate verifica tutto tranne la risoluzione dal registry.
 
 Nei percorsi usa sempre il nome effettivamente installato come alias.
 
-| Scenario | Che cosa verifica | Gate |
-| --- | --- | --- |
-| `a-vite-core` | Vite + TypeScript, import namespace del core e CSS del tema | Sì |
-| `b-vite-react` | `<SpreadSheets><Worksheet><Column/></Worksheet></SpreadSheets>` | Sì |
-| `c-vite-designer` | `new GC.Spread.Sheets.Designer.Designer(host)` con import del Designer e delle risorse inglesi | Sì |
-| `d-cjs-node` | CommonJS: `require()` del core in Node e bundle della stessa entry per il browser | Sì |
-| `e-umd-script` | `<script>` con `dist/gc.spread.sheets.all.min.js`, `window.GC` e plugin I/O | Sì |
-| `f-umd-react` | Wrapper React con React e ReactDOM 18 UMD | Sì |
-| `c-umd-ours` | Designer tramite script tag (`window.GC`) | Sì |
-| `g-vite-barcode` | Core e add-on barcode via alias, formula `=BC_QRCODE("x")` | Sì |
-| `h-vite-addons` | Core e add-on I/O, barcode, charts, shapes, print, pdf, languagepackages, ganttsheet, pivot, reportsheet, slicers e tablesheet; verifica grafici, forme, slicer, pivot e anteprima di stampa | Sì |
-| `g-vite-barcode-official`, `h-vite-addons-official` | Stesso codice con i pacchetti di riferimento | Solo confronto |
-| `e-umd-official`, `b-vite-react-official`, `f-umd-react-official`, `c-vite-designer-official`, `c-umd-official` | Stessa pagina/app con la versione di prova di riferimento (watermark, senza licenza) | Solo confronto |
+| Scenario                                                                                                        | Che cosa verifica                                                                                                                                                                            | Gate           |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------- |
+| `a-vite-core`                                                                                                   | Vite + TypeScript, import namespace del core e CSS del tema                                                                                                                                  | Sì             |
+| `b-vite-react`                                                                                                  | `<SpreadSheets><Worksheet><Column/></Worksheet></SpreadSheets>`                                                                                                                              | Sì             |
+| `c-vite-designer`                                                                                               | `new GC.Spread.Sheets.Designer.Designer(host)` con import del Designer e delle risorse inglesi                                                                                               | Sì             |
+| `d-cjs-node`                                                                                                    | CommonJS: `require()` del core in Node e bundle della stessa entry per il browser                                                                                                            | Sì             |
+| `e-umd-script`                                                                                                  | `<script>` con `dist/gc.spread.sheets.all.min.js`, `window.GC` e plugin I/O                                                                                                                  | Sì             |
+| `f-umd-react`                                                                                                   | Wrapper React con React e ReactDOM 18 UMD                                                                                                                                                    | Sì             |
+| `c-umd-ours`                                                                                                    | Designer tramite script tag (`window.GC`)                                                                                                                                                    | Sì             |
+| `g-vite-barcode`                                                                                                | Core e add-on barcode via alias, formula `=BC_QRCODE("x")`                                                                                                                                   | Sì             |
+| `h-vite-addons`                                                                                                 | Core e add-on I/O, barcode, charts, shapes, print, pdf, languagepackages, ganttsheet, pivot, reportsheet, slicers e tablesheet; verifica grafici, forme, slicer, pivot e anteprima di stampa | Sì             |
+| `g-vite-barcode-official`, `h-vite-addons-official`                                                             | Stesso codice con i pacchetti di riferimento                                                                                                                                                 | Solo confronto |
+| `e-umd-official`, `b-vite-react-official`, `f-umd-react-official`, `c-vite-designer-official`, `c-umd-official` | Stessa pagina/app con la versione di prova di riferimento (watermark, senza licenza)                                                                                                         | Solo confronto |
 
 Gli identificatori degli scenari sono quelli dello script, non nomi di pacchetti.
 Lo script verifica i dati del foglio, le formule, i grafici, il rendering canvas
@@ -96,7 +104,7 @@ Registra screenshot e percorsi risolti dei pacchetti in
   gli scenari funzionanti riportavano 155.022–167.931 pixel, contro 0 in assenza di disegno.
 - Il Designer ha un gate strutturale: almeno un `.gc-designer-container`,
   un canvas, 8 dei 9 tab del ribbon (`File Home Insert Page Layout Formulas
-  Data Review View Settings`, letti con `innerText`), 100 comandi registrati
+Data Review View Settings`, letti con `innerText`), 100 comandi registrati
   e l'etichetta `Bold` nelle risorse. Il numero di controlli, canvas e comandi
   viene registrato per confronto, non è una soglia di equivalenza visiva.
 - Le esecuzioni con i pacchetti di riferimento non sono vincolanti:

@@ -27,9 +27,16 @@ declare module './formatter-general.ts' {
 
 // Install extracted methods once, preserving their class descriptors and original order.
 export function installFormatterMethods(prototype: object): void {
-  for (const methods of [renderMethods, parseMethods, localizationMethods, parseNumberMethods, parseDateMethods]) {
+  for (const methods of [
+    renderMethods,
+    parseMethods,
+    localizationMethods,
+    parseNumberMethods,
+    parseDateMethods,
+  ]) {
     const descriptors = Object.getOwnPropertyDescriptors(methods);
-    for (const descriptor of Object.values(descriptors)) descriptor.enumerable = false;
+    for (const descriptor of Object.values(descriptors))
+      descriptor.enumerable = false;
     Object.defineProperties(prototype, descriptors);
   }
 }

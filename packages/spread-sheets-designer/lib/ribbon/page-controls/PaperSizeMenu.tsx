@@ -10,8 +10,17 @@ export const PaperSizeMenu: FC = () => {
   const current = currentPaperName(designer.getWorkbook().getActiveSheet());
   return (
     <Flex vertical gap="small">
-      {PAPER_ITEMS.map(item => <PaperSizeOption key={item.text} name={item.text} size={item.size}
-        selected={item.text === current && (item.text !== 'Letter' || designer._paperTouched)} />)}
+      {PAPER_ITEMS.map((item) => (
+        <PaperSizeOption
+          key={item.text}
+          name={item.text}
+          size={item.size}
+          selected={
+            item.text === current &&
+            (item.text !== 'Letter' || designer._paperTouched)
+          }
+        />
+      ))}
     </Flex>
   );
 };

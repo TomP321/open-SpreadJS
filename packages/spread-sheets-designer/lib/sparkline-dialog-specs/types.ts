@@ -18,4 +18,5 @@ export interface SparkDialogSpec {
   args: (values: Record<string, string>) => string[];
 }
 
-export const raw = (values: Record<string, string>, key: string): string => String(values[key] ?? '');
+export const raw = (values: Record<string, string>, key: string): string =>
+  String(values[key] ?? '');

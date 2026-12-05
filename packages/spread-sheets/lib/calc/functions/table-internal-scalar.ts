@@ -1,8 +1,20 @@
-import { Value, ReferenceValue, CalcArray, CalcError, isError, error, ErrorCode } from '../values.ts';
+import {
+  Value,
+  ReferenceValue,
+  CalcArray,
+  CalcError,
+  isError,
+  error,
+  ErrorCode,
+} from '../values.ts';
 import { Args } from '../evaluate.ts';
 
 export function isReference(value: Value): boolean {
-  return value instanceof ReferenceValue || value instanceof CalcArray || Array.isArray(value);
+  return (
+    value instanceof ReferenceValue ||
+    value instanceof CalcArray ||
+    Array.isArray(value)
+  );
 }
 
 /** Evaluate an argument; thrown errors become error values. TASK 124 (measured): the trial's
@@ -29,9 +41,11 @@ type Coerced = { ok: true; value: Value } | { ok: false; error: CalcError };
 export function textScalar(args: Args, index: number): Coerced {
   const value = argValue(args, index);
   if (isError(value)) return { ok: false, error: value };
-  if (isReference(value) || value === null) return { ok: false, error: error(ErrorCode.value) };
+  if (isReference(value) || value === null)
+    return { ok: false, error: error(ErrorCode.value) };
   if (typeof value === 'string') return { ok: true, value };
-  if (typeof value === 'number' || typeof value === 'boolean') return { ok: true, value };
+  if (typeof value === 'number' || typeof value === 'boolean')
+    return { ok: true, value };
   return { ok: false, error: error(ErrorCode.value) };
 }
 

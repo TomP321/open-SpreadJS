@@ -12,13 +12,18 @@ function conditionFor(text: string): Condition {
   });
 }
 
-export function tableSlicerDataGetSelectedIndexes(receiver: TableSlicerData, columnName: string): number[] | null {
+export function tableSlicerDataGetSelectedIndexes(
+  receiver: TableSlicerData,
+  columnName: string,
+): number[] | null {
   const state = receiver;
   const colIndex = state.tableColumnIndex(columnName);
   if (colIndex < 0) return null;
   const items = state.rowFilter()?.getFilterItems(colIndex) ?? [];
   if (!items.length) return null;
-  const expected = items.map(item => String(item.toJSON().expected ?? '').toLowerCase());
+  const expected = items.map((item) =>
+    String(item.toJSON().expected ?? '').toLowerCase(),
+  );
   const out: number[] = [];
   state.getExclusiveData(columnName).forEach((text, index) => {
     if (expected.includes(displayTextOf(text).toLowerCase())) out.push(index);
@@ -26,14 +31,19 @@ export function tableSlicerDataGetSelectedIndexes(receiver: TableSlicerData, col
   return out;
 }
 
-export function tableSlicerDataSyncToTable(receiver: TableSlicerData, columnName: string): void {
+export function tableSlicerDataSyncToTable(
+  receiver: TableSlicerData,
+  columnName: string,
+): void {
   const state = receiver;
   const filter = state.rowFilter();
   const colIndex = state.tableColumnIndex(columnName);
   if (!filter || colIndex < 0) return;
   const texts = state.getExclusiveData(columnName);
   const selected = state.getFilteredIndexes(columnName);
-  const conditions = selected.map((index: number) => conditionFor(texts[index]));
+  const conditions = selected.map((index: number) =>
+    conditionFor(texts[index]),
+  );
   if (selected.length && selected.length < texts.length) {
     filter.addFilterItem(colIndex, conditions);
     filter.filter(colIndex);
@@ -43,7 +53,10 @@ export function tableSlicerDataSyncToTable(receiver: TableSlicerData, columnName
   }
 }
 
-export function tableSlicerDataClearFromTable(receiver: TableSlicerData, columnName: string): void {
+export function tableSlicerDataClearFromTable(
+  receiver: TableSlicerData,
+  columnName: string,
+): void {
   const state = receiver;
   const filter = state.rowFilter();
   const colIndex = state.tableColumnIndex(columnName);

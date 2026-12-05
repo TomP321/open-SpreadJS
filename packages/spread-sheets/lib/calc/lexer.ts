@@ -52,7 +52,13 @@ export class Lexer {
       token.end = this.pos;
       this.tokens.push(token);
     }
-    this.tokens.push({ type: 'end', text: '', start: this.pos, end: this.pos, wsBefore: ws });
+    this.tokens.push({
+      type: 'end',
+      text: '',
+      start: this.pos,
+      end: this.pos,
+      wsBefore: ws,
+    });
     return this.tokens;
   }
   declare private scan: () => Token;
@@ -73,14 +79,34 @@ export class Lexer {
 // descriptors and avoiding per-instance allocations or extra calls in the hot path.
 Object.defineProperties(Lexer.prototype, {
   scan: { value: scan, writable: true, configurable: true },
-  hasRowRangeStart: { value: hasRowRangeStart, writable: true, configurable: true },
-  hasColumnRangeStart: { value: hasColumnRangeStart, writable: true, configurable: true },
+  hasRowRangeStart: {
+    value: hasRowRangeStart,
+    writable: true,
+    configurable: true,
+  },
+  hasColumnRangeStart: {
+    value: hasColumnRangeStart,
+    writable: true,
+    configurable: true,
+  },
   scanString: { value: scanString, writable: true, configurable: true },
-  scanQuotedSheet: { value: scanQuotedSheet, writable: true, configurable: true },
-  scanSheetPrefix: { value: scanSheetPrefix, writable: true, configurable: true },
+  scanQuotedSheet: {
+    value: scanQuotedSheet,
+    writable: true,
+    configurable: true,
+  },
+  scanSheetPrefix: {
+    value: scanSheetPrefix,
+    writable: true,
+    configurable: true,
+  },
   scanNumber: { value: scanNumber, writable: true, configurable: true },
   scanRowRange: { value: scanRowRange, writable: true, configurable: true },
-  scanColumnRange: { value: scanColumnRange, writable: true, configurable: true },
+  scanColumnRange: {
+    value: scanColumnRange,
+    writable: true,
+    configurable: true,
+  },
   scanCellRef: { value: scanCellRef, writable: true, configurable: true },
   scanR1C1: { value: scanR1C1, writable: true, configurable: true },
   scanIdent: { value: scanIdent, writable: true, configurable: true },

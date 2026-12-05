@@ -18,13 +18,19 @@ stubCanvas2d();
 
 function attached(width = 500, height = 320) {
   const host = document.createElement('div');
-  Object.defineProperties(host, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+  Object.defineProperties(host, {
+    clientWidth: { configurable: true, value: width },
+    clientHeight: { configurable: true, value: height },
+  });
   document.body.append(host);
   const wb = new Workbook(host);
   const sheet = wb.getActiveSheet();
   const view = wb._renderer();
   if (view) {
-    Object.defineProperties(view.root, { clientWidth: { configurable: true, value: width }, clientHeight: { configurable: true, value: height } });
+    Object.defineProperties(view.root, {
+      clientWidth: { configurable: true, value: width },
+      clientHeight: { configurable: true, value: height },
+    });
     view.layout();
     view.computeSlots();
   }
@@ -35,7 +41,9 @@ describe('Worksheet collection/data properties (stubs entry burned)', () => {
   it('autoGenerateColumns answers the trial default true on the instance', () => {
     const { sheet } = attached();
     expect(sheet.autoGenerateColumns).toBe(true);
-    expect(Object.getOwnPropertyDescriptor(sheet, 'autoGenerateColumns')).toBeDefined();
+    expect(
+      Object.getOwnPropertyDescriptor(sheet, 'autoGenerateColumns'),
+    ).toBeDefined();
   });
   it('cellStates exposes the CellStateManager', () => {
     const { sheet } = attached();
@@ -71,7 +79,12 @@ describe('Worksheet collection/data properties (stubs entry burned)', () => {
   });
   it('defaults holds the trial sheet defaults', () => {
     const { sheet } = attached();
-    expect(sheet.defaults).toMatchObject({ rowHeight: 20, colWidth: 62, colHeaderRowHeight: 20, rowHeaderColWidth: 40 });
+    expect(sheet.defaults).toMatchObject({
+      rowHeight: 20,
+      colWidth: 62,
+      colHeaderRowHeight: 20,
+      rowHeaderColWidth: 40,
+    });
   });
   it('floatingObjects exposes the anchor collection', () => {
     const { sheet } = attached();
@@ -115,7 +128,9 @@ describe('Worksheet collection/data properties (stubs entry burned)', () => {
   });
   it('threadedComments exposes the threaded-comment manager', () => {
     const { sheet } = attached();
-    expect(sheet.threadedComments).toBeInstanceOf(SS.ThreadedComments.ThreadedCommentManager);
+    expect(sheet.threadedComments).toBeInstanceOf(
+      SS.ThreadedComments.ThreadedCommentManager,
+    );
   });
 });
 
@@ -129,20 +144,30 @@ describe('Worksheet methods: add*/apply*/auto* (stubs entry burned)', () => {
   it('addCustomFunction registers a CalcEngine function readable via getCustomFunction', () => {
     const { sheet, wb } = attached();
     class Half extends GC.Spread.CalcEngine.Functions.Function {
-      constructor() { super('half', 1, 1); }
-      evaluate(x: unknown): number { return Number(x) / 2; }
+      constructor() {
+        super('half', 1, 1);
+      }
+      evaluate(x: unknown): number {
+        return Number(x) / 2;
+      }
     }
     sheet.addCustomFunction(new Half());
     sheet.setFormula(0, 0, '=half(10)');
     wb.calculate();
     expect(sheet.getValue(0, 0)).toBe(5);
-    expect((sheet.getCustomFunction('half') as { name: string }).name).toBe('half');
+    expect((sheet.getCustomFunction('half') as { name: string }).name).toBe(
+      'half',
+    );
   });
   it('addCustomName registers a named range readable via getCustomName', () => {
     const { sheet } = attached();
     sheet.addCustomName('MYNAME', 'A1:B2', 0, 0);
     const name = sheet.getCustomName('MYNAME');
-    expect([name.getName(), name.getRow(), name.getColumn()]).toEqual(['MYNAME', 0, 0]);
+    expect([name.getName(), name.getRow(), name.getColumn()]).toEqual([
+      'MYNAME',
+      0,
+      0,
+    ]);
   });
   it('addNamedStyle stores a style retrievable by name', () => {
     const { sheet } = attached();
@@ -161,12 +186,19 @@ describe('Worksheet methods: add*/apply*/auto* (stubs entry burned)', () => {
     const { sheet } = attached();
     sheet.addSelection(1, 1, 2, 2);
     const last = sheet.getSelections().at(-1)!;
-    expect([last.row, last.col, last.rowCount, last.colCount]).toEqual([1, 1, 2, 2]);
+    expect([last.row, last.col, last.rowCount, last.colCount]).toEqual([
+      1, 1, 2, 2,
+    ]);
   });
   it('addSpan merges a cell block and getSpan reads it back', () => {
     const { sheet } = attached();
     sheet.addSpan(0, 0, 2, 2);
-    expect(sheet.getSpan(0, 0)).toMatchObject({ row: 0, col: 0, rowCount: 2, colCount: 2 });
+    expect(sheet.getSpan(0, 0)).toMatchObject({
+      row: 0,
+      col: 0,
+      rowCount: 2,
+      colCount: 2,
+    });
   });
   it('addSpans merges several blocks at once', () => {
     const { sheet } = attached();
@@ -197,7 +229,13 @@ describe('Worksheet methods: add*/apply*/auto* (stubs entry burned)', () => {
     const { sheet } = attached();
     expect(sheet.autoMerge(new Range(0, 0, 2, 1))).toBeUndefined();
     expect(sheet.autoMerge()).toEqual([
-      { range: { row: 0, col: 0, rowCount: 2, colCount: 1 }, direction: 1, mode: 0, sheetArea: 3, selectionMode: 0 },
+      {
+        range: { row: 0, col: 0, rowCount: 2, colCount: 1 },
+        direction: 1,
+        mode: 0,
+        sheetArea: 3,
+        selectionMode: 0,
+      },
     ]);
   });
 });
@@ -220,26 +258,40 @@ describe('Worksheet methods: background/bind*/clear*/copyTo/currentTheme (stubs 
     const { sheet } = attached();
     sheet.setDataSource([{ a: 1, b: 'x' }]);
     sheet.bindColumn(0, 'a');
-    expect([sheet.getDataColumnName(0), sheet.getDataItem(0)]).toEqual(['a', { a: 1, b: 'x' }]);
+    expect([sheet.getDataColumnName(0), sheet.getDataItem(0)]).toEqual([
+      'a',
+      { a: 1, b: 'x' },
+    ]);
   });
   it('bindColumns binds several data fields at once', () => {
     const { sheet } = attached();
     sheet.setDataSource([{ a: 1, b: 'x' }]);
     sheet.bindColumns([{ name: 'a' }, { name: 'b' }]);
-    expect([sheet.getDataColumnName(0), sheet.getDataColumnName(1)]).toEqual(['a', 'b']);
+    expect([sheet.getDataColumnName(0), sheet.getDataColumnName(1)]).toEqual([
+      'a',
+      'b',
+    ]);
   });
   it('clear removes the requested storage of the range', () => {
     const { sheet } = attached();
     sheet.setValue(0, 0, 1);
     sheet.setFormula(0, 1, '=1+1');
-    sheet.clear(0, 0, 1, 2, SheetArea.viewport, GC.Spread.Sheets.StorageType.data);
+    sheet.clear(
+      0,
+      0,
+      1,
+      2,
+      SheetArea.viewport,
+      GC.Spread.Sheets.StorageType.data,
+    );
     expect(sheet.getValue(0, 0)).toBeNull();
     expect(sheet.getFormula(0, 1)).toBeNull();
   });
   it('clearCustomFunctions drops the registered functions', () => {
     const { sheet } = attached();
     const fn = new GC.Spread.CalcEngine.Functions.Function('f1', 1, 1);
-    (fn as unknown as { execute: (_c: unknown, v: number) => number }).execute = (_c, v) => v;
+    (fn as unknown as { execute: (_c: unknown, v: number) => number }).execute =
+      (_c, v) => v;
     sheet.addCustomFunction(fn);
     sheet.clearCustomFunctions();
     expect(sheet.getCustomFunction('f1')).toBeUndefined();
@@ -305,9 +357,15 @@ describe('Worksheet methods: delete*/editor*/fill/from/frozen* (stubs entry burn
     const { sheet } = attached();
     sheet.setArray(0, 0, [[5, 7]]);
     sheet.fillAuto(new Range(0, 0, 1, 2), new Range(0, 0, 3, 2), {
-      fillType: GC.Spread.Sheets.Fill.FillType.auto, series: GC.Spread.Sheets.Fill.FillSeries.column, direction: GC.Spread.Sheets.Fill.FillDirection.down,
+      fillType: GC.Spread.Sheets.Fill.FillType.auto,
+      series: GC.Spread.Sheets.Fill.FillSeries.column,
+      direction: GC.Spread.Sheets.Fill.FillDirection.down,
     });
-    expect([sheet.getValue(1, 0), sheet.getValue(2, 0), sheet.getValue(1, 1)]).toEqual([6, 7, 8]);
+    expect([
+      sheet.getValue(1, 0),
+      sheet.getValue(2, 0),
+      sheet.getValue(1, 1),
+    ]).toEqual([6, 7, 8]);
   });
   it('fromJSON restores a previously exported sheet state', () => {
     const { sheet } = attached();
@@ -357,7 +415,9 @@ describe('Worksheet methods: getActive*/getArray/getBinding*/getCell* (stubs ent
   it('getActualStyle resolves the effective style of a cell', () => {
     const { sheet } = attached();
     sheet.setStyle(0, 0, new Style({ backColor: '#ff0000' }));
-    expect(sheet.getActualStyle(0, 0, SheetArea.viewport)?.backColor).toBe('#ff0000');
+    expect(sheet.getActualStyle(0, 0, SheetArea.viewport)?.backColor).toBe(
+      '#ff0000',
+    );
   });
   it('getAltText reads the cell alt text set via setAltText', () => {
     const { sheet } = attached();
@@ -366,16 +426,29 @@ describe('Worksheet methods: getActive*/getArray/getBinding*/getCell* (stubs ent
   });
   it('getArray reads a rectangular block of values', () => {
     const { sheet } = attached();
-    sheet.setArray(1, 1, [[1, 2], [3, 4]]);
-    expect(sheet.getArray(1, 1, 2, 2)).toEqual([[1, 2], [3, 4]]);
+    sheet.setArray(1, 1, [
+      [1, 2],
+      [3, 4],
+    ]);
+    expect(sheet.getArray(1, 1, 2, 2)).toEqual([
+      [1, 2],
+      [3, 4],
+    ]);
   });
   it('getBindingPath reads cell-level bindings set via setBindingPath', () => {
     const { sheet } = attached();
-    const source = new GC.Spread.Sheets.Bindings.CellBindingSource({ name: 'Wang', address: { postcode: '710075' } });
+    const source = new GC.Spread.Sheets.Bindings.CellBindingSource({
+      name: 'Wang',
+      address: { postcode: '710075' },
+    });
     sheet.setBindingPath(0, 0, 'name');
     sheet.setBindingPath(3, 3, 'address.postcode');
     sheet.setDataSource(source);
-    expect([sheet.getBindingPath(0, 0), sheet.getBindingPath(3, 3), sheet.getValue(0, 0)]).toEqual(['name', 'address.postcode', 'Wang']);
+    expect([
+      sheet.getBindingPath(0, 0),
+      sheet.getBindingPath(3, 3),
+      sheet.getValue(0, 0),
+    ]).toEqual(['name', 'address.postcode', 'Wang']);
   });
   it('getCell answers the cell accessor object for the coordinates', () => {
     const { sheet } = attached();
@@ -394,7 +467,9 @@ describe('Worksheet methods: getActive*/getArray/getBinding*/getCell* (stubs ent
     const checkbox = new GC.Spread.Sheets.CellTypes.CheckBox();
     sheet.setCellType(1, 0, checkbox);
     expect(sheet.getCellType(1, 0)).toBe(checkbox);
-    expect((sheet.getCellType(0, 0) as { typeName: string }).typeName).toBe('1');
+    expect((sheet.getCellType(0, 0) as { typeName: string }).typeName).toBe(
+      '1',
+    );
   });
 });
 
@@ -431,14 +506,21 @@ describe('Worksheet methods: getColumn*/getCsv/getCustom* (stubs entry burned)',
   });
   it('getCsv exports a rectangular range with the trial default delimiters', () => {
     const { sheet } = attached();
-    sheet.setArray(0, 0, [[1, 'a,b'], [true, '']]);
+    sheet.setArray(0, 0, [
+      [1, 'a,b'],
+      [true, ''],
+    ]);
     expect(sheet.getCsv(0, 0, 2, 2)).toBe('"1"\t"a,b"\r\n"TRUE"\t""\r\n');
   });
   it('getCustomFunction answers the registered function object (undefined after removal)', () => {
     const { sheet } = attached();
     class F1 extends GC.Spread.CalcEngine.Functions.Function {
-      constructor() { super('f1', 1, 1); }
-      evaluate(x: unknown): number { return Number(x); }
+      constructor() {
+        super('f1', 1, 1);
+      }
+      evaluate(x: unknown): number {
+        return Number(x);
+      }
     }
     sheet.addCustomFunction(new F1());
     expect((sheet.getCustomFunction('f1') as { name: string }).name).toBe('f1');
@@ -450,7 +532,10 @@ describe('Worksheet methods: getColumn*/getCsv/getCustom* (stubs entry burned)',
     sheet.addCustomName('FIRST', 'A1:B2', 0, 0);
     sheet.addCustomName('NAMEN', 'B1:B2', 0, 0);
     expect(sheet.getCustomName('FIRST').getName()).toBe('FIRST');
-    expect(sheet.getCustomNames().map(n => n.getName())).toEqual(['FIRST', 'NAMEN']);
+    expect(sheet.getCustomNames().map((n) => n.getName())).toEqual([
+      'FIRST',
+      'NAMEN',
+    ]);
     expect(sheet.removeCustomName('FIRST')).toBeUndefined();
     expect(sheet.getCustomNames().length).toBe(1);
   });
@@ -477,7 +562,8 @@ describe('Worksheet methods: getData*/getDefault*/getDeleted/getDependents/getDi
   });
   it('getDataValidator answers the validator installed by setDataValidator', () => {
     const sheet = new Workbook().getActiveSheet();
-    const validator = GC.Spread.Sheets.DataValidation.createListValidator('A,B,C');
+    const validator =
+      GC.Spread.Sheets.DataValidation.createListValidator('A,B,C');
     sheet.setDataValidator(0, 0, validator);
     expect(sheet.getDataValidator(0, 0)).toBe(validator);
   });
@@ -496,7 +582,10 @@ describe('Worksheet methods: getData*/getDefault*/getDeleted/getDependents/getDi
   it('getDeletedRows lists rows removed by deleteRows', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.deleteRows(2, 2);
-    expect(sheet.getDeletedRows()).toEqual([{ row: 2, originalItem: null }, { row: 3, originalItem: null }]);
+    expect(sheet.getDeletedRows()).toEqual([
+      { row: 2, originalItem: null },
+      { row: 3, originalItem: null },
+    ]);
   });
   it('getDependents answers the cells whose formulas reference the given cell', () => {
     const { sheet, wb } = attached();
@@ -504,13 +593,17 @@ describe('Worksheet methods: getData*/getDefault*/getDeleted/getDependents/getDi
     sheet.setFormula(0, 1, '=A1');
     wb.calculate();
     const deps = sheet.getDependents(0, 0);
-    expect(deps).toEqual([{ row: 0, col: 1, rowCount: 1, colCount: 1, sheetName: sheet.name() }]);
+    expect(deps).toEqual([
+      { row: 0, col: 1, rowCount: 1, colCount: 1, sheetName: sheet.name() },
+    ]);
   });
   it('getDirtyCells reports the recorded value changes', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setValue(0, 0, 1);
     const dirty = sheet.getDirtyCells();
-    expect(dirty.some(c => c.row === 0 && c.col === 0 && c.newValue === 1)).toBe(true);
+    expect(
+      dirty.some((c) => c.row === 0 && c.col === 0 && c.newValue === 1),
+    ).toBe(true);
   });
   it('getDirtyRows reports the rows touched by changes', () => {
     const sheet = new Workbook().getActiveSheet();
@@ -538,7 +631,10 @@ describe('Worksheet methods: getData*/getDefault*/getDeleted/getDependents/getDi
   it('getHyperlink answers the hyperlink set via setHyperlink', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setHyperlink(0, 0, { url: 'https://example.com', tooltip: 'go' });
-    expect(sheet.getHyperlink(0, 0)).toMatchObject({ url: 'https://example.com', tooltip: 'go' });
+    expect(sheet.getHyperlink(0, 0)).toMatchObject({
+      url: 'https://example.com',
+      tooltip: 'go',
+    });
   });
   it('getId answers the stable per-sheet identity string', () => {
     const sheet = new Workbook().getActiveSheet();
@@ -548,7 +644,10 @@ describe('Worksheet methods: getData*/getDefault*/getDeleted/getDependents/getDi
   it('getInsertRows lists rows added by addRows', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.addRows(0, 2);
-    expect(sheet.getInsertRows()).toEqual([{ row: 0, item: null }, { row: 1, item: null }]);
+    expect(sheet.getInsertRows()).toEqual([
+      { row: 0, item: null },
+      { row: 1, item: null },
+    ]);
   });
   it('getNamedStyle answers the style registered via addNamedStyle', () => {
     const sheet = new Workbook().getActiveSheet();
@@ -563,7 +662,7 @@ describe('Worksheet methods: getData*/getDefault*/getDeleted/getDependents/getDi
     const style = new Style();
     style.name = 'named2';
     sheet.addNamedStyle(style);
-    expect(sheet.getNamedStyles().map(s => s.name)).toEqual(['named2']);
+    expect(sheet.getNamedStyles().map((s) => s.name)).toEqual(['named2']);
   });
   it('getParent answers the owning workbook', () => {
     const { sheet, wb } = attached();
@@ -574,11 +673,15 @@ describe('Worksheet methods: getData*/getDefault*/getDeleted/getDependents/getDi
     sheet.setValue(0, 0, 1);
     sheet.setFormula(0, 1, '=A1');
     wb.calculate();
-    expect(sheet.getPrecedents(0, 1)).toEqual([{ row: 0, col: 0, rowCount: 1, colCount: 1, sheetName: sheet.name() }]);
+    expect(sheet.getPrecedents(0, 1)).toEqual([
+      { row: 0, col: 0, rowCount: 1, colCount: 1, sheetName: sheet.name() },
+    ]);
   });
   it('getRange answers a CellRange for the coordinates and the trial Range object', () => {
     const sheet = new Workbook().getActiveSheet();
-    expect(sheet.getRange(0, 0, 2, 2)).toBeInstanceOf(GC.Spread.Sheets.CellRange);
+    expect(sheet.getRange(0, 0, 2, 2)).toBeInstanceOf(
+      GC.Spread.Sheets.CellRange,
+    );
     const wide = sheet.getRange(-1, 1, -1, 1);
     expect([wide.row, wide.rowCount]).toEqual([-1, -1]);
   });
@@ -615,23 +718,43 @@ describe('Worksheet methods: getData*/getDefault*/getDeleted/getDependents/getDi
   it('getSelections answers the selection ranges (addSelection/setSelection feed them)', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setSelection(1, 1, 2, 2);
-    expect(sheet.getSelections()).toEqual([{ row: 1, col: 1, rowCount: 2, colCount: 2 }]);
+    expect(sheet.getSelections()).toEqual([
+      { row: 1, col: 1, rowCount: 2, colCount: 2 },
+    ]);
   });
   it('getSortState mirrors the last sortRange call', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setArray(0, 0, [[3], [1]]);
-    expect(sheet.sortRange(0, 0, 2, 1, true, [{ index: 0, ascending: true }])).toBe(true);
-    expect(sheet.getSortState()).toEqual({ row: 0, col: 0, rowCount: 2, colCount: 1, byRow: true, sortConditions: [{ index: 0, ascending: true }] });
+    expect(
+      sheet.sortRange(0, 0, 2, 1, true, [{ index: 0, ascending: true }]),
+    ).toBe(true);
+    expect(sheet.getSortState()).toEqual({
+      row: 0,
+      col: 0,
+      rowCount: 2,
+      colCount: 1,
+      byRow: true,
+      sortConditions: [{ index: 0, ascending: true }],
+    });
   });
   it('getSpans lists the merged spans (addSpan/addSpans/removeSpan manage them)', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.addSpan(0, 0, 2, 2);
-    expect(sheet.getSpans()).toEqual([{ row: 0, col: 0, rowCount: 2, colCount: 2 }]);
+    expect(sheet.getSpans()).toEqual([
+      { row: 0, col: 0, rowCount: 2, colCount: 2 },
+    ]);
   });
   it('getSparkline answers the sparkline cell info set via setSparkline', () => {
     const { sheet, wb } = attached();
     sheet.setArray(0, 0, [[1, 2, 3]]);
-    sheet.setSparkline(1, 0, 'A1:C1', 0, 0, new SparklineSetting({ showMarkers: true }));
+    sheet.setSparkline(
+      1,
+      0,
+      'A1:C1',
+      0,
+      0,
+      new SparklineSetting({ showMarkers: true }),
+    );
     wb.calculate();
     const sparkline = sheet.getSparkline(1, 0);
     expect([sparkline!.row, sparkline!.column]).toEqual([1, 0]);
@@ -658,14 +781,20 @@ describe('Worksheet methods: getData*/getDefault*/getDeleted/getDependents/getDi
   it('getText answers the display text of a formatted value', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setValue(0, 0, 1234.5);
-    sheet.setFormatter(0, 0, new GC.Spread.Formatter.GeneralFormatter('#,##0.00'));
+    sheet.setFormatter(
+      0,
+      0,
+      new GC.Spread.Formatter.GeneralFormatter('#,##0.00'),
+    );
     expect(sheet.getText(0, 0)).toBe('1,234.50');
   });
   it('getUsedRange answers null for an empty sheet and the used block for a storage type', () => {
     const sheet = new Workbook().getActiveSheet();
     expect(sheet.getUsedRange()).toBeNull();
     sheet.setValue(1, 1, 1);
-    expect(sheet.getUsedRange(GC.Spread.Sheets.UsedRangeType.data)).toMatchObject({ row: 1, col: 1, rowCount: 1, colCount: 1 });
+    expect(
+      sheet.getUsedRange(GC.Spread.Sheets.UsedRangeType.data),
+    ).toMatchObject({ row: 1, col: 1, rowCount: 1, colCount: 1 });
   });
   it('getValue answers the stored cell value (null when unset)', () => {
     const sheet = new Workbook().getActiveSheet();
@@ -701,7 +830,10 @@ describe('Worksheet methods: getViewport*/group*/has*/hitTest/is*/moveTo (stubs 
   });
   it('groupSparkline puts sparklines into one SparklineGroup', () => {
     const { sheet } = attached();
-    sheet.setArray(0, 0, [[1, 2, 3], [4, 5, 6]]);
+    sheet.setArray(0, 0, [
+      [1, 2, 3],
+      [4, 5, 6],
+    ]);
     const a = sheet.setSparkline(0, 3, 'A1:C1', 0, 0, new SparklineSetting());
     const b = sheet.setSparkline(1, 3, 'A2:C2', 0, 1, new SparklineSetting());
     const group = sheet.groupSparkline([a, b]);
@@ -720,9 +852,17 @@ describe('Worksheet methods: getViewport*/group*/has*/hitTest/is*/moveTo (stubs 
   it('hitTest maps host pixels to the sheet area/cell like the trial probe', () => {
     const sheet = new Workbook().getActiveSheet();
     const corner = sheet.hitTest(1, 1);
-    expect([corner.x, corner.y, corner.hitTestType]).toEqual([1, 1, SheetArea.corner]);
+    expect([corner.x, corner.y, corner.hitTestType]).toEqual([
+      1,
+      1,
+      SheetArea.corner,
+    ]);
     const cell = sheet.hitTest(50, 30);
-    expect([cell.x, cell.y, cell.hitTestType]).toEqual([50, 30, SheetArea.viewport]);
+    expect([cell.x, cell.y, cell.hitTestType]).toEqual([
+      50,
+      30,
+      SheetArea.viewport,
+    ]);
   });
   it('invalidateLayout marks the layout dirty and repaints without error', () => {
     const { sheet } = attached();
@@ -766,8 +906,15 @@ describe('Worksheet methods: getViewport*/group*/has*/hitTest/is*/moveTo (stubs 
   it('isValid runs the data validator installed on the cell', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setValue(0, 0, 'B');
-    sheet.setDataValidator(0, 0, GC.Spread.Sheets.DataValidation.createListValidator('A,B,C'));
-    expect([sheet.isValid(0, 0, 'B'), sheet.isValid(0, 0, 'Z')]).toEqual([true, false]);
+    sheet.setDataValidator(
+      0,
+      0,
+      GC.Spread.Sheets.DataValidation.createListValidator('A,B,C'),
+    );
+    expect([sheet.isValid(0, 0, 'B'), sheet.isValid(0, 0, 'Z')]).toEqual([
+      true,
+      false,
+    ]);
   });
   it('moveTo relocates a block and clears the source', () => {
     const sheet = new Workbook().getActiveSheet();
@@ -795,7 +942,10 @@ describe('Worksheet methods: name/printInfo/protect/recalcAll/remove*/repaint/re
     // Trial probe: the verifier is not written into the live options (`{}`),
     // it only surfaces in the sheet JSON (algorithmName/hashValue/saltValue/spinCount).
     expect(sheet.options.protectionOptions).toEqual({});
-    expect((sheet.toJSON().protectionOptions as Record<string, unknown>).algorithmName).toBe('SHA-512');
+    expect(
+      (sheet.toJSON().protectionOptions as Record<string, unknown>)
+        .algorithmName,
+    ).toBe('SHA-512');
     expect(sheet.hasPassword()).toBe(true);
     expect(sheet.unprotect('wrong')).toBe(false);
     expect(sheet.unprotect('pw')).toBe(true);
@@ -810,8 +960,12 @@ describe('Worksheet methods: name/printInfo/protect/recalcAll/remove*/repaint/re
   it('removeCustomFunction drops a registered function from the sheet scope', () => {
     const sheet = new Workbook().getActiveSheet();
     class F2 extends GC.Spread.CalcEngine.Functions.Function {
-      constructor() { super('f2', 1, 1); }
-      evaluate(x: unknown): number { return Number(x); }
+      constructor() {
+        super('f2', 1, 1);
+      }
+      evaluate(x: unknown): number {
+        return Number(x);
+      }
     }
     sheet.addCustomFunction(new F2());
     sheet.removeCustomFunction('f2');
@@ -885,7 +1039,9 @@ describe('Worksheet methods: resume*/rowFilter/scroll/search/selection* (stubs e
   it('rowFilter gets and sets the HideRowFilter of the sheet', () => {
     const { sheet } = attached();
     expect(sheet.rowFilter()).toBeNull();
-    const filter = new GC.Spread.Sheets.Filter.HideRowFilter(new Range(1, 0, 3, 1));
+    const filter = new GC.Spread.Sheets.Filter.HideRowFilter(
+      new Range(1, 0, 3, 1),
+    );
     sheet.rowFilter(filter);
     expect(sheet.rowFilter()).toBe(filter);
   });
@@ -920,7 +1076,9 @@ describe('Worksheet methods: resume*/rowFilter/scroll/search/selection* (stubs e
   it('setActiveCell moves the active cell', () => {
     const { sheet } = attached();
     sheet.setActiveCell(2, 3);
-    expect([sheet.getActiveRowIndex(), sheet.getActiveColumnIndex()]).toEqual([2, 3]);
+    expect([sheet.getActiveRowIndex(), sheet.getActiveColumnIndex()]).toEqual([
+      2, 3,
+    ]);
   });
   it('setAltText stores the alt text read by getAltText', () => {
     const sheet = new Workbook().getActiveSheet();
@@ -929,7 +1087,10 @@ describe('Worksheet methods: resume*/rowFilter/scroll/search/selection* (stubs e
   });
   it('setArray writes a rectangular block of values', () => {
     const sheet = new Workbook().getActiveSheet();
-    sheet.setArray(1, 1, [[1, 2], [3, 4]]);
+    sheet.setArray(1, 1, [
+      [1, 2],
+      [3, 4],
+    ]);
     expect([sheet.getValue(1, 1), sheet.getValue(2, 2)]).toEqual([1, 4]);
   });
   it('setArrayFormula stores an array formula spanning the given block', () => {
@@ -988,7 +1149,12 @@ describe('Worksheet methods: resume*/rowFilter/scroll/search/selection* (stubs e
   });
   it('setDataValidator installs the validator read back by getDataValidator', () => {
     const sheet = new Workbook().getActiveSheet();
-    const validator = GC.Spread.Sheets.DataValidation.createNumberValidator(1, 1, 10, false);
+    const validator = GC.Spread.Sheets.DataValidation.createNumberValidator(
+      1,
+      1,
+      10,
+      false,
+    );
     sheet.setDataValidator(0, 0, validator);
     expect(sheet.getDataValidator(0, 0)).toBe(validator);
   });
@@ -1056,7 +1222,9 @@ describe('Worksheet methods: resume*/rowFilter/scroll/search/selection* (stubs e
   it('setSelection replaces the selection ranges of the sheet', () => {
     const { sheet } = attached();
     sheet.setSelection(2, 3, 1, 1);
-    expect(sheet.getSelections()).toEqual([{ row: 2, col: 3, rowCount: 1, colCount: 1 }]);
+    expect(sheet.getSelections()).toEqual([
+      { row: 2, col: 3, rowCount: 1, colCount: 1 },
+    ]);
   });
   it('setSparkline creates the sparkline read by getSparkline', () => {
     const { sheet } = attached();
@@ -1130,7 +1298,9 @@ describe('Worksheet methods: show*/sortRange/startEdit/suspend*/tag/toJSON/unbin
   it('sortRange sorts the block in place (answers true)', () => {
     const sheet = new Workbook().getActiveSheet();
     sheet.setArray(0, 0, [[3], [1], [2]]);
-    expect(sheet.sortRange(0, 0, 3, 1, true, [{ index: 0, ascending: true }])).toBe(true);
+    expect(
+      sheet.sortRange(0, 0, 3, 1, true, [{ index: 0, ascending: true }]),
+    ).toBe(true);
     expect([sheet.getValue(0, 0), sheet.getValue(1, 0)]).toEqual([1, 2]);
   });
   it('startEdit opens the cell editor (isEditing becomes true)', () => {
@@ -1200,7 +1370,10 @@ describe('Worksheet methods: show*/sortRange/startEdit/suspend*/tag/toJSON/unbin
   });
   it('ungroupSparkline detaches a sparkline from its group', () => {
     const { sheet } = attached();
-    sheet.setArray(0, 0, [[1, 2, 3], [4, 5, 6]]);
+    sheet.setArray(0, 0, [
+      [1, 2, 3],
+      [4, 5, 6],
+    ]);
     const a = sheet.setSparkline(0, 3, 'A1:C1', 0, 0, new SparklineSetting());
     const b = sheet.setSparkline(1, 3, 'A2:C2', 0, 1, new SparklineSetting());
     const group = sheet.groupSparkline([a, b]);

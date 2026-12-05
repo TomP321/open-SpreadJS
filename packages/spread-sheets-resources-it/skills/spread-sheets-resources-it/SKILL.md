@@ -42,17 +42,17 @@ Carica `dist/<file-prefix>.sheets.all.min.js` prima di
 
 Gli ultimi metodi della tabella appartengono al core.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `cultureName` | Chiave di registrazione | `'it-it'` |
-| `cultureDisplayName` | Nome della cultura | `'it-IT'` |
-| `culture` | Dati di cultura, convenzioni e formati predefiniti | Sola lettura |
-| `resources` | Testi UI per namespace | Es. contextMenu, filter, comments; sola lettura |
-| `registerItalian(gc)` | Registra su un namespace esplicito | true se registrato, false con avviso se manca un manager compatibile; può lanciare |
-| `GC.Spread.Common.CultureManager.culture('it-it')` | Seleziona la cultura UI | Chiavi non sensibili a maiuscole/minuscole |
-| `CultureManager.getCultureInfo('it-it')` | Legge la cultura registrata | Formati e convenzioni |
-| `CultureManager.getResources('it-it')` | Legge i testi registrati | |
-| `GC.Spread.CalcEngine.LanguagePackages.languagePackages('it')` | Seleziona le formule italiane | Stringa vuota per ripristinare l’inglese |
+| Export / API                                                   | Che cosa fa                                        | Note                                                                               |
+| -------------------------------------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `cultureName`                                                  | Chiave di registrazione                            | `'it-it'`                                                                          |
+| `cultureDisplayName`                                           | Nome della cultura                                 | `'it-IT'`                                                                          |
+| `culture`                                                      | Dati di cultura, convenzioni e formati predefiniti | Sola lettura                                                                       |
+| `resources`                                                    | Testi UI per namespace                             | Es. contextMenu, filter, comments; sola lettura                                    |
+| `registerItalian(gc)`                                          | Registra su un namespace esplicito                 | true se registrato, false con avviso se manca un manager compatibile; può lanciare |
+| `GC.Spread.Common.CultureManager.culture('it-it')`             | Seleziona la cultura UI                            | Chiavi non sensibili a maiuscole/minuscole                                         |
+| `CultureManager.getCultureInfo('it-it')`                       | Legge la cultura registrata                        | Formati e convenzioni                                                              |
+| `CultureManager.getResources('it-it')`                         | Legge i testi registrati                           |                                                                                    |
+| `GC.Spread.CalcEngine.LanguagePackages.languagePackages('it')` | Seleziona le formule italiane                      | Stringa vuota per ripristinare l’inglese                                           |
 
 ## Esempio TypeScript
 
@@ -60,7 +60,10 @@ Seleziona esplicitamente la cultura della UI e usa le formule italiane in un wor
 
 ```ts
 import { GC } from '<spread-sheets esistente>';
-import { cultureName, registerItalian } from '@sheetsmith/spread-sheets-resources-it';
+import {
+  cultureName,
+  registerItalian,
+} from '@sheetsmith/spread-sheets-resources-it';
 
 const cultures = GC.Spread.Common.CultureManager;
 const languages = GC.Spread.CalcEngine.LanguagePackages;
@@ -151,7 +154,8 @@ const currencySymbol = culture.NumberFormat.currencySymbol;
 **Correct:**
 
 ```ts
-const currencySymbol = cultures.getCultureInfo(cultureName).NumberFormat.currencySymbol;
+const currencySymbol =
+  cultures.getCultureInfo(cultureName).NumberFormat.currencySymbol;
 console.log(currencySymbol); // €
 ```
 

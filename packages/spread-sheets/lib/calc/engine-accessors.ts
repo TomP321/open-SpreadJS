@@ -9,7 +9,8 @@ export interface EngineAccessorsMethods {
   get functionNames(): string[];
 }
 
-export const engineAccessorsMethods: EngineAccessorsMethods & ThisType<CalcEngine> = {
+export const engineAccessorsMethods: EngineAccessorsMethods &
+  ThisType<CalcEngine> = {
   get evaluatorInstance(): Evaluator {
     return this.evaluator;
   },
@@ -19,7 +20,11 @@ export const engineAccessorsMethods: EngineAccessorsMethods & ThisType<CalcEngin
   },
 
   formulaFunctionNames(sheet: Worksheet): string[] {
-    return [...this.customFunctions.keys(), ...this.globalFunctions.keys(), ...(this.sheetFunctions.get(sheet)?.keys() ?? [])];
+    return [
+      ...this.customFunctions.keys(),
+      ...this.globalFunctions.keys(),
+      ...(this.sheetFunctions.get(sheet)?.keys() ?? []),
+    ];
   },
 
   get functionNames(): string[] {

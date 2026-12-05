@@ -1,4 +1,9 @@
-export interface Tok { k: 'lit' | 'dig' | 'comma' | 'dot'; s: string; d?: '#' | '0'; at: number }
+export interface Tok {
+  k: 'lit' | 'dig' | 'comma' | 'dot';
+  s: string;
+  d?: '#' | '0';
+  at: number;
+}
 
 export function numberSectionTokens(section: string): Tok[] {
   const toks: Tok[] = [];

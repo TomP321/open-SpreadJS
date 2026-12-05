@@ -30,8 +30,14 @@ export function scanCellRef(this: LexerState): Token | undefined {
   }
   if (index === rowStart || row < 1 || row > MAX_ROW) return undefined;
   const next = text.charCodeAt(index);
-  if ((next >= 48 && next <= 57) || (next >= 65 && next <= 90)
-    || (next >= 97 && next <= 122) || next === 95 || next === 40) return undefined;
+  if (
+    (next >= 48 && next <= 57) ||
+    (next >= 65 && next <= 90) ||
+    (next >= 97 && next <= 122) ||
+    next === 95 ||
+    next === 40
+  )
+    return undefined;
   this.pos = index;
   col--;
   const node: Token & RefNode = {

@@ -34,12 +34,22 @@ export class CommentManager {
     comment._setOwner(this.sheet);
     this.store.set(row, col, comment);
     const entries = [...this.store.entries()];
-    entries.forEach(([, , item], index) => item.zIndex(898 - (entries.length - 1 - index)));
+    entries.forEach(([, , item], index) =>
+      item.zIndex(898 - (entries.length - 1 - index)),
+    );
     this.sheet?._invalidate();
     // TASK 134 battery 6 (`batt6.cellTagComment`): placing a comment through the API never fires
     // `CommentChanged` (that belongs to its UI state changes) — TASK 137 measured on the official
     // trial that the actual announcement is `CellChanged` with propertyName 'comment'.
-    if (this.sheet) this.sheet.changed(row, col, GC.Spread.Sheets.SheetArea.viewport, 'comment', previous ?? null, comment);
+    if (this.sheet)
+      this.sheet.changed(
+        row,
+        col,
+        GC.Spread.Sheets.SheetArea.viewport,
+        'comment',
+        previous ?? null,
+        comment,
+      );
   }
   /** Restituisce la nota memorizzata, oppure null se la cella non ne contiene una. */
   get(row: number, col: number): Comment | null {
@@ -58,8 +68,23 @@ export class CommentManager {
     // TASK 137 (measured on the official trial): `comments.remove(row, col)` fires NO
     // `CommentRemoving` (that is a UI-only event); the API sequence is `CommentRemoved` followed
     // by `CellChanged` with propertyName 'comment'.
-    if (comment && this.sheet) this.sheet._emit(Events.CommentRemoved, { sheet: this.sheet, sheetName: this.sheet.name(), comment, row, col });
-    if (this.sheet) this.sheet.changed(row, col, GC.Spread.Sheets.SheetArea.viewport, 'comment', comment ?? null, null);
+    if (comment && this.sheet)
+      this.sheet._emit(Events.CommentRemoved, {
+        sheet: this.sheet,
+        sheetName: this.sheet.name(),
+        comment,
+        row,
+        col,
+      });
+    if (this.sheet)
+      this.sheet.changed(
+        row,
+        col,
+        GC.Spread.Sheets.SheetArea.viewport,
+        'comment',
+        comment ?? null,
+        null,
+      );
   }
   all(): Comment[] {
     return [...this.store.entries()].map(([, , comment]) => comment);
@@ -67,9 +92,18 @@ export class CommentManager {
   /** Elimina tutte le voci o solo quelle nell'intervallo indicato. A differenza di remove, non emette singoli eventi di rimozione. */
   clear(range?: Range): void {
     if (!range) this.store.clear();
-    else for (const [r, c] of this.store.entries()) if (range.contains(r, c)) this.store.set(r, c, undefined);
+    else
+      for (const [r, c] of this.store.entries())
+        if (range.contains(r, c)) this.store.set(r, c, undefined);
   }
-  _shift(axis: 'row' | 'col', index: number, count: number, remove: boolean, crossStart = Number.NEGATIVE_INFINITY, crossEnd = Number.POSITIVE_INFINITY): void {
+  _shift(
+    axis: 'row' | 'col',
+    index: number,
+    count: number,
+    remove: boolean,
+    crossStart = Number.NEGATIVE_INFINITY,
+    crossEnd = Number.POSITIVE_INFINITY,
+  ): void {
     this.store.shift(axis, index, count, remove, crossStart, crossEnd);
     for (const [r, c, comment] of this.store.entries()) comment._position(r, c);
   }

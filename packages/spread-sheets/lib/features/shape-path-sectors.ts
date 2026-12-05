@@ -12,8 +12,13 @@ export function arcChord(g: GeomCtx): void {
   // Chord: a circle cut by a straight line (the closing edge) — the trial keeps the
   // major segment, so the flat edge runs across the upper-right quadrant.
   const { ctx, x, y, w, h } = g;
-  const r = min(w, h) / 2, cx = x + w / 2, cy = y + h / 2;
-  ctx.moveTo(cx + r * Math.cos(1.5 * Math.PI), cy + r * Math.sin(1.5 * Math.PI));
+  const r = min(w, h) / 2,
+    cx = x + w / 2,
+    cy = y + h / 2;
+  ctx.moveTo(
+    cx + r * Math.cos(1.5 * Math.PI),
+    cy + r * Math.sin(1.5 * Math.PI),
+  );
   ctx.arc(cx, cy, r, 1.5 * Math.PI, 2 * Math.PI, true);
   ctx.closePath();
 }
@@ -24,9 +29,11 @@ export function tearDrop(g: GeomCtx): void {
   // collapses the tear into a small hook in one corner. The body circle is tangent to the
   // box's left and bottom edges so the icon fills its adv box (trial measure, TASK 60 item 3).
   const { ctx, x, y, w, h } = g;
-  const tipX = x + w, tipY = y;
+  const tipX = x + w,
+    tipY = y;
   const r = Math.min(w * 0.44, h * 0.46);
-  const cx = x + w * 0.45, cy = y + h * 0.52;
+  const cx = x + w * 0.45,
+    cy = y + h * 0.52;
   const dist = Math.hypot(tipX - cx, tipY - cy);
   const base = Math.atan2(tipY - cy, tipX - cx);
   const spread = Math.acos(Math.min(1, r / dist));

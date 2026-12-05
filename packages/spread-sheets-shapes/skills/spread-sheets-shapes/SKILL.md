@@ -44,17 +44,17 @@ Carica `dist/<file-prefix>.sheets.all.min.js` prima di
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `Shapes.AutoShapeType` | Seleziona una geometria predefinita | Es. rectangle |
-| `sheet.shapes.add(name, type, x, y, width, height)` | Crea una forma | Coordinate e dimensioni in pixel |
-| `shape.name()`, `type()` | Legge nome e tipo | |
-| `shape.x()`, `y()`, `width()`, `height()` | Legge posizione e dimensioni | Pixel |
-| `shape.text(value?)`, `width(value?)` | Legge o aggiorna testo e larghezza | Per forme automatiche |
-| `sheet.shapes.get(name)` | Ricerca una forma, anche membro di un gruppo | undefined se assente |
-| `sheet.shapes.all()` | Elenca le forme al livello superiore | Include i gruppi, non i singoli membri |
-| `sheet.shapes.zIndex(name, index)` | Sposta una forma nell’ordine di sovrapposizione | Indice da zero al livello superiore |
-| `sheet.shapes.remove(name)`, `clear()` | Rimuove una forma o svuota la collezione | Rimuovere un gruppo rimuove anche i membri |
+| Export / API                                        | Che cosa fa                                     | Note                                       |
+| --------------------------------------------------- | ----------------------------------------------- | ------------------------------------------ |
+| `Shapes.AutoShapeType`                              | Seleziona una geometria predefinita             | Es. rectangle                              |
+| `sheet.shapes.add(name, type, x, y, width, height)` | Crea una forma                                  | Coordinate e dimensioni in pixel           |
+| `shape.name()`, `type()`                            | Legge nome e tipo                               |                                            |
+| `shape.x()`, `y()`, `width()`, `height()`           | Legge posizione e dimensioni                    | Pixel                                      |
+| `shape.text(value?)`, `width(value?)`               | Legge o aggiorna testo e larghezza              | Per forme automatiche                      |
+| `sheet.shapes.get(name)`                            | Ricerca una forma, anche membro di un gruppo    | undefined se assente                       |
+| `sheet.shapes.all()`                                | Elenca le forme al livello superiore            | Include i gruppi, non i singoli membri     |
+| `sheet.shapes.zIndex(name, index)`                  | Sposta una forma nell’ordine di sovrapposizione | Indice da zero al livello superiore        |
+| `sheet.shapes.remove(name)`, `clear()`              | Rimuove una forma o svuota la collezione        | Rimuovere un gruppo rimuove anche i membri |
 
 ## Esempio TypeScript
 
@@ -68,7 +68,14 @@ const { Workbook, Shapes } = GC.Spread.Sheets;
 const workbook = new Workbook();
 try {
   const sheet = workbook.getActiveSheet();
-  const box = sheet.shapes.add('Box', Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
+  const box = sheet.shapes.add(
+    'Box',
+    Shapes.AutoShapeType.rectangle,
+    50,
+    50,
+    120,
+    80,
+  );
   box.text('Review');
   box.width(160);
   console.log(sheet.shapes.get('Box')?.text()); // Review
@@ -118,9 +125,9 @@ sheet.shapes.add('Box', Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
 **Correct:**
 
 ```ts
-const box = sheet.shapes.get('Box') ?? sheet.shapes.add(
-  'Box', Shapes.AutoShapeType.rectangle, 50, 50, 120, 80,
-);
+const box =
+  sheet.shapes.get('Box') ??
+  sheet.shapes.add('Box', Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
 console.log(box.name());
 ```
 
@@ -131,8 +138,22 @@ Cerca prima per nome se l’inizializzazione può avvenire più volte. Usa un no
 Su un foglio vuoto crea due forme in quest’ordine:
 
 ```ts
-const first = sheet.shapes.add('First', Shapes.AutoShapeType.rectangle, 10, 10, 100, 50);
-const second = sheet.shapes.add('Second', Shapes.AutoShapeType.rectangle, 20, 20, 100, 50);
+const first = sheet.shapes.add(
+  'First',
+  Shapes.AutoShapeType.rectangle,
+  10,
+  10,
+  100,
+  50,
+);
+const second = sheet.shapes.add(
+  'Second',
+  Shapes.AutoShapeType.rectangle,
+  20,
+  20,
+  100,
+  50,
+);
 ```
 
 **Wrong:**

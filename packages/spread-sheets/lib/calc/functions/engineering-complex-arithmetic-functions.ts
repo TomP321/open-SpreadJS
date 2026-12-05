@@ -1,17 +1,36 @@
 import { Args } from '../evaluate.ts';
-import { CalcError, dateToSerial, ReferenceValue, CalcArray, isError, error, ErrorCode } from '../values.ts';
-import { complexParts, complexArg, formatComplex } from './engineering-complex.ts';
+import {
+  CalcError,
+  dateToSerial,
+  ReferenceValue,
+  CalcArray,
+  isError,
+  error,
+  ErrorCode,
+} from '../values.ts';
+import {
+  complexParts,
+  complexArg,
+  formatComplex,
+} from './engineering-complex.ts';
 import { define, type DefinedFunction } from './common.ts';
 
 /** TASK 124 (measured): IMSUM/IMPRODUCT flatten reference/array arguments into their cells
  * (IMSUM(A1:A3,1,2) -> "9"); a non-parseable cell (text or error) answers #NUM!
  * (IMSUM(B1:C3,1,2) and IMSUM(D1,1,2) -> #NUM!). */
-function complexCollect(args: Args): { parts: { re: number; im: number; suffix: string }[] } | { err: CalcError } {
+function complexCollect(
+  args: Args,
+):
+  { parts: { re: number; im: number; suffix: string }[] } | { err: CalcError } {
   const parts: { re: number; im: number; suffix: string }[] = [];
-  const scalarPart = (cell: unknown): { re: number; im: number; suffix: string } | undefined => {
+  const scalarPart = (
+    cell: unknown,
+  ): { re: number; im: number; suffix: string } | undefined => {
     if (typeof cell === 'number') return { re: cell, im: 0, suffix: 'i' };
-    if (typeof cell === 'boolean') return { re: cell ? 1 : 0, im: 0, suffix: 'i' };
-    if (cell instanceof Date) return { re: dateToSerial(cell), im: 0, suffix: 'i' };
+    if (typeof cell === 'boolean')
+      return { re: cell ? 1 : 0, im: 0, suffix: 'i' };
+    if (cell instanceof Date)
+      return { re: dateToSerial(cell), im: 0, suffix: 'i' };
     if (typeof cell === 'string') return complexParts(cell);
     return undefined;
   };
@@ -80,6 +99,10 @@ export const ENGINEERING_COMPLEX_ARITHMETIC_FUNCTIONS: DefinedFunction[] = [
     if (!a || !b) return error(ErrorCode.num);
     const denominator = b.re * b.re + b.im * b.im;
     if (denominator === 0) return error(ErrorCode.num);
-    return formatComplex((a.re * b.re + a.im * b.im) / denominator, (a.im * b.re - a.re * b.im) / denominator, a.suffix);
+    return formatComplex(
+      (a.re * b.re + a.im * b.im) / denominator,
+      (a.im * b.re - a.re * b.im) / denominator,
+      a.suffix,
+    );
   }),
 ];

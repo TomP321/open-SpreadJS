@@ -22,7 +22,10 @@ interface EntrySource {
   showNoDataItemsInLast(): unknown;
 }
 
-export function orderedEntries(slicer: EntrySource, all = true): { index: number; text: string }[] {
+export function orderedEntries(
+  slicer: EntrySource,
+  all = true,
+): { index: number; text: string }[] {
   const data = slicer.slicerData;
   const column = slicer.columnName();
   if (!data) return [];
@@ -34,12 +37,20 @@ export function orderedEntries(slicer: EntrySource, all = true): { index: number
       : false;
   if (all) return entries.sort((a, b) => compareText(a.text, b.text));
   const sortState = Number(slicer.sortState());
-  if (sortState === Number(SortState.ascending) || sortState === Number(SortState.descending))
-    entries.sort((a, b) => compareText(a.text, b.text) * (sortState === Number(SortState.ascending) ? 1 : -1));
-  if (slicer.showNoDataItems() === false) entries = entries.filter(entry => !noDataOf(entry));
+  if (
+    sortState === Number(SortState.ascending) ||
+    sortState === Number(SortState.descending)
+  )
+    entries.sort(
+      (a, b) =>
+        compareText(a.text, b.text) *
+        (sortState === Number(SortState.ascending) ? 1 : -1),
+    );
+  if (slicer.showNoDataItems() === false)
+    entries = entries.filter((entry) => !noDataOf(entry));
   if (slicer.showNoDataItemsInLast() !== false) {
-    const withData = entries.filter(entry => !noDataOf(entry));
-    const without = entries.filter(entry => noDataOf(entry));
+    const withData = entries.filter((entry) => !noDataOf(entry));
+    const without = entries.filter((entry) => noDataOf(entry));
     return [...withData, ...without];
   }
   return entries;
@@ -56,13 +67,20 @@ export function slicerItems(slicer: Slicer, all = true): SlicerItem[] {
   const data = slicer.slicerData;
   const column = slicer.columnName();
   const entries = orderedEntries(slicer, all);
-  if (!data) return entries.map(entry => ({ text: displayText(entry.text), value: entry.text, selected: true, noData: false }));
+  if (!data)
+    return entries.map((entry) => ({
+      text: displayText(entry.text),
+      value: entry.text,
+      selected: true,
+      noData: false,
+    }));
   const selected = data.getSelectedIndexes(column);
-  return entries.map(entry => ({
+  return entries.map((entry) => ({
     text: displayText(entry.text),
     value: entry.text,
     selected: selected === null ? true : selected.includes(entry.index),
-    noData: entry.text !== '' && !data.hasRowForOtherColumns(column, entry.index),
+    noData:
+      entry.text !== '' && !data.hasRowForOtherColumns(column, entry.index),
   }));
 }
 
@@ -71,11 +89,18 @@ export function displayText(text: string): string {
 }
 
 /** Apply a new selection (list of exclusive indexes) through the data model. */
-export function applySelection(slicer: Slicer, exclusiveIndexes: number[]): void {
+export function applySelection(
+  slicer: Slicer,
+  exclusiveIndexes: number[],
+): void {
   const data = slicer.slicerData;
   if (!data) return;
   const column = slicer.columnName();
   const total = data.getExclusiveData(column).length;
-  if (!exclusiveIndexes.length || exclusiveIndexes.length >= total) data.doUnfilter(column);
-  else data.doFilter(column, { exclusiveRowIndexes: [...exclusiveIndexes].sort((a, b) => a - b) });
+  if (!exclusiveIndexes.length || exclusiveIndexes.length >= total)
+    data.doUnfilter(column);
+  else
+    data.doFilter(column, {
+      exclusiveRowIndexes: [...exclusiveIndexes].sort((a, b) => a - b),
+    });
 }

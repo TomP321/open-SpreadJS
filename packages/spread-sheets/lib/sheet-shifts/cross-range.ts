@@ -13,9 +13,20 @@ import { CopyToOptions } from './enums.ts';
  * carries the formulas over (`A1*3` stays a formula at the same relative offset) together with the
  * styles (materialised like copyTo), spans and comments, and the cut clears the source range.
  */
-export function transferRangeCross(source: Worksheet, from: Range, target: Worksheet, tr: number, tc: number, option: number, move: boolean, materialize = true): void {
-  const sdata = source.area(), tdata = target.area();
-  const dr = tr - from.row, dc = tc - from.col;
+export function transferRangeCross(
+  source: Worksheet,
+  from: Range,
+  target: Worksheet,
+  tr: number,
+  tc: number,
+  option: number,
+  move: boolean,
+  materialize = true,
+): void {
+  const sdata = source.area(),
+    tdata = target.area();
+  const dr = tr - from.row,
+    dc = tc - from.col;
   const toRange = new Range(tr, tc, from.rowCount, from.colCount);
   const flags: [keyof CellData, number][] = [
     ['value', CopyToOptions.value],
@@ -34,28 +45,58 @@ export function transferRangeCross(source: Worksheet, from: Range, target: Works
     if (option & CopyToOptions.value) delete cell.formula;
     tdata.cells.set(r, c, Object.keys(cell).length ? cell : undefined);
   }
-  if (option & CopyToOptions.span) tdata.spans = tdata.spans.filter((sp) => !toRange.intersect(sp.row, sp.col, sp.rowCount, sp.colCount));
+  if (option & CopyToOptions.span)
+    tdata.spans = tdata.spans.filter(
+      (sp) => !toRange.intersect(sp.row, sp.col, sp.rowCount, sp.colCount),
+    );
   if (option & CopyToOptions.comment)
-    for (const cm of target.comments.all()) if (toRange.contains(cm.rowIndex(), cm.colIndex())) target.comments.remove(cm.rowIndex(), cm.colIndex());
+    for (const cm of target.comments.all())
+      if (toRange.contains(cm.rowIndex(), cm.colIndex()))
+        target.comments.remove(cm.rowIndex(), cm.colIndex());
   const touched: [number, number][] = [];
   const boundWrites: [number, number, { value?: unknown }][] = [];
-  copyCrossCells(target, sdata, from, tr, tc, dr, dc, flags, option, materialize, touched, boundWrites);
+  copyCrossCells(
+    target,
+    sdata,
+    from,
+    tr,
+    tc,
+    dr,
+    dc,
+    flags,
+    option,
+    materialize,
+    touched,
+    boundWrites,
+  );
   if (option & CopyToOptions.span)
-    for (const sp of sdata.spans) if (from.intersect(sp.row, sp.col, sp.rowCount, sp.colCount)) tdata.spans.push(sp.offset(dc, dr));
+    for (const sp of sdata.spans)
+      if (from.intersect(sp.row, sp.col, sp.rowCount, sp.colCount))
+        tdata.spans.push(sp.offset(dc, dr));
   if (option & CopyToOptions.comment)
     for (const cm of source.comments.all()) {
       if (!from.contains(cm.rowIndex(), cm.colIndex())) continue;
       const raw = cm.toJSON();
       const c = new Comment();
       c.fromJSON(raw);
-      target.comments.set(Number(raw.rowIndex) + dr, Number(raw.colIndex) + dc, c);
+      target.comments.set(
+        Number(raw.rowIndex) + dr,
+        Number(raw.colIndex) + dc,
+        c,
+      );
     }
   // TASK 136 / 136b (battery key ui-cross-sheet-paste, probes P3/P5/P6): validators follow the
   // style bit, conditional formats the conditionalFormat bit.
   if (option & CopyToOptions.style)
     transferValidations(source, target, from, dr, dc, move);
   if (option & CopyToOptions.conditionalFormat)
-    source.conditionalFormats._transferRules(from, dr, dc, move, target.conditionalFormats);
+    source.conditionalFormats._transferRules(
+      from,
+      dr,
+      dc,
+      move,
+      target.conditionalFormats,
+    );
   const cleared: [number, number][] = [];
   if (move) {
     for (const [r, c, cell] of [...sdata.cells.entries()]) {
@@ -65,12 +106,16 @@ export function transferRangeCross(source: Worksheet, from: Range, target: Works
       sdata.cells.set(r, c, Object.keys(cell).length ? cell : undefined);
       cleared.push([r, c]);
     }
-    if (option & CopyToOptions.span) sdata.spans = sdata.spans.filter((sp) => !from.containsRange(sp));
+    if (option & CopyToOptions.span)
+      sdata.spans = sdata.spans.filter((sp) => !from.containsRange(sp));
     if (option & CopyToOptions.comment)
-      for (const cm of source.comments.all()) if (from.contains(cm.rowIndex(), cm.colIndex())) source.comments.remove(cm.rowIndex(), cm.colIndex());
+      for (const cm of source.comments.all())
+        if (from.contains(cm.rowIndex(), cm.colIndex()))
+          source.comments.remove(cm.rowIndex(), cm.colIndex());
   }
   // TASK 136 (battery key ui-paste-over-table): bound target values write through the data source.
-  for (const [nr, nc, cell] of boundWrites) if (cell.value !== undefined) target.setValue(nr, nc, cell.value);
+  for (const [nr, nc, cell] of boundWrites)
+    if (cell.value !== undefined) target.setValue(nr, nc, cell.value);
   recalcCrossTransfer(source, target, touched, cleared, move);
   target.batch.invalidate();
   if (move) source.batch.invalidate();

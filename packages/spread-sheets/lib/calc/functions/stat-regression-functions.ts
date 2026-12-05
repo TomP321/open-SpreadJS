@@ -16,7 +16,9 @@ export const STAT_REGRESSION_FUNCTIONS: DefinedFunction[] = [
     const bad = strictTextPair(args);
     if (bad) return bad;
     const result = correlation(args, ctx);
-    return typeof result === 'number' ? normalizeNumber(result * result) : result;
+    return typeof result === 'number'
+      ? normalizeNumber(result * result)
+      : result;
   }),
   define('COVARIANCE.P', 2, 2, (args, ctx) => {
     const bad = strictTextPair(args);

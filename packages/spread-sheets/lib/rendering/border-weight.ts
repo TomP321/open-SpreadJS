@@ -7,6 +7,9 @@ export function borderWeight(border?: LineBorder): number {
   if ([2, 8, 10, 12, 13].includes(border.style)) return 20;
   return border.style === 7 ? 5 : 10;
 }
-export function strongerBorder(first?: LineBorder, second?: LineBorder): LineBorder | undefined {
+export function strongerBorder(
+  first?: LineBorder,
+  second?: LineBorder,
+): LineBorder | undefined {
   return borderWeight(second) > borderWeight(first) ? second : first;
 }

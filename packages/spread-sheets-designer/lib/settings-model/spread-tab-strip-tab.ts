@@ -8,24 +8,46 @@ export const spreadTabStripTab: SettingTab = {
   layout: { column: 350, label: 180, editor: 102, combo: 120, row: 29 },
   rows: [
     {
-      groups: [{
-        title: sr('settings'),
-        fields: [
-          check('tabStripVisible', sr('tabStripVisible')),
-          check('newTabVisible', sr('newTabVisible')),
-          num('tabStripRatio', sr('tabStripRatio'), { min: 1, max: 100, suffix: '%' }),
-          num('tabStripWidth', sr('tabStripWidth'), { min: 80 }),
-          pick('tabStripPosition', sr('tabStripPosition'), TAB_STRIP_POSITION),
-          pick('allSheetsListVisible', sr('allSheetsListVisible'), ALL_SHEETS_LIST),
-        ],
-      }],
+      groups: [
+        {
+          title: sr('settings'),
+          fields: [
+            check('tabStripVisible', sr('tabStripVisible')),
+            check('newTabVisible', sr('newTabVisible')),
+            num('tabStripRatio', sr('tabStripRatio'), {
+              min: 1,
+              max: 100,
+              suffix: '%',
+            }),
+            num('tabStripWidth', sr('tabStripWidth'), { min: 80 }),
+            pick(
+              'tabStripPosition',
+              sr('tabStripPosition'),
+              TAB_STRIP_POSITION,
+            ),
+            pick(
+              'allSheetsListVisible',
+              sr('allSheetsListVisible'),
+              ALL_SHEETS_LIST,
+            ),
+          ],
+        },
+      ],
       right: [{ fields: [check('tabEditable', sr('tabEditable'))] }],
     },
     {
-      groups: [{
-        title: sr('styles'),
-        fields: [action('defaultSheetTabStyles', sr('defaultSheetTabStyles'), sr('manageStyle'))],
-      }],
+      groups: [
+        {
+          title: sr('styles'),
+          fields: [
+            action(
+              'defaultSheetTabStyles',
+              sr('defaultSheetTabStyles'),
+              sr('manageStyle'),
+            ),
+          ],
+        },
+      ],
     },
   ],
 };

@@ -19,7 +19,14 @@ export function cylinder(g: GeomCtx): void {
 export function cube(g: GeomCtx): void {
   // Cube: the hexagonal silhouette plus the three inner edges of the front face; the trial
   // shows a flat front square with the top and right faces slanting up to the right.
-  polygon(g, [[0, 0.28], [0.35, 0.02], [1, 0.02], [1, 0.72], [0.7, 0.98], [0, 0.98]]);
+  polygon(g, [
+    [0, 0.28],
+    [0.35, 0.02],
+    [1, 0.02],
+    [1, 0.72],
+    [0.7, 0.98],
+    [0, 0.98],
+  ]);
   const { ctx, x, y, w, h } = g;
   ctx.moveTo(x, y + 0.28 * h);
   ctx.lineTo(x + 0.7 * w, y + 0.28 * h);

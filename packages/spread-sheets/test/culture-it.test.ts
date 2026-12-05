@@ -16,15 +16,23 @@ const { CultureInfo, CultureManager } = GC.Spread.Common;
 (globalThis as Record<string, unknown>).CanvasRenderingContext2D ??= class {};
 Object.defineProperty(HTMLCanvasElement.prototype, 'getContext', {
   value() {
-    return new Proxy({}, {
-      get: (t, k: string) => {
-        if (k in t) return (t as Record<string, unknown>)[k];
-        if (k === 'measureText') return (s: unknown) => ({ width: String(s).length * 6 });
-        if (k === 'createLinearGradient' || k === 'createRadialGradient') return () => ({ addColorStop: () => undefined });
-        return (...a: unknown[]) => void a;
+    return new Proxy(
+      {},
+      {
+        get: (t, k: string) => {
+          if (k in t) return (t as Record<string, unknown>)[k];
+          if (k === 'measureText')
+            return (s: unknown) => ({ width: String(s).length * 6 });
+          if (k === 'createLinearGradient' || k === 'createRadialGradient')
+            return () => ({ addColorStop: () => undefined });
+          return (...a: unknown[]) => void a;
+        },
+        set: (t, k: string, v) => {
+          (t as Record<string, unknown>)[k] = v;
+          return true;
+        },
       },
-      set: (t, k: string, v) => { (t as Record<string, unknown>)[k] = v; return true; },
-    });
+    );
   },
   configurable: true,
 });
@@ -64,15 +72,22 @@ describe('it-IT culture registration', () => {
     expect(it.DateTimeFormat.dayNames![0]).toBe('domenica');
     expect(it.DateTimeFormat.abbreviatedDayNames![3]).toBe('mer');
     expect(Object.keys(it.predefinedFormats).sort()).toEqual(
-      Object.keys(CultureManager.getCultureInfo('en-us')!.predefinedFormats).sort(),
+      Object.keys(
+        CultureManager.getCultureInfo('en-us')!.predefinedFormats,
+      ).sort(),
     );
     expect(CultureManager.getCultureInfo(1040)).toBe(it);
   });
 
   it('keeps en-US and ja-JP untouched (English is the default culture)', () => {
     expect(CultureManager.culture()).toBe('en-US');
-    expect(CultureManager.getCultureInfo('en-us')!.NumberFormat.numberDecimalSeparator).toBe('.');
-    expect(CultureManager.getCultureInfo('ja-jp')!.NumberFormat.currencySymbol).toBe('¥');
+    expect(
+      CultureManager.getCultureInfo('en-us')!.NumberFormat
+        .numberDecimalSeparator,
+    ).toBe('.');
+    expect(
+      CultureManager.getCultureInfo('ja-jp')!.NumberFormat.currencySymbol,
+    ).toBe('¥');
   });
 
   it('formats numbers, percentages, currencies and dates in the Italian style', () => {
@@ -80,11 +95,23 @@ describe('it-IT culture registration', () => {
     expect(new GeneralFormatter('#,##0.00').format(1234.5)).toBe('1.234,50');
     expect(new GeneralFormatter('#,##0').format(-1234)).toBe('-1.234');
     expect(new GeneralFormatter('0.00%').format(0.1234)).toBe('12,34%');
-    expect(new GeneralFormatter('[$€-410] #,##0.00').format(1234.5)).toBe('€ 1.234,50');
-    expect(new GeneralFormatter('dd/mm/yyyy').format(new Date(2026, 10, 22))).toBe('22/11/2026');
-    expect(new GeneralFormatter('dd/mm/yyyy hh:mm:ss').format(new Date(2026, 10, 22, 14, 5, 9))).toBe('22/11/2026 14:05:09');
-    expect(new GeneralFormatter('dddd d mmmm yyyy').format(new Date(2026, 10, 22))).toBe('domenica 22 novembre 2026');
-    expect(new GeneralFormatter('yyyy MMMM').format(new Date(2026, 10, 22))).toBe('2026 novembre');
+    expect(new GeneralFormatter('[$€-410] #,##0.00').format(1234.5)).toBe(
+      '€ 1.234,50',
+    );
+    expect(
+      new GeneralFormatter('dd/mm/yyyy').format(new Date(2026, 10, 22)),
+    ).toBe('22/11/2026');
+    expect(
+      new GeneralFormatter('dd/mm/yyyy hh:mm:ss').format(
+        new Date(2026, 10, 22, 14, 5, 9),
+      ),
+    ).toBe('22/11/2026 14:05:09');
+    expect(
+      new GeneralFormatter('dddd d mmmm yyyy').format(new Date(2026, 10, 22)),
+    ).toBe('domenica 22 novembre 2026');
+    expect(
+      new GeneralFormatter('yyyy MMMM').format(new Date(2026, 10, 22)),
+    ).toBe('2026 novembre');
   });
 
   it('parses the Italian style back to the same values (round trips)', () => {
@@ -99,26 +126,47 @@ describe('it-IT culture registration', () => {
       ['12,34%', 0.1234],
       ['1.234,5e3', 1234500],
     ];
-    for (const [input, value] of cases) expect(new GeneralFormatter('General').parse(input)).toBe(value);
+    for (const [input, value] of cases)
+      expect(new GeneralFormatter('General').parse(input)).toBe(value);
     expect(new GeneralFormatter('#,##0.00').parse('1.234,50')).toBe(1234.5);
-    expect(new GeneralFormatter('[$€-410] #,##0.00').parse('€ 1.234,50')).toBe(1234.5);
+    expect(new GeneralFormatter('[$€-410] #,##0.00').parse('€ 1.234,50')).toBe(
+      1234.5,
+    );
     // A pattern whose separators differ from the culture keeps its own meaning.
-    expect(new GeneralFormatter('#,##0.00', 'en-us').parse('1,234.50')).toBe(1234.5);
+    expect(new GeneralFormatter('#,##0.00', 'en-us').parse('1,234.50')).toBe(
+      1234.5,
+    );
   });
 
   it('reads dates in the Italian day/month/year order', () => {
     CultureManager.culture('it-it');
-    expect(new GeneralFormatter('General').parse('22/11/2026')).toEqual(new Date(2026, 10, 22));
+    expect(new GeneralFormatter('General').parse('22/11/2026')).toEqual(
+      new Date(2026, 10, 22),
+    );
     // Day first: 5/11 is 5 November, not 11 May (en-US reads the same text as May 11).
-    expect(new GeneralFormatter('General').parse('5/11/2026')).toEqual(new Date(2026, 10, 5));
-    expect(new GeneralFormatter('General').parse('22/11/2026 14:05:09')).toEqual(new Date(2026, 10, 22, 14, 5, 9));
-    expect(new GeneralFormatter('General').parse('22 novembre 2026')).toEqual(new Date(2026, 10, 22));
+    expect(new GeneralFormatter('General').parse('5/11/2026')).toEqual(
+      new Date(2026, 10, 5),
+    );
+    expect(
+      new GeneralFormatter('General').parse('22/11/2026 14:05:09'),
+    ).toEqual(new Date(2026, 10, 22, 14, 5, 9));
+    expect(new GeneralFormatter('General').parse('22 novembre 2026')).toEqual(
+      new Date(2026, 10, 22),
+    );
     // 22 is never a month: an impossible day/month pair stays text, as in en-US.
-    expect(new GeneralFormatter('General').parse('22/22/2026')).toBe('22/22/2026');
-    expect(new GeneralFormatter('dd/mm/yyyy').parse('22/11/2026')).toEqual(new Date(2026, 10, 22));
-    expect(new GeneralFormatter('dd/mm/yyyy', 'en-us').parse('22/11/2026')).toBeNull();
+    expect(new GeneralFormatter('General').parse('22/22/2026')).toBe(
+      '22/22/2026',
+    );
+    expect(new GeneralFormatter('dd/mm/yyyy').parse('22/11/2026')).toEqual(
+      new Date(2026, 10, 22),
+    );
+    expect(
+      new GeneralFormatter('dd/mm/yyyy', 'en-us').parse('22/11/2026'),
+    ).toBeNull();
     CultureManager.culture('en-us');
-    expect(new GeneralFormatter('General').parse('5/11/2026')).toEqual(new Date(2026, 4, 11));
+    expect(new GeneralFormatter('General').parse('5/11/2026')).toEqual(
+      new Date(2026, 4, 11),
+    );
   });
 
   it('types 1.234,5 into a cell with it-it current and stores 1234.5', () => {
@@ -161,18 +209,28 @@ describe('it-IT culture registration', () => {
     expect(CultureManager.culture('en-us')).toBe('en-US');
     expect(new GeneralFormatter('#,##0.00').format(1234.5)).toBe('1,234.50');
     expect(CultureManager.getCultureInfo('it-it')!.name()).toBe('it-IT');
-    expect(() => CultureManager.culture('it-it-foo')).toThrow('Unknown culture');
+    expect(() => CultureManager.culture('it-it-foo')).toThrow(
+      'Unknown culture',
+    );
   });
 
   it('accepts a user re-registration of it-it (the resources package path)', () => {
     const built = CultureManager.getCultureInfo('it-it')!;
     const mine = new CultureInfo();
-    Object.assign(mine.NumberFormat, { numberDecimalSeparator: ',', numberGroupSeparator: '.', currencySymbol: '€' });
+    Object.assign(mine.NumberFormat, {
+      numberDecimalSeparator: ',',
+      numberGroupSeparator: '.',
+      currencySymbol: '€',
+    });
     mine._setName('it-IT');
-    CultureManager.addCultureInfo('it-it', mine, { filter: { search: 'Cerca' } });
+    CultureManager.addCultureInfo('it-it', mine, {
+      filter: { search: 'Cerca' },
+    });
     CultureManager.culture('it-it');
     expect(CultureManager.getCultureInfo('it-it')).toBe(mine);
-    expect(CultureManager.getResources('it-it')).toEqual({ filter: { search: 'Cerca' } });
+    expect(CultureManager.getResources('it-it')).toEqual({
+      filter: { search: 'Cerca' },
+    });
     expect(CultureManager.culture('en-us')).toBe('en-US');
     expect(CultureManager.getCultureInfo('it-it')).toBe(mine);
     expect(built.name()).toBe('it-IT');

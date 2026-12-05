@@ -10,13 +10,17 @@ export const pivotSlicerFieldModelMethods = {
     return typeof get === 'function' ? get.call(slicer) : [];
   },
   _ensureFieldModel(sourceName: string): PivotFieldModel | undefined {
-    let model = this.models.find(m => m.sourceName === sourceName);
+    let model = this.models.find((m) => m.sourceName === sourceName);
     if (model) return model;
     const index = this.cache.fieldIndex.get(sourceName);
     if (index === undefined) return undefined;
     model = {
-      sourceName, displayName: sourceName, area: -1, index: -1,
-      dataType: this.cache.fields[index]!.dataType, isShowSubtotalTop: false,
+      sourceName,
+      displayName: sourceName,
+      area: -1,
+      index: -1,
+      dataType: this.cache.fields[index]!.dataType,
+      isShowSubtotalTop: false,
     };
     this.models.push(model);
     return model;

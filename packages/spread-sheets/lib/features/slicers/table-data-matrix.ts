@@ -3,7 +3,9 @@ import { SLICER_BLANK_TEXT, type SlicerCell } from './types.ts';
 import type { Table } from '../tables.ts';
 
 export function buildNames(table: Table): string[] {
-  return table.columns.map((column, index) => String(column.name() ?? `Column${index + 1}`));
+  return table.columns.map((column, index) =>
+    String(column.name() ?? `Column${index + 1}`),
+  );
 }
 
 export function buildMatrix(table: Table): SlicerCell[][] {
@@ -15,7 +17,10 @@ export function buildMatrix(table: Table): SlicerCell[][] {
   for (let rowIndex = 0; rowIndex < dataRange.rowCount; rowIndex++) {
     const row: SlicerCell[] = [];
     for (let columnIndex = 0; columnIndex < names.length; columnIndex++) {
-      const value = sheet.getValue(dataRange.row + rowIndex, dataRange.col + columnIndex);
+      const value = sheet.getValue(
+        dataRange.row + rowIndex,
+        dataRange.col + columnIndex,
+      );
       row.push({ value, text: displayText(value) });
     }
     rows.push(row);

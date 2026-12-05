@@ -14,7 +14,9 @@ export const FINANCIAL_DOLLAR_FUNCTIONS: DefinedFunction[] = [
     const sign = dollar < 0 ? -1 : 1;
     const absolute = Math.abs(dollar);
     const integer = Math.floor(absolute);
-    const digits = (absolute - integer) * Math.pow(10, Math.ceil(Math.log10(Math.abs(fraction)) || 1));
+    const digits =
+      (absolute - integer) *
+      Math.pow(10, Math.ceil(Math.log10(Math.abs(fraction)) || 1));
     const result = sign * (integer + digits / fraction);
     return numericOrError(result);
   }),
@@ -28,7 +30,11 @@ export const FINANCIAL_DOLLAR_FUNCTIONS: DefinedFunction[] = [
     const absolute = Math.abs(dollar);
     const integer = Math.floor(absolute);
     const decimals = absolute - integer;
-    const result = sign * (integer + (decimals * fraction) / Math.pow(10, Math.ceil(Math.log10(Math.abs(fraction)) || 1)));
+    const result =
+      sign *
+      (integer +
+        (decimals * fraction) /
+          Math.pow(10, Math.ceil(Math.log10(Math.abs(fraction)) || 1)));
     return numericOrError(result);
   }),
 ];

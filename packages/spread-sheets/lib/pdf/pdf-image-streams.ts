@@ -1,7 +1,14 @@
 import { PdfDict, PdfName, PdfRef, type PdfWriter } from './pdf-writer.ts';
 import type { PendingStream } from './pdf-resource-types.ts';
 
-export function reserveImageStreams(writer: PdfWriter, pending: PendingStream[], rgb: Uint8Array, alpha: Uint8Array | null, width: number, height: number): number {
+export function reserveImageStreams(
+  writer: PdfWriter,
+  pending: PendingStream[],
+  rgb: Uint8Array,
+  alpha: Uint8Array | null,
+  width: number,
+  height: number,
+): number {
   const object = writer.reserve();
   const dict = new PdfDict()
     .set('Type', new PdfName('XObject'))

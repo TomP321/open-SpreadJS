@@ -28,7 +28,8 @@ const CUSTOM_NAME_PATTERN = /^[A-Za-z_][A-Za-z0-9_.?\\]*$/;
 const CELL_REFERENCE_PATTERN = /^([A-Za-z]{1,3})([1-9][0-9]*)$/;
 
 /** R1C1-style references: `R1`, `R1C`, `R1C1`, `RC`, `RC1`, `C1` (the last through the cell rule). */
-const R1C1_REFERENCE_PATTERN = /^R([1-9][0-9]*)?C([1-9][0-9]*)?$|^R[1-9][0-9]*$|^RC[1-9][0-9]*$/;
+const R1C1_REFERENCE_PATTERN =
+  /^R([1-9][0-9]*)?C([1-9][0-9]*)?$|^R[1-9][0-9]*$|^RC[1-9][0-9]*$/;
 
 /** `true` when the letters name a column of the grid (`AAA`..`XFD`). */
 function isGridColumn(letters: string): boolean {
@@ -46,11 +47,14 @@ const INVALID_NAME = INVALID_CUSTOM_NAME;
  * expression; an empty one is rejected too.
  */
 export function assertCustomName(name: unknown, formula: unknown): void {
-  if (typeof name !== 'string' || !CUSTOM_NAME_PATTERN.test(name)) throw new Error(INVALID_NAME);
+  if (typeof name !== 'string' || !CUSTOM_NAME_PATTERN.test(name))
+    throw new Error(INVALID_NAME);
   const cellLike = CELL_REFERENCE_PATTERN.exec(name);
   if (cellLike && isGridColumn(cellLike[1]!)) throw new Error(INVALID_NAME);
-  if (R1C1_REFERENCE_PATTERN.test(name.toUpperCase())) throw new Error(INVALID_NAME);
-  if (typeof formula !== 'string' || formula.replace(/^=/, '').trim() === '') throw new Error(INVALID_NAME);
+  if (R1C1_REFERENCE_PATTERN.test(name.toUpperCase()))
+    throw new Error(INVALID_NAME);
+  if (typeof formula !== 'string' || formula.replace(/^=/, '').trim() === '')
+    throw new Error(INVALID_NAME);
 }
 
 /**

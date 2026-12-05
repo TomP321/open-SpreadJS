@@ -19,13 +19,19 @@ export class CultureManager {
   /** Bumped on every registration so the string cache in `localization.ts` drops stale resources. */
   private static generation = 0;
   /** Registra o sostituisce una cultura e il relativo oggetto di risorse, senza distinguere maiuscole e minuscole nel nome. */
-  static addCultureInfo(name: string, culture: CultureInfo, language: object = {}): void {
+  static addCultureInfo(
+    name: string,
+    culture: CultureInfo,
+    language: object = {},
+  ): void {
     this.cultures.set(name.toLowerCase(), culture);
     this.languages.set(name.toLowerCase(), language);
     this.generation++;
   }
   /** @internal how many times a culture was (re)registered — resource packages loaded late must take effect. */
-  static _cultureGeneration(): number { return this.generation; }
+  static _cultureGeneration(): number {
+    return this.generation;
+  }
   /**
    * Legge o imposta la cultura attiva a livello globale. Registrare una cultura non la rende automaticamente attiva.
    * @param {string | undefined} [name] - Nome della cultura da attivare. Se omesso, legge quella corrente.

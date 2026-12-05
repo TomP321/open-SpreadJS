@@ -4,9 +4,18 @@ import { extendView } from './view-helpers.ts';
 /* ------------------------------------------------------ shape internals --- */
 
 /** Fill record returned by the shape `fill()` getter (our core's `ShapeStyle`). */
-export interface ShapeFillRecord { visible?: boolean; color?: string; transparency?: number }
+export interface ShapeFillRecord {
+  visible?: boolean;
+  color?: string;
+  transparency?: number;
+}
 /** Line record returned by the shape `line()` getter. */
-export interface ShapeLineRecord { visible?: boolean; color?: string; width?: number; dash?: number }
+export interface ShapeLineRecord {
+  visible?: boolean;
+  color?: string;
+  width?: number;
+  dash?: number;
+}
 
 /**
  * Floating shape as our core implements it: the contract's `Shape` lacks the
@@ -66,14 +75,45 @@ export interface ShapeCollectionInternals {
   sendToBack(name: string): void;
   group(shapes: DesignerShape[]): unknown;
   ungroup(shape: DesignerShape): unknown;
-  addTextBox(name: string, x: number, y: number, width: number, height: number): DesignerShape;
-  addCameraShape(name: string, cellRange: string, x?: number, y?: number, width?: number, height?: number): DesignerShape;
-  addFormControl(name: string, control: { objectType: string }, x?: number, y?: number, width?: number, height?: number): DesignerShape;
-  addPictureShape(name: string, src: string, x?: number, y?: number, width?: number, height?: number): DesignerShape;
+  addTextBox(
+    name: string,
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+  ): DesignerShape;
+  addCameraShape(
+    name: string,
+    cellRange: string,
+    x?: number,
+    y?: number,
+    width?: number,
+    height?: number,
+  ): DesignerShape;
+  addFormControl(
+    name: string,
+    control: { objectType: string },
+    x?: number,
+    y?: number,
+    width?: number,
+    height?: number,
+  ): DesignerShape;
+  addPictureShape(
+    name: string,
+    src: string,
+    x?: number,
+    y?: number,
+    width?: number,
+    height?: number,
+  ): DesignerShape;
   /** Core-only (like uniqueName/nextName): rebuild nested shape records (TASK 81 group paste). */
   importShapes(records: Record<string, unknown>[]): unknown[];
 }
 
-export function shapesOf(sheet: Worksheet): ShapeCollectionInternals & Worksheet['shapes'] {
-  return extendView<ShapeCollectionInternals, Worksheet['shapes']>(sheet.shapes);
+export function shapesOf(
+  sheet: Worksheet,
+): ShapeCollectionInternals & Worksheet['shapes'] {
+  return extendView<ShapeCollectionInternals, Worksheet['shapes']>(
+    sheet.shapes,
+  );
 }

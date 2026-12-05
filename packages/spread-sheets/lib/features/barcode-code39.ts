@@ -1,5 +1,16 @@
 /** Two-of-five wide-bar pairs (1-based bar positions), indexed by pair number 1..10. */
-const CODE39_PAIRS: [number, number][] = [[1, 5], [2, 5], [1, 2], [3, 5], [1, 3], [2, 3], [4, 5], [1, 4], [2, 4], [3, 4]];
+const CODE39_PAIRS: [number, number][] = [
+  [1, 5],
+  [2, 5],
+  [1, 2],
+  [3, 5],
+  [1, 3],
+  [2, 3],
+  [4, 5],
+  [1, 4],
+  [2, 4],
+  [3, 4],
+];
 /** Code 39 alphabet in checksum-value order (0..42); '*' is the delimiter. */
 const CODE39_ALPHABET = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ-. $/+%';
 /**
@@ -55,7 +66,10 @@ function code39Widths(char: string): number[] | null {
  * inter-character space separates every symbol. Narrow = 1 module, wide = 3.
  * `withCheckDigit` appends the mod-43 check character.
  */
-export function encodeCODE39(text: string, withCheckDigit = false): string | null {
+export function encodeCODE39(
+  text: string,
+  withCheckDigit = false,
+): string | null {
   const data = String(text).toUpperCase();
   const chars: string[] = [];
   for (const char of data) {

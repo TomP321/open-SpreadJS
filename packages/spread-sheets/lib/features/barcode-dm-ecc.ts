@@ -10,7 +10,8 @@ const DM_LOG = new Uint8Array(256);
   }
   for (let i = 255; i < 512; i++) DM_EXP[i] = DM_EXP[i - 255];
 }
-const dmMul = (a: number, b: number): number => (a === 0 || b === 0 ? 0 : DM_EXP[DM_LOG[a] + DM_LOG[b]]);
+const dmMul = (a: number, b: number): number =>
+  a === 0 || b === 0 ? 0 : DM_EXP[DM_LOG[a] + DM_LOG[b]];
 
 /** Reed-Solomon generator of degree `degree`: prod_{i=1..degree} (x - 2^i), descending coefficients. */
 export function dmGenerator(degree: number): number[] {
@@ -33,7 +34,9 @@ export const dmEncodeBlock = (data: number[], ecLength: number): number[] => {
     const factor = byte ^ remainder[0];
     remainder.shift();
     remainder.push(0);
-    if (factor !== 0) for (let i = 0; i < ecLength; i++) remainder[i] ^= dmMul(gen[i + 1], factor);
+    if (factor !== 0)
+      for (let i = 0; i < ecLength; i++)
+        remainder[i] ^= dmMul(gen[i + 1], factor);
   }
   return remainder;
 };

@@ -1,4 +1,9 @@
-export type Bounds = { row: number; col: number; rowCount: number; colCount: number };
+export type Bounds = {
+  row: number;
+  col: number;
+  rowCount: number;
+  colCount: number;
+};
 
 export type SortLevel = {
   /** Region-relative column index (row index when sorting left to right); -1 = not chosen yet. */
@@ -35,7 +40,13 @@ export type TextColumnFormat = {
 export type TextToColumnsData = {
   mode: 'Delimited' | 'Fixed width';
   region: Bounds;
-  delimiters: { tab: boolean; semicolon: boolean; comma: boolean; space: boolean; other: string };
+  delimiters: {
+    tab: boolean;
+    semicolon: boolean;
+    comma: boolean;
+    space: boolean;
+    other: string;
+  };
   consecutive: boolean;
   qualifier: string;
   /** Character offsets (in the trimmed source text) where fixed-width breaks sit. */

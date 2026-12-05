@@ -16,6 +16,8 @@ describe('Report template documentation examples and limitations', () => {
     const layout = { type: 'RowLayout', dataRange: 'A1:C3', rowCount: 2 };
     template.setLayoutSetting(layout);
     expect(template.getLayoutSetting()).toEqual(layout);
-    expect(() => report.refresh()).toThrow('NotImplemented: GC.Spread.Report.ReportSheet.refresh layout setting');
+    expect(() => report.refresh()).toThrow(
+      'NotImplemented: GC.Spread.Report.ReportSheet.refresh layout setting',
+    );
   });
 });

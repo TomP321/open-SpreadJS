@@ -1,11 +1,23 @@
 interface NumberFormatSeparators {
-  numberGroupSeparator?: string; NumberGroupSeparator?: string;
-  numberDecimalSeparator?: string; NumberDecimalSeparator?: string;
+  numberGroupSeparator?: string;
+  NumberGroupSeparator?: string;
+  numberDecimalSeparator?: string;
+  NumberDecimalSeparator?: string;
 }
 interface FormatCultureRoot {
-  Spread?: { Common?: { CultureManager?: { culture?: () => string;
-    getCultureInfo?: (name: string) => { numberFormat?: NumberFormatSeparators; NumberFormat?: NumberFormatSeparators } | undefined;
-  } } };
+  Spread?: {
+    Common?: {
+      CultureManager?: {
+        culture?: () => string;
+        getCultureInfo?: (name: string) =>
+          | {
+              numberFormat?: NumberFormatSeparators;
+              NumberFormat?: NumberFormatSeparators;
+            }
+          | undefined;
+      };
+    };
+  };
 }
 
 /**
@@ -25,13 +37,16 @@ export function localizeFormatInput(input: string, gc: unknown): string {
   let decimal: string = '.';
   try {
     // The injected core namespace can expose either spelling of the culture format record.
-    const cm = (gc as FormatCultureRoot | undefined)?.Spread?.Common?.CultureManager;
+    const cm = (gc as FormatCultureRoot | undefined)?.Spread?.Common
+      ?.CultureManager;
     const culture = cm?.culture?.();
     const info = culture ? cm?.getCultureInfo?.(culture) : undefined;
     const nf = info?.numberFormat ?? info?.NumberFormat ?? {};
     group = nf.numberGroupSeparator ?? nf.NumberGroupSeparator ?? ',';
     decimal = nf.numberDecimalSeparator ?? nf.NumberDecimalSeparator ?? '.';
-  } catch { return code; }
+  } catch {
+    return code;
+  }
   if (group === ',' && decimal === '.') return code; // canonical culture — nothing to rewrite
   return replaceDigitCores(code, (core) => {
     if (canonicalCoreShape(core)) return null; // already canonical: leave it alone
@@ -43,7 +58,10 @@ export function localizeFormatInput(input: string, gc: unknown): string {
 
 /** Applies `rewrite` to every digit-placeholder core of a format code (the run of digit
  * placeholders and the separators between them), leaving literals, quotes and [...] tags intact. */
-function replaceDigitCores(code: string, rewrite: (core: string) => string | null): string {
+function replaceDigitCores(
+  code: string,
+  rewrite: (core: string) => string | null,
+): string {
   let out = '';
   let i = 0;
   while (i < code.length) {
@@ -98,14 +116,18 @@ function swappedCoreShape(
   decimal: string,
 ): { groups: string[]; decimals: string } | null {
   const positions: number[] = [];
-  for (let i = 0; i < core.length; i++) if (core[i] === group || core[i] === decimal) positions.push(i);
+  for (let i = 0; i < core.length; i++)
+    if (core[i] === group || core[i] === decimal) positions.push(i);
   if (!positions.length) return null;
   const last = positions[positions.length - 1];
   const decimals = core.slice(last + 1);
   if (!decimals || !/^[0#?]+$/.test(decimals)) return null;
   const groupPattern = group === '.' || decimal === '.' ? '\\.' : group;
-  const groups = core.slice(0, last).split(new RegExp(`[${groupPattern}${decimal === '.' ? '\\.' : decimal}]`));
+  const groups = core
+    .slice(0, last)
+    .split(new RegExp(`[${groupPattern}${decimal === '.' ? '\\.' : decimal}]`));
   if (!groups.length || !/^[0#?]+$/.test(groups[0])) return null;
-  if (groups.slice(1).some((g) => !g.length || !/^[0#?]+$/.test(g))) return null;
+  if (groups.slice(1).some((g) => !g.length || !/^[0#?]+$/.test(g)))
+    return null;
   return { groups, decimals };
 }

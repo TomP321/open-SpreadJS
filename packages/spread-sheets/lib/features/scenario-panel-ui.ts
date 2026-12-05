@@ -14,16 +14,23 @@
 import { ltext } from '../localization.ts';
 
 /** Scenario panel captions (`scenarios.*` language namespace). */
-export const stext = (key: string, fallback: string, ...args: (string | number)[]) => ltext(`scenarios.${key}`, fallback, ...args);
+export const stext = (
+  key: string,
+  fallback: string,
+  ...args: (string | number)[]
+) => ltext(`scenarios.${key}`, fallback, ...args);
 
 export function hostElement(host: HTMLElement | string): HTMLElement {
-  const element = typeof host === 'string' ? document.getElementById(host) : host;
+  const element =
+    typeof host === 'string' ? document.getElementById(host) : host;
   if (!element) throw new Error('Control host not found');
   return element;
 }
 
 /** Our own 14 px icon glyphs (drawn paths, no bitmaps). */
-export function icon(name: 'add' | 'restore' | 'delete' | 'deactivate' | 'up' | 'down' | 'trash'): SVGSVGElement {
+export function icon(
+  name: 'add' | 'restore' | 'delete' | 'deactivate' | 'up' | 'down' | 'trash',
+): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('class', 'sheetsmith-scenario-icon');
   svg.setAttribute('width', '14');
@@ -33,12 +40,23 @@ export function icon(name: 'add' | 'restore' | 'delete' | 'deactivate' | 'up' | 
   const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
   let pathData: string;
   switch (name) {
-    case 'add': pathData = 'M8 3v10M3 8h10'; break;
-    case 'restore': pathData = 'M13 8a5 5 0 1 1-1.5-3.6M12 1.5V5h-3.5'; break;
-    case 'up': pathData = 'M3 10l5-5 5 5'; break;
-    case 'down': pathData = 'M3 6l5 5 5-5'; break;
-    case 'trash': pathData = 'M3 4h10M6 4V3h4v1M5 4l.6 8h4.8L11 4'; break;
-    default: pathData = 'M4 4l8 8M12 4l-8 8';
+    case 'add':
+      pathData = 'M8 3v10M3 8h10';
+      break;
+    case 'restore':
+      pathData = 'M13 8a5 5 0 1 1-1.5-3.6M12 1.5V5h-3.5';
+      break;
+    case 'up':
+      pathData = 'M3 10l5-5 5 5';
+      break;
+    case 'down':
+      pathData = 'M3 6l5 5 5-5';
+      break;
+    case 'trash':
+      pathData = 'M3 4h10M6 4V3h4v1M5 4l.6 8h4.8L11 4';
+      break;
+    default:
+      pathData = 'M4 4l8 8M12 4l-8 8';
   }
   path.setAttribute('d', pathData);
   path.setAttribute('fill', 'none');

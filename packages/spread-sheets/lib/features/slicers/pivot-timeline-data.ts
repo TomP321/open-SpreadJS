@@ -5,7 +5,10 @@ export class PivotTimelineData {
   /** Unique date times (ms) of the bound field, ascending. */
   times: number[] = [];
 
-  constructor(private target: () => PivotSlicerTarget | undefined, readonly sourceField: string) {
+  constructor(
+    private target: () => PivotSlicerTarget | undefined,
+    readonly sourceField: string,
+  ) {
     this.refresh();
   }
 
@@ -19,6 +22,9 @@ export class PivotTimelineData {
       this.target()?._setTimelineSelection(this.sourceField, null);
       return;
     }
-    this.target()?._setTimelineSelection(this.sourceField, { from: String(from), to: String(to) });
+    this.target()?._setTimelineSelection(this.sourceField, {
+      from: String(from),
+      to: String(to),
+    });
   }
 }

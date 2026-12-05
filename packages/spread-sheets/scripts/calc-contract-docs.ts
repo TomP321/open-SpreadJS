@@ -36,7 +36,10 @@ export function calcContractDocs(): Map<string, string> {
   };
   for (const [namespace, sources] of Object.entries(groups)) {
     for (const [name, file] of Object.entries(sources)) {
-      docs.set(`${namespace}.${name}`, originalDeclarationDoc(name, `calc/${file}`));
+      docs.set(
+        `${namespace}.${name}`,
+        originalDeclarationDoc(name, `calc/${file}`),
+      );
     }
   }
   for (const name of ['CalculationMode', 'CalculationType']) {

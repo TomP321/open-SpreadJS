@@ -1,4 +1,4 @@
-import { paintCanvas } from "../../dialogs/DataDialogs.tsx";
+import { paintCanvas } from '../../dialogs/DataDialogs.tsx';
 
 /**
  * Page Setup "Margins" gallery. TASK 160 (`.probe/t160` re-probe, both sides): the trial
@@ -13,22 +13,71 @@ import { paintCanvas } from "../../dialogs/DataDialogs.tsx";
  * (dark #666666) at y 84 and 169; name at x 75 (11 px semibold #242424, dark #ffffff), value
  * grid columns x 75/125/171/221 with baselines rel 32/47/62 (15 px pitch).
  */
-import { MARGIN_CANVAS_W, MARGIN_CARD_H, marginCardGeometry } from "./margins-geometry.ts";
-export { MARGIN_CANVAS_W, MARGIN_CANVAS_H, MARGIN_CARD_H, marginCardGeometry } from "./margins-geometry.ts";
+import {
+  MARGIN_CANVAS_W,
+  MARGIN_CARD_H,
+  marginCardGeometry,
+} from './margins-geometry.ts';
+export {
+  MARGIN_CANVAS_W,
+  MARGIN_CANVAS_H,
+  MARGIN_CARD_H,
+  marginCardGeometry,
+} from './margins-geometry.ts';
 
-interface MarginPalette { bg: string; hover: string; selFill: string; selLine: string; sep: string; frame: string; page: string; ink: string; rule: string }
+interface MarginPalette {
+  bg: string;
+  hover: string;
+  selFill: string;
+  selLine: string;
+  sep: string;
+  frame: string;
+  page: string;
+  ink: string;
+  rule: string;
+}
 
 export function paintMarginsCards(
   canvas: HTMLCanvasElement,
-  presets: Array<{ name: string; values: { top: number; bottom: number; left: number; right: number; header: number; footer: number } }>,
+  presets: Array<{
+    name: string;
+    values: {
+      top: number;
+      bottom: number;
+      left: number;
+      right: number;
+      header: number;
+      footer: number;
+    };
+  }>,
   labels: string[][][],
   activeIndex: number,
   hoveredIndex: number,
   dark: boolean,
 ): void {
   const pal: MarginPalette = dark
-    ? { bg: '#292929', hover: '#3d3d3d', selFill: '#383838', selLine: '#969696', sep: '#666666', frame: '#666666', page: '#ffffff', ink: '#ffffff', rule: '#81befc' }
-    : { bg: '#ffffff', hover: '#f5f5f5', selFill: '#ebebeb', selLine: '#969696', sep: '#d1d1d1', frame: '#666666', page: '#ffffff', ink: '#242424', rule: '#81befc' };
+    ? {
+        bg: '#292929',
+        hover: '#3d3d3d',
+        selFill: '#383838',
+        selLine: '#969696',
+        sep: '#666666',
+        frame: '#666666',
+        page: '#ffffff',
+        ink: '#ffffff',
+        rule: '#81befc',
+      }
+    : {
+        bg: '#ffffff',
+        hover: '#f5f5f5',
+        selFill: '#ebebeb',
+        selLine: '#969696',
+        sep: '#d1d1d1',
+        frame: '#666666',
+        page: '#ffffff',
+        ink: '#242424',
+        rule: '#81befc',
+      };
   const height = presets.length * MARGIN_CARD_H;
   paintCanvas(canvas, (ctx) => {
     ctx.fillStyle = pal.bg;
@@ -93,6 +142,7 @@ export function paintMarginsCards(
       });
     });
     ctx.fillStyle = pal.sep;
-    for (let line = 1; line < presets.length; line++) ctx.fillRect(0, line * MARGIN_CARD_H - 1, MARGIN_CANVAS_W, 1);
+    for (let line = 1; line < presets.length; line++)
+      ctx.fillRect(0, line * MARGIN_CARD_H - 1, MARGIN_CANVAS_W, 1);
   });
 }

@@ -1,6 +1,14 @@
 import { CultureManager } from './culture.ts';
-import { escape, isGrouped, decimals, currencySymbol } from './auto-format-culture.ts';
-export { autoFormatterCache, storedAutoFormatter } from './auto-format-cache.ts';
+import {
+  escape,
+  isGrouped,
+  decimals,
+  currencySymbol,
+} from './auto-format-culture.ts';
+export {
+  autoFormatterCache,
+  storedAutoFormatter,
+} from './auto-format-cache.ts';
 
 /**
  * TASK 138 (battery `e-type-*-commit`, Windows, measured value by value on the trial through the
@@ -33,11 +41,14 @@ const PERCENT = /^-?\d+(?:[.,]\d+)?%$/;
 /** A currency text checked against the culture's own currency symbol (`$5`, `$-5`, `($5)`,
  *  `$1,234.56`; NOT `€5` under en-US — probe `q-trial` `ec_13`/`ec_14`). */
 const CURRENCY_TEST = (text: string, symbol: string): boolean =>
-  new RegExp(`^\\(?${escape(symbol)}\\s?-?\\d+(?:[.,]\\d{3})*(?:[.,]\\d+)?\\)?$`).test(text);
+  new RegExp(
+    `^\\(?${escape(symbol)}\\s?-?\\d+(?:[.,]\\d{3})*(?:[.,]\\d+)?\\)?$`,
+  ).test(text);
 const SCIENTIFIC = /^-?\d+(?:[.,]\d+)?[eE][+-]?\d+$/;
 const CLOCK = /^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?\m?\.?)?$/i;
 const DATE_YMD = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/;
-const DATE_DMY = /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?\m?\.?)?)?$/i;
+const DATE_DMY =
+  /^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?:\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?\m?\.?)?)?$/i;
 const DATE_MD = /^(\d{1,2})[/.-](\d{1,2})$/;
 const TRAILING_CLOCK = /(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([ap]\.?\m?\.?)?$/i;
 
@@ -53,7 +64,10 @@ function timePattern(text: string): string {
  * text carries no recognisable format (the trial then stores an empty `autoFormatter`). Only
  * called for a committed NON-formula value edit.
  */
-export function autoFormatOfText(text: string, value: unknown): string | undefined {
+export function autoFormatOfText(
+  text: string,
+  value: unknown,
+): string | undefined {
   const typed = text.trim();
   if (!typed) return undefined;
   // Nothing parsed (the trial kept the text verbatim — e.g. the Italian `11/29/2026`): no cache.
@@ -73,13 +87,20 @@ export function autoFormatOfText(text: string, value: unknown): string | undefin
   }
   if (isGrouped(typed)) return decimals(typed) > 0 ? '#,##0.00' : '#,##0';
   if (!(value instanceof Date)) return undefined;
-  const datePattern = CultureManager.getCultureInfo(CultureManager.culture())?.DateTimeFormat?.shortDatePattern ?? 'M/d/yyyy';
+  const datePattern =
+    CultureManager.getCultureInfo(CultureManager.culture())?.DateTimeFormat
+      ?.shortDatePattern ?? 'M/d/yyyy';
   const date = DATE_YMD.exec(typed) ?? DATE_DMY.exec(typed);
   if (date) {
-    const hasTime = value.getHours() !== 0 || value.getMinutes() !== 0 || value.getSeconds() !== 0;
+    const hasTime =
+      value.getHours() !== 0 ||
+      value.getMinutes() !== 0 ||
+      value.getSeconds() !== 0;
     // Measured: a typed date-time caches `M/d/yyyy h:mm` (the meridiem is dropped), while a
     // time-only text keeps it (`3:45 PM` → `h:mm tt`).
-    return hasTime ? `${datePattern} ${timePattern(typed).replace(' tt', '')}` : datePattern;
+    return hasTime
+      ? `${datePattern} ${timePattern(typed).replace(' tt', '')}`
+      : datePattern;
   }
   if (CLOCK.test(typed)) return timePattern(typed);
   if (DATE_MD.test(typed)) return 'd-mmm';

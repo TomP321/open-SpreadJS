@@ -39,19 +39,27 @@ export function frameTriangle(position: number): 'down' | 'bar' | 'up' {
 
 export function fourCirclePalette(position: number): Palette {
   switch (position) {
-    case 0: return { fill: '#404040', light: '#6a6a6a', dark: '#262626' };
-    case 1: return { fill: '#a6a6a6', light: '#c7c7c7', dark: '#7f7f7f' };
-    case 2: return { fill: '#edb9ab', light: '#f7d7ce', dark: '#b98274' };
-    default: return RED;
+    case 0:
+      return { fill: '#404040', light: '#6a6a6a', dark: '#262626' };
+    case 1:
+      return { fill: '#a6a6a6', light: '#c7c7c7', dark: '#7f7f7f' };
+    case 2:
+      return { fill: '#edb9ab', light: '#f7d7ce', dark: '#b98274' };
+    default:
+      return RED;
   }
 }
 
 export function fourLightPalette(position: number): Palette {
   switch (position) {
-    case 0: return { fill: '#404040', light: '#6a6a6a', dark: '#262626' };
-    case 1: return RED;
-    case 2: return YELLOW;
-    default: return GREEN;
+    case 0:
+      return { fill: '#404040', light: '#6a6a6a', dark: '#262626' };
+    case 1:
+      return RED;
+    case 2:
+      return YELLOW;
+    default:
+      return GREEN;
   }
 }
 

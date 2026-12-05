@@ -15,8 +15,10 @@ export const editorStatusCommands: Record<string, SweepCommand> = {
     execute(context, options) {
       const sheet = sheetAt(context, options);
       // The optional interaction hook is a runtime/private renderer capability, not part of the exposed view type.
-      const view = sheet?._view() as { interaction?: { setEditorStatus?: () => void } } | undefined;
-      if (!sheet?.isEditing() || !view?.interaction?.setEditorStatus) return false;
+      const view = sheet?._view() as
+        { interaction?: { setEditorStatus?: () => void } } | undefined;
+      if (!sheet?.isEditing() || !view?.interaction?.setEditorStatus)
+        return false;
       view.interaction.setEditorStatus();
       return true;
     },

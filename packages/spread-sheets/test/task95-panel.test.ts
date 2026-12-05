@@ -56,11 +56,22 @@ const reply = (text: string, at?: Date): IReply => ({
   authorId: 'u1',
 });
 
-function openPanel(threads: { row: number; col: number; replies?: { text: string; at?: Date }[]; resolved?: boolean }[] = []) {
+function openPanel(
+  threads: {
+    row: number;
+    col: number;
+    replies?: { text: string; at?: Date }[];
+    resolved?: boolean;
+  }[] = [],
+) {
   const wb = new Workbook();
   const sheet = wb.getSheet(0);
   for (const t of threads) {
-    const tc = sheet.threadedComments.add(t.row, t.col, (t.replies ?? [{ text: 'thread' }]).map((r) => reply(r.text, r.at)))!;
+    const tc = sheet.threadedComments.add(
+      t.row,
+      t.col,
+      (t.replies ?? [{ text: 'thread' }]).map((r) => reply(r.text, r.at)),
+    )!;
     if (t.resolved) tc.resolved(true);
   }
   const host = makeHost();
@@ -76,7 +87,9 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
     const root = host.querySelector('.sheetsmith-threaded-comment-panel')!;
     expect(root.getAttribute('role')).toBe('region');
     expect(root.getAttribute('aria-label')).toBe('Threaded Comments');
-    expect(host.querySelector('.sheetsmith-tc-header')!.getAttribute('role')).toBe('banner');
+    expect(
+      host.querySelector('.sheetsmith-tc-header')!.getAttribute('role'),
+    ).toBe('banner');
     const filter = host.querySelector<HTMLElement>('.sheetsmith-tc-filter')!;
     expect(filter.getAttribute('aria-haspopup')).toBe('true');
     expect(filter.getAttribute('aria-expanded')).toBe('false');
@@ -90,41 +103,79 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
 
   it('card head: trial cell reference + "More options"; replies: avatar, author, timestamp, own "More options" (active threads)', () => {
     const { host, panel, wb } = openPanel([
-      { row: 2, col: 2, replies: [{ text: 'Second thread', at: new Date(2026, 0, 2, 11, 0, 0) }, { text: 'inner reply', at: new Date(2026, 0, 3, 11, 0, 0) }] },
+      {
+        row: 2,
+        col: 2,
+        replies: [
+          { text: 'Second thread', at: new Date(2026, 0, 2, 11, 0, 0) },
+          { text: 'inner reply', at: new Date(2026, 0, 3, 11, 0, 0) },
+        ],
+      },
     ]);
     const card = host.querySelector('[data-comment-key="2_2"]')!;
     expect(card.querySelector('.sheetsmith-tc-ref')!.textContent).toBe('C3');
     // probe2 moreButtonCount 3 = card settings + one per reply on an active thread.
     expect(card.querySelectorAll('[aria-label="More options"]').length).toBe(3);
     const replies = [...card.querySelectorAll('.sheetsmith-tc-reply')];
-    expect(replies.map((r) => r.getAttribute('role'))).toEqual(['article', 'article']);
-    expect(replies.map((r) => r.getAttribute('aria-label'))).toEqual(['Threaded comment reply', 'Threaded comment reply']);
-    expect([...card.querySelectorAll('.sheetsmith-tc-avatar')].map((a) => a.textContent)).toEqual(['G', 'G']);
-    expect([...card.querySelectorAll('.sheetsmith-tc-author')].map((a) => a.getAttribute('title'))).toEqual(['Guest', 'Guest']);
+    expect(replies.map((r) => r.getAttribute('role'))).toEqual([
+      'article',
+      'article',
+    ]);
+    expect(replies.map((r) => r.getAttribute('aria-label'))).toEqual([
+      'Threaded comment reply',
+      'Threaded comment reply',
+    ]);
+    expect(
+      [...card.querySelectorAll('.sheetsmith-tc-avatar')].map(
+        (a) => a.textContent,
+      ),
+    ).toEqual(['G', 'G']);
+    expect(
+      [...card.querySelectorAll('.sheetsmith-tc-author')].map((a) =>
+        a.getAttribute('title'),
+      ),
+    ).toEqual(['Guest', 'Guest']);
     // probe3 timestamps: "1/2/2026 11:00:00" — wall-clock local fields (tests run TZ=UTC).
-    expect([...card.querySelectorAll('.sheetsmith-tc-time')].map((t) => t.textContent))
-      .toEqual(['1/2/2026 11:00:00', '1/3/2026 11:00:00']);
+    expect(
+      [...card.querySelectorAll('.sheetsmith-tc-time')].map(
+        (t) => t.textContent,
+      ),
+    ).toEqual(['1/2/2026 11:00:00', '1/3/2026 11:00:00']);
     panel.destroy();
     wb.destroy();
   });
 
   it('resolved cards: trial button set Reopen Thread / Delete Thread / one "More options", no per-reply settings', () => {
     const { host, panel, wb } = openPanel([
-      { row: 0, col: 0, replies: [{ text: 'Resolved thread', at: new Date(2026, 0, 1, 11, 0, 0) }], resolved: true },
+      {
+        row: 0,
+        col: 0,
+        replies: [
+          { text: 'Resolved thread', at: new Date(2026, 0, 1, 11, 0, 0) },
+        ],
+        resolved: true,
+      },
     ]);
     const card = host.querySelector('[data-comment-key="0_0"]')!;
-    expect([...card.querySelectorAll('[role="button"]')].map((b) => b.getAttribute('aria-label')))
-      .toEqual(['Reopen Thread', 'Delete Thread', 'More options']);
+    expect(
+      [...card.querySelectorAll('[role="button"]')].map((b) =>
+        b.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Reopen Thread', 'Delete Thread', 'More options']);
     expect(card.querySelectorAll('[aria-label="More options"]').length).toBe(1);
     panel.destroy();
     wb.destroy();
   });
 
   it('post flow: buttons appear on focus/input, Post Comment appends a reply authored by the current user', () => {
-    const { host, panel, wb, sheet } = openPanel([{ row: 2, col: 2, replies: [{ text: 'thread' }] }]);
+    const { host, panel, wb, sheet } = openPanel([
+      { row: 2, col: 2, replies: [{ text: 'thread' }] },
+    ]);
     const card = host.querySelector('[data-comment-key="2_2"]')!;
     const editor = card.querySelector<HTMLElement>('.sheetsmith-tc-editor')!;
-    const buttons = card.querySelector<HTMLElement>('.sheetsmith-tc-editor-buttons')!;
+    const buttons = card.querySelector<HTMLElement>(
+      '.sheetsmith-tc-editor-buttons',
+    )!;
     expect(buttons.className).not.toContain('visible');
     editor.dispatchEvent(new FocusEvent('focus'));
     expect(buttons.className).toContain('visible');
@@ -135,14 +186,18 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
     const replies = thread.all();
     expect(replies.length).toBe(2);
     expect(replies[1].authorId).toBe(UserManager.current());
-    expect(replies[1].message).toEqual([{ type: ContentType.text, value: 'nice' }]);
+    expect(replies[1].message).toEqual([
+      { type: ContentType.text, value: 'nice' },
+    ]);
     expect(replies[1].createdAt instanceof Date).toBe(true);
     panel.destroy();
     wb.destroy();
   });
 
   it('Enter posts, Escape/Clear without text posts nothing; the Cancel button drops the typed text', () => {
-    const { host, panel, wb, sheet } = openPanel([{ row: 1, col: 1, replies: [{ text: 'thread' }] }]);
+    const { host, panel, wb, sheet } = openPanel([
+      { row: 1, col: 1, replies: [{ text: 'thread' }] },
+    ]);
     const card = host.querySelector('[data-comment-key="1_1"]')!;
     const editor = card.querySelector<HTMLElement>('.sheetsmith-tc-editor')!;
     editor.textContent = 'via enter';
@@ -154,7 +209,9 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
     editor2.dispatchEvent(new InputEvent('input'));
     card2.querySelector<HTMLElement>('.sheetsmith-tc-editor-cancel')!.click();
     expect(sheet.threadedComments.get(1, 1)!.all().length).toBe(2);
-    expect(card2.querySelector<HTMLElement>('.sheetsmith-tc-editor')!.textContent).toBe('');
+    expect(
+      card2.querySelector<HTMLElement>('.sheetsmith-tc-editor')!.textContent,
+    ).toBe('');
     editor2.textContent = 'escape me';
     editor2.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(editor2.textContent).toBe('');
@@ -163,7 +220,9 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
   });
 
   it('resolved threads accept replies through the same editor and stay resolved (probe3)', () => {
-    const { host, panel, wb, sheet } = openPanel([{ row: 0, col: 0, replies: [{ text: 'resolved' }], resolved: true }]);
+    const { host, panel, wb, sheet } = openPanel([
+      { row: 0, col: 0, replies: [{ text: 'resolved' }], resolved: true },
+    ]);
     const card = host.querySelector('[data-comment-key="0_0"]')!;
     expect(card.querySelector('.sheetsmith-tc-editor')).not.toBeNull(); // resolvedHasEditor
     const editor = card.querySelector<HTMLElement>('.sheetsmith-tc-editor')!;
@@ -179,16 +238,25 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
   });
 
   it('the card menu is shared by the reply "More options" buttons and closes on an outside click', () => {
-    const { host, panel, wb } = openPanel([{ row: 2, col: 2, replies: [{ text: 'thread' }, { text: 'reply one' }] }]);
+    const { host, panel, wb } = openPanel([
+      { row: 2, col: 2, replies: [{ text: 'thread' }, { text: 'reply one' }] },
+    ]);
     const card = host.querySelector('[data-comment-key="2_2"]')!;
-    const replySettings = [...card.querySelectorAll<HTMLElement>('[aria-label="More options"]')].find((b) => b.classList.contains('sheetsmith-tc-reply-settings'))!;
+    const replySettings = [
+      ...card.querySelectorAll<HTMLElement>('[aria-label="More options"]'),
+    ].find((b) => b.classList.contains('sheetsmith-tc-reply-settings'))!;
     replySettings.click();
     const menu = card.querySelector<HTMLElement>('.sheetsmith-tc-menu')!;
     expect(menu.classList.contains('open')).toBe(true);
     expect(menu.getAttribute('role')).toBe('menu');
-    expect(menu.getAttribute('aria-label')).toBe('Threaded comment options menu');
-    expect([...menu.querySelectorAll('[role="menuitem"]')].map((i) => i.getAttribute('aria-label')))
-      .toEqual(['Delete Thread', 'Resolve Thread']);
+    expect(menu.getAttribute('aria-label')).toBe(
+      'Threaded comment options menu',
+    );
+    expect(
+      [...menu.querySelectorAll('[role="menuitem"]')].map((i) =>
+        i.getAttribute('aria-label'),
+      ),
+    ).toEqual(['Delete Thread', 'Resolve Thread']);
     host.click(); // outside click bubbles to the panel document listener
     expect(menu.classList.contains('open')).toBe(false);
     panel.destroy();
@@ -196,20 +264,33 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
   });
 
   it('mention picker: typed "@query" filters registered users, no match shows the trial empty state, picking posts a mention block', async () => {
-    UserManager.register([{ id: 'u-ana', name: 'Ana' }, { id: 'u-wei', name: 'Wei' }]);
-    const { host, panel, wb, sheet } = openPanel([{ row: 4, col: 4, replies: [{ text: 'thread' }] }]);
+    UserManager.register([
+      { id: 'u-ana', name: 'Ana' },
+      { id: 'u-wei', name: 'Wei' },
+    ]);
+    const { host, panel, wb, sheet } = openPanel([
+      { row: 4, col: 4, replies: [{ text: 'thread' }] },
+    ]);
     const card = host.querySelector('[data-comment-key="4_4"]')!;
     const editor = card.querySelector<HTMLElement>('.sheetsmith-tc-editor')!;
     editor.dispatchEvent(new FocusEvent('focus'));
     editor.textContent = 'hi @an';
     editor.dispatchEvent(new InputEvent('input'));
     await settle();
-    const list = card.querySelector<HTMLElement>('.sheetsmith-tc-mention-list')!;
+    const list = card.querySelector<HTMLElement>(
+      '.sheetsmith-tc-mention-list',
+    )!;
     expect(list.style.display).not.toBe('none');
     const options = [...list.querySelectorAll<HTMLElement>('[role="option"]')];
     expect(options.map((o) => o.getAttribute('aria-label'))).toEqual(['Ana']);
     options[0].dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
-    expect((editor.querySelector<HTMLElement>('.sheetsmith-tc-mention-chip') as HTMLElement).dataset.userId).toBe('u-ana');
+    expect(
+      (
+        editor.querySelector<HTMLElement>(
+          '.sheetsmith-tc-mention-chip',
+        ) as HTMLElement
+      ).dataset.userId,
+    ).toBe('u-ana');
     card.querySelector<HTMLElement>('.sheetsmith-tc-editor-post')!.click();
     const posted = sheet.threadedComments.get(4, 4)!.all().at(-1)!;
     // "hi " + the mention chip; the editor appends a space after a picked chip
@@ -225,7 +306,9 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
     editor2.textContent = 'x @zz';
     editor2.dispatchEvent(new InputEvent('input'));
     await settle();
-    expect(fresh.querySelector('.sheetsmith-tc-mention-empty')!.textContent).toBe("Couldn't find any matches");
+    expect(
+      fresh.querySelector('.sheetsmith-tc-mention-empty')!.textContent,
+    ).toBe("Couldn't find any matches");
     panel.destroy();
     wb.destroy();
   });
@@ -234,20 +317,32 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
     const { host, panel, wb, sheet } = openPanel();
     sheet.setActiveCell(5, 5);
     host.querySelector<HTMLElement>('button[aria-label="New"]')!.click();
-    const draft = host.querySelector<HTMLElement>('.sheetsmith-tc-list [role="listitem"]')!;
-    expect(draft.getAttribute('aria-label')).toBe('Threaded comment at row 6, column 6');
+    const draft = host.querySelector<HTMLElement>(
+      '.sheetsmith-tc-list [role="listitem"]',
+    )!;
+    expect(draft.getAttribute('aria-label')).toBe(
+      'Threaded comment at row 6, column 6',
+    );
     expect(draft.hasAttribute('data-comment-key')).toBe(false);
     expect(sheet.threadedComments.size()).toBe(0);
     // A model change while the draft is open keeps the draft card and its text.
     sheet.threadedComments.add(0, 0, [reply('other thread')]);
     expect(host.querySelector('[data-comment-key="0_0"]')).not.toBeNull();
-    const kept = host.querySelector<HTMLElement>('.sheetsmith-tc-list [role="listitem"]:not([data-comment-key])')!;
+    const kept = host.querySelector<HTMLElement>(
+      '.sheetsmith-tc-list [role="listitem"]:not([data-comment-key])',
+    )!;
     const editor = kept.querySelector<HTMLElement>('.sheetsmith-tc-editor')!;
     editor.textContent = 'draft posted';
     kept.querySelector<HTMLElement>('.sheetsmith-tc-editor-post')!.click();
     expect(sheet.threadedComments.size()).toBe(2);
-    expect(sheet.threadedComments.get(5, 5)!.all().at(-1)!.message).toEqual([{ type: ContentType.text, value: 'draft posted' }]);
-    expect(host.querySelector('.sheetsmith-tc-list [role="listitem"]:not([data-comment-key])')).toBeNull();
+    expect(sheet.threadedComments.get(5, 5)!.all().at(-1)!.message).toEqual([
+      { type: ContentType.text, value: 'draft posted' },
+    ]);
+    expect(
+      host.querySelector(
+        '.sheetsmith-tc-list [role="listitem"]:not([data-comment-key])',
+      ),
+    ).toBeNull();
     panel.destroy();
     wb.destroy();
   });
@@ -256,9 +351,13 @@ describe('ThreadedCommentPanel (TASK 95 trial structure)', () => {
     const { host, panel, wb, sheet } = openPanel();
     sheet.setActiveCell(0, 0);
     host.querySelector<HTMLElement>('button[aria-label="New"]')!.click();
-    expect(host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]').length).toBe(1);
+    expect(
+      host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]').length,
+    ).toBe(1);
     host.querySelector<HTMLElement>('.sheetsmith-tc-editor-cancel')!.click();
-    expect(host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]').length).toBe(0);
+    expect(
+      host.querySelectorAll('.sheetsmith-tc-list [role="listitem"]').length,
+    ).toBe(0);
     expect(sheet.threadedComments.size()).toBe(0);
     panel.destroy();
     wb.destroy();

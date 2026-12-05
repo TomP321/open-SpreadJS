@@ -11,6 +11,7 @@ import { DesignerContext } from '../contexts/DesignerContext.ts';
  */
 export function useDesigner() {
   const designer = useContext(DesignerContext);
-  if (designer === undefined) throw new Error('useDesigner must be used within a DesignerProvider');
+  if (designer === undefined)
+    throw new Error('useDesigner must be used within a DesignerProvider');
   return designer;
 }

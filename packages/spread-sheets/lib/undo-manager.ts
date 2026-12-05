@@ -65,7 +65,11 @@ export class UndoManager {
   redo(): boolean {
     return this.run(this.redos, this.undos, 'redo') as unknown as boolean;
   }
-  private run(from: HistoryEntry[], to: HistoryEntry[], operation: 'undo' | 'redo'): unknown {
+  private run(
+    from: HistoryEntry[],
+    to: HistoryEntry[],
+    operation: 'undo' | 'redo',
+  ): unknown {
     if (this.operationGate && !this.operationGate()) return true; // TASK 139 `g4.allowUndo_off` (official u1/u2 ret=true)
     const entry = from.at(-1);
     if (!entry) return true; // TASK 139 `g4.undo_on_empty` (official ret=true on an empty stack)

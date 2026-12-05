@@ -18,7 +18,9 @@ type SheetSettings = { index: number; name: string };
 
 const jsonOf = (names: string[]): Record<string, unknown> => {
   const sheets: Record<string, SheetSettings> = {};
-  names.forEach((name, index) => { sheets[name] = { index, name }; });
+  names.forEach((name, index) => {
+    sheets[name] = { index, name };
+  });
   return { sheets, sheetCount: names.length };
 };
 
@@ -38,12 +40,33 @@ function afterFromJSON(names: string[], adds = 1, insertAt = 1): string[] {
 describe('TASK 81 fromJSON rebases the sheet-name counter (trial-probed rule)', () => {
   it('loads the measured cases identically to the trial', () => {
     expect(afterFromJSON(['Data'])).toEqual(['Data', 'Sheet2']);
-    expect(afterFromJSON(['Data', 'Sheet3'])).toEqual(['Data', 'Sheet4', 'Sheet3']);
-    expect(afterFromJSON(['Sheet1', 'Sheet2'])).toEqual(['Sheet1', 'Sheet3', 'Sheet2']);
-    expect(afterFromJSON(['Alpha', 'Beta'])).toEqual(['Alpha', 'Sheet3', 'Beta']);
-    expect(afterFromJSON(['Data', 'Sheet2', 'Sheet5'])).toEqual(['Data', 'Sheet4', 'Sheet2', 'Sheet5']);
+    expect(afterFromJSON(['Data', 'Sheet3'])).toEqual([
+      'Data',
+      'Sheet4',
+      'Sheet3',
+    ]);
+    expect(afterFromJSON(['Sheet1', 'Sheet2'])).toEqual([
+      'Sheet1',
+      'Sheet3',
+      'Sheet2',
+    ]);
+    expect(afterFromJSON(['Alpha', 'Beta'])).toEqual([
+      'Alpha',
+      'Sheet3',
+      'Beta',
+    ]);
+    expect(afterFromJSON(['Data', 'Sheet2', 'Sheet5'])).toEqual([
+      'Data',
+      'Sheet4',
+      'Sheet2',
+      'Sheet5',
+    ]);
     expect(afterFromJSON(['Sheet5'])).toEqual(['Sheet5', 'Sheet2']);
-    expect(afterFromJSON(['Data', 'Sheet1'])).toEqual(['Data', 'Sheet3', 'Sheet1']);
+    expect(afterFromJSON(['Data', 'Sheet1'])).toEqual([
+      'Data',
+      'Sheet3',
+      'Sheet1',
+    ]);
   });
 
   it('an empty fromJSON still starts generation at Sheet2 (trial probe G)', () => {
@@ -57,9 +80,12 @@ describe('TASK 81 fromJSON rebases the sheet-name counter (trial-probed rule)', 
   it('keeps the live monotonic rule across deletions (no rebasing outside fromJSON)', () => {
     const wb = new GC.Spread.Sheets.Workbook();
     wb.getActiveSheet().name('Data');
-    wb.addSheet(1); wb.addSheet(2); wb.addSheet(3);
+    wb.addSheet(1);
+    wb.addSheet(2);
+    wb.addSheet(3);
     expect(sheetNames(wb)).toEqual(['Data', 'Sheet2', 'Sheet3', 'Sheet4']);
-    wb.removeSheet(2); wb.removeSheet(1);
+    wb.removeSheet(2);
+    wb.removeSheet(1);
     wb.addSheet(1);
     expect(sheetNames(wb)).toEqual(['Data', 'Sheet5', 'Sheet4']); // the trial's afterDelete answer
   });
@@ -68,8 +94,11 @@ describe('TASK 81 fromJSON rebases the sheet-name counter (trial-probed rule)', 
     const wb = new GC.Spread.Sheets.Workbook();
     wb.getActiveSheet().name('Data');
     const base = JSON.parse(JSON.stringify(wb.toJSON()));
-    wb.addSheet(1); wb.addSheet(2); wb.addSheet(3);
-    wb.removeSheet(2); wb.removeSheet(1);
+    wb.addSheet(1);
+    wb.addSheet(2);
+    wb.addSheet(3);
+    wb.removeSheet(2);
+    wb.removeSheet(1);
     wb.addSheet(1);
     expect(sheetNames(wb)).toEqual(['Data', 'Sheet5', 'Sheet4']);
     wb.fromJSON(base); // the sweep re-loads its baseline before every command row

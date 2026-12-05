@@ -28,7 +28,21 @@ export function scanIdent(this: LexerState): Token {
       this.pos++;
     }
     const spec = text.slice(specStart, this.pos);
-    return { type: 'structured', text: match[0] + spec, start, end: this.pos, wsBefore: false, value: { table: match[0], spec } };
+    return {
+      type: 'structured',
+      text: match[0] + spec,
+      start,
+      end: this.pos,
+      wsBefore: false,
+      value: { table: match[0], spec },
+    };
   }
-  return { type: 'ident', text: match[0], start, end: this.pos, wsBefore: false, value: match[0] };
+  return {
+    type: 'ident',
+    text: match[0],
+    start,
+    end: this.pos,
+    wsBefore: false,
+    value: match[0],
+  };
 }

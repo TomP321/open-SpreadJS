@@ -1,8 +1,15 @@
 import type { Workbook } from '../workbook.ts';
 
-export function createStripDom(workbook: Workbook, host: HTMLElement, popup: number): { wrapper: HTMLElement; table: HTMLTableElement } {
+export function createStripDom(
+  workbook: Workbook,
+  host: HTMLElement,
+  popup: number,
+): { wrapper: HTMLElement; table: HTMLTableElement } {
   // The optional document slot is a runtime fallback, not declared on Workbook.
-  const doc = host.ownerDocument || (workbook as { _document?: Document })._document || document;
+  const doc =
+    host.ownerDocument ||
+    (workbook as { _document?: Document })._document ||
+    document;
   // Trial wrapper structure (probe `touch:open-close` DOM dump, black-box):
   // DIV.gc-popup-gc-dialog<N> ui-widget gc-toolstrip-default ui-state-default well
   //   > TABLE > TR > TD.gc-toolstrip-item > BUTTON.gc-toolstrip-button
@@ -27,11 +34,17 @@ export function createStripDom(workbook: Workbook, host: HTMLElement, popup: num
   return { wrapper, table };
 }
 
-export function positionStrip(wrapper: HTMLElement, host: HTMLElement, x: number, y: number): void {
+export function positionStrip(
+  wrapper: HTMLElement,
+  host: HTMLElement,
+  x: number,
+  y: number,
+): void {
   wrapper.style.display = 'block';
   const hostRect = host.getBoundingClientRect();
   const height = wrapper.offsetHeight;
-  const viewportHeight = (host.ownerDocument?.defaultView || window).innerHeight;
+  const viewportHeight = (host.ownerDocument?.defaultView || window)
+    .innerHeight;
   let top = hostRect.top + y;
   if (top + height > viewportHeight) top = viewportHeight - height;
   wrapper.style.left = `${-hostRect.left}px`;

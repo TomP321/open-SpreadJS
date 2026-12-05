@@ -1,4 +1,10 @@
-export function createBaselineOffset(typoAscender: number, typoDescender: number, ascender: number, descender: number, unitsPerEm: number) {
+export function createBaselineOffset(
+  typoAscender: number,
+  typoDescender: number,
+  ascender: number,
+  descender: number,
+  unitsPerEm: number,
+) {
   /** Blink's LayoutUnit quantization: round to the nearest 1/64 (round-half-even there, half-up here). */
   const snap = (value: number): number => Math.round(value * 64) / 64;
   /**
@@ -10,8 +16,14 @@ export function createBaselineOffset(typoAscender: number, typoDescender: number
    * LayoutUnit (1/64 px) like the browser does. Verified against Chromium by
    * measuring the ink edge of 'H' at 1000px for many font files.
    */
-  const baselineOffset = (sizePx: number, kind: 'top' | 'middle' | 'bottom'): number => {
-    const useTypo = typoAscender > 0 && typoAscender + -typoDescender > 0 && typoAscender <= typoAscender - typoDescender;
+  const baselineOffset = (
+    sizePx: number,
+    kind: 'top' | 'middle' | 'bottom',
+  ): number => {
+    const useTypo =
+      typoAscender > 0 &&
+      typoAscender + -typoDescender > 0 &&
+      typoAscender <= typoAscender - typoDescender;
     const asc = useTypo ? typoAscender : ascender;
     const desc = useTypo ? -typoDescender : -descender;
     const em = snap(sizePx);

@@ -28,12 +28,24 @@ export type GanttChartGeometry = {
   xToColumn: (x: number) => number;
 };
 
-export function ganttChartGeometry(o: { x: number; scrollX: number; dayWidth: number; originDate: Date }): GanttChartGeometry {
+export function ganttChartGeometry(o: {
+  x: number;
+  scrollX: number;
+  dayWidth: number;
+  originDate: Date;
+}): GanttChartGeometry {
   const origin = startOfDay(o.originDate);
-  const originUtc = Date.UTC(origin.getFullYear(), origin.getMonth(), origin.getDate());
+  const originUtc = Date.UTC(
+    origin.getFullYear(),
+    origin.getMonth(),
+    origin.getDate(),
+  );
   const columnIndex = (date: Date): number => {
     const d = startOfDay(date);
-    return Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - originUtc) / 86400000);
+    return Math.round(
+      (Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - originUtc) /
+        86400000,
+    );
   };
   const columnPos = (i: number): number => o.x - 1 - o.scrollX + i * o.dayWidth;
   const columnX = (i: number): number => Math.floor(columnPos(i));
@@ -45,6 +57,7 @@ export function ganttChartGeometry(o: { x: number; scrollX: number; dayWidth: nu
     columnPos,
     columnX,
     dateToX: (date: Date): number => columnX(columnIndex(date)),
-    xToColumn: (px: number): number => (px - (o.x - 1 - o.scrollX)) / o.dayWidth,
+    xToColumn: (px: number): number =>
+      (px - (o.x - 1 - o.scrollX)) / o.dayWidth,
   };
 }

@@ -18,4 +18,5 @@ interface ShapeCollectionMembers {
   _foldLegacyGroups(): void;
 }
 
-export type ShapeCollectionState = Omit<ShapeCollection, never> & ShapeCollectionMembers;
+export type ShapeCollectionState = Omit<ShapeCollection, never> &
+  ShapeCollectionMembers;

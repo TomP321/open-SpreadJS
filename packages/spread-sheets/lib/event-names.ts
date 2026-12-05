@@ -152,9 +152,12 @@ export class Events {
   static ReportPaginationSettingChanged = 'ReportPaginationSettingChanged';
   static ReportSheetModeChanged = 'ReportSheetModeChanged';
   static ReportSheetTemplateRangeChanged = 'ReportSheetTemplateRangeChanged';
-  static SheetTabAllSheetsListContextMenuOpened = 'SheetTabAllSheetsListContextMenuOpened';
-  static SheetTabAllSheetsListContextMenuOpening = 'SheetTabAllSheetsListContextMenuOpening';
-  static TableSheetColHeaderRowCountChanged = 'TableSheetColHeaderRowCountChanged';
+  static SheetTabAllSheetsListContextMenuOpened =
+    'SheetTabAllSheetsListContextMenuOpened';
+  static SheetTabAllSheetsListContextMenuOpening =
+    'SheetTabAllSheetsListContextMenuOpening';
+  static TableSheetColHeaderRowCountChanged =
+    'TableSheetColHeaderRowCountChanged';
   static TableSheetGroupFieldSetting = 'TableSheetGroupFieldSetting';
   static UserZooming = 'UserZooming';
   static WorkbookRedo = 'WorkbookRedo';
@@ -168,7 +171,8 @@ export class Events {
   static EnterCellInternal = 'EnterCellInternal';
   static InternalSelectionChanging = 'InternalSelectionChanging';
   static ScenarioChangedInternal = 'ScenarioChangedInternal';
-  static SelectionChangedForPresenceInternal = 'SelectionChangedForPresenceInternal';
+  static SelectionChangedForPresenceInternal =
+    'SelectionChangedForPresenceInternal';
   static ShapeDoubleClickInternal = 'ShapeDoubleClickInternal';
   static SheetBackgroundChangedInternal = 'SheetBackgroundChangedInternal';
   static ZoomChangedInternal = 'ZoomChangedInternal';

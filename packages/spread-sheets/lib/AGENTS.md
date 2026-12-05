@@ -5,6 +5,7 @@ decisioni in [ALIGNMENT-PLAN.md](../../../docs/ALIGNMENT-PLAN.md).
 Clean-room, integrità dei test e requisiti prestazionali valgono anche qui.
 
 ## Mappa del codice
+
 - `main.ts` e `namespace.ts`: API pubblica e composizione del namespace GC.
   `internals.ts` è il subpath condiviso con gli add-on; non duplicare registri
   mutabili tra entry point. `generated/` contiene contratti generati.
@@ -20,6 +21,7 @@ Clean-room, integrità dei test e requisiti prestazionali valgono anche qui.
   `datacharts/`, `pdf/`: funzionalità specializzate.
 
 ## Come aggiungere o correggere una feature
+
 1. Identifica il contratto pubblico e il modulo proprietario. Usa le regole
    clean-room della radice; non introdurre implementazioni parallele negli add-on.
 2. Mantieni storage sparso e hit-testing sugli assi; non percorrere l'intera

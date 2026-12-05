@@ -44,12 +44,12 @@ Non modificare i test per nascondere differenze rispetto al contratto.
 
 ## Sviluppo e manutenzione della libreria
 
-| Percorso | Che cosa contiene |
-| --- | --- |
-| `scripts/inventory.ts` | Estrazione dell'inventario pubblico. |
-| `scripts/generate.ts` | Generazione delle dichiarazioni e degli enum. |
-| `scripts/coverage.ts` | Verifica della copertura API e produzione del report. |
-| `test/` | Test di conformance. |
+| Percorso               | Che cosa contiene                                     |
+| ---------------------- | ----------------------------------------------------- |
+| `scripts/inventory.ts` | Estrazione dell'inventario pubblico.                  |
+| `scripts/generate.ts`  | Generazione delle dichiarazioni e degli enum.         |
+| `scripts/coverage.ts`  | Verifica della copertura API e produzione del report. |
+| `test/`                | Test di conformance.                                  |
 
 Esegui i comandi del Quick start e `npm run lint` prima di consegnare modifiche.
 

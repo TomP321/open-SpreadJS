@@ -1,9 +1,27 @@
 import { tableSheetCommands } from './tablesheet/commands.ts';
 import { commandConstants } from './command-constants.ts';
-import { startTransaction, endTransaction, undoTransaction } from './transactions.ts';
-import { getNamedPatterns, namedPattern, validatePattern } from './features/input-mask.ts';
-import { FormulaTextBox, NameBox, StatusBar, StatusItem, findControl } from './features/controls.ts';
-import { Commands as formulaPanelCommands, FormulaEditor as FormulaPanelEditor, findControl as formulaPanelFindControl } from './features/formula-panel.ts';
+import {
+  startTransaction,
+  endTransaction,
+  undoTransaction,
+} from './transactions.ts';
+import {
+  getNamedPatterns,
+  namedPattern,
+  validatePattern,
+} from './features/input-mask.ts';
+import {
+  FormulaTextBox,
+  NameBox,
+  StatusBar,
+  StatusItem,
+  findControl,
+} from './features/controls.ts';
+import {
+  Commands as formulaPanelCommands,
+  FormulaEditor as FormulaPanelEditor,
+  findControl as formulaPanelFindControl,
+} from './features/formula-panel.ts';
 import { ioNamespace } from './io-core.ts';
 import { Collaboration } from './collaboration.ts';
 import { CellBindingSource } from './features/binding.ts';
@@ -18,9 +36,19 @@ export function sheetControls() {
       ...CalcEngineApi,
       Functions: GlobalCalcEngineApi.Functions,
     },
-    Commands: { ...commandConstants, ...tableSheetCommands, startTransaction, endTransaction, undoTransaction },
+    Commands: {
+      ...commandConstants,
+      ...tableSheetCommands,
+      startTransaction,
+      endTransaction,
+      undoTransaction,
+    },
     InputMask: { getNamedPatterns, namedPattern, validatePattern },
-    FormulaPanel: { FormulaEditor: FormulaPanelEditor, findControl: formulaPanelFindControl, Commands: formulaPanelCommands },
+    FormulaPanel: {
+      FormulaEditor: FormulaPanelEditor,
+      findControl: formulaPanelFindControl,
+      Commands: formulaPanelCommands,
+    },
     Collaboration: { ...Enums.Spread.Sheets.Collaboration, Collaboration },
     // IO is merged even when the generated enum namespace has no IO member.
     IO: { ...(Enums.Spread.Sheets as { IO?: object }).IO, ...ioNamespace },

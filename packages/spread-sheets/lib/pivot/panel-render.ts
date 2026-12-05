@@ -1,5 +1,10 @@
 import { PivotDataType } from './types.ts';
-import { PanelSection, PanelLayout, panelText, type PanelField } from './panel-model.ts';
+import {
+  PanelSection,
+  PanelLayout,
+  panelText,
+  type PanelField,
+} from './panel-model.ts';
 import { el } from './panel-dom.ts';
 import { ensureStyles } from './panel-css.ts';
 import { PivotPanel } from './panel.ts';
@@ -33,7 +38,10 @@ export const panelRender = {
     const all = el('div', 'gc-panel-all');
     const left = el('div', 'gc-panel-left');
     const base = el('div', 'gc-panel-base');
-    const panel = el('div', `gc-panel gc-panel-${this.layout === PanelLayout.flow ? 'flow' : 'stack'}`);
+    const panel = el(
+      'div',
+      `gc-panel gc-panel-${this.layout === PanelLayout.flow ? 'flow' : 'stack'}`,
+    );
     // The trial keeps this wrapper class regardless of the section flags.
     const withoutViews = el('div', 'gc-panel-withoutViewList');
 
@@ -46,9 +54,11 @@ export const panelRender = {
       withoutViews.append(header);
       withoutViews.append(this.fieldsSection(fields));
     }
-    if (this.visibility & PanelSection.area) withoutViews.append(this.areasSection(fields));
+    if (this.visibility & PanelSection.area)
+      withoutViews.append(this.areasSection(fields));
     panel.append(withoutViews);
-    if (this.visibility & PanelSection.viewList) panel.append(this.viewsSection());
+    if (this.visibility & PanelSection.viewList)
+      panel.append(this.viewsSection());
     base.append(panel, el('div', 'gc-panel-addon'));
     left.append(base);
     all.append(left, el('div', 'gc-panel-right'));
@@ -56,7 +66,9 @@ export const panelRender = {
     this.host.append(all);
     this.root = all;
     // Access the existing private static registry from the extracted render method.
-    const panelClass = PivotPanel as unknown as { byHost: Map<HTMLElement, PanelState> };
+    const panelClass = PivotPanel as unknown as {
+      byHost: Map<HTMLElement, PanelState>;
+    };
     panelClass.byHost.set(this.host, this);
   },
 } satisfies ThisType<PanelState>;

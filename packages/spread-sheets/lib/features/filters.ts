@@ -35,21 +35,34 @@ export class RowFilterBase {
   private filtered = new Set<number>();
   private filteredColumns = new Set<number>();
   private buttons = new Map<number, boolean>();
-  private sort: { index: number; ascending: boolean; compareFunction: null } | null = null;
+  private sort: {
+    index: number;
+    ascending: boolean;
+    compareFunction: null;
+  } | null = null;
   private dialogVisible: JsonRecord = {};
   showFilterButton = true;
   private suppressFilteredOut = false;
   protected sheet?: Worksheet;
   private tableName?: string;
-  _table(name: string): void { this.tableName = name; }
+  _table(name: string): void {
+    this.tableName = name;
+  }
   constructor(range?: Range) {
-    this.range = range ? new Range(range.row, range.col, range.rowCount, range.colCount) : null;
+    this.range = range
+      ? new Range(range.row, range.col, range.rowCount, range.colCount)
+      : null;
     this.extendedRange = this.range;
   }
   _attach(sheet: Worksheet): void {
     this.sheet = sheet;
     if (this.range) {
-      this.extendedRange = new Range(this.range.row, this.range.col, this.range.rowCount, this.range.colCount);
+      this.extendedRange = new Range(
+        this.range.row,
+        this.range.col,
+        this.range.rowCount,
+        this.range.colCount,
+      );
       // The trial materialises button visibility on attach only while the
       // view is live; table filters always materialise it.
       if (!this.buttons.size && !sheet.isPaintSuspended())
@@ -66,7 +79,9 @@ export class RowFilterBase {
    * range-relative; only the public index and the sheet JSON shift by `range.col`.
    */
   private buttonOffset(): number {
-    return this.tableName || !this.range || this.range.col < 0 ? 0 : this.range.col;
+    return this.tableName || !this.range || this.range.col < 0
+      ? 0
+      : this.range.col;
   }
   /** A public/serialised column -> the internal range-relative key. */
   private buttonKey(col: number): number {
@@ -100,7 +115,9 @@ export class RowFilterBase {
   }
   /** Condizioni delle colonne attivate da filter(), non i valori delle celle che le soddisfano. */
   getFilteredItems(): Condition[] {
-    return [...this.filteredColumns].flatMap((column) => this.items.get(column) ?? []);
+    return [...this.filteredColumns].flatMap(
+      (column) => this.items.get(column) ?? [],
+    );
   }
   /** Con un indice relativo di colonna indica se il filtro è attivo; senza indice, se ci sono righe escluse. */
   isFiltered(col?: number): boolean {
@@ -177,15 +194,25 @@ export class RowFilterBase {
     this.sort = null;
     this.dialogVisible = {};
     if (this.sheet && this.range)
-      for (let row = this.range.row; row < this.range.row + this.range.rowCount; row++)
+      for (
+        let row = this.range.row;
+        row < this.range.row + this.range.rowCount;
+        row++
+      )
         this.sheet._restoreRowVisibility(row);
   }
   /** Ordina intere righe nel rettangolo del filtro per colonna assoluta del foglio (indice a partire da 0) e registra l'ordine richiesto. */
   sortColumn(col: number, ascending: boolean): void {
     if (!this.sheet || !this.range) return;
-    sortRange(this.sheet, this.range.row, this.range.col, this.range.rowCount, this.range.colCount, true, [
-      { index: col, ascending },
-    ]);
+    sortRange(
+      this.sheet,
+      this.range.row,
+      this.range.col,
+      this.range.rowCount,
+      this.range.colCount,
+      true,
+      [{ index: col, ascending }],
+    );
     this.sort = { index: col, ascending, compareFunction: null };
   }
   toJSON(): JsonRecord {
@@ -198,12 +225,29 @@ export class RowFilterBase {
   /** Apre il menu nella posizione individuata sul foglio (colonna assoluta e coordinate x/y opzionali in pixel); non fa nulla senza una vista renderizzata o un intervallo. */
   openFilterDialog(hitInfo: unknown): void {
     // The public hit information is structural; keep the raw coordinates and defaults.
-    const hit = hitInfo as { col?: number; x?: number; y?: number; row?: number };
+    const hit = hitInfo as {
+      col?: number;
+      x?: number;
+      y?: number;
+      row?: number;
+    };
     const view = this.sheet?._view();
     if (!view || !this.range) return;
     const column = Math.max(0, (hit.col ?? this.range.col) - this.range.col);
-    const cell = view.cellRect(hit.row ?? this.range.row, this.range.col + column);
-    view.interaction.openFilter(this, column, hit.x ?? cell.x, hit.y ?? cell.y, this.sheet!.getText(Math.max(0, this.range.row - 1), this.range.col + column));
+    const cell = view.cellRect(
+      hit.row ?? this.range.row,
+      this.range.col + column,
+    );
+    view.interaction.openFilter(
+      this,
+      column,
+      hit.x ?? cell.x,
+      hit.y ?? cell.y,
+      this.sheet!.getText(
+        Math.max(0, this.range.row - 1),
+        this.range.col + column,
+      ),
+    );
   }
   /**
    * Overridable filter-action hook (TASK 105, trial probe of the documented
@@ -215,8 +259,15 @@ export class RowFilterBase {
     const sheet = this.sheet;
     if (!sheet || !this.range) return;
     // The public callback takes unknown; optional raw row lists retain the existing default.
-    const filteredOut = new Set(((args as { filteredOutRows?: number[] })?.filteredOutRows ?? []));
-    for (let row = this.range.row; row < this.range.row + this.range.rowCount; row++) this.setRowVisible(row, !filteredOut.has(row));
+    const filteredOut = new Set(
+      (args as { filteredOutRows?: number[] })?.filteredOutRows ?? [],
+    );
+    for (
+      let row = this.range.row;
+      row < this.range.row + this.range.rowCount;
+      row++
+    )
+      this.setRowVisible(row, !filteredOut.has(row));
   }
 }
 
@@ -230,11 +281,12 @@ export class RowFilterBase {
  */
 export class HideRowFilter extends RowFilterBase {
   override readonly typeName: string = 'HideRowFilter';
-  override filterDialogVisibleInfo(visibleInfo?: JsonRecord): JsonRecord | this {
+  override filterDialogVisibleInfo(
+    visibleInfo?: JsonRecord,
+  ): JsonRecord | this {
     return super.filterDialogVisibleInfo(visibleInfo);
   }
 }
-
 
 // `RowFilterBase.range`/`extendedRange`/`typeName` are declared data properties:
 // the trial stores them on every filter instance (probe t105 `filter`), the

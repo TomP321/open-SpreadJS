@@ -15,7 +15,9 @@ export interface TimelineView {
 const views = new WeakMap<PivotTableTimelineSlicer, TimelineView>();
 
 export function renderTimelineView(
-  slicer: PivotTableTimelineSlicer, view: WorkbookRenderer, existing: TimelineView | undefined,
+  slicer: PivotTableTimelineSlicer,
+  view: WorkbookRenderer,
+  existing: TimelineView | undefined,
 ): TimelineView {
   const layer = timelineLayer(view);
   let ui = views.get(slicer) ?? existing;
@@ -46,24 +48,53 @@ export function renderTimelineView(
   const top = view.headerHeight + (Number(slicer.y()) - view.scrollY) * zoom;
   Object.assign(ui.root.style, {
     display: slicer.isVisible() === false ? 'none' : '',
-    left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px`, zIndex: '900',
+    left: `${left}px`,
+    top: `${top}px`,
+    width: `${width}px`,
+    height: `${height}px`,
+    zIndex: '900',
   });
-  const dpr = (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
+  const dpr =
+    (typeof window !== 'undefined' ? window.devicePixelRatio : 1) || 1;
   const pixelWidth = Math.max(1, Math.round(width * dpr)) + Math.round(2 * dpr);
-  const pixelHeight = Math.max(1, Math.round(height * dpr)) + Math.round(2 * dpr);
-  if (ui.canvas.width !== pixelWidth || ui.canvas.height !== pixelHeight) ui.canvas.width = pixelWidth;
+  const pixelHeight =
+    Math.max(1, Math.round(height * dpr)) + Math.round(2 * dpr);
+  if (ui.canvas.width !== pixelWidth || ui.canvas.height !== pixelHeight)
+    ui.canvas.width = pixelWidth;
   if (ui.canvas.height !== pixelHeight) ui.canvas.height = pixelHeight;
   const buckets = currentBuckets(slicer);
-  const signature = JSON.stringify([width, height, zoom, slicer.level(), slicer.scrollTime,
-    slicer.selectedFrom, slicer.selectedTo, slicer.customProps.style, slicer.showHeader(),
-    slicer.customProps.showTimeLevel, slicer.customProps.showSelectionLabel,
-    slicer.captionName(), !!slicer.isSelected(), buckets.length, buckets[0]?.start, buckets[buckets.length - 1]?.end]);
+  const signature = JSON.stringify([
+    width,
+    height,
+    zoom,
+    slicer.level(),
+    slicer.scrollTime,
+    slicer.selectedFrom,
+    slicer.selectedTo,
+    slicer.customProps.style,
+    slicer.showHeader(),
+    slicer.customProps.showTimeLevel,
+    slicer.customProps.showSelectionLabel,
+    slicer.captionName(),
+    !!slicer.isSelected(),
+    buckets.length,
+    buckets[0]?.start,
+    buckets[buckets.length - 1]?.end,
+  ]);
   if (signature === ui.signature) return ui;
   ui.signature = signature;
   ui.ctx.setTransform(zoom * dpr, 0, 0, zoom * dpr, dpr, dpr);
-  ui.ctx.clearRect(-1 / zoom, -1 / zoom, Number(slicer.width()) + 2 / zoom, Number(slicer.height()) + 2 / zoom);
+  ui.ctx.clearRect(
+    -1 / zoom,
+    -1 / zoom,
+    Number(slicer.width()) + 2 / zoom,
+    Number(slicer.height()) + 2 / zoom,
+  );
   paintTimeline(ui.ctx, slicer.resolvedStyle(), slicer, {
-    zoom, width: Number(slicer.width()), height: Number(slicer.height()), selected: !!slicer.isSelected(),
+    zoom,
+    width: Number(slicer.width()),
+    height: Number(slicer.height()),
+    selected: !!slicer.isSelected(),
   });
   return ui;
 }

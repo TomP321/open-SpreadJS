@@ -18,13 +18,23 @@ import { stubCanvas2d } from './canvas-stub.js';
 // The Designer builds a Workbook with its canvas renderer; jsdom has no 2D backend.
 stubCanvas2d();
 (globalThis as Record<string, unknown>).ResizeObserver ??= class {
-  observe(): void { /* no-op */ }
-  unobserve(): void { /* no-op */ }
-  disconnect(): void { /* no-op */ }
+  observe(): void {
+    /* no-op */
+  }
+  unobserve(): void {
+    /* no-op */
+  }
+  disconnect(): void {
+    /* no-op */
+  }
 };
 (globalThis as Record<string, unknown>).matchMedia ??= (query: string) => ({
-  matches: false, media: query, addEventListener: () => undefined, removeEventListener: () => undefined,
-  addListener: () => undefined, removeListener: () => undefined,
+  matches: false,
+  media: query,
+  addEventListener: () => undefined,
+  removeEventListener: () => undefined,
+  addListener: () => undefined,
+  removeListener: () => undefined,
 });
 (globalThis as Record<string, unknown>).GC = GC;
 
@@ -68,7 +78,9 @@ describe('Designer destroy cleans the global event bus (TASK 129)', () => {
     const baseline = countHandlers();
     for (let cycle = 0; cycle < 5; cycle++) {
       const designer = new Designer(host);
-      (designer as unknown as { bind: (t: string, f: () => void) => void }).bind('Task129Cycle', () => undefined);
+      (
+        designer as unknown as { bind: (t: string, f: () => void) => void }
+      ).bind('Task129Cycle', () => undefined);
       designer.destroy();
     }
     expect(globalEvents.get('Task129Cycle')?.size ?? 0).toBe(0);
@@ -84,7 +96,9 @@ describe('Designer destroy cleans the global event bus (TASK 129)', () => {
     // getActiveSheet() is null), so emitting on it must stay harmless...
     expect(workbook.getActiveSheet()).toBeNull();
     expect(() => {
-      (workbook as unknown as { _emit?: (t: string, e: unknown) => void })._emit?.('selectionChanged', { sheet: workbook.getActiveSheet() });
+      (
+        workbook as unknown as { _emit?: (t: string, e: unknown) => void }
+      )._emit?.('selectionChanged', { sheet: workbook.getActiveSheet() });
     }).not.toThrow();
     // ...and the global bus holds no residue of this designer (no growth per cycle).
     expect(countHandlers()).toBeLessThanOrEqual(baseline);

@@ -16,7 +16,10 @@ export const SERIES_CHART_TYPES: { label: string; typeName: string }[] = [
   { label: '100% Stacked Line', typeName: 'lineStacked100' },
   { label: 'Line with Markers', typeName: 'lineMarkers' },
   { label: 'Stacked Line with Markers', typeName: 'lineMarkersStacked' },
-  { label: '100% Stacked Line with Markers', typeName: 'lineMarkersStacked100' },
+  {
+    label: '100% Stacked Line with Markers',
+    typeName: 'lineMarkersStacked100',
+  },
   { label: 'Area', typeName: 'area' },
   { label: 'Stacked Area', typeName: 'areaStacked' },
   { label: '100% Stacked Area', typeName: 'areaStacked100' },
@@ -39,16 +42,24 @@ export interface ChartSeriesPlan {
  *  second), the last clicked preset is kept when the user moves to "Custom Combination",
  *  and dropdown/checkbox edits win over the seed. Shared between the dialog body (display)
  *  and the command layer (commit) so both compute the same plan. */
-export interface ComboPlanSeed { first: string; second: string; axisGroup: number }
+export interface ComboPlanSeed {
+  first: string;
+  second: string;
+  axisGroup: number;
+}
 
 export function comboSeriesRows(
-  category: string, tileIndex: number, series: ChartSeriesPlan[], data: Record<string, unknown>,
+  category: string,
+  tileIndex: number,
+  series: ChartSeriesPlan[],
+  data: Record<string, unknown>,
   typeValue: (typeName: string) => number,
 ): ChartSeriesPlan[] {
   if (category !== 'Combo') return series;
   const tiles = CHART_TYPE_TILES.Combo ?? [];
   // The selected combo preset is stored under a dynamic template path in DialogData.
-  const seed = (data.comboBase as ComboPlanSeed | undefined) ?? tiles[tileIndex]?.plan;
+  const seed =
+    (data.comboBase as ComboPlanSeed | undefined) ?? tiles[tileIndex]?.plan;
   // The editor maintains the per-series override tables under indexed DialogData paths.
   const types = (data.seriesType ?? {}) as Record<string, unknown>;
   const axes = (data.seriesAxis ?? {}) as Record<string, unknown>;

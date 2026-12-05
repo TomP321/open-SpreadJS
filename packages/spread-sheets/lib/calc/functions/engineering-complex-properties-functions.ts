@@ -20,7 +20,9 @@ export const ENGINEERING_COMPLEX_PROPERTIES_FUNCTIONS: DefinedFunction[] = [
   }),
   define('IMABS', 1, 1, (args) => {
     const value = complexArg(args, 0);
-    return value ? normalizeNumber(Math.hypot(value.re, value.im)) : error(ErrorCode.num);
+    return value
+      ? normalizeNumber(Math.hypot(value.re, value.im))
+      : error(ErrorCode.num);
   }),
   define('IMARGUMENT', 1, 1, (args) => {
     const value = complexArg(args, 0);
@@ -30,6 +32,8 @@ export const ENGINEERING_COMPLEX_PROPERTIES_FUNCTIONS: DefinedFunction[] = [
   }),
   define('IMCONJUGATE', 1, 1, (args) => {
     const value = complexArg(args, 0);
-    return value ? formatComplex(value.re, -value.im, value.suffix) : error(ErrorCode.num);
+    return value
+      ? formatComplex(value.re, -value.im, value.suffix)
+      : error(ErrorCode.num);
   }),
 ];

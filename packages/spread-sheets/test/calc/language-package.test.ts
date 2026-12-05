@@ -7,8 +7,18 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { GC } from '../../lib/main.ts';
 import { Workbook } from '../../lib/model.ts';
 import { functionCatalog } from '../../lib/calc/function-catalog.ts';
-import { astToText, localizeFormulaText, parseFormula } from '../../lib/calc/parser.ts';
-import { addCalcLanguagePackageDescriptions, getActiveCalcLanguagePackage, getCalcLanguagePackage, registerCalcLanguagePackage, registeredCalcLanguagePackageNames } from '../../lib/calc/language-packages.ts';
+import {
+  astToText,
+  localizeFormulaText,
+  parseFormula,
+} from '../../lib/calc/parser.ts';
+import {
+  addCalcLanguagePackageDescriptions,
+  getActiveCalcLanguagePackage,
+  getCalcLanguagePackage,
+  registerCalcLanguagePackage,
+  registeredCalcLanguagePackageNames,
+} from '../../lib/calc/language-packages.ts';
 import { italianLanguagePackage } from '../../lib/calc/italian-language-package.ts';
 
 const LP = GC.Spread.CalcEngine.LanguagePackages;
@@ -62,13 +72,18 @@ describe('LanguagePackages.languagePackages API', () => {
     expect(italianLanguagePackage.falseValue).toBe('FALSO');
   });
   it('descriptions answer from registration data and from the late mutator', () => {
-    registerCalcLanguagePackage({ languageName: 'xx', descriptions: { SUM: 'Dati summa.' } });
+    registerCalcLanguagePackage({
+      languageName: 'xx',
+      descriptions: { SUM: 'Dati summa.' },
+    });
     LP.languagePackages('xx');
     const pkg = getActiveCalcLanguagePackage();
     expect(pkg?.description('SUM')).toBe('Dati summa.');
     expect(pkg?.description('sum')).toBe('Dati summa.'); // case-insensitive lookup
     expect(pkg?.description('STDEV.P')).toBeUndefined(); // none given: English catalog fallback
-    expect(addCalcLanguagePackageDescriptions('xx', { 'STDEV.P': 'Deviazione.' })).toBe(true);
+    expect(
+      addCalcLanguagePackageDescriptions('xx', { 'STDEV.P': 'Deviazione.' }),
+    ).toBe(true);
     expect(pkg?.description('STDEV.P')).toBe('Deviazione.'); // merged into the LIVE package object
     expect(addCalcLanguagePackageDescriptions('zz', { SUM: 'x' })).toBe(false); // unregistered
     expect(getCalcLanguagePackage('it')?.description('SUM')).toBeUndefined(); // other languages untouched
@@ -97,11 +112,14 @@ describe('Italian function-name table', () => {
     const catalog = new Set(Object.keys(functionCatalog));
     for (const [english, localized] of Object.entries(table)) {
       if (catalog.has(localized) && localized !== english)
-        throw new Error(`Italian name ${localized} shadows the English function name of another function`);
+        throw new Error(
+          `Italian name ${localized} shadows the English function name of another function`,
+        );
     }
   });
   it('localizes the names the user asked for', () => {
-    const expectIt = (english: string, italian: string) => expect(table[english]).toBe(italian);
+    const expectIt = (english: string, italian: string) =>
+      expect(table[english]).toBe(italian);
     expectIt('SUM', 'SOMMA');
     expectIt('AVERAGE', 'MEDIA');
     expectIt('IF', 'SE');
@@ -148,7 +166,15 @@ describe('parsing and display with the Italian package', () => {
     ws.setFormula(0, 0, '=1,5*2');
     expect(ws.getValue(0, 0)).toBe(3);
     expect(ws.getFormula(0, 0)).toBe('1,5*2');
-    const json = wb.toJSON() as unknown as { sheets: { Sheet1: { data: { dataTable: Record<string, Record<string, { formula?: string }>> } } } };
+    const json = wb.toJSON() as unknown as {
+      sheets: {
+        Sheet1: {
+          data: {
+            dataTable: Record<string, Record<string, { formula?: string }>>;
+          };
+        };
+      };
+    };
     expect(json.sheets.Sheet1.data.dataTable['0']['0'].formula).toBe('1.5*2');
   });
   it('parses =SE(A1>0;"sì";"no")', () => {
@@ -277,7 +303,10 @@ describe('parsing and display with the Italian package', () => {
     const wb = sheetWith({ A1: 1, A2: 2 });
     const ws = wb.getSheet(0);
     ws.setFormula(2, 0, '=SOMMA(A1;A2;1,5)');
-    const info = ws.getFormulaInformation(2, 0) as { formula?: string; formulaWithCulture?: string };
+    const info = ws.getFormulaInformation(2, 0) as {
+      formula?: string;
+      formulaWithCulture?: string;
+    };
     expect(info.formula).toBe('SUM(A1,A2,1.5)');
     expect(info.formulaWithCulture).toBe('SOMMA(A1;A2;1,5)');
   });
@@ -286,8 +315,12 @@ describe('parsing and display with the Italian package', () => {
     const wb = sheetWith({ A1: 1, A2: 2 });
     wb.getSheet(0).setFormula(2, 0, '=SOMMA(A1;A2)');
     const json = JSON.parse(JSON.stringify(wb.toJSON()));
-    const tables = Object.values(json.sheets)[0] as { data: { dataTable: Record<string, Record<string, { formula?: string }>> } };
-    expect(Object.values(tables.data.dataTable['2'])[0].formula).toBe('SUM(A1,A2)'); // invariant storage
+    const tables = Object.values(json.sheets)[0] as {
+      data: { dataTable: Record<string, Record<string, { formula?: string }>> };
+    };
+    expect(Object.values(tables.data.dataTable['2'])[0].formula).toBe(
+      'SUM(A1,A2)',
+    ); // invariant storage
     LP.languagePackages(null);
     const restored = new Workbook();
     await restored.fromJSON(json);
@@ -322,14 +355,20 @@ describe('parsing and display with the Italian package', () => {
     const ws = wb.getSheet(0);
     ws.setFormula(4, 0, '=MIEITOTALI*2');
     expect(ws.getValue(4, 0)).toBe(6);
-    expect(wb.getCustomNames()[0].getExpression()).toBeInstanceOf(GC.Spread.CalcEngine.Expression);
-    expect((wb.getCustomNames()[0].getExpression() as { type: number }).type).toBe(GC.Spread.CalcEngine.ExpressionType.function);
+    expect(wb.getCustomNames()[0].getExpression()).toBeInstanceOf(
+      GC.Spread.CalcEngine.Expression,
+    );
+    expect(
+      (wb.getCustomNames()[0].getExpression() as { type: number }).type,
+    ).toBe(GC.Spread.CalcEngine.ExpressionType.function);
   });
   it('conditional-formatting rule formulas typed in Italian store the canonical text', async () => {
     useItalian();
     const { Condition } = await import('../../lib/features/conditions.ts');
     const condition = Condition.fromFormula('=SOMMA(A1;A2)>1');
-    expect((condition as unknown as { formula(): string }).formula()).toBe('SUM(A1,A2)>1');
+    expect((condition as unknown as { formula(): string }).formula()).toBe(
+      'SUM(A1,A2)>1',
+    );
   });
 });
 
@@ -341,7 +380,9 @@ describe('English mode stays exactly as before', () => {
     ws.setFormula(2, 0, '=SOMMA(A1,A2)');
     expect(ws.getText(2, 0)).toBe('#NAME?');
     expect(ws.getFormula(2, 0)).toBe('SOMMA(A1,A2)');
-    expect(ws.getFormula(2, 0)).toBe(localizeFormulaText('SOMMA(A1,A2)', undefined));
+    expect(ws.getFormula(2, 0)).toBe(
+      localizeFormulaText('SOMMA(A1,A2)', undefined),
+    );
   });
   it('renders canonical text for a canonical parse (no package)', () => {
     expect(astToText(parseFormula('SUM(A1,A2,1.5)'))).toBe('SUM(A1,A2,1.5)');

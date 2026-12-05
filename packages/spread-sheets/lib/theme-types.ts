@@ -1,7 +1,16 @@
 export type ColorSchemeKey =
-  | 'background1' | 'background2' | 'text1' | 'text2'
-  | 'accent1' | 'accent2' | 'accent3' | 'accent4' | 'accent5' | 'accent6'
-  | 'hyperlink' | 'followedHyperlink';
+  | 'background1'
+  | 'background2'
+  | 'text1'
+  | 'text2'
+  | 'accent1'
+  | 'accent2'
+  | 'accent3'
+  | 'accent4'
+  | 'accent5'
+  | 'accent6'
+  | 'hyperlink'
+  | 'followedHyperlink';
 
 /** JSON colour record: alpha plus red/green/blue channels (0..255). */
 export interface ColorRGBA {

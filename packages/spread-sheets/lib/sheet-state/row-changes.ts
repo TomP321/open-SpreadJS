@@ -13,7 +13,12 @@ function isInsertedRow(sheet: Worksheet, row: number): boolean {
  * references, the flat binding keys keep the values from before the edit).
  */
 export function captureBoundOriginal(sheet: Worksheet, row: number): void {
-  if (sheet.dirtyDepth || !Array.isArray(sheet.source) || !sheet.boundColumns.size) return;
+  if (
+    sheet.dirtyDepth ||
+    !Array.isArray(sheet.source) ||
+    !sheet.boundColumns.size
+  )
+    return;
   if (sheet.boundOriginals.has(row)) return;
   sheet.boundOriginals.set(row, boundView(sheet, row));
 }
@@ -21,28 +26,47 @@ export function captureBoundOriginal(sheet: Worksheet, row: number): void {
 /** `getDirtyRows`: one entry per row that holds dirty cells, ascending. */
 export function getDirtyRows(sheet: Worksheet): RowChangeInfo[] {
   const rows = new Set<number>();
-  for (const [row] of sheet.dirty.entries()) if (!isInsertedRow(sheet, row)) rows.add(row);
+  for (const [row] of sheet.dirty.entries())
+    if (!isInsertedRow(sheet, row)) rows.add(row);
   const bound = Array.isArray(sheet.source) && sheet.boundColumns.size > 0;
-  return [...rows].sort((a, b) => a - b).map((row) =>
-    bound
-      ? { row, item: boundView(sheet, row), originalItem: sheet.boundOriginals.get(row) ?? boundView(sheet, row) }
-      : { row, item: null },
-  );
+  return [...rows]
+    .sort((a, b) => a - b)
+    .map((row) =>
+      bound
+        ? {
+            row,
+            item: boundView(sheet, row),
+            originalItem:
+              sheet.boundOriginals.get(row) ?? boundView(sheet, row),
+          }
+        : { row, item: null },
+    );
 }
 
 /** `getInsertRows`: rows added since the last `clearPendingChanges`. */
 export function getInsertRows(sheet: Worksheet): RowChangeInfo[] {
   const bound = Array.isArray(sheet.source) && sheet.boundColumns.size > 0;
-  return sheet.insertedRows.values.map((row) => ({ row, item: bound ? boundView(sheet, row) : null }));
+  return sheet.insertedRows.values.map((row) => ({
+    row,
+    item: bound ? boundView(sheet, row) : null,
+  }));
 }
 
 /** `getDeletedRows`: rows removed since the last `clearPendingChanges`. */
 export function getDeletedRows(sheet: Worksheet): DeletedRowInfo[] {
-  return sheet.deletedRows.values.map((row) => ({ row, originalItem: sheet.deletedItems.get(row) ?? null }));
+  return sheet.deletedRows.values.map((row) => ({
+    row,
+    originalItem: sheet.deletedItems.get(row) ?? null,
+  }));
 }
 
 /** Structural row change bookkeeping, called by `sheet-shifts.ts`. */
-export function noteRowChange(sheet: Worksheet, index: number, count: number, removed: boolean): void {
+export function noteRowChange(
+  sheet: Worksheet,
+  index: number,
+  count: number,
+  removed: boolean,
+): void {
   const shiftKeys = (map: Map<number, unknown>) => {
     const end = index + count;
     const next = new Map<number, unknown>();

@@ -1,11 +1,16 @@
 import { pdf417EcCodewordCount, pdf417HighLevel } from './barcode-pdf417.ts';
 import { asNumber } from './barcode-arg-values.ts';
 /** Data codewords our PDF417 compaction produces for `text` (capacity checks only). */
-const pdf417DataCodewords = (text: string): number => pdf417HighLevel(text).length;
-export function pdf417ArgsAccepted(text: string, record: Record<string, unknown>): boolean {
+const pdf417DataCodewords = (text: string): number =>
+  pdf417HighLevel(text).length;
+export function pdf417ArgsAccepted(
+  text: string,
+  record: Record<string, unknown>,
+): boolean {
   const level = asNumber(record.errorCorrectionLevel);
   if (record.errorCorrectionLevel !== undefined) {
-    if (level === undefined) return typeof record.errorCorrectionLevel === 'string';
+    if (level === undefined)
+      return typeof record.errorCorrectionLevel === 'string';
     if (level < 0 || level > 8) return false;
   }
   const rows = asNumber(record.rows);
@@ -21,7 +26,8 @@ export function pdf417ArgsAccepted(text: string, record: Record<string, unknown>
   // codeword count of our own high-level compaction (see .probe/bc46-fitrule.mts).
   if (rows !== undefined && columns !== undefined) {
     const ecCount = pdf417EcCodewordCount(Math.max(0, Math.min(8, level ?? 2)));
-    if (rows * columns < Math.max(15, pdf417DataCodewords(text) + ecCount + 1)) return false;
+    if (rows * columns < Math.max(15, pdf417DataCodewords(text) + ecCount + 1))
+      return false;
   }
   return true;
 }

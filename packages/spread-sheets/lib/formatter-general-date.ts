@@ -8,25 +8,48 @@ import { dateSerialForSSF } from './formatter-date-serial.ts';
  * cultures use (`M/d/yyyy`, `dd/MM/yyyy`, `yyyy/MM/dd`, `yyyy-MM-dd`) are expanded; the time is
  * the `h:mm:ss` form `ssf` prints (unpadded 24-hour hour, padded minutes/seconds).
  */
-function generalDateText(date: Date, pattern: string, hasTime: boolean): string {
+function generalDateText(
+  date: Date,
+  pattern: string,
+  hasTime: boolean,
+): string {
   const pad = (n: number): string => String(n).padStart(2, '0');
   const tokens: Record<string, string> = {
-    yyyy: String(date.getFullYear()), MM: pad(date.getMonth() + 1), dd: pad(date.getDate()),
-    M: String(date.getMonth() + 1), d: String(date.getDate()),
+    yyyy: String(date.getFullYear()),
+    MM: pad(date.getMonth() + 1),
+    dd: pad(date.getDate()),
+    M: String(date.getMonth() + 1),
+    d: String(date.getDate()),
   };
   let text = '';
   for (let i = 0; i < pattern.length;) {
-    const key = ['yyyy', 'MM', 'dd', 'M', 'd'].find((k) => pattern.startsWith(k, i));
-    if (key) { text += tokens[key]; i += key.length; }
-    else { text += pattern[i]; i++; }
+    const key = ['yyyy', 'MM', 'dd', 'M', 'd'].find((k) =>
+      pattern.startsWith(k, i),
+    );
+    if (key) {
+      text += tokens[key];
+      i += key.length;
+    } else {
+      text += pattern[i];
+      i++;
+    }
   }
-  if (hasTime) text += ` ${date.getHours()}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+  if (hasTime)
+    text += ` ${date.getHours()}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
   return text;
 }
 
-export function formatGeneralDate(value: Date, raw: number, culture: CultureInfo): string {
+export function formatGeneralDate(
+  value: Date,
+  raw: number,
+  culture: CultureInfo,
+): string {
   const date = value;
-  const hasTime = date.getHours() || date.getMinutes() || date.getSeconds() || date.getMilliseconds();
+  const hasTime =
+    date.getHours() ||
+    date.getMinutes() ||
+    date.getSeconds() ||
+    date.getMilliseconds();
   /* TASK 114: the `General` text of a Date follows the culture's short date pattern
    * (it-IT `dd/MM/yyyy`: day first, like the Italian `General` number separators of
    * TASK 91). Two cultures are measured on the trial instead of derived: en-US is
@@ -41,5 +64,8 @@ export function formatGeneralDate(value: Date, raw: number, culture: CultureInfo
     // the tokens from the Date components directly for those serials.
     return generalDateText(date, datePattern, !!hasTime);
   }
-  return SSF.format(hasTime ? `${datePattern} h:mm:ss` : datePattern, dateSerialForSSF(raw));
+  return SSF.format(
+    hasTime ? `${datePattern} h:mm:ss` : datePattern,
+    dateSerialForSSF(raw),
+  );
 }

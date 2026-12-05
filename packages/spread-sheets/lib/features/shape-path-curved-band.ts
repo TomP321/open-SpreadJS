@@ -11,15 +11,22 @@ export function curvedArrowBand(g: GeomCtx, kind: number): void {
   // band fills the box's own axes: 12.7x20 for left/right, 20x12.7 for up/down).
   const { ctx, x, y, w, h } = g;
   const rot = kind === 2 || kind === 3;
-  const W = rot ? h : w, H = rot ? w : h;
+  const W = rot ? h : w,
+    H = rot ? w : h;
   ctx.save();
   ctx.translate(x + w / 2, y + h / 2);
   if (rot) ctx.rotate(Math.PI / 2);
   if (kind === 1 || kind === 3) ctx.scale(-1, 1);
-  const xLo = -W * 0.42, xRo = W * 0.42, xRi = W * 0.18, xLi = -W * 0.18;
-  const bot = H * 0.5, legTop = 0, archTop = -H * 0.48;
+  const xLo = -W * 0.42,
+    xRo = W * 0.42,
+    xRi = W * 0.18,
+    xLi = -W * 0.18;
+  const bot = H * 0.5,
+    legTop = 0,
+    archTop = -H * 0.48;
   const ryi = Math.max(W * 0.1, -archTop - W * 0.24);
-  const headBot = bot - H * 0.2, barbY = bot - H * 0.13;
+  const headBot = bot - H * 0.2,
+    barbY = bot - H * 0.13;
   ctx.moveTo(xLo, bot);
   ctx.lineTo(xLo, legTop);
   ctx.ellipse(0, legTop, -xLo, -archTop, 0, Math.PI, 0, false);

@@ -9,7 +9,11 @@ interface Regression {
   points: number;
 }
 
-export function regress(x: number[], y: number[], constant: boolean): Regression | CalcError {
+export function regress(
+  x: number[],
+  y: number[],
+  constant: boolean,
+): Regression | CalcError {
   if (x.length !== y.length || x.length < 1) return error(ErrorCode.na);
   const n = x.length;
   const mx = mean(x);

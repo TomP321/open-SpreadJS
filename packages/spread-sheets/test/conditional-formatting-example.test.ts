@@ -7,7 +7,11 @@ it('applies the documented conditional formatting example to matching cells', ()
   style.backColor = 'yellow';
   const rule = sheet.conditionalFormats.addCellValueRule(
     GC.Spread.Sheets.ConditionalFormatting.ComparisonOperators.greaterThan,
-    10, undefined, style, [new GC.Spread.Sheets.Range(0, 0, 5, 1)]);
+    10,
+    undefined,
+    style,
+    [new GC.Spread.Sheets.Range(0, 0, 5, 1)],
+  );
   sheet.setValue(0, 0, 11);
   sheet.setValue(1, 0, 10);
   sheet.setValue(5, 0, 11);

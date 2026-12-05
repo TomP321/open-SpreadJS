@@ -14,6 +14,9 @@ export type PageSegment = { records: Row[]; start: number };
 export function chunkRecords(records: Row[], perPage: number): PageSegment[] {
   const segments: PageSegment[] = [];
   for (let start = 0; start < records.length; start += perPage)
-    segments.push({ records: records.slice(start, Math.min(records.length, start + perPage)), start });
+    segments.push({
+      records: records.slice(start, Math.min(records.length, start + perPage)),
+      start,
+    });
   return segments.length ? segments : [{ records: [], start: 0 }];
 }

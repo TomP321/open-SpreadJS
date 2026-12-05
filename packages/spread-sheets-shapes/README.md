@@ -44,7 +44,14 @@ const { Workbook, Shapes } = GC.Spread.Sheets;
 const workbook = new Workbook();
 try {
   const sheet = workbook.getActiveSheet();
-  const box = sheet.shapes.add('Box', Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);
+  const box = sheet.shapes.add(
+    'Box',
+    Shapes.AutoShapeType.rectangle,
+    50,
+    50,
+    120,
+    80,
+  );
   box.text('Review');
   box.width(160);
   console.log(sheet.shapes.get('Box')?.text()); // Review
@@ -71,17 +78,17 @@ Il pacchetto non esporta componenti React o provider propri.
 
 Le API qui sotto appartengono al core, non sono export dell’add-on.
 
-| Export / API | Che cosa fa | Note |
-| --- | --- | --- |
-| `Shapes.AutoShapeType` | Seleziona una geometria predefinita | Es. rectangle |
-| `sheet.shapes.add(name, type, x, y, width, height)` | Crea una forma | Coordinate e dimensioni in pixel |
-| `shape.name()`, `type()` | Legge nome e tipo | |
-| `shape.x()`, `y()`, `width()`, `height()` | Legge posizione e dimensioni | Pixel |
-| `shape.text(value?)`, `width(value?)` | Legge o aggiorna testo e larghezza | Per forme automatiche |
-| `sheet.shapes.get(name)` | Ricerca una forma, anche membro di un gruppo | undefined se assente |
-| `sheet.shapes.all()` | Elenca le forme al livello superiore | Include i gruppi, non i singoli membri |
-| `sheet.shapes.zIndex(name, index)` | Sposta una forma nell’ordine di sovrapposizione | Indice da zero al livello superiore |
-| `sheet.shapes.remove(name)`, `clear()` | Rimuove una forma o svuota la collezione | Rimuovere un gruppo rimuove anche i membri |
+| Export / API                                        | Che cosa fa                                     | Note                                       |
+| --------------------------------------------------- | ----------------------------------------------- | ------------------------------------------ |
+| `Shapes.AutoShapeType`                              | Seleziona una geometria predefinita             | Es. rectangle                              |
+| `sheet.shapes.add(name, type, x, y, width, height)` | Crea una forma                                  | Coordinate e dimensioni in pixel           |
+| `shape.name()`, `type()`                            | Legge nome e tipo                               |                                            |
+| `shape.x()`, `y()`, `width()`, `height()`           | Legge posizione e dimensioni                    | Pixel                                      |
+| `shape.text(value?)`, `width(value?)`               | Legge o aggiorna testo e larghezza              | Per forme automatiche                      |
+| `sheet.shapes.get(name)`                            | Ricerca una forma, anche membro di un gruppo    | undefined se assente                       |
+| `sheet.shapes.all()`                                | Elenca le forme al livello superiore            | Include i gruppi, non i singoli membri     |
+| `sheet.shapes.zIndex(name, index)`                  | Sposta una forma nell’ordine di sovrapposizione | Indice da zero al livello superiore        |
+| `sheet.shapes.remove(name)`, `clear()`              | Rimuove una forma o svuota la collezione        | Rimuovere un gruppo rimuove anche i membri |
 
 ## Migrazione dagli import precedenti
 
@@ -109,12 +116,12 @@ Per gli script tag, carica prima il core, poi il pacchetto, dai rispettivi
 alias installati. Se manca il globale `GC`, l’entry browser lancia un errore
 di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
 
-| Percorso | Formato |
-| --- | --- |
-| `dist/<file-prefix>.sheets.shapes.esm.js` | ESM |
-| `dist/<file-prefix>.sheets.shapes.cjs` | CommonJS |
-| `dist/<file-prefix>.sheets.shapes.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
-| `dist/<file-prefix>.sheets.shapes.min.js` | Script tag (compatibile AMD/CommonJS) |
+| Percorso                                           | Formato                               |
+| -------------------------------------------------- | ------------------------------------- |
+| `dist/<file-prefix>.sheets.shapes.esm.js`          | ESM                                   |
+| `dist/<file-prefix>.sheets.shapes.cjs`             | CommonJS                              |
+| `dist/<file-prefix>.sheets.shapes.d.ts` / `.d.cts` | Dichiarazioni dei tipi                |
+| `dist/<file-prefix>.sheets.shapes.min.js`          | Script tag (compatibile AMD/CommonJS) |
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>

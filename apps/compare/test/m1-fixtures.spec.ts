@@ -21,7 +21,12 @@ test('M1 public model reference and ssjson', async ({ page }) => {
     const formulaSheet = state.official.getSheet(0);
     formulaSheet.setFormula(12, 0, '=SUM(B2,2)');
     formulaSheet.comments.add(13, 0, 'Stored note');
-    return { blank, model, independent, formulas: JSON.parse(JSON.stringify(state.official.toJSON())) };
+    return {
+      blank,
+      model,
+      independent,
+      formulas: JSON.parse(JSON.stringify(state.official.toJSON())),
+    };
   }, configureM1.toString());
   if (process.env.UPDATE_REFERENCE === '1') {
     await fs.mkdir(fixtures, { recursive: true });
@@ -37,7 +42,10 @@ test('M1 public model reference and ssjson', async ({ page }) => {
 
 test('Excel format table matches both engines', async ({ page }) => {
   const cases = JSON.parse(
-    await fs.readFile(path.resolve('../../packages/spread-sheets/test/format-cases.json'), 'utf8'),
+    await fs.readFile(
+      path.resolve('../../packages/spread-sheets/test/format-cases.json'),
+      'utf8',
+    ),
   ) as [string, unknown, string][];
   await page.goto('/?scenario=empty');
   await page.waitForFunction(() => window.__compare?.ready);
@@ -47,8 +55,12 @@ test('Excel format table matches both engines', async ({ page }) => {
       format,
       value,
       expected,
-      official: new window.__referenceGC.Spread.Formatter.GeneralFormatter(format).format(value as object),
-      ours: new ours.Spread.Formatter.GeneralFormatter(format).format(value as object),
+      official: new window.__referenceGC.Spread.Formatter.GeneralFormatter(
+        format,
+      ).format(value as object),
+      ours: new ours.Spread.Formatter.GeneralFormatter(format).format(
+        value as object,
+      ),
     }));
   }, cases);
   for (const result of outputs) {
@@ -57,33 +69,50 @@ test('Excel format table matches both engines', async ({ page }) => {
   }
 });
 
-test('all public option defaults and event constants match the trial', async ({ page }) => {
+test('all public option defaults and event constants match the trial', async ({
+  page,
+}) => {
   const workbook = JSON.parse(
-    await fs.readFile(path.resolve('../../packages/spread-sheets/lib/workbook-defaults.json'), 'utf8'),
+    await fs.readFile(
+      path.resolve('../../packages/spread-sheets/lib/workbook-defaults.json'),
+      'utf8',
+    ),
   );
   const worksheet = JSON.parse(
-    await fs.readFile(path.resolve('../../packages/spread-sheets/lib/worksheet-defaults.json'), 'utf8'),
+    await fs.readFile(
+      path.resolve('../../packages/spread-sheets/lib/worksheet-defaults.json'),
+      'utf8',
+    ),
   );
   await page.goto('/?scenario=empty');
   await page.waitForFunction(() => window.__compare?.ready);
   const result = await page.evaluate(
     ({ workbook, worksheet }) => {
       const state = window.__compare!;
-      const project = (value: object, schema: Record<string, unknown>): Record<string, unknown> =>
+      const project = (
+        value: object,
+        schema: Record<string, unknown>,
+      ): Record<string, unknown> =>
         Object.fromEntries(
           Object.entries(schema).map(([key, expected]) => {
             const item = (value as Record<string, unknown>)[key];
             return [
               key,
-              expected && typeof expected === 'object' && !Array.isArray(expected)
+              expected &&
+              typeof expected === 'object' &&
+              !Array.isArray(expected)
                 ? project(item as object, expected as Record<string, unknown>)
                 : item,
             ];
           }),
         );
-      const reference = window.__referenceGC.Spread.Sheets.Events as unknown as Record<string, string>,
-        ours = window.__implementationGC.Spread.Sheets.Events as unknown as Record<string, string>;
-      const names = Object.keys(ours).filter((name) => typeof ours[name] === 'string');
+      const reference = window.__referenceGC.Spread.Sheets
+          .Events as unknown as Record<string, string>,
+        ours = window.__implementationGC.Spread.Sheets
+          .Events as unknown as Record<string, string>;
+      const names = Object.keys(ours).filter(
+        (name) => typeof ours[name] === 'string',
+      );
       const sheet = state.official.getSheet(0);
       const available = names.filter((name) => reference[name] !== undefined);
       return {
@@ -95,9 +124,15 @@ test('all public option defaults and event constants match the trial', async ({ 
           colHeaderRowHeight: sheet.defaults.colHeaderRowHeight,
           rowHeaderColWidth: sheet.defaults.rowHeaderColWidth,
         },
-        events: Object.fromEntries(available.map((name) => [name, reference[name]])),
-        oursEvents: Object.fromEntries(available.map((name) => [name, ours[name]])),
-        addonEvents: names.filter((name) => reference[name] === undefined).sort(),
+        events: Object.fromEntries(
+          available.map((name) => [name, reference[name]]),
+        ),
+        oursEvents: Object.fromEntries(
+          available.map((name) => [name, ours[name]]),
+        ),
+        addonEvents: names
+          .filter((name) => reference[name] === undefined)
+          .sort(),
       };
     },
     { workbook, worksheet },

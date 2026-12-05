@@ -1,8 +1,13 @@
-import type { PivotTable } from "./types.ts";
+import type { PivotTable } from './types.ts';
 
 /** Calculated fields as the trial lists them: `getCalcFields()` answers the display name. */
-export function calcFieldEntries(pivot: PivotTable): { name: string; formula: string }[] {
-  return pivot.getCalcFields().map((field) => ({ name: String(field.fieldName), formula: String(field.formula ?? '') }));
+export function calcFieldEntries(
+  pivot: PivotTable,
+): { name: string; formula: string }[] {
+  return pivot.getCalcFields().map((field) => ({
+    name: String(field.fieldName),
+    formula: String(field.formula ?? ''),
+  }));
 }
 
 /** Source fields (Insert Calculated Field's Fields list — measured: source names). */

@@ -31,13 +31,21 @@ describe('FloatingObject (declared members)', () => {
     expect(Object.hasOwn(item, 'typeName')).toBe(true);
   });
   const flags: [string, boolean][] = [
-    ['allowMove', true], ['allowResize', true], ['dynamicMove', true], ['dynamicSize', true],
-    ['isLocked', true], ['isSelected', false], ['isVisible', true], ['fixedPosition', false],
+    ['allowMove', true],
+    ['allowResize', true],
+    ['dynamicMove', true],
+    ['dynamicSize', true],
+    ['isLocked', true],
+    ['isSelected', false],
+    ['isVisible', true],
+    ['fixedPosition', false],
   ];
   for (const [flag, initial] of flags) {
     it(`${flag}(): default ${initial}, settable and chainable`, () => {
       const item = object();
-      const accessor = (item as unknown as Record<string, (value?: boolean) => unknown>)[flag];
+      const accessor = (
+        item as unknown as Record<string, (value?: boolean) => unknown>
+      )[flag];
       expect(accessor.call(item)).toBe(initial);
       expect(accessor.call(item, !initial)).toBe(item);
       expect(accessor.call(item)).toBe(!initial);
@@ -59,7 +67,12 @@ describe('FloatingObject (declared members)', () => {
     expect(item.name()).toBe('box');
     expect(() => item.name('')).toThrow('Empty name.');
   });
-  for (const [key, initial] of [['x', 10], ['y', 20], ['width', 100], ['height', 50]] as const) {
+  for (const [key, initial] of [
+    ['x', 10],
+    ['y', 20],
+    ['width', 100],
+    ['height', 50],
+  ] as const) {
     it(`${key}(): reports ${initial} and accepts a new number`, () => {
       const item = object();
       expect(Number(item[key]())).toBe(initial);
@@ -67,7 +80,16 @@ describe('FloatingObject (declared members)', () => {
       expect(Number(item[key]())).toBe(42);
     });
   }
-  for (const key of ['startRow', 'startColumn', 'startRowOffset', 'startColumnOffset', 'endRow', 'endColumn', 'endRowOffset', 'endColumnOffset'] as const) {
+  for (const key of [
+    'startRow',
+    'startColumn',
+    'startRowOffset',
+    'startColumnOffset',
+    'endRow',
+    'endColumn',
+    'endRowOffset',
+    'endColumnOffset',
+  ] as const) {
     it(`${key}(): anchor reads a number and anchor writes retarget the object`, () => {
       const item = object();
       expect(typeof item[key]()).toBe('number');
@@ -111,13 +133,17 @@ describe('FloatingObjectCollection (declared members)', () => {
   it('add(): registers a FloatingObject (or a Picture for the name form) and guards duplicates', () => {
     const added = object();
     expect(sheet.floatingObjects.get('box')).toBe(added);
-    expect(() => sheet.floatingObjects.add(new FloatingObject('box', 0, 0, 10, 10))).toThrow('Floating object name already exists');
+    expect(() =>
+      sheet.floatingObjects.add(new FloatingObject('box', 0, 0, 10, 10)),
+    ).toThrow('Floating object name already exists');
     const picture = sheet.pictures.add('pic', 'data:,x', 0, 0, 10, 10);
     expect(picture).toBeInstanceOf(Picture);
   });
   it('all(): the registered objects', () => {
     object();
-    expect(sheet.floatingObjects.all().map((item) => item.name())).toEqual(['box']);
+    expect(sheet.floatingObjects.all().map((item) => item.name())).toEqual([
+      'box',
+    ]);
   });
   it('get(): lookup by name, undefined when unknown', () => {
     object();
@@ -138,13 +164,17 @@ describe('FloatingObjectCollection (declared members)', () => {
     sheet.floatingObjects.add(new FloatingObject('second', 0, 0, 10, 10));
     expect(sheet.floatingObjects.zIndex('second')).toBe(701);
     sheet.floatingObjects.zIndex('second', 0);
-    expect(sheet.floatingObjects.all().map((item) => item.name())).toEqual(['second', 'box']);
+    expect(sheet.floatingObjects.all().map((item) => item.name())).toEqual([
+      'second',
+      'box',
+    ]);
     expect(sheet.floatingObjects.zIndex('zz')).toBe(-1);
   });
 });
 
 describe('Picture (declared members)', () => {
-  const picture = () => sheet.pictures.add('pic', 'data:,x', 0, 0, 10, 10) as Picture;
+  const picture = () =>
+    sheet.pictures.add('pic', 'data:,x', 0, 0, 10, 10) as Picture;
   it('src(): the image address', () => {
     expect(picture().src()).toBe('data:,x');
   });

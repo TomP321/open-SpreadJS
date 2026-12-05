@@ -65,7 +65,9 @@ export interface DesignerSheetDataCommands {
   showMoveChartDialog(chart: GC.Spread.Sheets.Charts.Chart | null): void;
   showDefaultDimensionDialog(axis: 'row' | 'column'): void;
   showInsertSlicerDialog(): void;
-  showChartCommandDialog(kind: 'changeChartType' | 'selectData' | 'moveChart'): void;
+  showChartCommandDialog(
+    kind: 'changeChartType' | 'selectData' | 'moveChart',
+  ): void;
   showFormatChartAreaDialog(chart: GC.Spread.Sheets.Charts.Chart): void;
   openFind(mode: 'find' | 'replace', searchText?: string): void;
   openThemeMenu(command: string): void;

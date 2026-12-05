@@ -18,23 +18,23 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - README: setup condiviso con il core e peer UI, esempio di registrazione/apertura di un dialogo con validazione e scrittura nel workbook, esempio di message box con distinzione tra No e Cancel, bundle browser autosufficiente per la UI. Nessun breaking proprio di questa tranche; migrazione generale, config e provider saranno completati nelle tranche successive.
 - Inventario export → test (tutti in `packages/spread-sheets-designer/test/`):
 
-| Export | Test |
-| --- | --- |
-| TemplateNames | public-dialogs.test.ts (lookup Format Cells) |
-| registerTemplate | public-dialogs.test.ts (registrazione custom) |
-| getTemplate | public-dialogs.test.ts (clone indipendente e assenza) |
-| showDialog | public-dialogs.test.ts (binding, validazione, errore) |
-| closeDialog | public-dialogs.test.ts (submit, cancel) |
-| showMessageBox | public-dialogs.test.ts (config e risposta) |
-| IComponentBaseOption | public-dialogs.test.ts (className del controllo) |
-| IBindingComponentBaseOption | public-dialogs.test.ts (bindingPath e modifica draft) |
+| Export                       | Test                                                                                          |
+| ---------------------------- | --------------------------------------------------------------------------------------------- |
+| TemplateNames                | public-dialogs.test.ts (lookup Format Cells)                                                  |
+| registerTemplate             | public-dialogs.test.ts (registrazione custom)                                                 |
+| getTemplate                  | public-dialogs.test.ts (clone indipendente e assenza)                                         |
+| showDialog                   | public-dialogs.test.ts (binding, validazione, errore)                                         |
+| closeDialog                  | public-dialogs.test.ts (submit, cancel)                                                       |
+| showMessageBox               | public-dialogs.test.ts (config e risposta)                                                    |
+| IComponentBaseOption         | public-dialogs.test.ts (className del controllo)                                              |
+| IBindingComponentBaseOption  | public-dialogs.test.ts (bindingPath e modifica draft)                                         |
 | IComponentDialogButtonOption | public-dialogs.test.ts (footer tipizzato); dialog-host-lifecycle.test.ts (stato footer e tab) |
-| IDialogTemplate | public-dialogs.test.ts (template registrato e montato) |
-| IComponentRenderType | public-dialogs.test.ts (TextEditor e binding live) |
-| ITemplateConfig | public-dialogs.test.ts (expectTypeOf; tipo descrittivo, verificato con typecheck) |
-| MessageBoxButtons | public-dialogs.test.ts (yesNoCancel) |
-| MessageBoxIcon | public-dialogs.test.ts (warning) |
-| MessageBoxResult | public-dialogs.test.ts (no/cancel); task160-alert-cancel.test.ts |
+| IDialogTemplate              | public-dialogs.test.ts (template registrato e montato)                                        |
+| IComponentRenderType         | public-dialogs.test.ts (TextEditor e binding live)                                            |
+| ITemplateConfig              | public-dialogs.test.ts (expectTypeOf; tipo descrittivo, verificato con typecheck)             |
+| MessageBoxButtons            | public-dialogs.test.ts (yesNoCancel)                                                          |
+| MessageBoxIcon               | public-dialogs.test.ts (warning)                                                              |
+| MessageBoxResult             | public-dialogs.test.ts (no/cancel); task160-alert-cancel.test.ts                              |
 
 - Verifiche sequenziali tutte exit 0: `npm run build -w @sheetsmith/spread-sheets-designer` (warning noti sulle direttive dei moduli UI), `npm run typecheck -w @sheetsmith/spread-sheets-designer`, `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4 test/public-dialogs.test.ts` (1 file, 5 test), `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4` (baseline 202 file / 1451 test → finale 203 file / 1456 test, entrambi verdi; messaggi canvas jsdom noti), `npm run lint`.
 - `npm run coverage:api` prima e dopo exit 0: classi 207/207, metodi 1796/1796, enum 252/252, dichiarazioni 1369/1369 (tutti 100%); report tracciato identico.
@@ -49,17 +49,17 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 
 - Inventario export → test (tutti in `packages/spread-sheets-designer/test/`):
 
-| Export | Test |
-| --- | --- |
-| GC | public-lifecycle.test.ts (identità namespace, installazione) |
-| Spread | public-lifecycle.test.ts (stesso namespace, constructor Workbook) |
-| Data | public-lifecycle.test.ts (identità con GC.Data) |
-| Pivot | public-lifecycle.test.ts (identità con GC.Pivot) |
-| Designer | public-lifecycle.test.ts (constructor/host, workbook, dati, inizializzazione, file e destroy); task127-destroy.test.ts; task129-designer-cleanup.test.ts |
-| findControl | public-lifecycle.test.ts (host per id/elemento, assenza, destroy) |
-| getActiveDesigner | public-lifecycle.test.ts (ultima istanza e clearing) |
-| installDesigner | public-lifecycle.test.ts (installazione sul core e fallback) |
-| Events | public-lifecycle.test.ts (init, open e new, deduplicazione/unbind) |
+| Export            | Test                                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GC                | public-lifecycle.test.ts (identità namespace, installazione)                                                                                             |
+| Spread            | public-lifecycle.test.ts (stesso namespace, constructor Workbook)                                                                                        |
+| Data              | public-lifecycle.test.ts (identità con GC.Data)                                                                                                          |
+| Pivot             | public-lifecycle.test.ts (identità con GC.Pivot)                                                                                                         |
+| Designer          | public-lifecycle.test.ts (constructor/host, workbook, dati, inizializzazione, file e destroy); task127-destroy.test.ts; task129-designer-cleanup.test.ts |
+| findControl       | public-lifecycle.test.ts (host per id/elemento, assenza, destroy)                                                                                        |
+| getActiveDesigner | public-lifecycle.test.ts (ultima istanza e clearing)                                                                                                     |
+| installDesigner   | public-lifecycle.test.ts (installazione sul core e fallback)                                                                                             |
+| Events            | public-lifecycle.test.ts (init, open e new, deduplicazione/unbind)                                                                                       |
 
 - README: esempio prima/dopo per default → named import, possesso del workbook, risoluzione dell'istanza attiva, callback shared bus e teardown; API file con comportamento reale e distinzione delle operazioni interattive. Esempi di istanza e chiamate esercitati nei test.
 - Verifica artefatto: JSDoc presente sulle dichiarazioni Designer, findControl, getActiveDesigner, installDesigner, Events (e classe interna dei nomi evento); per GC/Spread/Data/Pivot il bundler non trasferisce i commenti dei re-export del core. Eccezione e richiesta al supervisore registrate, nessun cambio di tipo.
@@ -80,31 +80,31 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - README: titolo secondo l'ultima risposta del supervisore, esempio di configurazione ribbon e callback che scrive nel workbook, regole di merge e caso SBAGLIATO/CORRETTO, tabella delle API di questa tranche. Il riordino e la traduzione integrale del README sono previsti nel completamento/ripasso.
 - Inventario export → test (tutti in `packages/spread-sheets-designer/test/`):
 
-| Export | Test |
-| --- | --- |
-| DefaultConfig | public-config.test.ts (default invariati); config.test.ts |
-| ToolBarModeConfig | public-config.test.ts (setConfig e scheda attiva); config.test.ts |
-| CommandNames | public-config.test.ts (lookup e riferimento al comando standard) |
-| CommandType | public-config.test.ts (tipo button nella mappa) |
-| IActivationKey | public-config.test.ts (configurazione della scorciatoia) |
-| ICommand | public-config.test.ts (callback di esecuzione e stato) |
-| CommandState | public-config.test.ts (stato del comando custom) |
-| CommandMap | public-config.test.ts (mappa personalizzata e fallback) |
-| ICommandGroup | public-config.test.ts (riferimenti ai comandi standard e custom) |
-| IButtonGroup | public-config.test.ts (gruppo della scheda custom) |
-| IRibbonPanel | public-config.test.ts (id e struttura scheda) |
-| IRibbonPanelConfig | public-config.test.ts (pannelli e altezza) |
-| ISidePanel | public-config.test.ts (configurazione pannello per template) |
-| IDesignerConfig | public-config.test.ts (costruttore, merge e sostituzione) |
-| IListItemData | public-config.test.ts (voce e valore numerico) |
-| IListSubItemData | public-config.test.ts (voci annidate items) |
-| IListGroupItemData | public-config.test.ts (children del dropdown) |
-| IColorGroup | public-config.test.ts (expectTypeOf + typecheck) |
-| IconType | public-config.test.ts (expectTypeOf + typecheck) |
-| RuleType | public-config.test.ts (expectTypeOf + typecheck) |
-| FileType | public-config.test.ts (mapping e namespace) |
-| IRegistry | public-config.test.ts (expectTypeOf + typecheck) |
-| IDesignerCommandContext | public-config.test.ts (callback che scrive nel workbook) |
+| Export                  | Test                                                              |
+| ----------------------- | ----------------------------------------------------------------- |
+| DefaultConfig           | public-config.test.ts (default invariati); config.test.ts         |
+| ToolBarModeConfig       | public-config.test.ts (setConfig e scheda attiva); config.test.ts |
+| CommandNames            | public-config.test.ts (lookup e riferimento al comando standard)  |
+| CommandType             | public-config.test.ts (tipo button nella mappa)                   |
+| IActivationKey          | public-config.test.ts (configurazione della scorciatoia)          |
+| ICommand                | public-config.test.ts (callback di esecuzione e stato)            |
+| CommandState            | public-config.test.ts (stato del comando custom)                  |
+| CommandMap              | public-config.test.ts (mappa personalizzata e fallback)           |
+| ICommandGroup           | public-config.test.ts (riferimenti ai comandi standard e custom)  |
+| IButtonGroup            | public-config.test.ts (gruppo della scheda custom)                |
+| IRibbonPanel            | public-config.test.ts (id e struttura scheda)                     |
+| IRibbonPanelConfig      | public-config.test.ts (pannelli e altezza)                        |
+| ISidePanel              | public-config.test.ts (configurazione pannello per template)      |
+| IDesignerConfig         | public-config.test.ts (costruttore, merge e sostituzione)         |
+| IListItemData           | public-config.test.ts (voce e valore numerico)                    |
+| IListSubItemData        | public-config.test.ts (voci annidate items)                       |
+| IListGroupItemData      | public-config.test.ts (children del dropdown)                     |
+| IColorGroup             | public-config.test.ts (expectTypeOf + typecheck)                  |
+| IconType                | public-config.test.ts (expectTypeOf + typecheck)                  |
+| RuleType                | public-config.test.ts (expectTypeOf + typecheck)                  |
+| FileType                | public-config.test.ts (mapping e namespace)                       |
+| IRegistry               | public-config.test.ts (expectTypeOf + typecheck)                  |
+| IDesignerCommandContext | public-config.test.ts (callback che scrive nel workbook)          |
 
 - Neutralità: zero occorrenze dei nomi vietati nel README Designer e nei 4 registri; zero nei campi testuali dei 3 manifest. Scansione dei testi pubblici tracciati: 55 file con occorrenze, 2 nel perimetro (README risorse EN/IT, tranche 05/06) e 53 fuori. File tecnici esclusi con occorrenze nel perimetro: 223. Nessun intervento fuori perimetro.
 
@@ -119,20 +119,20 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - README del Designer integralmente in italiano, secondo la struttura e il tono dei tre riferimenti aziendali: caratteristiche, installazione e peer, quick start, contratti non ovvi, esempi, catalogo dei 59 export, migrazione, sviluppo e agenti AI. Documentati alias core, script tag autosufficiente, precedenza ConfigProvider del consumer → tema imperativo → default Ant Design, ruolo distinto di ITheme, merge/localizzazione e assenza di aggiornamento automatico degli editor esistenti, responsabilità sul lifecycle del provider. Prima/dopo per gli allineamenti già integrati (named import, peer, tema/UI, wrapper FC con accesso tramite callback/hook); nessun nuovo breaking.
 - Inventario export → test (tutti in `packages/spread-sheets-designer/test/`):
 
-| Export | Test |
-| --- | --- |
+| Export                      | Test                                                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | DesignerConfigProviderTheme | public-resources-types.test.ts (compatibilità strutturale e firma); designer-config-provider-theme.test.ts (tema, precedenza, reset) |
-| ITheme | public-resources-types.test.ts (firme e chiavi); designer-config-provider-theme.test.ts (merge, copia e reset) |
-| ThemeTokens | designer-config-provider-theme.test.ts (override CSS e reset di tutte le chiavi); public-resources-types.test.ts |
-| englishResources | public-resources-types.test.ts (catalogo inglese invariato); resources.test.ts |
-| getResources | public-resources-types.test.ts (risorse condivise e override); resources.test.ts |
-| setResources | public-resources-types.test.ts (merge ricorsivo, array sostituiti, chiavi omesse conservate); resources.test.ts |
-| DesignerContext | designer-provider.test.ts (scope annidato) |
-| DesignerProvider | designer-provider.test.ts (montaggio, nesting e ownership in StrictMode) |
-| DesignerProviderProps | public-resources-types.test.ts (contratto props via expectTypeOf e typecheck); designer-provider.test.ts |
-| useDesignerControls | designer-provider.test.ts (scope, scrittura reale sul workbook, nessuna sottoscrizione, throw); public-resources-types.test.ts |
-| DesignerControls | public-resources-types.test.ts (tipo restituito, accesso workbook senza destroy); designer-provider.test.ts |
-| useDesignerVersion | designer-provider.test.ts (revisione UI, sottoscrizione e cleanup, throw); public-resources-types.test.ts |
+| ITheme                      | public-resources-types.test.ts (firme e chiavi); designer-config-provider-theme.test.ts (merge, copia e reset)                       |
+| ThemeTokens                 | designer-config-provider-theme.test.ts (override CSS e reset di tutte le chiavi); public-resources-types.test.ts                     |
+| englishResources            | public-resources-types.test.ts (catalogo inglese invariato); resources.test.ts                                                       |
+| getResources                | public-resources-types.test.ts (risorse condivise e override); resources.test.ts                                                     |
+| setResources                | public-resources-types.test.ts (merge ricorsivo, array sostituiti, chiavi omesse conservate); resources.test.ts                      |
+| DesignerContext             | designer-provider.test.ts (scope annidato)                                                                                           |
+| DesignerProvider            | designer-provider.test.ts (montaggio, nesting e ownership in StrictMode)                                                             |
+| DesignerProviderProps       | public-resources-types.test.ts (contratto props via expectTypeOf e typecheck); designer-provider.test.ts                             |
+| useDesignerControls         | designer-provider.test.ts (scope, scrittura reale sul workbook, nessuna sottoscrizione, throw); public-resources-types.test.ts       |
+| DesignerControls            | public-resources-types.test.ts (tipo restituito, accesso workbook senza destroy); designer-provider.test.ts                          |
+| useDesignerVersion          | designer-provider.test.ts (revisione UI, sottoscrizione e cleanup, throw); public-resources-types.test.ts                            |
 
 - Totale cumulativo inventario Designer: 59/59 export (15 + 9 + 23 + 12). Restano il ripasso JSDoc pregressi della tranche 07 e i due pacchetti di lingua.
 - Neutralità: zero occorrenze dei nomi vietati nel README Designer e nei quattro registri, zero nei campi testuali dei tre manifest. Scansione dei testi pubblici tracciati: 55 file con occorrenze, 2 nel perimetro (README risorse EN/IT da trattare nelle tranche 05/06), 53 fuori; 223 file tecnici esclusi con occorrenze nel perimetro. Nessun intervento fuori perimetro.
@@ -148,8 +148,8 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - README italiano nello stile dei tre riferimenti aziendali: setup con alias dei peer, esempio minimo, registrazione condivisa, identità del catalogo, ordine di caricamento e comportamento dello script tag, distinzione tra merge e sostituzione. Prima/dopo: il named export e il side effect restano uguali; nessun breaking.
 - Inventario export → test (in `packages/spread-sheets-designer-resources-en/test/`):
 
-| Export | Test |
-| --- | --- |
+| Export    | Test                                                                                                                                                           |
+| --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | resources | resources.test.ts (etichette Home e store condiviso); public-resources.test.ts (identità, ripristino etichetta al primo import e conservazione risorsa custom) |
 
 - Baseline (commit 71de5a80) 1 file / 2 test verdi → finale 2 file / 3 test verdi (+1 file, +1 caso). Nessun test precedente modificato.
@@ -165,9 +165,9 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - README italiano nello stile dei tre riferimenti aziendali: setup con alias del Designer e del core, nessun alias per il pacchetto IT, esempio minimo, identità dei due named export, ordine di caricamento (ESM, CommonJS, script tag), registrazione e personalizzazione. Prima/dopo invariato, nessun breaking.
 - Inventario export → test (in `packages/spread-sheets-designer-resources-it/test/`):
 
-| Export | Test |
-| --- | --- |
-| resources | resources.test.ts (identità e registrazione); public-resources.test.ts (primo import, fusione nel catalogo condiviso) |
+| Export           | Test                                                                                                                                                                                   |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| resources        | resources.test.ts (identità e registrazione); public-resources.test.ts (primo import, fusione nel catalogo condiviso)                                                                  |
 | italianResources | resources.test.ts (identità, chiavi, traduzioni e segnaposto); task122-coverage.test.ts; task149-it-keys.test.ts; public-resources.test.ts (identità ed etichette mostrate nel README) |
 
 - Baseline (commit 4baf0e8e) 3 file / 125 test verdi → finale 4 file / 126 test verdi (+1 file, +1 test). Nessun caso preesistente modificato.
@@ -195,8 +195,8 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - [x] Designer — tranche 08: skill consumer (2026-12-05).
 - [x] Risorse EN — tranche 09: skill consumer (2026-12-05).
 - [x] Risorse IT — tranche 10: skill consumer (2026-12-05).
-  Baseline 23aa9311: 4 file / 126 test dalla tranche 06, pack 8 file / 1.235.972 byte.
-  Perimetro: skill italiana, riferimento nel README e sola aggiunta di `skills` a `files`; esempi verificati con TypeScript, nessuna modifica a sorgenti o test.
+      Baseline 23aa9311: 4 file / 126 test dalla tranche 06, pack 8 file / 1.235.972 byte.
+      Perimetro: skill italiana, riferimento nel README e sola aggiunta di `skills` a `files`; esempi verificati con TypeScript, nessuna modifica a sorgenti o test.
 
 ### Tranche 08 — esito
 

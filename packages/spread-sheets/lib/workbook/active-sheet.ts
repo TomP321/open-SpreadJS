@@ -2,10 +2,20 @@ import { Events } from '../events.ts';
 import type { Workbook } from '../workbook.ts';
 import { workbookState } from './state.ts';
 
-export function activateWorksheet(this: Workbook, index: number, silent: boolean): void {
+export function activateWorksheet(
+  this: Workbook,
+  index: number,
+  silent: boolean,
+): void {
   const state = workbookState(this);
   if (state.destroyed) return; // TASK 127: a no-op after destroy in the reference, not a throw.
-  if (!Number.isInteger(index) || index < 0 || index >= this.sheets.length || index === state.active) return;
+  if (
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index >= this.sheets.length ||
+    index === state.active
+  )
+    return;
   // TASK 157 (`.probe/t157/k2f-hide-rule.mjs`): the trial ignores an activation of a HIDDEN
   // sheet — `setActiveSheetIndex(hiddenIndex)` leaves the previous active sheet in place.
   if (!this.sheets[index].settings.visible) return;

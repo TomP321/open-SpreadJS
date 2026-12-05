@@ -55,7 +55,10 @@ export class CalcError {
   }
   /** Serializza il letterale e il codice numerico; i letterali non riconosciuti usano il codice zero. */
   toJSON(): { _calcError: string; _code: number } {
-    return { _calcError: this.error, _code: ErrorCodeValueMap[this.error] ?? 0 };
+    return {
+      _calcError: this.error,
+      _code: ErrorCodeValueMap[this.error] ?? 0,
+    };
   }
 }
 

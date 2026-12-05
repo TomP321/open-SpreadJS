@@ -21,7 +21,11 @@ function makeDesigner(): any {
   const workbook = new S.Workbook();
   const sheet = workbook.getActiveSheet();
   sheet.name('Data');
-  sheet.setArray(0, 0, [['A1', 'B1', 'C1'], ['A2', 12, 20], ['A3', 8, 30]]);
+  sheet.setArray(0, 0, [
+    ['A1', 'B1', 'C1'],
+    ['A2', 12, 20],
+    ['A3', 8, 30],
+  ]);
   sheet.setActiveCell(1, 1);
   sheet.setSelection(1, 1, 2, 2, S.SheetArea.user);
   const d = {
@@ -102,7 +106,10 @@ describe('TASK 156: group-flyout popup stacking (openRibbonMenu keepParent)', ()
 });
 
 describe('TASK 156: Ctrl+Z / Ctrl+Y designer-level undo chords', () => {
-  interface Rec { calls: string[]; designer: any }
+  interface Rec {
+    calls: string[];
+    designer: any;
+  }
   function chordDesigner(): Rec {
     const calls: string[] = [];
     const designer = {
@@ -112,8 +119,17 @@ describe('TASK 156: Ctrl+Z / Ctrl+Y designer-level undo chords', () => {
     };
     return { calls, designer };
   }
-  const key = (k: string, opts: Partial<KeyboardEventInit> = {}): KeyboardEvent =>
-    new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ctrlKey: true, ...opts });
+  const key = (
+    k: string,
+    opts: Partial<KeyboardEventInit> = {},
+  ): KeyboardEvent =>
+    new KeyboardEvent('keydown', {
+      key: k,
+      bubbles: true,
+      cancelable: true,
+      ctrlKey: true,
+      ...opts,
+    });
 
   it('Ctrl+Z with focus outside the grid runs the undo command', () => {
     const { calls, designer } = chordDesigner();

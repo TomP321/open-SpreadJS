@@ -2,7 +2,11 @@ import type { Worksheet } from '../model.ts';
 import { astToText, parseFormula, translateRefs } from './parser.ts';
 import { getActiveCalcLanguagePackage } from './language-packages.ts';
 import { invalidateSheetRefs, renameSheetRefs } from './engine-ast.ts';
-import { loadFormulas, registerStoredFormula, rebuildFormulas } from './engine-deps.ts';
+import {
+  loadFormulas,
+  registerStoredFormula,
+  rebuildFormulas,
+} from './engine-deps.ts';
 import type { CalcEngine } from './engine.ts';
 
 export interface EngineTranslateMethods {
@@ -12,12 +16,18 @@ export interface EngineTranslateMethods {
   sheetRemoved(sheet: Worksheet): void;
   /** Clears all calculation state and re-registers stored formulas. */
   rebuildFormulas(calculate?: boolean): void;
-  registerStoredFormula(sheet: Worksheet, row: number, col: number, formula: string): void;
+  registerStoredFormula(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+    formula: string,
+  ): void;
   /** Loads cached formula values without recalculating (JSON import). */
   loadFormulas(): void;
 }
 
-export const engineTranslateMethods: EngineTranslateMethods & ThisType<CalcEngine> = {
+export const engineTranslateMethods: EngineTranslateMethods &
+  ThisType<CalcEngine> = {
   translateFormula(formula: string, rows: number, columns: number): string {
     const r1c1 = this.isR1C1();
     try {
@@ -42,7 +52,8 @@ export const engineTranslateMethods: EngineTranslateMethods & ThisType<CalcEngin
     for (const cell of this.formulas.values()) {
       const ast = renameSheetRefs(cell.ast, oldName, newName);
       const text = astToText(ast, { r1c1: this.isR1C1() });
-      if (text !== cell.text) cell.sheet._setFormulaText(cell.row, cell.col, text);
+      if (text !== cell.text)
+        cell.sheet._setFormulaText(cell.row, cell.col, text);
     }
     this.nameCache.clear();
     this.rebuildFormulas();
@@ -53,7 +64,8 @@ export const engineTranslateMethods: EngineTranslateMethods & ThisType<CalcEngin
     for (const cell of [...this.formulas.values()]) {
       const ast = invalidateSheetRefs(cell.ast, name);
       const text = astToText(ast, { r1c1: this.isR1C1() });
-      if (text !== cell.text) cell.sheet._setFormulaText(cell.row, cell.col, text);
+      if (text !== cell.text)
+        cell.sheet._setFormulaText(cell.row, cell.col, text);
     }
     this.rebuildFormulas();
   },
@@ -62,7 +74,12 @@ export const engineTranslateMethods: EngineTranslateMethods & ThisType<CalcEngin
     rebuildFormulas(this, calculate);
   },
 
-  registerStoredFormula(sheet: Worksheet, row: number, col: number, formula: string): void {
+  registerStoredFormula(
+    sheet: Worksheet,
+    row: number,
+    col: number,
+    formula: string,
+  ): void {
     registerStoredFormula(this, sheet, row, col, formula);
   },
 

@@ -7,9 +7,15 @@ import { GC } from '@mescius/spread-sheets';
 import { Designer } from '../lib/designer.ts';
 import type { DialogData } from '../lib/designer-api.ts';
 import {
-  RemoveDuplicatesBody, SortDialogBody, SubtotalDialogBody, TextToColumnsWizard,
-  duplicateDataFromSelection, sortDataFromSelection, subtotalDataFromSelection,
-  textToColumnsDataFromSelection, type BodyProps,
+  RemoveDuplicatesBody,
+  SortDialogBody,
+  SubtotalDialogBody,
+  TextToColumnsWizard,
+  duplicateDataFromSelection,
+  sortDataFromSelection,
+  subtotalDataFromSelection,
+  textToColumnsDataFromSelection,
+  type BodyProps,
 } from '../lib/dialogs/DataDialogs.tsx';
 import { stubCanvas2d } from './canvas-stub.js';
 
@@ -20,10 +26,17 @@ let root: Root;
 let workbook: InstanceType<typeof GC.Spread.Sheets.Workbook>;
 let designer: Designer;
 
-const light: ThemeConfig = { token: { controlHeight: 32, paddingSM: 13, colorBorder: '#345678' } };
-const dark: ThemeConfig = { algorithm: theme.darkAlgorithm, token: {
-  controlHeight: 48, paddingSM: 19, colorBorder: '#aabbee',
-} };
+const light: ThemeConfig = {
+  token: { controlHeight: 32, paddingSM: 13, colorBorder: '#345678' },
+};
+const dark: ThemeConfig = {
+  algorithm: theme.darkAlgorithm,
+  token: {
+    controlHeight: 48,
+    paddingSM: 19,
+    colorBorder: '#aabbee',
+  },
+};
 
 beforeEach(() => {
   host = document.createElement('div');
@@ -36,7 +49,11 @@ beforeEach(() => {
   sheet.setValue(1, 0, 'North');
   sheet.setValue(1, 1, 4);
   sheet.setSelection(0, 0, 2, 2);
-  designer = Object.assign(Object.create(Designer.prototype), { getWorkbook: () => workbook, resources: {}, gc: GC });
+  designer = Object.assign(Object.create(Designer.prototype), {
+    getWorkbook: () => workbook,
+    resources: {},
+    gc: GC,
+  });
 });
 afterEach(() => {
   act(() => root.unmount());
@@ -53,10 +70,22 @@ function fixture(Body: FC<BodyProps>, initial: DialogData) {
     draw();
   };
   function draw() {
-    root.render(createElement(ConfigProvider, { theme: consumerTheme }, createElement(Body, { designer, data, update })));
+    root.render(
+      createElement(
+        ConfigProvider,
+        { theme: consumerTheme },
+        createElement(Body, { designer, data, update }),
+      ),
+    );
   }
   act(draw);
-  return { data: () => data, darken: () => { consumerTheme = dark; act(draw); } };
+  return {
+    data: () => data,
+    darken: () => {
+      consumerTheme = dark;
+      act(draw);
+    },
+  };
 }
 
 function control<T extends HTMLElement>(selector: string): T {
@@ -67,7 +96,10 @@ function control<T extends HTMLElement>(selector: string): T {
 
 describe('consumer-themed Data dialog layout', () => {
   it('resizes the duplicate-column list while preserving the chosen columns', () => {
-    const { data, darken } = fixture(RemoveDuplicatesBody, duplicateDataFromSelection(designer));
+    const { data, darken } = fixture(
+      RemoveDuplicatesBody,
+      duplicateDataFromSelection(designer),
+    );
     const list = control('.gc-rd-list');
     const column = control<HTMLInputElement>('input[aria-label="ColumnA"]');
     expect(list.style.maxHeight).toBe('160px');
@@ -84,10 +116,15 @@ describe('consumer-themed Data dialog layout', () => {
   });
 
   it('scales the wizard fieldset and preview with the theme without resetting mode', () => {
-    const { data, darken } = fixture(TextToColumnsWizard, textToColumnsDataFromSelection(designer));
+    const { data, darken } = fixture(
+      TextToColumnsWizard,
+      textToColumnsDataFromSelection(designer),
+    );
     const group = control('fieldset.gc-t2c-type');
     const canvas = control<HTMLCanvasElement>('.gc-t2c-preview-canvas');
-    const fixedWidth = control<HTMLInputElement>('input[aria-label="Fixed width"]');
+    const fixedWidth = control<HTMLInputElement>(
+      'input[aria-label="Fixed width"]',
+    );
     expect(group.style.borderColor).toBe('rgb(52, 86, 120)');
     expect(canvas.style.height).toBe('128px');
     act(() => fixedWidth.click());
@@ -102,24 +139,35 @@ describe('consumer-themed Data dialog layout', () => {
 
   it('uses the scrolled ruler coordinates when inserting a fixed-width break', () => {
     const initial = textToColumnsDataFromSelection(designer);
-    const { data } = fixture(TextToColumnsWizard, { ...initial, step: 2, mode: 'Fixed width' });
+    const { data } = fixture(TextToColumnsWizard, {
+      ...initial,
+      step: 2,
+      mode: 'Fixed width',
+    });
     const ruler = control('[data-testid="fixed-width-preview"]');
     ruler.scrollLeft = 72;
-    act(() => ruler.dispatchEvent(new MouseEvent('mousedown', { clientX: 8, bubbles: true })));
+    act(() =>
+      ruler.dispatchEvent(
+        new MouseEvent('mousedown', { clientX: 8, bubbles: true }),
+      ),
+    );
     expect(data().breaks).toEqual([10]);
   });
 
   it.each([
     [SortDialogBody, sortDataFromSelection, '.gc-custom-sort-list', 9],
     [SubtotalDialogBody, subtotalDataFromSelection, '.gc-subtotal-columns', 4],
-  ] as const)('scales scrollable data collections without remounting', (Body, initial, selector, rows) => {
-    const { data, darken } = fixture(Body, initial(designer));
-    const list = control(selector);
-    const initialData = data();
-    expect(list.style.maxHeight).toBe(`${32 * rows}px`);
-    darken();
-    expect(control(selector)).toBe(list);
-    expect(list.style.maxHeight).toBe(`${48 * rows}px`);
-    expect(data()).toBe(initialData);
-  });
+  ] as const)(
+    'scales scrollable data collections without remounting',
+    (Body, initial, selector, rows) => {
+      const { data, darken } = fixture(Body, initial(designer));
+      const list = control(selector);
+      const initialData = data();
+      expect(list.style.maxHeight).toBe(`${32 * rows}px`);
+      darken();
+      expect(control(selector)).toBe(list);
+      expect(list.style.maxHeight).toBe(`${48 * rows}px`);
+      expect(data()).toBe(initialData);
+    },
+  );
 });

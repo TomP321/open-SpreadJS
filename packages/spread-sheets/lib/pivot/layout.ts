@@ -14,8 +14,17 @@ export interface LayoutNodeInfo {
 }
 
 export type CellKind =
-  | 'corner' | 'colHeader' | 'rowLabel' | 'value' | 'subtotalLabel' | 'subtotalValue'
-  | 'grandLabel' | 'grandValue' | 'pageLabel' | 'pageValue' | 'valuesCaption';
+  | 'corner'
+  | 'colHeader'
+  | 'rowLabel'
+  | 'value'
+  | 'subtotalLabel'
+  | 'subtotalValue'
+  | 'grandLabel'
+  | 'grandValue'
+  | 'pageLabel'
+  | 'pageValue'
+  | 'valuesCaption';
 
 export interface LayoutCell {
   row: number;

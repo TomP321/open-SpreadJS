@@ -1,5 +1,5 @@
-import type { IListGroupItemData } from "./list.ts";
-import type { IDesignerCommandContext } from "./command-context.ts";
+import type { IListGroupItemData } from './list.ts';
+import type { IDesignerCommandContext } from './command-context.ts';
 
 /**
  * Tipo di controllo associato al comando nel ribbon. Accetta anche stringhe personalizzate; non tutti i tipi hanno un renderer dedicato.
@@ -7,21 +7,21 @@ import type { IDesignerCommandContext } from "./command-context.ts";
  * const type: CommandType = 'button';
  */
 export type CommandType =
-  | "button"
-  | "dropdown"
-  | "separator"
-  | "checkbox"
-  | "comboBox"
-  | "text"
-  | "spinner"
-  | "list-preview"
-  | "colorPicker"
-  | "groupHeader"
-  | "chartFormat"
-  | "tableFooter"
-  | "SparklineColorPicker"
-  | "textBox"
-  | "listContent"
+  | 'button'
+  | 'dropdown'
+  | 'separator'
+  | 'checkbox'
+  | 'comboBox'
+  | 'text'
+  | 'spinner'
+  | 'list-preview'
+  | 'colorPicker'
+  | 'groupHeader'
+  | 'chartFormat'
+  | 'tableFooter'
+  | 'SparklineColorPicker'
+  | 'textBox'
+  | 'listContent'
   | string;
 
 /**

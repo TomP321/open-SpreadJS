@@ -8,12 +8,18 @@ import { activeSheet } from '../commands/actions.ts';
 export function newCellStyleSnapshot(d: Designer): Style {
   const GC = d.gc;
   const sheet = activeSheet(d);
-  const sel = sheet.getSelections()[0] ?? { row: sheet.getActiveRowIndex(), col: sheet.getActiveColumnIndex() };
-  const actual = recordView(sheet.getActualStyle(Math.max(0, sel.row), Math.max(0, sel.col)));
+  const sel = sheet.getSelections()[0] ?? {
+    row: sheet.getActiveRowIndex(),
+    col: sheet.getActiveColumnIndex(),
+  };
+  const actual = recordView(
+    sheet.getActualStyle(Math.max(0, sel.row), Math.max(0, sel.col)),
+  );
   const style = new GC.Spread.Sheets.Style();
   const target = recordView(style);
   for (const [key, value] of Object.entries(actual)) {
-    if (value === undefined || key === 'name' || typeof value === 'function') continue;
+    if (value === undefined || key === 'name' || typeof value === 'function')
+      continue;
     target[key] = value;
   }
   return style;
@@ -29,11 +35,24 @@ export function createCustomCellStyle(d: Designer, name: string): void {
   // style's default members (probed empty-selection snapshot in the official trial).
   const sizeRaw = String(target.fontSize ?? '11pt');
   const sizeNumber = parseFloat(sizeRaw);
-  const sizePt = /pt$/i.test(sizeRaw) ? sizeRaw.replace(/\s*pt$/i, '') : String(Math.round(sizeNumber * 0.75 * 100) / 100);
-  const italic = /italic/i.test(String(target.fontStyle ?? '')) || /italic/i.test(String(target.font ?? '')) ? 'italic' : 'normal';
-  const bold = /bold|600|700|800|900/i.test(String(target.fontWeight ?? '')) || /bold/i.test(String(target.font ?? '')) ? 'bold' : 'normal';
+  const sizePt = /pt$/i.test(sizeRaw)
+    ? sizeRaw.replace(/\s*pt$/i, '')
+    : String(Math.round(sizeNumber * 0.75 * 100) / 100);
+  const italic =
+    /italic/i.test(String(target.fontStyle ?? '')) ||
+    /italic/i.test(String(target.font ?? ''))
+      ? 'italic'
+      : 'normal';
+  const bold =
+    /bold|600|700|800|900/i.test(String(target.fontWeight ?? '')) ||
+    /bold/i.test(String(target.font ?? ''))
+      ? 'bold'
+      : 'normal';
   const family = String(target.fontFamily ?? '').trim() || 'Calibri';
-  const hex = (v: unknown): unknown => (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v.trim()) ? v.trim().toUpperCase() : v);
+  const hex = (v: unknown): unknown =>
+    typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v.trim())
+      ? v.trim().toUpperCase()
+      : v;
   style.font = `${italic} ${bold} ${sizePt}pt ${family}`;
   // Set the parts after the shorthand: the trial's snapshot carries fontStyle/fontWeight as
   // explicit nulls plus point sizes, and our font setter would otherwise repopulate them.
@@ -56,7 +75,14 @@ export function createCustomCellStyle(d: Designer, name: string): void {
   if (target.textDecoration === undefined) target.textDecoration = 0;
   if (target.watermark === undefined) target.watermark = '';
   if (target.cellPadding === undefined) target.cellPadding = '0 0 0 0';
-  if (target.labelOptions === undefined) target.labelOptions = { alignment: 0, visibility: 2, foreColor: '#808080', font: '11pt Calibri', margin: '0 0 0 0' };
+  if (target.labelOptions === undefined)
+    target.labelOptions = {
+      alignment: 0,
+      visibility: 2,
+      foreColor: '#808080',
+      font: '11pt Calibri',
+      margin: '0 0 0 0',
+    };
   if (target.cellButtons === undefined) target.cellButtons = [];
   if (target.allowEditInCell === undefined) target.allowEditInCell = true;
   if (target.borderRadius === undefined) target.borderRadius = '0 0 0 0';

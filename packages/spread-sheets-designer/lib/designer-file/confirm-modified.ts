@@ -1,6 +1,10 @@
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import { messageText } from '../resolve.ts';
-import { MessageBoxIcon, MessageBoxButtons, MessageBoxResult } from '../types.ts';
+import {
+  MessageBoxIcon,
+  MessageBoxButtons,
+  MessageBoxResult,
+} from '../types.ts';
 import { exportWorkbook } from './export-workbook.ts';
 
 /**
@@ -14,7 +18,11 @@ export async function confirmFileModified(d: Designer): Promise<boolean> {
   if (!d._fileModified) return true;
   const answer = await new Promise<number>((resolve) => {
     d.showMessageBox(
-      messageText(d, 'fileModifiedWarning', 'Warning: Current file has been modified. Do you want to save your changes?'),
+      messageText(
+        d,
+        'fileModifiedWarning',
+        'Warning: Current file has been modified. Do you want to save your changes?',
+      ),
       messageText(d, 'designerDialogTitle', 'SpreadJS Designer'),
       MessageBoxIcon.warning,
       (result: number) => resolve(result),

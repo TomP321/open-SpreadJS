@@ -4,8 +4,16 @@ import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
 import { GC } from '@mescius/spread-sheets';
 import {
-  Column, SpreadSheets, Worksheet, SpreadSheetsContext, SpreadSheetsProvider, useSpreadSheets,
-  type ColumnProp, type IEventTypeObj, type SpreadSheetsProp, type WorksheetProp,
+  Column,
+  SpreadSheets,
+  Worksheet,
+  SpreadSheetsContext,
+  SpreadSheetsProvider,
+  useSpreadSheets,
+  type ColumnProp,
+  type IEventTypeObj,
+  type SpreadSheetsProp,
+  type WorksheetProp,
   type SpreadSheetsProviderProps,
 } from '../lib/main.tsx';
 
@@ -18,25 +26,37 @@ it('accepts exported prop types and delivers the model event through the typed c
   const workbookProps: SpreadSheetsProp = {
     hostStyle: { height: 300 },
     workbookInitialized: initialized,
-    valueChanged: (description: IEventTypeObj, args) => event(description.type, args.newValue),
+    valueChanged: (description: IEventTypeObj, args) =>
+      event(description.type, args.newValue),
   };
   const sheetProps: WorksheetProp = { name: 'Data', rowCount: 50 };
   const columnProps: ColumnProp = { width: 120, headerText: 'Amount' };
   try {
-    act(() => root.render(
-      <SpreadSheets {...workbookProps}>
-        <Worksheet {...sheetProps}><Column {...columnProps} /></Worksheet>
-      </SpreadSheets>,
-    ));
+    act(() =>
+      root.render(
+        <SpreadSheets {...workbookProps}>
+          <Worksheet {...sheetProps}>
+            <Column {...columnProps} />
+          </Worksheet>
+        </SpreadSheets>,
+      ),
+    );
     expect(initialized).toHaveBeenCalledTimes(1);
     const workbook = initialized.mock.calls[0][0];
     const sheet = workbook.getSheet(0);
     expect(sheet.name()).toBe('Data');
     expect(sheet.getRowCount()).toBe(50);
     expect(sheet.getColumnWidth(0)).toBe(120);
-    expect(sheet.getValue(0, 0, GC.Spread.Sheets.SheetArea.colHeader)).toBe('Amount');
-    workbook.commandManager().execute({ cmd: 'editCell', row: 0, col: 0, newValue: 5 });
-    expect(event).toHaveBeenCalledExactlyOnceWith(GC.Spread.Sheets.Events.ValueChanged, 5);
+    expect(sheet.getValue(0, 0, GC.Spread.Sheets.SheetArea.colHeader)).toBe(
+      'Amount',
+    );
+    workbook
+      .commandManager()
+      .execute({ cmd: 'editCell', row: 0, col: 0, newValue: 5 });
+    expect(event).toHaveBeenCalledExactlyOnceWith(
+      GC.Spread.Sheets.Events.ValueChanged,
+      5,
+    );
   } finally {
     act(() => root.unmount());
   }
@@ -56,11 +76,13 @@ it('distinguishes an absent provider, an empty provider and a live host in the e
   };
   function renderProvider(showHost: boolean) {
     const providerProps: SpreadSheetsProviderProps = {
-      children: <>
-        {showHost && <SpreadSheets workbookInitialized={initialized} />}
-        <ContextConsumer />
-        <HookConsumer />
-      </>,
+      children: (
+        <>
+          {showHost && <SpreadSheets workbookInitialized={initialized} />}
+          <ContextConsumer />
+          <HookConsumer />
+        </>
+      ),
     };
     root.render(<SpreadSheetsProvider {...providerProps} />);
   }

@@ -1,10 +1,24 @@
-import type { Designer } from "../designer.ts";
-import type { DialogData, DialogErrorCallback, DialogSuccessCallback, DialogValidCallback, DesignerEventHandler } from "../designer-api.ts";
-import { deepClone } from "../config-merge.ts";
-import { getTemplateRaw } from "../designer-registry.ts";
-import { designerPrivateState } from "./private-state.ts";
+import type { Designer } from '../designer.ts';
+import type {
+  DialogData,
+  DialogErrorCallback,
+  DialogSuccessCallback,
+  DialogValidCallback,
+  DesignerEventHandler,
+} from '../designer-api.ts';
+import { deepClone } from '../config-merge.ts';
+import { getTemplateRaw } from '../designer-registry.ts';
+import { designerPrivateState } from './private-state.ts';
 
-export function designerShowDialog(designer: Designer, templateName: string, bindingData: DialogData, successCallback: DesignerEventHandler, errCallback?: DesignerEventHandler, validCallback?: DesignerEventHandler, popupElement?: HTMLElement): void {
+export function designerShowDialog(
+  designer: Designer,
+  templateName: string,
+  bindingData: DialogData,
+  successCallback: DesignerEventHandler,
+  errCallback?: DesignerEventHandler,
+  validCallback?: DesignerEventHandler,
+  popupElement?: HTMLElement,
+): void {
   const state = designerPrivateState(designer);
   const template = getTemplateRaw(templateName);
   if (!template) {
@@ -29,12 +43,23 @@ export function designerShowDialog(designer: Designer, templateName: string, bin
   const success = successCallback as DialogSuccessCallback;
   const error = errCallback as DialogErrorCallback | undefined;
   const valid = validCallback as DialogValidCallback | undefined;
-  const stacked = template.modal === false && designer.dialog && designer.dialog.name === templateName;
+  const stacked =
+    template.modal === false &&
+    designer.dialog &&
+    designer.dialog.name === templateName;
   if (stacked) {
     // Raise in place: keep the nonce so the mounted DialogHost keeps its DOM and focus.
-    designer.dialog = { ...designer.dialog!, data: deepClone(bindingData ?? {}), success, error, valid, popupElement };
+    designer.dialog = {
+      ...designer.dialog!,
+      data: deepClone(bindingData ?? {}),
+      success,
+      error,
+      valid,
+      popupElement,
+    };
   } else {
-    if (designer.dialog && !state._dialogBelow.includes(designer.dialog)) state._dialogBelow.push(designer.dialog); // the open dialog parks below
+    if (designer.dialog && !state._dialogBelow.includes(designer.dialog))
+      state._dialogBelow.push(designer.dialog); // the open dialog parks below
     designer.dialog = {
       name: templateName,
       template,
@@ -49,10 +74,15 @@ export function designerShowDialog(designer: Designer, templateName: string, bin
   designer.invalidateNow();
 }
 
-export function designerCloseStackedDialog(designer: Designer, templateName: string): void {
+export function designerCloseStackedDialog(
+  designer: Designer,
+  templateName: string,
+): void {
   const state = designerPrivateState(designer);
   state._dialogBelow = state._dialogBelow ?? []; // prototype-`call` harnesses may not have run the field initializer
-  const parkedIndex = state._dialogBelow.findIndex((entry) => entry.name === templateName);
+  const parkedIndex = state._dialogBelow.findIndex(
+    (entry) => entry.name === templateName,
+  );
   if (parkedIndex >= 0) state._dialogBelow.splice(parkedIndex, 1);
   if (state.subscribers instanceof Set) designer.invalidateNow(); // prototype-`call` harnesses have no render subscribers
 }

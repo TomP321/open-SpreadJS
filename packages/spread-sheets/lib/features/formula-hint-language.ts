@@ -1,4 +1,7 @@
-import { getActiveCalcLanguagePackage, type LanguagePackage } from '../calc/language-packages.ts';
+import {
+  getActiveCalcLanguagePackage,
+  type LanguagePackage,
+} from '../calc/language-packages.ts';
 
 /** The active calc language package (TASK 89), shared by the hints, tooltip and overlay. */
 export function activeCalcLanguage(): LanguagePackage | undefined {
@@ -6,12 +9,18 @@ export function activeCalcLanguage(): LanguagePackage | undefined {
 }
 
 /** Display form of a canonical function name under the active package. */
-export function functionDisplayName(name: string, language = activeCalcLanguage()): string {
+export function functionDisplayName(
+  name: string,
+  language = activeCalcLanguage(),
+): string {
   return (language?.englishToFunction(name) ?? name).toUpperCase();
 }
 
 /** Canonical English name of a possibly localized display name. */
-export function functionCanonicalName(name: string, language = activeCalcLanguage()): string {
+export function functionCanonicalName(
+  name: string,
+  language = activeCalcLanguage(),
+): string {
   return language?.functionToEnglish(name) ?? name.toUpperCase();
 }
 

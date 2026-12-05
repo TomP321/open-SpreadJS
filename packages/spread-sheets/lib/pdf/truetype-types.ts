@@ -20,7 +20,10 @@ export interface TrueTypeFont {
    * exactly as Blink's `TextMetrics::GetFontBaseline` computes it for the
    * `top` / `middle` / `bottom` `textBaseline` values.
    */
-  canvasBaselineOffset(sizePx: number, kind: 'top' | 'middle' | 'bottom'): number;
+  canvasBaselineOffset(
+    sizePx: number,
+    kind: 'top' | 'middle' | 'bottom',
+  ): number;
   /** `head` bounding box `[xMin, yMin, xMax, yMax]` in font units. */
   readonly bbox: readonly [number, number, number, number];
   /** `post.italicAngle`; negative for slanted faces. */

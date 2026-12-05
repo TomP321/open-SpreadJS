@@ -5,7 +5,13 @@ function dbRate(cost: number, salvage: number, life: number): number {
   return Math.round((1 - Math.pow(salvage / cost, 1 / life)) * 1000) / 1000;
 }
 
-export function dbDepreciation(cost: number, salvage: number, life: number, period: number, month: number): number {
+export function dbDepreciation(
+  cost: number,
+  salvage: number,
+  life: number,
+  period: number,
+  month: number,
+): number {
   const rate = dbRate(cost, salvage, life);
   const lastPeriod = month < 12 ? life + 1 : life;
   if (period > lastPeriod) return Number.NaN;
@@ -13,14 +19,21 @@ export function dbDepreciation(cost: number, salvage: number, life: number, peri
   let depreciation = 0;
   for (let current = 1; current <= period; current++) {
     if (current === 1) depreciation = cost * rate * (month / 12);
-    else if (current === life + 1) depreciation = (cost - total) * rate * ((12 - month) / 12);
+    else if (current === life + 1)
+      depreciation = (cost - total) * rate * ((12 - month) / 12);
     else depreciation = (cost - total) * rate;
     total += depreciation;
   }
   return depreciation;
 }
 
-export function ddbDepreciation(cost: number, salvage: number, life: number, period: number, factor: number): number {
+export function ddbDepreciation(
+  cost: number,
+  salvage: number,
+  life: number,
+  period: number,
+  factor: number,
+): number {
   let value = cost;
   let depreciation = 0;
   for (let current = 1; current <= period; current++) {
@@ -69,9 +82,12 @@ export function vdbDepreciation(
   const startFraction = start - startPeriod;
   let charged = 0;
   let running = cost;
-  for (let period = 0; period < startPeriod; period++) running -= depreciations[period]!;
+  for (let period = 0; period < startPeriod; period++)
+    running -= depreciations[period]!;
   const startValue = running - startFraction * depreciations[startPeriod]!;
-  charged += Math.min(startValue * (factor / life), startValue - salvage) * (Math.min(startPeriod + 1, end) - start);
+  charged +=
+    Math.min(startValue * (factor / life), startValue - salvage) *
+    (Math.min(startPeriod + 1, end) - start);
   for (let period = startPeriod + 1; period < endPeriod; period++) {
     charged += depreciations[period]! * (Math.min(period + 1, end) - period);
   }
