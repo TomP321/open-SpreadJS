@@ -19,8 +19,8 @@ it('publishes search, fill and auto-merge docs without changing the contract syn
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(13);
   expect(documented.match(/\/\*\*/g)).toHaveLength(13);
-  expect(documented).toContain('blockRange is not implemented');
-  expect(documented).toContain('Selection policy stored with an auto-merge request');
+  expect(documented).toContain('blockRange non è implementato');
+  expect(documented).toContain('Criterio di selezione memorizzato con una richiesta di auto-merge');
   expect(documented).toContain('  enum SelectionMode {}\n');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

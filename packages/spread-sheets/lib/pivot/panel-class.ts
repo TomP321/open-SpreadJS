@@ -4,9 +4,9 @@ import { PanelSection, PanelLayout, type PanelField } from './panel-model.ts';
 import { installPanelMethods } from './panel-methods.ts';
 
 /**
- * DOM field editor for a pivot report. It displays available source fields,
- * placement areas and saved views, and can defer layout updates during editing.
- * Destroy it when its host is removed.
+ * Editor DOM dei campi di un report pivot. Mostra i campi sorgente disponibili,
+ * le aree di collocazione e le viste salvate e può rimandare gli aggiornamenti del layout durante le modifiche.
+ * Distruggilo quando rimuovi il suo elemento host.
  * @example
  * const panel = new GC.Spread.Pivot.PivotPanel('fields', pivot, host);
  * panel.destroy();
@@ -14,7 +14,7 @@ import { installPanelMethods } from './panel-methods.ts';
 export class PivotPanel {
   private static readonly byHost = new Map<HTMLElement, PivotPanel>();
 
-  /** Looks up a registered element, id or selector; returns undefined for an unregistered host. */
+  /** Cerca il pannello per elemento registrato, id o selettore; restituisce undefined se l'host non è registrato. */
   static findControl(host: HTMLElement | string): PivotPanel {
     let element: HTMLElement | null = null;
     if (typeof host === 'string')
@@ -47,7 +47,7 @@ export class PivotPanel {
   /** @internal trial surface: the panel keeps its host element. */
   name(): string { return this.nameValue; }
 
-  /** Switches between stack and flow layouts without rebuilding the panel; other codes are ignored. */
+  /** Passa dal layout stack al layout flow e viceversa senza ricostruire il pannello; gli altri codici vengono ignorati. */
   panelLayout(value?: number): number | void {
     if (value === undefined) return this.layout;
     if (value !== PanelLayout.stack && value !== PanelLayout.flow) return;
@@ -58,14 +58,14 @@ export class PivotPanel {
     panel?.classList.toggle('gc-panel-stack', this.layout === PanelLayout.stack);
   }
 
-  /** Reads or replaces the bitmask of visible sections and rebuilds the panel on write. */
+  /** Legge o sostituisce la maschera di bit delle sezioni visibili; quando la imposti, ricostruisce il pannello. */
   sectionVisibility(value?: number): number | void {
     if (value === undefined) return this.visibility;
     this.visibility = Number(value) | 0;
     this.render();
   }
 
-  /** Binds the panel to a report and renders it; detach the old report before rebinding. */
+  /** Collega il pannello a un report e lo renderizza; scollega il report precedente prima di collegarne un altro. */
   attach(pivotTable: PivotTable): void {
     this.pivot = pivotTable;
     // Keep a back-reference so the pivot re-renders the panel when its model
@@ -79,14 +79,14 @@ export class PivotPanel {
     if (this.root && this.pivot) this.render();
   }
 
-  /** Removes the rendered panel and report subscription, but keeps the host registration. */
+  /** Rimuove il pannello renderizzato e la sottoscrizione al report, ma mantiene la registrazione dell'host. */
   detach(): void {
     this.pivot?._panelInstances?.delete(this);
     this.root?.remove();
     this.root = null;
   }
 
-  /** Detaches and unregisters the host; use for final disposal. */
+  /** Scollega il pannello e annulla la registrazione dell'host; usalo per la rimozione definitiva. */
   destroy(): void {
     this.detach();
     PivotPanel.byHost.delete(this.host);

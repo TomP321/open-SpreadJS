@@ -27,6 +27,6 @@ export interface PivotLifecycleApi {
   _layoutCells(): LayoutCell[];
   /** @internal removes every cell the pivot wrote. */
   _dispose(): void;
-  /** Rebuilds the source cache and reapplies the report layout to the worksheet. */
+  /** Ricostruisce la cache sorgente e riapplica il layout del report al foglio. */
   refresh(): void;
 }

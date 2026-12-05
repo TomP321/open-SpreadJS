@@ -6,9 +6,9 @@ import { refreshItemSlicerDom } from './dom-item-render.ts';
 import { clickItemSlicer } from './dom-item-click.ts';
 
 /**
- * Standalone DOM list of distinct values in a slicer data column.
- * Create the element in a browser and call destroy when it is no longer needed.
- * @remarks The list uses fixed single-column styling; custom style and column-count settings are stored but not rendered.
+ * Lista DOM autonoma dei valori distinti di una colonna di dati dello slicer.
+ * Crea l'elemento nel browser e chiama destroy quando non serve più.
+ * @remarks Parziale: la lista usa uno stile fisso a colonna singola; lo stile personalizzato e il numero di colonne vengono memorizzati ma non applicati al rendering.
  */
 export class ItemSlicer implements ISlicerListener {
   private props: Record<string, unknown>;
@@ -48,13 +48,13 @@ export class ItemSlicer implements ISlicerListener {
   style(value?: string | SlicerStyle): string | SlicerStyle | this { return this.prop('style', value); }
   // The style slot is raw (also accepts a SlicerStyle); preserve the existing getter contract.
   getStyleName(): string | undefined { return this.props.style as string; }
-  /** @remarks Not implemented: standalone items always report unlocked. */
+  /** @remarks Non implementato: gli elementi autonomi risultano sempre sbloccati. */
   isLocked(): boolean { return false; }
-  /** @remarks Not implemented: always returns false. */
+  /** @remarks Non implementato: restituisce sempre false. */
   disableResizingAndMoving(): boolean { return false; }
-  /** @remarks Not implemented: always returns 1. */
+  /** @remarks Non implementato: restituisce sempre 1. */
   zoomFactor(): number { return 1; }
-  /** Lazily creates and refreshes the browser element; the caller is responsible for mounting it. */
+  /** Crea l'elemento del browser al primo utilizzo e lo aggiorna; chi lo usa deve montarlo. */
   getDOMElement(): HTMLElement {
     if (!this.element && typeof document !== 'undefined') {
       this.element = document.createElement('div');
@@ -70,14 +70,14 @@ export class ItemSlicer implements ISlicerListener {
   onColumnNameChanged(_oldName: string, _newName: string): void { this.refreshDOM(); }
   onColumnRemoved(): void { this.slicerData = null; }
   onPropertyChanged(): void { this.refreshDOM(); }
-  /** Detaches from the source model and removes the element from its parent. */
+  /** Si scollega dal modello sorgente e rimuove l'elemento dal suo genitore. */
   destroy(): void { this.slicerData?.detachListener(this); this.element?.remove(); }
 
   private refreshDOM(): void {
     refreshItemSlicerDom(this);
   }
 
-  /** Toggles the item at a zero-based display index; selecting none or all clears the column filter. */
+  /** Inverte la selezione dell'elemento all'indice di visualizzazione (base zero); selezionare nessuno o tutti elimina il filtro della colonna. */
   handleClick(displayIndex: number): void {
     clickItemSlicer(this, displayIndex);
   }

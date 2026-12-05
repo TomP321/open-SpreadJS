@@ -6,9 +6,9 @@ import { instanceProperties } from '../not-implemented.ts';
 import { ctext } from './control-captions.ts';
 import { controls, hostElement } from './control-registry.ts';
 
-/** Input for the active A1 address, navigation to ranges and creation of workbook-level names from the selection. Dispose when removing the host. */
+/** Input per l'indirizzo A1 attivo, la navigazione verso gli intervalli e la creazione di nomi a livello di workbook a partire dalla selezione. Rilascia il controllo quando rimuovi l'host. */
 export class NameBox {
-  /** Navigation/name-creation switches and initial name-list indicator configuration; dropdown height is in CSS pixels. */
+  /** Opzioni di navigazione/creazione dei nomi e configurazione iniziale dell'indicatore della lista dei nomi; l'altezza del menu a discesa è in pixel CSS. */
   options: { dropDownMaxHeight?: number; enableAddCustomName?: boolean; enableNavigateToRange?: boolean; showCustomNameListIndicator?: boolean };
   private host: HTMLElement;
   private input: HTMLInputElement;
@@ -27,9 +27,9 @@ export class NameBox {
     for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged]) workbook.bind(event, this.bound); this.refresh();
   }
   getHost(): HTMLElement { return this.host; }
-  /** Displays the current active-cell A1 address, regardless of a custom name for that cell. */
+  /** Visualizza l'indirizzo A1 della cella attiva corrente, anche se le è associato un nome personalizzato. */
   refresh(): void { const s = this.workbook.getActiveSheet(); this.input.value = `${columnLabel(s.getActiveColumnIndex())}${s.getActiveRowIndex() + 1}`; }
-  /** Unbinds selection events, aborts DOM listeners, restores original children and unregisters the host. */
+  /** Scollega gli eventi di selezione, interrompe i listener DOM, ripristina i figli originali e rimuove l'host dal registro. */
   dispose(): void { for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged]) this.workbook.unbind(event, this.bound); this.abort.abort(); this.host.replaceChildren(...this.original); controls.delete(this.host); }
 }
 

@@ -1,7 +1,7 @@
 // Trial-observed defaults (probes `touch:strip0`, `touch:workbook-strip`, `touch:item`).
 const DEFAULT_ITEM_FONT = 'normal 12px Arial';
 
-/** A touch command entry with optional label, image URL, font, color and callback. Add it to a TouchToolStrip to make it visible. */
+/** Voce di comando touch con etichetta, URL dell'immagine, font, colore e callback opzionali. Aggiungila a una TouchToolStrip per renderla visibile. */
 export class TouchToolStripItem {
   private _name: string | null;
   private _text: string | null;
@@ -12,7 +12,7 @@ export class TouchToolStripItem {
   _command?: (...args: unknown[]) => unknown;
   _canExecute?: () => boolean;
 
-  /** The command runs without arguments on click. The optional canExecute callback is evaluated per paint and hides the button when it returns false; it is not an execution guard. */
+  /** Il comando viene eseguito al clic senza argomenti. La callback opzionale canExecute è valutata a ogni disegno e nasconde il pulsante se restituisce false; non impedisce direttamente l'esecuzione del comando. */
   constructor(name?: string, text?: string, image?: string, command?: unknown, canExecute?: unknown) {
     this._name = name === undefined ? null : String(name);
     this._text = text === undefined ? null : String(text);
@@ -35,21 +35,21 @@ export class TouchToolStripItem {
     return this;
   }
 
-  /** Gets or sets the image URL used as the button’s CSS background image. */
+  /** Legge o imposta l'URL dell'immagine usata come sfondo CSS del pulsante. */
   image(value?: string): string | TouchToolStripItem | null {
     if (value === undefined) return this._image;
     this._image = String(value);
     return this;
   }
 
-  /** Gets or sets the CSS font shorthand. */
+  /** Legge o imposta la proprietà CSS abbreviata font. */
   font(value?: string): string | TouchToolStripItem {
     if (value === undefined) return this._font;
     this._font = String(value);
     return this;
   }
 
-  /** Gets or sets the text color; null means the renderer’s default. */
+  /** Legge o imposta il colore del testo; null indica quello predefinito del renderer. */
   foreColor(value?: string): string | TouchToolStripItem | null {
     if (value === undefined) return this._foreColor;
     this._foreColor = String(value);

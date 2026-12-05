@@ -20,10 +20,10 @@ import { slicerEmit } from './slicer-events.ts';
 import { slicerDefaults } from './slicer-defaults.ts';
 
 /**
- * Floating filter control for a data column, normally created by worksheet.slicers.
- * Geometry is in sheet pixels and anchors use zero-based row and column indexes.
- * Attached property setters schedule repaint and generally emit SlicerChanged;
- * where supported, pass false as shouldCallback to suppress that event.
+ * Controllo di filtro flottante per una colonna di dati, normalmente creato tramite worksheet.slicers.
+ * La geometria è in pixel del foglio e gli ancoraggi usano indici di riga e colonna in base zero.
+ * Quando il controllo è associato al foglio, i setter pianificano il ridisegno e in genere emettono SlicerChanged;
+ * dove supportato, passa false come shouldCallback per sopprimere l'evento.
  */
 export class Slicer extends FloatingObject {
   override typeName = '2';
@@ -68,11 +68,11 @@ export class Slicer extends FloatingObject {
     slicerBindData(this, data, columnName);
   }
   captionName(value?: string, shouldCallback?: boolean): string | this { return this.opt('captionName', value, shouldCallback); }
-  /** Number of item columns, clamped to at least one. */
+  /** Numero di colonne degli elementi, con minimo uno. */
   columnCount(value?: number, shouldCallback?: boolean): number | this {
     return this.opt('columnCount', value === undefined ? undefined : Math.max(1, Number(value) || 1), shouldCallback);
   }
-  /** Item height in pixels, clamped to at least one. */
+  /** Altezza degli elementi in pixel, con minimo uno. */
   itemHeight(value?: number, shouldCallback?: boolean): number | this {
     return this.opt('itemHeight', value === undefined ? undefined : Math.max(1, Number(value) || 1), shouldCallback);
   }
@@ -86,7 +86,7 @@ export class Slicer extends FloatingObject {
   override alt(value?: string): string | undefined | this { return this.opt('alt', value); }
   canPrint(value?: boolean): boolean | this { return this.opt('canPrint', value); }
 
-  /** Sets both move/resize permissions and emits their property events unless suppressed. */
+  /** Imposta entrambi i permessi di spostamento e ridimensionamento ed emette i relativi eventi, salvo soppressione. */
   disableResizingAndMoving(value?: boolean, shouldCallback?: boolean): boolean | this {
     // Restore keeps raw property-bag values; the public getter promises boolean.
     if (value === undefined) return this.customProps.disableResizingAndMoving as boolean;
@@ -192,7 +192,7 @@ export class Slicer extends FloatingObject {
     return this;
   }
 
-  /** Upper-left point in sheet pixels; a write emits separate x and y change events. */
+  /** Punto in alto a sinistra in pixel del foglio; una scrittura emette eventi distinti per x e y. */
   position(value?: Point): Point | this {
     if (value === undefined) return new Point(Number(this.x()), Number(this.y()));
     this.x(Number(value.x), false);
@@ -207,7 +207,7 @@ export class Slicer extends FloatingObject {
   sourceName(): string { return this.columnNameValue; }
   nameInFormula(): string { return `TableSlicer_${this.columnNameValue}`; }
 
-  /** Accepts a built-in/custom style name or a style object; a read resolves the current style. */
+  /** Accetta il nome di uno stile predefinito o personalizzato oppure un oggetto stile; in lettura risolve lo stile corrente. */
   style(value?: string | SlicerStyle, shouldCallback?: boolean): SlicerStyle | this {
     if (value === undefined) return this.resolvedStyle();
     if (typeof value === 'string') {
@@ -239,7 +239,7 @@ export class Slicer extends FloatingObject {
   /** Items actually rendered in the list (sortState order, no-data hidden/moved-last per flags). */
   getVisibleItems(): SlicerItem[] { return slicerItems(this, false); }
 
-  /** Draws the control to an offscreen PNG data URL, or returns empty when canvas export is unavailable. */
+  /** Disegna il controllo fuori schermo e restituisce un data URL PNG, o una stringa vuota se l'esportazione del canvas non è disponibile. */
   toImageSrc(): string { return this._imageSrc(false); }
   toImageSrcAsync(): Promise<string> { return Promise.resolve(this._imageSrc(false)); }
   _imageSrc(force: boolean): string { return imageSource(this, force); }

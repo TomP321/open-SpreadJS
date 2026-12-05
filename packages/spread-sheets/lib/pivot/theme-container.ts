@@ -4,9 +4,9 @@ import { themeStyleSlots } from './theme-style-slots.ts';
 import { themeSizeSlots } from './theme-size-slots.ts';
 
 /**
- * Named collection of styles for different pivot regions, with stripe sizes.
- * Slot methods read without an argument and set with one, returning the theme
- * for chaining. Register custom instances in the workbook theme manager.
+ * Raccolta di stili con nome per le diverse regioni pivot, con le dimensioni delle bande.
+ * I metodi degli slot leggono senza argomento e impostano con un argomento, restituendo il tema
+ * per concatenare le chiamate. Registra le istanze personalizzate nel gestore dei temi del workbook.
  * @example
  * const theme = new GC.Spread.Pivot.PivotTableTheme().name('Sales');
  * theme.headerRowStyle(new GC.Spread.Pivot.PivotTableStyle('#e6f0ff'));
@@ -51,7 +51,7 @@ export class PivotTableTheme {
     return out;
   }
 
-  /** Replaces the existing name, style slots and stripe sizes; unknown slots are ignored. */
+  /** Sostituisce il nome, gli slot degli stili e le dimensioni delle bande esistenti; ignora gli slot sconosciuti. */
   fromJSON(data: Record<string, unknown>): void {
     this.values.clear();
     if (!data || typeof data !== 'object') return;

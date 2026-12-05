@@ -25,11 +25,11 @@ export const pivotLayoutControlMethods = {
   _setCacheId(id: number): void { this.cacheId = String(id); },
 } satisfies ThisType<PivotTableState>;
 export interface PivotLayoutControlApi {
-  /** Estimates widths of output columns in pixels from rendered text; changes worksheet column widths. */
+  /** Stima in pixel la larghezza delle colonne di output dal testo renderizzato; modifica la larghezza delle colonne del foglio. */
   autoFitColumn(): void;
-  /** Adds a layout suspension hold; balance each call with resumeLayout. */
+  /** Aggiunge una sospensione del layout; bilancia ogni chiamata con resumeLayout. */
   suspendLayout(): void;
-  /** Releases a hold and applies a pending layout when the last hold is released. */
+  /** Rilascia una sospensione e applica il layout in attesa al rilascio dell'ultima sospensione. */
   resumeLayout(): void;
   /** @internal anchor position (grid coordinates). */
   _position(): { row: number; col: number };

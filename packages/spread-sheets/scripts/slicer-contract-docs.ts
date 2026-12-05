@@ -16,7 +16,7 @@ const classSources = {
   TimelineStyles: 'style-catalogue.ts',
 };
 
-/** Collect original docs for the slicer model, controls, styles and enums in both namespaces. */
+/** Raccoglie la documentazione originale del modello slicer, dei controlli, degli stili e degli enum nei due namespace. */
 export function slicerContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [name, file] of Object.entries(classSources)) {

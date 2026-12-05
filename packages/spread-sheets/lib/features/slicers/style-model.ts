@@ -6,9 +6,9 @@ import { SlicerStyleInfo } from './style-info.ts';
 export type SlicerStyleInfoValue = SlicerStyleInfo | JsonRecord | undefined;
 
 /**
- * Named appearance with separate slots for header, frame and selected/unselected
- * item states. A slot read materializes JSON into a mutable SlicerStyleInfo;
- * an unset slot returns undefined.
+ * Stile con nome e slot separati per intestazione, cornice e stati degli elementi
+ * selezionati e non selezionati. La lettura di uno slot converte il JSON in un SlicerStyleInfo modificabile;
+ * uno slot non impostato restituisce undefined.
  */
 export class SlicerStyle {
   protected bag: Record<string, unknown> = {};

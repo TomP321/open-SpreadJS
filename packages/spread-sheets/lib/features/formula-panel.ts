@@ -18,9 +18,10 @@ function hostElement(host: HTMLElement | string): HTMLElement {
 }
 
 /**
- * Finds a FormulaEditor on the exact host element or id.
- * @returns The editor, or undefined if the host has no registered FormulaEditor.
- * @throws If a string id does not resolve to an element.
+ * Cerca un FormulaEditor sull'esatto elemento host o per il suo id.
+ * @param {HTMLElement | string} host - Elemento host o suo id.
+ * @returns {FormulaEditor | undefined} - L'editor o undefined se sull'host non è registrato un FormulaEditor.
+ * @throws se l'id di tipo stringa non corrisponde a un elemento.
  */
 export function findControl(host: HTMLElement | string): FormulaEditor | undefined {
   const control = findRegistered(host);
@@ -28,8 +29,8 @@ export function findControl(host: HTMLElement | string): FormulaEditor | undefin
 }
 
 /**
- * Multi-line formula editor with formatting, function hints and an independent command manager.
- * Attach it to a workbook to follow the active cell; destroy it when removing the host.
+ * Editor di formule su più righe con formattazione, suggerimenti sulle funzioni e un gestore dei comandi indipendente.
+ * Collegalo a un workbook per seguire la cella attiva; distruggilo quando rimuovi l'host.
  * @example
  * const editor = new GC.Spread.Sheets.FormulaPanel.FormulaEditor(host);
  * editor.attach(workbook);
@@ -79,7 +80,7 @@ export class FormulaEditor {
     this.input = input;
   }
 
-  /** Reads or replaces the editor buffer; setting text alone does not write a cell. */
+  /** Legge o sostituisce il testo nel buffer dell'editor; impostare il testo non scrive direttamente in una cella. */
   text(value?: string): string {
     if (value !== undefined) this.input.value = value;
     return this.input.value;
@@ -90,7 +91,7 @@ export class FormulaEditor {
     formulaEditorAttach(this, workbook);
   }
 
-  /** Stops listening to workbook events without removing the editor DOM or clearing text. */
+  /** Interrompe l'ascolto degli eventi del workbook senza rimuovere il DOM dell'editor né cancellare il testo. */
   detach(): void {
     this.detachEvents();
   }
@@ -108,12 +109,12 @@ export class FormulaEditor {
     formulaEditorReadCell(this, row, col);
   }
 
-  /** Reformats formula text using whitespace rules and optional width/indent settings; not a syntax-aware parser. */
+  /** Riformatta il testo della formula con regole sugli spazi e impostazioni opzionali di larghezza e indentazione; non è un parser sintattico. */
   format(): void {
     formulaEditorFormat(this);
   }
 
-  /** Returns the editor-local manager for actions such as committing content, formatting and toggling references. */
+  /** Restituisce il gestore locale dell'editor per azioni come confermare il contenuto, formattare e cambiare il tipo dei riferimenti. */
   commandManager(): CommandManager {
     if (!this.manager) {
       this.manager = new CommandManager();
@@ -152,7 +153,7 @@ export class FormulaEditor {
     formulaEditorExitEdit(this);
   }
 
-  /** Detaches events, removes hints, restores original host children and unregisters the editor. */
+  /** Scollega gli eventi, rimuove i suggerimenti, ripristina i figli originali dell'host e rimuove l'editor dal registro. */
   destroy(): void {
     this.detachEvents();
     this.closeHints();

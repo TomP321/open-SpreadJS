@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect the documentation for the data registry, table, view and state codes. */
+/** Raccoglie la documentazione del registro dati, della tabella, della vista e dei codici di stato. */
 export function dataContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [name, file] of Object.entries({ DataManager: 'index.ts', Table: 'table.ts', View: 'view.ts' })) {

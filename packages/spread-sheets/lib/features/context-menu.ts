@@ -31,17 +31,17 @@ export function menuText(item: MenuItemData): string {
   if (menuDefaults.get(item.name) !== undefined && text !== menuDefaults.get(item.name)) return text;
   return localized;
 }
-/** Creates the DOM for context-menu entries and provides hooks for command arguments. */
+/** Crea il DOM delle voci del menu contestuale e fornisce hook per gli argomenti dei comandi. */
 export class MenuView {
   private height?: number;
   private scrolling?: boolean;
-  /** Stores a height in CSS pixels; the current menu renderer does not enforce it. */
+  /** Memorizza un'altezza in pixel CSS; il rendering attuale del menu non la applica. */
   maxHeight(value?: number): number | void { if (value === undefined) return this.height; this.height = value; }
-  /** Stores the scrolling preference; the current menu renderer does not apply it. */
+  /** Memorizza la preferenza di scorrimento; il rendering attuale del menu non la applica. */
   scrollable(value?: boolean): boolean | void { if (value === undefined) return this.scrolling; this.scrolling = value; }
-  /** Returns the entry’s commandOptions; override to derive arguments from the host or event. */
+  /** Restituisce i commandOptions della voce; sovrascrivi il metodo per ricavare gli argomenti dall'host o dall'evento. */
   getCommandOptions(item: MenuItemData, _host: object, _event: object): unknown { return item.commandOptions; }
-  /** Builds an unattached menu entry with localized text, disabled state and submenu affordance. */
+  /** Crea una voce di menu non ancora agganciata al DOM, con testo localizzato, stato disabilitato e indicatore del sottomenu. */
   createMenuItemElement(item: MenuItemData): HTMLElement {
     const element = document.createElement('div');
     element.className = `gc-ui-contextmenu-menuitem ${item.itemClass ?? ''}`;
@@ -64,12 +64,12 @@ export class MenuView {
     return element;
   }
 }
-/** Per-workbook menu configuration; customize workbook.contextMenu.menuData or its MenuView before opening the menu. */
+/** Configurazione del menu per singolo workbook; personalizza workbook.contextMenu.menuData o il suo MenuView prima di aprire il menu. */
 export class ContextMenu {
-  /** Editable menu definitions, independently cloned for each instance. */
+  /** Definizioni modificabili del menu, clonate separatamente per ogni istanza. */
   menuData: MenuItemData[] = clone(builtInMenuData);
   menuView = new MenuView();
-  /** Hook called after context filtering; return true to suppress the built-in menu. The default returns false. */
+  /** Hook chiamato dopo il filtro contestuale; restituisci true per non mostrare il menu integrato. Di default restituisce false. */
   onOpenMenu(_menuData: MenuItemData[], _itemsDataForShown: MenuItemData[], _hitInfo: object, _spread: object): boolean { return false; }
 }
 /** Drop redundant separators after context filtering, as the reference does. */

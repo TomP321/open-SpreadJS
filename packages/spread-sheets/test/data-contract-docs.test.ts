@@ -15,9 +15,9 @@ it('publishes the six GC.Data declaration docs without altering types or the She
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(6);
   expect(documented.match(/\/\*\*/g)).toHaveLength(6);
-  expect(documented).toContain('Registry of named data tables');
-  expect(documented).toContain('Projection of a table');
-  expect(documented).toContain('TableSheet hasRowState currently recognizes');
+  expect(documented).toContain('Registro delle tabelle dati per nome');
+  expect(documented).toContain('Proiezione di una tabella');
+  expect(documented).toContain('hasRowState di TableSheet riconosce attualmente');
   expect(documented).toContain('declare namespace GC.Spread.Sheets { enum RowColumnStates { invalid = 2 } class Table {} }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

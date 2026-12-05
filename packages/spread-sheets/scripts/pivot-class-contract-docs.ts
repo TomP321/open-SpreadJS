@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect public pivot report, manager, field panel, theme and slicer class documentation. */
+/** Raccoglie la documentazione delle classi pubbliche di report pivot, gestori, pannelli dei campi, temi e slicer. */
 export function pivotClassContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [name, file] of Object.entries({

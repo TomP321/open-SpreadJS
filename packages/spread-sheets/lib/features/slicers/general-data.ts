@@ -16,8 +16,8 @@ import { generalSlicerDataOnRowsAdded, generalSlicerDataWalkRangeTables, general
 import { generalSlicerDataAggregateData } from './data-aggregate.ts';
 
 /**
- * In-memory row matrix with per-column filters. A row survives only if it
- * passes every active filter; distinct values are grouped by display text.
+ * Matrice di righe in memoria con filtri per colonna. Una riga resta visibile solo se
+ * supera tutti i filtri attivi; i valori distinti vengono raggruppati per testo visualizzato.
  * @example
  * const data = new GC.Spread.Slicers.GeneralSlicerData([['West'], ['East']], ['Region']);
  * data.doFilter('Region', { exclusiveRowIndexes: [0] });
@@ -46,7 +46,7 @@ export class GeneralSlicerData {
   /** Re-read the underlying rows (tables/pivots override; the base data is fixed). */
   refresh(): void { /* base model is a snapshot */ }
 
-  /** @remarks Partial: the base model always returns true; table and pivot models implement the no-data check. */
+  /** @remarks Parziale: il modello base restituisce sempre true; i modelli di tabella e pivot verificano l'assenza di dati. */
   hasRowForOtherColumns(_columnName: string, _exclusiveIndex: number): boolean { return true; }
 
   protected exclusive(columnName: string): string[] {
@@ -57,22 +57,22 @@ export class GeneralSlicerData {
     return generalSlicerDataExclusiveIndexOf(this, columnName, rowIndex);
   }
 
-  /** Returns display text in source row order, optionally restricted by a value range (not by active filters). */
+  /** Restituisce il testo visualizzato nell'ordine delle righe sorgente, limitabile a un intervallo di valori (non dai filtri attivi). */
   getData(columnName: string, range?: ISlicerRangeConditional): string[] {
     return generalSlicerDataGetData(this, columnName, range);
   }
 
-  /** Unique display texts in first-occurrence order; these positions are the zero-based exclusive indexes. */
+  /** Testi visualizzati univoci in ordine di prima occorrenza; queste posizioni sono gli indici esclusivi in base zero. */
   getExclusiveData(columnName: string): string[] {
     return this.exclusive(columnName);
   }
 
-  /** Maps a zero-based exclusive index back to all matching zero-based matrix rows. */
+  /** Riconduce un indice esclusivo in base zero a tutte le righe corrispondenti della matrice (indici in base zero). */
   getRowIndexes(columnName: string, exclusiveRowIndex: number): number[] {
     return generalSlicerDataGetRowIndexes(this, columnName, exclusiveRowIndex);
   }
 
-  /** Maps a zero-based matrix row to its distinct-text index. */
+  /** Riconduce una riga della matrice in base zero all'indice del suo testo distinto. */
   getExclusiveRowIndex(columnName: string, rowIndex: number): number {
     return this.exclusiveIndexOf(columnName, rowIndex);
   }
@@ -96,12 +96,12 @@ export class GeneralSlicerData {
     return generalSlicerDataGetSelectedIndexes(this, columnName);
   }
 
-  /** Distinct indexes surviving all active filters; the preview argument does not select a separate result. */
+  /** Indici distinti che superano tutti i filtri attivi; il parametro preview non seleziona un risultato separato. */
   getFilteredIndexes(columnName: string, _isPreview?: boolean): number[] {
     return generalSlicerDataGetFilteredIndexes(this, columnName, _isPreview);
   }
 
-  /** Distinct indexes excluded by the chosen column scope; the preview argument is ignored. */
+  /** Indici distinti esclusi in base all'ambito di colonne scelto; il parametro preview viene ignorato. */
   getFilteredOutIndexes(columnName: string, filteredOutDataType: number, _isPreview?: boolean): number[] {
     return generalSlicerDataGetFilteredOutIndexes(this, columnName, filteredOutDataType, _isPreview);
   }
@@ -110,12 +110,12 @@ export class GeneralSlicerData {
     return this.filters.get(columnName)?.ranges ? this.filters.get(columnName)!.ranges!.map(r => ({ ...r })) : [];
   }
 
-  /** @remarks Not implemented: always returns an empty array. */
+  /** @remarks Non implementato: restituisce sempre un array vuoto. */
   getFilteredOutRanges(_columnName: string): ISlicerRangeConditional[] {
     return [];
   }
 
-  /** Returns zero-based source row indexes surviving all filters, in ascending order. */
+  /** Restituisce gli indici in base zero delle righe sorgente che superano tutti i filtri, in ordine crescente. */
   getFilteredRowIndexes(): number[] {
     return [...this.visibleRows()].sort((a, b) => a - b);
   }
@@ -124,7 +124,7 @@ export class GeneralSlicerData {
     return generalSlicerDataGetFilteredOutRowIndexes(this);
   }
 
-  /** Replaces this column’s filter and notifies listeners; a preview also replaces the previous selection. */
+  /** Sostituisce il filtro di questa colonna e notifica i listener; anche l'anteprima sostituisce la selezione precedente. */
   doFilter(columnName: string, conditional: ISlicerConditional, isPreview = false): void {
     generalSlicerDataDoFilter(this, columnName, conditional, isPreview);
   }
@@ -158,7 +158,7 @@ export class GeneralSlicerData {
     return this.listeners;
   }
 
-  /** Coalesces filter notifications until resume; suspension is a flag, not a nesting counter. */
+  /** Raggruppa le notifiche dei filtri fino a resume; la sospensione è un flag, non un contatore di chiamate annidate. */
   suspendFilteredEvents(): void {
     this.suspended = true;
   }
@@ -182,12 +182,12 @@ export class GeneralSlicerData {
     generalSlicerDataOnColumnsRemoved(this, colIndex, colCount);
   }
 
-  /** Only the array form updates cell values; both forms notify data listeners without emitting a filter event. */
+  /** Solo la forma ad array aggiorna i valori delle celle; entrambe notificano i listener dei dati senza emettere un evento di filtro. */
   onDataChanged(changedDataItems: ISlicerDataItem | ISlicerDataItem[]): void {
     generalSlicerDataOnDataChanged(this, changedDataItems);
   }
 
-  /** Inserts empty matrix rows; with a cached range filter, may throw after insertion and before notification. */
+  /** Inserisce righe vuote nella matrice; con un filtro per intervallo in cache, può lanciare un errore dopo l'inserimento e prima della notifica. */
   onRowsAdded(rowIndex: number, rowCount: number): void {
     generalSlicerDataOnRowsAdded(this, rowIndex, rowCount);
   }
@@ -209,7 +209,7 @@ export class GeneralSlicerData {
     this.notifyFiltered(this.inPreview());
   }
 
-  /** Aggregates the source column (not just visible rows), optionally limited by a value range. Unknown codes return zero. */
+  /** Aggrega la colonna sorgente (non solo le righe visibili), limitabile a un intervallo di valori. I codici sconosciuti restituiscono zero. */
   aggregateData(columnName: string, aggregateType: number, range?: ISlicerRangeConditional): number {
     return generalSlicerDataAggregateData(this, columnName, aggregateType, range);
   }

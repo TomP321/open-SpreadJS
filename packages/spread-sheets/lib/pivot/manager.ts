@@ -1,6 +1,6 @@
 /**
- * `worksheet.pivotTables` — the sheet-scoped pivot table manager
- * (TASK 41 item 1). The local manager checks names for duplicates on add.
+ * `worksheet.pivotTables` — il gestore delle tabelle pivot del singolo foglio
+ * (TASK 41 punto 1). Il gestore locale controlla che non ci siano nomi duplicati in fase di aggiunta.
  */
 import type { Range } from '../primitives.ts';
 import type { PivotTable, PivotSheet } from './pivot-table.ts';
@@ -13,8 +13,8 @@ import { restorePivotTable } from './manager-restore.ts';
 import { findPivotTable, getRangePivotAreas } from './manager-queries.ts';
 export { nextCacheId } from './manager-cache-id.ts';
 /**
- * Sheet-scoped registry of pivot reports; use it to create, locate and remove
- * reports without constructing their source caches yourself.
+ * Registro dei report pivot del singolo foglio; usalo per creare, cercare e rimuovere
+ * report senza dover costruire direttamente le cache dei dati sorgente.
  * @example
  * sheet.pivotTables.add('Summary', 'Data!A1:C10', 0, 0);
  * sheet.pivotTables.remove('Summary');
@@ -46,7 +46,7 @@ export class PivotTableManager {
   /** @internal */
   _list(): PivotTable[] { return this.tables.slice(); }
 
-  /** Creates a report at zero-based sheet coordinates; duplicate names in this manager throw. */
+  /** Crea un report alle coordinate del foglio con indici a partire da zero; lancia un errore per nomi duplicati nel gestore. */
   add(
     name: string,
     sourceData: PivotSource,
@@ -62,18 +62,18 @@ export class PivotTableManager {
 
   all(): PivotTable[] { return this.tables.slice(); }
 
-  /** Case-insensitive lookup; returns undefined for a missing name despite the declared return type. */
+  /** Cerca senza distinzione tra maiuscole e minuscole; restituisce undefined se il nome non esiste, nonostante il tipo di ritorno dichiarato. */
   get(name: string): PivotTable {
     // The declared API returns PivotTable even though a missing name yields undefined.
     return this.findByName(name) as PivotTable;
   }
 
-  /** Finds a page or content area containing the zero-based cell; returns null if absent. */
+  /** Cerca un'area di pagina o di contenuto che include la cella (indici a partire da zero); restituisce null se assente. */
   findPivotTable(r: number, c: number): PivotTable {
     return findPivotTable(this.tables, r, c);
   }
 
-  /** Removes the report and clears the values and styles it wrote; missing names are ignored. */
+  /** Rimuove il report e cancella i valori e gli stili che ha scritto; ignora i nomi inesistenti. */
   remove(name: string): void {
     const table = this.findByName(name);
     if (!table) return;
@@ -90,13 +90,13 @@ export class PivotTableManager {
     return restorePivotTable.call(this as unknown as ManagerState, entry, cache);
   }
 
-  /** Reads or replaces this manager’s custom sort list; the getter returns a copy. */
+  /** Legge o sostituisce l'elenco di ordinamento personalizzato del gestore; il getter restituisce una copia. */
   customList(customList?: string[]): string[] | void {
     if (customList === undefined) return this.customSortList.slice();
     this.customSortList = Array.isArray(customList) ? customList.map(String) : [];
   }
 
-  /** Returns intersecting pivot areas keyed by report name for a worksheet range. */
+  /** Restituisce le aree pivot che intersecano l'intervallo del foglio, indicizzate per nome del report. */
   getRangePivotAreas(range: Range): IPivotAreasCollection {
     return getRangePivotAreas(this.tables, range);
   }

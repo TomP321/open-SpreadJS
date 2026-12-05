@@ -12,7 +12,7 @@ const DEFAULT_ITEM_WIDTH = 60;
 const DEFAULT_IMAGE_AREA_HEIGHT = 32;
 const DEFAULT_SEPARATOR_HEIGHT = 45;
 
-/** Popup of touch commands associated with a workbook. Hosted workbooks expose their default strip as workbook.touchToolStrip. */
+/** Popup dei comandi touch associato a un workbook. I workbook con host espongono la barra predefinita come workbook.touchToolStrip. */
 export class TouchToolStrip {
   private _items: TouchToolStripEntry[] = [];
   private _itemHeight: number | null = DEFAULT_ITEM_HEIGHT;
@@ -41,7 +41,7 @@ export class TouchToolStrip {
     // empty DOM on a fresh workbook).
   }
 
-  /** Appends an item or separator and repaints if open; unnamed separators receive a workbook-scoped name. */
+  /** Aggiunge in fondo una voce o un separatore e ridisegna il popup se aperto; i separatori senza nome ricevono un nome nell'ambito del workbook. */
   add(item: TouchToolStripEntry): void {
     if (isSeparator(item) && item._name === null) {
       item._name = `separator${this._context.separators++}`;
@@ -50,7 +50,7 @@ export class TouchToolStrip {
     if (this._open) this._paint();
   }
 
-  /** Removes all entries, including built-in commands. */
+  /** Rimuove tutte le voci, compresi i comandi integrati. */
   clear(): void {
     this._items = [];
     if (this._open) this._paint();
@@ -65,7 +65,7 @@ export class TouchToolStrip {
     return this._items.length ? this._items.slice() : null;
   }
 
-  /** Removes the first entry matching the name; returns null if absent, or the removed entry (which may be a separator). */
+  /** Rimuove la prima voce con il nome indicato; restituisce null se assente, oppure la voce rimossa (che può essere un separatore). */
   remove(name: string): TouchToolStripItem | null {
     const index = this._items.findIndex((item) => item.name() === name);
     if (index < 0) return null;
@@ -75,28 +75,28 @@ export class TouchToolStrip {
     return item as TouchToolStripItem;
   }
 
-  /** Gets or sets the image area height in CSS pixels, applied on the next paint. */
+  /** Legge o imposta l'altezza dell'area dell'immagine in pixel CSS, applicata al disegno successivo. */
   imageAreaHeight(height?: number): number | TouchToolStrip {
     if (height === undefined) return this._imageAreaHeight;
     this._imageAreaHeight = height;
     return this;
   }
 
-  /** Gets or stores the item height in CSS pixels (null initially); the current painter does not use this setting. */
+  /** Legge o memorizza l'altezza della voce in pixel CSS (inizialmente null); il rendering attuale non usa questa impostazione. */
   itemHeight(height?: number): number | TouchToolStrip | null {
     if (height === undefined) return this._itemHeight;
     this._itemHeight = height;
     return this;
   }
 
-  /** Gets or sets the button and image width in CSS pixels, applied on the next paint. */
+  /** Legge o imposta la larghezza del pulsante e dell'immagine in pixel CSS, applicata al disegno successivo. */
   itemWidth(width?: number): number | TouchToolStrip {
     if (width === undefined) return this._itemWidth;
     this._itemWidth = width;
     return this;
   }
 
-  /** Gets or sets the separator line height in CSS pixels, applied on the next paint. */
+  /** Legge o imposta l'altezza della linea di separazione in pixel CSS, applicata al disegno successivo. */
   separatorHeight(height?: number): number | TouchToolStrip {
     if (height === undefined) return this._separatorHeight;
     this._separatorHeight = height;
@@ -115,7 +115,7 @@ export class TouchToolStrip {
     positionStrip(this._wrapper, this._host, x, y);
   }
 
-  /** Hides the popup without discarding its entries. */
+  /** Nasconde il popup senza eliminare le sue voci. */
   close(): void {
     this._open = false;
     this._wrapper.style.display = 'none';

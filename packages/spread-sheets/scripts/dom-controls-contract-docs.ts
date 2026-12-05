@@ -17,7 +17,7 @@ const controlSources = {
   'Touch.TouchToolStripSeparator': 'touch/separator.ts',
 };
 
-/** Collect original DOM control and host lookup documentation for the public contract. */
+/** Raccoglie la documentazione originale dei controlli DOM e della ricerca per host per il contratto pubblico. */
 export function domControlsContractDocs(): Map<string, string> {
   const sheets = 'GC.Spread.Sheets';
   const docs = new Map<string, string>();

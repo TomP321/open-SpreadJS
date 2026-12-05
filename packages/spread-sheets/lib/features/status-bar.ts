@@ -16,8 +16,8 @@ function defaultItemValue(name: string): string | number | undefined {
 }
 
 /**
- * Displays workbook selection summaries, editing mode, zoom and custom StatusItems below the grid.
- * Progress items are present but hidden; the core does not display calculation progress here.
+ * Visualizza sotto la griglia i riepiloghi della selezione nel workbook, la modalità di modifica, lo zoom e gli StatusItem personalizzati.
+ * Gli elementi di avanzamento sono presenti ma nascosti; il core non mostra qui l'avanzamento del calcolo.
  * @example
  * const bar = new GC.Spread.Sheets.StatusBar.StatusBar(host);
  * bar.bind(workbook);
@@ -41,21 +41,21 @@ export class StatusBar {
   private render(): void {
     statusBarRender(this);
   }
-  /** Returns a shallow copy of the item list; each item remains live. */
+  /** Restituisce una copia superficiale della lista degli elementi; ogni elemento resta attivo. */
   all(): StatusItem[] { return [...this.items]; }
   get(name: string): StatusItem | undefined { return this.items.find(item => item.name === name); }
-  /** Inserts at a zero-based position, rejects duplicate names, binds the item if needed, and rebuilds the view. */
+  /** Inserisce un elemento in una posizione con indice a partire da zero, rifiuta nomi duplicati, associa l'elemento se necessario e ricostruisce la vista. */
   add(item: StatusItem, position: number): boolean { if (this.get(item.name)) return false; this.items.splice(Math.max(0, position), 0, item); if (this.workbook) item.onBind(this.workbook); this.render(); return true; }
-  /** Unbinds and disposes the named item; returns false if no item matches. */
+  /** Scollega e rilascia l'elemento con il nome indicato; restituisce false se non trova corrispondenze. */
   remove(name: string): boolean { const item = this.get(name); if (!item) return false; item.onUnbind(); item.onDispose(); this.items = this.items.filter(i => i !== item); return true; }
-  /** Replaces any previous workbook binding and refreshes selection and zoom values. */
+  /** Sostituisce qualsiasi associazione precedente al workbook e aggiorna i valori della selezione e dello zoom. */
   bind(workbook: Workbook): void { this.unbind(); this.workbook = workbook; for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged, Events.ValueChanged, Events.ViewZoomed]) workbook.bind(event, this.bound); workbook.bind('EditStarted', this.editStarted); workbook.bind(Events.EditEnded, this.editEnded); this.items.forEach(item => item.onBind(workbook)); this.update(); }
-  /** Stops workbook subscriptions, resets edit mode and calls each item’s unbind hook. */
+  /** Interrompe le sottoscrizioni al workbook, reimposta la modalità di modifica e chiama l'hook unbind di ogni elemento. */
   unbind(): void { if (this.workbook) { for (const event of [Events.SelectionChanged, Events.ActiveSheetChanged, Events.ValueChanged, Events.ViewZoomed]) this.workbook.unbind(event, this.bound); this.workbook.unbind('EditStarted', this.editStarted); this.workbook.unbind(Events.EditEnded, this.editEnded); } this.mode = 'Ready'; this.items.forEach(item => item.onUnbind()); this.workbook = undefined; }
-  /** Updates summaries of selected stored cells (finite numbers for numeric aggregates) and current zoom; summaries are hidden for a single value. */
+  /** Aggiorna i riepiloghi delle celle memorizzate selezionate (numeri finiti per gli aggregati numerici) e lo zoom corrente; i riepiloghi sono nascosti quando c'è un solo valore. */
   update(): void {
     statusBarUpdate(this);
   }
-  /** Unbinds the workbook, disposes items, restores original children and unregisters the host. */
+  /** Scollega il workbook, rilascia gli elementi, ripristina i figli originali e rimuove l'host dal registro. */
   dispose(): void { this.unbind(); this.items.forEach(item => item.onDispose()); this.host.replaceChildren(...this.original); controls.delete(this.host); }
 }

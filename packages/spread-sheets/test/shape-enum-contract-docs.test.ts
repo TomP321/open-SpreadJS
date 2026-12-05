@@ -23,8 +23,8 @@ it('publishes shape enum docs only in the intended namespace, without changing e
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(26);
   expect(documented.match(/\/\*\*/g)).toHaveLength(26);
-  expect(documented).toContain('floating pictures use contain for center');
-  expect(documented).toContain('shape painting uses one dash pattern for any nonzero code');
+  expect(documented).toContain('le immagini flottanti usano contain per center');
+  expect(documented).toContain('il rendering delle forme usa un unico tratteggio per qualsiasi codice diverso da zero');
   expect(documented).toContain('enum ImageLayout { center = 1 } enum HorizontalAlign { center = 1 }');
   expect(documented).toContain('declare namespace Other { enum TextDirection {} }');
   const printer = ts.createPrinter({ removeComments: true });

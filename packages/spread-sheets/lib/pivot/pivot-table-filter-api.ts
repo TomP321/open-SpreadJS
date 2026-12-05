@@ -43,11 +43,11 @@ export const pivotFilterApiMethods = {
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotFilterApiApi {
-  /** Reads the label filter or replaces it; null clears it and rewrites the report. */
+  /** Legge o sostituisce il filtro per etichetta; null lo cancella e riscrive il report. */
   labelFilter(fieldName: string, filterInfo?: (IPivotTextFilterInfo | IPivotConditionFilterInfo) | null): IPivotTextFilterInfo | IPivotConditionFilterInfo | void;
-  /** Reads the value filter or replaces it; null clears it and rewrites the report. */
+  /** Legge o sostituisce il filtro per valore; null lo cancella e riscrive il report. */
   valueFilter(fieldName: string, filterInfo?: IPivotConditionFilterInfo | null): IPivotConditionFilterInfo | void;
   sort(fieldName: string, sortInfo: IPivotViewSortInfo): IPivotViewSortInfo | void;
-  /** Reads or stores the auto-sort flag. @remarks Setting the flag alone does not sort or relayout the report. */
+  /** Legge o memorizza il flag di ordinamento automatico. @remarks Parziale: impostare il flag da solo non ordina né ricalcola il layout del report. */
   autoSortState(fieldName: string, enabled?: boolean): boolean | void;
 }

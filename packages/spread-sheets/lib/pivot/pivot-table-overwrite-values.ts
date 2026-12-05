@@ -31,6 +31,6 @@ export const pivotOverwriteValuesMethods = {
 } satisfies ThisType<PivotTableState>;
 export interface PivotOverwriteValuesApi {
   getOverwriteList(): IPivotOverwriteNodeInfo[];
-  /** Clears stored aggregate overrides and rewrites the calculated output. */
+  /** Cancella le sostituzioni memorizzate dei valori aggregati e riscrive l'output calcolato. */
   clearOverwriteList(): void;
 }

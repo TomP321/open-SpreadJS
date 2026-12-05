@@ -4,9 +4,9 @@ import { SortState } from './dom-slicer-defaults.ts';
 import type { SlicerStyle } from './styles.ts';
 
 /**
- * Floating-object variant retaining a table reference and slicer display settings.
- * @remarks Partial implementation: it stores settings but does not bind a filtering
- * data model or create a standalone slicer DOM element like ItemSlicer.
+ * Variante di oggetto flottante che conserva il riferimento alla tabella e le impostazioni di visualizzazione dello slicer.
+ * @remarks Parziale: memorizza le impostazioni ma non associa un modello dati
+ * per il filtro né crea un elemento DOM autonomo come ItemSlicer.
  */
 export class DOMTableSlicer extends FloatingObject {
   override typeName = '3';
@@ -42,9 +42,9 @@ export class DOMTableSlicer extends FloatingObject {
   sortState(value?: number): number | this { return this.prop('sortState', value); }
   style(value?: string | SlicerStyle): string | SlicerStyle | this { return this.prop('style', value); }
   visuallyNoDataItems(value?: boolean): boolean | this { return this.prop('visuallyNoDataItems', value); }
-  /** @remarks Not implemented: returns an empty string instead of an image. */
+  /** @remarks Non implementato: restituisce una stringa vuota invece di un'immagine. */
   toImageSrc(): string { return ''; }
-  /** @remarks Not implemented: resolves to an empty string. */
+  /** @remarks Non implementato: la promessa si risolve con una stringa vuota. */
   toImageSrcAsync(): Promise<string> { return Promise.resolve(''); }
   getTable(): Table { return this.table; }
 }

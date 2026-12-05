@@ -56,43 +56,43 @@ const pinIcon = svg('<path d="M6.8 1H8V6H10V7H7.6L7.5 10.4L6.5 10.4L6.4 7H4V6H5.
 const warningIcon = svg('<path d="M6 1C3.2 1 1 3.2 1 6C1 8.8 3.2 11 6 11C8.8 11 11 8.8 11 6C11 3.2 8.8 1 6 1ZM5.4 3H6.6V7.5H5.4V3ZM5.4 8.5H6.6V10H5.4V8.5Z" fill="#E65249"/>');
 
 /**
- * Shared row-action descriptors for TableSheet.rowActionOptions, with icon data
- * and optional command names. @remarks The descriptors alone do not register the
- * named PinRow, RemoveRow, ResetRow or SaveRow commands in the core.
+ * Descrittori condivisi delle azioni di riga per TableSheet.rowActionOptions, con dati delle icone
+ * e nomi dei comandi opzionali. @remarks Parziale: i soli descrittori non registrano i comandi
+ * PinRow, RemoveRow, ResetRow o SaveRow nel core.
  * @example
  * sheet.rowActionOptions([GC.Spread.Sheets.TableSheet.BuiltInRowActions.removeRow]);
  */
 export class BuiltInRowActions {
-  /** Three status icon sources; selecting an icon for a specific row requires selection logic. */
+  /** Tre sorgenti di icone di stato; scegliere un'icona per una riga specifica richiede una logica di selezione. */
   static dirtyStatus = {
     name: 'dirtyStatus',
     icons: [pencilIcon, plusIcon, checkIcon],
   };
-  /** Pin icon and command name; command registration is required for execution. */
+  /** Icona di fissaggio e nome del comando; per eseguirlo è necessario registrare il comando. */
   static pinRow = {
     name: 'pinRow',
     command: 'PinRow',
     icons: [pinIcon],
   };
-  /** Remove icon code and command name; does not itself delete a record. */
+  /** Codice dell'icona di rimozione e nome del comando; non elimina direttamente un record. */
   static removeRow = {
     name: 'removeRow',
     command: 'RemoveRow',
     icons: [10],
   };
-  /** Reset icon code and command name; does not itself reset a record. */
+  /** Codice dell'icona di ripristino e nome del comando; non ripristina direttamente un record. */
   static resetRow = {
     name: 'resetRow',
     command: 'ResetRow',
     icons: [2],
   };
-  /** Save icon code and command name; does not itself save a record. */
+  /** Codice dell'icona di salvataggio e nome del comando; non salva direttamente un record. */
   static saveRow = {
     name: 'saveRow',
     command: 'SaveRow',
     icons: [4],
   };
-  /** Warning icon descriptor without a command. */
+  /** Descrittore dell'icona di avviso senza comando. */
   static warningInfo = {
     name: 'warningInfo',
     icons: [warningIcon],

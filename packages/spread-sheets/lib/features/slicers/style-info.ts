@@ -3,11 +3,11 @@ import { SLICER_BORDER_KEYS, SlicerBorder } from './style-border.ts';
 import { setSlicerStyleFont } from './style-font.ts';
 
 /**
- * Appearance overrides for one part of a slicer: colors, font and four borders.
- * Border objects are stored as JSON records.
- * @remarks Rendering is partial: border width/style and general per-side
- * strokes are not applied by the canvas slicer painter; font components and text
- * decoration are retained even where the painter uses a fixed font.
+ * Personalizzazione dell'aspetto di una parte dello slicer: colori, font e quattro bordi.
+ * Gli oggetti bordo vengono memorizzati come record JSON.
+ * @remarks Parziale: larghezza e stile dei bordi e, in generale, i tratti dei singoli lati
+ * non vengono applicati dal renderer dello slicer su canvas; i componenti del font e
+ * la decorazione del testo restano memorizzati anche dove il renderer usa un font fisso.
  */
 export class SlicerStyleInfo {
   private props: JsonRecord = {};
@@ -50,7 +50,7 @@ export class SlicerStyleInfo {
   borderTop(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderTop', value); }
   borderRight(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderRight', value); }
   borderBottom(value?: SlicerBorder | JsonRecord | null): SlicerBorder | JsonRecord | null | this { return this.prop('borderBottom', value); }
-  /** Reads the stored combined font string if present; otherwise composes the individual font fields. */
+  /** Legge la stringa font complessiva memorizzata, se presente; altrimenti compone i singoli campi del font. */
   font(value?: string | null): string | null | this {
     if (value === undefined) {
       if (typeof this.props.font === 'string') return this.props.font;
@@ -63,7 +63,7 @@ export class SlicerStyleInfo {
   private setFont(font: string | null): void {
     setSlicerStyleFont(this.props, font);
   }
-  /** Copies the supplied border into all four sides. */
+  /** Copia il bordo fornito sui quattro lati. */
   setBorders(border: SlicerBorder): void {
     for (const key of SLICER_BORDER_KEYS) this.props[key] = border.toJSON();
   }

@@ -25,8 +25,8 @@ export const pivotAreaRangesMethods = {
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotAreaRangesApi {
-  /** Returns source header and rows matching the specified field/item path; undefined before source resolution. */
+  /** Restituisce l'intestazione e le righe sorgente corrispondenti al percorso di campi ed elementi specificato; undefined prima della risoluzione della sorgente. */
   getPivotDetails(pivotItemInfo: IPivotItemInfo[]): unknown[][] | void;
-  /** Returns merged worksheet-coordinate ranges of current output cells matching the area. */
+  /** Restituisce gli intervalli accorpati, in coordinate del foglio, delle celle di output correnti corrispondenti all'area. */
   getPivotAreaRanges(pivotArea: IPivotArea): Range[];
 }

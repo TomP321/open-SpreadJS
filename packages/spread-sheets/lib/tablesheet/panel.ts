@@ -15,13 +15,13 @@ import { commitSummary, writeSummaries } from './panel-summary-model.ts';
 
 
 /**
- * DOM field panel for a bound TableSheet, with an embedded workbook for
- * field visibility, grouping controls and a summary editor.
- * @remarks The panel replaces its host content; destroy it when unmounting.
- * Cross grouping is not implemented (the section is hidden).
+ * Pannello DOM dei campi per un TableSheet associato, con un workbook incorporato per
+ * la visibilità dei campi, i controlli di raggruppamento e un editor dei riepiloghi.
+ * @remarks Il pannello sostituisce il contenuto del suo host; distruggilo allo smontaggio.
+ * Non implementato: il raggruppamento incrociato (la sezione è nascosta).
  * @example
  * const panel = new GC.Spread.Sheets.TableSheet.TableSheetPanel('fields', sheet, host);
- * // When the host is no longer needed:
+ * // Quando l'host non serve più:
  * panel.destroy();
  */
 export class TableSheetPanel {
@@ -55,7 +55,7 @@ export class TableSheetPanel {
     this.renderSummary();
   };
 
-  /** Creates the panel in the supplied host and subscribes to the sheet and its current view. */
+  /** Crea il pannello nell'host fornito e si sottoscrive al foglio e alla sua vista corrente. */
   constructor(private name: string, sheet: TableSheet, private host: HTMLElement, private options: PanelOptions = {}) {
     TableSheetPanel.controls.set(host, this);
     this.build();
@@ -75,7 +75,7 @@ export class TableSheetPanel {
     layout.call(panelState(this));
   }
 
-  /** Switches the attached sheet and subscriptions. Use while the panel is mounted; detach removes the host UI rather than merely pausing updates. */
+  /** Cambia il foglio associato e le sottoscrizioni. Usalo mentre il pannello è montato; detach rimuove la UI dell'host invece di sospendere soltanto gli aggiornamenti. */
   attach(sheet: TableSheet): void {
     this.unsubscribe?.();
     this.unsubscribeSheet?.();
@@ -202,7 +202,7 @@ export class TableSheetPanel {
     writeSummaries.call(panelState(this), field, update);
   }
 
-  /** Removes listeners, the embedded workbook, resize observation and host content; retains the host registry entry. */
+  /** Rimuove i listener, il workbook incorporato, l'osservazione del ridimensionamento e il contenuto dell'host; conserva la voce dell'host nel registro. */
   detach(): void {
     this.unsubscribe?.();
     this.unsubscribeSheet?.();
@@ -221,7 +221,7 @@ export class TableSheetPanel {
     this.host.replaceChildren();
   }
 
-  /** Detaches the panel and marks its host registry entry as null. */
+  /** Scollega il pannello e imposta a null la voce del suo host nel registro. */
   destroy(): void {
     this.detach();
     // Trial keeps the host key with a null value after panel destroy: findControl(host)
@@ -229,7 +229,7 @@ export class TableSheetPanel {
     TableSheetPanel.controls.set(this.host, null);
   }
 
-  /** Looks up by exact host element or id; returns null after destroy, undefined for an unregistered or missing host. */
+  /** Cerca per elemento host esatto o id; restituisce null dopo destroy, undefined per un host non registrato o mancante. */
   static findControl(host: HTMLElement | string): TableSheetPanel | null | undefined {
     const element = typeof host === 'string' ? document.getElementById(host) : host;
     return element ? this.controls.get(element) : undefined;

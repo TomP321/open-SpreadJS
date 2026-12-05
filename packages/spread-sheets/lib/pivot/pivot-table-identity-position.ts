@@ -36,6 +36,6 @@ export const pivotIdentityPositionMethods = {
 } satisfies ThisType<PivotTableState>;
 export interface PivotIdentityPositionApi {
   name(name?: string): string | void;
-  /** Reads the content origin or sets the zero-based anchor; a destination sheet name can move the report. */
+  /** Legge l'origine del contenuto o imposta l'ancoraggio con indici a partire da zero; il nome di un foglio di destinazione può spostare il report. */
   position(row?: number, col?: number, sheetName?: string): IPivotTablePosition | void;
 }
