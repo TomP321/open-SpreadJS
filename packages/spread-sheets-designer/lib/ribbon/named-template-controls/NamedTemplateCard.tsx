@@ -1,4 +1,5 @@
-import { Button, Flex, Tooltip, Typography } from 'antd';
+import { Button, Flex, Typography } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import type { FC } from 'react';
 import type { NamedTemplatePreview } from './preview-glyphs.tsx';
 

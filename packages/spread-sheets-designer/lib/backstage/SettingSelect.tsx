@@ -29,9 +29,9 @@ export const SettingSelect: FC<SettingSelectProps> = ({ icon, text, sub, items, 
         style={{ paddingBlock: token.paddingXS }}>
         <Flex className="gc-designer-backstage-setting-text" vertical align="start">
           <Typography.Text ellipsis>{text}</Typography.Text>
-          {(sub ?? selected?.sub) !== undefined && <Typography.Text type="secondary" ellipsis>{sub ?? selected?.sub}</Typography.Text>}
+          {(sub ?? selected?.sub) !== undefined && <Typography.Text className="gc-designer-backstage-setting-sub" ellipsis>{sub ?? selected?.sub}</Typography.Text>}
         </Flex>
-        ▾
+        <span className="gc-designer-backstage-setting-caret" aria-hidden="true" />
       </Button>
     </Dropdown>
   );

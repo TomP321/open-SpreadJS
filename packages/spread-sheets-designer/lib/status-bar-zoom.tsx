@@ -1,5 +1,6 @@
 import type { FC } from 'react';
-import { Button, Flex, Tooltip, Typography } from 'antd';
+import { Button, Flex, Typography } from 'antd';
+import { Tooltip } from './native-tooltip.tsx';
 import { useDesigner } from './store.ts';
 import { useStatusBarText } from './use-status-bar-text.ts';
 import { ZOOM_MIN, ZOOM_MAX, ZOOM_STEP } from './status-bar-zoom-model.ts';

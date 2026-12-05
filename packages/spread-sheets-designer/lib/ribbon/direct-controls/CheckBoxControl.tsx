@@ -1,4 +1,5 @@
-import { Checkbox, Tooltip, theme } from 'antd';
+import { Checkbox, theme } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import { DesignerIcon } from '../../icons.tsx';
 import { RIBBON_ICON } from '../shell/icon-sizes.ts';
 import type { FC } from 'react';

@@ -6,7 +6,7 @@ import { BackstageFlags } from './BackstageFlags.tsx';
 import { BackstageField } from './BackstageField.tsx';
 import { BigAction } from './BigAction.tsx';
 import { FormatList } from './FormatList.tsx';
-import { DEFAULT_FLAGS, IMPORT_EXCEL_FLAGS } from './flags.ts';
+import { DEFAULT_FLAGS, IMPORT_EXCEL_FLAGS, IMPORT_EXCEL_GROUP_STARTS } from './flags.ts';
 import { useBackstageText } from './useBackstageText.ts';
 import type { BackstagePageProps } from './types.ts';
 
@@ -33,13 +33,13 @@ export const ImportPage: FC<BackstagePageProps> = ({ active }) => {
     { key: 'json', label: bs('jsonObsolete', 'SpreadJS JSON (obsolete)') },
   ];
   return (
-    <Flex align="start" gap="large" wrap="wrap">
-      <FormatList items={formats} value={kind} onChange={setKind} />
-      <Flex vertical gap="middle">
+    <Flex align="start" className="gc-designer-backstage-format-page gc-designer-backstage-tall-title">
+      <FormatList items={formats} value={kind} onChange={setKind} blankAfter="csv" />
+      <Flex vertical className="gc-designer-backstage-setting-page">
         <Typography.Title level={4}>{formats.find((item) => item.key === kind)?.label}</Typography.Title>
         {kind !== 'json' && <Typography.Text strong>{bs('openFlags', 'Open Flags')}</Typography.Text>}
         {kind === 'excel' && <>
-          <BackstageFlags items={IMPORT_EXCEL_FLAGS} value={flags} onChange={setFlags} />
+          <BackstageFlags items={IMPORT_EXCEL_FLAGS} value={flags} onChange={setFlags} groupStarts={IMPORT_EXCEL_GROUP_STARTS} />
           <Input.Password aria-label={bs('password', 'Password')} placeholder={bs('password', 'Password')}
             value={password} onChange={(event) => setPassword(event.target.value)} />
           <BigAction icon="file-menu-import" label={bs('importExcelButton', 'Import Excel File')}

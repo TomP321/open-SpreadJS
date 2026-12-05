@@ -3,6 +3,7 @@ import type { ICommand, ICommandGroup } from '../../types.ts';
 const directCommands = new Set([
   'pasteAll', 'formatPainter', 'focusCell', 'insertPivotTable', 'insertTable',
   'editingAutoSum', 'formulaAutoSum', 'dataValidation', 'templateDesignMode', 'editingFillDown',
+  'bringShapeForwardGroup', 'sendShapeBackwardGroup',
 ]);
 
 /** A null result means the main half opens the list, rather than executing a command. */

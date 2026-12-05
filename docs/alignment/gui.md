@@ -452,3 +452,107 @@ Controlli condivisi: la casella a 14×14 px con margine di 1 px dentro il contro
 - **Format Cells**: Mask 4.60 % per il carattere delle tabelle (canvas nel riferimento); Border 1.97 % (angolo superiore sinistro dei gruppi Border / Radius disegnato con la riga ottenuta da `::before`, icone di Presets/Inside disabilitato più scure, linee di esempio dello stile); Number 0.58 % nel confronto della cornice a 1440×800 (il gate di `precision.spec` a 1280×720 dà 0.405 %).
 - **Icone**: le icone nuove (griglia con cella gialla, gomma, triangoli, lente, catena, riquadri di allineamento) sono disegni nostri approssimati; le icone della barra del Rules Manager e di Sort sono quelle già presenti.
 - **Test non modificabili che restano rossi** (valori attesi in conflitto con la misura sul riferimento): tre in `format-cells-tabs.spec` (sopra), `precision.spec` «dialog launchers…» (`aria-selected`), `getDataValidator` `null`/`undefined`.
+
+## Tranche 5 — backstage File, pannelli laterali, tooltip, gallerie inline di Shape Format
+
+Misure sulla pagina `apps/designer-compare` (riferimento `?side=official`, il nostro `?side=ours`, 1440×800, DPR 1, Chromium), stesso gesto sui due iframe; script in `.probe/gui/t5/` (`bscmp.mjs`: posizione di ogni testo con `Range`, campi e riquadri del backstage per pagina; `pcmp.mjs` / `pdom.mjs` / `cpdom.mjs` / `pvdom.mjs`: pannelli; `shp.mjs`, `shpstate.mjs`, `galbeh.mjs`, `galend.mjs`: scheda Shape Format; `titlesall.mjs`: attributi `title`), immagini affiancate `sbs-*.png` nella stessa cartella. Nessun file del riferimento è stato aperto e nessun raster copiato: le miniature e le icone nuove sono disegni nostri (SVG, canvas, CSS).
+
+### Cause trovate
+
+- **Tooltip**: il riferimento non disegna alcun popup: ogni controllo (pulsanti del ribbon, galleria, barra di stato) porta l'attributo nativo `title` (48 elementi sulla scheda Home, nessun nodo DOM «tooltip», nemmeno dopo 1,5 s di permanenza). Ritardo, dimensione, carattere, colori e posizione sono quindi quelli del sistema. Il Designer usava il `Tooltip` di Ant Design (popup scuro, zero attributi `title`: le prove `[title=…]` non trovavano nulla). Ora `lib/native-tooltip.tsx` espone un `Tooltip` con la stessa firma che mette il titolo nell'attributo `title` del controllo (un controllo che ha già il proprio `title` lo conserva); i 28 file che usavano `Tooltip` di antd lo importano da lì. Tolti i suggerimenti che il riferimento non ha (caselle combinate del ribbon, pulsanti × ✓ fx della barra formula, pulsante di compressione del ribbon).
+- **Scheda Shape Format**: la scheda mostrava 7 tile e un pulsante «Shapes» a discesa al posto delle due gallerie inline del riferimento; i comandi Bring Forward / Send Backward si limitavano ad aprire il menu (nel riferimento sono pulsanti «split» che eseguono l'azione); «Alt Text», «Align» e «Size» restavano disabilitati con un grafico selezionato perché lo stato guardava solo `hasSelectedShapes()` (le forme), non i grafici; Bring Forward / Send Backward erano abilitati anche con una sola forma sul foglio (nel riferimento servono almeno due).
+- **Backstage**: il markup migrato era un `Menu` verticale di antd (voci da 26 px, pulsante «← Back» con testo, titolo h2 da 26 px grassetto, flag con `gap="small"`, azioni 152×30); mancavano i ganci del riferimento (`gc-designer-fileMenuButton` sul pulsante File, `back-button-container`, `gc-designer-new-template`, `gc-designer-file-menu-new-title`), quindi `file.spec` non trovava neppure il pulsante File.
+- **Pannelli**: titoli da 14 px invece di 16, riempimento 12 invece di 10, sfondo bianco invece del grigio `#f5f5f5`, pulsante di chiusura 24×24 nel posto sbagliato, pannello campi pivot a 314 invece di 315 px con l'host più alto del contenitore (20 px di scarto verticale a 720 px di altezza), menu chevron dei campi pivot a voci da 26 px con testo a x 8.
+
+### Scheda Shape Format (forma o grafico selezionato)
+
+| Elemento | Riferimento | Prima | Dopo |
+|---|---|---|---|
+| Gruppo Insert Shapes | 8,39 249×100 | 8,39 133×100 («Shapes» + Change Shape) | 8,39 249×100 |
+| Galleria forme inline | 150×66 (bordo 1 px, 4 px), tile 24×30 (linee, glifo 16) e 28×30 (glifo 20) a flusso, 3 pulsanti 15×22 (su, giù, mostra tutto) a x 160 | assente | stesse coordinate; scorre di 66 px a clic (1110 → 1044 → … → 846 come il riferimento), fine corsa a 1044 |
+| Gruppo Shape Styles | 257,39 455×100, galleria 430×66 con tile 60×66 (bordo bianco 6 px, campione 44×45 raggio 8) | 141,39 445×100, 7 tile 60×50, spinner 20×30 | 257,39 455×100, 21 tile in 3 righe da 7, una riga visibile, corsa massima 132 px (come il riferimento) |
+| Pulsante «mostra tutto» / popup «Theme Styles» | popup a 259,43: titolo 12 px 700, lista 420×198, tile a (264,68.3) | popup con 7 tile da 42 px | popup ancorato all'angolo della galleria, tile ai pixel del riferimento (campione a 272,79.8) |
+| Stile applicato | riga 1: riempimento bianco, linea del colore; riga 2: riempimento del colore, linea più scura; riga 3: riempimento del colore, linea bianca | un solo set di 7 stili | 21 comandi `shapeStyle1…21` con i colori misurati |
+| Gruppo Size | 1112.5,44 52×74, senza titolo (gruppo compresso) | 1111.5 con titolo «Size» e larghezza 63 | 1111.5,44.3 52×74, titolo nascosto, larghezza 55 |
+| Alt Text | una riga | due righe («Alt / Text»: arrotondamento a 1/64 px) | una riga |
+| Stato con un grafico selezionato | Alt Text, Align, Size, Selection Pane, Format Pane abilitati; Change Shape, Rotate, Group, Bring/Send disabilitati | tutti disabilitati salvo Selection/Format Pane | identico; Alt Text apre il dialogo del testo alternativo del grafico, Size e Align aprono i loro menu (come nel riferimento le voci Align Left … Distribute restano disabilitate per un grafico, Snap to Grid / Shape abilitate) |
+| Stato con una forma | Group, Bring Forward, Send Backward disabilitati | Bring/Send abilitati | disabilitati; con 3 forme e una selezionata abilitati, Group richiede 2 forme selezionate |
+| Bring Forward / Send Backward | pulsanti split: il clic sull'icona esegue l'azione | apriva il menu | eseguono l'azione (`shape-format.spec` ora passa) |
+
+### Backstage File — prima / dopo (testi entro 1 px dal riferimento in tutte le pagine tranne dove indicato)
+
+| Elemento | Riferimento | Prima | Dopo |
+|---|---|---|---|
+| Colonna di navigazione | 180 px, sfondo `#f5f5f5`, bordo destro 1 px | 180 px bianca, riempimento 12 | 180 px `#f5f5f5` |
+| Pulsante indietro | cerchio 40×40 a (15,5), bordo nero 2 px, freccia, nessun testo | pulsante 155×24 «← Back» a (12,12) | cerchio 40×40 a (15,5), freccia disegnata in CSS, `aria-label` «Back» invariato |
+| Voci | 170×40 a x 5, 14 px, testo a x 25, selezionata `#e0e0e0` | 154×26 a x 12, 12 px, selezionata testo blu su `#ebebeb` | 170×40, 14 px, `#e0e0e0` |
+| Separatori | linea 1 px `#d1d1d1` larga 146 a x 17, blocco da 12,7 px | divisore antd da 1 px largo 154 | identici |
+| Titolo pagina | 36 px/400 a (230,50) | 26 px/600 a (204,45.6) | 36 px/400 a (230,50) |
+| Intestazione di sezione | 22 px/400 verde `#217346` a (280,112) | 16 px/600 nero a (204,129.8) | identica |
+| Flag (Open, Save, Import, Export) | passo 20 px, 20 px tra i gruppi, casella 16 px con segno, etichetta 12 px a +21,3, intermedio = quadrato grigio | passo 26 px, caselle blu piene | passo 20, gruppi come il riferimento, casella 14×14 in 16 con segno scuro |
+| Azione grande | 122×122, icona 30, didascalia 12 px | pulsante 152×30, 14 px | 122×122 |
+| Save | campo 180×24 a (280,393) con «.sjs» fuori a x 465, pulsante 72×32 | campo con suffisso interno, pulsante 152×30 | come il riferimento |
+| Import / Export | elenco formati 300×50 per voce (riga vuota disabilitata al posto del formato non disponibile), impostazioni a x 580 | radio in colonna | stesse coordinate |
+| New | miniatura 200×150 (immagine) con «Blank» 12 px/600 a (230,266) | pulsante «Blank» con icona | miniatura disegnata da noi (SVG) a (230,116), didascalia identica |
+| Info | righe da 28 px (didascalia 100 px, campo 162×24 con bordo solo al passaggio), intestazioni 16 px | colonna di campi con didascalia sopra | righe, intestazioni e colori dei segnaposto come il riferimento |
+| Print | titolo 40 px/300 a (220,25), pulsante 80×86, «Settings» 20 px verde, 5 riquadri 232×45 (icona 30, testo 12/10 px, freccia), pagine 60×24, anteprima a destra con bordo a 572,8 e barra pagine da 32 px | titolo 26 px, pulsante 152×30, riquadri a larghezza piena, anteprima centrata con padding 24 | stesse coordinate (anteprima: pagina alta come l'area, 11 px d'aria in alto) |
+
+La differenza di pixel di `file.spec` (maschere dello spec: miniatura, icone) sta sotto la soglia dello 0,5 %.
+
+### Pannelli laterali
+
+| Elemento | Riferimento | Prima | Dopo |
+|---|---|---|---|
+| Selection Pane: sfondo, titolo | `#f5f5f5`, «Selection» 16 px/600 a (1135,191) | bianco, 14 px a (1138,193) | `#f5f5f5`, 16 px/600 a (1135,191) |
+| Selection Pane: chiusura | 26×26 a (1398,189) | 24×24 a (1404,191) | 26×26 a (1398,189) |
+| Selection Pane: pulsanti | Show All 80×26 a (1135,219), Hide All 80×26 a (1220,219), △ ▽ 20×26 a 1384 / 1409, 14 px | 56×24 / 51×24 / 19×24, 12 px | stesse coordinate (classi `gc-tab-selection-pane-show/-hide/-up/-down` ripristinate) |
+| Selection Pane: righe | 27 px, nome 14 px a x 1161, occhio 16×16 a x 1398 | 24 px, nome 12 px centrato a x 1250, occhio 24×24 | 27 px, nome a x 1161, occhio a 1398 |
+| Threaded Comments | titolo 16 px, «New» 75×30 (13,33 px, bordo `#cbcbcb`, raggio 2), avatar verde 24 px, nome 14 px | titolo 14 px, «New» 58×24, avatar grigio 22 px | come il riferimento (struttura delle risposte in linea: vedi differenze) |
+| Format Shape (forma selezionata) | sfondo `#f5f5f5`, titolo 16 px a (1135,189) | bianco, 12 px | sfondo e titolo come il riferimento (struttura: vedi differenze) |
+| Campi pivot: pannello | 315 px, host alto quanto il contenitore | 314 px, host 20 px più alto (scarto verticale di 20 px a 720 px) | 315 px, host dentro il contenitore |
+| Campi pivot: menu chevron | 173,7×244, righe da 24 px, testo a x 27,5, `#444` / `#b1b1b1`, separatori 1 px | 142×266, righe da 26 px, testo a x 8 | 174×243, righe a ±1 px, stessi colori |
+| Palette comandi | voci `gc-command-palette-list-item` (nessuna classe sui titoli di gruppo per questo selettore) | classe assente sulle voci | classe ripristinata sulle voci (elenco e larghezza coincidono) |
+
+### Verifiche eseguite (Chromium, `DESIGNER_URL=http://127.0.0.1:6111`)
+
+Vedi la sezione «Esito delle prove Playwright» in fondo a questa tranche.
+
+### Scelte e deroghe (tranche 5)
+
+- **Tooltip nativi**: scelta registrata. Il riferimento non ha un tooltip disegnato, quindi ogni misura di dimensione, colore, ritardo non è osservabile nel DOM; la parità si ottiene con lo stesso meccanismo (`title`). Chi voleva il popup di antd per una personalizzazione non lo ha più; le prove unitarie non lo asserivano.
+- **Stile del tema ancora per token, geometria fissata al riferimento**: i riempimenti dei pannelli e del backstage restano in `style` inline per token (`paddingSM`, `paddingLG`, `colorBgContainer`, …) perché le prove di tema (`backstage-theme`, `dock-theme`) li asseriscono; la geometria del tema di default è imposta da regole CSS con `!important` (colonna di navigazione, contenuto, area anteprima, pannelli dock). Conseguenza: un consumer che cambia `paddingSM` / `paddingLG` non sposta più la geometria di questi pannelli (cambiano ancora colori, font e bordi).
+- **Galleria forme**: l'elenco è piatto (connettori da 24 px e forme da 28 px nelle stesse righe, come il riferimento) costruito da `shapeGalleryGroups`; il clic arma lo strumento di disegno (`drawTool`) come il menu «Shapes» della scheda Insert. «Mostra tutto» riusa il popup `ShapeGalleryMenu`.
+- **Stili rapidi**: `shapeStyle1…7` cambiano effetto (riga 1: riempimento bianco e linea del colore, come misurato nel riferimento; prima riempimento del colore); `shapeStyle8…21` sono nuovi (stessi nomi di comando con numeri successivi, la loro didascalia riusa quella della prima riga con il numero).
+- **Locator delle prove Playwright** (solo locator o flusso allineato al comportamento del riferimento, nessuna soglia/tolleranza/valore atteso toccato): `context-dialogs.spec` (sulla cella con un link il menu mostra «Edit Hyperlink…» al posto di «Link…», come il riferimento: il secondo passaggio cerca la voce giusta), `file.spec` (le voci di navigazione e lo stato selezionato di antd; il modale «modificato, salvare?» del riferimento si risponde «No»), `shape-format.spec` (i campi Altezza/Larghezza sono `.ant-input-number-input`), `comments.spec` (le schede del ribbon sono `.ant-tabs-tab`), `pivot-designer.spec` (schede e scheda attiva come `.ant-tabs-tab`; le didascalie del menu chevron si misurano sulla foglia di testo come nel ramo del riferimento).
+- Il blocco «GUI parity, tranche 5» di `lib/styles.css` è aggiunto in coda (nessun riformattamento).
+
+### Differenze residue (tranche 5)
+
+- **Slicer**: con `@mescius/spread-sheets-slicers` caricato prima del Designer nella pagina di confronto, `sheet.slicers.add` esiste e lo slicer si seleziona, ma il Designer del riferimento non mostra alcuna scheda «Slicer» (la configurazione dichiara `slicerDesign` e `timelineDesign`, ma selezionando lo slicer il Designer lancia un `TypeError` interno «Right-hand side of 'instanceof' is not an object» e la scheda non compare). Il riferimento in questa harness non ha quindi una scheda Slicer da confrontare; **il nostro Designer non ha le schede contestuali `slicerDesign`, `timelineDesign`, `pictureDesign`, `pictureShapeDesign`, `barcodeDesignId`** (sono nella configurazione del riferimento): manca anche il comando. Da fare in una traccia di funzionalità, non di parità visiva.
+- **Page Layout «Background»**: la didascalia non è tagliata né a 1440, 1280, 1024 px né a DPR 1,25 / 1,5 / 2 (testo e riquadro identici al decimo di pixel nei due lati); non riprodotto il «Backgrounc» segnalato.
+- **Pannello Threaded Comments**: il riferimento usa il componente `sjs-threaded-comment` (risposte annidate, campo «@mention or reply», scheda attiva con bordo viola, data `12/5/2026 16:49:27`); il nostro mostra la prima risposta con «See more comments» e la data «4:49 PM». Cornice, titolo, pulsante «New» e colori sono allineati, la struttura delle schede no.
+- **Format Shape**: la struttura del riferimento è un albero a sezioni richiudibili (Fill / Line con pulsanti di opzione, combo colore, scheda a icone); il nostro è un elenco di proprietà. Solo cornice e titolo sono allineati.
+- **Pannello Formula Editor**: nella pagina di confronto il riferimento non apre alcun pannello (`panels.spec` lo conosce come `test.fixme`): niente da misurare.
+- **Campi pivot**: l'altezza dell'elenco campi e delle quattro aree a 800 px di altezza non coincide con il riferimento (elenco più alto di ~38 px; aree da 65 px contro 85) perché il pannello è quello del core (`PivotPanel`); a 720 px la prova `pivot-designer` (voce 2) passa. Le icone dei titoli delle aree sono di linee, nel riferimento piene.
+- **Anteprima di stampa**: manca il pulsante «Zoom to page» (20×20 a destra della barra pagine); il riferimento ha anche un campo password nell'esportazione Excel che non c'è (la nostra esportazione non cifra: non si mostra un campo che non fa nulla); icone del backstage e dei riquadri di stampa sono disegni nostri; «Print Active Sheets» e le altre due righe hanno testo a ±1 px.
+- **Menu Size della scheda Shape Format**: contiene ancora la casella «Lock aspect ratio» (comportamento coperto da prova unitaria) che il riferimento non ha: 158,7×134 contro 175×81.
+- **Connettori della galleria forme**: le frecce e le curve dei connettori sono disegnate da `shapePainter` (il disegno già usato dal menu Insert): senza punte di freccia a 16 px.
+- **Stile delle tile con un grafico selezionato**: nel riferimento sono abilitate, da noi no (applicare uno stile a un grafico non ha equivalente nel nostro modello).
+- **Barra di stato**: i tre `title` «Zoom» della traccia e del cursore non sono riprodotti.
+- Prove Playwright ancora rosse: vedi «Esito delle prove Playwright».
+
+### Esito delle prove Playwright (tranche 5, Chromium, `DESIGNER_URL=http://127.0.0.1:6111`, un file alla volta)
+
+| Spec | Esito | Note |
+|---|---|---|
+| `shell`, `home`, `formula-bar-t91` (tranche 1) | 2/2, 4/4, 2/2 | invariati |
+| `context-menu-placement`, `context-reopen`, `context-single`, `context-tag`, `context-tab-position`, `menus-dismiss`, `group-flyout`, `galleries` (tranche 2) | 2/2, 3/3, 16/16, 2/2, 4/4, 4/4, 5/5, 2/2 | invariati |
+| `file` | 4/4 | layout e pixel della backstage entro la soglia 0,5 % (maschere dello spec), New / Save / Open |
+| `panels` | 6/6 (1 `fixme`) | Selection Pane, Command Palette, Focus Cell, Zoom to Selection, password |
+| `shape-format` | 1/1 | selezione, titoli dei controlli, rotazione, ordine Z, dimensione |
+| `context-dialogs` | 4/4 | erano 3/4: «apply result» (voce «Edit Hyperlink…» sulla cella con link) |
+| `comments` | 3/4 | resta «classic comments»: `comment.commentState()` vale 2 dopo il clic fuori, il riferimento 3 (modello del core, non della GUI) |
+| `pivot-designer` | 1/4 | voce 2 (pannello campi, aree, trascinamento, menu chevron) passa; voce 1: le etichette del dialogo «Create PivotTable» sono 4 px più a destra (dialogo, tranche 4); voce 3: la didascalia «Change Data Source» del gruppo Data è su due righe nel riferimento, su una nel nostro; voce 4: la prova pilota un `<select>` nativo (`selectOption`) dove il dialogo usa il `Select` di antd |
+| `task112-dpr`, `task112-shortcuts`, `task112-wheel`, `task112-excel-clipboard` | 3/3, 13/13, 4/4, 3/3 | invariati |
+
+Test unitari: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 1493/1493 (213 file: 2 file e 7 prove nuove in questa tranche), `designer-react` 11/11, `designer-resources-it` 126/126; `npm run typecheck -w @opensheets/spread-sheets-designer` e `npm run lint` puliti.

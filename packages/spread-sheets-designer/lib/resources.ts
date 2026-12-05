@@ -111,6 +111,7 @@ export const englishResources = {
       height: "Height",
       width: "Width",
       lockAspect: "Lock aspect ratio",
+      themeStyles: "Theme Styles",
       moreFunctions: "More Functions",
       top: "Top:",
       bottom: "Bottom:",

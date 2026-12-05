@@ -113,6 +113,7 @@ export const italianResources = {
       height: 'Altezza',
       width: 'Larghezza',
       lockAspect: 'Blocca proporzioni',
+      themeStyles: 'Stili del tema',
       moreFunctions: 'Altre funzioni',
       top: 'Superiore:',
       bottom: 'Inferiore:',

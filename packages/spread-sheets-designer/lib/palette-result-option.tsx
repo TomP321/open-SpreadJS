@@ -25,7 +25,7 @@ export const PaletteResultOption: FC<PaletteResultOptionProps> = ({ item, index,
       block
       color={active ? 'primary' : 'default'}
       variant={active ? 'filled' : 'text'}
-      className="os-command-palette-option"
+      className="os-command-palette-option gc-command-palette-list-item"
       icon={item.iconClass ? <DesignerIcon className={item.iconClass} size={token.fontSizeLG} /> : undefined}
       onMouseEnter={() => onHighlight(index)}
       onMouseDown={(event) => event.preventDefault()}

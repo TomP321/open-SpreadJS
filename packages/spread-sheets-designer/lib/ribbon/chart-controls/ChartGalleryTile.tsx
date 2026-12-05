@@ -1,4 +1,5 @@
-import { Button, Tooltip, theme } from 'antd';
+import { Button, theme } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import type { ButtonProps } from 'antd';
 import type { FC } from 'react';
 
@@ -11,7 +12,7 @@ export interface ChartGalleryTileProps extends ButtonProps {
 export const ChartGalleryTile: FC<ChartGalleryTileProps> = ({ label, hint = label, children, ...props }) => {
   const { token } = theme.useToken();
   return (
-    <Tooltip title={<span style={{ whiteSpace: 'pre-line' }}>{hint}</span>} trigger={['hover', 'focus']} zIndex={10001}>
+    <Tooltip title={hint}>
       <Button size="small" type="text" aria-label={label} title={hint}
         style={{ height: 'auto', maxWidth: '100%', padding: token.paddingXXS }} {...props}>
         {children}

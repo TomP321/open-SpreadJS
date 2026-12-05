@@ -1,4 +1,5 @@
-import { Button, Tooltip, theme, type ButtonProps } from 'antd';
+import { Button, theme, type ButtonProps } from 'antd';
+import { Tooltip } from '../native-tooltip.tsx';
 import type { FC } from 'react';
 import { Thumbnail, type ThumbnailProps } from './Thumbnail.tsx';
 

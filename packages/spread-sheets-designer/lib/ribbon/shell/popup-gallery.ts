@@ -14,6 +14,7 @@ export function popupGallery(menu: RibbonMenuState) {
     {
       insertShape: { width: 350, maxHeight: undefined },
       shapeFormatInsertShapes: { width: 350, maxHeight: undefined },
+      shapeStylesMore: { width: 430 },
       insertFormControlShape: { width: 200 },
       sparklineGallery: { width: 490 },
       // TASK 74: Chart Design gallery popups (outer rects measured on the trial,

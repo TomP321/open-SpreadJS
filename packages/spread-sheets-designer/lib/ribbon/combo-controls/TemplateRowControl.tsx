@@ -1,4 +1,5 @@
-import { Button, Tooltip, theme } from 'antd';
+import { Button, theme } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { openRibbonMenu } from '../../app-helpers.ts';

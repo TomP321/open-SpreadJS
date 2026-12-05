@@ -114,7 +114,7 @@ async function run(browser: Browser, side: Side) {
     await page.mouse.click((await shapePoint(page)).x, (await shapePoint(page)).y);
     await page.waitForTimeout(300);
     await clickTitle(page, 'Size');
-    const inputs = page.locator('.gc-designer-ribbon-dropdown .gc-designer-text-input');
+    const inputs = page.locator('.gc-designer-ribbon-dropdown .gc-designer-text-input, .gc-designer-ribbon-dropdown .ant-input-number-input');
     await expect(inputs).toHaveCount(2, { timeout: 5000 });
     const widthInput = inputs.nth(1);
     await widthInput.click();

@@ -1,4 +1,5 @@
-import { Flex, Tooltip } from 'antd';
+import { Flex } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import type { FC } from 'react';
 import { DesignerIcon } from '../../icons.tsx';
 import { RIBBON_ICON } from '../shell/icon-sizes.ts';

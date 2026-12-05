@@ -15,10 +15,10 @@ test.describe('File backstage', () => {
     await oursPage.waitForTimeout(250);
     const layout = async (page: Page) => page.evaluate(() => {
       const rect = (element: Element) => { const r = element.getBoundingClientRect(); return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) }; };
-      const items = [...document.querySelectorAll('.gc-list-control-item, .gc-designer-list-control-item, .gc-designer-backstage-item')].map((element) => ({
+      const items = [...document.querySelectorAll('.gc-list-control-item, .gc-designer-list-control-item, .gc-designer-backstage-item, .gc-designer-backstage-menu .ant-menu-item')].map((element) => ({
         text: (element as HTMLElement).dataset.text || element.textContent?.trim() || '',
         box: rect(element),
-        selected: element.classList.contains('selected') || element.classList.contains('gc-list-control-selected-item'),
+        selected: element.classList.contains('selected') || element.classList.contains('gc-list-control-selected-item') || element.classList.contains('ant-menu-item-selected'),
       })).filter((item) => item.text);
       const menu = document.querySelector('.gc-designer-backstage-menu, .gc-file-menu-category');
       const content = document.querySelector('.gc-designer-backstage-content, .category-content-container');
@@ -56,6 +56,9 @@ test.describe('File backstage', () => {
     await page.locator('.gc-designer-fileMenuButton').click();
     await page.getByRole('menuitemradio', { name: 'New' }).click();
     await page.locator('.gc-designer-new-template').click();
+    // The modified workbook asks to save first (as the reference does): answer No and carry on.
+    const no = page.locator('.ant-modal:visible').getByRole('button', { name: 'No', exact: true });
+    if (await no.isVisible().catch(() => false)) await no.click();
     await page.waitForTimeout(150);
     expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getValue(0, 0))).toBeNull();
   });

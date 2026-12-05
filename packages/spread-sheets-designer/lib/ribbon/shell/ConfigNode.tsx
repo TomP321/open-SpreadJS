@@ -4,13 +4,13 @@ import type { ICommandGroup } from "../../types.ts";
 import { commandOf, resource } from "../../app-helpers.ts";
 import { Typography } from "antd";
 import { DropdownControl } from "../dropdown-controls/DropdownControl.tsx";
-import { ShapeStylesMoreSpinner } from "../dropdown-controls/ShapeStylesMoreSpinner.tsx";
-import { ShapeStyleTileControl } from "../direct-controls/ShapeStyleTileControl.tsx";
+import { ShapeInsertGallery } from "../gallery-controls/ShapeInsertGallery.tsx";
+import { ShapeStylesGallery } from "../gallery-controls/ShapeStylesGallery.tsx";
 import { CommandControl } from "./CommandControl.tsx";
 import { nodeKey } from "./group-model.ts";
 
-/* Shape Styles quick tiles (TASK 55): the trial shows seven large "Abc" tiles in one row,
- * followed by a two-arrow spinner that opens the whole quick-style gallery. */
+/* Shape Styles: one inline gallery (two rows of seven "Abc" tiles, scroll and "show all" buttons) stands for
+ * the seven tile commands and the launcher of the config; the other six entries render nothing. */
 const SHAPE_STYLE_RE = /^shapeStyle[1-7]$/;
 
 interface ConfigNodeProps {
@@ -30,8 +30,9 @@ export const ConfigNode: FC<ConfigNodeProps> = ({
       ) : (
         <div className="gc-designer-component-separator-vertical" />
       );
-    if (SHAPE_STYLE_RE.test(node)) return <ShapeStyleTileControl name={node} />;
-    if (node === "shapeStylesMore") return <ShapeStylesMoreSpinner />;
+    if (node === "shapeStyle1") return <ShapeStylesGallery />;
+    if (SHAPE_STYLE_RE.test(node) || node === "shapeStylesMore") return null;
+    if (node === "shapeFormatInsertShapes") return <ShapeInsertGallery />;
     return <CommandControl name={node} />;
   }
   if (node.type === "separator") {
@@ -41,7 +42,7 @@ export const ConfigNode: FC<ConfigNodeProps> = ({
   }
   const commandName =
     typeof node.command === "string" ? node.command : undefined;
-  if (commandName === "shapeStylesMore") return <ShapeStylesMoreSpinner />;
+  if (commandName === "shapeStylesMore") return null;
   if (node.command && typeof node.command === "object") {
     return (
       <Typography.Text strong>

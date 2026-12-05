@@ -55,7 +55,9 @@ it('inherits live consumer tokens throughout the backstage without resetting fil
     expect(navigation.style.borderInlineEnd).toBe('1px solid #345678');
     expect(navigation.style.padding).toBe('13px');
     expect(content.style.padding).toBe('27px');
-    expect(find('[data-icon="file-menu-new"]').getAttribute('width')).toBe('28');
+    // The New page shows a drawn template thumbnail; the first action icon is on the Open page.
+    page('Open');
+    expect(find('[data-icon="file-menu-sjs"]').getAttribute('width')).toBe('28');
 
     page('Save');
     const input = host.querySelector<HTMLInputElement>('input[aria-label="saveFileName"]')!;

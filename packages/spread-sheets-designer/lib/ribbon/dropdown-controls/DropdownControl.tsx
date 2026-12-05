@@ -1,4 +1,5 @@
-import { Button, Flex, Tooltip } from 'antd';
+import { Button, Flex } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import { useContext, type FC, type MouseEvent } from 'react';
 import { useDesigner } from '../../store.ts';
 import type { ICommandGroup } from '../../types.ts';

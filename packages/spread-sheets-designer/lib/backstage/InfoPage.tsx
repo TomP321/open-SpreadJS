@@ -1,8 +1,7 @@
-import { Flex, Typography } from 'antd';
+import { Input } from 'antd';
 import { useState, type FC } from 'react';
 import { useDesigner } from '../store.ts';
 import { recordView } from '../core-internals.ts';
-import { BackstageField } from './BackstageField.tsx';
 import { useBackstageText } from './useBackstageText.ts';
 
 type DocPropsRecord = Record<string, unknown>;
@@ -24,20 +23,26 @@ export const InfoPage: FC = () => {
   const bs = useBackstageText();
   const [, setInfoTick] = useState(0);
   const props = docProps(designer);
-  const field = (textKey: string, textFallback: string, placeholder: string, value: unknown, key: string, target: DocPropsRecord) => (
-    <BackstageField caption={bs(textKey, textFallback)} value={typeof value === 'string' ? value : ''}
-      placeholder={bs(`${key}Placeholder`, placeholder)}
-      onChange={(next) => { target[key] = next; setInfoTick((tick) => tick + 1); }} />
-  );
+  const field = (textKey: string, textFallback: string, placeholder: string, value: unknown, key: string, target: DocPropsRecord) => {
+    const caption = bs(textKey, textFallback);
+    return (
+      <div className="gc-file-menu-info-properties-row">
+        <span className="gc-file-menu-info-label">{caption}</span>
+        <Input aria-label={caption} value={typeof value === 'string' ? value : ''} placeholder={bs(`${key}Placeholder`, placeholder)}
+          onChange={(event) => { target[key] = event.target.value; setInfoTick((tick) => tick + 1); }} />
+      </div>
+    );
+  };
   const readOnly = (textKey: string, textFallback: string, value: string) => (
-    <Flex gap="middle" wrap="wrap">
-      <Typography.Text strong>{bs(textKey, textFallback)}</Typography.Text>
-      <Typography.Text>{value}</Typography.Text>
-    </Flex>
+    <div className="gc-file-menu-info-properties-row gc-file-menu-info-readonly">
+      <span className="gc-file-menu-info-label">{bs(textKey, textFallback)}</span>
+      <span className="gc-file-menu-info-value">{value}</span>
+    </div>
   );
+  const heading = (textKey: string, textFallback: string) => <div className="gc-file-menu-info-heading">{bs(textKey, textFallback)}</div>;
   return (
-    <Flex vertical gap="middle" className="gc-designer-backstage-info">
-      <Typography.Title level={4}>{bs('properties', 'Properties')}</Typography.Title>
+    <div className="gc-designer-backstage-info gc-file-menu-info">
+      {heading('properties', 'Properties')}
       {field('title', 'Title', 'Add a title', props.core.title, 'title', props.core)}
       {field('tags', 'Tags', 'Add a tag', props.core.keywords, 'keywords', props.core)}
       {field('comments', 'Comments', 'Add comments', props.core.description, 'description', props.core)}
@@ -47,14 +52,14 @@ export const InfoPage: FC = () => {
       {field('subject', 'Subject', 'Specify the subject', props.core.subject, 'subject', props.core)}
       {field('hyperlinkBase', 'Hyperlink Base', 'Add text', props.app.hyperlinkBase, 'hyperlinkBase', props.app)}
       {field('company', 'Company', 'Specify the company', props.app.company, 'company', props.app)}
-      <Typography.Title level={4}>{bs('relatedDates', 'Related Dates')}</Typography.Title>
+      {heading('relatedDates', 'Related Dates')}
       {readOnly('lastModified', 'Last Modified', formatDate(props.core.modified))}
       {readOnly('created', 'Created', formatDate(props.core.created))}
       {readOnly('lastPrinted', 'Last Printed', formatDate(props.core.lastPrinted))}
-      <Typography.Title level={4}>{bs('relatedPeople', 'Related People')}</Typography.Title>
+      {heading('relatedPeople', 'Related People')}
       {field('manager', 'Manager', 'Specify the manager', props.app.manager, 'manager', props.app)}
       {field('author', 'Author', 'Add an author', props.core.creator, 'creator', props.core)}
       {readOnly('lastModifiedBy', 'Last Modified By', String(props.core.lastModifiedBy ?? ''))}
-    </Flex>
+    </div>
   );
 };

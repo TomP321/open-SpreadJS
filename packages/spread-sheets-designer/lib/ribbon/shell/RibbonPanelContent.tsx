@@ -1,4 +1,4 @@
-import { Button, Flex, theme, Tooltip } from 'antd';
+import { Button, Flex, theme } from 'antd';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { resource } from '../../app-helpers.ts';
@@ -27,14 +27,14 @@ export const RibbonPanelContent: FC<RibbonPanelContentProps> = ({ panel, toolbar
           </div>
         </div>
       </div>
-      <Tooltip title={caption}>
+      <>
         <Button type="text" size="small" className="gc-designer-ribbon-tab-collapsed-button"
           aria-label={caption} onClick={() => {
             designer.collapsed = true;
             designer.openMenu = null;
             designer.invalidate();
           }}><span className="gc-designer-collapse-chevron" aria-hidden="true" /></Button>
-      </Tooltip>
+      </>
     </Flex>
   );
 };

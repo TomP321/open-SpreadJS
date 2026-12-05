@@ -2,7 +2,8 @@ import type { FC } from "react";
 import { useDesigner } from "../../store.ts";
 import type { IRibbonPanel } from "../../types.ts";
 import { resource } from "../../app-helpers.ts";
-import { Button, Tooltip } from "antd";
+import { Button } from "antd";
+import { Tooltip } from "../../native-tooltip.tsx";
 import { ToolbarGroup } from "./ToolbarGroup.tsx";
 
 /* Toolbar mode ----------------------------------------------------------- */

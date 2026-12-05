@@ -1,4 +1,4 @@
-import { Button, Input, Space, Tooltip } from 'antd';
+import { Button, Input, Space } from 'antd';
 import { useState, type FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import type { ICommand, CommandState } from '../../types.ts';
@@ -17,7 +17,7 @@ export const FontSizeControl: FC<FontSizeControlProps> = ({ name, state, title }
   const value = state.value ?? 11;
   const disabled = state.enabled === false || state.uiDisabled === true;
   return (
-    <Tooltip title={title} placement="bottom" zIndex={10001} open={designer.openMenu?.command === name ? false : undefined}>
+    <>
       <Space.Compact size="small" data-command={`ribbon.${name}`} className="gc-designer-ribbon-comboBox" role="group" aria-label={title}>
         <Input size="small" value={draft ?? String(value)} aria-label={title} disabled={disabled}
           onFocus={() => setDraft(String(value))}
@@ -36,6 +36,6 @@ export const FontSizeControl: FC<FontSizeControlProps> = ({ name, state, title }
             openRibbonMenu(designer, name, combo.getBoundingClientRect(), combo);
           }}><span className="gc-designer-editable-select-icon" aria-hidden="true" /></Button>
       </Space.Compact>
-    </Tooltip>
+    </>
   );
 };
