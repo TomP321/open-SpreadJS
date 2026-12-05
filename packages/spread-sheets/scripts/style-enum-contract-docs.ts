@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect declaration documentation for grid styling, scrolling and hyperlink codes. */
+/** Raccoglie la documentazione delle dichiarazioni per gli stili della griglia, lo scorrimento e i codici dei collegamenti ipertestuali. */
 export function styleEnumContractDocs(): Map<string, string> {
   const names = [
     'HorizontalAlign', 'HorizontalPosition', 'Hyperlink.HyperlinkTargetType',

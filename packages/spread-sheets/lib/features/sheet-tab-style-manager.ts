@@ -4,8 +4,8 @@ import type { JsonRecord } from '../serialization.ts';
 import type { SheetTabStyle, SheetTabStyles, SheetNameTabStyleMap } from './workbook-manager-types.ts';
 
 /**
- * Stores workbook tab styles by sheet name and numeric SheetTabState.
- * @remarks Styles survive JSON round-trips but are not applied by the tab painter.
+ * Memorizza gli stili delle linguette del workbook per nome del foglio e valore numerico di SheetTabState.
+ * @remarks Parziale: gli stili vengono conservati nel passaggio da e verso JSON, ma non sono applicati dal renderer delle linguette.
  * @example
  * workbook.sheetTabStyles.add(GC.Spread.Sheets.SheetTabState.normal, { backColor: 'gold' }, ['Sheet1']);
  */
@@ -21,13 +21,13 @@ export class SheetTabStyleManager {
     if (!bucket) this.styles.set(name, (bucket = new Map()));
     return bucket;
   }
-  /** Store a cloned style for the specified names, or every current sheet if names are omitted or empty. */
+  /** Memorizza una copia dello stile per i nomi specificati o per tutti i fogli attuali se i nomi sono omessi o vuoti. */
   add(state: number, style?: SheetTabStyle, sheetNames?: string[]): void {
     if (!style) return;
     const names = sheetNames?.length ? sheetNames : this._sheetNames();
     for (const name of names) this._bucket(String(name)).set(Number(state), clone(style));
   }
-  /** Return a detached copy of the stored styles, optionally filtered by sheet names. */
+  /** Restituisce una copia indipendente degli stili memorizzati, filtrata facoltativamente per nome dei fogli. */
   all(sheetNames?: string[]): SheetNameTabStyleMap {
     let wanted: string[] | undefined;
     if (sheetNames !== undefined) {
@@ -45,7 +45,7 @@ export class SheetTabStyleManager {
     }
     return result;
   }
-  /** Delete one state for the given names, or all stored names if omitted or empty. */
+  /** Elimina uno stato per i nomi indicati o per tutti i nomi memorizzati se omessi o vuoti. */
   remove(state: number, sheetNames?: string[]): void {
     const names = sheetNames?.length ? sheetNames : [...this.styles.keys()];
     for (const name of names) {
@@ -55,7 +55,7 @@ export class SheetTabStyleManager {
       if (!bucket.size) this.styles.delete(String(name));
     }
   }
-  /** Clear the entire style map; there is no per-sheet clear operation. */
+  /** Svuota l’intera mappa degli stili; non è prevista la cancellazione per singolo foglio. */
   clear(): void {
     this.styles.clear();
   }

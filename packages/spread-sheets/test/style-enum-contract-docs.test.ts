@@ -11,9 +11,9 @@ it('documents grid style and positioning enums without changing the public types
   expect(docs.size).toBe(14);
   expect(documented.match(/\/\*\*/g)).toHaveLength(14);
   expect(docs.get('GC.Spread.Sheets.HyperlinkTargetType')).toContain('Worksheet.setHyperlink');
-  expect(docs.get('GC.Spread.Sheets.Hyperlink.HyperlinkTargetType')).toContain('Browser browsing context');
-  expect(docs.get('GC.Spread.Sheets.PatternType')).toContain('object-valued cell background');
-  expect(docs.get('GC.Spread.Sheets.NumbersFitMode')).toContain('Not implemented');
+  expect(docs.get('GC.Spread.Sheets.Hyperlink.HyperlinkTargetType')).toContain('Contesto di navigazione del browser');
+  expect(docs.get('GC.Spread.Sheets.PatternType')).toContain('sfondo della cella definito come oggetto');
+  expect(docs.get('GC.Spread.Sheets.NumbersFitMode')).toContain('Non implementato');
   const printer = ts.createPrinter({ removeComments: true });
   const withoutComments = (source: string) =>
     printer.printFile(ts.createSourceFile('contract.d.ts', source, ts.ScriptTarget.Latest, true));

@@ -400,7 +400,7 @@ export enum SubtotalsPosition {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Workbook option selecting which header axes allow a drag-to-move gesture. @remarks Not implemented by the grid interaction layer; the numeric option is retained. */
+/** Opzione del workbook che seleziona gli assi delle intestazioni spostabili tramite trascinamento. @remarks Non implementato dal livello di interazione della griglia; l'opzione numerica viene conservata. */
 export enum AllowDragHeaderToMove {
 "none" = 0,
 "column" = 1,
@@ -411,7 +411,7 @@ export enum AllowDragHeaderToMove {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Controls the sheet-list button in the tab strip: never, always, or only when tabs overflow. The horizontal strip also requires tabNavigationVisible. */
+/** Controlla il pulsante dell'elenco dei fogli nella barra delle linguette: mai, sempre o solo quando le linguette eccedono lo spazio disponibile. La barra orizzontale richiede anche tabNavigationVisible. */
 export enum AllSheetsListVisibility {
 "hide" = 0,
 "show" = 1,
@@ -421,7 +421,7 @@ export enum AllSheetsListVisibility {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Chooses whether automatic fitting should include header cells. @remarks Not implemented: the current fitting routines measure worksheet cells regardless of this workbook option. */
+/** Indica se l'adattamento automatico deve includere le celle delle intestazioni. @remarks Non implementato: le routine di adattamento attuali misurano le celle del foglio indipendentemente da questa opzione del workbook. */
 export enum AutoFitType {
 "cell" = 0,
 "cellWithHeader" = 1,
@@ -1070,7 +1070,7 @@ export enum TrendlineType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Bit mask for Worksheet.clearPendingChanges: discard dirty-cell, inserted-row or deleted-row tracking independently (or combine with bitwise OR). This acknowledges changes; it does not revert cell values. A call without arguments clears all three lists. */
+/** Maschera di bit per Worksheet.clearPendingChanges: elimina separatamente il tracciamento di celle modificate, righe inserite o righe eliminate (oppure combina i flag con OR bit a bit). Conferma le modifiche senza ripristinare i valori delle celle. Una chiamata senza argomenti svuota tutti e tre gli elenchi. */
 export enum ClearPendingChangeType {
 "dirty" = 1,
 "insert" = 2,
@@ -1080,7 +1080,7 @@ export enum ClearPendingChangeType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Action codes in ClipboardChanging and ClipboardPasting events: copy or cut, with reset announcing a discarded internal clipboard. ClipboardChanged itself reports the copied data rather than an action. */
+/** Codici di azione negli eventi ClipboardChanging e ClipboardPasting: copy o cut, con reset che segnala lo svuotamento degli appunti interni. ClipboardChanged riporta invece i dati copiati, non un'azione. */
 export enum ClipboardActionType {
 "copy" = 1,
 "cut" = 2,
@@ -1090,7 +1090,7 @@ export enum ClipboardActionType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Selects which parts of clipboard data to paste. @remarks Partial: the core clipboard handler announces all, transfers the entire internal cell payload and does not dispatch specialized paste modes from pasteOption (some context-menu commands have a separate subset-transfer path). */
+/** Seleziona quali parti dei dati negli appunti incollare. @remarks Parziale: il gestore degli appunti del core segnala all, trasferisce tutti i dati interni delle celle e non esegue le modalità di incolla specializzate in base a pasteOption (alcuni comandi del menu contestuale hanno un percorso separato di trasferimento parziale). */
 export enum ClipboardPasteOptions {
 "all" = 0,
 "values" = 1,
@@ -1717,7 +1717,7 @@ export enum Top10ConditionType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Bit mask for row and column headers in clipboard output and CellRange.toHtml. Interactive copy honors the flags for whole-row or whole-column selections; toHtml supports headers on whole-axis ranges and defaults to noHeaders. */
+/** Maschera di bit per le intestazioni di riga e colonna nei dati degli appunti e in CellRange.toHtml. La copia interattiva rispetta i flag per le selezioni di righe o colonne intere; toHtml supporta le intestazioni per intervalli di assi interi e usa noHeaders come default. */
 export enum CopyPasteHeaderOptions {
 "noHeaders" = 0,
 "rowHeaders" = 1,
@@ -1728,7 +1728,7 @@ export enum CopyPasteHeaderOptions {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Bit mask for Worksheet.copyTo and moveTo; combine the desired cell payloads with bitwise OR. The value flag copies calculated values, formula transfers references, style includes validation, and conditionalFormat is independent. @remarks Partial: outline, sparkline and scenario bits are not transferred by these methods. */
+/** Maschera di bit per Worksheet.copyTo e moveTo; combina i dati delle celle desiderati con OR bit a bit. Il flag value copia i valori calcolati, formula trasferisce i riferimenti, style include la validazione e conditionalFormat è indipendente. @remarks Parziale: i flag outline, sparkline e scenario non sono trasferiti da questi metodi. */
 export enum CopyToOptions {
 "value" = 1,
 "formula" = 2,
@@ -2444,7 +2444,7 @@ export enum GroupSort {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Selects blank, numeric or alphabetic automatic header labels. @remarks Not implemented by the worksheet header painter, which falls back to column letters and one-based row numbers. */
+/** Seleziona le etichette automatiche delle intestazioni: vuote, numeriche o alfabetiche. @remarks Non implementato dal renderer delle intestazioni del foglio, che usa le lettere per le colonne e i numeri da 1 per le righe. */
 export enum HeaderAutoText {
 "blank" = 0,
 "numbers" = 1,
@@ -2454,7 +2454,7 @@ export enum HeaderAutoText {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Header inclusion bit flags for CellRange.toHtml; only whole-axis selections include extra headers. A range inside a header area exports that area directly. */
+/** Flag di inclusione delle intestazioni per CellRange.toHtml; solo le selezioni di assi interi includono intestazioni aggiuntive. Un intervallo in un'area di intestazione esporta direttamente quell'area. */
 export enum HeaderOptions {
 "noHeaders" = 0,
 "rowHeaders" = 1,
@@ -2465,7 +2465,7 @@ export enum HeaderOptions {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Horizontal placement of cell text in Style.hAlign. General chooses alignment by value type; distributed spreads text across the cell. @remarks Partial: centerContinuous centers within the cell and justify currently uses left alignment. */
+/** Posizione orizzontale del testo della cella in Style.hAlign. general sceglie l'allineamento in base al tipo di valore; distributed distribuisce il testo lungo la cella. @remarks Parziale: centerContinuous centra il testo nella cella e justify usa attualmente l'allineamento a sinistra. */
 export enum HorizontalAlign {
 "left" = 0,
 "center" = 1,
@@ -2479,7 +2479,7 @@ export enum HorizontalAlign {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Requested horizontal placement of a cell when scrolling via showCell or showColumn. Nearest scrolls only as needed; frozen columns and scroll bounds constrain the result. */
+/** Posizione orizzontale richiesta per una cella durante lo scorrimento tramite showCell o showColumn. nearest scorre solo quanto necessario; le colonne bloccate e i limiti di scorrimento vincolano il risultato. */
 export enum HorizontalPosition {
 "left" = 0,
 "center" = 1,
@@ -2491,7 +2491,7 @@ export enum HorizontalPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Hyperlink {
-/** Browser browsing context for a cell hyperlink. Blank opens a new context; self, parent and top select the corresponding window target. */
+/** Contesto di navigazione del browser per un collegamento ipertestuale della cella. blank apre un nuovo contesto; self, parent e top selezionano la destinazione corrispondente della finestra. */
 export enum HyperlinkTargetType {
 "blank" = 0,
 "self" = 1,
@@ -2503,7 +2503,7 @@ export enum HyperlinkTargetType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Browser window target for Worksheet.setHyperlink. Blank (the default) maps to _blank; the other codes map to _self, _parent and _top. */
+/** Destinazione nella finestra del browser per Worksheet.setHyperlink. blank (default) corrisponde a _blank; gli altri codici corrispondono a _self, _parent e _top. */
 export enum HyperlinkTargetType {
 "blank" = 0,
 "self" = 1,
@@ -2549,7 +2549,7 @@ export enum ImeMode {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Direction code for shifting cells during an insertion (right or down). @remarks Not implemented: the core clipboard paste handler does not execute a shiftCells insertion. */
+/** Codice di direzione per lo spostamento delle celle durante un inserimento (a destra o in basso). @remarks Non implementato: il gestore dell'incolla del core non esegue un inserimento shiftCells. */
 export enum InsertShiftCell {
 "right" = 0,
 "down" = 1,
@@ -2558,7 +2558,7 @@ export enum InsertShiftCell {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Classifies the intended reason for an InvalidOperation notification. @remarks Partial: the core emits an error message when an axis shift would split an array formula; it does not dispatch the full set of reason codes. */
+/** Classifica il motivo previsto di una notifica InvalidOperation. @remarks Parziale: il core emette un messaggio di errore quando lo spostamento di un asse dividerebbe una formula matriciale; non invia l'intero insieme dei codici di motivo. */
 export enum InvalidOperationType {
 "setFormula" = 0,
 "copyPaste" = 1,
@@ -2637,7 +2637,7 @@ export enum LayoutDisplayAs {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Stroke pattern and weight for LineBorder; empty suppresses that edge. The grid painter resolves competing borders by weight and draws solid, dashed and double lines on the device pixel grid. */
+/** Tratteggio e spessore del tratto per LineBorder; empty sopprime quel bordo. Il renderer della griglia risolve i conflitti tra bordi in base allo spessore e disegna linee continue, tratteggiate e doppie sulla griglia dei pixel del dispositivo. */
 export enum LineStyle {
 "empty" = 0,
 "thin" = 1,
@@ -2658,7 +2658,7 @@ export enum LineStyle {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Numbering and bullet codes for list formatting. @remarks Not implemented: the core has no list-formatting renderer for these codes. */
+/** Codici di numerazione e punti elenco per la formattazione delle liste. @remarks Non implementato: il core non ha un renderer per la formattazione delle liste che interpreti questi codici. */
 export enum ListType {
 "disc" = 0,
 "circle" = 1,
@@ -2682,7 +2682,7 @@ export enum MentionContextType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Selects masking or overflow as a number-fitting preference. @remarks Not implemented: the cell painter does not consult this enum; General fitting and clipping use the existing width and style rules. */
+/** Seleziona il mascheramento o la fuoriuscita del numero come preferenza di adattamento. @remarks Non implementato: il renderer delle celle non consulta questo enum; l'adattamento del formato General e il ritaglio usano le regole esistenti di larghezza e stile. */
 export enum NumbersFitMode {
 "mask" = 0,
 "overflow" = 1,
@@ -2723,7 +2723,7 @@ export enum OutlineState {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Codes for arithmetic and transform operations applied while pasting. @remarks Not implemented: the core clipboard handler transfers or parses cells without applying these operations. */
+/** Codici per le operazioni aritmetiche e di trasformazione applicate durante l'incolla. @remarks Non implementato: il gestore degli appunti del core trasferisce o analizza le celle senza applicare queste operazioni. */
 export enum PasteOperationOptions {
 "none" = 0,
 "add" = 1,
@@ -2736,7 +2736,7 @@ export enum PasteOperationOptions {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Selects the pattern for an object-valued cell background (type, patternColor and backgroundColor). The canvas painter fills solid color or repeats the selected pattern from the cell origin. */
+/** Seleziona il motivo di uno sfondo della cella definito come oggetto (type, patternColor e backgroundColor). Il renderer canvas riempie con un colore uniforme o ripete il motivo selezionato a partire dall'origine della cella. */
 export enum PatternType {
 "solid" = 1,
 "darkGray" = 2,
@@ -2936,7 +2936,7 @@ export enum PrintVisibilityType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Reason code in RangeChanged notifications, including clearing, sorting, clipboard paste and formula evaluation. @remarks Partial: not all mutation paths emit a RangeChanged notification for their corresponding named action. */
+/** Codice di motivo nelle notifiche RangeChanged, inclusi cancellazione, ordinamento, incolla dagli appunti e valutazione di formule. @remarks Parziale: non tutti i percorsi di modifica emettono una notifica RangeChanged per la corrispondente azione. */
 export enum RangeChangedAction {
 "dragDrop" = 0,
 "dragFill" = 1,
@@ -2950,7 +2950,7 @@ export enum RangeChangedAction {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Controls parsing and display of cell references via Workbook.options.referenceStyle: A1 uses letters and row numbers; R1C1 uses row and column numbers. The option invalidates the calculation engine reference-style cache. */
+/** Controlla l'analisi e la visualizzazione dei riferimenti alle celle tramite Workbook.options.referenceStyle: A1 usa lettere e numeri di riga; R1C1 usa numeri di riga e colonna. L'opzione invalida la cache dello stile di riferimento del motore di calcolo. */
 export enum ReferenceStyle {
 "a1" = 0,
 "r1c1" = 1,
@@ -2959,7 +2959,7 @@ export enum ReferenceStyle {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Selects normal or split resizing for an axis. @remarks Not implemented: interactive resize does not distinguish these workbook option values. */
+/** Seleziona il ridimensionamento normale o suddiviso di un asse. @remarks Non implementato: il ridimensionamento interattivo non distingue questi valori dell'opzione del workbook. */
 export enum ResizeMode {
 "normal" = 0,
 "split" = 1,
@@ -2968,7 +2968,7 @@ export enum ResizeMode {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Controls the intended marker for a zero-sized row or column. @remarks Not implemented as a distinct marker style by the core renderer. */
+/** Controlla l'indicatore previsto per righe o colonne di dimensione zero. @remarks Non implementato come stile distinto dell'indicatore nel renderer del core. */
 export enum ResizeZeroIndicator {
 "default" = 0,
 "enhanced" = 1,
@@ -2992,7 +2992,7 @@ export enum RowColumnStates {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Scrollbar appearance preference. @remarks Not implemented as separate skins by the core scrollbar renderer. */
+/** Preferenza per l'aspetto della barra di scorrimento. @remarks Non implementato come stili distinti nel renderer delle barre di scorrimento del core. */
 export enum ScrollbarAppearance {
 "skin" = 0,
 "mobile" = 1,
@@ -3041,7 +3041,7 @@ export enum SearchOrder {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Selection interaction policy: single cell, one range or multiple ranges. Drag extension is blocked for single; modifier-assisted independent ranges require multiRange. Programmatic selection is not restricted by this option. */
+/** Modalità di selezione interattiva: singola cella, un intervallo o più intervalli. L'estensione tramite trascinamento è bloccata con single; gli intervalli indipendenti selezionati con tasti modificatori richiedono multiRange. La selezione programmatica non è limitata da questa opzione. */
 export enum SelectionPolicy {
 "single" = 0,
 "range" = 1,
@@ -3051,7 +3051,7 @@ export enum SelectionPolicy {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Unit of interactive selection: a cell range, whole rows or whole columns. The latter two expand ranges to the sheet axes; programmatic setSelection does not apply this expansion. */
+/** Unità di selezione interattiva: intervallo di celle, righe intere o colonne intere. Le ultime due estendono gli intervalli agli assi del foglio; setSelection programmatico non applica questa estensione. */
 export enum SelectionUnit {
 "cell" = 0,
 "row" = 1,
@@ -3584,7 +3584,7 @@ export enum VerticalAlign {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Identifies the grid body and its row, column and corner header areas. Cell coordinates within an area are zero-based; the corner has no addressable cells. */
+/** Identifica il corpo della griglia e le aree delle intestazioni di riga, colonna e angolo. Le coordinate delle celle in ogni area partono da zero; l'angolo non ha celle indirizzabili. */
 export enum SheetArea {
 "corner" = 0,
 "colHeader" = 1,
@@ -3595,7 +3595,7 @@ export enum SheetArea {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Numeric keys for per-sheet tab style records, distinguishing hover, selected, active, protected and normal. @remarks The current tab painter does not apply these stored custom styles. */
+/** Chiavi numeriche per gli stili delle linguette dei singoli fogli, distinte per gli stati hover, selected, active, protected e normal. @remarks Il renderer attuale delle linguette non applica gli stili personalizzati memorizzati. */
 export enum SheetTabState {
 "hover" = 1,
 "selected" = 2,
@@ -3607,7 +3607,7 @@ export enum SheetTabState {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Visibility values accepted by Worksheet.visible. @remarks Only hidden (zero) is excluded by tab drawing and activation; veryHidden is stored but is treated as visible. */
+/** Valori di visibilità accettati da Worksheet.visible. @remarks Solo hidden (zero) è escluso dal disegno delle linguette e dall'attivazione; veryHidden viene memorizzato ma trattato come visibile. */
 export enum SheetTabVisible {
 "hidden" = 0,
 "visible" = 1,
@@ -3617,7 +3617,7 @@ export enum SheetTabVisible {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Selects the specialized sheet created by Workbook.addSheetTab: data-backed TableSheet, GanttSheet or ReportSheet. Ordinary worksheets are managed by the separate sheet APIs. */
+/** Seleziona il foglio specializzato creato da Workbook.addSheetTab: TableSheet basato su dati, GanttSheet o ReportSheet. I fogli ordinari sono gestiti da API separate. */
 export enum SheetType {
 "tableSheet" = 0,
 "ganttSheet" = 1,
@@ -3627,7 +3627,7 @@ export enum SheetType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Chooses which resize gestures should display a size tip. @remarks Currently any nonzero value enables both axes; axis-specific filtering is not implemented. */
+/** Seleziona le operazioni di ridimensionamento per cui mostrare un suggerimento con la dimensione. @remarks Parziale: attualmente qualsiasi valore diverso da zero abilita entrambi gli assi; il filtro per asse non è implementato. */
 export enum ShowResizeTip {
 "none" = 0,
 "column" = 1,
@@ -3638,7 +3638,7 @@ export enum ShowResizeTip {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Chooses which scrollbar drags should display a position tip. @remarks Currently any nonzero value enables both axes; axis-specific filtering is not implemented. */
+/** Seleziona i trascinamenti delle barre di scorrimento per cui mostrare un suggerimento con la posizione. @remarks Parziale: attualmente qualsiasi valore diverso da zero abilita entrambi gli assi; il filtro per asse non è implementato. */
 export enum ShowScrollTip {
 "none" = 0,
 "horizontal" = 1,
@@ -3731,7 +3731,7 @@ export enum SparklineType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Bit mask selecting data to remove through Worksheet.clear or CellRange.clear. The data bit removes values and formulas, style includes validation, comment includes threads, and axis resets whole-axis layout metadata. @remarks Partial: sparkline and threadedComment bits alone do not clear those objects. */
+/** Maschera di bit che seleziona i dati da rimuovere tramite Worksheet.clear o CellRange.clear. Il bit data rimuove valori e formule, style include la validazione, comment include le conversazioni e axis ripristina i metadati di layout degli assi interi. @remarks Parziale: i soli bit sparkline e threadedComment non rimuovono questi oggetti. */
 export enum StorageType {
 "data" = 1,
 "style" = 2,
@@ -3811,7 +3811,7 @@ export enum ShowSourceOptions {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Docking edge for sheet tabs. Top, left and right reserve their own band; the adjustable tabStripRatio splitter is available only at the bottom. */
+/** Lato di ancoraggio delle linguette dei fogli. In alto, a sinistra e a destra viene riservata una fascia dedicata; il separatore regolabile tramite tabStripRatio è disponibile solo in basso. */
 export enum TabStripPosition {
 "bottom" = 0,
 "top" = 1,
@@ -3822,7 +3822,7 @@ export enum TabStripPosition {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Bit flags for Style.textDecoration; combine decorations with bitwise OR. @remarks Partial: the grid painter draws underline, double underline, strike-through and overline; accounting underline flags do not draw a line. */
+/** Flag per Style.textDecoration; combina le decorazioni con OR bit a bit. @remarks Parziale: il renderer della griglia disegna sottolineatura, doppia sottolineatura, barratura e linea sopra il testo; i flag di sottolineatura contabile non disegnano linee. */
 export enum TextDecorationType {
 "underline" = 1,
 "lineThrough" = 2,
@@ -3836,7 +3836,7 @@ export enum TextDecorationType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Direction preference stored in Style.textDirection. @remarks Partial: preserved by style copy and JSON, but does not change the grid text painter direction. */
+/** Preferenza di direzione memorizzata in Style.textDirection. @remarks Parziale: conservata nella copia dello stile e nel JSON, ma non cambia la direzione di disegno del testo della griglia. */
 export enum TextDirectionType {
 "context" = 0,
 "leftToRight" = 1,
@@ -3857,7 +3857,7 @@ export enum ContentType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Codes describing how an intended paste transform is grouped (cell, row, column or range). @remarks Not implemented: the core clipboard path does not execute transform operations. */
+/** Codici che descrivono il raggruppamento previsto di una trasformazione durante l'incolla (cella, riga, colonna o intervallo). @remarks Non implementato: il percorso degli appunti del core non esegue operazioni di trasformazione. */
 export enum TransformScope {
 "byCell" = 0,
 "byRow" = 1,
@@ -3868,7 +3868,7 @@ export enum TransformScope {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Bit mask for Worksheet.getUsedRange, which returns a bounding range or null; formulas count as data and whole-axis metadata can yield a -1 extent. @remarks Partial: the core scans stored cell data, formula, style, tag, validation, spans, row/column styles, outlines and classic comments, not the other object categories. */
+/** Maschera di bit per Worksheet.getUsedRange, che restituisce l'intervallo delimitante o null; le formule contano come dati e i metadati di assi interi possono dare un'estensione di -1. @remarks Parziale: il core esamina dati, formule, stili, tag, validazione, celle unite, stili di riga e colonna, raggruppamenti e commenti classici memorizzati, non le altre categorie di oggetti. */
 export enum UsedRangeType {
 "all" = 4294967295,
 "axis" = 1,
@@ -3897,7 +3897,7 @@ export enum UsedRangeType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Selects the representation returned by Worksheet.getValue. normal returns a stored or computed value; richText returns null because a separate rich-text value representation is not implemented. */
+/** Seleziona la rappresentazione restituita da Worksheet.getValue. normal restituisce un valore memorizzato o calcolato; richText restituisce null perché non è implementata una rappresentazione separata del valore come testo formattato. */
 export enum ValueType {
 "normal" = 0,
 "richText" = 1,
@@ -3906,7 +3906,7 @@ export enum ValueType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Baseline adjustment codes for normal, superscript and subscript text. @remarks Not implemented: the core text painter does not apply these baseline adjustments. */
+/** Codici di regolazione della linea di base per testo normale, apice e pedice. @remarks Non implementato: il renderer del testo del core non applica queste regolazioni della linea di base. */
 export enum VertAlign {
 "normal" = 0,
 "superscript" = 1,
@@ -3916,7 +3916,7 @@ export enum VertAlign {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Vertical placement of the text block in Style.vAlign. @remarks Partial: top, center and bottom are painted; justify uses the top position. */
+/** Posizione verticale del blocco di testo in Style.vAlign. @remarks Parziale: top, center e bottom sono disegnati; justify usa la posizione in alto. */
 export enum VerticalAlign {
 "top" = 0,
 "center" = 1,
@@ -3927,7 +3927,7 @@ export enum VerticalAlign {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Requested vertical placement when scrolling via showCell or showRow. Nearest scrolls only as needed; frozen rows and scroll bounds constrain the result. */
+/** Posizione verticale richiesta durante lo scorrimento tramite showCell o showRow. nearest scorre solo quanto necessario; le righe bloccate e i limiti di scorrimento vincolano il risultato. */
 export enum VerticalPosition {
 "top" = 0,
 "center" = 1,
@@ -3938,7 +3938,7 @@ export enum VerticalPosition {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Interaction-state identifiers for visual styling. @remarks Not implemented: these codes do not select a visual style in the core grid painter. */
+/** Identificatori dello stato di interazione per lo stile visivo. @remarks Non implementato: questi codici non selezionano uno stile visivo nel renderer della griglia del core. */
 export enum VisualState {
 "normal" = 0,
 "highlight" = 1,

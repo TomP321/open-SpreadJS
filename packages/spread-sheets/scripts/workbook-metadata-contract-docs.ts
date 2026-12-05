@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect original documentation for workbook metadata and grid layout options. */
+/** Raccoglie la documentazione originale dei metadati del workbook e delle opzioni di layout della griglia. */
 export function workbookMetadataContractDocs(): Map<string, string> {
   const classes = {
     CustomDocPropsManager: 'features/custom-doc-props-manager.ts',

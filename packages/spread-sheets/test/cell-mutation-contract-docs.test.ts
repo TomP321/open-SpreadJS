@@ -10,10 +10,10 @@ it('documents clipboard and cell mutation options without changing the public ty
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(14);
   expect(documented.match(/\/\*\*/g)).toHaveLength(14);
-  expect(docs.get('GC.Spread.Sheets.CopyToOptions')).toContain('validation');
-  expect(docs.get('GC.Spread.Sheets.ClipboardPasteOptions')).toContain('Partial');
-  expect(docs.get('GC.Spread.Sheets.TransformScope')).toContain('Not implemented');
-  expect(docs.get('GC.Spread.Sheets.UsedRangeType')).toContain('-1 extent');
+  expect(docs.get('GC.Spread.Sheets.CopyToOptions')).toContain('validazione');
+  expect(docs.get('GC.Spread.Sheets.ClipboardPasteOptions')).toContain('Parziale');
+  expect(docs.get('GC.Spread.Sheets.TransformScope')).toContain('Non implementato');
+  expect(docs.get('GC.Spread.Sheets.UsedRangeType')).toContain('estensione di -1');
   const printer = ts.createPrinter({ removeComments: true });
   const withoutComments = (source: string) =>
     printer.printFile(ts.createSourceFile('contract.d.ts', source, ts.ScriptTarget.Latest, true));
