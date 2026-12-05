@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect the table-bound chart classes and enum declarations. */
+/** Raccoglie la documentazione delle classi e degli enum dei grafici collegati a tabelle. */
 export function dataChartContractDocs(): Map<string, string> {
   const sources = {
     'datacharts/data-chart.ts': ['DataChart'],

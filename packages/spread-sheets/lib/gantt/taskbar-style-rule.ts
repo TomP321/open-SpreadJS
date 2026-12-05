@@ -10,8 +10,8 @@ export interface TaskbarRuleTask {
 }
 
 /**
- * Base taskbar rule with a name, matching predicate and displayed date bounds. The base predicate never matches.
- * @remarks Rules are model/JSON data; the chart painter currently uses fixed styles rather than evaluating them.
+ * Regola base per le barre delle attività con nome, predicato di corrispondenza e limiti delle date visualizzate. Il predicato base non trova mai corrispondenze.
+ * @remarks Le regole sono dati del modello e del JSON; il renderer del grafico attualmente usa stili fissi invece di valutarle.
  */
 export class TaskbarStyleRule {
   // TASK 102: declared data properties. The prototype carries the standard lazy accessors;
@@ -29,7 +29,7 @@ export class TaskbarStyleRule {
   getToDate(task: Task | TaskbarRuleTask): Date | undefined {
     return task.finishDisplayed ?? task.finish ?? undefined;
   }
-  /** Replaces only the style; does not restore name, typeName or custom behavior. */
+  /** Sostituisce solo lo stile; non ripristina name, typeName o il comportamento personalizzato. */
   fromJSON(styleSetting: unknown): void {
     // The JSON setter accepts partial style settings without normalizing or validating the stored style.
     const value = styleSetting as { style?: Record<string, unknown> } | null | undefined;

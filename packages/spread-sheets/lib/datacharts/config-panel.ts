@@ -6,15 +6,15 @@ import { buildChartPanel } from './panel-template.ts';
 import { chartPanelTabLabel, chartPanelSection } from './panel-widgets.ts';
 
 /**
- * DOM inspector for the active sheet's selected data chart (or first chart if
- * none is selected). Attaches to a workbook and builds controls inside the host.
- * @remarks Partial: chart type and title editing and property search are wired;
- * other inspector sections and data binding are placeholders. Refresh explicitly
- * after external selection/config changes. The type list uses the global GC enum.
+ * Inspector DOM per il grafico dati selezionato sul foglio attivo (o il primo grafico
+ * se nessuno è selezionato). Si collega al workbook e crea i controlli nell'elemento host.
+ * @remarks Parziale: la modifica di tipo e titolo del grafico e la ricerca delle proprietà sono attive;
+ * le altre sezioni dell'inspector e il binding dei dati sono segnaposto. Richiama refresh
+ * dopo modifiche esterne a selezione o configurazione. L'elenco dei tipi usa l'enum globale GC.
  * @example
  * const panel = new DataCharts.DataChartConfigPanel(host, workbook);
  * panel.refresh();
- * // When the host is removed:
+ * // Quando rimuovi l'host:
  * panel.destroy();
  */
 export class DataChartConfigPanel {
@@ -23,7 +23,7 @@ export class DataChartConfigPanel {
     private workbook: Workbook | null = null;
     private unsubscribes: Array<() => void> = [];
 
-    /** Requires a DOM and a host element or resolvable host id; throws otherwise. */
+    /** Richiede il DOM e un elemento host o il suo id risolvibile; altrimenti lancia un errore. */
     constructor(host: HTMLElement | string, spread: Workbook) {
         if (typeof document === 'undefined') throw new Error('DataChartConfigPanel requires a DOM.');
         ensureElementDefined();
@@ -33,7 +33,7 @@ export class DataChartConfigPanel {
         this.attach(spread);
     }
 
-    /** Rebuilds the inspector for a workbook, detaching the previous one first. */
+    /** Ricrea l'inspector per un workbook, scollegando prima quello precedente. */
     attach(spread: Workbook): void {
         if (this.workbook) this.detach();
         this.workbook = spread;
@@ -41,7 +41,7 @@ export class DataChartConfigPanel {
         this.refresh();
     }
 
-    /** Removes inspector markup and subscriptions but retains the host registration. */
+    /** Rimuove markup e sottoscrizioni dell'inspector, ma conserva la registrazione dell'host. */
     detach(): void {
         this.unsubscribes.splice(0).forEach(fn => fn());
         this.root?.remove();
@@ -49,7 +49,7 @@ export class DataChartConfigPanel {
         this.workbook = null;
     }
 
-    /** Detaches the inspector and removes the host lookup registration. */
+    /** Scollega l'inspector e rimuove la registrazione usata per cercarlo tramite l'host. */
     destroy(): void {
         this.detach();
         if (this.host) instances.delete(this.host);
@@ -64,7 +64,7 @@ export class DataChartConfigPanel {
         return sheet.dataCharts.all().find(item => item.isSelected()) ?? sheet.dataCharts.all()[0] ?? null;
     }
 
-    /** Copies the current chart type and title into the controls; does not change the chart. */
+    /** Copia tipo e titolo del grafico corrente nei controlli, senza modificare il grafico. */
     refresh(): void {
         if (!this.root) return;
         const chart = this.chart();
@@ -75,7 +75,7 @@ export class DataChartConfigPanel {
         if (titleInput) titleInput.value = String(config?.config?.header?.title ?? '');
     }
 
-    /** Looks up an inspector by host element or id; returns null when no instance is registered. */
+    /** Cerca l'inspector tramite elemento host o id; restituisce null se non è registrata alcuna istanza. */
     static findControl(host: HTMLElement | string): DataChartConfigPanel | null {
         const element = resolveHost(host);
         if (!element) return null;

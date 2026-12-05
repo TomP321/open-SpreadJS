@@ -20,11 +20,11 @@ import { runApplyGanttSection } from './json-read.ts';
 export { DEFAULT_GANTT_COLUMNS } from './types.ts';
 export type { GanttColumn, GanttRenderer } from './types.ts';
 /**
- * A Gantt sheet: a TableSheet whose left grid is driven by a scheduling {@link Project} and whose
- * right chart area is drawn on the canvas. The project is the single source of truth: grid rows map
- * to project tasks (in row order), grid edits go through the project setters and reschedule.
- * @remarks Without a bound data view the project model is usable but the grid is empty.
- * Rebinding or view changes replace imported tasks; grid edits update the project, not source records.
+ * Foglio Gantt: una TableSheet con la griglia a sinistra gestita da un {@link Project} e
+ * l'area del grafico a destra disegnata su canvas. Il progetto è l'unica fonte dei dati: le righe della griglia
+ * corrispondono alle attività (in ordine di riga), le modifiche passano dai setter del progetto e avviano il ricalcolo.
+ * @remarks Senza una vista dati collegata il modello del progetto è utilizzabile, ma la griglia è vuota.
+ * Un nuovo binding o modifiche alla vista sostituiscono le attività importate; le modifiche alla griglia aggiornano il progetto, non i record sorgente.
  */
 export class GanttSheet extends TableSheet {
   readonly _isGanttSheet = true;
@@ -149,7 +149,7 @@ export class GanttSheet extends TableSheet {
     return area === 3 || area === -1 ? this.columnsValue.length : super.getColumnCount(area);
   }
 
-  /** Reads zero-based grid coordinates; task dates and durations are returned as display strings. */
+  /** Legge le coordinate della griglia con indici a partire da 0; date e durate delle attività sono restituite come stringhe da visualizzare. */
   override getValue(row: number, col: number, area = 3, valueType = 0): unknown {
     if (area === 1) return this.columnsValue[col]?.caption;
     // The trial leaves the row headers empty; the task numbers live in the NO. column.
@@ -208,10 +208,10 @@ export class GanttSheet extends TableSheet {
   /** Writes one edited grid value into the matching task field, converting through the mapping. */
   applyTaskEdit(task: Task, field: string, value: unknown): void { runApplyTaskEdit.call(this, task, field, value); }
 
-  /** Task at the active row; may be undefined at runtime if no task occupies it. */
+  /** Attività nella riga attiva; può essere undefined a runtime se la riga non contiene attività. */
   getActiveTask(): Task { return this.projectValue.getTaskByRow(this.getActiveRowIndex()); }
 
-  /** Task at a zero-based display row, or undefined at runtime for a missing/blank row. */
+  /** Attività nella riga visualizzata con indice a partire da 0, o undefined a runtime per una riga mancante o vuota. */
   getTaskByRow(rowIndex: number): Task { return this.projectValue.getTaskByRow(rowIndex); }
 
   /** Selection ranges in the grid area. */
@@ -289,7 +289,7 @@ export class GanttSheet extends TableSheet {
   /** The trial's `gantt.taskbarColumn.width` for the default task grid. */
   private _taskbarColumnWidth = 452;
 
-  /** Stores project appearance and dates; calendar serialization keeps only its name, not custom working intervals. */
+  /** Conserva l'aspetto e le date del progetto; la serializzazione del calendario mantiene solo il nome, non gli intervalli lavorativi personalizzati. */
   override toJSON(options?: Parameters<TableSheet['toJSON']>[0]): ReturnType<TableSheet['toJSON']> {
     const result = super.toJSON(options);
     result.gantt = this._ganttSectionJSON();

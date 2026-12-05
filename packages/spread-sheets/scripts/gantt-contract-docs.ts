@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect documentation for the scheduling model and the Gantt chart configuration. */
+/** Raccoglie la documentazione del modello di pianificazione e della configurazione del grafico Gantt. */
 export function ganttContractDocs(): Map<string, string> {
   const sources = {
     'gantt/calendar.ts': ['Calendar', 'CalendarSettings', 'WorkWeek', 'CustomWorkWeek'],
