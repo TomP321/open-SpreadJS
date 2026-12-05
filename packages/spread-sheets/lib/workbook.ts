@@ -280,8 +280,8 @@ export class Workbook {
     return this.calc?.circularReferences() ?? [];
   }
   /**
-   * Returns the first matching cell in the inclusive sheet-index window, visiting sheets in workbook order.
-   * An invalid window returns a miss record; a null or missing condition returns null at runtime.
+   * Restituisce la prima cella corrispondente nell'intervallo inclusivo degli indici dei fogli, visitandoli nell'ordine del workbook.
+   * Un intervallo non valido restituisce un risultato senza corrispondenze; una condizione null o assente restituisce null a runtime.
    */
   search(searchCondition: SearchCondition): SearchResult {
     // Null input returns null at runtime despite the public non-null SearchResult signature.

@@ -487,10 +487,10 @@ export class Worksheet {
     applyNamedCellTemplateAddress(this, name, ranges);
   }
   /**
-   * Lists registered auto-merge requests with no arguments, or registers one for a zero-based range.
-   * Direction none cancels intersecting entries in the same sheet area; overlapping registrations throw.
-   * @remarks Only the registration and its JSON are implemented, not automatic span creation,
-   * merged-cell rendering or selection.
+   * Senza argomenti elenca le richieste di auto-merge registrate, oppure ne registra una per un intervallo con indici a partire da zero.
+   * La direzione none annulla le registrazioni che si intersecano nella stessa area del foglio; le registrazioni sovrapposte causano un'eccezione.
+   * @remarks Parziale: sono implementati solo la registrazione e il relativo JSON, non la creazione automatica di span,
+   * il rendering delle celle unite o la loro selezione.
    */
   autoMerge(): AutoMergeInfo[];
   autoMerge(range: Range, direction?: number, mode?: number, sheetArea?: number, selectionMode?: number): void;
@@ -504,11 +504,11 @@ export class Worksheet {
     autoMergeImpl(this, range, direction, mode, sheetArea, selectionMode);
   }
   /**
-   * Fills values/formulas from startRange, which must be contained in wholeRange (zero-based).
-   * Use FillType and FillDirection, plus FillSeries for the axis; an invalid type or direction is a no-op.
-   * Series may extend past wholeRange on the side determined by its geometry, and throw past sheet bounds.
-   * @remarks Date mode copies the first seed; auto mode detects numeric, date and text patterns.
-   * This is not the undoable fill command and does not copy source formatting.
+   * Riempie valori e formule da startRange, che deve essere contenuto in wholeRange (indici a partire da zero).
+   * Usa FillType e FillDirection, più FillSeries per l'asse; un tipo o una direzione non validi non producono effetti.
+   * Le serie possono estendersi oltre wholeRange sul lato determinato dalla sua geometria e lanciano un'eccezione se superano i limiti del foglio.
+   * @remarks Parziale: la modalità date copia il primo valore del campione; auto rileva schemi numerici, di date e testuali.
+   * Non è il comando di riempimento annullabile e non copia la formattazione di origine.
    */
   fillAuto(startRange: Range, wholeRange: Range, options: { fillType?: number; series?: number; direction?: number }): void {
     fillAutoImpl(this, startRange, wholeRange, options);
@@ -1329,8 +1329,8 @@ export class Worksheet {
     return getFormulaInformation(this, row, col);
   }
   /**
-   * Returns the first match in this sheet (foundSheetIndex remains -1), or a miss record.
-   * A null or missing condition returns null; use a SearchCondition instance.
+   * Restituisce la prima corrispondenza nel foglio (foundSheetIndex resta -1) o un risultato senza corrispondenze.
+   * Una condizione null o assente restituisce null; usa un'istanza di SearchCondition.
    */
   search(searchCondition: SearchCondition): SearchResult | null {
     if (searchCondition === undefined || searchCondition === null) return null;

@@ -20,9 +20,9 @@ it('publishes DOM controls and qualified host lookups without changing contract 
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(15);
   expect(documented.match(/\/\*\*/g)).toHaveLength(15);
-  expect(documented).toContain('Finds a workbook by its exact registered host');
-  expect(documented).toContain('Finds a FormulaEditor on the exact host');
-  expect(documented.match(/share this registry without type filtering/g)).toHaveLength(3);
+  expect(documented).toContain('Cerca un workbook per l\'esatto elemento host registrato');
+  expect(documented).toContain('Cerca un FormulaEditor sull\'esatto elemento host');
+  expect(documented.match(/condividono questo registro senza filtro per tipo/g)).toHaveLength(3);
   expect(documented).toContain('namespace Unrelated { function findControl(): void; }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

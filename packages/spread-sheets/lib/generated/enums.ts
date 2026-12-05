@@ -431,7 +431,7 @@ export enum AutoFitType {
 export namespace Spread {
 export namespace Sheets {
 export namespace AutoMerge {
-/** Direction recorded for an auto-merge request; none removes intersecting registrations. Other directions do not create spans or change painting in the current core. */
+/** Direzione registrata per una richiesta di auto-merge; none rimuove le registrazioni che si intersecano. Le altre direzioni non creano span e non cambiano il rendering nel core attuale. */
 export enum AutoMergeDirection {
 "none" = 0,
 "column" = 1,
@@ -445,7 +445,7 @@ export enum AutoMergeDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace AutoMerge {
-/** Stores whether an auto-merge request is free or restricted. @remarks The core persists this setting but does not apply either merge algorithm. */
+/** Memorizza se una richiesta di auto-merge è libera o vincolata. @remarks Parziale: il core conserva l'impostazione, ma non applica nessuno dei due algoritmi di unione. */
 export enum AutoMergeMode {
 "free" = 0,
 "restricted" = 1,
@@ -456,7 +456,7 @@ export enum AutoMergeMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace AutoMerge {
-/** Selection policy stored with an auto-merge request. @remarks Selecting a merged region is not implemented by this feature. */
+/** Criterio di selezione memorizzato con una richiesta di auto-merge. @remarks Non implementato: la funzionalità non gestisce la selezione di una regione unita. */
 export enum SelectionMode {
 "source" = 0,
 "merged" = 1,
@@ -2297,7 +2297,7 @@ export enum FileType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
-/** Controls what the undoable fill command writes: content, a detected numeric series, resolved formatting, or cleared values. The auto code changes selection/history without filling cells. */
+/** Determina che cosa scrive il comando di riempimento annullabile: contenuti, una serie numerica rilevata, la formattazione risolta o valori vuoti. Il codice auto modifica selezione e cronologia senza riempire le celle. */
 export enum AutoFillType {
 "copyCells" = 0,
 "fillSeries" = 1,
@@ -2312,7 +2312,7 @@ export enum AutoFillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
-/** Calendar step identifiers for date series. @remarks Not implemented as a step option by core Worksheet.fillAuto; its date mode copies the seed, while auto mode can extend Date values by their time delta. */
+/** Identificatori delle unità di calendario per le serie di date. @remarks Non implementato come opzione del passo in Worksheet.fillAuto del core: la modalità date copia il valore iniziale, mentre auto può estendere valori Date in base alla loro differenza temporale. */
 export enum FillDateUnit {
 "day" = 0,
 "weekday" = 1,
@@ -2325,7 +2325,7 @@ export enum FillDateUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
-/** Selects the horizontal or vertical fill axis. For Worksheet.fillAuto series the destination geometry chooses the side of the seed, not the sign of this direction. */
+/** Seleziona l'asse orizzontale o verticale del riempimento. Per le serie di Worksheet.fillAuto è la geometria della destinazione, non il segno di questa direzione, a determinare il lato del campione iniziale. */
 export enum FillDirection {
 "left" = 0,
 "right" = 1,
@@ -2338,7 +2338,7 @@ export enum FillDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
-/** Selects independent column or row series for Worksheet.fillAuto; missing or invalid series values select columns. */
+/** Seleziona serie indipendenti per colonne o righe in Worksheet.fillAuto; valori di serie mancanti o non validi selezionano le colonne. */
 export enum FillSeries {
 "column" = 0,
 "row" = 1,
@@ -2349,7 +2349,7 @@ export enum FillSeries {
 export namespace Spread {
 export namespace Sheets {
 export namespace Fill {
-/** Algorithm for Worksheet.fillAuto: linear and growth extend numeric seeds, auto detects a pattern, and direction/date copy the first seed cell (including over other seed cells). */
+/** Algoritmo per Worksheet.fillAuto: linear e growth estendono i valori numerici iniziali, auto rileva uno schema e direction/date copiano la prima cella del campione (anche sulle altre celle del campione). */
 export enum FillType {
 "direction" = 0,
 "linear" = 1,
@@ -2527,7 +2527,7 @@ export enum IconPosition {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Image layout stored in cell styles and used as a picture stretch code. @remarks Partial: floating pictures use contain for center, none for none, and fill for stretch and zoom; cell background layout is stored but not painted. */
+/** Layout delle immagini memorizzato negli stili delle celle e usato come codice di adattamento delle immagini. @remarks Parziale: le immagini flottanti usano contain per center, none per none e fill per stretch e zoom; il layout dello sfondo della cella viene memorizzato ma non disegnato. */
 export enum ImageLayout {
 "stretch" = 0,
 "center" = 1,
@@ -3002,7 +3002,7 @@ export enum ScrollbarAppearance {
 export namespace Spread {
 export namespace Sheets {
 export namespace Search {
-/** Bit flags for case-insensitive, exact, or whole-string wildcard matching; none uses case-sensitive substring matching. @remarks blockRange is not implemented as a range restriction. */
+/** Flag bit a bit per la ricerca senza distinzione tra maiuscole e minuscole, esatta o con caratteri jolly sull'intera stringa; none cerca sottostringhe distinguendo maiuscole e minuscole. @remarks Non implementato: blockRange non è implementato come restrizione dell'intervallo di ricerca. */
 export enum SearchFlags {
 "none" = 0,
 "ignoreCase" = 1,
@@ -3016,7 +3016,7 @@ export enum SearchFlags {
 export namespace Spread {
 export namespace Sheets {
 export namespace Search {
-/** Bit mask of matching content types at one cell. Also accepted by SearchCondition.searchTarget; formula search includes the leading equals sign and falls back to displayed text for non-formula cells. */
+/** Maschera di bit dei tipi di contenuto corrispondenti in una cella. Accettata anche da SearchCondition.searchTarget; la ricerca di formule include il segno di uguale iniziale e, nelle celle senza formula, usa il testo visualizzato. */
 export enum SearchFoundFlags {
 "none" = 0,
 "cellText" = 1,
@@ -3031,7 +3031,7 @@ export enum SearchFoundFlags {
 export namespace Spread {
 export namespace Sheets {
 export namespace Search {
-/** Traversal within a sheet: zOrder visits ascending row and column coordinates and nOrder reverses that order. Workbook search still visits sheets in ascending index order. */
+/** Ordine di visita nel foglio: zOrder visita le coordinate di riga e colonna in ordine crescente, nOrder inverte tale ordine. La ricerca nel workbook visita comunque i fogli in ordine crescente di indice. */
 export enum SearchOrder {
 "zOrder" = 0,
 "nOrder" = 1,
@@ -3062,7 +3062,7 @@ export enum SelectionUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Arrowhead length selector. @remarks Not implemented in the shape painter: arrow size is computed from the connector box. */
+/** Selettore della lunghezza della punta della freccia. @remarks Non implementato nel rendering delle forme: la dimensione della freccia è calcolata dal riquadro del connettore. */
 export enum ArrowheadLength {
 "short" = 0,
 "medium" = 1,
@@ -3074,7 +3074,7 @@ export enum ArrowheadLength {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Arrowhead appearance selector. @remarks Partial: the core draws a filled triangle when an arrow end is enabled, not the individual styles. */
+/** Selettore dell'aspetto della punta della freccia. @remarks Parziale: il core disegna un triangolo pieno quando è abilitata una punta, senza distinguere i singoli stili. */
 export enum ArrowheadStyle {
 "none" = 0,
 "triangle" = 1,
@@ -3089,7 +3089,7 @@ export enum ArrowheadStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Arrowhead width selector. @remarks Not implemented in the shape painter: the triangle has a fixed proportion. */
+/** Selettore della larghezza della punta della freccia. @remarks Non implementato nel rendering delle forme: il triangolo ha una proporzione fissa. */
 export enum ArrowheadWidth {
 "narrow" = 0,
 "medium" = 1,
@@ -3101,7 +3101,7 @@ export enum ArrowheadWidth {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Numeric preset passed to sheet.shapes.add or shape.type. The core draws its own preset paths and falls back to a rectangle for unknown geometry. */
+/** Preset numerico da passare a sheet.shapes.add o shape.type. Il core disegna i propri tracciati e usa un rettangolo per le geometrie sconosciute. */
 export enum AutoShapeType {
 "rectangle" = 1,
 "parallelogram" = 2,
@@ -3293,7 +3293,7 @@ export enum AutoShapeType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Single or multiple stroke configuration. @remarks Not implemented by the core shape painter, which draws a single stroke. */
+/** Configurazione del tratto singolo o multiplo. @remarks Non implementato nel rendering delle forme del core, che disegna un solo tratto. */
 export enum CompoundType {
 "simple" = 0,
 "double" = 1,
@@ -3307,7 +3307,7 @@ export enum CompoundType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Geometry passed to sheet.shapes.addConnector: straight, elbow or curved. Setting it changes the preset, not the attached endpoint routing. */
+/** Geometria da passare a sheet.shapes.addConnector: retta, a gomito o curva. Impostarla cambia il preset, non il percorso degli estremi agganciati. */
 export enum ConnectorType {
 "straight" = 0,
 "elbow" = 1,
@@ -3319,7 +3319,7 @@ export enum ConnectorType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** String selector for sheet.shapes.addFormControl; mapped to the internal painted control type. @remarks Partial: these are drawings, not native interactive inputs. */
+/** Selettore di tipo stringa per sheet.shapes.addFormControl, associato al tipo interno di controllo disegnato. @remarks Parziale: sono disegni, non input nativi interattivi. */
 export enum FormControlType {
 "button" = "button",
 "spinButton" = "spinButton",
@@ -3337,7 +3337,7 @@ export enum FormControlType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Linear or radial gradient configuration. @remarks Not implemented by the shape painter, which uses a single fill color. */
+/** Configurazione del gradiente lineare o radiale. @remarks Non implementato nel rendering delle forme, che usa un unico colore di riempimento. */
 export enum GradientFillType {
 "linear" = 0,
 "radial" = 1,
@@ -3348,7 +3348,7 @@ export enum GradientFillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Identifiers for the two connector endpoint hits. @remarks Not implemented as hit results in the core: collection hit testing returns a shape by bounding box. */
+/** Identificatori per l'hit test dei due estremi del connettore. @remarks Non implementato come risultato dell'hit test nel core: l'hit test della collezione restituisce la forma in base al suo riquadro. */
 export enum HitTestLineEnd {
 "head" = "head",
 "tail" = "tail",
@@ -3359,7 +3359,7 @@ export enum HitTestLineEnd {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Identifiers for potential shape hit regions. @remarks Not implemented as distinct hit results by the core bounding-box hit test. */
+/** Identificatori delle possibili regioni di hit test della forma. @remarks Non implementato come risultati distinti dall'hit test del core, basato sul riquadro. */
 export enum HitTestType {
 "body" = "body",
 "border" = "border",
@@ -3375,7 +3375,7 @@ export enum HitTestType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Horizontal text alignment codes for shape text configuration. @remarks Partial: the core painter uses its model string alignment, not these text-frame codes. */
+/** Codici di allineamento orizzontale del testo per la configurazione delle forme. @remarks Parziale: il rendering del core usa l'allineamento espresso come stringa nel proprio modello, non questi codici del riquadro di testo. */
 export enum HorizontalAlign {
 "left" = 0,
 "center" = 1,
@@ -3387,7 +3387,7 @@ export enum HorizontalAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Linear gradient direction in degrees. @remarks Not implemented by the core shape painter. */
+/** Direzione del gradiente lineare in gradi. @remarks Non implementato nel rendering delle forme del core. */
 export enum LinearGradientFillDirection {
 "linearRight" = 0,
 "topLeftToBottomRight" = 45,
@@ -3404,7 +3404,7 @@ export enum LinearGradientFillDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Stroke endpoint cap codes. @remarks Not implemented as configurable caps by the core shape painter. */
+/** Codici dello stile delle estremità del tratto. @remarks Non implementato come estremità configurabili nel rendering delle forme del core. */
 export enum LineCapStyle {
 "flat" = 2,
 "square" = 1,
@@ -3416,7 +3416,7 @@ export enum LineCapStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Stroke corner join codes. @remarks Not implemented as configurable joins by the core shape painter. */
+/** Codici dello stile delle giunzioni del tratto. @remarks Non implementato come giunzioni configurabili nel rendering delle forme del core. */
 export enum LineJoinStyle {
 "round" = 0,
 "miter" = 1,
@@ -3428,7 +3428,7 @@ export enum LineJoinStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** List-box selection mode identifiers. @remarks Not implemented by the core list-box drawing, which highlights the first displayed item. */
+/** Identificatori della modalità di selezione della list box. @remarks Non implementato nel disegno della list box del core, che evidenzia il primo elemento visualizzato. */
 export enum ListBoxSelectionType {
 "single" = "single",
 "multi" = "multi",
@@ -3440,7 +3440,7 @@ export enum ListBoxSelectionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Line dash preset codes. @remarks Partial: shape painting uses one dash pattern for any nonzero code; chart strokes map the codes to individual patterns. */
+/** Codici dei preset di tratteggio. @remarks Parziale: il rendering delle forme usa un unico tratteggio per qualsiasi codice diverso da zero; nei grafici ciascun codice è associato al proprio tratteggio. */
 export enum PresetLineDashStyle {
 "solid" = 0,
 "squareDot" = 1,
@@ -3460,7 +3460,7 @@ export enum PresetLineDashStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Radial gradient origin selector. @remarks Not implemented by the core shape painter. */
+/** Selettore dell'origine del gradiente radiale. @remarks Non implementato nel rendering delle forme del core. */
 export enum RadialGradientFillDirection {
 "fromCenter" = 0,
 "fromTopLeft" = 1,
@@ -3474,7 +3474,7 @@ export enum RadialGradientFillDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Names of the eight potential resize handle positions. @remarks Not implemented as distinct public hit results by the core. */
+/** Nomi delle otto possibili posizioni delle maniglie di ridimensionamento. @remarks Non implementato come risultati pubblici distinti dell'hit test del core. */
 export enum ResizeHandleType {
 "topLeft" = "topLeft",
 "topCenter" = "topCenter",
@@ -3491,7 +3491,7 @@ export enum ResizeHandleType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Requested aspect, horizontal or vertical resize constraint. @remarks Not implemented as a selectable constraint by core shape dragging. */
+/** Vincolo richiesto per il ridimensionamento: proporzionale, orizzontale o verticale. @remarks Non implementato come vincolo selezionabile durante il trascinamento delle forme nel core. */
 export enum ResizeMode {
 "aspect" = 0,
 "horizontal" = 1,
@@ -3503,7 +3503,7 @@ export enum ResizeMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** No-fill or solid-fill configuration code. @remarks Partial: the shape painter reads the fill visibility flag and color, not this code. */
+/** Codice di configurazione per riempimento assente o uniforme. @remarks Parziale: il rendering delle forme legge il flag di visibilità e il colore del riempimento, non questo codice. */
 export enum ShapeFillType {
 "none" = 0,
 "solid" = 1,
@@ -3514,7 +3514,7 @@ export enum ShapeFillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Collection setting read and written with sheet.shapes.snapMode. @remarks Partial: recorded as a number, not applied during core dragging. */
+/** Impostazione della collezione da leggere o modificare con sheet.shapes.snapMode. @remarks Parziale: viene registrata come numero, ma non applicata durante il trascinamento nel core. */
 export enum SnapMode {
 "none" = 0,
 "grid" = 1,
@@ -3526,7 +3526,7 @@ export enum SnapMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Shape text orientation codes. @remarks Not implemented in the core text painter, which draws horizontal lines. */
+/** Codici di orientamento del testo delle forme. @remarks Non implementato nel rendering del testo del core, che disegna righe orizzontali. */
 export enum TextDirection {
 "horz" = 0,
 "vert" = 1,
@@ -3542,7 +3542,7 @@ export enum TextDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Texture positioning within a shape. @remarks Not implemented by the core shape painter. */
+/** Posizionamento della texture all'interno di una forma. @remarks Non implementato nel rendering delle forme del core. */
 export enum TextureFillAlignment {
 "topLeft" = 0,
 "top" = 1,
@@ -3560,7 +3560,7 @@ export enum TextureFillAlignment {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Texture reflection on either axis. @remarks Not implemented by the core shape painter. */
+/** Riflessione della texture su uno o entrambi gli assi. @remarks Non implementato nel rendering delle forme del core. */
 export enum TextureFillMirrorType {
 "none" = 0,
 "horizontal" = 1,
@@ -3573,7 +3573,7 @@ export enum TextureFillMirrorType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Shapes {
-/** Vertical text alignment codes for the shape text frame. @remarks Not implemented by the core text painter, which centers the text block vertically. */
+/** Codici di allineamento verticale del riquadro di testo della forma. @remarks Non implementato nel rendering del testo del core, che centra verticalmente il blocco di testo. */
 export enum VerticalAlign {
 "top" = 0,
 "middle" = 1,

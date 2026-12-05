@@ -6,7 +6,7 @@ const rangeOperationEnums = {
   Search: ['SearchFlags', 'SearchFoundFlags', 'SearchOrder'],
 };
 
-/** Collect search record and range-operation enum docs from the core implementation. */
+/** Raccoglie la documentazione dei record di ricerca e degli enum delle operazioni sugli intervalli dall'implementazione del core. */
 export function rangeOperationsContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   const sheets = 'GC.Spread.Sheets';

@@ -5,54 +5,54 @@ const { SheetArea } = GC.Spread.Sheets;
 const { SearchFoundFlags, SearchFlags, SearchOrder } = GC.Spread.Sheets.Search;
 
 /**
- * Configures a first-match cell search on a worksheet or workbook. Create an instance
- * rather than a plain object so the fields required by the scanner are initialized.
+ * Configura la ricerca della prima cella corrispondente in un foglio o workbook. Crea un'istanza
+ * anziché un oggetto semplice, così i campi necessari alla ricerca vengono inizializzati.
  * @example
  * const condition = new GC.Spread.Sheets.Search.SearchCondition();
  * condition.searchString = 'Total';
  * const result = sheet.search(condition);
  */
 export class SearchCondition {
-  /** First zero-based sheet index for workbook searches; -1 starts at the first sheet. */
+  /** Indice del primo foglio, a partire da zero, per le ricerche nel workbook; -1 parte dal primo foglio. */
   startSheetIndex = -1;
-  /** Last sheet index, inclusive; -1 uses the last sheet. An out-of-bounds window matches nothing. */
+  /** Indice dell'ultimo foglio, incluso; -1 usa l'ultimo foglio. Un intervallo fuori dai limiti non trova corrispondenze. */
   endSheetIndex = -1;
-  /** Empty or null strings match nothing. */
+  /** Le stringhe vuote o null non trovano corrispondenze. */
   searchString: string | null = null;
-  /** Combine SearchFlags with bitwise OR to configure text matching. */
+  /** Combina i SearchFlags con l'OR bit a bit per configurare la ricerca testuale. */
   searchFlags: number = SearchFlags.none;
   searchOrder: number = SearchOrder.zOrder;
-  /** Combine SearchFoundFlags to search more than one content type per cell. */
+  /** Combina i SearchFoundFlags per cercare più tipi di contenuto per cella. */
   searchTarget: number = SearchFoundFlags.cellText;
   sheetArea: number = SheetArea.viewport;
-  /** Inclusive zero-based starting row; -1 begins at row zero. */
+  /** Indice della riga iniziale, inclusa, a partire da zero; -1 parte dalla riga zero. */
   rowStart = -1;
-  /** Inclusive starting column on the starting row; later rows scan all columns. */
+  /** Colonna iniziale inclusa, sulla riga di partenza; nelle righe successive vengono esaminate tutte le colonne. */
   columnStart = -1;
-  /** @remarks Not implemented as an upper scan bound. */
+  /** @remarks Non implementato come limite superiore della ricerca. */
   rowEnd = -1;
-  /** @remarks Not implemented as an upper scan bound. */
+  /** @remarks Non implementato come limite superiore della ricerca. */
   columnEnd = -1;
-  /** Required numeric field; the scan uses rowStart instead and does not update this field. */
+  /** Campo numerico obbligatorio; la ricerca usa invece rowStart e non aggiorna questo campo. */
   findBeginRow = -1;
-  /** Required numeric field; the scan uses columnStart instead and does not update this field. */
+  /** Campo numerico obbligatorio; la ricerca usa invece columnStart e non aggiorna questo campo. */
   findBeginColumn = -1;
 }
 
 /**
- * Describes the first matching cell, or a miss (indices -1, no matching flags and
- * null text). One cell can match multiple content targets.
+ * Descrive la prima cella corrispondente o l'assenza di risultati (indici -1, nessun flag corrispondente e
+ * testo null). Una cella può corrispondere a più tipi di contenuto.
  */
 export class SearchResult {
-  /** Zero-based column of the match; -1 when absent. */
+  /** Indice della colonna della corrispondenza, a partire da zero; -1 se assente. */
   foundColumnIndex = -1;
-  /** Zero-based row of the match; -1 when absent. */
+  /** Indice della riga della corrispondenza, a partire da zero; -1 se assente. */
   foundRowIndex = -1;
-  /** Bitwise union of the requested content types that matched the cell. */
+  /** OR bit a bit dei tipi di contenuto richiesti che hanno trovato corrispondenza nella cella. */
   searchFoundFlag: number = SearchFoundFlags.none;
-  /** Zero-based sheet index for a workbook match; always -1 for a worksheet search. */
+  /** Indice del foglio della corrispondenza nel workbook, a partire da zero; sempre -1 per la ricerca in un foglio. */
   foundSheetIndex = -1;
-  /** Full matching content of the highest matching target bit, not just the query substring. */
+  /** Contenuto completo corrispondente al bit più alto tra i tipi cercati che hanno trovato corrispondenza, non solo la sottostringa cercata. */
   foundString: unknown = null;
 }
 

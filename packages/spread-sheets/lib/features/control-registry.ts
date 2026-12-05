@@ -11,16 +11,19 @@ export const controls = new WeakMap<HTMLElement, object>();
 export function hostElement(host: HTMLElement | string): HTMLElement { const element = typeof host === 'string' ? document.getElementById(host) : host; if (!element) throw new Error('Control host not found'); return element; }
 
 /**
- * Looks up a registered DOM control by exact host element or element id.
- * FormulaTextBox, NameBox and StatusBar share this registry without type filtering;
- * an existing unregistered element returns undefined.
- * @throws If a string id does not resolve to an element.
+ * Cerca un controllo DOM registrato per l'esatto elemento host o per il suo id.
+ * FormulaTextBox, NameBox e StatusBar condividono questo registro senza filtro per tipo;
+ * un elemento esistente ma non registrato restituisce undefined.
+ * @param {HTMLElement | string} host - Elemento host o suo id.
+ * @returns {T | undefined} - Il controllo registrato o undefined se assente.
+ * @throws se l'id di tipo stringa non corrisponde a un elemento.
  */
 export function findControl<T>(host: HTMLElement | string): T | undefined { return controls.get(hostElement(host)) as T | undefined; }
 
 /**
- * Finds a workbook by its exact registered host element or id, never by a descendant.
- * @returns The first registered workbook, null after destruction, or undefined for an unknown host.
+ * Cerca un workbook per l'esatto elemento host registrato o per il suo id, mai per un discendente.
+ * @param {HTMLElement | string} host - Elemento host o suo id.
+ * @returns {object | null | undefined} - Il primo workbook registrato, null dopo la distruzione o undefined per un host sconosciuto.
  */
 export function findSheetControl(host: HTMLElement | string): object | null | undefined {
   if (typeof host === 'string') {
