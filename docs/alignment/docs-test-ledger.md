@@ -197,3 +197,13 @@ Decisione del supervisore 2026-12-05 00:50: autorizzata esclusivamente la traduz
 | `command-contract-docs.test.ts` | 4 | «Numeric keyboard codes» → «Codici numerici dei tasti»; «Begins recording cell changes» → «Avvia la registrazione delle modifiche alle celle»; «Catalog of common event names» → «Catalogo dei nomi degli eventi comuni»; «Names used when binding handlers» → «Nomi usati per registrare gli handler» |
 
 Nessun test aggiunto, rimosso, saltato o indebolito; core 6.877 test passati, 1 skip preesistente invariato.
+
+## STD-11 / ripasso italiano — tranche 4
+
+Decisione del supervisore 2026-12-05 00:50: tradotte esclusivamente le tre attese letterali di `packages/spread-sheets/test/validation-contract-docs.test.ts`.
+
+| File | Stringhe | Prima → dopo |
+| --- | ---: | --- |
+| `validation-contract-docs.test.ts` | 3 | «A reusable cell validation rule» → «Regola di validazione riutilizzabile per le celle»; «Relation evaluation currently combines both children with AND» → «la valutazione delle relazioni combina sempre le due condizioni con AND»; «notBetween currently builds the same inclusive interval» → «notBetween costruisce attualmente lo stesso intervallo inclusivo» |
+
+Verificata l'identità del file precedente dopo la sola sostituzione delle tre stringhe: numero di test, selettori, verifiche di presenza/contenuto, confronto AST e altre asserzioni invariati. Nessun test aggiunto, rimosso, saltato o indebolito; core 6.877 test passati, 1 skip preesistente invariato.

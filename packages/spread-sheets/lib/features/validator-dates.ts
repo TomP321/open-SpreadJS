@@ -5,12 +5,13 @@ import { setType } from './validator-factory.ts';
 
 
 /**
- * Builds a date constraint accepting Date objects, spreadsheet serial dates or ISO date text.
- * @param typeOperator Member of ConditionalFormatting.ComparisonOperators.
- * @param v1 First date operand.
- * @param v2 Upper date bound for interval comparisons.
- * @remarks Partial: notBetween currently builds the same inclusive interval as between;
- * single-operand comparison codes are mapped to the internal date operator table.
+ * Crea un vincolo sulle date che accetta oggetti Date, date seriali del foglio di calcolo o stringhe di data ISO.
+ * @param {number} typeOperator - Valore di ConditionalFormatting.ComparisonOperators.
+ * @param {unknown} v1 - Primo operando di data.
+ * @param {unknown} [v2] - Limite superiore di data per i confronti per intervallo.
+ * @returns {DefaultDataValidator} - Il validatore di date.
+ * @remarks Parziale: notBetween costruisce attualmente lo stesso intervallo inclusivo di between;
+ * i codici dei confronti a operando singolo sono mappati sulla tabella interna degli operatori di data.
  */
 export function createDateValidator(typeOperator: number, v1: unknown, v2?: unknown): DefaultDataValidator {
   const condition = dateCondition(typeOperator, v1, v2);
@@ -30,12 +31,13 @@ function dateCondition(typeOperator: number, v1: unknown, v2: unknown): Conditio
   return new Condition(5, { compareType: dateOp[typeOperator] ?? typeOperator, expected: v1 });
 }
 /**
- * Compares time-of-day fractions, accepting Date values or numeric spreadsheet serials.
- * @param typeOperator Member of ConditionalFormatting.ComparisonOperators.
- * @param v1 First time operand.
- * @param v2 Upper time bound for interval comparisons.
- * @remarks Partial: notBetween currently behaves like between; single-comparison
- * boundary semantics are not fully verified.
+ * Confronta le frazioni di giorno per gli orari, accettando valori Date o seriali numerici del foglio di calcolo.
+ * @param {number} typeOperator - Valore di ConditionalFormatting.ComparisonOperators.
+ * @param {unknown} v1 - Primo operando di orario.
+ * @param {unknown} [v2] - Limite superiore di orario per i confronti per intervallo.
+ * @returns {DefaultDataValidator} - Il validatore di orari.
+ * @remarks Parziale: notBetween si comporta attualmente come between; il comportamento agli
+ * estremi dei confronti singoli non è stato verificato completamente.
  */
 export function createTimeValidator(typeOperator: number, v1: unknown, v2?: unknown): DefaultDataValidator {
   // TASK 134 (battery 5 `createTimeValidator` JSON + trial between measurement): the trial stores

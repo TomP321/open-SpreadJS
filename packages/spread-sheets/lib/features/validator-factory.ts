@@ -10,26 +10,26 @@ export function setType(validator: DefaultDataValidator, type: number, condition
   return validator;
 }
 /**
- * Accepts choices from a literal list string.
- * @param source Comma-separated choices; surrounding whitespace is trimmed.
- * @returns A list validator with blank values allowed and its dropdown enabled by default.
+ * Accetta valori da una stringa che contiene un elenco letterale.
+ * @param {string} source - Valori separati da virgole; gli spazi iniziali e finali vengono rimossi.
+ * @returns {DefaultDataValidator} - Il validatore di elenco, con valori vuoti ammessi e menu a discesa abilitato di default.
  */
 export function createListValidator(source: string): DefaultDataValidator {
   return setType(new DefaultDataValidator(), Criteria.list, Condition.fromSource(source));
 }
 /**
- * Resolves allowed choices from a worksheet range or formula, with an optional leading =.
- * @param formula Range address (e.g. "$A$1:$A$3") or formula expression.
- * @returns A list validator; pass the worksheet to getValidList or isValid.
+ * Ricava i valori ammessi da un intervallo del foglio o da una formula, con prefisso = facoltativo.
+ * @param {string} formula - Indirizzo dell’intervallo (es. "$A$1:$A$3") o espressione di formula.
+ * @returns {DefaultDataValidator} - Il validatore di elenco; passa il foglio di lavoro a getValidList o isValid.
  */
 export function createFormulaListValidator(formula: string): DefaultDataValidator {
   const normalized = formula.startsWith('=') ? formula.slice(1) : formula;
   return setType(new DefaultDataValidator(), Criteria.list, Condition.fromFormula(normalized));
 }
 /**
- * Uses a worksheet formula as a truth test, rather than comparing the supplied candidate.
- * @param formula Expression evaluated at the validation base cell; a leading = is optional.
- * @returns A custom validator that rejects false, error or failed evaluation results.
+ * Usa il risultato booleano di una formula del foglio, anziché confrontare il valore fornito.
+ * @param {string} formula - Espressione valutata nella cella di base della validazione; il prefisso = è facoltativo.
+ * @returns {DefaultDataValidator} - Il validatore personalizzato, che rifiuta risultati false, errori o valutazioni non riuscite.
  */
 export function createFormulaValidator(formula: string): DefaultDataValidator {
   const normalized = formula.startsWith('=') ? formula.slice(1) : formula;

@@ -5,12 +5,13 @@ import { setType } from './validator-factory.ts';
 
 
 /**
- * Builds a numeric constraint, accepting decimal values unless whole numbers are requested.
- * @param typeOperator Member of ConditionalFormatting.ComparisonOperators.
- * @param v1 First comparison operand.
- * @param v2 Second operand for interval operators; between includes the endpoints.
- * @param isIntegerValue Require integer candidates when true.
- * @remarks notBetween is partial: the relation evaluator currently uses AND, not OR.
+ * Crea un vincolo numerico che accetta valori decimali, a meno che non siano richiesti numeri interi.
+ * @param {number} typeOperator - Valore di ConditionalFormatting.ComparisonOperators.
+ * @param {unknown} v1 - Primo operando del confronto.
+ * @param {unknown} [v2] - Secondo operando per gli operatori di intervallo; between include gli estremi.
+ * @param {boolean | undefined} [isIntegerValue] - Se true, richiede valori interi.
+ * @returns {DefaultDataValidator} - Il validatore numerico.
+ * @remarks Parziale: per notBetween il valutatore delle relazioni usa attualmente AND, non OR.
  */
 export function createNumberValidator(
   typeOperator: number,
@@ -41,11 +42,12 @@ function numberCondition(typeOperator: number, v1: unknown, v2: unknown, integer
   });
 }
 /**
- * Compares the length of the candidate converted to text (JavaScript UTF-16 code units).
- * @param typeOperator Member of ConditionalFormatting.ComparisonOperators.
- * @param v1 First length operand.
- * @param v2 Second operand for interval operators.
- * @remarks notBetween is partial because relation evaluation currently uses AND.
+ * Confronta la lunghezza del valore convertito in testo (unità di codice UTF-16 di JavaScript).
+ * @param {number} typeOperator - Valore di ConditionalFormatting.ComparisonOperators.
+ * @param {unknown} v1 - Primo operando di lunghezza.
+ * @param {unknown} [v2] - Secondo operando per gli operatori di intervallo.
+ * @returns {DefaultDataValidator} - Il validatore della lunghezza del testo.
+ * @remarks Parziale: notBetween non è completo perché la valutazione delle relazioni usa attualmente AND.
  */
 export function createTextLengthValidator(typeOperator: number, v1: unknown, v2?: unknown): DefaultDataValidator {
   if (typeOperator === Comparison.between || typeOperator === Comparison.notBetween) {

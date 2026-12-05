@@ -29,7 +29,7 @@ const conditionSources = {
   TextCompareType: 'generated/enums.ts',
 };
 
-/** Original declaration documentation for validators and shared conditions. */
+/** Documentazione originale delle dichiarazioni dei validatori e delle condizioni condivise. */
 export function validationContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [namespace, sources] of Object.entries({

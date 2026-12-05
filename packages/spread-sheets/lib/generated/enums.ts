@@ -1411,7 +1411,7 @@ export enum BarDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Selects the background or foreground style color when evaluating a color condition. */
+/** Seleziona il colore di sfondo o di primo piano dello stile nella valutazione di una condizione sul colore. */
 export enum ColorCompareType {
 "backgroundColor" = 0,
 "foregroundColor" = 1,
@@ -1422,7 +1422,7 @@ export enum ColorCompareType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Operators for value and length constraints; interval comparisons are represented by two child predicates. */
+/** Operatori per i vincoli su valori e lunghezze; i confronti per intervallo sono rappresentati da due predicati figli. */
 export enum ComparisonOperators {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1440,8 +1440,8 @@ export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
 /**
- * Selects how a Condition evaluates its candidate.
- * @remarks uniqueCondition is not implemented by the standalone predicate evaluator.
+ * Determina come una Condition valuta il valore da verificare.
+ * @remarks Non implementato: uniqueCondition nel valutatore del predicato isolato.
  */
 export enum ConditionType {
 "relationCondition" = 0,
@@ -1465,8 +1465,8 @@ export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
 /**
- * Metadata describing custom-condition operands.
- * @remarks Only formula predicates are evaluated by this path; the other categories are not separate predicate implementations.
+ * Metadati che descrivono gli operandi delle condizioni personalizzate.
+ * @remarks Parziale: questo percorso valuta solo i predicati basati su formule; le altre categorie non hanno implementazioni distinte dei predicati.
  */
 export enum CustomValueType {
 "empty" = 0,
@@ -1496,7 +1496,7 @@ export enum DataBarAxisPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Comparison codes for date and time conditions; date predicates compare UTC days unless precision is enabled. */
+/** Codici di confronto per condizioni su date e orari; i predicati sulle date confrontano i giorni UTC salvo abilitazione della precisione. */
 export enum DateCompareType {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1540,7 +1540,7 @@ export enum DateOccurringType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Single-operand equality and ordering codes used by value predicates. */
+/** Codici di uguaglianza e ordinamento a operando singolo usati dai predicati sui valori. */
 export enum GeneralComparisonOperators {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -1602,8 +1602,8 @@ export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
 /**
- * Combines child conditions.
- * @remarks Partial: relation evaluation currently always uses AND.
+ * Combina le condizioni figlie.
+ * @remarks Parziale: la valutazione delle relazioni usa attualmente sempre AND.
  */
 export enum LogicalOperators {
 "or" = 0,
@@ -1615,7 +1615,7 @@ export enum LogicalOperators {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Zero-based calendar quarters, with quarter1 covering January through March. */
+/** Trimestri di calendario con indice da zero: quarter1 copre il periodo da gennaio a marzo. */
 export enum QuarterType {
 "quarter1" = 0,
 "quarter2" = 1,
@@ -1677,7 +1677,7 @@ export enum ScaleValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace ConditionalFormatting {
-/** Text predicate operators for equality, prefix, suffix and substring matching. */
+/** Operatori dei predicati testuali: uguaglianza, prefisso, suffisso e ricerca di sottostringhe. */
 export enum TextCompareType {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -2181,7 +2181,7 @@ export enum ValueScaleType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
-/** The category of constraint recorded by a data validator, from unrestrained input to a custom formula. */
+/** Categoria del vincolo memorizzato da un validatore dati, dall’input senza restrizioni alla formula personalizzata. */
 export enum CriteriaType {
 "anyValue" = 0,
 "wholeNumber" = 1,
@@ -2199,8 +2199,8 @@ export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
 /**
- * Codes for resolving a validation alert.
- * @remarks The core edit command does not consume these result codes to select a retry or force-apply flow.
+ * Codici per gestire un avviso di validazione.
+ * @remarks Parziale: il comando di modifica del core non usa questi codici di esito per scegliere se riprovare o forzare l’applicazione.
  */
 export enum DataValidationResult {
 "forceApply" = 0,
@@ -2213,7 +2213,7 @@ export enum DataValidationResult {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
-/** Severity for invalid value edits: stop and warning reject, information allows the edit with a validation event. */
+/** Gravità delle modifiche con valori non validi: stop e warning rifiutano la modifica, information la consente generando un evento di validazione. */
 export enum ErrorStyle {
 "stop" = 0,
 "warning" = 1,
@@ -2225,7 +2225,7 @@ export enum ErrorStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
-/** Placement of invalid-value icons; outsideLeft and outsideRight currently place the icon just inside the corresponding cell edge. */
+/** Posizionamento delle icone dei valori non validi; outsideLeft e outsideRight collocano attualmente l’icona appena all’interno del bordo corrispondente della cella. */
 export enum HighlightPosition {
 "topLeft" = 0,
 "topRight" = 1,
@@ -2240,7 +2240,7 @@ export enum HighlightPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataValidation {
-/** Shapes used by the canvas to mark invalid cells when workbook highlightInvalidData is enabled. */
+/** Forme usate dal canvas per segnalare le celle non valide quando highlightInvalidData è abilitato sul workbook. */
 export enum HighlightType {
 "circle" = 0,
 "dogEar" = 1,

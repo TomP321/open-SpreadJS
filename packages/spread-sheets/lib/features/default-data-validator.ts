@@ -13,9 +13,9 @@ function defaultHighlight(): string {
 }
 
 /**
- * A reusable cell validation rule, including optional edit messages and invalid-value highlighting.
- * Attach a factory-created instance to a cell with Worksheet.setDataValidator.
- * Direct value writes are not blocked by validation; check the candidate with isValid.
+ * Regola di validazione riutilizzabile per le celle, con messaggi opzionali di modifica ed evidenziazione dei valori non validi.
+ * Associa alla cella un’istanza creata da una factory tramite Worksheet.setDataValidator.
+ * La validazione non blocca le scritture dirette dei valori: verifica il valore da inserire con isValid.
  * @example
  * const dv = GC.Spread.Sheets.DataValidation.createListValidator('open,closed');
  * sheet.setDataValidator(0, 0, dv);
@@ -54,7 +54,7 @@ export class DefaultDataValidator {
     const value: unknown = condition.compareType();
     return typeof value === 'number' ? value : 0;
   }
-  /** Reads the operator inferred from the condition or stores a metadata override; setting it does not rebuild the predicate. */
+  /** Legge l’operatore ricavato dalla condizione o ne memorizza uno diverso nei metadati; impostarlo non ricostruisce il predicato. */
   comparisonOperator(value?: number): number | this {
     if (value === undefined) {
       if (this.comparisonOperatorValue !== undefined) return this.comparisonOperatorValue;
@@ -74,7 +74,7 @@ export class DefaultDataValidator {
     this.comparisonOperatorValue = value;
     return this;
   }
-  /** Accepts null, undefined and empty strings without testing the predicate; enabled by default. */
+  /** Accetta null, undefined e stringhe vuote senza valutare il predicato; abilitato di default. */
   ignoreBlank(value?: boolean): boolean | this {
     if (value === undefined) return this.ignoreBlankValue;
     this.ignoreBlankValue = !!value;
@@ -86,7 +86,7 @@ export class DefaultDataValidator {
     this.dropdownValue = !!value;
     return this;
   }
-  /** On value edits, stop and warning reject invalid input; information permits the edit and reports an event. */
+  /** Durante la modifica dei valori, stop e warning rifiutano l’input non valido; information consente la modifica e genera un evento. */
   errorStyle(value?: number): number | this {
     if (value === undefined) return this.errorStyleValue;
     this.errorStyleValue = value;
@@ -112,7 +112,7 @@ export class DefaultDataValidator {
     this.inputMessageValue = value;
     return this;
   }
-  /** When false, invalid value edits are allowed without the rejection alert. */
+  /** Se false, consente le modifiche con valori non validi senza mostrare l’avviso di rifiuto. */
   showErrorMessage(value?: boolean): boolean | this {
     if (value === undefined) return this.showErrorMessageValue;
     this.showErrorMessageValue = !!value;
@@ -123,7 +123,7 @@ export class DefaultDataValidator {
     this.showInputMessageValue = !!value;
     return this;
   }
-  /** Stores a highlight object as JSON text; the getter parses it when possible. Enable highlightInvalidData on the workbook to paint it. */
+  /** Memorizza un oggetto di evidenziazione come testo JSON; il getter lo deserializza se possibile. Abilita highlightInvalidData sul workbook per visualizzarlo. */
   highlightStyle(style?: JsonRecord | string): JsonRecord | string | this {
     if (style === undefined) {
       try {
@@ -135,14 +135,14 @@ export class DefaultDataValidator {
     this.highlight = typeof style === 'string' ? style : JSON.stringify(style);
     return this;
   }
-  /** Includes the time in date comparisons instead of comparing only the UTC calendar day. */
+  /** Include l’ora nel confronto tra date anziché confrontare solo il giorno di calendario UTC. */
   preciseCompareDate(value?: boolean): boolean | this {
     if (value === undefined) return this.precise;
     this.precise = !!value;
     this.conditionValue?.preciseCompareDate(value);
     return this;
   }
-  /** Reads the first operand (formula list/custom sources retain a leading =); missing coordinates default to zero. */
+  /** Legge il primo operando (le sorgenti formula per elenco o validazione personalizzata mantengono il prefisso =); le coordinate omesse valgono zero. */
   value1(baseRow?: number, baseColumn?: number): unknown {
     const condition = this.conditionValue;
     if (!condition) return null;
@@ -152,13 +152,13 @@ export class DefaultDataValidator {
       return '=' + String(formula);
     return condition.getExpected(null, baseRow ?? 0, baseColumn ?? 0);
   }
-  /** Reads the second condition operand, falling back to value1 when none is stored. */
+  /** Legge il secondo operando della condizione, ripiegando su value1 quando non è memorizzato. */
   value2(baseRow?: number, baseColumn?: number): unknown {
     const item = this.conditionValue?.item2();
     if (item) return item.getExpected(null, baseRow ?? 0, baseColumn ?? 0);
     return this.value1(baseRow, baseColumn);
   }
-  /** Restores the default criteria, messages and highlight; does not clear the stored ranges or precision flag. */
+  /** Ripristina criteri, messaggi ed evidenziazione di default, senza cancellare gli intervalli memorizzati o il flag di precisione. */
   reset(): void {
     this.conditionValue = undefined;
     this.typeValue = Criteria.anyValue;
@@ -174,11 +174,11 @@ export class DefaultDataValidator {
     this.inputMessageValue = '';
     this.highlight = defaultHighlight();
   }
-  /** Resolves list choices using a worksheet evaluator and zero-based base coordinates. */
+  /** Ricava le opzioni dell’elenco usando un foglio di lavoro come valutatore e coordinate di base con indici da zero. */
   getValidList(evaluator: unknown, baseRow: number, baseColumn: number): unknown[] {
     return this.conditionValue?.getValidList(evaluator, baseRow, baseColumn) ?? [];
   }
-  /** Tests a candidate without writing it. Uses the worksheet as evaluator for formula-based conditions. */
+  /** Verifica un valore senza scriverlo. Usa il foglio di lavoro come valutatore per le condizioni basate su formule. */
   isValid(evaluator: unknown, baseRow: number, baseColumn: number, actual: unknown): boolean {
     if (this.typeValue === Criteria.anyValue) return true;
     if (this.ignoreBlankValue && (actual === null || actual === undefined || actual === '')) return true;

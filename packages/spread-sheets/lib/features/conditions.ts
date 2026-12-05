@@ -20,10 +20,10 @@ export type EvalHost = Worksheet;
 export { flattenValues } from './condition-list.ts';
 
 /**
- * A predicate shared by validation, filtering and conditional formatting. Its kind
- * selects the interpretation of the operands; formula evaluation uses a worksheet.
- * @remarks Relation evaluation currently combines both children with AND even when OR
- * is requested. Unsupported condition kinds (including uniqueCondition) return false.
+ * Predicato condiviso fra validazione, filtri e formattazione condizionale. Il tipo di
+ * condizione determina come interpretare gli operandi; le formule sono calcolate nel foglio di lavoro.
+ * @remarks Parziale: la valutazione delle relazioni combina sempre le due condizioni con AND,
+ * anche se si richiede OR. I tipi di condizione non supportati (tra cui uniqueCondition) restituiscono false.
  */
 export class Condition {
   /** Public constructor signature: (conditionType, args). */
@@ -58,11 +58,11 @@ export class Condition {
     this.filterRange_ = range;
   }
 
-  /** Builds a list condition from comma-separated literal choices, trimming each choice. */
+  /** Crea una condizione di elenco da valori letterali separati da virgole, rimuovendo gli spazi ai bordi di ciascun valore. */
   static fromSource(expected: string): Condition {
     return new Condition(ConditionType.areaCondition!, { expected });
   }
-  /** Builds a list condition whose values are resolved from a range or formula in the evaluator. */
+  /** Crea una condizione di elenco i cui valori sono ricavati da un intervallo o da una formula tramite il valutatore. */
   static fromFormula(formula: string): Condition {
     return new Condition(ConditionType.areaCondition!, { expected: '', formula: normalizeRuleFormula(formula) });
   }
@@ -103,7 +103,7 @@ export class Condition {
     return value;
   }
 
-  /** Reads or sets the operator for this condition kind; unset operators may read as undefined. */
+  /** Legge o imposta l’operatore del tipo di condizione; se non impostato può restituire undefined. */
   compareType(value?: number): number | this {
     if (value === undefined) return this.cmp!;
     this.cmp = value;
@@ -114,7 +114,7 @@ export class Condition {
     this.args.expected = value;
     return this;
   }
-  /** Reads or sets the normalized formula; a numeric first argument instead stores zero-based base coordinates. */
+  /** Legge o imposta la formula normalizzata; se il primo argomento è numerico memorizza invece le coordinate di base con indici da zero. */
   formula(formulaOrBaseRow?: string | number, baseColumn?: number): unknown {
     if (typeof formulaOrBaseRow === 'number') {
       this.baseRow_ = formulaOrBaseRow;
@@ -127,7 +127,7 @@ export class Condition {
     this.args.formula = normalizeRuleFormula(String(formulaOrBaseRow));
     return this;
   }
-  /** Accepts blank candidates immediately and propagates the setting to child conditions. */
+  /** Accetta subito i valori vuoti e propaga l’impostazione alle condizioni figlie. */
   ignoreBlank(value?: boolean): boolean | this {
     if (value === undefined) return this.ignoreBlank_;
     this.ignoreBlank_ = !!value;
@@ -146,13 +146,13 @@ export class Condition {
     this.wildCards_ = !!value;
     return this;
   }
-  /** Requests timestamp comparison rather than UTC calendar-day comparison for date conditions. */
+  /** Per le condizioni sulle date richiede il confronto del timestamp anziché del solo giorno di calendario UTC. */
   preciseCompareDate(value?: boolean): boolean | this {
     if (value === undefined) return this.precise_;
     this.precise_ = !!value;
     return this;
   }
-  /** In numeric conditions, compares blank candidates as zero when ignoreBlank is disabled. */
+  /** Nelle condizioni numeriche confronta i valori vuoti come zero quando ignoreBlank è disattivato. */
   treatNullValueAsZero(value?: boolean): boolean | this {
     if (value === undefined) return this.treatNullAsZero_;
     this.treatNullAsZero_ = !!value;
@@ -180,7 +180,7 @@ export class Condition {
     this.two?.ranges(value);
     return this;
   }
-  /** Clears operands, ranges and most comparison flags, but retains the condition kind, base coordinates and null-as-zero flag. */
+  /** Azzera operandi, intervalli e gran parte dei flag di confronto, mantenendo tipo di condizione, coordinate di base e flag null-as-zero. */
   reset(): void {
     this.args = {};
     this.cmp = undefined;
@@ -209,7 +209,7 @@ export class Condition {
     return conditionValidList.call(this, evaluator, baseRow, baseColumn);
   }
 
-  /** Tests the supplied candidate at zero-based base coordinates; formula predicates instead evaluate against the worksheet. */
+  /** Verifica il valore fornito alle coordinate di base con indici da zero; i predicati basati su formule usano invece il foglio di lavoro. */
   evaluate(evaluator: unknown, baseRow: number, baseColumn: number, actualObj: unknown): boolean {
     return evaluateCondition.call(this, evaluator, baseRow, baseColumn, actualObj);
   }
