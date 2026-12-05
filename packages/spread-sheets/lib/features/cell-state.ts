@@ -5,18 +5,18 @@ import type { Worksheet } from '../worksheet.ts';
 interface Entry { range: Range; state: number; style: Partial<Style>; area: number; owner?: string }
 
 /**
- * Stores conditional style overlays for ranges on a worksheet; use sheet.cellStates.
+ * Memorizza gli stili condizionali sovrapposti agli intervalli del foglio; usa sheet.cellStates.
  * @example
  * sheet.cellStates.add(new GC.Spread.Sheets.Range(0, 0, 1, 1),
  *   GC.Spread.Sheets.CellStatesType.hover, { backColor: 'yellow' });
- * @remarks Rendering handles hover, invalid value, readonly, edit, active and selected
- * states; dirty and invalidFormula are not evaluated by the renderer.
+ * @remarks Il rendering gestisce gli stati hover, invalid, readonly, edit, active e selected;
+ * dirty e invalidFormula non vengono valutati dal renderer.
  */
 export class CellStateManager {
   private entries: Entry[] = [];
   constructor(private sheet: Worksheet) {}
   _hasAny(): boolean { return this.entries.length > 0; }
-  /** Stores a copy of the style and zero-based range; area defaults to viewport (3). Invalidates paint. */
+  /** Memorizza una copia dello stile e dell'intervallo con indici a partire da 0; l'area di default è viewport (3). Invalida il rendering. */
   add(range: Range, state: number, style: Partial<Style>, area = 3): void {
     this.entries.push({ range: new Range(range.row, range.col, range.rowCount, range.colCount), state, style: clone(style), area });
     this.sheet._invalidate();
@@ -32,7 +32,7 @@ export class CellStateManager {
       style: clone(entry.style), state: entry.state,
     }));
   }
-  /** Subtracts the supplied range from entries in the specified area, preserving unaffected pieces; invalidates paint. */
+  /** Sottrae l'intervallo indicato dalle voci dell'area specificata, conservando le parti non coinvolte; invalida il rendering. */
   clear(range: Range, area = 3): void {
     this.entries = this.entries.flatMap(entry => {
       if (entry.area !== area) return [entry];

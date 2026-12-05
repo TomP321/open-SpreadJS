@@ -5,30 +5,30 @@ import type { JsonRecord } from '../serialization.ts';
 import { ItemListBase } from './cell-type-list-base.ts';
 
 /**
- * Draws radio options in a horizontal row; highlights options matching a label or zero-based index.
- * @remarks Clicks write one item value or label. Direction, flow, caption alignment,
- * spacing and row/column limits are stored but are not enforced by the painter.
+ * Disegna radio button in una riga orizzontale; evidenzia le opzioni corrispondenti a un'etichetta o a un indice a partire da 0.
+ * @remarks Al clic viene scritto il valore o l'etichetta di un elemento. Direzione, disposizione a flusso,
+ * allineamento delle etichette, spaziatura e limiti di righe/colonne vengono memorizzati ma non applicati dal renderer.
  */
 export class RadioButtonList extends ItemListBase {
   override typeName = '11';
 
-  /** Normalizes primitive items to text/value records and shallow-copies object entries. */
+  /** Normalizza gli elementi primitivi in record testo/valore e crea una copia superficiale degli oggetti. */
   override items(value?: unknown[]): unknown { return super.items(value); }
-  /** @remarks Stored direction; not enforced by this painter. */
+  /** @remarks Direzione memorizzata ma non applicata dal renderer. */
   override direction(value?: number): unknown { return super.direction(value); }
-  /** @remarks Stored option; does not control wrapping in this painter. */
+  /** @remarks Opzione memorizzata ma non usata dal renderer per il ritorno a capo. */
   override isFlowLayout(value?: boolean): unknown { return super.isFlowLayout(value); }
-  /** @remarks Stored column limit; not enforced by this painter. */
+  /** @remarks Limite di colonne memorizzato ma non applicato dal renderer. */
   override maxColumnCount(value?: number): unknown { return super.maxColumnCount(value); }
-  /** @remarks Stored row limit; not enforced by this painter. */
+  /** @remarks Limite di righe memorizzato ma non applicato dal renderer. */
   override maxRowCount(value?: number): unknown { return super.maxRowCount(value); }
-  /** @remarks Stored spacing; painter uses fixed spacing. */
+  /** @remarks Spaziatura memorizzata; il renderer usa una spaziatura fissa. */
   override itemSpacing(value?: JsonRecord): unknown { return super.itemSpacing(value); }
-  /** Size in pixels; zero selects the default. */
+  /** Dimensione in pixel; zero usa quella di default. */
   override boxSize(value?: number | string): unknown { return super.boxSize(value); }
-  /** @remarks Stored alignment; not applied by this painter. */
+  /** @remarks Allineamento memorizzato ma non applicato dal renderer. */
   override textAlign(value?: number): unknown { return super.textAlign(value); }
-  /** @remarks Partial: isFlowLayout is not serialized. */
+  /** @remarks Parziale: isFlowLayout non viene serializzato. */
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
     if (asRecord(this.props.items).length) result.items = clone(this.props.items);

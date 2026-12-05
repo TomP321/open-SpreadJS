@@ -5,37 +5,37 @@ import type { JsonRecord } from '../serialization.ts';
 import { ItemListBase } from './cell-type-list-base.ts';
 
 /**
- * Draws selectable text buttons in a horizontal row, highlighting matches by label or index.
- * @remarks Clicks write one value or label even in multiple-selection mode;
- * direction, wrapping, row/column limits and caption alignment are not enforced.
+ * Disegna pulsanti di testo selezionabili in una riga orizzontale, evidenziando le corrispondenze per etichetta o indice.
+ * @remarks Al clic viene scritto un solo valore o etichetta, anche in modalità di selezione multipla;
+ * direzione, ritorno a capo, limiti di righe/colonne e allineamento delle etichette non vengono applicati.
  */
 export class ButtonList extends ItemListBase {
   override typeName = '13';
 
-  /** Normalizes primitive items to text/value records and shallow-copies object entries. */
+  /** Normalizza gli elementi primitivi in record testo/valore e crea una copia superficiale degli oggetti. */
   override items(value?: unknown[]): unknown { return super.items(value); }
-  /** @remarks Stored direction; not enforced by this painter. */
+  /** @remarks Direzione memorizzata ma non applicata dal renderer. */
   override direction(value?: number): unknown { return super.direction(value); }
-  /** @remarks Stored option; does not control wrapping in this painter. */
+  /** @remarks Opzione memorizzata ma non usata dal renderer per il ritorno a capo. */
   override isFlowLayout(value?: boolean): unknown { return super.isFlowLayout(value); }
-  /** @remarks Stored column limit; not enforced by this painter. */
+  /** @remarks Limite di colonne memorizzato ma non applicato dal renderer. */
   override maxColumnCount(value?: number): unknown { return super.maxColumnCount(value); }
-  /** @remarks Stored row limit; not enforced by this painter. */
+  /** @remarks Limite di righe memorizzato ma non applicato dal renderer. */
   override maxRowCount(value?: number): unknown { return super.maxRowCount(value); }
-  /** Horizontal spacing in pixels; vertical spacing is stored but not applied. */
+  /** Spaziatura orizzontale in pixel; quella verticale viene memorizzata ma non applicata. */
   override itemSpacing(value?: JsonRecord): unknown { return super.itemSpacing(value); }
-  /** @remarks Stored size; button width is measured from text and padding. */
+  /** @remarks Dimensione memorizzata; la larghezza del pulsante viene calcolata dal testo e dal padding. */
   override boxSize(value?: number | string): unknown { return super.boxSize(value); }
-  /** @remarks Stored alignment; not applied by this painter. */
+  /** @remarks Allineamento memorizzato ma non applicato dal renderer. */
   override textAlign(value?: number): unknown { return super.textAlign(value); }
   private extra: JsonRecord = { selectedBackColor: 'rgb(227,119,0)', selectedForeColor: 'white', padding: '5', selectionMode: 0 };
   selectedBackColor(value?: string): unknown { return this.prop('__selectedBackColor', value) ?? this.extra.selectedBackColor; }
   selectedForeColor(value?: string): unknown { return this.prop('__selectedForeColor', value) ?? this.extra.selectedForeColor; }
-  /** Numeric text describing padding in pixels; other formats fall back to 5 pixels. */
+  /** Stringa numerica che indica il padding in pixel; per gli altri formati si usano 5 pixel. */
   padding(value?: string): unknown { return this.prop('padding', value) ?? this.extra.padding; }
-  /** @remarks Stored selection mode; the core click handler writes one item regardless of mode. */
+  /** @remarks Modalità di selezione memorizzata; al clic il core scrive un solo elemento indipendentemente dalla modalità. */
   selectionMode(value?: number): unknown { return this.prop('selectionMode', value); }
-  /** @remarks Partial: chosen foreground/background colors and some layout options are not serialized. */
+  /** @remarks Parziale: i colori del testo e dello sfondo scelti e alcune opzioni di layout non vengono serializzati. */
   override toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
     if (asRecord(this.props.items).length) result.items = clone(this.props.items);

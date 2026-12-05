@@ -15,11 +15,11 @@ import { groupShapePaintTo } from './shape-group-paint.ts';
 import { groupShapeToJSON, groupShapeApplyGroupJSON } from './shape-group-json.ts';
 
 /**
- * A drawing handle containing shapes, including nested groups.
- * Obtain it with sheet.shapes.group([...]); it replaces its members in the top-level list.
- * Moving a group translates all members; resizing scales their grouping-time layout, not any
- * later individual moves. Group flags are independent of member flags.
- * An empty group reports -1 for its box coordinates and dimensions.
+ * Oggetto grafico che contiene forme, inclusi gruppi annidati.
+ * Ottienilo con sheet.shapes.group([...]); sostituisce i suoi elementi nella lista di primo livello.
+ * Spostare un gruppo trasla tutti gli elementi; ridimensionarlo scala il layout al momento del raggruppamento,
+ * senza considerare spostamenti individuali successivi. I flag del gruppo sono indipendenti da quelli degli elementi.
+ * Un gruppo vuoto restituisce -1 per coordinate e dimensioni del suo rettangolo di ingombro.
  */
 export class GroupShape extends ShapeBase {
   private members: TopShape[] = [];
@@ -67,7 +67,7 @@ export class GroupShape extends ShapeBase {
   /** Internal: the collection that owns this handle (membership changes go through it). */
   _own(collection: ShapeCollection): void { this.collection = collection; }
 
-  /** Returns a shallow copy of the immediate members, including nested group handles. */
+  /** Restituisce una copia superficiale degli elementi diretti, inclusi gli oggetti dei gruppi annidati. */
   // The public member list reports Shape[] even when it contains specialized handles or groups.
   all(): Shape[] { return [...this.members] as Shape[]; }
   /** Internal union view of the members (nested groups included). */
@@ -79,8 +79,8 @@ export class GroupShape extends ShapeBase {
   }
 
   /**
-   * Remove a member from the group and, for a sheet-owned group, from the sheet.
-   * Use sheet.shapes.ungroup to release members back to the top level instead.
+   * Rimuove un elemento dal gruppo e, nel caso di un gruppo associato a un foglio, anche dal foglio.
+   * Usa invece sheet.shapes.ungroup per riportare gli elementi al primo livello.
    */
   remove(shape: ModelShape | GroupShape): void {
     groupShapeRemove(this, shape);
@@ -112,11 +112,11 @@ export class GroupShape extends ShapeBase {
     this._sheet?._view()?.schedule();
   }
 
-  /** Zero-based member stacking slot; missing members return -1 and setters return void. */
+  /** Indice di sovrapposizione dell'elemento a partire da 0; per elementi assenti restituisce -1, il setter restituisce void. */
   zIndex(shapeName: string, zIndex?: number): number | void {
     return groupShapeZIndex(this, shapeName, zIndex);
   }
-  /** Rotate each member in degrees; getter reads the first member (zero when empty), setter returns void. */
+  /** Ruota ogni elemento in gradi; il getter legge il primo (zero se il gruppo è vuoto), il setter restituisce void. */
   rotate(value?: number | string): number | void {
     return groupShapeRotate(this, value);
   }
@@ -126,9 +126,9 @@ export class GroupShape extends ShapeBase {
     for (const item of this.members) item.rotation(value);
     return this;
   }
-  /** Read the first member’s formula for the requested geometry path. */
+  /** Legge la formula del primo elemento per la proprietà della geometria richiesta. */
   getFormula(path: string): string | undefined { return this.members[0]?.getFormula(path); }
-  /** Apply the geometry formula to every member, not to the group frame itself. */
+  /** Applica la formula della geometria a ogni elemento, non al rettangolo del gruppo stesso. */
   setFormula(path: string, formula: string): void { for (const item of this.members) item.setFormula(path, formula); }
   /** Shape-kind probes the drawing pipeline asks of every `all()` entry; a group is none of them. */
   isCamera(): boolean { return false; }

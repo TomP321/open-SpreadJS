@@ -8,10 +8,10 @@ export interface ShapeLine { visible: boolean; color: string; width: number; das
 export interface ShapeHyperlink { url: string; tooltip?: string; target?: string }
 
 /**
- * A style record for drawing shapes with fill, line and text metadata.
- * Pass it to shape.style(...) to merge the specified fill and line properties.
- * @remarks Partial: the core paints basic fill and line settings; textEffect and textFrame
- * are not painted or included in the shape model JSON; shape.style() reads back only fill and line.
+ * Record di stile per le forme grafiche con metadati di riempimento, linea e testo.
+ * Passalo a shape.style(...) per unire le proprietà di riempimento e linea specificate.
+ * @remarks Parziale: il core disegna le impostazioni di base di riempimento e linea; textEffect e textFrame
+ * non vengono disegnati né inclusi nel JSON del modello della forma; shape.style() restituisce solo riempimento e linea.
  * @example
  * const style = new GC.Spread.Sheets.Shapes.ShapeStyle({ fill: { color: '#008080' } });
  * shape.style(style);
@@ -19,9 +19,9 @@ export interface ShapeHyperlink { url: string; tooltip?: string; target?: string
 export class ShapeStyle {
   fill: Partial<ShapeFill>;
   line: Partial<ShapeLine>;
-  /** Text decoration metadata, not interpreted by the core painter. */
+  /** Metadati di decorazione del testo, non interpretati dal renderer del core. */
   textEffect: JsonRecord;
-  /** Text layout metadata, not interpreted by the core painter. */
+  /** Metadati di layout del testo, non interpretati dal renderer del core. */
   textFrame: JsonRecord;
   constructor(style?: { fill?: Partial<ShapeFill>; line?: Partial<ShapeLine>; textEffect?: JsonRecord; textFrame?: JsonRecord }) {
     // Own fields, never constructor parameter properties: the GC surface installs fallback

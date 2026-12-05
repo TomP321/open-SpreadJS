@@ -24,7 +24,7 @@ const maskSources = {
   validatePattern: 'features/input-mask-validation.ts',
 };
 
-/** Collect comments for cell adornments, editor options and mask functions. */
+/** Raccoglie i JSDoc per le decorazioni delle celle, le opzioni degli editor e le funzioni delle maschere. */
 export function cellExtrasContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const name of enumNames) {

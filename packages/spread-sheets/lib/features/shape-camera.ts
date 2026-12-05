@@ -3,14 +3,14 @@ import { ShapeStyle } from './shape-style.ts';
 import { ModelShape } from './shape-model.ts';
 
 /**
- * A drawing linked to a cell range. Create with sheet.shapes.addCameraShape.
- * @remarks Partial: the live preview samples the current rendered canvas, not an independent
- * rendering of offscreen cells or another sheet.
+ * Oggetto grafico collegato a un intervallo di celle. Crealo con sheet.shapes.addCameraShape.
+ * @remarks Parziale: l'anteprima in tempo reale campiona il canvas attualmente disegnato, non esegue un rendering indipendente
+ * delle celle fuori dal viewport o di un altro foglio.
  */
 export class CameraShape extends ModelShape {
-  /** Cell reference string, such as "=Sheet1!$A$1:$B$2"; reads null when unset. */
+  /** Stringa di riferimento a celle, ad esempio "=Sheet1!$A$1:$B$2"; restituisce null se non impostata. */
   range(value?: string): string | null | this { return this.cellRange(value); }
-  /** Store a command name or callback. @remarks Partial: not dispatched by the core host or included in shape JSON. */
+  /** Memorizza il nome di un comando o una callback. @remarks Parziale: non viene invocato dal core né incluso nel JSON della forma. */
   doubleClickCommand(value?: string | ((...args: unknown[]) => unknown)): string | ((...args: unknown[]) => unknown) | this {
     // The command bag stores the public string or callback without normalization.
     if (value === undefined) return (this._shape2().doubleClickCommand as string | ((...args: unknown[]) => unknown)) ?? '';

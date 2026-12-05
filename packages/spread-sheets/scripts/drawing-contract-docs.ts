@@ -18,7 +18,7 @@ const shapeSources = {
   ShapeStyle: 'shape-style.ts',
 };
 
-/** Collect original docs for the floating-object and shape class declarations. */
+/** Raccoglie i JSDoc originali delle dichiarazioni delle classi di oggetti flottanti e forme. */
 export function drawingContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [namespace, sources] of Object.entries({ FloatingObjects: floatingSources, Shapes: shapeSources })) {

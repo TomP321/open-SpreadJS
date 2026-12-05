@@ -5,9 +5,9 @@ import { deserializeValue, type JsonRecord } from '../serialization.ts';
 import { Base } from './cell-type-base.ts';
 
 /**
- * Draws underlined link text using the cell value unless a label is configured.
- * @remarks Clicks open the worksheet hyperlink record or a recognized URL in the cell;
- * custom handlers, visited appearance and tooltip options are not applied by the core.
+ * Disegna il testo del link sottolineato usando il valore della cella, se non è configurata un'etichetta.
+ * @remarks I clic aprono il link registrato nel foglio o un URL riconosciuto nella cella;
+ * handler personalizzati, aspetto del link visitato e opzioni di tooltip non vengono applicati dal core.
  */
 export class HyperLink extends Base {
   override typeName = '8';
@@ -26,15 +26,15 @@ export class HyperLink extends Base {
   }
   text(value?: string): unknown { return this.prop('text', value); }
   linkColor(value?: string): unknown { return this.prop('linkColor', value); }
-  /** @remarks Stored color; drawing does not track visits. */
+  /** @remarks Colore memorizzato; il rendering non tiene traccia delle visite. */
   visitedLinkColor(value?: string): unknown { return this.prop('visitedLinkColor', value); }
-  /** @remarks Stored tooltip; no dedicated hover tooltip is drawn. */
+  /** @remarks Tooltip memorizzato; al passaggio del puntatore non viene disegnato un tooltip dedicato. */
   linkToolTip(value?: string): unknown { return this.prop('linkToolTip', value); }
-  /** @remarks Stored target code; click handling uses the worksheet hyperlink record instead. */
+  /** @remarks Codice di destinazione memorizzato; il clic usa invece il link registrato nel foglio. */
   target(value?: number): unknown { return this.prop('target', value); }
-  /** @remarks Stored flag; the core click handler does not consult it. */
+  /** @remarks Flag memorizzato ma non usato dal gestore dei clic del core. */
   activeOnClick(value?: boolean): unknown { return this.prop('activeOnClick', value); }
-  /** @remarks Stored callback; core navigation does not invoke it and JSON does not preserve the function. */
+  /** @remarks Callback memorizzata; la navigazione del core non la invoca e il JSON non conserva la funzione. */
   onClickAction(value?: (...args: unknown[]) => unknown): unknown { return this.prop('onClickAction', value); }
   override fromJSON(settings: unknown): void {
     const json = asRecord(deserializeValue(settings));

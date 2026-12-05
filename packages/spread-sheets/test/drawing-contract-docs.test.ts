@@ -20,9 +20,9 @@ it('publishes drawing class docs only at the qualified declarations and preserve
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(12);
   expect(documented.match(/\/\*\*/g)).toHaveLength(12);
-  expect(documented).toContain('A DOM overlay anchored above worksheet cells');
-  expect(documented).toContain('the live preview samples the current rendered canvas');
-  expect(documented).toContain('resizing scales their grouping-time layout');
+  expect(documented).toContain('Elemento DOM ancorato sopra le celle del foglio');
+  expect(documented).toContain('l\'anteprima in tempo reale campiona il canvas attualmente disegnato');
+  expect(documented).toContain('ridimensionarlo scala il layout al momento del raggruppamento');
   expect(documented).toContain('declare namespace GC.Spread.Sheets.CellTypes { class Picture {} }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

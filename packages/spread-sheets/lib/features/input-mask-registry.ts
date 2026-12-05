@@ -1,12 +1,15 @@
 type PatternMap = Map<string, string | null>;
 export const patterns: PatternMap = new Map();
-/** Returns a new list of registered names and patterns, omitting names removed with null. The registry is shared across workbooks. */
+/**
+ * Legge il registro delle maschere condiviso tra i workbook.
+ * @returns {{ name: string; pattern: string }[]} - Nuova lista di nomi e pattern registrati, esclusi i nomi rimossi con null.
+ */
 export function getNamedPatterns(): { name: string; pattern: string }[] { return [...patterns].filter((entry): entry is [string, string] => entry[1] !== null).map(([name, pattern]) => ({ name, pattern })); }
 /**
- * Read, register or remove a pattern in the shared mask registry.
- * @param name Name substituted in non-calendar mask patterns.
- * @param pattern Omit to read; pass a string to store it or null to remove it from the list.
- * @returns Stored string, null for a removed name, undefined for an unknown name or a write.
- * @remarks Registration does not validate the pattern; call validatePattern before using it.
+ * Legge, registra o rimuove un pattern nel registro condiviso delle maschere.
+ * @param {string} name - Nome sostituito nei pattern delle maschere non di calendario.
+ * @param {string | null | undefined} [pattern] - Omettilo per leggere; passa una stringa per memorizzarla o null per rimuoverla dalla lista.
+ * @returns {string | null | void} - Stringa memorizzata, null per un nome rimosso, undefined per un nome sconosciuto o in scrittura.
+ * @remarks La registrazione non valida il pattern; chiama validatePattern prima di usarlo.
  */
 export function namedPattern(name: string, pattern?: string | null): string | null | void { if (pattern === undefined) return patterns.get(name); if (pattern === null) patterns.set(name, null); else patterns.set(name, pattern); }

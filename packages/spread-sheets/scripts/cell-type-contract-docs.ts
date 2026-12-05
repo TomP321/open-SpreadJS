@@ -29,7 +29,7 @@ const sources = {
   CellStatesType: 'generated/enums.ts',
 };
 
-/** Collect original declaration comments for cell types and cell-state overlays. */
+/** Raccoglie i JSDoc originali delle dichiarazioni dei tipi di cella e degli stili sovrapposti per stato. */
 export function cellTypeContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [path, file] of Object.entries(sources)) {

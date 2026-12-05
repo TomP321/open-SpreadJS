@@ -31,15 +31,15 @@ export class CellRange {
   declare borderRadius: Accessor;
   declare borderRight: Accessor;
   declare borderTop: Accessor;
-  /** Configure painted buttons and their commands; a glyph does not itself perform an action. */
+  /** Configura i pulsanti disegnati e i relativi comandi; un simbolo da solo non esegue un'azione. */
   declare cellButtons: Accessor;
   declare cellPadding: Accessor;
   declare cellType: Accessor;
-  /** Configure corner folds and image decorations; corner positions can be combined as bit flags. */
+  /** Configura angoli ripiegati e immagini decorative; le posizioni degli angoli possono essere combinate come flag. */
   declare decoration: Accessor;
   declare diagonalDown: Accessor;
   declare diagonalUp: Accessor;
-  /** @remarks Partial: stores and serializes dropdown definitions without launching their editors. */
+  /** @remarks Parziale: memorizza e serializza le definizioni dei menu a discesa senza avviarne gli editor. */
   declare dropDowns: Accessor;
   declare font: Accessor;
   declare fontFamily: Accessor;
@@ -50,13 +50,13 @@ export class CellRange {
   declare formatter: Accessor;
   declare hAlign: Accessor;
   declare hidden: Accessor;
-  /** @remarks Partial: stores the requested input-method mode; does not change the browser IME. */
+  /** @remarks Parziale: memorizza la modalità IME richiesta; non modifica l'IME del browser. */
   declare imeMode: Accessor;
   declare isVerticalText: Accessor;
-  /** Configure alignment, visibility, font and margins of the cell watermark text. */
+  /** Configura allineamento, visibilità, font e margini del testo in filigrana della cella. */
   declare labelOptions: Accessor;
   declare locked: Accessor;
-  /** Configure the mask object (pattern and placeholder/literal options) used by the interactive editor; does not validate existing cell values. */
+  /** Configura l'oggetto maschera (pattern e opzioni dei segnaposto/caratteri letterali) usato dall'editor interattivo; non valida i valori già presenti nelle celle. */
   declare mask: Accessor;
   declare name: Accessor;
   declare parentName: Accessor;

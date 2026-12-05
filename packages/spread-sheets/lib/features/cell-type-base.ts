@@ -10,22 +10,22 @@ import { cellAutoFitHeight, cellAutoFitWidth } from './cell-type-autofit.ts';
 import { createCellEditor, setCellEditorValue, sizeCellEditor } from './cell-type-editor.ts';
 
 /**
- * Starting point for a custom cell renderer: override paintContent to draw a value
- * and the editor methods to handle its text representation.
- * @remarks The base input hooks return false or null; the grid dispatches built-in
- * interactions separately and does not automatically invoke every custom hook.
+ * Classe base per un renderer di cella personalizzato: ridefinisci paintContent per disegnare il valore
+ * e i metodi dell'editor per gestirne la rappresentazione testuale.
+ * @remarks Gli hook di input della classe base restituiscono false o null; la griglia gestisce separatamente
+ * le interazioni predefinite e non invoca automaticamente tutti gli hook personalizzati.
  */
 export class Base {
-  /** String identifier used by the cell-type JSON registry; not a display label. */
+  /** Identificatore testuale usato dal registro JSON dei tipi di cella; non è un'etichetta da mostrare. */
   typeName = '0';
   constructor() {}
-  /** Creates a content-editable div; requires a DOM. */
+  /** Crea un div modificabile (contenteditable); richiede il DOM. */
   createEditorElement(_context?: unknown): HTMLElement {
     return createCellEditor();
   }
-  /** @remarks No-op extension hook; override to perform activation work. */
+  /** @remarks Hook di estensione senza effetti; ridefiniscilo per gestire l'attivazione. */
   activateEditor(_editorContext: HTMLElement, _cellStyle: Style, _cellRect: CellRect, _context?: unknown): void {}
-  /** @remarks No-op extension hook; override to perform cleanup. */
+  /** @remarks Hook di estensione senza effetti; ridefiniscilo per liberare le risorse. */
   deactivateEditor(_editorContext: HTMLElement, _context?: unknown): void {}
   focus(editorContext: HTMLElement, _context?: unknown): void {
     editorContext.focus();
@@ -46,11 +46,11 @@ export class Base {
   fromJSON(settings: unknown): void {
     if (settings && typeof settings === 'object') for (const [key, value] of Object.entries(asRecord(settings))) if (key !== 'typeName') asRecord(this)[key] = deserializeValue(value);
   }
-  /** Estimates height in pixels from line count, font size and zoom multiplier. */
+  /** Stima l'altezza in pixel dal numero di righe, dalla dimensione del font e dal fattore di zoom. */
   getAutoFitHeight(_value: unknown, text: string, cellStyle: Style, zoomFactor: number): number {
     return cellAutoFitHeight(text, cellStyle, zoomFactor);
   }
-  /** Estimates text width in pixels using canvas measurement and a zoom multiplier. */
+  /** Stima la larghezza del testo in pixel tramite la misura su canvas e il fattore di zoom. */
   getAutoFitWidth(_value: unknown, text: string, cellStyle: Style, zoomFactor: number): number {
     return cellAutoFitWidth(text, cellStyle, zoomFactor);
   }
@@ -65,47 +65,47 @@ export class Base {
     // Custom editors may expose input-like members even on a generic HTMLElement.
     (editorContext as HTMLInputElement).select?.();
   }
-  /** Returns the supplied rectangle unchanged (pixel coordinates). */
+  /** Restituisce il rettangolo ricevuto senza modificarlo (coordinate in pixel). */
   updateEditor(_editorContext: HTMLElement, _cellStyle: Style, cellRect: CellRect): CellRect {
     return cellRect;
   }
-  /** Applies pixel bounds to the DOM editor. */
+  /** Applica all'editor DOM le dimensioni e la posizione in pixel. */
   updateEditorContainer(editorContext: HTMLElement, editorBounds: CellRect, _cellStyle: Style): void {
     sizeCellEditor(editorContext, editorBounds);
   }
-  /** @remarks Not implemented: no IME configuration is applied. */
+  /** @remarks Non implementato: non viene applicata alcuna configurazione IME. */
   updateImeMode(_editorContext: HTMLElement, _imeMode: number, _context?: unknown): void {}
-  /** Returns true by default; does not configure the browser IME. */
+  /** Restituisce true di default; non configura l'IME del browser. */
   isImeAware(_context?: unknown): boolean {
     return true;
   }
-  /** Returns false by default so the host can handle the key. */
+  /** Restituisce false di default per consentire al contenitore di gestire il tasto. */
   isReservedKey(_event: KeyboardEvent, _context?: unknown): boolean {
     return false;
   }
-  /** Compares the values by Object.is semantics, not deep equality. */
+  /** Confronta i valori secondo la semantica di Object.is, senza confronto profondo. */
   isEditingValueChanged(oldValue: unknown, newValue: unknown, _context?: unknown): boolean {
     return !Object.is(oldValue, newValue);
   }
-  /** Returns false by default; override for custom input handling. */
+  /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
   processKeyDown(_event: KeyboardEvent, _context?: unknown): boolean { return false; }
-  /** Returns false by default; override for custom input handling. */
+  /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
   processKeyUp(_event: KeyboardEvent, _context?: unknown): boolean { return false; }
-  /** Returns false by default; override for custom input handling. */
+  /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
   processMouseDown(_hitInfo: unknown): boolean { return false; }
-  /** Returns false by default; override for custom input handling. */
+  /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
   processMouseEnter(_hitInfo: unknown): boolean { return false; }
-  /** Returns false by default; override for custom input handling. */
+  /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
   processMouseLeave(_hitInfo: unknown): boolean { return false; }
-  /** Returns false by default; override for custom input handling. */
+  /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
   processMouseMove(_hitInfo: unknown): boolean { return false; }
-  /** Returns false by default; override for custom input handling. */
+  /** Restituisce false di default; ridefiniscilo per gestire eventi di input personalizzati. */
   processMouseUp(_hitInfo: unknown): boolean { return false; }
-  /** Returns null by default; custom types may override to describe a hit. */
+  /** Restituisce null di default; i tipi personalizzati possono ridefinirlo per descrivere il punto colpito. */
   getHitInfo(_x: number, _y: number, _cellStyle: Style, _cellRect: CellRect, _context?: unknown): unknown {
     return null;
   }
-  /** Draws within the supplied canvas rectangle in pixels by delegating to paintContent. */
+  /** Disegna nel rettangolo del canvas indicato in pixel, delegando a paintContent. */
   paint(
     ctx: CanvasRenderingContext2D,
     value: unknown,
@@ -132,7 +132,7 @@ export class Base {
     const text = this.format(value, (style.formatter as string) ?? 'General');
     paintCellText(ctx, text, x, y, w, h, style);
   }
-  /** Copies enumerable non-function fields and the type identifier for serialization. */
+  /** Copia i campi enumerabili non di tipo funzione e l'identificatore del tipo per la serializzazione. */
   toJSON(): JsonRecord {
     const result: JsonRecord = { typeName: this.typeName };
     for (const [key, value] of Object.entries(this))

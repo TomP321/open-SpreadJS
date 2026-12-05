@@ -229,3 +229,15 @@ Decisione del supervisore 2026-12-05 00:50: tradotte esclusivamente le sei attes
 | `comment-contract-docs.test.ts` | 2 | «Sparse collection of classic notes» → «Raccolta sparsa di note classiche»; «incremental paging is not implemented» → «la paginazione incrementale non è implementata» |
 
 Verificata l'identità dei tre file rispetto a HEAD dopo la sola sostituzione delle sei stringhe: numero di test, selettori, verifiche di presenza/contenuto, confronto AST e altre asserzioni invariati. Nessun test aggiunto, rimosso, saltato o indebolito.
+
+## STD-11 / ripasso italiano — tranche 9–11
+
+Decisione del supervisore 2026-12-05 00:50: tradotte esclusivamente le otto attese letterali nei test documentali sotto `packages/spread-sheets/test/`.
+
+| File | Stringhe | Prima → dopo |
+| --- | ---: | --- |
+| `cell-type-contract-docs.test.ts` | 3 | «Button-list selection mode» → «Codici della modalità di selezione della lista di pulsanti»; «no upload, preview, download» → «non sono implementati caricamento, anteprima, download»; «dirty and invalidFormula are not evaluated» → «dirty e invalidFormula non vengono valutati» |
+| `cell-extras-contract-docs.test.ts` | 2 | «the picker does not open automatically» → «il selettore non si apre automaticamente»; «Registration does not validate the pattern» → «La registrazione non valida il pattern» |
+| `drawing-contract-docs.test.ts` | 3 | «A DOM overlay anchored above worksheet cells» → «Elemento DOM ancorato sopra le celle del foglio»; «the live preview samples the current rendered canvas» → «l'anteprima in tempo reale campiona il canvas attualmente disegnato»; «resizing scales their grouping-time layout» → «ridimensionarlo scala il layout al momento del raggruppamento» |
+
+Verificata l'identità dei tre file rispetto a HEAD dopo la sola sostituzione delle otto stringhe: numero di test, selettori, verifiche di presenza/contenuto, confronto AST e altre asserzioni invariati. Nessun test aggiunto, rimosso, saltato o indebolito.

@@ -18,8 +18,8 @@ it('publishes cell-adornment, editor and mask documentation without changing syn
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(19);
   expect(documented.match(/\/\*\*/g)).toHaveLength(19);
-  expect(documented).toContain('the picker does not open automatically');
-  expect(documented).toContain('Registration does not validate the pattern');
+  expect(documented).toContain('il selettore non si apre automaticamente');
+  expect(documented).toContain('La registrazione non valida il pattern');
   expect(documented).toContain('declare namespace Other { enum ButtonPosition {} function validatePattern(): void; }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

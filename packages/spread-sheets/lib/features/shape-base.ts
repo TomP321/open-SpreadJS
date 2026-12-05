@@ -13,12 +13,12 @@ import { shapeBaseBaseJSON, shapeBaseApplyBaseJSON } from './shape-base-json.ts'
 import { shapeBaseToImageSrc } from './shape-base-snapshot.ts';
 
 /**
- * Shared placement and behavior of drawing handles, including groups.
- * Geometry uses unzoomed sheet pixels; anchors use zero-based row/column indices and pixel offsets.
- * Moving a start anchor preserves size; moving an end anchor changes it. Offsets are stored as supplied
- * but capped at the cell size when computing pixels; positions outside the sheet are clamped.
- * Negative dimensions are retained by direct setters.
- * Formulas are supported for x, y, width and height only.
+ * Classe base per il posizionamento e il comportamento degli oggetti grafici, inclusi i gruppi.
+ * La geometria usa pixel del foglio senza zoom; gli ancoraggi usano indici di riga/colonna a partire da 0 e offset in pixel.
+ * Spostare un ancoraggio iniziale conserva le dimensioni; spostare un ancoraggio finale le modifica. Gli offset vengono memorizzati come ricevuti
+ * ma limitati alla dimensione della cella nel calcolo dei pixel; le posizioni esterne vengono limitate ai confini del foglio.
+ * I setter diretti conservano le dimensioni negative.
+ * Le formule sono supportate solo per x, y, width e height.
  */
 export class ShapeBase extends FloatingObject {
   // TASK 101: the trial declares these FloatingObject flags on `ShapeBase` too;
@@ -157,13 +157,13 @@ export class ShapeBase extends FloatingObject {
     return shapeBaseEvaluate(this, key, formula);
   }
 
-  /** Read the stored sheet-qualified formula, undefined for an unbound known path, or an empty string for unsupported paths. */
+  /** Legge la formula memorizzata con il nome del foglio, undefined per una proprietà nota senza formula o una stringa vuota per proprietà non supportate. */
   getFormula(path: string): string | undefined {
     const key = String(path);
     if (!SHAPE_FORMULA_PATHS.has(key)) return '';
     return this.formulas.get(key);
   }
-  /** Bind a geometry path to a formula or numeric text; empty text clears the binding, unknown paths are ignored. Returns void. */
+  /** Associa una proprietà della geometria a una formula o a un testo numerico; il testo vuoto rimuove il binding, le proprietà sconosciute vengono ignorate. Restituisce void. */
   setFormula(path: string, formula: string): void {
     shapeBaseSetFormula(this, path, formula);
   }
@@ -198,7 +198,7 @@ export class ShapeBase extends FloatingObject {
     this._sheet?._view()?.schedule();
     return this;
   }
-  /** Print flag (default true). @remarks Partial: stored and serialized, without enforcement by the core drawing pipeline. */
+  /** Flag di stampa (default true). @remarks Parziale: viene memorizzato e serializzato, senza essere applicato dal rendering del core. */
   canPrint(value?: boolean): boolean | this {
     if (value === undefined) return this.flags.canPrint !== false;
     this.flags.canPrint = !!value;
@@ -210,13 +210,13 @@ export class ShapeBase extends FloatingObject {
     this.flags.allowRotate = !!value;
     return this;
   }
-  /** Editing handle flag (default true). @remarks Partial: the core host does not consult it to hide resize handles. */
+  /** Flag delle maniglie di modifica (default true). @remarks Parziale: il core non lo usa per nascondere le maniglie di ridimensionamento. */
   showHandle(value?: boolean): boolean | this {
     if (value === undefined) return this.flags.showHandle !== false;
     this.flags.showHandle = !!value;
     return this;
   }
-  /** Store hyperlink metadata; setter returns void, getter returns null when unset. @remarks The core host does not navigate on click. */
+  /** Memorizza i metadati del link; il setter restituisce void, il getter restituisce null se non impostato. @remarks Il core non apre il link al clic. */
   hyperlink(value?: ShapeHyperlink | null): unknown {
     if (value === undefined) return this.flags.hyperlink ?? null;
     this.flags.hyperlink = value === undefined ? null : value;
@@ -232,18 +232,17 @@ export class ShapeBase extends FloatingObject {
 
   // ------------------------------------------------------------- snapshot ----
   /**
-   * PNG of the shape as it is painted (own canvas code, independent of the live
-   * viewport). TASK 95 measured the trial snapshot size semantics black-box
-   * (probe .probe/t95 images): the PNG covers the shape box plus the painting
-   * margin — 200x100 -> 206x106, 120x60 -> 126x65 — i.e. the shape is painted
-   * inside a (width+6) x (height+6) canvas with a 3 px inset on every side;
-   * Hidden shapes are painted too. Returns an empty string for invalid dimensions, unavailable canvas
-   * context or failure to encode the image. Requires a browser document.
+   * Immagine PNG della forma disegnata su un canvas indipendente dal viewport.
+   * Il PNG comprende il rettangolo della forma e il margine di disegno:
+   * 200x100 -> 206x106, 120x60 -> 126x65. La forma viene disegnata
+   * in un canvas (width+6) x (height+6) con un margine interno di 3 pixel per lato.
+   * Vengono disegnate anche le forme nascoste. Restituisce una stringa vuota per dimensioni non valide, contesto canvas
+   * non disponibile o errore di codifica dell'immagine. Richiede un documento del browser.
    */
   toImageSrc(): string {
     return shapeBaseToImageSrc(this);
   }
-  /** Resolve the same snapshot as toImageSrc; does not wait for pending bitmap loads. */
+  /** Risolve la stessa immagine di toImageSrc; non attende il completamento del caricamento delle bitmap. */
   toImageSrcAsync(): Promise<string> { return Promise.resolve(this.toImageSrc()); }
   /** Paints the handle into a caller-owned context; shapes override it, groups compose members. */
   protected paintTo(_context: CanvasRenderingContext2D, _width: number, _height: number): void {}
