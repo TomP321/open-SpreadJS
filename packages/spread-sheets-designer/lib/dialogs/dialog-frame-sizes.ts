@@ -1,7 +1,9 @@
-/** Outer size [width, height] in px of a dialog frame (border included) for the templates whose size the
+/** Outer size [width, height?] in px of a dialog frame (border included) for the templates whose size the
  * reference fixes; every other template sizes itself from its content. Measured on the reference at DPR 1. */
-const FRAME_SIZES: ReadonlyMap<string, readonly [number, number]> = new Map([
+const FRAME_SIZES: ReadonlyMap<string, readonly [number, number?]> = new Map([
   ['formatDialogTemplate', [678, 576.66]],
+  // Create PivotTable from a range (from a data table the reference grows to 338x366.7).
+  ['insertPivotTableDialogTemplate', [338, 258.66]],
   ['tabColorDialog', [338, 361.66]],
   ['moveOrCopySheetDialog', [328, 253.66]],
   ['cellTagDialogTemplate', [334, 191]],
@@ -37,7 +39,6 @@ const FRAME_SIZES: ReadonlyMap<string, readonly [number, number]> = new Map([
   ['gotoDialogTemplate', [332, 333.7]],
   ['gotoSpecialDialogTemplate', [340.1, 321.6]],
   ['insertTableDialogTemplate', [203, 158.7]],
-  ['insertPivotTableDialogTemplate', [338, 366.7]],
   ['insertChartDialogTemplate', [658, 567.7]],
   ['barcodeDialogTemplate', [660, 393.3]],
   ['hyperlinkDialogTemplate', [438, 528.7]],
@@ -60,10 +61,10 @@ const FRAME_SIZES: ReadonlyMap<string, readonly [number, number]> = new Map([
   ['pivoTtableStyleDialogTemplate', [589, 416.7]],]);
 
 /** Outer size of the Find and Replace frame per active tab (the Replace tab shows a second row). */
-const FIND_SIZES: Readonly<Record<string, readonly [number, number]>> = { find: [508, 204.66], replace: [527, 240.66] };
+const FIND_SIZES: Readonly<Record<string, readonly [number, number?]>> = { find: [508, 204.66], replace: [527, 240.66] };
 
 /** Fixed frame size of the template `name`, if the reference fixes one. */
-export function dialogFrameSize(name: string, activeTab?: string): readonly [number, number] | undefined {
+export function dialogFrameSize(name: string, activeTab?: string): readonly [number, number?] | undefined {
   if (name === 'findDialogTemplate') return FIND_SIZES[activeTab ?? 'find'];
   return FRAME_SIZES.get(name);
 }

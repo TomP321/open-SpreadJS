@@ -349,7 +349,7 @@ Dialoghi di una sola colonna (frame, testi entro 1–2 px):
 | `context-tab-move-copy.spec` | 4/5 | 5/5 |
 | `cell-styles-tiles.spec` | 2/3 | 3/3 (solo locator: «OK» del nostro lato nel `.gc-designer-dialog`) |
 | `precision.spec` | 3/10 | 3/10: «dialog launchers…» chiede `aria-selected` sulla scheda di Format Cells, ma la prova unitaria `task121-keyboard` (misura sul riferimento: nessun `aria-selected`, la classe `selected` marca la scheda) lo vieta; non cambiato. Restano «Format Cells DOM and 0.5 % pixel gate» a **0.562 %** (soglia 0.5 %: ogni glifo della barra delle schede è rasterizzato con uno scarto di circa mezzo pixel, geometria uguale al decimo), il menu Conditional Formatting (due `.gc-designer-ribbon-dropdown[role=menu]`, tranche dei menu), undo/redo, Name Manager (`.gc-name-list`, `tr[role=option]`) e Data Validation (`.gc-custom-select`): markup del riferimento che la nostra tabella/lista non espone |
-| `pivot-designer.spec` | 1 prova su 4 fallite già prima | le prove aspettavano `.gc-insert-pivot-dialog` (classe di compatibilità ora presente sulla superficie); da rieseguire |
+| `pivot-designer.spec` | 0/4 (le prove aspettavano `.gc-insert-pivot-dialog`) | 0/4 ma la prova 1 ora arriva al confronto geometrico: cornice «Create PivotTable» 338×258.66 uguale, resta una didascalia a 4 px contro tolleranza 2; le altre tre falliscono su pannello campi e schede contestuali (altre tranche) |
 | `adaptive.spec` DPR 1 | 24/24 | 24/24 (DPR 2 invariato, 3/24) |
 | `shell`, `home`, `formula-bar-t91`, `task150-iconsize`, `context-menu-placement`, `context-reopen`, `context-single`, `context-tag`, `context-tab-position`, `menus-dismiss`, `group-flyout`, `galleries` (tranche 1–2) | verdi | 47/47 verdi dopo il cambio di `controlHeight` |
 
