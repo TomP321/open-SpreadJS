@@ -44,7 +44,7 @@ export const PivotStyleGalleryMenu: FC = () => {
     designer.invalidate();
   };
   return (
-    <Flex vertical role="menu" aria-label={resource(designer, '${res.ribbon.commands.pivotTableStyleListContent}') || 'PivotTable Styles'} gap={token.paddingXXS}>
+    <Flex vertical className="gc-pivot-style-gallery" role="menu" aria-label={resource(designer, '${res.ribbon.commands.pivotTableStyleListContent}') || 'PivotTable Styles'} gap={token.paddingXXS}>
       {customs.length > 0 && (
         <>
           <Typography.Text strong>{resource(designer, '${res.dialogs.custom}') || 'Custom'}</Typography.Text>
@@ -59,9 +59,9 @@ export const PivotStyleGalleryMenu: FC = () => {
         </>
       )}
       {sections.map((section) => (
-        <Flex key={section} vertical gap={token.paddingXXS}>
-          <Typography.Text strong>{resource(designer, `\${res.ribbon.menus.${section.toLowerCase()}}`) || section}</Typography.Text>
-          <Flex wrap="wrap" gap={token.paddingXXS}>
+        <Flex key={section} vertical gap={token.paddingXXS} className="gc-pivot-style-section">
+          <Typography.Text strong className="gc-pivot-style-heading">{resource(designer, `\${res.ribbon.menus.${section.toLowerCase()}}`) || section}</Typography.Text>
+          <Flex wrap="wrap" gap={token.paddingXXS} className="gc-pivot-style-grid">
             {keys.filter((key) => key.startsWith(section.toLowerCase())).map((key) => (
               <PivotStyleTile key={key} value={key} builtIn
                 selected={(key === 'light0' ? 'None' : holder[key]!.name()).toLowerCase() === String(current).toLowerCase()}

@@ -21,7 +21,7 @@ export const BackstageNavigation: FC<BackstageNavigationProps> = ({ category, on
     if (index > 0) items.push({ type: 'divider' });
     for (const key of group) {
       // Menu forwards accessibility attributes to its rendered item.
-      const item = { key, label: label(key), role: 'menuitemradio', 'aria-checked': key === category };
+      const item = { key, label: label(key), className: key === category ? 'gc-designer-backstage-item gc-list-control-selected-item' : 'gc-designer-backstage-item', role: 'menuitemradio', 'aria-checked': key === category };
       items.push(item);
     }
   });

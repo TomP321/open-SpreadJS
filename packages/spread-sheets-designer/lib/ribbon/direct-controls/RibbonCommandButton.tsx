@@ -5,6 +5,7 @@ import { useDesigner } from '../../store.ts';
 import type { ICommand } from '../../types.ts';
 import { DesignerIcon } from '../../icons.tsx';
 import { RIBBON_ICON, RIBBON_ICON_LARGE } from '../shell/icon-sizes.ts';
+import { ribbonCaption } from './caption-lines.ts';
 
 export interface RibbonCommandButtonProps {
   name: string;
@@ -32,6 +33,7 @@ export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
   const className = [
     'gc-designer-ribbon-button',
     big && 'gc-designer-ribbon-big-command',
+    disabled && 'gc-designer-ribbon-button-disable',
     toggle && 'gc-designer-ribbon-check-box',
     !big && !toggle && text && 'gc-designer-ribbon-button-text',
     name === 'commandPaletteButton' && 'gc-command-palette-trigger-button',
@@ -58,7 +60,7 @@ export const RibbonCommandButton: FC<RibbonCommandButtonProps> = ({
         }}
         onClick={handleClick}
       >
-        {big ? <span className="gc-designer-ribbon-text">{text}</span>
+        {big ? <span className="gc-designer-ribbon-text">{ribbonCaption(name, text)}</span>
           : text ? <span className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">{text}</span> : undefined}
       </Button>
     </Tooltip>

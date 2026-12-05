@@ -2534,7 +2534,7 @@
 
 /* Modeless dialog frame (Find and Replace): same bordered card, title bar and close button as the modal frame. */
 .gc-designer-modeless.gc-designer-dialog.ant-card {
-  display: flex; flex-direction: column; box-sizing: border-box; padding: 0; position: relative;
+  display: flex; flex-direction: column; box-sizing: border-box; padding: 0; position: fixed;
   border: 1px solid var(--ant-color-border); border-radius: calc(var(--ant-border-radius-lg) * 2);
   background: var(--ant-color-bg-elevated);
 }
@@ -3220,3 +3220,343 @@
 .gc-designer-pivot-item-menu .ant-menu-item-divider { height: 1px; margin: 0 !important; }
 .gc-designer-pivot-item-menu .ant-menu { padding-bottom: 1px; }
 .gc-designer-pivot-item-menu .ant-menu-item:not(.ant-menu-item-disabled) { color: #444 !important; }
+
+/* >>> t6-cfnew */
+/* GUI parity, tranche 6: New Formatting Rule on a fixed frame. Coordinates below are reference frame
+ * coordinates minus the body origin (1, 35); the wrappers of the description box are display: contents. */
+.gc-dialog-surface.gc-dialog-template-body[data-template="newFormattingRuleDialogTemplate"] > .gc-dialog-content { margin: 0 !important; padding: 0 !important; overflow: visible; }
+.gc-cf-rule-dialog { position: relative; width: 100%; height: 100%; font-size: 12px; line-height: 14px; --cf-box-h: 162px; }
+.gc-cf-rule-dialog :is(.gc-cf-rule-desc-wrap, .gc-cf-rule-description, .gc-cf-editor, .gc-cf-format-row, .gc-cf-scale-editor, .gc-cf-editor-values, .gc-cf-line-format) { display: contents; }
+.gc-cf-rule-dialog :is(.gc-cf-rule-description) { border: 0; padding: 0; margin: 0; }
+.gc-cf-rule-dialog::before { content: ""; position: absolute; left: 13px; top: 281px; right: 13px; height: var(--cf-box-h); box-sizing: border-box; border: 1px solid var(--ant-color-border); border-radius: 4px; pointer-events: none; }
+.gc-cf-rule-dialog .gc-cf-types-label { position: absolute; left: 13px; top: 10px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog .gc-cf-desc-label { position: absolute; left: 13px; top: 262px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog .gc-cf-types-list { position: absolute; left: 13px; top: 29px; right: 13px; height: 228px; box-sizing: border-box; border: 1px solid var(--ant-color-border); border-radius: 4px; padding: 0; overflow: hidden; }
+.gc-cf-rule-dialog .gc-cf-types-list .ant-listy { height: auto !important; max-height: none !important; overflow: visible !important; border: 0; }
+.gc-cf-rule-dialog .gc-cf-types-list > .ant-listy { margin: 1px; }
+.gc-dialog-surface .gc-cf-rule-dialog :is(.gc-dialog-text, .gc-dialog-label, .gc-cf-editor-typename, .gc-cf-and, .gc-cf-editor-note, .preview-label, .gc-cf-scale-title, .gc-cf-bar-title) { line-height: 14px; padding: 0; }
+.gc-cf-rule-dialog .gc-cf-types-list .ant-listy-item { height: 28px; min-height: 0; margin: 0 0 2px; padding: 0; border: 0; }
+.gc-cf-rule-dialog .gc-cf-types-list [role="option"] { box-sizing: border-box; height: 28px; min-height: 28px; padding: 5px 10px 5px 12px !important; line-height: 18px; }
+.gc-cf-rule-dialog .gc-cf-types-list [role="option"][aria-selected="true"] { background: var(--ant-color-bg-text-hover, #f5f5f5); }
+.gc-cf-rule-dialog .gc-cf-types-list [role="option"]:hover { background: var(--ant-color-bg-text-hover, #f5f5f5); }
+.gc-cf-rule-dialog .gc-cf-type-text { white-space: nowrap; font-size: 12px; }
+.gc-cf-rule-dialog .gc-cf-editor-typename { position: absolute; left: 19px; top: 292px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-editor-typename { top: 295px; }
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-separator { position: absolute; left: 25px; top: 356px; height: 0px; display: block; right: 21px; height: 0; border-top: 1px solid var(--ant-color-border);}
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-format-row .preview-label { position: absolute; left: 19px; top: 368.7px; width: 46px; height: 40px; line-height: 40px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-preview-swatch { position: absolute; left: 75px; top: 368.7px; width: 202px; height: 42px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid var(--ant-color-border); border-radius: 4px; margin: 0; padding: 0; overflow: hidden; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-format { position: absolute; left: 285px; top: 378.7px; width: 80px; height: 26px; margin: 0; padding: 0; border-radius: 4px; font-size: 12px;}
+.gc-cf-rule-dialog[data-cf-type="2"] .gc-cf-separator { position: absolute; left: 25px; top: 351px; height: 0px; display: block; right: 21px; height: 0; border-top: 1px solid var(--ant-color-border);}
+.gc-cf-rule-dialog[data-cf-type="2"] .gc-cf-format-row .preview-label { position: absolute; left: 19px; top: 363.7px; width: 46px; height: 40px; line-height: 40px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="2"] .gc-cf-preview-swatch { position: absolute; left: 75px; top: 363.7px; width: 202px; height: 42px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid var(--ant-color-border); border-radius: 4px; margin: 0; padding: 0; overflow: hidden; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="2"] .gc-cf-format { position: absolute; left: 285px; top: 373.7px; width: 80px; height: 26px; margin: 0; padding: 0; border-radius: 4px; font-size: 12px;}
+.gc-cf-rule-dialog[data-cf-type="3"] .gc-cf-separator { position: absolute; left: 25px; top: 356px; height: 0px; display: block; right: 21px; height: 0; border-top: 1px solid var(--ant-color-border);}
+.gc-cf-rule-dialog[data-cf-type="3"] .gc-cf-format-row .preview-label { position: absolute; left: 19px; top: 368.7px; width: 46px; height: 40px; line-height: 40px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="3"] .gc-cf-preview-swatch { position: absolute; left: 75px; top: 368.7px; width: 202px; height: 42px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid var(--ant-color-border); border-radius: 4px; margin: 0; padding: 0; overflow: hidden; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="3"] .gc-cf-format { position: absolute; left: 285px; top: 378.7px; width: 80px; height: 26px; margin: 0; padding: 0; border-radius: 4px; font-size: 12px;}
+.gc-cf-rule-dialog[data-cf-type="4"] .gc-cf-separator { position: absolute; left: 25px; top: 351px; height: 0px; display: block; right: 21px; height: 0; border-top: 1px solid var(--ant-color-border);}
+.gc-cf-rule-dialog[data-cf-type="4"] .gc-cf-format-row .preview-label { position: absolute; left: 19px; top: 363.7px; width: 46px; height: 40px; line-height: 40px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="4"] .gc-cf-preview-swatch { position: absolute; left: 75px; top: 363.7px; width: 202px; height: 42px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid var(--ant-color-border); border-radius: 4px; margin: 0; padding: 0; overflow: hidden; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="4"] .gc-cf-format { position: absolute; left: 285px; top: 373.7px; width: 80px; height: 26px; margin: 0; padding: 0; border-radius: 4px; font-size: 12px;}
+.gc-cf-rule-dialog[data-cf-type="5"] .gc-cf-separator { position: absolute; left: 25px; top: 351px; height: 0px; display: block; right: 21px; height: 0; border-top: 1px solid var(--ant-color-border);}
+.gc-cf-rule-dialog[data-cf-type="5"] .gc-cf-format-row .preview-label { position: absolute; left: 19px; top: 363.7px; width: 46px; height: 40px; line-height: 40px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="5"] .gc-cf-preview-swatch { position: absolute; left: 75px; top: 363.7px; width: 202px; height: 42px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid var(--ant-color-border); border-radius: 4px; margin: 0; padding: 0; overflow: hidden; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="5"] .gc-cf-format { position: absolute; left: 285px; top: 373.7px; width: 80px; height: 26px; margin: 0; padding: 0; border-radius: 4px; font-size: 12px;}
+.gc-cf-rule-dialog[data-cf-type="6"] .gc-cf-separator { position: absolute; left: 25px; top: 355px; height: 0px; display: block; right: 21px; height: 0; border-top: 1px solid var(--ant-color-border);}
+.gc-cf-rule-dialog[data-cf-type="6"] .gc-cf-format-row .preview-label { position: absolute; left: 19px; top: 367.7px; width: 46px; height: 40px; line-height: 40px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="6"] .gc-cf-preview-swatch { position: absolute; left: 75px; top: 367.7px; width: 202px; height: 42px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid var(--ant-color-border); border-radius: 4px; margin: 0; padding: 0; overflow: hidden; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="6"] .gc-cf-format { position: absolute; left: 285px; top: 377.7px; width: 80px; height: 26px; margin: 0; padding: 0; border-radius: 4px; font-size: 12px;}
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-type-combo { position: absolute; left: 19px; top: 311px; width: 140px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-type-combo { width: 140px; }
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-operator-combo { position: absolute; left: 169px; top: 311px; width: 160px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-range1 { position: absolute; left: 339px; top: 311px; width: 140px; height: 25px; margin: 0; flex: none; box-sizing: border-box; border: 1px solid var(--ant-color-border); border-radius: 4px; padding: 1px; align-items: center; background: var(--ant-color-bg-container);}
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-range2 { position: absolute; left: 514px; top: 311px; width: 140px; height: 25px; margin: 0; flex: none; box-sizing: border-box; border: 1px solid var(--ant-color-border); border-radius: 4px; padding: 1px; align-items: center; background: var(--ant-color-bg-container);}
+.gc-cf-rule-dialog[data-cf-type="1"] .gc-cf-and { position: absolute; left: 484px; top: 314px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="2"] .gc-cf-rank-combo { position: absolute; left: 19px; top: 311px; width: 100px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="2"] .gc-cf-rank-spin { position: absolute; left: 129px; top: 311px; width: 100px; height: 25px; margin: 0; max-width: none; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="2"] .gc-cf-rank-percent { position: absolute; left: 238px; top: 314.5px; height: 19px; margin: 0; line-height: 14px;}
+.gc-cf-rule-dialog[data-cf-type="3"] .gc-cf-type-combo { position: absolute; left: 19px; top: 311px; width: 140px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="4"] .gc-cf-type-combo { position: absolute; left: 19px; top: 311px; width: 140px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="3"] .gc-cf-editor-note { position: absolute; left: 169px; top: 316px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="4"] .gc-cf-editor-note { position: absolute; left: 169px; top: 316px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="5"] .gc-cf-formula { position: absolute; left: 19px; top: 311px; width: 390px; height: 25px; margin: 0; flex: none; box-sizing: border-box; border: 1px solid var(--ant-color-border); border-radius: 4px; padding: 1px; align-items: center; background: var(--ant-color-bg-container);}
+.gc-cf-rule-dialog[data-cf-type="6"] .gc-cf-direction-combo { position: absolute; left: 19px; top: 316px; width: 100px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="6"] .gc-cf-state-combo { position: absolute; left: 139px; top: 316px; width: 200px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog .gc-cf-range-select > .ant-input { flex: 1 1 auto; height: 16px; padding: 1px 2px; border: 0; background: transparent; box-shadow: none; }
+.gc-cf-rule-dialog .gc-cf-range-select > .ant-btn { flex: 0 0 22px; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="2-Color Scale"] { --cf-box-h: 208px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="3-Color Scale"] { --cf-box-h: 208px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="Data Bar"] { --cf-box-h: 333px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="Icon Sets"] { --cf-box-h: 242px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="Icon Set"] { --cf-box-h: 242px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="Sparkline"] { --cf-box-h: 399px; }
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-line-format > .gc-dialog-label { position: absolute; left: 19px; top: 320px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-value-format { position: absolute; left: 99px; top: 315px; width: 150px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="2-Color Scale"] .gc-cf-scale-col-min { position: absolute; left: 99px; top: 342px; width: 190px; height: 92px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="2-Color Scale"] .gc-cf-scale-col-max { position: absolute; left: 289px; top: 342px; width: 190px; height: 92px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="3-Color Scale"] .gc-cf-scale-col-min { position: absolute; left: 99px; top: 342px; width: 190px; height: 92px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="3-Color Scale"] .gc-cf-scale-col-mid { position: absolute; left: 289px; top: 342px; width: 190px; height: 92px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="3-Color Scale"] .gc-cf-scale-col-max { position: absolute; left: 479px; top: 342px; width: 190px; height: 92px; }
+.gc-cf-rule-dialog .gc-cf-scale-col .gc-cf-scale-title { position: absolute; left: 0; top: 0; }
+.gc-cf-rule-dialog .gc-cf-scale-col .gc-cf-scale-select { position: absolute; left: 0; width: 150px; height: 24px; margin: 0; flex: none; }
+.gc-cf-rule-dialog .gc-cf-scale-col .gc-cf-scale-select:not(.gc-cf-scale-color-combo) { top: 17px; }
+.gc-cf-rule-dialog .gc-cf-scale-col .gc-cf-scale-color-combo { top: 79px; }
+.gc-cf-rule-dialog .gc-cf-scale-col .gc-cf-range-select { position: absolute; left: 0; top: 47px; width: 154px; height: 26px; box-sizing: border-box; border: 1px solid var(--ant-color-border); border-radius: 4px; padding: 1px; align-items: center; background: var(--ant-color-bg-container); flex: none; margin: 0; }
+.gc-cf-rule-dialog .gc-cf-scale-row-type { position: absolute; left: 19px; top: 364px; margin: 0; }
+.gc-cf-rule-dialog .gc-cf-scale-row-value { position: absolute; left: 19px; top: 394px; margin: 0; }
+.gc-cf-rule-dialog .gc-cf-scale-row-color { position: absolute; left: 19px; top: 424px; margin: 0; }
+.gc-cf-rule-dialog .gc-cf-scale-preview-label { position: absolute; left: 19px; top: 456px; margin: 0; }
+.gc-cf-rule-dialog .gc-cf-scale-preview-row { display: contents; }
+.gc-cf-rule-dialog .gc-combo-swatch { box-sizing: border-box; height: 16px; margin-top: 3px; border: 1px solid #d3d3d3; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="2-Color Scale"] .gc-cf-scale-preview { width: 340px; }
+.gc-cf-rule-dialog[data-cf-type="0"][data-cf-format="3-Color Scale"] .gc-cf-scale-preview { width: 530px; }
+.gc-cf-rule-dialog .gc-cf-scale-preview { position: absolute; left: 99px; top: 451px; width: 340px; height: 25px; border-radius: 2px; border: 0; }
+.gc-cf-rule-dialog .gc-cf-rank-spin { display: grid !important; grid-template-columns: minmax(0, 1fr) 19px; grid-template-rows: 11.5px 11.5px; box-sizing: border-box; border: 1px solid var(--ant-color-border); border-radius: 4px; overflow: hidden; background: var(--ant-color-bg-container); }
+.gc-cf-rule-dialog .gc-cf-rank-spin > .ant-input { grid-row: 1 / 3; height: 23px; padding: 2px 2px 1px 4px; border: 0; box-shadow: none; background: transparent; }
+.gc-cf-rule-dialog .gc-cf-rank-spin > .ant-btn { position: relative; width: 19px; height: 11.5px; padding: 0; border: 0; border-radius: 0; font-size: 0; box-shadow: none; background: var(--ant-color-bg-container); }
+.gc-cf-rule-dialog .gc-cf-rank-spin > .ant-btn::after { content: ""; position: absolute; left: 5px; border-left: 4.5px solid transparent; border-right: 4.5px solid transparent; }
+.gc-cf-rule-dialog .gc-cf-rank-spin > .ant-btn:nth-child(2)::after { top: 3px; border-bottom: 5px solid #666; }
+.gc-cf-rule-dialog .gc-cf-rank-spin > .ant-btn:nth-child(3)::after { top: 3px; border-top: 5px solid #666; }
+.gc-cf-rule-dialog .gc-cf-bar.gc-cf-databar { display: contents; }
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-only { position: absolute; left: 30px; top: 352.5px; height: 19px; margin: 0; line-height: 14px;}
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-col-min { position: absolute; left: 109px; top: 377px; width: 204px; height: 80px; }
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-col-max { position: absolute; left: 359px; top: 377px; width: 204px; height: 80px; }
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-title { position: absolute; left: 0; top: 0; line-height: 14px; }
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-type { position: absolute; left: 0; top: 22px; width: 200px; height: 24px; margin: 0; flex: none; }
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-value { position: absolute; left: 0; top: 53px; width: 204px; height: 26px; box-sizing: border-box; border: 1px solid var(--ant-color-border); border-radius: 4px; padding: 1px; align-items: center; background: var(--ant-color-bg-container); flex: none; margin: 0; }
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-row-type { position: absolute; left: 29px; top: 405px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-row-value { position: absolute; left: 29px; top: 437px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-appearance { position: absolute; left: 29px; top: 465px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-fill-label { position: absolute; left: 29px; top: 484px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-color-label { position: absolute; left: 179px; top: 484px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog .gc-cf-databar .gc-cf-bar-fill { position: absolute; left: 29px; top: 503px; width: 140px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog .gc-cf-databar .ant-btn[aria-label="Bar color"] { position: absolute; left: 179px; top: 503px; width: 140px; height: 24px; margin: 0; justify-content: flex-start;}
+.gc-cf-rule-dialog[data-cf-type="0"] :is(.gc-cf-bar:not(.gc-cf-databar), .gc-cf-iconset, .gc-cf-sparkline) { position: absolute; left: 19px; top: 350px; right: 20px; margin: 0; }
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-iconset { display: contents; }
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-iconset .gc-cf-line { display: contents; }
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-sparkline { display: contents; }
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-sparkline .gc-cf-line { display: contents; }
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-iconset .gc-cf-icon-line > .gc-dialog-label { position: absolute; left: 19px; top: 350px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-iconset .gc-cf-icon-line > .gc-cf-combo { position: absolute; left: 99px; top: 347px; width: 150px; height: 25px; margin: 0; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-iconset .gc-cf-icon-only { position: absolute; left: 258px; top: 351px; height: 19px; margin: 0; line-height: 14px;}
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-sparkline .gc-cf-spark-type > .gc-dialog-label { position: absolute; left: 19px; top: 353px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-sparkline .gc-cf-spark-type > .gc-cf-combo { position: absolute; left: 100px; top: 348px; width: 150px; height: 24px; margin: 0; flex: none;}
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-sparkline .gc-cf-spark-color > .gc-dialog-label { position: absolute; left: 19px; top: 385px; height: 14px; margin: 0;}
+.gc-cf-rule-dialog[data-cf-type="0"] .gc-cf-sparkline .gc-cf-spark-color > .ant-btn { position: absolute; left: 100px; top: 380px; width: 150px; height: 24px; margin: 0; justify-content: flex-start;}
+/* <<< t6-cfnew */
+
+/* >>> t6-gts */
+/* GUI parity, tranche 6: Go To Special on the reference grid (irregular 14.83 px pitch). Frame coords minus (1, 35). */
+.gc-dialog-surface.gc-dialog-template-body[data-template="gotoSpecialDialogTemplate"] > .gc-dialog-content { margin: 0 !important; padding: 0 !important; overflow: visible; }
+.gc-goto-special { position: relative; width: 100%; height: 100%; line-height: 14px; }
+.gc-goto-special :is(.gc-goto-select-group, .gc-goto-select-group > .ant-flex, .gc-goto-columns, .gc-goto-column, .gc-radio-group, .gc-goto-filters, .gc-goto-levels, .gc-goto-filters > .ant-flex) { display: contents; }
+.gc-goto-special .gc-goto-select-group { border: 0; padding: 0; }
+.gc-goto-special .gc-goto-select-group > legend { position: absolute; left: 14px; top: 10px; padding: 0; margin: 0; line-height: 14px; float: none; width: auto; }
+.gc-goto-special::before { content: ""; position: absolute; left: 53px; top: 17px; width: 270px; height: 0; border-top: 1px solid var(--ant-color-border); }
+.gc-goto-special .gc-gs-g1 > .gc-template-radio:nth-child(1) { position: absolute; left: 14px; top: 40.52px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g1 > .gc-template-radio:nth-child(2) { position: absolute; left: 14px; top: 55.34px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g1 > .gc-template-radio:nth-child(3) { position: absolute; left: 14px; top: 70.17px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g2 > .gc-template-radio:nth-child(1) { position: absolute; left: 14px; top: 175px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g2 > .gc-template-radio:nth-child(2) { position: absolute; left: 14px; top: 189.83px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g2 > .gc-template-radio:nth-child(3) { position: absolute; left: 14px; top: 204.66px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g2 > .gc-template-radio:nth-child(4) { position: absolute; left: 14px; top: 219.48px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g3 > .gc-template-radio:nth-child(1) { position: absolute; left: 181.72px; top: 40.52px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g3 > .gc-template-radio:nth-child(2) { position: absolute; left: 181.72px; top: 55.34px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g3 > .gc-template-radio:nth-child(3) { position: absolute; left: 181.72px; top: 70.17px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g3 > .gc-template-radio:nth-child(4) { position: absolute; left: 181.72px; top: 85px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g4 > .gc-template-radio:nth-child(1) { position: absolute; left: 203.72px; top: 106px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g4 > .gc-template-radio:nth-child(2) { position: absolute; left: 203.72px; top: 122.83px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g5 > .gc-template-radio:nth-child(1) { position: absolute; left: 181.72px; top: 137.66px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g5 > .gc-template-radio:nth-child(2) { position: absolute; left: 181.72px; top: 152.48px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g5 > .gc-template-radio:nth-child(3) { position: absolute; left: 181.72px; top: 167.31px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g5 > .gc-template-radio:nth-child(4) { position: absolute; left: 181.72px; top: 182.14px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g6 > .gc-template-radio:nth-child(1) { position: absolute; left: 203.72px; top: 203.14px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-gs-g6 > .gc-template-radio:nth-child(2) { position: absolute; left: 203.72px; top: 219.97px; margin: 0; height: 14px; line-height: 14px; }
+.gc-goto-special .gc-goto-filters > .ant-flex:nth-child(1) { display: flex; position: absolute; left: 36px; top: 90.17px; height: 19px; width: 100px; margin: 0; align-items: flex-start; }
+.gc-goto-special .gc-goto-filters > .ant-flex:nth-child(2) { display: flex; position: absolute; left: 36px; top: 110.17px; height: 19px; width: 100px; margin: 0; align-items: flex-start; }
+.gc-goto-special .gc-goto-filters > .ant-flex:nth-child(3) { display: flex; position: absolute; left: 36px; top: 130.17px; height: 19px; width: 100px; margin: 0; align-items: flex-start; }
+.gc-goto-special .gc-goto-filters > .ant-flex:nth-child(4) { display: flex; position: absolute; left: 36px; top: 150.17px; height: 19px; width: 100px; margin: 0; align-items: flex-start; }
+.gc-goto-special .gc-goto-filters.disabled .ant-checkbox-wrapper { opacity: 0.6; }
+.gc-goto-special .gc-goto-filters.disabled .ant-checkbox-wrapper .ant-checkbox-label { color: var(--ant-color-text); }
+.gc-goto-special .gc-goto-levels.disabled .ant-radio-wrapper { opacity: 0.6; }
+.gc-goto-special .gc-goto-levels.disabled .ant-radio-wrapper .ant-radio-label { color: #808080; }
+/* <<< t6-gts */
+
+/* >>> t6-sort */
+.gc-custom-sort-list .ant-table-tbody > tr { background: transparent !important; }
+/* GUI parity, tranche 6: Sort level list on the reference grid (header 21 px, rows 31 px, columns 281/231/231 + 16 px strip). */
+.gc-custom-sort-dialog > .gc-custom-sort-list { width: 762px; height: 276px; margin-top: 5px; overflow: hidden !important; }
+.gc-custom-sort-list .ant-table-wrapper .ant-table.ant-table-small .ant-table-thead > tr > th { height: 21px; padding: 0; background: var(--ant-color-bg-container); line-height: 18.5px; border-bottom: 1px solid var(--ant-color-border); border-inline-end: 1px solid var(--ant-color-border); }
+.gc-custom-sort-list .ant-table-wrapper .ant-table.ant-table-small .ant-table-tbody > tr > td { height: 31px; box-sizing: border-box; padding: 1.5px 0 0 5px; background: var(--ant-color-bg-container); border-bottom: 1px solid var(--ant-color-border); border-inline-end: 1px solid var(--ant-color-border); }
+.gc-custom-sort-list .ant-table-wrapper .ant-table.ant-table-small .ant-table-tbody > tr > td:first-child { padding-left: 10px; }
+.gc-custom-sort-list .ant-table-wrapper .ant-table.ant-table-small .ant-table-tbody > tr > td:first-child > .ant-flex { gap: 8.3px; }
+.gc-custom-sort-list .ant-table-wrapper .ant-table.ant-table-small .ant-table-tbody > tr > td:first-child > .ant-flex > span { flex: 0 0 70px; line-height: 24px; }
+.gc-custom-sort-list .ant-table-wrapper .ant-table.ant-table-small .ant-table-tbody > tr > td:first-child > .ant-flex > div:last-child { flex: 0 0 180px !important; }
+.gc-custom-sort-list .ant-table-wrapper .ant-table.ant-table-small .ant-table-tbody > tr > td:nth-child(2) > div { width: 210px; }
+.gc-custom-sort-list .ant-table-wrapper .ant-table.ant-table-small .ant-table-tbody > tr > td:nth-child(3) > .ant-flex > div:last-child { flex: 0 0 207px !important; }
+/* <<< t6-sort */
+
+/* >>> t6-ncs */
+/* GUI parity, tranche 6: New Cell Style (name row 25 px, label 70 px, field 190x24, Format... 80x26 below on the right). */
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="newCellStyleDialogTemplate"] .gc-template-row { flex-wrap: nowrap; gap: 0; margin: 5px 0 0; height: 25px; align-items: flex-start; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="newCellStyleDialogTemplate"] .gc-template-row > .gc-dialog-label { flex: 0 0 70px; max-width: 70px; height: 25px; line-height: 14px !important; display: flex !important; align-items: center; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="newCellStyleDialogTemplate"] .gc-template-row > .gc-template-input { flex: 0 0 190px; width: 190px; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="newCellStyleDialogTemplate"] .gc-new-cell-style-format.ant-btn { display: block; width: 80px; height: 26px; margin: 5px 0 0 auto; padding: 0; border-radius: 4px; font-size: 12px; }
+/* <<< t6-ncs */
+
+/* >>> t6-nts */
+/* GUI parity, tranche 6: New Table Style on the reference grid. Frame coords minus the body origin (1, 35). */
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] > .gc-dialog-content { margin: 0 !important; padding: 0 !important; overflow: visible; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog { position: relative; display: block; width: 100%; height: 100%; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog > .ant-flex:not(.gc-table-style-name), .gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog > .ant-flex > .ant-flex { display: contents; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-name { display: contents; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-name > .ant-typography { position: absolute; left: 13px; top: 17px; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-name > .ant-typography label { line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-name .gc-table-style-name-input { position: absolute; left: 58px; top: 14px; width: 511px !important; flex: none !important; height: 24px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog fieldset.gc-table-style-elements { position: absolute; left: 15px; top: 57px; width: 406px; height: 278px; box-sizing: border-box; margin: 0 !important; padding: 10px 5px !important; border-radius: 4px !important; min-width: 0; overflow: hidden; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog fieldset.gc-table-style-preview { position: absolute; left: 435px; top: 57px; width: 137px; height: 140px; box-sizing: border-box; margin: 0 !important; padding: 10px 5px !important; border-radius: 4px !important; min-width: 0; overflow: hidden; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog fieldset.gc-table-style-stripe { position: absolute; left: 435px; top: 205px; width: 137px; height: 60px; box-sizing: border-box; margin: 0 !important; padding: 10px 5px !important; border-radius: 4px !important; min-width: 0; overflow: hidden; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog fieldset > legend { padding: 0 2px !important; line-height: 14px; font-size: 12px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog fieldset > .ant-flex { gap: 0 !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-list { box-sizing: border-box; height: 208px; border: 1px solid var(--ant-color-border); border-radius: 4px; overflow: hidden; background: var(--ant-color-bg-container); }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-list .ant-listy { height: 206px !important; max-height: none !important; border: 0 !important; border-radius: 0 !important; overflow-y: auto !important; scrollbar-width: none; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-list .ant-listy-item { min-height: 0; padding: 0; border: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-list [role="option"] { box-sizing: border-box; height: 24px; min-height: 24px !important; padding-inline: 10px !important; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-buttons { gap: 10px !important; margin-top: 7px; flex-wrap: nowrap; justify-content: center; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-buttons > .ant-btn { width: 70px; height: 26px; padding: 0; border-radius: 4px; font-size: 12px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="tableStyleDialogTemplate"] .gc-table-style-dialog .gc-table-style-preview canvas { margin: 2px 0 0 !important; }
+/* <<< t6-nts */
+
+/* >>> t6-t2c */
+/* GUI parity, tranche 6: Text to Columns wizard on the reference grid (steps 1-3). */
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] > .gc-dialog-content { margin: 0 !important; padding: 0 !important; overflow: visible; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns { position: relative; display: block; width: 100%; height: 100%; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns > .gc-parked-clipboard-editor { position: fixed; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns :is(.gc-t2c-type-wrap, .gc-t2c-columns, .gc-t2c-type-cols, .gc-t2c-radio-col, .gc-t2c-hint-col, .gc-t2c-format-radios, .gc-t2c-date-row, .gc-t2c-qualifier, .gc-t2c-qualifier-row) { display: contents; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns fieldset > .ant-flex { display: contents; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns > .gc-t2c-intro { display: block; position: absolute; left: 13px; top: 10px; width: 520px; margin: 0; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns .gc-t2c-intro-line { display: block; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] fieldset.gc-t2c-type { position: absolute; left: 13px; top: 40px; width: 520px; height: 117px; margin: 0; box-sizing: border-box; padding: 10px 5px !important; border-radius: 4px !important; min-width: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] fieldset.gc-t2c-type > legend { padding: 0 2px !important; line-height: 14px; font-size: 12px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] .gc-t2c-type .ant-typography { position: absolute; left: 5px; top: 10px; margin: 0; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] .gc-t2c-radio-col .gc-template-radio:nth-child(1) { position: absolute; left: 16px; top: 38px; margin: 0; line-height: 14px; height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] .gc-t2c-radio-col .gc-template-radio:nth-child(2) { position: absolute; left: 16px; top: 62px; margin: 0; line-height: 14px; height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] .gc-t2c-hint-col > div:nth-child(1) { position: absolute; left: 121.7px; top: 37px; margin: 0; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] .gc-t2c-hint-col > div:nth-child(2) { position: absolute; left: 121.7px; top: 59px; margin: 0; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] > .ant-typography:not(.gc-t2c-intro) { position: absolute; left: 21px; top: 208px; height: 14px; margin: 0; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] .gc-t2c-step1-preview { position: absolute; left: 21px; top: 226px; width: 502px; height: 111px; margin: 0; box-sizing: border-box; border-radius: 0 !important; overflow: hidden !important; max-height: none !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="1"] .gc-t2c-step1-preview canvas { width: 500px !important; height: 109px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] fieldset.gc-t2c-delimiters { position: absolute; left: 23px; top: 50px; width: 98.4px; height: 136px; margin: 0; box-sizing: border-box; padding: 10px 5px !important; border-radius: 4px !important; min-width: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] fieldset.gc-t2c-delimiters > legend { padding: 0 2px !important; line-height: 14px; font-size: 12px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-delimiters .ant-checkbox-wrapper:nth-of-type(1) { position: absolute; left: 6px; top: 12px; margin: 0; line-height: 14px; height: 20px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-delimiters .ant-checkbox-wrapper:nth-of-type(2) { position: absolute; left: 6px; top: 32px; margin: 0; line-height: 14px; height: 20px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-delimiters .ant-checkbox-wrapper:nth-of-type(3) { position: absolute; left: 6px; top: 52px; margin: 0; line-height: 14px; height: 20px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-delimiters .ant-checkbox-wrapper:nth-of-type(4) { position: absolute; left: 6px; top: 72px; margin: 0; line-height: 14px; height: 20px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-delimiters .ant-checkbox-wrapper:nth-of-type(5) { position: absolute; left: 6px; top: 92px; margin: 0; line-height: 14px; height: 20px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-delimiters .gc-t2c-other { position: absolute; left: 61.4px; top: 89px; margin: 0; line-height: 14px; width: 30px; height: 24px; padding: 1px 5px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-qualifier > .ant-checkbox-wrapper { position: absolute; left: 132.4px; top: 58px; margin: 0; height: 20px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-qualifier-row > span { position: absolute; left: 131.4px; top: 88px; height: 14px; margin: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-qualifier-combo { position: absolute; left: 231.4px; top: 88px; width: 150px; height: 24px; margin: 0; flex: none; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] fieldset.gc-t2c-preview-group { position: absolute; left: 15px; top: 270px; width: 516px; height: 146px; margin: 0; box-sizing: border-box; padding: 10px 5px !important; border-radius: 4px !important; min-width: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] fieldset.gc-t2c-preview-group > legend { padding: 0 2px !important; line-height: 14px; font-size: 12px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-preview-group .gc-t2c-grid { position: absolute; left: 5px; top: 10px; margin: 0; line-height: 14px; width: 502px; height: 111px; box-sizing: border-box; border: 1px solid var(--ant-color-border); overflow: hidden; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="2"] .gc-t2c-preview-group .gc-t2c-grid canvas { width: 500px !important; height: 109px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] fieldset.gc-t2c-format { position: absolute; left: 25px; top: 34px; width: 196px; height: 131px; margin: 0; box-sizing: border-box; padding: 10px 5px !important; border-radius: 4px !important; min-width: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] fieldset.gc-t2c-format > legend { padding: 0 2px !important; line-height: 14px; font-size: 12px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-format .gc-template-radio { position: absolute; left: 6px; margin: 0; height: 14px; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-format-radios > .gc-template-radio:nth-child(1) { top: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-format-radios > .gc-template-radio:nth-child(2) { top: 38px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-date-row > .gc-template-radio { top: 62px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-format-radios > .gc-template-radio:last-child { top: 86px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-date-type { position: absolute; left: 84px; top: 61px; margin: 0; line-height: 14px; width: 60px; height: 24px; flex: none; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-format-help { position: absolute; left: 207px; top: 36px; margin: 0; line-height: 14px; width: 290px; height: 28px; white-space: normal; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-advanced { position: absolute; left: 307px; top: 76px; margin: 0; line-height: 14px; width: 72px; height: 26px; padding: 0 0 0 4px; justify-content: flex-start; border-radius: 4px; font-size: 12px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-destination-row { position: absolute; left: 13px; top: 175px; width: 520px; height: 28px; margin: 0; display: block; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-destination-row > span { position: absolute; left: 20px; top: 5px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-destination-row > .ant-input { position: absolute; left: 100px; top: 0; width: 375px !important; height: 28px; flex: none !important; padding-right: 28px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-destination-row > .ant-btn { position: absolute; left: 451px; top: 3px; width: 22px; height: 22px; padding: 0; border: 0; background: transparent; box-shadow: none; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] fieldset.gc-t2c-preview-group { position: absolute; left: 15px; top: 220px; width: 516px; height: 146px; margin: 0; box-sizing: border-box; padding: 10px 5px !important; border-radius: 4px !important; min-width: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] fieldset.gc-t2c-preview-group > legend { padding: 0 2px !important; line-height: 14px; font-size: 12px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-preview-group .gc-t2c-grid { position: absolute; left: 5px; top: 10px; margin: 0; line-height: 14px; width: 502px; height: 111px; box-sizing: border-box; border: 1px solid var(--ant-color-border); overflow: hidden; }
+.gc-dialog-surface.gc-dialog-template-body[data-template^="textToColumnDialogWizard"] .gc-text-to-columns[data-step="3"] .gc-t2c-preview-group .gc-t2c-grid canvas { width: 500px !important; height: 109px !important; }
+/* <<< t6-t2c */
+
+/* >>> t6-spark */
+/* GUI parity, tranche 6: Create Sparklines (120 px caption cell, one bordered 185x28 range box, checkbox 5 px lower). */
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="createSparklinesDialogTemplate"] .gc-template-row { flex-wrap: nowrap; gap: 0; margin: 0; height: 28px; align-items: flex-start; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="createSparklinesDialogTemplate"] .gc-template-row > .gc-dialog-label { flex: 0 0 120px; max-width: 120px; height: 25px; line-height: 14px !important; display: flex !important; align-items: center; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="createSparklinesDialogTemplate"] .gc-template-row > .ant-input { flex: 0 0 185px; width: 185px; height: 28px; padding: 1px 26px 1px 2px; border-radius: 4px; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="createSparklinesDialogTemplate"] .gc-template-row > .ant-btn { flex: 0 0 22px; width: 22px; height: 22px; margin: 3px 0 0 -25px; padding: 0; border: 0; background: transparent; box-shadow: none; z-index: 1; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="createSparklinesDialogTemplate"] .gc-sparklines-data-group, .gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="createSparklinesDialogTemplate"] .gc-sparklines-location-group { margin: 0; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="createSparklinesDialogTemplate"] .gc-dialog-content > .gc-template-checkbox { margin-top: 5px; }
+/* <<< t6-spark */
+
+/* >>> t6-chart */
+/* GUI parity, tranche 6: Insert Chart on the reference grid. Frame coords minus the body origin (1, 35). */
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] > .gc-dialog-content { margin: 0 !important; padding: 0 !important; overflow: visible; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog { position: relative; display: block; width: 100%; height: 100%; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-cols { display: contents; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-col-left { position: absolute; left: 28px; top: 25px; width: 150px; height: 390px; max-height: none; overflow: hidden; margin: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-col-left .gc-list-alignment-vertical { gap: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-category { box-sizing: border-box; height: 28px; min-height: 0; margin: 0 0 2px; padding: 2px 0 2px 5px; gap: 4px; border-radius: 0; align-items: center; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-category.selected { background: var(--ant-color-bg-text-active, #ebebeb); }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-category .gc-list-control-item-text { line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-col-right { position: absolute; left: 188px; top: 15px; width: 450px; height: 461px; box-sizing: border-box; display: block; border-left: 1px solid var(--ant-color-border); }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-tiles-box, .gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-tiles-box > .gc-container, .gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-previews-box, .gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-previews-box .preview_container { display: contents; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-tiles-box .gc-horizontal-bottom-line { position: absolute; left: 10px; top: 15px; width: 429px; height: 62px; box-sizing: border-box; margin: 0; padding: 0; border-bottom: 1px solid var(--ant-color-border); }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-insert-chart-tiles-box .gc-list-alignment-horizontal { gap: 0; flex-wrap: nowrap; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-chart-type-tile { box-sizing: border-box; width: 61px; height: 54px; padding: 2px 5px; border: 0 !important; border-radius: 0; background: transparent; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-chart-type-tile.selected { background: var(--ant-color-bg-text-active, #ebebeb); }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-chart-type-tile .gc-list-control-item-icon svg { width: 50px; height: 50px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .gc-chart-type-caption { position: absolute; left: 10px; top: 77px; margin: 0; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .preview_images { position: absolute; left: 10px; top: 111px; width: 429px; height: 126px; gap: 10px; flex-wrap: nowrap; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="insertChartDialogTemplate"] .gc-insert-chart-dialog .select-chart-type-preview-item { flex: 0 0 202px; width: 202px; height: 126px; max-width: none; padding: 5px; border-radius: 0; margin: 0; }
+/* <<< t6-chart */
+
+/* >>> t6-movechart */
+/* GUI parity, tranche 6: Move Chart on the reference grid (icon column, radio column, control column). Frame coords minus (1, 35). */
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] > .gc-dialog-content { margin: 0 !important; padding: 0 !important; overflow: visible; position: relative; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] .gc-dialog-content > .gc-dialog-text { position: absolute; left: 13px; top: 10px; line-height: 14px !important; margin: 0; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] .gc-move-chart-body { position: static; display: block; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] .gc-move-chart-body .gc-move-chart-option { display: contents; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] .gc-move-chart-body .gc-move-chart-option:nth-child(1) > svg { position: absolute; left: 38px; top: 37.5px; width: 50px !important; height: 50px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] .gc-move-chart-body .gc-move-chart-option:nth-child(1) > .gc-template-radio { position: absolute; left: 134px; top: 50px; margin: 0; height: 18px; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] .gc-move-chart-body .gc-move-chart-option:nth-child(1) > :is(.ant-input, .gc-move-chart-sheet) { position: absolute; left: 238px; top: 48px; width: 180px; height: 24px; margin: 0; flex: none; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] .gc-move-chart-body .gc-move-chart-option:nth-child(2) > svg { position: absolute; left: 38px; top: 107.5px; width: 50px !important; height: 50px !important; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] .gc-move-chart-body .gc-move-chart-option:nth-child(2) > .gc-template-radio { position: absolute; left: 134px; top: 123px; margin: 0; height: 18px; line-height: 14px; }
+.gc-dialog-surface.gc-dialog-template-body[data-template="moveChartDialogTemplate"] .gc-move-chart-body .gc-move-chart-option:nth-child(2) > :is(.ant-input, .gc-move-chart-sheet) { position: absolute; left: 238px; top: 120px; width: 180px; height: 24px; margin: 0; flex: none; }
+/* <<< t6-movechart */
+
+/* >>> t6-find */
+/* GUI parity, tranche 6: Find and Replace fields sit level with their captions (2 px lower), options button 1 px higher. */
+.gc-dialog-sized .gc-dialog-template-body[data-template="findDialogTemplate"] .gc-template-row > .gc-template-input { position: relative; top: 2px; }
+.gc-dialog-sized .gc-dialog-template-body[data-template="findDialogTemplate"] .gc-find-options-row { margin-top: 4.5px; }
+/* <<< t6-find */
+
+/* >>> t6-pivot */
+/* GUI parity, tranche 6: Create PivotTable on the reference grid. Frame coords minus the body origin (1, 35). */
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] > .gc-dialog-content { margin: 0 !important; padding: 0 !important; overflow: visible; position: relative; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create, .gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-placement, .gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-placement .ant-radio-group, .gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-placement .ant-radio-group > .ant-flex { display: contents; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create > .ant-typography { position: absolute; left: 13px; top: 10px; margin: 0; line-height: 14px; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-placement > .ant-typography { position: absolute; left: 9px; top: 67px; margin: 0; line-height: 14px; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-range { position: absolute; left: 8px; top: 29.5px; width: 320px; height: 28px; margin: 0; padding: 1px 3px 1px 4px; border-radius: 4px; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-location { position: absolute; left: 38px; top: 139.5px; width: 285px; height: 28px; margin: 0; padding: 1px 3px 1px 4px; border-radius: 4px; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-placement .gc-template-radio { position: absolute; left: 14px; margin: 0; height: 14px; line-height: 14px; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-placement .ant-radio-group > .ant-flex > .gc-template-radio:nth-child(1) { top: 90px; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-placement .ant-radio-group > .ant-flex > .gc-template-radio:nth-child(2) { top: 114px; }
+.gc-dialog-sized .gc-dialog-surface.gc-dialog-template-body[data-template="insertPivotTableDialogTemplate"] .gc-pivot-create .gc-pivot-placement .ant-radio-label { margin-left: 4px; padding-inline-start: 3px; }
+/* <<< t6-pivot */
+
+/* >>> t6-cap */
+/* GUI parity, tranche 6: captions the reference breaks itself are one nowrap block per line, centred even when wider than the button. */
+.gc-designer-ribbon-text-line { display: block; white-space: nowrap; }
+.gc-designer-ribbon .gc-designer-ribbon-big-command .gc-designer-ribbon-text:has(> .gc-designer-ribbon-text-line + .gc-designer-ribbon-text-line) { flex-direction: column; align-items: center; max-width: none; width: max-content; }
+/* <<< t6-cap */
+
+/* >>> t6-pivgal */
+/* GUI parity, tranche 6: PivotTable Styles gallery (heading 21.6 px, tiles 69x57 with a 1 px margin, popup up to 576 px). */
+.gc-designer-ribbon-dropdown:has(.gc-pivot-style-gallery) { max-height: 576px; }
+.gc-pivot-style-gallery, .gc-pivot-style-gallery .gc-pivot-style-section, .gc-pivot-style-gallery .gc-pivot-style-grid { gap: 0 !important; }
+.gc-pivot-style-gallery .gc-pivot-style-heading { display: block; height: 21.6px; line-height: 21.6px; }
+.gc-pivot-style-gallery .gc-pivot-style-grid > .ant-btn { margin: 1px; }
+/* <<< t6-pivgal */

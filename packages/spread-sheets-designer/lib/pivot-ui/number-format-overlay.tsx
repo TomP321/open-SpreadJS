@@ -31,7 +31,9 @@ export const FormatCellsOverlay: FC<FormatCellsOverlayProps> = ({ initial, onOk,
   const [data, setData] = useState(initial);
   const update = (path: string | undefined, value: unknown): void =>
     setData((prev) => path ? { ...prev, [path]: value } : prev);
-  return <Modal open destroyOnHidden mask={{ closable: false }}
+  // Same frame classes as every Designer dialog (the reference stacks its own Format Cells dialog here).
+  return <Modal open destroyOnHidden mask={{ closable: false }} centered className="gc-designer-modal gc-designer-dialog"
+    classNames={{ mask: 'gc-designer-modal-mask gc-designer-dialog-overlay', header: 'gc-designer-dialog-header', title: 'gc-designer-dialog-title', footer: 'gc-designer-dialog-footer', close: 'gc-designer-dialog-close-button' }}
     title={T('formatCells', 'Format Cells')} width={720} zIndex={12100}
     cancelText={resolveText('${res.cancel}', designer.resources) || 'Cancel'}
     onCancel={onCancel} onOk={() => onOk(numberFormatFromData(data, designer.gc))}>

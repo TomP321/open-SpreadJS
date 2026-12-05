@@ -19,7 +19,7 @@ export const FontSizeControl: FC<FontSizeControlProps> = ({ name, state, title }
   return (
     <>
       <Space.Compact size="small" data-command={`ribbon.${name}`} className="gc-designer-ribbon-comboBox" role="group" aria-label={title}>
-        <Input size="small" value={draft ?? String(value)} aria-label={title} disabled={disabled}
+        <Input size="small" className="spinner-input" value={draft ?? String(value)} aria-label={title} disabled={disabled}
           onFocus={() => setDraft(String(value))}
           onChange={(event) => setDraft(event.target.value)}
           onPressEnter={() => {

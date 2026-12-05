@@ -2504,7 +2504,7 @@ export const englishResources = {
     /* TASK 152 (trial text transcribed from `?side=official`): the trial's step-1 group box
      * carries a description line above the radio/hint columns. */
     chooseTheFileTypeThatMatchesYourData:
-      "Choose the file type that matches your data.",
+      "Choose the file type that best describes your data:",
     delimited: "Delimited",
     fixedWidth: "Fixed width",
     previewOfSelectedData: "Preview of selected data:",
@@ -2922,6 +2922,23 @@ export const englishResources = {
     sparklineLocationRange: "Location Range:",
     formatAllCellsBasedOnTheirValues: "Format all cells based on their values",
     formatOnlyCellsThatContain: "Format only cells that contain",
+    showBarOnly: "Show Bar Only",
+    barAppearance: "Bar Appearance:",
+    solidFill: "Solid Fill",
+    gradientFill: "Gradient Fill",
+    colorNoColon: "Color",
+    ruleRankTop: "Top",
+    ruleRankBottom: "Bottom",
+    ruleScopeRow: "row",
+    ruleScopeColumn: "column",
+    ruleCaptionAllCells: "Format all cells based on their values:",
+    ruleCaptionContain: "Format only cells with:",
+    ruleCaptionRank: "Format cells that rank in the:",
+    ruleCaptionAverage: "Format cells that are:",
+    ruleCaptionUnique: "Format all:",
+    ruleCaptionFormula: "Format values where this formula is true:",
+    ruleCaptionAverageTail: "the average for the selected range",
+    ruleCaptionUniqueTail: "values in the selected range",
     formatOnlyTopOrBottomRankedValues:
       "Format only top or bottom ranked values",
     formatOnlyValuesThatAreAboveOrBelowAverage:
@@ -2938,7 +2955,7 @@ export const englishResources = {
     addCellStates: "Add Cell States",
     removeCellState: "Remove Cell State",
     scaleColumnMin: "Minimum",
-    scaleColumnMid: "Midpoint",
+    scaleColumnMid: "MidPoint",
     scaleColumnMax: "Maximum",
     scaleValueMinPlaceholder: "(Lowest Value)",
     scaleValueMidPlaceholder: "(Midpoint Value)",

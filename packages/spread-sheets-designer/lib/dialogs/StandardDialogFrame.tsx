@@ -37,6 +37,8 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
     dialogRef.current = dialog ?? null;
     if (!dialog) { onDialogRoot?.(null); return; }
     dialog.dataset.template = name;
+    // The reference names its dialog frame with `aria-label` (the migrated frame only had `aria-labelledby`).
+    dialog.setAttribute('aria-label', title);
     // Keep references local to this instance, including when the UI library
     // supplies the same generated title id for multiple mounted dialogs in tests.
     const labelledBy = dialog.getAttribute('aria-labelledby');
@@ -46,7 +48,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       dialog.setAttribute('aria-labelledby', titleId);
     }
     onDialogRoot?.(dialog);
-  }, [dialogRef, name, titleId, onDialogRoot]);
+  }, [dialogRef, name, title, titleId, onDialogRoot]);
   const focusBody = () => {
     const root = dialogRef.current;
     if (root && (!root.contains(document.activeElement) || document.activeElement === root)) {

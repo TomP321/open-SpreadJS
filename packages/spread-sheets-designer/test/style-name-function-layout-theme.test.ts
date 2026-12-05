@@ -41,9 +41,9 @@ function control<T extends HTMLElement>(selector: string): T {
 
 describe('consumer-themed style, name and function dialogs', () => {
   it.each([
-    { Body: NewTableStyleBody, element: 1, stripe: 'firstColumnStripSize', id: 'gc-table-style-name-input' },
-    { Body: NewPivotStyleBody, element: 3, stripe: 'firstColumnStripSize', id: 'gc-pivot-style-name-input' },
-  ])('updates style groups and preview dimensions without losing draft fields ($id)', ({ Body, element, stripe, id }) => {
+    { Body: NewTableStyleBody, element: 1, stripe: 'firstColumnStripSize', id: 'gc-table-style-name-input', widths: ['161px', '242px'] },
+    { Body: NewPivotStyleBody, element: 3, stripe: 'firstColumnStripSize', id: 'gc-pivot-style-name-input', widths: ['128px', '192px'] },
+  ])('updates style groups and preview dimensions without losing draft fields ($id)', ({ Body, element, stripe, id, widths }) => {
     const data = { name: 'Budget style', element, sizes: { [stripe]: 4 } };
     const update = vi.fn();
     const draw = () => render(createElement(Body, { designer, data, update }));
@@ -54,13 +54,13 @@ describe('consumer-themed style, name and function dialogs', () => {
     const canvas = control<HTMLCanvasElement>('canvas');
     expect(group.style.borderColor).toBe('rgb(52, 86, 120)');
     expect(option.style.minHeight).toBe('32px');
-    expect(canvas.style.width).toBe('128px');
+    expect(canvas.style.width).toBe(widths[0]);
     act(() => field.focus());
     consumerTheme = dark;
     act(draw);
     expect(group.style.borderColor).toBe('rgb(170, 187, 238)');
     expect(option.style.minHeight).toBe('48px');
-    expect(canvas.style.width).toBe('192px');
+    expect(canvas.style.width).toBe(widths[1]);
     expect(control('[role=option][aria-selected=true]')).toBe(option);
     expect(control('#' + id)).toBe(field);
     expect(document.activeElement).toBe(field);

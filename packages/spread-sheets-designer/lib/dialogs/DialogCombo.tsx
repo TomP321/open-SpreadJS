@@ -40,7 +40,7 @@ export const DialogCombo: FC<DialogComboProps> = ({
           aria-activedescendant={expanded && options[activeIndex] ? id + '-' + activeIndex : undefined}
           tabIndex={fieldTabIndex ?? (disabled ? -1 : 0)} disabled={disabled}
           style={{ flex: 1, minWidth: 0, justifyContent: 'start' }}>
-          {swatchStyle ? <Flex flex={1} style={{ ...swatchStyle, alignSelf: 'stretch' }} />
+          {swatchStyle ? <Flex flex={1} className="gc-combo-swatch" style={{ ...swatchStyle, alignSelf: 'stretch' }}><span aria-hidden="true" /></Flex>
             : <Typography.Text ellipsis disabled={disabled}>{displayText ?? options[selectedIndex]?.text ?? ''}</Typography.Text>}
         </Button>
         <Button size="small" aria-label={ariaLabel} tabIndex={-1} disabled={disabled}

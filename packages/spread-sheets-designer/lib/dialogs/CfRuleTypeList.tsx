@@ -1,4 +1,4 @@
-import { Flex, Listy, Typography, theme } from 'antd';
+import { Flex, Listy, theme } from 'antd';
 import type { FC, KeyboardEvent } from 'react';
 import { T } from './t.ts';
 
@@ -27,7 +27,7 @@ function navigate(event: KeyboardEvent<HTMLElement>): void {
 
 export const CfRuleTypeList: FC<CfRuleTypeListProps> = ({ labels, selected, onSelect }) => {
   const { token } = theme.useToken();
-  return <Flex vertical role="listbox" aria-label={T('selectARuleType', 'Select a Rule Type:')} onKeyDown={navigate}>
+  return <Flex vertical role="listbox" className="gc-cf-types-list" aria-label={T('selectARuleType', 'Select a Rule Type:')} onKeyDown={navigate}>
     <Listy items={labels.map((label, index) => ({ label, index }))} rowKey="index" virtual={false} height={token.controlHeight * 7}
       styles={{ item: { padding: 0 } }}
       itemRender={({ label, index }) => (
@@ -38,7 +38,7 @@ export const CfRuleTypeList: FC<CfRuleTypeListProps> = ({ labels, selected, onSe
             onSelect(index);
             if (index !== selected && document.activeElement instanceof HTMLElement) document.activeElement.blur();
           }}>
-          <Typography.Text ellipsis={{ tooltip: label }}>►{label}</Typography.Text>
+          <span className="gc-cf-type-text">{`►${label}`}</span>
         </Flex>
       )} />
   </Flex>;

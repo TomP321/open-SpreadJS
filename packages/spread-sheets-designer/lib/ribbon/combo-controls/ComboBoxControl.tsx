@@ -62,7 +62,7 @@ export const ComboBoxControl: FC<ComboBoxControlProps> = ({ name, command, state
               <span className="gc-designer-ribbon-list-btn"><DropdownTriangle /></span>
             </Button>
           ) : (
-            <Input size="small" aria-label={title} disabled={disabled} value={draft ?? display}
+            <Input size="small" className="spinner-input" aria-label={title} disabled={disabled} value={draft ?? display}
               onClick={handleInputClick}
               onFocus={() => setDraft(String(value))}
               onChange={(event) => setDraft(event.target.value)}

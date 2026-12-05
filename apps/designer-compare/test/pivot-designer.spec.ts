@@ -678,7 +678,9 @@ test.describe('PivotTable designer UI (task 47)', () => {
         .map((e) => ({ t: n(e.textContent ?? ''), ...rel(e) }));
       const inputs = [...box.querySelectorAll('input')].filter((e) => ['button', 'radio', 'checkbox'].includes((e as HTMLInputElement).type) && e.getBoundingClientRect().width > 0)
         .map((e) => ({ t: (e as HTMLInputElement).value || (e as HTMLInputElement).type, type: (e as HTMLInputElement).type, checked: (e as HTMLInputElement).checked, ...rel(e) }));
-      const selects = [...box.querySelectorAll('select')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => ({ value: e.value, options: [...e.options].map((o) => o.textContent ?? ''), ...rel(e) }));
+      const selects: any[] = [...box.querySelectorAll('select')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => ({ value: e.value, options: [...e.options].map((o) => o.textContent ?? ''), ...rel(e) }));
+      // Our combo is an Ant Design Select (no native <select>): report it in the same shape (options are read when it opens).
+      if (selects.length === 0) selects.push(...[...box.querySelectorAll('.ant-select')].filter((e) => e.getBoundingClientRect().width > 0).map((e) => ({ value: n(e.textContent ?? ''), options: [] as string[], ...rel(e) })));
       return { box: { w: Math.round(r.width), h: Math.round(r.height) }, texts, inputs, selects };
     }, { want: needle, title });
     const clickDialogText = async (page: Page, caption: string, root?: string): Promise<boolean> => {
@@ -791,9 +793,17 @@ test.describe('PivotTable designer UI (task 47)', () => {
         snap.sva = await dialogSnapshot(page, 'Base field:', 'Value Field Settings');
         await page.screenshot({ path: `../../.probe/item4-${side}-sva.png` });
         expect(snap.sva?.selects?.length, `${side}: SVA combo present (${JSON.stringify(snap.sva?.selects?.map((s: any) => [s.w, s.h]))})`).toBe(1);
-        const sel = page.locator('[class*=dialog] select:visible').first();
-        await sel.waitFor({ state: 'visible', timeout: 8000 });
-        await sel.selectOption({ label: '% of Grand Total' });
+        if (side === 'ours') {
+          // Same option through our combo (an Ant Design Select, not a native <select>): open it, read its list, pick the entry.
+          await page.getByRole('combobox', { name: 'Show value as' }).click();
+          const listed = await page.locator('.ant-select-item-option').allTextContents();
+          snap.sva.selects[0].options = listed.map((text) => text.trim());
+          await page.locator('.ant-select-item-option', { hasText: '% of Grand Total' }).first().click();
+        } else {
+          const sel = page.locator('[class*=dialog] select:visible').first();
+          await sel.waitFor({ state: 'visible', timeout: 8000 });
+          await sel.selectOption({ label: '% of Grand Total' });
+        }
         await page.waitForTimeout(300);
         snap.svaOk = await clickDialogText(page, 'OK', 'Value Field Settings');
         await page.waitForTimeout(800);

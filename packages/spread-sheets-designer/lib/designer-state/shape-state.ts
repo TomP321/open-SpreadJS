@@ -13,15 +13,10 @@ export function applyShapeState(commandName: string, state: CommandState, d: Des
         (shape) => String(shape.shapeType?.()) === "3" || !!shape.groupId?.(),
       );
       break;
-    /* Alt Text, Align and Size also apply to a selected chart; the other shape commands need a shape. */
+    /* Alt Text, Align, Size and the quick styles also apply to a selected chart; the other shape commands need a shape. */
     case "shapeAlign":
     case "shapeSize":
     case "shapeAltText":
-      state.enabled = d.hasSelectedShapes() || hasSelectedChart(d);
-      break;
-    case "changeShape":
-    case "shapeRotate":
-    case "shapeFormatPane":
     case "shapeStyle1":
     case "shapeStyle2":
     case "shapeStyle3":
@@ -43,6 +38,11 @@ export function applyShapeState(commandName: string, state: CommandState, d: Des
     case "shapeStyle19":
     case "shapeStyle20":
     case "shapeStyle21":
+      state.enabled = d.hasSelectedShapes() || hasSelectedChart(d);
+      break;
+    case "changeShape":
+    case "shapeRotate":
+    case "shapeFormatPane":
       state.enabled = d.hasSelectedShapes();
       break;
     default:

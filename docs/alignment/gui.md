@@ -4,6 +4,34 @@ Obiettivo: avvicinare il Designer (Ant Design, decisione fissa) al riferimento, 
 
 Strumenti (git-ignored, in `.probe/gui/`): `cmp.mjs` (icone per nome di classe e testi, con delta x/y/w/h e stile), `rects.mjs`, `classes.mjs`, `bbox.mjs`, `diff.mjs` (triplo pannello riferimento / nostro / differenza), `table.mjs` (tabella finale).
 
+## Sintesi finale (tranche 6, ripasso di tutte le prove)
+
+Stato del Designer rispetto al riferimento dopo sei tranche (Chromium, `DESIGNER_URL=http://127.0.0.1:6111`, 1440×800, DPR 1). Ripasso completo di `apps/designer-compare/test` (un file alla volta, poi i file rossi riesaminati da soli); giro di schermate affiancate (riferimento | nostro) in `.probe/gui/t6/tour/` (git-ignored): caricamento, le otto schede del ribbon, menu Borders / Conditional Format / contestuale, dialoghi Format Cells, New Rule, Sort, Go To Special, Find/Replace, backstage File, pannello Selection.
+
+| Prova | Esito | Se rossa: causa |
+|---|---|---|
+| shell, home, formula-bar-t91, general-fit-t91, file, panels, shape-format, galleries, group-flyout, menus-dismiss, context-menu-placement, context-reopen, context-tag, context-tab-position, context-tab-move-copy, context-dialogs, context-dimensions, contextual, dialogs, data-regressions, page-layout-model, cell-styles-tiles, barcode-shape-namespec, task112-*, task120, task123, task129, task150-*, task90-scroll, task98 | verdi | — |
+| adaptive | 28/49 | DPR 1 tutto verde (25/25); i 21 DPR 2 sono noti (rasterizzazione del testo, vedi tranche 3) |
+| comments | 3/4 | «classic comments»: `commentState()` 2 contro 3. **Già rosso a 549e7fa2** (verificato in una worktree a quel commit: stesso 2 contro 3); core e file Designer dei commenti invariati |
+| context-single | 15–16/19 | un test diverso a ogni esecuzione (row / corner) non apre il menu contestuale entro 5 s; il singolo test rieseguito da solo passa: intermittente, non causa nota |
+| context-entries | 18/19 | «column header Delete»: modello (colonna cancellata diversa), non GUI |
+| context-placement | 5/6 | pixel del menu della scheda foglio 0.89 % (soglia 0.5 %: icone disegnate da noi) |
+| context-tab-color | 5/7 | pixel della tavolozza 0.94 % (icone); «More Colors» trascinamento di spettro: valori dei canali |
+| chart-gallery | 7/8 | altezza del popup delle anteprime colonna/barre 170 contro 186 px; la prova «insertChart greyed» passa dopo aver aggiunto la classe `gc-designer-ribbon-button-disable` ai pulsanti disabilitati |
+| dark-theme | 6/7 | backstage scuro: la voce selezionata ha il riempimento chiaro `#e0e0e0` (nel riferimento `rgb(36,36,36)`) |
+| format-cells-tabs | 50/53 | tre valori attesi in conflitto con misure del riferimento (vedi tranche 4b) |
+| icon-menus | 12/23 | 11 prove usano estrattori del vecchio DOM o altre schede (tranche 2) |
+| menus | 0/2 | geometria entro 1 px; differenza di pixel mascherata 8.9 % (riga parziale in fondo all'elenco caratteri) e 1.4 % (icone del formato numero) |
+| precision | 6/10 | Format Cells pixel verde; restano «dialog launchers» (`aria-selected` vietato da `task121-keyboard`), `getDataValidator` `null`/`undefined`, menu Conditional Formatting con due `role=menu`, undo/redo |
+| pivot-designer | 3/4 | voce 4: larghezza di «Field Settings» 402 contro 374 (nessuna cornice fissa per i modelli `pivot*FieldSettings`) |
+| task64-dialogs | 0/1 | `sortHasQ1`: il riferimento preseleziona la prima colonna del Sort, il nostro modello no. **Già rosso a 549e7fa2** |
+| task65-dialogs | 0/1 | conta due elementi «Whole Table» nel dialogo New Table Style (la prova ne vuole uno); non verificabile a 549e7fa2 (la worktree non ha la cartella `.probe`) |
+| task68-dialogs | 0/1 | resta la sola altezza di «Barcode Dialog» aperto senza selezione (393 contro 281); titoli (`aria-label` della cornice, aggiunto), «Create Cell States» 380×267.66 e «Insert Slicer» 291×494.66 ora dimensionati (interno non allineato) |
+| task90-font-parity | 2/8 | scorciatoia `font` dopo Bold/Ctrl+B/combo (`bold 12pt Calibri` contro la nostra): comportamento dei comandi di font, non GUI; il locator `input.spinner-input` delle combo del font è di nuovo raggiungibile |
+| Firefox (`*.firefox.spec.ts`) | non eseguito | non richiesto dal tempo disponibile; il progetto non è stato avviato |
+
+Test unitari: vedi la fine della sezione «Tranche 6». Differenze note non risolte: icone disegnate da noi (pixel 0.4–1.4 % sui menu), il dialogo non ricentrato dal riferimento dopo un cambio di dimensione, le impostazioni mancanti del dialogo New Rule (Data Bar bordo/asse/direzione, Icon Sets soglie, Sparkline), pulsante «Zoom to page», struttura a sezioni di Format Shape e dei commenti a thread (tranche 5), Insert Chart senza le miniature 50×50 del riferimento.
+
 ## Tranche 1 — tema di default, ribbon (riga schede + Home), barra formula, barra di stato, schede dei fogli
 
 ### Tema di default del Designer
@@ -556,3 +584,54 @@ Vedi la sezione «Esito delle prove Playwright» in fondo a questa tranche.
 | `task112-dpr`, `task112-shortcuts`, `task112-wheel`, `task112-excel-clipboard` | 3/3, 13/13, 4/4, 3/3 | invariati |
 
 Test unitari: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 1493/1493 (213 file: 2 file e 7 prove nuove in questa tranche), `designer-react` 11/11, `designer-resources-it` 126/126; `npm run typecheck -w @opensheets/spread-sheets-designer` e `npm run lint` puliti.
+
+## Tranche 6 — dialoghi rimasti, controlli pivot, ripasso finale
+
+Misure sulla pagina `apps/designer-compare` (riferimento `?side=official`, il nostro `?side=ours`, 1440×800, DPR 1, Chromium), stesso gesto sui due iframe; script in `.probe/gui/t6/` e `.probe/gui/t4/` (`rcmp.mjs`: cornice, posizione di ogni testo con `Range` e rettangolo di ogni controllo **relativi alla cornice** — così il confronto regge anche quando il riferimento non ricentra il dialogo; `refdump.mjs`, `dump3.mjs`: albero con rettangoli e stili; `pdiff.mjs`: differenza di pixel; `sweep.sh`: ripasso di tutte le prove; `tour.mjs`: giro di schermate affiancate in `.probe/gui/t6/tour/`). Nessun file del riferimento è stato aperto e nessun raster copiato.
+
+### Strategia comune dei dialoghi a griglia fissa
+
+Il riferimento posiziona questi dialoghi su una cornice di dimensione fissa. Il corpo del dialogo ha ora `padding: 0` e un antenato posizionato; i contenitori intermedi del markup (`Flex`, fieldset, `.gc-cf-editor`, …) sono `display: contents` e ogni controllo ha le coordinate del riferimento (cornice meno l'origine del corpo, 1×35 px). I numeri stanno in blocchi di `lib/styles.css` marcati `/* >>> t6-… */` (nuovi blocchi in coda, nessun riformattamento). Dove l'elemento del riferimento ha uno stile inline (es. testi con `display: block; line-height: 1.5`) la regola usa `!important`.
+
+### New Formatting Rule (tutte le varianti)
+
+| Variante | Cornice riferimento | Prima | Dopo | Testi / controlli |
+|---|---|---|---|---|
+| Format all cells… / 2-Color Scale | 464×575.66 | 458×(443…636), a contenuto | 464×575.66 | 23/23 testi a 0 px, combo e campi alle coordinate del riferimento |
+| 3-Color Scale | 650×575.66 | idem | 650×575.66 | idem (colonna MidPoint, barra anteprima 530 px) |
+| Data Bar | 650×700.66 | idem | 650×700.66 | Show Bar Only, tipo e valore di Minimum/Maximum, «Bar Appearance:» con Fill e Color a 0 px; **mancano** Border/Color del bordo, «Negative value and Axis…», «Bar Direction:» e l'anteprima (il modello non ha quelle opzioni) |
+| Icon Sets | 670×609.66 | idem | 670×609.66 | etichetta e combo «Icon style:», «Show Icon Only» a 0 px; **mancano** la tabella delle soglie, «Reverse Icon Order» |
+| Sparkline | 575×766.72 | idem | 575×766.72 | solo tipo e colore; mancano le impostazioni complete dello sparkline (Data, DataOrientation, DateAxis…) |
+| Format only cells that contain | 675×529.66 | 458×… | 675×529.66 | 18/18 testi a 0 px (combo 140/160, due campi intervallo 140×25, «and», anteprima 202×42, «Format…» 80×26) |
+| Top/bottom, average, unique/duplicate, formula, state | 430×529.66 | 458×… | 430×529.66 | tutti i testi a 0 px; l'elenco dei tipi (28 px a passo 30, riquadro 647/402×228), la riga separatrice e l'anteprima ai pixel del riferimento |
+
+Altre correzioni: testo del titolo del tipo («Format cells that rank in the:», «Format all:», …), «Top»/«Bottom», «row»/«column», stato predefinito «hover», `►` nello stesso nodo di testo dell'etichetta, campioni colore delle combo (`.ant-flex:empty` li nascondeva), spinner con frecce da 19×11.5. Lo stile di Data Bar parte da «Automatic» (come il comando che applica la regola).
+Non riprodotto: dopo un cambio di tipo/stile il riferimento **non ricentra** il dialogo (resta dov'era e cresce a destra/in basso); il nostro dialogo è centrato da Ant Design a ogni dimensione.
+
+### Go To Special, Sort, Text to Columns, Find/Replace, New Cell Style, New Table Style, grafici, sparkline, Create PivotTable
+
+| Dialogo | Prima | Dopo |
+|---|---|---|
+| Go To Special | 24/27 testi fuori di 2 px, elenco scorrevole 355 px | 27/27 testi a 0 px (passo irregolare 14.83 px riprodotto, radio e caselle a 0–1 px, disabilitati a opacità 0.6) |
+| Sort | intestazioni e righe a larghezza uguale, fino a 25 px di scarto | colonne 281/231/231 + striscia da 16 px, intestazione 21 px, righe da 31 px, combo 180/210/207 a 0–1.5 px; resta «Q1»: il riferimento preseleziona la prima colonna, il nostro modello no |
+| Text to Columns | cornice 548×524.7 fissa su tutti i passi, 10–14 testi fuori | cornice per passo (524.66 / 516.66 / 524.66); passo 1: 7/9 testi a 0 px, passo 2: 16/16, passo 3: 14/17 (resta «Next >» abilitato nel colore del testo e l'anteprima a canvas) |
+| New Cell Style | «Format…» nel piede, riga 24 px | riga 25 px con etichetta da 70 px, campo 190×24, «Format…» 80×26 nel corpo: 5/5 testi a 0 px |
+| New Table Style | elenco a righe bordate, anteprima 96×72 | 21/21 testi a 0 px, elenco 394×208 a righe da 24 px, pulsanti 70×26, anteprima 121×101 |
+| Insert Chart | elenco da 47 px, 7 voci visibili | 17/17 testi a 0 px, elenco da 28 px a passo 30, divisore verticale, anteprime 202×126 a passo 212 |
+| Move Chart | testi fino a 56 px fuori | colonne icone / radio / controlli come il riferimento (6/7 testi a 0 px) |
+| Create Sparklines | campo 201×24 con pulsante a parte | 8/8 testi a 0 px, campo intervallo 185×28 con pulsante dentro |
+| Create PivotTable | etichette 4 px a destra, flusso | 7/7 testi a 0 px (cornice 338×258.66) |
+| Find / Replace | pixel 4.05 % / 5.84 %, **dialogo in fondo alla pagina (y 595)** | pixel 0.43 % / 1.03 %, campo 2 px più in basso, centrato (466, 297.67) |
+
+Causa del difetto di Find/Replace: la regola di cornice non modale della tranche 4 dava `position: relative` al posto di `fixed`, per cui il dialogo cadeva in coda al flusso dell'host.
+
+### Voci della supervisione (dopo la tranche 5)
+
+- **pivot-designer**: voce 1 (etichette di Create PivotTable) e voce 3 (didascalia «Change Data / Source» su due righe; poi la galleria PivotTable Styles: intestazioni da 21.6 px, tile 69×57 a passo 59, popup fino a 576 px: tutte le tile a 0 px) ora passano; voce 4: l'interazione guida la nostra combo (`Select` di Ant Design) fino alla stessa voce «% of Grand Total» (solo flusso, vedi `gui-test-ledger.md`); il «Format Cells» impilato dal pannello è un `Modal` di Ant Design che non portava le classi di cornice dei dialoghi (ora le porta). La prova si ferma poi sulla larghezza di «Field Settings» (402 contro 374 del riferimento): i modelli `pivotFieldSettingsDialogTemplate` / `pivotValueFieldSettingsDialogTemplate` non hanno una cornice fissa. Non allineata.
+- **comments «classic comments»**: `commentState()` vale 2, il riferimento 3, dopo il clic fuori. Verifica: tra il commit 549e7fa2 e HEAD **nessun file del core** (`git diff 549e7fa2..HEAD -- packages/spread-sheets` vuoto) né i file del Designer che inserisce e conferma un commento (`designer-commands/comments.ts`, `commands/registry/context-commands.ts`, `designer-events/comment-history.ts`) sono cambiati: non è una regressione di questo ramo. Il valore lo imposta il core (`comment-ui-pointer.ts`) alla chiusura dell'editor. Resta da decidere nella traccia core.
+- **Shape Format, stili rapidi con un grafico**: ora abilitati e applicano al grafico `backColor` e colore del bordo del riferimento (misurato: dopo lo stile 2 il riferimento ha `backColor rgb(255,255,255)`, `color rgb(0,0,0)`, bordo `rgb(68,114,196)`); il nostro `chartArea().color` resta «text 1 35» perché il core non memorizza `color` dell'area del grafico (`chart-area-style.ts` lo ignora e lo restituisce fisso): traccia core.
+- **Anteprima di stampa «Zoom to page»**: non aggiunto. La nostra anteprima non ha uno stato di zoom (la pagina è sempre adattata all'area); il pulsante del riferimento alterna adattamento e dimensione reale, quindi richiede un comportamento nuovo, non solo il bottone.
+
+### Test unitari (tranche 6)
+
+`npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` 1493/1493 (213 file); `designer-react` 11/11; `designer-resources-it` 126/126 (nuove chiavi `ruleCaption*`, `ruleRank*`, `ruleScope*`, `showBarOnly`, `barAppearance`, `solidFill`, `gradientFill`, `colorNoColon` anche in italiano); `npm run typecheck -w @opensheets/spread-sheets-designer` e `npm run lint` puliti.

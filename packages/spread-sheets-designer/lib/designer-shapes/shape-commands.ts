@@ -10,6 +10,7 @@ import { showShapeSizeDialog } from './shape-size.ts';
 import { hasSelectedChart } from '../contextual-actions/chart-selection.ts';
 import { SHAPE_STYLE_TILES } from '../ribbon/gallery-controls/shape-style-presets.ts';
 import { snapSelectedToGrid, snapSelectedToShapes } from './shape-snapping.ts';
+import { applyStyleToCharts } from './chart-quick-style.ts';
 
 /* Insert-tab shape commands (context menu / ribbon). */
 export function executeShapeCommand(d: Designer, name: string, value?: unknown): void {
@@ -90,6 +91,7 @@ export function executeShapeCommand(d: Designer, name: string, value?: unknown):
       // The tile colours of the Shape Styles gallery: the first row keeps a white fill, the other two fill with the accent.
       const preset = SHAPE_STYLE_TILES.find(tile => tile.command === name);
       if (!preset) break;
+      if (!selected.length) { applyStyleToCharts(d, preset); break; }
       for (const shape of selected) shape.fill({ visible: true, color: preset.fill, transparency: 0 }).line({ visible: true, color: preset.line, width: 1, dash: 0 });
       break;
     }

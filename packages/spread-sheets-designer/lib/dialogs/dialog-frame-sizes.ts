@@ -14,6 +14,8 @@ const FRAME_SIZES: ReadonlyMap<string, readonly [number, number?]> = new Map([
   ['outlineColumnDialogTemplate', [377, 189]],
   ['cellTemplateDialogTemplate', [320, 200]],
   ['newCellStyleDialogTemplate', [288, 157.7]],
+  ['newCellStateTemplate', [380, 267.66]],
+  ['insertSlicerDialogTemplate', [291, 494.66]],
   ['cellStateManagerTemplate', [547, 395.7]],
   ['ruleManagerDialogTemplate', [767, 404.7]],
   ['insertCellsDialogTemplate', [228, 256.7]],
@@ -47,7 +49,6 @@ const FRAME_SIZES: ReadonlyMap<string, readonly [number, number?]> = new Map([
   ['createSparklinesDialogTemplate', [349, 247.7]],
   ['insertFunctionDialogTemplate', [548, 532.7]],
   ['nameManagerDialogTemplate', [610, 374.7]],
-  ['textToColumnDialogWizardStep1Template', [548, 524.7]],
   ['removeDuplicatesTemplate', [508, 300.7]],
   ['dataValidationDialogTemplate', [598, 526.7]],
   ['group', [200.2, 170.3]],
@@ -72,9 +73,14 @@ const QUICK_RULE_SIZES: Readonly<Record<string, readonly [number, number?]>> = {
   aboveAverage: [388.8, 155.66], belowAverage: [388.8, 155.66],
 };
 
+import { newRuleFrameSize } from './cf-new-rule-sizes.ts';
+
 /** Fixed frame size of the template `name`, if the reference fixes one. */
 export function dialogFrameSize(name: string, activeTab?: string): readonly [number, number?] | undefined {
   if (name === 'findDialogTemplate') return FIND_SIZES[activeTab ?? 'find'];
   if (name === 'conditionalFormatQuickRuleDialogTemplate') return QUICK_RULE_SIZES[activeTab ?? ''];
+  // The Text to Columns wizard is one template for the three steps; the reference sizes each step.
+  if (name.startsWith('textToColumnDialogWizard')) return activeTab === '2' ? [548, 516.66] : [548, 524.66];
+  if (name === 'newFormattingRuleDialogTemplate') return newRuleFrameSize(activeTab ?? '0');
   return FRAME_SIZES.get(name);
 }

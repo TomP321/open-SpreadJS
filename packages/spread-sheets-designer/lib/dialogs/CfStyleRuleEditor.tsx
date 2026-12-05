@@ -1,5 +1,4 @@
 import type { FC } from 'react';
-import { Divider } from 'antd';
 import { T } from './t.ts';
 import { uiKey } from '../resolve.ts';
 import { PageSetupSpinner } from './PageSetupSpinner.tsx';
@@ -35,7 +34,6 @@ export const CfStyleRuleEditor: FC<CfStyleRuleEditorProps> = ({ designer, data, 
               <span className="gc-cf-and">{T('and2', 'and')}</span>
               <CfRangeInput className="gc-cf-range2" title={title} value={text('value2')} onChange={(next) => update('value2', next)} />
             </>}
-            <Divider className="gc-cf-separator" />
             <FormatButton designer={designer} style={style} />
           </div>
         )}
@@ -44,9 +42,9 @@ export const CfStyleRuleEditor: FC<CfStyleRuleEditorProps> = ({ designer, data, 
            * field (trial: transparent 82x23 input + 18x11.5 stacked arrows @211); the trial's
            * "% of selected range" is the shared 16x19 role=checkbox box @239,349.5. */
           <div className="gc-cf-editor gc-cf-editor-rank">
-            <Sel className="gc-cf-type-combo gc-cf-rank-combo" ariaLabel="type" value={data.isTop === false ? 'bottom' : 'top'} options={[{ text: 'top', value: 'top' }, { text: 'bottom', value: 'bottom' }]} onChange={(next) => update('isTop', String(next) === 'top')} />
+            <Sel className="gc-cf-type-combo gc-cf-rank-combo" ariaLabel="type" value={data.isTop === false ? 'bottom' : 'top'} options={[{ text: T('ruleRankTop', 'Top'), value: 'top' }, { text: T('ruleRankBottom', 'Bottom'), value: 'bottom' }]} onChange={(next) => update('isTop', String(next) === 'top')} />
             <PageSetupSpinner className="gc-cf-rank-spin" ariaLabel={T('rank', 'rank')} value={Number(text('rank') || 10)} min={1} max={1000} onChange={(v) => update('rank', String(v))} />
-            <ValidationCheckbox label="% of selected range" checked={!!data.isPercent} onChange={(v) => update('isPercent', v)} />
+            <ValidationCheckbox className="gc-cf-rank-percent" label="% of selected range" checked={!!data.isPercent} onChange={(v) => update('isPercent', v)} />
             <FormatButton designer={designer} style={style} />
           </div>
         )}
@@ -54,6 +52,7 @@ export const CfStyleRuleEditor: FC<CfStyleRuleEditorProps> = ({ designer, data, 
           /* TASK 152: the trial keeps ONE combo here (aria `type`, 140 wide @20,346). */
           <div className="gc-cf-editor gc-cf-editor-average">
             <Sel className="gc-cf-type-combo" ariaLabel="type" value={String(data.average ?? 'above')} options={[{ text: T('above', 'above'), value: 'above' }, { text: T('below', 'below'), value: 'below' }]} onChange={(next) => update('average', String(next))} />
+            <span className="gc-cf-editor-note">{T('ruleCaptionAverageTail', 'the average for the selected range')}</span>
             <FormatButton designer={designer} style={style} />
           </div>
         )}
@@ -61,6 +60,7 @@ export const CfStyleRuleEditor: FC<CfStyleRuleEditorProps> = ({ designer, data, 
           /* TASK 152: the trial uses aria `type` 140 wide @20,346 (not the caption word). */
           <div className="gc-cf-editor gc-cf-editor-unique">
             <Sel className="gc-cf-type-combo" ariaLabel="type" value={String(data.uniqueOrDuplicate ?? 'duplicate')} options={[{ text: T('duplicate', 'duplicate'), value: 'duplicate' }, { text: T('unique', 'unique'), value: 'unique' }]} onChange={(next) => update('uniqueOrDuplicate', String(next))} />
+            <span className="gc-cf-editor-note">{T('ruleCaptionUniqueTail', 'values in the selected range')}</span>
             <FormatButton designer={designer} style={style} />
           </div>
         )}
@@ -76,8 +76,8 @@ export const CfStyleRuleEditor: FC<CfStyleRuleEditorProps> = ({ designer, data, 
           /* TASK 152: the trial exposes the rows/columns combo as aria `direction` 100 wide @20,351
            * and the state picker as a second combo aria `state` 200 wide @140,351. */
           <div className="gc-cf-editor gc-cf-editor-state">
-            <Sel className="gc-cf-type-combo gc-cf-direction-combo" ariaLabel="direction" value={String(data.stateScope ?? 'row')} options={[{ text: T('rows2', 'rows'), value: 'row' }, { text: T('columns2', 'columns'), value: 'column' }]} onChange={(next) => update('stateScope', String(next))} />
-            <Sel className="gc-cf-state-combo" ariaLabel="state" value={String(data.stateType ?? 16)} options={CELL_STATE_TYPES.map((item) => ({ text: item.label, value: String(item.value) }))} onChange={(next) => update('stateType', String(next))} />
+            <Sel className="gc-cf-type-combo gc-cf-direction-combo" ariaLabel="direction" value={String(data.stateScope ?? 'row')} options={[{ text: T('ruleScopeRow', 'row'), value: 'row' }, { text: T('ruleScopeColumn', 'column'), value: 'column' }]} onChange={(next) => update('stateScope', String(next))} />
+            <Sel className="gc-cf-state-combo" ariaLabel="state" value={String(data.stateType ?? 1)} options={CELL_STATE_TYPES.map((item) => ({ text: item.label, value: String(item.value) }))} onChange={(next) => update('stateType', String(next))} />
             <FormatButton designer={designer} style={style} />
           </div>
         )}

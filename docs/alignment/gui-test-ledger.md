@@ -77,3 +77,19 @@ Nessuna tolleranza, soglia o valore atteso modificato.
 - `shape-format.spec.ts`: i campi Height/Width del menu Size anche come `.ant-input-number-input`.
 - `comments.spec.ts`: `selectTab` trova anche le schede del ribbon `.ant-tabs-tab`.
 - `pivot-designer.spec.ts`: l'elenco delle schede e la scheda attiva anche come `.ant-tabs-tab` / `.ant-tabs-tab-active`; le voci del menu chevron dei campi si misurano sulla foglia di testo (come già fa il ramo del riferimento).
+
+## Tranche 6 — dialoghi rimasti, controlli pivot, ripasso finale
+
+- Nessuna prova unitaria riscritta o rimossa.
+- `test/conditional-dialog-controls.test.ts`, `test/conditional-layout-theme.test.ts`, `test/task152-dialog-states.test.ts`: invariate; il dialogo New Rule mantiene le classi `.gc-cf-rule-dialog`, `.gc-cf-scale-col`, `.gc-cf-scale-preview`, `.gc-cf-editor-typename` e il comportamento dei controlli (la prova che cerca il testo di una regola nell'HTML lo trova ancora nell'elenco dei tipi).
+- Nuove prove: vedi `docs/alignment/gui-changelog.md` (stile rapido su un grafico, didascalia a due righe del pulsante «Change Data Source»).
+
+## Playwright (apps/designer-compare/test, tranche 6): solo interazione
+
+Nessuna tolleranza, soglia o valore atteso modificato.
+
+- `pivot-designer.spec.ts` (voce 4): il riferimento ha una `<select>` nativa per «Show value as», il nostro dialogo una `Select` di Ant Design. L'istantanea del dialogo riporta ora anche le `.ant-select` (stessa forma `{value, options, x, y, w, h}`) quando non c'è alcuna `<select>`, e il passaggio che sceglie «% of Grand Total» apre la nostra combo (`getByRole('combobox', { name: 'Show value as' })`), legge l'elenco delle voci (confrontato con quello del riferimento) e sceglie la stessa voce. Tutte le asserzioni invariate.
+
+## Unit test riscritta (tranche 6)
+
+- `packages/spread-sheets-designer/test/style-name-function-layout-theme.test.ts` («updates style groups and preview dimensions…»): la prova leggeva la larghezza dell'anteprima del dialogo New Table Style come `controlHeight × 4` (128 px con `controlHeight` 32, 192 px a 48). Il riferimento disegna l'anteprima a 121×101 px; con `controlHeight` 24 (valore del tema di default) è ora `controlHeight × 121/24`. Lo stesso comportamento (l'anteprima segue la scala del tema del consumer) è verificato con valori attesi per variante: 161 px / 242 px per New Table Style, invariati 128 / 192 per New Pivot Style. Nessun'altra asserzione toccata.
