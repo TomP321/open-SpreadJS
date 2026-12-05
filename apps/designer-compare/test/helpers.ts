@@ -118,5 +118,6 @@ export async function pickCombo(scope: Page | Locator, field: Locator, optionLab
 }
 
 export function comboText(field: Locator): Locator {
-  return field.locator('.gc-custom-select-text');
+  // Our Ant Design combos show the selected text in the role=combobox field itself.
+  return field.locator('.gc-custom-select-text, [role="combobox"]');
 }

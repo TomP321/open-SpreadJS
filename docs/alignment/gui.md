@@ -403,26 +403,37 @@ Misure con gli stessi strumenti della tranche 4 (script in `.probe/gui/t4b/`: `p
 
 Controlli condivisi: la casella a 14×14 px con margine di 1 px dentro il controllo da 16 (prima disegnata a 16×16), segno più sottile; tutti i dialoghi senza anello di focus colorato sui pulsanti/combo (`.ant-btn:focus-visible`).
 
-### Altri dialoghi (interni)
+### Altri dialoghi (interni) — differenza in pixel della cornice e testi entro 2 px
 
-| Dialogo | Riferimento | Prima | Dopo |
+| Dialogo | Prima (testi entro 2 px / pixel) | Dopo | Che cosa è cambiato |
 |---|---|---|---|
-| Data Validation (Settings) | gruppo a riga, Allow 250×24 a (24,130.7), Ignore Blank a (285,136.7) | gruppo con bordo, campi a 149 px, anello di focus blu, differenza 2.35 % | testi e campi entro 1 px; 0.78 %; le schede Input Message / Error Alert / Highlight Style hanno etichetta a riga e campi posizionati (400×24, 406×156, 240/250×24, 256×156) |
-| Hyperlink | colonna etichette 100 px, campi 240×24, Reset 82×24 | etichette +4…+13 px, campi 330 px, swatch bianchi, 7.21 % | testi entro 1 px; i swatch mostrano i colori del tema (hyperlink / followedHyperlink) |
-| Name Manager | barra pulsanti 102/70/60×26 a y=50, tabella 582×242 con intestazione grigia e riga verde | tabella senza intestazione con elenco vuoto, pulsanti 44×24 | pulsanti, filtro (150×24 a x=426), tabella e intestazione (30 px, testo 13 px in grassetto verde, pulsante filtro 18 px) a 1 px; 3.57 % |
-| Insert Function | casella di ricerca 510×30 con lente, elenchi 250×272 con righe da 24 px a passo 26 | elenchi con righe bordate a passo 25 | geometria del riferimento (testi di descrizione delle funzioni restano le nostre) |
-| Go To | etichetta (14,45), elenco 304×176, campo (14,258) | elenco 144 px | geometria del riferimento; 0.62 % |
-| Zoom | gruppo a riga, radio a passo 24 | gruppo con bordo, passo 22 | gruppo a riga, passo 24 |
-| Protect Sheet | elenco dei permessi in un riquadro 244×382 | elenco senza riquadro | riquadro a x=17 y=99, caselle a x=24 passo 20 (differenza 5.24 % → vedi tabella finale) |
-| Sort | barra 26 px con icone, tabella 760×284 con intestazione chiara | pulsanti 24 px, intestazione in grassetto | barra e tabella a misura |
-| Page Setup | cornice 564×551.66 su ogni scheda | 506 px di larghezza, altezza per scheda | cornice fissa nuova (`pageSetupDialog` in `dialog-frame-sizes.ts`); gli interni delle quattro schede non sono riallineati |
+| Data Validation (4 schede) | 8/14 / 2.35 % | 14/14 / 0.76 % | gruppo «Validation Criteria» a riga, Allow/Data 250×24 con Ignore Blank a (285,136.7), anello di focus tolto; schede Input Message / Error Alert con etichetta a riga e campi a 400×24, 406×156, 240×24, 250×24, 256×156; Highlight Style con righe da 24 px |
+| Hyperlink | 4/17 / 7.21 % | 15/17 / 2.96 % | colonna etichette 100 px, campi 240×24, Reset 82×24; resta 3 px di scarto sul testo «Reset»; swatch con i colori del tema |
+| Name Manager | 2/7 / 8.49 % | 7/7 / 1.46 % | barra pulsanti 102/70/60×26, filtro 150×24, tabella 582×242 con intestazione grigia di 30 px, riga verde e pulsante-filtro 18 px; intestazione sempre visibile |
+| Insert Function | 3/498 / 7.31 % | 30/30 (tutte le etichette misurabili) / 2.48 % | ricerca 510×30 con lente, elenchi 250×272 con righe da 24 px a passo 26, firma e descrizione ai punti del riferimento |
+| Go To | 5/6 / 3.02 % | 6/6 / 0.62 % | elenco 304×176 e campo a (14,258) |
+| Zoom | 3/12 / 5.91 % | 11/12 / 2.60 % | gruppo a riga, radio a passo 24, campo Custom 75×24; resta il «%» a 9 px |
+| Protect Sheet | 4/23 / 8.99 % | 23/23 / 4.13 % | riquadro 244×382 con i permessi a passo 20, caselle a x=24 |
+| Sort | 3/15 / 4.10 % | 8/15 / 3.68 % | barra di pulsanti da 26 px con icone, tabella 760×284 con intestazione chiara; restano da riallineare le intestazioni e i combo delle righe (scarti fino a 25 px) |
+| Goal Seek | 4/8 / 7.52 % | 8/8 / 3.36 % | colonna etichette 130 px, campi 180×24 e riquadro dei campi cella, riga separatrice |
+| Remove Duplicates | 4/14 / 6.08 % | 13/14 / 3.04 % | riquadro dei pulsanti 480×38, elenco colonne con righe da 20 px; resta «Unselect All» a 7 px |
+| Page Setup | frame 506×(458…559) / 7.03 % (Sheet) | frame 564×551.66 su ogni scheda; Page 1.08 %, Margins 1.55 %, Header/Footer 1.87 %, Sheet 1.97 % | cornice fissa e le quattro schede a coordinate assolute (gruppi a riga, riquadri dei campi intervallo 420×28, frecce degli spinner 19 px, anteprima dei margini 93×128) |
+| Regole rapide CF (Greater/Less, Between, Equal To, Text, Date, Duplicate, Top/Bottom, Average) | 386×156…188 per ogni tipo / Between 10.62 %, Equal To 15.38 % | cornice per tipo (460.3, 681.4, 464.3, 419.3, 389.3, 442.3, 456.3, 388.8 × 155.7…158.7) / Between 1.04 %, Equal To 1.08 % | riga unica con campo intervallo 185×28, «and», «with» e combo 200×24 alle posizioni misurate; il campione di anteprima non c'è più (il riferimento non lo mostra) |
+| CF Rules Manager | 5/9 / 5.01 % | 6/9 / 2.63 % | etichetta a (14,50), combo 150×24, barra 96/92.7/96.7/32/32×28, tabella 735×240 con intestazione a 21 px; scarto residuo di 6 px sui testi dei pulsanti (icone nostre) |
+| Paste Special | 520×336, titolo a sinistra, piede in Ant Design / non misurabile | 401×328, titolo centrato 14 px, chiusura «×» 50×30, piede 40 px con pulsanti 26 px, radio a passo 19 / 4.76 % | cornice con bordo `#707070`, raggio 8 px e ombra `2px 2px 10px` |
 
-### Prove Playwright (apps/designer-compare, `DESIGNER_URL=http://127.0.0.1:6111`)
+### Prove Playwright (apps/designer-compare, `DESIGNER_URL=http://127.0.0.1:6111`, Chromium)
 
 | Spec | Prima (inizio tranche 4b) | Dopo |
 |---|---|---|
-| `format-cells-tabs.spec` | 33/53 | 49/53: restano «Padding tab writes cellPadding…» (scheda Padding), «Cell Button dialog fields…», «Cell Button command click…» e «family + style + size write like the trial», tutte prove con valori attesi che confliggono con le prove unitarie misurate sul riferimento (vedi Differenze residue) |
-| `precision.spec` Format Cells | 0.562 % su 0.5 % | vedi tabella finale |
+| `format-cells-tabs.spec` | 33/53 | **50/53**; restano «Cell Button dialog fields…», «Cell Button command click…» e «family + style + size write like the trial»: valori attesi in conflitto con comportamenti misurati sul riferimento e coperti da prove unitarie (vedi `gui-test-ledger.md`) |
+| `precision.spec` «Format Cells DOM and 0.5 % pixel gate» | 0.562 % su 0.5 % | **0.405 %** (passa) |
+| `precision.spec` Name Manager (2 prove) | locator vecchi | passano (classe di compatibilità `gc-name-list` sulla lista, voci del filtro come `[data-dialog-combo-options] [role=option]`) |
+| `precision.spec` Data Validation | locator vecchi | arriva fino alla fine: l'ultima asserzione (`getDataValidator(1,1)` deve valere `null`, vale `undefined`) è comportamento del core, non un locator |
+| `precision.spec` altre 4 | falliscono | invariate: «conditional-formatting DOM…» (due menu `.gc-designer-ribbon-dropdown[role=menu]`, tranche dei menu), «dialog launchers…» (chiede `aria-selected` sulla scheda: la prova `task121-keyboard`, misurata sul riferimento, lo vieta; lasciate entrambe), «undo and redo…» |
+| `shell`, `home`, `formula-bar-t91`, `dialogs`, `context-tab-move-copy`, `cell-styles-tiles` | verdi | verdi (28/28 con le due prove di `precision` verdi) |
+| `adaptive.spec` DPR 1 | 24/24 | 24/24 (DPR 2 invariato: 3/24 verdi) |
+| `context-dialogs.spec` | 2/4 | 3/4: Paste Special ora ha la cornice 401×328; resta «apply result» che non trova «Link...» nel menu contestuale (menu, non dialogo) |
 
 ### Scelte e deroghe (tranche 4b)
 
@@ -431,3 +442,13 @@ Controlli condivisi: la casella a 14×14 px con margine di 1 px dentro il contro
 - **Colore dei campioni «BackColor» / «Hover BackColor»** nella scheda Cell Button: bianco e `#d3d3d3` finché il valore è vuoto (solo visualizzazione).
 - **Colori di Hyperlink**: `defaultPickerColor` legge `currentTheme().getColor('hyperlink' | 'followedHyperlink')` dall'API pubblica; il valore scritto resta vuoto (come prima) finché l'utente non sceglie.
 - **Locator delle prove Playwright** (solo locator, nessuna soglia, tolleranza o valore atteso toccati): `pickCombo` in `helpers.ts` guida anche le combo Ant Design (`[role=combobox]` + `[data-dialog-combo-options] [role=option]`); `format-cells-tabs.spec` cerca il pulsante del colore (`button[role=combobox]`), la tavolozza (`.gc-num-palette`), lo stile del motivo (`.gc-fill-patstyle button[role=combobox]`, `[role=option]`) e le caselle di Protection (`.ant-checkbox`).
+
+### Differenze residue (tranche 4b)
+
+- **New Rule (Conditional Formatting), tutte le varianti**: non riallineata. Il riferimento ha cornici fisse diverse per variante (464×575.7 «Format all cells based on their values», 675×529.7 «Format only cells that contain», 430×529.7 le altre cinque); la nostra è a contenuto (458×443…636). Elenco dei tipi di regola con righe da 28 px a passo 30 e area «Edit the Rule Description» a griglia (etichette a x=20, campi a x=100 e 290): da rifare per ogni variante (`CfValueRuleEditor`, `CfStyleRuleEditor`).
+- **Go To Special** (24 testi su 27 fuori di 2 px; passo irregolare di 14.85 px nel riferimento), **Text to Columns** (3 passi), **New Cell Style**, **Table Style**, **chart dialogs** (Insert/Change Chart, Move Chart), **sparkline dialogs** e gli altri dialoghi a contenuto libero: non riallineati in questa tranche (solo la cornice, già misurata nella tranche 4).
+- **Sort**: barra e tabella a misura, ma intestazioni (`SortBy` / `SortOn` / `SortOrder`) e combo delle righe fino a 25 px fuori (colonne a larghezza uguale contro 281/231/231 del riferimento); **Insert Function**: i testi di descrizione delle funzioni sono i nostri; **Remove Duplicates**: «Unselect All» a 7 px.
+- **Find / Replace**: testi entro 1 px già dalla tranche 4, la differenza in pixel (4.05 % / 5.84 %) non è stata analizzata in questa tranche.
+- **Format Cells**: Mask 4.60 % per il carattere delle tabelle (canvas nel riferimento); Border 1.97 % (angolo superiore sinistro dei gruppi Border / Radius disegnato con la riga ottenuta da `::before`, icone di Presets/Inside disabilitato più scure, linee di esempio dello stile); Number 0.58 % nel confronto della cornice a 1440×800 (il gate di `precision.spec` a 1280×720 dà 0.405 %).
+- **Icone**: le icone nuove (griglia con cella gialla, gomma, triangoli, lente, catena, riquadri di allineamento) sono disegni nostri approssimati; le icone della barra del Rules Manager e di Sort sono quelle già presenti.
+- **Test non modificabili che restano rossi** (valori attesi in conflitto con la misura sul riferimento): tre in `format-cells-tabs.spec` (sopra), `precision.spec` «dialog launchers…» (`aria-selected`), `getDataValidator` `null`/`undefined`.
