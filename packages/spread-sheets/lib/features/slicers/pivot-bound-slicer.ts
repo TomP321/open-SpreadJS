@@ -23,12 +23,12 @@ export abstract class PivotBoundSlicer extends Slicer {
     return pivotConnectionTargets(this);
   }
 
-  /** Connects an existing pivot by name and applies the current selection; throws if it is not found. */
+  /** Collega una pivot esistente per nome e applica la selezione corrente; lancia un errore se non la trova. */
   connectPivotTable(ptName: string): void {
     connectPivotSlicer(this, ptName);
   }
 
-  /** Stops future selection updates without clearing the report’s current filter. */
+  /** Interrompe gli aggiornamenti successivi della selezione senza cancellare il filtro corrente del report. */
   disconnectPivotTable(ptName: string): void {
     disconnectPivotSlicer(this, ptName);
   }
@@ -99,63 +99,63 @@ export abstract class PivotBoundSlicer extends Slicer {
     return this;
   }
 
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   blankRowStyle(value?: unknown): unknown { return this.pivotStyle('blankRowStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   columnSubheading1Style(value?: unknown): unknown { return this.pivotStyle('columnSubheading1Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   columnSubheading2Style(value?: unknown): unknown { return this.pivotStyle('columnSubheading2Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   columnSubheading3Style(value?: unknown): unknown { return this.pivotStyle('columnSubheading3Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   firstColumnStyle(value?: unknown): unknown { return this.pivotStyle('firstColumnStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   firstHeaderCellStyle(value?: unknown): unknown { return this.pivotStyle('firstHeaderCellStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   firstRowStripeStyle(value?: unknown): unknown { return this.pivotStyle('firstRowStripeStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   firstColumnStripeStyle(value?: unknown): unknown { return this.pivotStyle('firstColumnStripeStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   grandTotalColumnStyle(value?: unknown): unknown { return this.pivotStyle('grandTotalColumnStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   grandTotalRowStyle(value?: unknown): unknown { return this.pivotStyle('grandTotalRowStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   headerRowStyle(value?: unknown): unknown { return this.pivotStyle('headerRowStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   reportFilterLabelsStyle(value?: unknown): unknown { return this.pivotStyle('reportFilterLabelsStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   reportFilterValuesStyle(value?: unknown): unknown { return this.pivotStyle('reportFilterValuesStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   rowSubheading1Style(value?: unknown): unknown { return this.pivotStyle('rowSubheading1Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   rowSubheading2Style(value?: unknown): unknown { return this.pivotStyle('rowSubheading2Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   rowSubheading3Style(value?: unknown): unknown { return this.pivotStyle('rowSubheading3Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   secondColumnStripeStyle(value?: unknown): unknown { return this.pivotStyle('secondColumnStripeStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   secondRowStripeStyle(value?: unknown): unknown { return this.pivotStyle('secondRowStripeStyle', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   subtotalColumn1Style(value?: unknown): unknown { return this.pivotStyle('subtotalColumn1Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   subtotalColumn2Style(value?: unknown): unknown { return this.pivotStyle('subtotalColumn2Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   subtotalColumn3Style(value?: unknown): unknown { return this.pivotStyle('subtotalColumn3Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   subtotalRow1Style(value?: unknown): unknown { return this.pivotStyle('subtotalRow1Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   subtotalRow2Style(value?: unknown): unknown { return this.pivotStyle('subtotalRow2Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   subtotalRow3Style(value?: unknown): unknown { return this.pivotStyle('subtotalRow3Style', value); }
-  /** Reads or stores a region style; not applied to slicer rendering. */
+  /** Legge o memorizza lo stile di una regione; non viene applicato al rendering dello slicer. */
   wholeTableStyle(value?: unknown): unknown { return this.pivotStyle('wholeTableStyle', value); }
-  /** Reads or stores a stripe size; not applied to slicer rendering. */
+  /** Legge o memorizza la dimensione della banda; non viene applicata al rendering dello slicer. */
   firstColumnStripSize(value?: number): unknown { return this.stripSize('firstColumnStripSize', value); }
-  /** Reads or stores a stripe size; not applied to slicer rendering. */
+  /** Legge o memorizza la dimensione della banda; non viene applicata al rendering dello slicer. */
   firstRowStripSize(value?: number): unknown { return this.stripSize('firstRowStripSize', value); }
-  /** Reads or stores a stripe size; not applied to slicer rendering. */
+  /** Legge o memorizza la dimensione della banda; non viene applicata al rendering dello slicer. */
   secondColumnStripSize(value?: number): unknown { return this.stripSize('secondColumnStripSize', value); }
-  /** Reads or stores a stripe size; not applied to slicer rendering. */
+  /** Legge o memorizza la dimensione della banda; non viene applicata al rendering dello slicer. */
   secondRowStripSize(value?: number): unknown { return this.stripSize('secondRowStripSize', value); }
 
   protected connectionToJson(json: JsonRecord): JsonRecord {

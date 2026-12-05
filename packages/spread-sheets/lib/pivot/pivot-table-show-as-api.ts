@@ -21,6 +21,6 @@ export const pivotShowAsApiMethods = {
   },
 } satisfies ThisType<PivotTableState>;
 export interface PivotShowAsApiApi {
-  /** Reads or sets the value transformation; ratio results are raw numbers, not automatically formatted as percentages. */
+  /** Legge o imposta la trasformazione dei valori; i rapporti risultanti sono numeri grezzi, non formattati automaticamente come percentuali. */
   showDataAs(fieldName: string, showDataAsInfo?: { showDataAs: number; baseFieldName?: string; baseFieldItemType?: number; baseFieldItem?: string }): unknown;
 }

@@ -35,7 +35,7 @@ export interface PivotSourceApiApi {
    */
   getSource(): PivotSource;
   readonly dataSource: string;
-  /** Rebuilds the source cache and rewrites the report; omit the source to reuse the existing reference. */
+  /** Ricostruisce la cache sorgente e riscrive il report; ometti la sorgente per riutilizzare il riferimento esistente. */
   updateSource(source?: PivotSource): void;
   getSourceFields(): ISourceFieldInfo[];
 }

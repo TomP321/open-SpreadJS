@@ -29,8 +29,21 @@ Branch: `align/docsB`. Perimetro vincolante (risposta supervisore 2026-12-05 01:
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori di codice rimasti (eccezioni STD-07, cataloghi di dati esclusi; verificati con wc -l): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518.
-- [ ] Ripasso area 18 — classi Pivot.
+- [x] Ripasso area 18 — classi Pivot (ultima tranche). Perimetro delimitato dal diff originale `a62540cd`: 26 moduli di libreria, mappa documentale e sole attese letterali del test documentale. Baseline integrata invariata (core 315/6.877 + 1 skip, Designer 202/1.451, compat 4/255). Nessuna modifica agli enum Pivot (area 19).
+  - Esito: tradotti i JSDoc delle 10 classi pubbliche e dei relativi membri documentati, inclusa la mappa del contratto; conservati esempi, coordinate, lifecycle, effetti sul foglio e limiti effettivi. Nei 27 sorgenti AST senza commenti, righe non di commento e conteggio righe identici a HEAD. Nel test documentale tradotte soltanto tre attese letterali (vedi `docsB-test-ledger.md`); conteggi e asserzioni invariati. Nessuna nuova eccezione dimensionale.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test prima e dopo.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test prima e dopo.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori di codice rimasti (eccezioni STD-07, cataloghi di dati esclusi; verificati con wc -l): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518. Tra i file di questa tranche pivot/manager.ts 108, features/slicers/pivot-bound-slicer.ts 168, invariati.
+
+STATO: TRACCIA COMPLETATA
 
 ## Richieste al supervisore
 
-- Nessuna. Risposta 01:55 recepita per il perimetro e per l'autorizzazione limitata sulle attese documentali.
+- Nessuna aperta. Risposta 01:55: risolta — perimetro 12–18 completato e autorizzazione limitata sulle attese documentali rispettata.

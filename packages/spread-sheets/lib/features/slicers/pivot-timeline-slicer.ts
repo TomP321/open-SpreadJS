@@ -14,11 +14,11 @@ import { timelineToJson, timelineFromListJson } from './pivot-timeline-json.ts';
 import { TimelineLevel, initTimelineDefaults } from './pivot-timeline-defaults.ts';
 
 /**
- * Scrollable date-range filter for a pivot source field, with year, quarter,
- * month and day buckets. Create it through the worksheet's slicer collection
- * with the timeline slicer kind to bind its data.
- * @remarks Pivot-region style and stripe settings are stored but do not drive
- * timeline rendering; use the timeline's style method for appearance.
+ * Filtro scorrevole per intervallo di date di un campo sorgente della pivot, con raggruppamenti per anno,
+ * trimestre, mese e giorno. Crealo tramite la raccolta di slicer del foglio
+ * specificando il tipo timeline per collegarne i dati.
+ * @remarks Parziale: le impostazioni di stile delle regioni pivot e delle bande vengono memorizzate, ma non determinano
+ * il rendering della timeline; per l'aspetto usa il metodo style della timeline.
  */
 export class PivotTableTimelineSlicer extends PivotBoundSlicer {
   timelineData: PivotTimelineData | null = null;
@@ -66,7 +66,7 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
     this.initExtent();
   }
 
-  /** Refreshes date bounds, initializes an unset selection and reapplies the current selection. */
+  /** Aggiorna gli estremi delle date, inizializza la selezione se non impostata e riapplica quella corrente. */
   override refresh(): void {
     this.timelineData?.refresh();
     this.initExtent();
@@ -74,7 +74,7 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
     this._sheet?._view()?.schedule();
   }
 
-  /** Reads or changes the bucket granularity; unsupported codes leave it unchanged. */
+  /** Legge o modifica la granularità dei raggruppamenti; i codici non supportati la lasciano invariata. */
   level(value?: number): unknown {
     if (value === undefined) return Number(this.customProps.level ?? TimelineLevel.months);
     const level = Number(value);
@@ -85,7 +85,7 @@ export class PivotTableTimelineSlicer extends PivotBoundSlicer {
     return this;
   }
 
-  /** Gets or sets the leftmost displayed date; undefined until explicitly set. */
+  /** Legge o imposta la data più a sinistra tra quelle visualizzate; restituisce undefined finché non viene impostata esplicitamente. */
   scrollPosition(value?: Date): unknown {
     // The trial reports `undefined` until a scroll position has been set.
     if (value === undefined) return this._scrollSet === null ? undefined : new Date(this._scrollSet);

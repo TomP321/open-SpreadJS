@@ -6,10 +6,10 @@ import type { JsonRecord } from '../../serialization.ts';
 import { pivotItemCacheJson } from './pivot-item-cache.ts';
 
 /**
- * Interactive item filter connected to one or more pivot reports. Create it
- * through the worksheet's slicer collection to establish the field binding.
- * @remarks Pivot-specific region style and stripe accessors store metadata;
- * the visible control uses the ordinary slicer style instead.
+ * Filtro interattivo degli elementi collegato a uno o più report pivot. Crealo
+ * tramite la raccolta di slicer del foglio per impostare il collegamento al campo.
+ * @remarks Parziale: gli accessori di stili regionali e bande specifici della pivot memorizzano metadati;
+ * il controllo visibile usa invece lo stile ordinario dello slicer.
  */
 export class PivotTableItemSlicer extends PivotBoundSlicer {
   private pivotData: PivotSlicerData | null = null;
@@ -40,7 +40,7 @@ export class PivotTableItemSlicer extends PivotBoundSlicer {
 
   protected _refreshData(): void { this.pivotData?.refresh(); }
 
-  /** Refreshes item data, reapplies the selection to connected reports and schedules repaint. */
+  /** Aggiorna i dati degli elementi, riapplica la selezione ai report collegati e pianifica il ridisegno. */
   override refresh(): void {
     this.pivotData?.refresh();
     this.pushSelection();

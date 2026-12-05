@@ -12,9 +12,9 @@ import { asRecord } from '../object-access.ts';
 const THEMES: Record<string, PivotThemeJSON> = themesJson;
 
 /**
- * Static catalog of 85 shared built-in pivot themes. Select one by name
- * (for example `medium2`) or pass the corresponding theme to a pivot report.
- * Use a custom theme for edits rather than mutating the shared instances.
+ * Catalogo statico di 85 temi pivot predefiniti e condivisi. Selezionane uno per nome
+ * (ad esempio `medium2`) oppure passa il tema corrispondente a un report pivot.
+ * Per le modifiche usa un tema personalizzato invece di modificare le istanze condivise.
  */
 export class PivotTableThemes {
   constructor() { /* static-only container, like the trial */ }

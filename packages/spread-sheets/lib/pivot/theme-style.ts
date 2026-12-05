@@ -7,9 +7,9 @@ import { styleJsonMethods } from './theme-style-json.ts';
 import { sheetStyleMethods } from './theme-sheet-style.ts';
 
 /**
- * Optional color, border, font and decoration values for a pivot theme slot.
- * The layout resolves color tokens against the workbook palette when applying
- * the style to cells; omitted properties remain undefined.
+ * Valori opzionali di colore, bordo, font e decorazioni per uno slot del tema pivot.
+ * Il layout risolve i token dei colori in base alla palette del workbook quando applica
+ * lo stile alle celle; le proprietà omesse restano undefined.
  * @example
  * const style = new GC.Spread.Pivot.PivotTableStyle('#e6f0ff', '#202020');
  */
@@ -53,7 +53,7 @@ export class PivotTableStyle {
     if (fontFamily !== undefined) this.fontFamily = fontFamily;
   }
 
-  /** CSS font shorthand assembled from the individual font properties; assigning it replaces those parts. */
+  /** Proprietà CSS abbreviata del font composta dalle singole proprietà del font; assegnarla sostituisce tali componenti. */
   get font(): string | undefined {
     const { style, weight, size, family } = this.parts;
     if (style === undefined && weight === undefined && size === undefined && family === undefined) return undefined;

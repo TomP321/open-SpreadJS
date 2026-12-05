@@ -25,15 +25,15 @@ export { resolveTheme, themeKeyOf, getBuiltInTheme } from './pivot-table-style-u
 let cacheIdCounter = 100000000;
 
 /**
- * Summarizes source records by grouping fields and aggregating values into
- * worksheet cells. Create a bound pivot through the sheet's pivot table manager;
- * refreshing or changing the layout rewrites its output range.
+ * Riepiloga i record sorgente raggruppando i campi e aggregando i valori nelle
+ * celle del foglio. Crea una pivot associata ai dati tramite il gestore delle tabelle pivot del foglio;
+ * aggiornare la pivot o modificarne il layout riscrive il suo intervallo di output.
  * @example
  * const pivot = sheet.pivotTables.add('SalesSummary', 'Data!A1:C10', 0, 5);
  * pivot.refresh();
  */
 export class PivotTable {
-  /** Layout behavior settings; use refresh to apply direct option changes. */
+  /** Impostazioni di comportamento del layout; usa refresh per applicare le modifiche dirette alle opzioni. */
   options: IPivotTableOption;
 
   private sheet: PivotSheet;

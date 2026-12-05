@@ -37,3 +37,14 @@ File (in `packages/spread-sheets/test/`) e test:
   - `Shared row-action descriptors` → `Descrittori condivisi delle azioni di riga`
 
 Motivo comune: traduzione delle attese documentali autorizzata dal supervisore; namespace, conteggi, confronto AST, selettori e tutte le altre verifiche invariati.
+
+## Ripasso area 18
+
+File (in `packages/spread-sheets/test/`) e test:
+
+- `pivot-class-contract-docs.test.ts` — `publishes the report, merged view namespace, registry, panel, themes and slicer docs without changing types`
+  - `Summarizes source records` → `Riepiloga i record sorgente`
+  - `Named snapshots` → `Snapshot con nome`
+  - `Sheet-scoped registry` → `Registro dei report pivot del singolo foglio`
+
+Motivo: traduzione delle attese documentali autorizzata dal supervisore. Invariati namespace, conteggi, confronto AST, selettori e tutte le altre verifiche.

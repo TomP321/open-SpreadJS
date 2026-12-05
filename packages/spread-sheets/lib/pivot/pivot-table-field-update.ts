@@ -41,6 +41,6 @@ export interface PivotFieldUpdateApi {
   /** Moves or removes (`updateField(name, -1)`) a field between areas. */
   updateField(name: string, area: PivotTableFieldType, index?: number): void;
   updateFieldName(oldName: string, newName: string): void;
-  /** Unplaces the first matching field, retaining its source cache entry. */
+  /** Rimuove dalla sua area il primo campo corrispondente, mantenendo la sua voce nella cache sorgente. */
   remove(fieldName: string): void;
 }

@@ -7,9 +7,9 @@
 import type { IPivotTableView, ISerializeInfo } from './types.ts';
 
 /**
- * Named snapshots of a pivot's configuration, exposed through `pivot.views`.
- * Saving replaces a snapshot of the same name; applying restores the saved
- * settings rather than making a copy of the source data.
+ * Snapshot con nome della configurazione di una pivot, accessibili tramite `pivot.views`.
+ * Il salvataggio sostituisce uno snapshot con lo stesso nome; l'applicazione ripristina le
+ * impostazioni salvate invece di creare una copia dei dati sorgente.
  * @example
  * pivot.views.save('Overview');
  * pivot.views.apply('Overview');
@@ -31,7 +31,7 @@ export class PivotTableViewManager {
     this.list = Array.isArray(views) ? views.filter(view => view && typeof view === 'object') as IPivotTableView[] : [];
   }
 
-  /** Registers a supplied configuration; rejects empty or duplicate (case-sensitive) names. */
+  /** Registra la configurazione fornita; rifiuta nomi vuoti o duplicati (con distinzione tra maiuscole e minuscole). */
   add(view: IPivotTableView): boolean {
     if (!view || typeof view.name !== 'string' || !view.name) return false;
     if (this.get(view.name)) return false;
@@ -39,7 +39,7 @@ export class PivotTableViewManager {
     return true;
   }
 
-  /** Captures current settings, replacing a view of the same name; false for an empty name. */
+  /** Salva le impostazioni correnti sostituendo una vista con lo stesso nome; restituisce false per un nome vuoto. */
   save(name: string): boolean {
     if (!name) return false;
     const config = this.saveCallback();
@@ -57,10 +57,10 @@ export class PivotTableViewManager {
     return this.list.find(view => view.name === name);
   }
 
-  /** Returns a shallow copy of the view list, not cloned configurations. */
+  /** Restituisce una copia superficiale dell'elenco delle viste, non una copia delle singole configurazioni. */
   all(): IPivotTableView[] { return this.list.slice(); }
 
-  /** Restores the named configuration; silently ignores missing views. */
+  /** Ripristina la configurazione per nome; ignora le viste inesistenti senza segnalare errori. */
   apply(name: string): void {
     const view = this.get(name);
     if (!view || !view.config) return;
