@@ -1,9 +1,10 @@
-import { Button, Divider, Flex, theme } from 'antd';
+import { Button } from 'antd';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { resolveText } from '../../resolve.ts';
 import { standardColors, themeColorBases, themeColorNames, themeColorTints, themeSwatchColor } from '../../color-gallery.ts';
 import { ColorPaletteGroup } from './ColorPaletteGroup.tsx';
+import { DesignerIcon } from '../../icons.tsx';
 
 interface ColorMenuProps {
   command: string;
@@ -11,7 +12,6 @@ interface ColorMenuProps {
 
 export const ColorMenu: FC<ColorMenuProps> = ({ command }) => {
   const designer = useDesigner();
-  const { token } = theme.useToken();
   const text = (key: string, fallback: string): string =>
     resolveText(`\${res.ribbon.menus.${key}}`, designer.resources) || fallback;
   const handleApply = (value: unknown): void => {
@@ -44,16 +44,15 @@ export const ColorMenu: FC<ColorMenuProps> = ({ command }) => {
   })));
   const standard = standardColors.map((color) => ({ label: color.toUpperCase(), color }));
   return (
-    <Flex vertical gap={token.paddingXS} style={{ padding: token.paddingXS }}
-      onClick={(event) => event.stopPropagation()}>
-      <ColorPaletteGroup title={text('themeColors', 'Theme Colors')} options={themed} onPick={handleApply} />
+    <div className="os-color-menu" onClick={(event) => event.stopPropagation()}>
+      <ColorPaletteGroup title={text('themeColors', 'Theme Colors')} options={themed} onPick={handleApply} themeGrid />
       <ColorPaletteGroup title={text('standardColors', 'Standard Colors')} options={standard} onPick={handleApply} />
-      <Divider style={{ marginBlock: token.marginXXS }} />
       {command !== 'focusCellColor' &&
-        <Button type="text" block role="menuitem" aria-label={text('noColor', 'No Color')} style={{ justifyContent: 'flex-start' }}
-          onClick={() => handleApply(null)}>{text('noColor', 'No Color')}</Button>}
-      <Button type="text" block role="menuitem" aria-label={text('moreColors', 'More Colors...')} style={{ justifyContent: 'flex-start' }}
-        onClick={handleMoreColors}>{text('moreColors', 'More Colors...')}</Button>
-    </Flex>
+        <Button type="text" block role="menuitem" aria-label={text('noColor', 'No Color')} className="os-color-action"
+          onClick={() => handleApply(null)}><span className="os-color-no-icon" />{text('noColor', 'No Color')}</Button>}
+      <div className="os-color-sep" />
+      <Button type="text" block role="menuitem" aria-label={text('moreColors', 'More Colors...')} className="os-color-action"
+        onClick={handleMoreColors}><span className="os-color-more-icon"><DesignerIcon className="context-more-colors" size={14} /></span>{text('moreColors', 'More Colors...')}</Button>
+    </div>
   );
 };

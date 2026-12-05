@@ -13,17 +13,28 @@ import type { DesignerConfigProviderTheme } from "../config-provider-theme.ts";
  * inflate (row heights, paddings); surface specific tweaks live in styles.css.
  */
 
+/** UI font of the default theme (ribbon, panels). */
+export const DEFAULT_UI_FONT = '"Segoe UI", Helvetica, Verdana, sans-serif';
+
+/** Font the reference uses inside its popups (menus, galleries); applied only while the theme font is the default. */
+const POPUP_FONT = '"Segoe UI", Calibri, Thonburi, Arial, Verdana, sans-serif, "Mongolian Baiti", "Microsoft Yi Baiti", "Javanese Text"';
+
+/** Font of a popup surface given the font of the active theme: the reference popup stack unless the consumer chose a font. */
+export function popupFontFamily(themeFont: string): string {
+  return themeFont === DEFAULT_UI_FONT ? POPUP_FONT : themeFont;
+}
+
 /** Layout and typography: valid for every algorithm (light, dark, compact). */
 const geometryTheme: ThemeConfig = {
   // The reference animates nothing; instant state changes keep measurements stable.
   token: {
-    fontFamily: '"Segoe UI", Helvetica, Verdana, sans-serif',
+    fontFamily: DEFAULT_UI_FONT,
     fontSize: 12,
     fontSizeSM: 12,
     lineHeight: 1.5,
     borderRadius: 4,
     borderRadiusSM: 3,
-    borderRadiusLG: 8,
+    borderRadiusLG: 4,
     lineWidth: 1,
     controlHeightSM: 22,
     marginXXS: 3,

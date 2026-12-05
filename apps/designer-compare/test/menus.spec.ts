@@ -3,8 +3,9 @@ import { test, expect } from '@playwright/test';
 import { boot, captureWithMask, comparePngs, expectBoxClose, expectMaskedBelow } from './helpers';
 
 async function openMenu(page: any, which: 'font' | 'number'): Promise<void> {
-  if (which === 'font') await page.locator('.gc-designer-ribbon-comboBox').first().locator('.gc-designer-ribbon-list-btn').click();
-  else await page.locator('.gc-designer-ribbon-comboBox').nth(1).locator('.gc-designer-ribbon-list-btn').click();
+  // The combos are found by command on both sides (the font size combo also carries the comboBox class in ours).
+  const command = which === 'font' ? 'ribbon.fontFamily' : 'ribbon.ribbonNumberFormat';
+  await page.locator(`[data-command="${command}"] .gc-designer-ribbon-list-btn`).first().click();
   await page.waitForTimeout(150);
 }
 
@@ -12,7 +13,7 @@ async function menuLayout(page: any): Promise<any> {
   return page.evaluate(() => {
     const menu = document.querySelector('.gc-designer-ribbon-dropdown') as HTMLElement;
     const r = menu.getBoundingClientRect();
-    const items = [...menu.querySelectorAll('.gc-designer-combo-simple-item, .gc-designer-ribbon-list-item-container, .gc-list-control-item')].map((element) => {
+    const items = [...menu.querySelectorAll('.gc-designer-combo-simple-item, .gc-designer-ribbon-list-item-container, .gc-list-control-item, .os-combo-option')].map((element) => {
       const box = element.getBoundingClientRect();
       return { text: (element.textContent ?? '').trim(), box: { x: box.x, y: box.y, width: box.width, height: box.height } };
     });

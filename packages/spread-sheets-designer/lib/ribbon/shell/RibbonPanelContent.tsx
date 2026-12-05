@@ -16,7 +16,8 @@ export const RibbonPanelContent: FC<RibbonPanelContentProps> = ({ panel, toolbar
   const caption = resource(designer, '${res.ribbon.menus.collapseRibbon}') || 'Collapse the Ribbon';
   return (
     <Flex className="gc-designer-ribbon-tabs-content" align="center"
-      style={{ background: token.colorBgContainer, borderRadius: token.borderRadiusLG, boxShadow: token.boxShadowTertiary }}>
+      style={{ background: token.colorBgContainer, // The ribbon panel is rounder than the popups, which use borderRadiusLG.
+        borderRadius: token.borderRadiusLG * 2, boxShadow: token.boxShadowTertiary }}>
       <div className="gc-designer-ribbon-scrollbar-container">
         <div className="gc-designer-ribbon-scrollbar-container-inner">
           <div className="gc-designer-ribbon-group-container">

@@ -7,6 +7,7 @@ import { DesignerIcon } from '../../icons.tsx';
 import { formatList } from '../../commands/actions.ts';
 import { sparklineWeightItems } from '../../contextual-actions.ts';
 import type { CommandState, IListGroupItemData } from '../../types.ts';
+import { RIBBON_ICON } from '../shell/icon-sizes.ts';
 
 interface ComboOptionProps {
   entry: IListGroupItemData;
@@ -26,8 +27,8 @@ const ComboOption: FC<ComboOptionProps> = ({ entry, command, simple, state }) =>
   return (
     <Button block variant={selected ? 'filled' : 'text'} color="default"
       role={simple ? 'option' : 'menuitem'} aria-selected={simple ? selected : undefined}
-      icon={!simple && icon ? <DesignerIcon className={icon} size={token.fontSizeLG} /> : undefined}
-      style={{ justifyContent: 'flex-start' }}
+      className={simple ? 'os-combo-option os-combo-option-simple' : 'os-combo-option'}
+      icon={!simple && icon ? <DesignerIcon className={icon} size={Math.max(RIBBON_ICON, token.fontSizeLG)} /> : undefined}
       onClick={() => {
         designer.executeCommand(command, command, value);
         designer.openMenu = null;
@@ -44,7 +45,6 @@ interface ComboMenuProps {
 
 export const ComboMenu: FC<ComboMenuProps> = ({ command }) => {
   const designer = useDesigner();
-  const { token } = theme.useToken();
   const item = commandOf(designer, command);
   const state = designer.getCommandState(command);
   const list = ((command === 'sparklineWeight' ? sparklineWeightItems : item?.dropdownList)
@@ -54,12 +54,12 @@ export const ComboMenu: FC<ComboMenuProps> = ({ command }) => {
   });
   const simple = ['fontFamily', 'fontSize', 'fitPageWidth', 'fitPageTall'].includes(command);
   return (
-    <Flex vertical role={simple ? 'listbox' : 'group'} gap={token.paddingXXS}
-      aria-label={resource(designer, item?.title ?? command)} style={{ padding: token.paddingXXS, maxHeight: token.controlHeight * 12, overflowY: 'auto' }}>
+    <Flex vertical role={simple ? 'listbox' : 'group'} className={simple ? 'os-combo-menu os-combo-menu-simple' : 'os-combo-menu'}
+      aria-label={resource(designer, item?.title ?? command)} style={{ overflowY: 'auto' }}>
       {list.map((entry, index) => <ComboOption key={index} entry={entry} command={command} simple={simple} state={state} />)}
       {command === 'ribbonNumberFormat' && <>
-        <Divider style={{ marginBlock: token.marginXXS }} />
-        <Button block type="text" role="menuitem" style={{ justifyContent: 'flex-start' }}
+        <Divider className="os-cf-divider" />
+        <Button block type="text" role="menuitem" className="os-combo-option os-combo-more"
           onClick={() => {
             designer.openMenu = null;
             designer.showFormatCells('number');

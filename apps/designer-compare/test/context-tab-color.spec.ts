@@ -49,8 +49,8 @@ test('standard tab color and No Color match the trial', async ({ browser }) => {
       await page.mouse.click(125, 683, { button: 'right' });
       await page.getByRole('menuitem', { name: 'Tab Color', exact: true }).hover();
       if (choice === 'color') {
-        await page.locator(side === 'official' ? '[color="#C00000"]' : '[role="radio"][aria-label="#C00000"]').last().click();
-      } else if (choice === 'theme') await page.getByRole('radio', { name: 'Accent 1 80', exact: true }).click();
+        await page.locator(side === 'official' ? '[color="#C00000"]' : '[role="menuitem"][aria-label="#C00000"]').last().click();
+      } else if (choice === 'theme') await page.getByRole(side === 'official' ? 'radio' : 'menuitem', { name: 'Accent 1 80', exact: true }).click();
       else await page.getByRole('menuitem', { name: 'No Color', exact: true }).click();
       colors.push(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().options.sheetTabColor));
     }

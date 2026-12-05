@@ -122,6 +122,12 @@ describe('Ant Design ribbon combos and spinner', () => {
     expect(designer.openMenu).toBeNull();
   });
 
+  it('opens the font size list from the caret instead of re-applying the current size', () => {
+    act(() => button('Font Size').click());
+    expect(designer.openMenu?.command).toBe('fontSize');
+    expect(designer.executeCommand).not.toHaveBeenCalled();
+  });
+
   it('keeps static fit-page choices and the number-format More action', () => {
     expect(button('Width').textContent).toContain('Automatic');
     act(() => button('Width').click());

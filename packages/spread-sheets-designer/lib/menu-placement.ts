@@ -18,7 +18,7 @@ export interface PlacementBounds {
 }
 
 /** In the official menu the flipped menu's right edge sits this many px right of the pointer. */
-export const FLIP_RIGHT_OFFSET = 51;
+export const FLIP_RIGHT_OFFSET = 58;
 
 /** The official keeps this many px of the window bottom free when clamping a tall menu up. */
 export const BOTTOM_RESERVE = 22;

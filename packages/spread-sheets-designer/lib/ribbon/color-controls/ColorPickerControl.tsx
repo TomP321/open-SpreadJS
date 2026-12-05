@@ -22,7 +22,7 @@ export const ColorPickerControl: FC<ColorPickerControlProps> = ({ name, command,
   const label = command.maxWidth && command.text ? resource(designer, command.text) : '';
   const expanded = designer.openMenu?.command === name;
   return (
-    <Tooltip title={title} placement="bottom" zIndex={10001}>
+    <Tooltip title={title} placement="bottom" zIndex={10001} open={expanded ? false : undefined}>
       <Flex role="combobox" aria-label={title} aria-expanded={expanded}
         aria-disabled={disabled || undefined} tabIndex={-1} data-command={`ribbon.${name}`}
         style={{ flexShrink: 0, width: command.maxWidth }}>

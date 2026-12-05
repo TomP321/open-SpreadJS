@@ -30,7 +30,7 @@ export const BuiltInCellStyleTile: FC<BuiltInCellStyleTileProps> = ({ style }) =
   };
   const previewText = style.kind !== 'cellType' && style.preview ? label(style.preview) : 'Aa';
   return (
-    <CellStyleTile label={label(style.display ?? style.name)} value={style.value ?? style.name}>
+    <CellStyleTile label={label(style.display ?? style.name)} value={style.value ?? style.name} cellType={style.kind === 'cellType'}>
       {style.kind === 'cellType' ? (
         <Flex align="center" gap="small" style={{ minWidth: 0 }}>
           <CellTypeIcon name={style.name} />

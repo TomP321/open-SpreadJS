@@ -1842,3 +1842,195 @@
   content: ""; position: absolute; left: 6px; top: 12px; width: 0; height: 0;
   border-top: 4px solid transparent; border-bottom: 4px solid transparent; border-left: 5.5px solid #242424;
 }
+
+/* GUI parity, tranche 2: context menus -------------------------------------------
+ * Reference (measured): a square 1px #c6c6c6 box with a soft shadow, 190px minimum, rows 26px,
+ * 16px icon 6px from the left edge, label at 34px, 23px free after the label, a small solid
+ * triangle for submenus, pale green highlight over the full row. "Paste Options:" is a grey
+ * header (bold, clipboard glyph) over ONE row of 34px buttons with 24px icons, inset 28px.
+ * Radius/border/shadow come from variables so a consumer can restyle the popup. */
+.os-context-surface {
+  --designer-context-border: #c6c6c6;
+  border: 1px solid var(--designer-context-border); border-radius: var(--designer-context-radius, 0) !important;
+  box-shadow: var(--designer-context-shadow, 1px 2px 5px rgba(0, 0, 0, .4)); box-sizing: border-box; min-width: 190px; overflow: visible;
+}
+:is(.os-context-surface, .os-context-flyout) .os-context-menu-list.ant-menu { border-radius: 0 !important; background: transparent; padding: 0; font-family: inherit; font-size: inherit; line-height: 26px; }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-item, :is(.os-context-surface, .os-context-flyout) .ant-menu-submenu-title {
+  display: flex !important; align-items: center !important; height: 26px !important; line-height: 26px !important; margin: 0 !important; padding: 0 5px !important; width: 100%; border-radius: 0; box-sizing: border-box; cursor: default;
+}
+:is(.os-context-surface, .os-context-flyout) .ant-menu-item:not(.ant-menu-item-disabled):hover, :is(.os-context-surface, .os-context-flyout) .ant-menu-item-selected,
+:is(.os-context-surface, .os-context-flyout) .ant-menu-submenu-title:hover, :is(.os-context-surface, .os-context-flyout) .ant-menu-submenu-open > .ant-menu-submenu-title,
+:is(.os-context-surface, .os-context-flyout) .ant-menu-submenu-selected > .ant-menu-submenu-title { background: var(--ant-menu-item-hover-bg, #d3f0e0); }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-item-disabled, :is(.os-context-surface, .os-context-flyout) .ant-menu-submenu-disabled > .ant-menu-submenu-title { cursor: default; }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-submenu { padding: 0; }
+:is(.os-context-surface, .os-context-flyout) .os-context-icon { flex: 0 0 16px; width: 16px; height: 16px; margin: 0 12px 0 0; display: inline-flex; align-items: center; justify-content: center; }
+:is(.os-context-surface, .os-context-flyout) .os-context-icon > svg { display: block; }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-item-icon.os-context-icon, :is(.os-context-surface, .os-context-flyout) .ant-menu-item .ant-menu-item-icon { min-width: 16px; font-size: 16px; margin-inline-end: 12px; }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-title-content { flex: 1 1 auto; margin: -2px 0 0 !important; padding-right: 23px; white-space: nowrap; overflow: visible; text-overflow: clip; font-size: inherit; }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-title-content > span { white-space: nowrap; }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-item-extra { margin-inline-start: 24px; opacity: .7; }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-submenu-arrow { display: none; }
+:is(.os-context-surface, .os-context-flyout) .os-context-arrow {
+  position: absolute; right: 9px; top: 8.5px; width: 0; height: 0;
+  border-left: 5px solid currentColor; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent;
+}
+:is(.os-context-surface, .os-context-flyout) .ant-menu-item-disabled .os-context-icon, :is(.os-context-surface, .os-context-flyout) .ant-menu-item-disabled svg { opacity: .45; }
+/* Paste Options block */
+:is(.os-context-surface, .os-context-flyout) .os-context-paste.ant-menu-item-group { padding: 2px 1px 1px 2px; margin: 0; height: auto; }
+:is(.os-context-surface, .os-context-flyout) .os-context-paste .ant-menu-item-group-title {
+  display: flex; align-items: center; height: 28px; padding: 0 5px; border: 1px solid transparent; margin: 0 1px 1px 0; background: #ddd; color: #444; font-weight: 700; box-sizing: border-box;
+}
+:is(.os-context-surface, .os-context-flyout) .os-context-paste-head { display: flex; align-items: center; height: 26px; margin-top: -1px; }
+:is(.os-context-surface, .os-context-flyout) .os-context-paste .ant-menu-item-group-list {
+  display: flex; flex-wrap: nowrap; margin: 0 0 0 27px; padding: 5px; border: 1px solid transparent; list-style: none; width: max-content;
+}
+:is(.os-context-surface, .os-context-flyout) .os-context-paste .ant-menu-item {
+  flex: 0 0 34px; width: 34px !important; height: 34px !important; padding: 5px !important; margin: 0 !important; justify-content: center; line-height: 24px;
+}
+:is(.os-context-surface, .os-context-flyout) .os-context-paste .ant-menu-item .os-context-icon { flex-basis: 24px; width: 24px; height: 24px; margin: 0; }
+:is(.os-context-surface, .os-context-flyout) .os-context-paste .ant-menu-title-content { display: none; }
+:is(.os-context-surface, .os-context-flyout) .os-context-paste .ant-menu-item-disabled { opacity: .4; }
+/* Submenu popup: the same box as the main menu, flush with the parent's right edge. */
+.os-context-flyout.ant-menu-submenu-popup {
+  border: 1px solid var(--designer-context-border, #c6c6c6); box-shadow: var(--designer-context-shadow, 1px 2px 5px rgba(0, 0, 0, .4));
+  background: var(--ant-color-bg-elevated, #fff); box-sizing: border-box; min-width: 190px; font-family: inherit; font-size: inherit; padding: 0; border-radius: var(--designer-context-radius, 0);
+}
+.os-context-flyout .ant-menu-sub.ant-menu-vertical { line-height: 26px; box-shadow: none; border-radius: 0; padding: 0; background: transparent; font-family: inherit; font-size: inherit; min-width: 0; }
+:is(.os-context-surface, .os-context-flyout) .ant-menu-submenu-selected > .ant-menu-submenu-title { color: inherit; }
+
+/* GUI parity, tranche 2: ribbon drop-down menus -----------------------------------
+ * Reference (measured): popup = 1px #d1d1d1 border, 4px radius, 4px padding, soft two-layer shadow;
+ * command rows 30px high with a 2px gap, 16px icon 5px from the row's left edge, label glyphs 34px
+ * from it, hover #f5f5f5; separators are a 1px #d1d1d1 line with 1-2px of air. The popup radius,
+ * padding and shadow come from variables so a consumer can restyle them. */
+.gc-designer-ribbon-dropdown {
+  border-radius: var(--designer-popup-radius, 4px) !important; padding: var(--designer-popup-padding, 4px) !important;
+  box-shadow: var(--designer-popup-shadow, 0 0 2px rgba(0, 0, 0, .12), 0 4px 8px rgba(0, 0, 0, .14)) !important;
+}
+.os-ribbon-command-menu .ant-menu { background: transparent; padding: 0; font-size: inherit; font-family: inherit; }
+.os-ribbon-command-menu .ant-menu-item {
+  display: flex !important; align-items: center; height: 30px !important; line-height: 30px !important; margin: 0 0 2px !important;
+  padding: 0 5px !important; border-radius: 0 !important; width: 100%; box-sizing: border-box; cursor: default;
+}
+.os-ribbon-command-menu .ant-menu-item:not(.ant-menu-item-disabled):hover { background: var(--ant-color-bg-text-hover); }
+.os-ribbon-command-menu .ant-menu-item-selected { background: var(--ant-color-bg-text-active); color: inherit; }
+.os-ribbon-command-menu .ant-menu-item-divider { height: 1px; margin: 0 0 3px; padding: 0; background: var(--ant-color-border-secondary, #d1d1d1); }
+.os-ribbon-command-menu .ant-menu-item .os-ribbon-menu-icon {
+  flex: 0 0 16px; width: 16px; height: 16px; margin: 0 13px 0 0; display: inline-flex; align-items: center; justify-content: center;
+}
+.os-ribbon-command-menu .ant-menu-item .ant-menu-item-icon { margin-inline-end: 13px; min-width: 16px; }
+.os-ribbon-command-menu .ant-menu-title-content { flex: 1 1 auto; margin: 0 !important; padding: 0 6px 0 0; white-space: nowrap; overflow: visible; text-overflow: clip; }
+.os-ribbon-command-menu .ant-menu-item-extra { margin-inline-start: 12px; }
+.os-ribbon-command-menu .os-ribbon-menu-arrow {
+  display: block; width: 0; height: 0; border-left: 5px solid currentColor; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent;
+}
+/* Rows with a 24px icon (Conditional Format, ...): 40px high, arrow in a 12px box 2px from the edge. */
+.os-ribbon-command-menu .ant-menu-item.os-ribbon-menu-large { height: 40px !important; line-height: 40px !important; }
+.os-ribbon-command-menu .os-ribbon-menu-large .os-ribbon-menu-icon { flex-basis: 24px; width: 24px; height: 24px; }
+.os-ribbon-command-menu .ant-menu-item-extra { margin: 0 -3px 0 3px !important; padding: 0 !important; }
+.os-ribbon-command-menu .os-ribbon-menu-arrow {
+  position: relative; width: 12px; height: 12px; border: 0;
+}
+.os-ribbon-command-menu .os-ribbon-menu-arrow::after {
+  content: ''; position: absolute; left: 3.5px; top: 1.5px; width: 0; height: 0;
+  border-left: 5px solid currentColor; border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent;
+}
+.os-ribbon-command-menu .ant-menu-item.os-ribbon-menu-plain { padding-left: 11px !important; }
+.os-ribbon-command-menu .ant-menu-item.os-ribbon-menu-tail { padding-left: 7px !important; }
+/* Conditional Format galleries (Data Bars / Color Scales / Icon Sets): no inner padding, bold 20px group
+ * titles, 30px-wide tiles (24px previews with 7px above and below), 104x24 rows for the icon sets. */
+.os-cf-flyout { gap: 0; padding: 0; }
+.os-cf-group { gap: 0; }
+.os-cf-group-title.ant-typography strong { font-weight: 700; }
+.os-cf-group-title.ant-typography { display: block; height: 20px; line-height: 14px; padding: 3px 4px; font-weight: 700; box-sizing: border-box; }
+.os-cf-tiles { gap: 0; }
+.os-cf-tile.ant-btn { height: 38px; width: 30px; padding: 7px 3px; border: 0; border-radius: 0; box-sizing: border-box; }
+.os-cf-tiles-wide .os-cf-tile.ant-btn { height: 24px; width: 104px; padding: 2px; }
+.os-cf-divider.ant-divider { margin: 0 0 4px; border-block-start-color: var(--ant-color-border-secondary, #d1d1d1); }
+.os-cf-more.ant-btn { height: 30px; justify-content: flex-start; padding: 0 0 0 7px; border: 0; border-radius: 0; margin-bottom: 2px; box-sizing: border-box; }
+/* Paste gallery: sections without gaps, 34px tile buttons holding 24px icons, 4 per row. */
+.os-paste-gallery { gap: 0; }
+.os-paste-tiles { gap: 0; width: 136px; }
+.os-paste-tile.ant-btn { width: 34px; height: 34px; padding: 5px 2px; border: 0; border-radius: 0; box-sizing: border-box; }
+.os-paste-tile.ant-btn .ant-btn-icon { margin: 0; }
+/* Colour palettes (ribbon font/fill colour, sparkline colour...): 220px content, 18px swatches on a 22px
+ * pitch, bold 20px group titles, 24px "No Color" / "More Colors..." rows. */
+.os-color-menu { width: 220px; display: flex; flex-direction: column; padding: 2px 0 1px; }
+
+.os-color-group-title.ant-typography { display: block; height: 20px; line-height: 14px; padding: 3px 4px; box-sizing: border-box; }
+.os-color-group-title.ant-typography strong { font-weight: 700; }
+.os-color-cells { display: flex; flex-wrap: wrap; width: 220px; margin-top: 5px; padding: 0; }
+.os-color-cells-theme .os-color-cell:nth-child(-n+10), .os-color-cells-theme .os-color-cell:nth-child(n+51) { margin-bottom: 12px; }
+.os-color-cell.ant-btn { width: 22px; height: 18px; min-width: 0; padding: 0 2px; border: 0; border-radius: 0; background: transparent !important; box-shadow: none; display: block; }
+.os-color-swatch { display: block; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid transparent; }
+.os-color-cell.ant-btn:hover .os-color-swatch, .os-color-cell.ant-btn:focus-visible .os-color-swatch { box-shadow: 0 0 0 1px #fff, 0 0 0 2px var(--ant-color-text, #242424); }
+.os-color-action.ant-btn { width: 218px; height: 24px; margin: 1px 1px 0; padding: 2px 0 0 5px; border: 1px solid transparent; border-radius: 0; justify-content: flex-start; gap: 8px; box-sizing: border-box; }
+.os-color-action.ant-btn:hover { border-color: var(--ant-color-border-secondary, #d1d1d1); background: transparent !important; }
+.os-color-no-icon { display: block; width: 14px; height: 14px; box-sizing: border-box; border: 1px solid #c3c3c3; }
+.os-color-more-icon { display: block; width: 14px; height: 14px; }
+.os-color-sep { height: 2px; margin: 1px 0 0; border-top: 1px solid var(--ant-color-border-secondary, #d1d1d1); box-sizing: border-box; }
+
+/* Tab Color flyout: the swatch groups of the context menu laid out as the reference palette
+ * (21.6px bold titles, 18px swatches on a 22px pitch, a 12px gap below the base colours). */
+.os-context-palette.ant-menu-submenu-popup { padding: 1px; min-width: 0; }
+.os-context-palette .os-context-swatches.ant-menu-item-group { padding: 0; margin: 0; }
+.os-context-palette .os-context-swatches .ant-menu-item-group-title {
+  height: 21.6px; line-height: 15.6px; padding: 3px 4px; font-weight: 700; color: var(--ant-color-text); box-sizing: border-box;
+}
+.os-context-palette .os-context-swatches .ant-menu-item-group-list { display: flex; flex-wrap: wrap; width: 224px; box-sizing: border-box; padding: 0 2px; margin: 0; list-style: none; }
+.os-context-palette .os-context-swatches .ant-menu-item {
+  width: 22px !important; height: 18px !important; padding: 0 2px !important; margin: 5px 0 7px !important;
+  background: transparent !important; justify-content: center;
+}
+.os-context-palette .os-context-swatches .ant-menu-item:nth-child(n+11):nth-child(-n+60) { margin: 0 !important; }
+.os-context-palette .os-context-swatches .ant-menu-item:nth-child(n+11):nth-child(-n+20) { margin-top: 5px !important; }
+.os-context-palette .os-context-swatches .ant-menu-item:nth-child(n+51):nth-child(-n+60) { margin-bottom: 7px !important; }
+.os-context-palette .os-context-swatches .ant-menu-title-content { display: none; }
+.os-context-palette .os-context-swatches .os-context-icon { flex: 0 0 18px; width: 18px; height: 18px; margin: 0; }
+.os-context-swatch { display: block; width: 18px; height: 18px; box-sizing: border-box; border: 1px solid transparent; }
+.os-context-palette .ant-menu-item:hover .os-context-swatch { box-shadow: 0 0 0 1px #fff, 0 0 0 2px var(--ant-color-text, #242424); }
+.os-context-palette .ant-menu-sub > .ant-menu-item { height: 24px !important; line-height: 24px !important; margin: 1px 1px 0 !important; padding: 0 0 0 7px !important; width: 222px !important; }
+.os-context-palette .ant-menu-sub > .ant-menu-item .os-context-icon { position: relative; flex-basis: 14px; width: 14px; height: 14px; margin-right: 10px; }
+.os-context-palette .ant-menu-sub > .ant-menu-item .os-context-icon::after { content: ''; position: absolute; left: calc(100% + 4px); top: -5px; width: 1px; height: 24px; background: #d9d9d9; }
+.os-context-palette .ant-menu-sub > .ant-menu-item .os-context-icon > svg { width: 14px; height: 14px; }
+.os-context-palette .ant-menu-sub > .ant-menu-item:nth-last-child(2) { border-bottom: 1px solid var(--ant-color-border-secondary, #d1d1d1); box-sizing: border-box; }
+.os-context-palette .ant-menu-sub > .ant-menu-item { color: var(--ant-color-text, #242424); }
+.os-context-palette .ant-menu-sub.ant-menu-vertical { padding-bottom: 1px; }
+/* Combo lists (number format, font family, font size ...): 30px rows, 2px apart (none in the plain lists),
+ * 5px icon inset, #ebebeb for the current value and #f5f5f5 under the pointer, 500px popups scroll. */
+.os-combo-menu { gap: 2px; max-height: 490px; }
+.os-combo-menu-simple { gap: 0; }
+.os-combo-option.ant-btn { flex: 0 0 30px; height: 30px; justify-content: flex-start; padding: 0 5px; border: 0; border-radius: 0; box-shadow: none; gap: 13px; box-sizing: border-box; }
+.os-combo-option-simple.ant-btn { padding: 0 10px; }
+.os-combo-option.ant-btn-variant-filled { background: var(--ant-color-bg-text-active); }
+.os-combo-option.ant-btn:not(:disabled):hover { background: var(--ant-color-bg-text-hover); }
+.os-combo-option.ant-btn .ant-btn-icon { margin: 0; display: inline-flex; }
+.os-combo-more.ant-btn { padding-left: 34px; }
+.os-combo-menu > .os-cf-divider.ant-divider { margin-bottom: 2px; }
+.gc-designer-ribbon-dropdown:has(.os-combo-menu-simple) { min-width: 0; }
+/* Format Table / Cell Styles galleries: no inner padding, 21.6px bold group titles, 69x54 table tiles
+ * (61x46 preview, 1px around), 101px-wide style tiles edge to edge, framed 103x26 cell-type tiles 5px apart. */
+.os-gallery { gap: 0; padding: 0; }
+.os-gallery-group { gap: 0; }
+.os-gallery-title.ant-typography { display: block; height: 21.6px; line-height: 15.6px; padding: 3px 4px; box-sizing: border-box; }
+.os-gallery-title.ant-typography strong { font-weight: 700; }
+.os-gallery-tiles { gap: 0; }
+.os-gallery-tile.ant-btn { width: 69px; height: 54px; padding: 4px; margin: 1px; border: 0; border-radius: 0; box-sizing: border-box; }
+.os-gallery-style-tile.ant-btn { width: 101px; max-width: 101px; height: auto; min-height: 30px; padding: 2px; border: 0; border-radius: 0; box-sizing: border-box; }
+.os-gallery-celltype-tile.ant-btn { width: 103px; max-width: 103px; height: 26px; min-height: 0; margin: 3px 5px 0 0; border: 1px solid var(--ant-color-border-secondary, #d1d1d1); }
+.os-gallery-divider.ant-divider { margin: 0 0 3px; }
+.os-gallery-action.ant-btn { height: 30px; margin-bottom: 3px; border: 0; border-radius: 0; padding: 0 5px; gap: 13px; justify-content: flex-start; }
+/* Named cell templates: 124x102 cards (2px padding), a framed 112x72 sample (the miniature is drawn at
+ * 88x56 and magnified 1.25x), the name under it. */
+.os-template-card.ant-btn { width: 124px; max-width: 124px; height: 102px; padding: 2px; border: 0; border-radius: 0; white-space: normal; box-sizing: border-box; align-items: flex-start; }
+.os-template-frame { width: 112px; height: 72px; box-sizing: border-box; border: 1px solid var(--ant-color-border-secondary, #d1d1d1); overflow: hidden; background: #fff; }
+.os-template-frame .sd-named-template-preview { width: 88px; max-width: none; height: 56px; padding: 3px 4px; zoom: 1.25; }
+/* Group flyout (collapsed ribbon group): content sits directly in the popup padding, the group name is a
+ * 10px caption centred under it (reference: group box padding 0 2px 2px, caption 11px high). */
+.gc-designer-group-dropdown.ant-flex { padding: 0 3px 2px !important; gap: 2px !important; }
+.gc-designer-group-dropdown-content.gc-designer-component-container { padding: 0 !important; gap: 2px !important; }
+.gc-designer-group-dropdown-content.gc-designer-component-container:has(.gc-designer-ribbon-list-large) { min-height: 76px; }
+.gc-designer-group-dropdown .gc-designer-group-dropdown-title.ant-typography { font-size: 10px; line-height: 11px; height: 11px; padding: 0 5px !important; }
+.os-context-palette .ant-menu-sub > .ant-menu-item .ant-menu-title-content { margin-top: 0.5px !important; }
+.os-context-palette .ant-menu-sub > .ant-menu-item:last-child .os-context-icon { margin-right: 9px; }
+.os-context-palette .ant-menu-sub > .ant-menu-item .os-context-icon > svg[data-icon="context-no-color"] { transform: translateY(-1px); }

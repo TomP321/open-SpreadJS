@@ -1,4 +1,4 @@
-import { Divider, Flex, theme } from 'antd';
+import { Divider, Flex } from 'antd';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { resource } from '../../app-helpers.ts';
@@ -15,12 +15,11 @@ const sections = [
 
 export const TableGallery: FC = () => {
   const designer = useDesigner();
-  const { token } = theme.useToken();
   const customs = customTableThemeTiles(designer);
   const label = (name: string): string =>
     resource(designer, `\${res.ribbon.menus.${name.toLowerCase()}}`) || name;
   return (
-    <Flex vertical gap="small" style={{ padding: token.paddingXS }}>
+    <Flex vertical className="os-gallery">
       {customs.length > 0 && (
         <StyleGalleryGroup title={label('Custom')}>
           {customs.map(tile => <TableThemeTile key={tile.name} name={tile.name} preview={tile.theme} />)}
@@ -32,7 +31,7 @@ export const TableGallery: FC = () => {
             .map(name => <TableThemeTile key={name} name={name} />)}
         </StyleGalleryGroup>
       ))}
-      <Divider style={{ margin: 0 }} />
+      <Divider className="os-gallery-divider" />
       <StyleGalleryAction label={resource(designer, '${res.ribbon.home.newTableStyle}') || 'New Table Style...'}
         icon="ribbon-button-new-table-style-element" action={() => designer.showNewTableStyleDialog()} />
     </Flex>

@@ -17,7 +17,7 @@ export const PasteTile: FC<PasteTileProps> = ({ name }) => {
   const title = commandTitle(designer, command, name);
   return (
     <Tooltip title={title} trigger={['hover', 'focus']} zIndex={10001}>
-      <Button type="text" role="menuitem" aria-label={title} title={title}
+      <Button type="text" role="menuitem" className="os-paste-tile gc-designer-paste-tile" aria-label={title} title={title}
         data-command={`menu.${name}`} disabled={disabled}
         icon={command.iconClass ? <DesignerIcon className={command.iconClass} size={RIBBON_ICON_LARGE} /> : undefined}
         onClick={(event) => {

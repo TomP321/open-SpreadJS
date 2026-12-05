@@ -1,8 +1,10 @@
-import { Menu, theme } from 'antd';
+import { ConfigProvider, Menu, theme } from 'antd';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { commandOf, resource } from '../../app-helpers.ts';
 import { DesignerIcon } from '../../icons.tsx';
+import { ribbonMenuTheme } from './ribbon-menu-theme.ts';
+import { RIBBON_ICON } from '../shell/icon-sizes.ts';
 
 const functionCategoryCommands = new Set([
   'formulaFinancial', 'logicalFormula', 'formulaText', 'formulaDateTime', 'formulaLookupReference', 'formulaMathTrig',
@@ -25,7 +27,8 @@ export const ListDropdownMenu: FC<ListDropdownMenuProps> = ({ command }) => {
     if (String(state.value ?? '') === value) selectedKeys.push(key);
     return {
       key, label, 'aria-label': label,
-      icon: entry.iconClass ? <DesignerIcon className={entry.iconClass} size={token.fontSizeLG} /> : undefined,
+      // The wrapper keeps the menu library's icon class off the svg, whose class names the artwork.
+      icon: entry.iconClass ? <span className="os-ribbon-menu-icon"><DesignerIcon className={entry.iconClass} size={Math.max(RIBBON_ICON, token.fontSizeLG)} /></span> : undefined,
       onClick: () => {
         designer.openMenu = null;
         if (functionCategoryCommands.has(command)) designer.insertFunctionText(value);
@@ -35,6 +38,11 @@ export const ListDropdownMenu: FC<ListDropdownMenuProps> = ({ command }) => {
       },
     };
   });
-  return <Menu mode="vertical" items={items} selectedKeys={selectedKeys}
-    style={{ borderInlineEnd: 0 }} />;
+  return (
+    <div className="os-ribbon-command-menu">
+      <ConfigProvider theme={ribbonMenuTheme}>
+        <Menu mode="vertical" items={items} selectedKeys={selectedKeys} style={{ borderInlineEnd: 0 }} />
+      </ConfigProvider>
+    </div>
+  );
 };

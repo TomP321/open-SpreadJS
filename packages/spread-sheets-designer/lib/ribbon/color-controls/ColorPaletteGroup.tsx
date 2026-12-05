@@ -1,6 +1,5 @@
-import { Button, Flex, Typography, theme } from 'antd';
+import { Button, Typography } from 'antd';
 import type { FC } from 'react';
-import { ColorSwatch } from './ColorSwatch.tsx';
 
 export interface ColorOption {
   label: string;
@@ -11,24 +10,22 @@ interface ColorPaletteGroupProps {
   title: string;
   options: ColorOption[];
   onPick: (value: string) => void;
+  /** The 6-row theme grid has an extra gap after its first (base colour) row and after its last row. */
+  themeGrid?: boolean;
 }
 
-export const ColorPaletteGroup: FC<ColorPaletteGroupProps> = ({ title, options, onPick }) => {
-  const { token } = theme.useToken();
-  const size = token.controlHeightSM;
-  return (
-    <Flex vertical gap={token.paddingXXS} role="group" aria-label={title}>
-      <Typography.Text strong>{title}</Typography.Text>
-      <Flex wrap="wrap" style={{ width: size * 10 }}>
-        {options.map(({ label, color }) => (
-          <Button key={label} size="small" type="text" role="menuitem"
-            aria-label={label} title={label} tabIndex={-1}
-            style={{ width: size, height: size, padding: 0 }}
-            onClick={() => onPick(label)}>
-            <ColorSwatch color={color} />
-          </Button>
-        ))}
-      </Flex>
-    </Flex>
-  );
-};
+/** One titled grid of 18px swatches on a 22px pitch (the swatch colour is workbook data, not a theme token). */
+export const ColorPaletteGroup: FC<ColorPaletteGroupProps> = ({ title, options, onPick, themeGrid = false }) => (
+  <div role="group" aria-label={title} className="os-color-group">
+    <Typography.Text strong className="os-color-group-title">{title}</Typography.Text>
+    <div className={themeGrid ? 'os-color-cells os-color-cells-theme' : 'os-color-cells'}>
+      {options.map(({ label, color }) => (
+        <Button key={label} type="text" role="menuitem" className="os-color-cell"
+          aria-label={label} title={label} tabIndex={-1}
+          onClick={() => onPick(label)}>
+          <span aria-hidden="true" className="os-color-swatch" style={{ background: color }} />
+        </Button>
+      ))}
+    </div>
+  </div>
+);

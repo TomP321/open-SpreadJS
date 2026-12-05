@@ -18,8 +18,8 @@ test.describe('Home galleries', () => {
       const box = (element: Element) => { const b = element.getBoundingClientRect(); return { x: b.x - r.x, y: b.y - r.y, width: b.width, height: b.height }; };
       return {
         menu: { x: r.x, y: r.y, width: r.width, height: r.height },
-        titles: [...menu.querySelectorAll('.gc-list-control-group-text, .gc-designer-gallery-title')].map((element) => ({ text: element.textContent?.trim() ?? '', box: box(element) })),
-        tiles: [...menu.querySelectorAll('.gc-list-control-item, .gc-designer-table-tile')].map((element) => box(element)),
+        titles: [...menu.querySelectorAll('.gc-list-control-group-text, .gc-designer-gallery-title, .os-gallery-title')].map((element) => ({ text: element.textContent?.trim() ?? '', box: box(element) })),
+        tiles: [...menu.querySelectorAll('.gc-list-control-item, .gc-designer-table-tile, .os-gallery-tile')].map((element) => box(element)),
         footer: menu.textContent?.includes('New Table Style'),
       };
     });

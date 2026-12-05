@@ -40,7 +40,7 @@ export const ComboBoxControl: FC<ComboBoxControlProps> = ({ name, command, state
     designer.executeCommand(name, name, name === 'fontSize' ? Number(next) : next);
   };
   return (
-    <Tooltip title={title} placement="bottom" zIndex={10001}>
+    <Tooltip title={title} placement="bottom" zIndex={10001} open={expanded ? false : undefined}>
       <div ref={owner} role="combobox" aria-label={title} aria-expanded={expanded}
         aria-disabled={disabled || undefined} tabIndex={tabStop && !disabled ? 0 : undefined}
         data-command={`ribbon.${name}`}

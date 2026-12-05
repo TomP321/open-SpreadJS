@@ -1,8 +1,9 @@
-import { Flex, Menu, theme } from 'antd';
+import { ConfigProvider, Flex, Menu, theme } from 'antd';
 import { useRef, useState, type FC, type KeyboardEvent } from 'react';
 import { useDesigner } from '../../store.ts';
 import { hasFlyout, ribbonMenuEntries, runRibbonMenuCommand, type MenuNode, type RibbonMenuCommand } from './ribbon-menu-model.ts';
 import { ribbonMenuItems } from './ribbon-menu-items.tsx';
+import { LARGE_ICON_FLYOUTS, ribbonMenuTheme } from './ribbon-menu-theme.ts';
 import { RibbonCommandFlyout } from './RibbonCommandFlyout.tsx';
 import { ColorMenu } from '../color-controls/ColorMenu.tsx';
 import { ConditionalFormattingFlyout } from '../conditional-controls/ConditionalFormattingFlyout.tsx';
@@ -10,6 +11,7 @@ import { ConditionalFormattingFlyout } from '../conditional-controls/Conditional
 interface RibbonCommandMenuProps {
   nodes: MenuNode[];
   textOnly?: boolean;
+  largeIcons?: boolean;
   onBack?: () => void;
 }
 
@@ -19,7 +21,7 @@ interface OpenFlyout {
   focus: boolean;
 }
 
-export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly = false, onBack }) => {
+export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly = false, largeIcons = false, onBack }) => {
   const designer = useDesigner();
   const { token } = theme.useToken();
   const container = useRef<HTMLDivElement>(null);
@@ -54,7 +56,9 @@ export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly 
     event.preventDefault();
     handleOpenEntry(entry, target.closest('[data-ribbon-entry]'), true);
   };
-  const items = ribbonMenuItems(entries, textOnly, active?.key, token, {
+  // A menu where no row has an icon has no icon column either.
+  const noIcons = !entries.some((entry) => entry.kind === 'command' && entry.icon);
+  const items = ribbonMenuItems(entries, textOnly || noIcons, active?.key, token, {
     onHover: (entry, event) => handleOpenEntry(entry, event.currentTarget),
     onActivate: (entry, event) => {
       event.stopPropagation();
@@ -63,7 +67,7 @@ export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly 
       else if (open?.key === entry.key) handleClose();
       else handleOpenEntry(entry, event.currentTarget, event.type === 'keydown');
     },
-  });
+  }, largeIcons);
   return (
     <Flex vertical className="os-ribbon-command-menu" ref={container}
       onMouseLeave={handleClose}
@@ -72,8 +76,10 @@ export const RibbonCommandMenu: FC<RibbonCommandMenuProps> = ({ nodes, textOnly 
           && event.target.closest('[role="menuitem"][aria-disabled="true"]')) handleClose();
       }}
       onKeyDown={handleKey} style={{ position: 'relative' }}>
-      <Menu mode="vertical" items={items} selectedKeys={commands.filter((entry) => entry.checked).map((entry) => entry.key)}
-        style={{ borderInlineEnd: 0 }} />
+      <ConfigProvider theme={ribbonMenuTheme}>
+        <Menu mode="vertical" items={items} selectedKeys={commands.filter((entry) => entry.checked).map((entry) => entry.key)}
+          style={{ borderInlineEnd: 0 }} />
+      </ConfigProvider>
       {active && open && container.current && <RibbonCommandFlyout key={active.key} anchor={open.anchor} container={container.current}
         title={active.title} focus={open.focus} onBack={handleBack}>
         <RibbonCommandFlyoutContent entry={active} onBack={handleBack} />
@@ -91,5 +97,5 @@ const RibbonCommandFlyoutContent: FC<RibbonCommandFlyoutContentProps> = ({ entry
   if (entry.color) return <ColorMenu command={entry.name} />;
   if (['dataBar', 'colorScalesList', 'iconSetList'].includes(entry.name))
     return <ConditionalFormattingFlyout command={entry.name} />;
-  return <RibbonCommandMenu nodes={entry.children} onBack={onBack} />;
+  return <RibbonCommandMenu nodes={entry.children} largeIcons={LARGE_ICON_FLYOUTS.has(entry.name)} onBack={onBack} />;
 };

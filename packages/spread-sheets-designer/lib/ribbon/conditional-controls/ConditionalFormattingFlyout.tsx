@@ -32,14 +32,14 @@ export const ConditionalFormattingFlyout: FC<ConditionalFormattingFlyoutProps> =
     }
   };
   return (
-    <Flex vertical gap="small" ref={limitToHost}
-      style={{ padding: token.paddingXS, overflowY: 'auto', boxSizing: 'border-box' }}>
+    <Flex vertical ref={limitToHost} className="os-cf-flyout"
+      style={{ overflowY: 'auto', boxSizing: 'border-box' }}>
       {command === 'dataBar' && <>
         <DataBarGroup title={label('gradientFill', 'Gradient Fill')} kind="gradientFill" />
         <DataBarGroup title={label('solidFill', 'Solid Fill')} kind="solidFill" />
       </>}
       {command === 'colorScalesList' && (
-        <ConditionalGalleryGroup title={label('colorScalesList2', 'Color Scales')} columns={5} previewWidth={24}>
+        <ConditionalGalleryGroup title={label('colorScalesList2', 'Color Scales')} columns={5} previewWidth={24} minWidth={160}>
           {colorScalePairs.map(([name, colors]) => (
             <ConditionalRuleButton key={name} command={name} label={name} preview={<ColorScalePreview colors={colors} />} />
           ))}
@@ -47,11 +47,11 @@ export const ConditionalFormattingFlyout: FC<ConditionalFormattingFlyoutProps> =
       )}
       {command !== 'dataBar' && command !== 'colorScalesList' && iconSetGroups.map(([title, ids]) => (
         <ConditionalGalleryGroup key={title} title={label(title[0].toLowerCase() + title.slice(1), title)}
-          columns={2} previewWidth={100}>
+          columns={2} previewWidth={100} minWidth={220}>
           {ids.map(id => <ConditionalRuleButton key={id} command={id} label={id} preview={<IconSetPreview id={id} />} />)}
         </ConditionalGalleryGroup>
       ))}
-      <Divider style={{ margin: 0 }} />
+      <Divider className="os-cf-divider" />
       <ConditionalRuleButton command={moreCommand} label={label(moreCommand, 'More Rules...')} />
     </Flex>
   );
