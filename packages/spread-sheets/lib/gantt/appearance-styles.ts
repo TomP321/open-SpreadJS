@@ -1,9 +1,9 @@
 import { instanceProperties } from '../not-implemented.ts';
 
 /**
- * Chart line styles, addressed by date marker, row band or timescale tier.
- * @remarks Only current-date and row lines are drawn; other entries are stored as metadata.
- * Current-date lines honor the empty pattern, but row lines are gated by color.
+ * Stili delle linee del grafico, distinti per indicatore di data, fascia di riga o fascia della scala temporale.
+ * @remarks Vengono disegnate solo le linee della data corrente e delle righe; le altre voci sono conservate come metadati.
+ * Le linee della data corrente rispettano il motivo vuoto, mentre quelle delle righe dipendono dal colore.
  */
 export class GanttGridlines {
   bottomTierColumn = { lineColor: '', lineType: 0 };
@@ -18,7 +18,7 @@ export class GanttGridlines {
 // TASK 102: `statusDate` is a declared data property with no default line (the trial draws it
 // only after the project has a status date): prototype accessor, instance stores the value.
 instanceProperties(GanttGridlines, 'statusDate', 'bottomTierColumn', 'currentDate', 'ganttRows', 'middleTierColumn', 'projectFinish', 'projectStart', 'topTierColumn');
-/** Weekend background shading. @remarks The painter uses color and drawMode; pattern is metadata and custom work weeks do not affect shading. */
+/** Sfondo dei fine settimana. @remarks Il renderer usa color e drawMode; pattern è un metadato e le settimane lavorative personalizzate non modificano lo sfondo. */
 export class NonWorkingTimeStyle {
   color = '#F7F7F7';
   drawMode: 'Behind' | 'None' = 'Behind';
@@ -26,7 +26,7 @@ export class NonWorkingTimeStyle {
 }
 // TASK 102: declared data properties; instances store the values their initializers set.
 instanceProperties(NonWorkingTimeStyle, 'color', 'drawMode', 'pattern');
-/** Taskbar appearance preferences. @remarks Stored and serialized; the current painter and tooltip use their own fixed layout and formatting. */
+/** Preferenze di aspetto delle barre delle attività. @remarks Vengono conservate e serializzate; il renderer e il tooltip attuali usano layout e formattazione fissi. */
 export class TaskbarLayout {
   barHeight = 12;
   barTextDateFormat = 'yyyy/mm/dd hh:mm';
@@ -35,14 +35,14 @@ export class TaskbarLayout {
   tipDateFormat = 'yyyy/mm/dd hh:mm';
 }
 instanceProperties(TaskbarLayout, 'barHeight', 'barTextDateFormat', 'linkLineMode', 'roundBarsToWholeDays', 'tipDateFormat');
-/** Settings for a calendar-label band: tick grouping, label alignment and text formatting. */
+/** Impostazioni di una fascia di etichette del calendario: raggruppamento delle tacche, allineamento delle etichette e formattazione del testo. */
 export class TimescaleTier {
   count = 1;
-  /** Date format or callback; only string formats survive JSON. The callback currently receives null for the project. */
+  /** Formato della data o callback; solo i formati stringa vengono mantenuti nel JSON. La callback attualmente riceve null per il progetto. */
   declare formatter: string | ((date: Date, project: unknown) => string) | undefined;
   labelAlign: 'Left' | 'Center' | 'Right' = 'Left';
   showTickLines = true;
-  /** Calendar tick unit; hour/minute values still use day-column boundaries. */
+  /** Unità delle tacche del calendario; ore e minuti usano comunque i confini delle colonne dei giorni. */
   declare unit: number | undefined;
 }
 // TASK 102: `formatter`/`unit` are declared data properties; a standalone tier starts without

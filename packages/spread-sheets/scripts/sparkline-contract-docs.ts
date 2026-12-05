@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect the classic and formula mini-chart declarations and their enums. */
+/** Raccoglie la documentazione delle dichiarazioni dei minigrafici classici e da formula e dei relativi enum. */
 export function sparklineContractDocs(): Map<string, string> {
   const sources = {
     'features/sparkline-model.ts': ['Sparkline', 'SparklineGroup'],

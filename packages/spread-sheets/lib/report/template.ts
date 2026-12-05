@@ -22,9 +22,9 @@ export type PaginationSetting = {
 };
 
 /**
- * The editable worksheet that defines a report before data expansion.
- * Stores normal worksheet content plus per-cell bindings, pagination and data-entry rules.
- * @remarks Layout settings are preserved but report rendering with them is not implemented.
+ * Il foglio modificabile che definisce un report prima dell'espansione dei dati.
+ * Memorizza il normale contenuto del foglio, più i binding per cella, la paginazione e le regole di inserimento dati.
+ * @remarks Non implementato: le impostazioni del layout sono conservate ma la renderizzazione del report che le usa non è implementata.
  * @example
  * const template = new GC.Spread.Report.TemplateSheet('Sales');
  * template.setTemplateCell(0, 0, { type: 'List', binding: 'Sales[Amount]' });
@@ -34,9 +34,9 @@ export class TemplateSheet extends Worksheet {
   private pagination?: PaginationSetting;
   private layout?: object;
   private dataEntry?: object[];
-  /** Stores a cloned template-cell descriptor at zero-based coordinates; use Table[Field] to bind a data column. */
+  /** Memorizza una copia del descrittore della cella del template alle coordinate a partire da zero; usa Table[Field] per associare una colonna dati. */
   setTemplateCell(row: number, col: number, cell: TemplateCell): void { this.cells.set(`${row},${col}`, structuredClone(cell)); }
-  /** Returns the stored descriptor (not a copy), or undefined for an unconfigured cell. */
+  /** Restituisce il descrittore memorizzato (non una copia), oppure undefined per una cella non configurata. */
   getTemplateCell(row: number, col: number): TemplateCell | undefined { return this.cells.get(`${row},${col}`); }
   entries(): [number, number, TemplateCell][] {
     return [...this.cells].map(([key, cell]) => {
@@ -44,19 +44,19 @@ export class TemplateSheet extends Worksheet {
       return [row!, col!, cell];
     });
   }
-  /** Copies pagination settings; row bounds are zero-based and paginationDataCell is an A1 address. Full layout pagination is partial. */
+  /** Copia le impostazioni di paginazione; gli estremi delle righe partono da zero e paginationDataCell è un indirizzo A1. La paginazione del layout completo è parziale. */
   setPaginationSetting(value: PaginationSetting): void { this.pagination = structuredClone(value); }
-  /** Returns the stored settings object, or undefined before assignment. */
+  /** Restituisce l'oggetto delle impostazioni memorizzate, oppure undefined prima dell'assegnazione. */
   getPaginationSetting(): PaginationSetting | undefined { return this.pagination; }
-  /** Copies layout metadata for JSON. @remarks Not implemented in report rendering; refresh throws when a layout is set. */
+  /** Copia i metadati del layout per JSON. @remarks Non implementato nella renderizzazione del report; refresh lancia un'eccezione quando è impostato un layout. */
   setLayoutSetting(value: object): void { this.layout = structuredClone(value); }
-  /** Returns the stored layout metadata, or undefined. */
+  /** Restituisce i metadati del layout memorizzati, oppure undefined. */
   getLayoutSetting(): object | undefined { return this.layout; }
-  /** Copies the data-entry rules that map generated cells to record fields for write-back. Arbitrary record layouts are not supported. */
+  /** Copia le regole di inserimento dati che associano le celle generate ai campi dei record per la riscrittura. I layout arbitrari dei record non sono supportati. */
   setDataEntrySetting(value: object[]): void { this.dataEntry = structuredClone(value); }
-  /** Returns the stored data-entry rules, or undefined. */
+  /** Restituisce le regole di inserimento dati memorizzate, oppure undefined. */
   getDataEntrySetting(): object[] | undefined { return this.dataEntry; }
-  /** Serializes the worksheet and template metadata, including binding descriptors under data.dataTable. */
+  /** Serializza il foglio e i metadati del template, inclusi i descrittori di binding in data.dataTable. */
   override toJSON(options: SerializationOptions = {}): Record<string, unknown> {
     const result = super.toJSON(options);
     // The base worksheet serializer creates a data dictionary in an opaque JSON record.
@@ -75,7 +75,7 @@ export class TemplateSheet extends Worksheet {
     result.type = 1;
     return result;
   }
-  /** Replaces worksheet content and template descriptors from current or legacy template JSON. */
+  /** Sostituisce il contenuto del foglio e i descrittori del template da JSON del template attuale o legacy. */
   override fromJSON(value: object): void {
     // Serialized template payloads are object-typed at the public API boundary.
     const json = structuredClone(value) as Record<string, unknown>;

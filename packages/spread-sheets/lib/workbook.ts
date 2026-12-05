@@ -433,19 +433,19 @@ export class Workbook {
     return this.sheets.length;
   }
   /**
-   * Prints the sheet at `sheetIndex` through the browser print pipeline, or
-   * every sheet with visible() !== 0 when omitted (currently includes veryHidden).
+   * Stampa il foglio all’indice `sheetIndex` tramite la stampa del browser, oppure
+   * tutti i fogli con visible() !== 0 se l’indice è omesso (attualmente include veryHidden).
    */
   print(sheetIndex?: number): void {
     printWorkbook(this, sheetIndex);
   }
   /**
-   * Exports the print pages as a vector PDF and passes the bytes to
-   * `successCallback` as an `application/pdf` blob (public
-   * `Workbook.savePDF`). Omitting `sheetIndex` exports sheets with visible() !== 0
-   * (currently includes veryHidden);
-   * `options` fills the document's Info dictionary. Failures are reported
-   * through `errorCallback` with `{ errorCode, errorMessage }`.
+   * Esporta le pagine di stampa in un PDF vettoriale e passa i byte a
+   * `successCallback` come blob `application/pdf` (API pubblica
+   * `Workbook.savePDF`). Se ometti `sheetIndex` esporta i fogli con visible() !== 0
+   * (attualmente include veryHidden);
+   * `options` popola il dizionario Info del documento. Gli errori sono segnalati
+   * tramite `errorCallback` con `{ errorCode, errorMessage }`.
    */
   savePDF(
     successCallback: (blob: Blob) => void,

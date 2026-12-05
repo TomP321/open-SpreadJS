@@ -76,10 +76,10 @@ function expressionToAst(expression: unknown): unknown {
 }
 
 /**
- * Render an Expression tree as formula text without a leading equals sign.
- * @param useR1C1 Select the output reference syntax.
- * @remarks baseRow and baseColumn are currently ignored. Arbitrary node records are
- * only partially decoded; prefer trees produced by formulaToExpression.
+ * Converte un albero Expression in testo di formula senza il segno di uguale iniziale.
+ * @param {boolean} [useR1C1] - Seleziona la sintassi dei riferimenti in uscita.
+ * @remarks baseRow e baseColumn sono attualmente ignorati. I record arbitrari dei nodi sono
+ * decodificati solo parzialmente; usa preferibilmente gli alberi prodotti da formulaToExpression.
  */
 export function expressionToFormula(
   context: object,

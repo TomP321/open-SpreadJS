@@ -3,7 +3,7 @@ import { formatDate, parseDate } from './mapping-date.ts';
 
 export type Duration = { value: number; unit: DurationUnit; time: number };
 
-/** Converts bound task fields to and from display values using the supplied duration settings. */
+/** Converte i campi delle attività collegati ai dati da e verso i valori visualizzati, usando le impostazioni di durata fornite. */
 export class GanttMapping {
   constructor(private settings = new CalendarSettings()) {}
   formatBoolean(value: boolean): string { return value ? 'true' : 'false'; }
@@ -45,9 +45,9 @@ export class GanttMapping {
     return `${number} ${labels[index]}`;
   }
   /**
-   * Parses a leading number with optional unit, a number, or a partial duration object.
-   * Missing or unknown text units use the default; trailing text is ignored.
-   * @returns A duration with time in milliseconds, or null for unparseable input.
+   * Interpreta una stringa che inizia con un numero e un'unità opzionale, un numero o un oggetto durata parziale.
+   * Le unità testuali mancanti o sconosciute usano quella predefinita; il testo finale viene ignorato.
+   * @returns {Duration | null} - Durata con tempo in millisecondi, o null se il valore non è interpretabile.
    */
   parseDuration(input: unknown): Duration | null {
     if (input == null) return null;

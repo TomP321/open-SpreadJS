@@ -32,7 +32,7 @@ export enum ViewArea {
 }
 }
 export namespace Pivot {
-/** Axis for placing the value-field grouping; use with dataPosition and a zero-based insertion index. */
+/** Asse su cui collocare il raggruppamento dei campi valore; usa dataPosition con un indice di inserimento a partire da zero. */
 export enum DataPosition {
 "row" = 0,
 "col" = 1,
@@ -40,7 +40,7 @@ export enum DataPosition {
 }
 }
 export namespace Pivot {
-/** Calendar bucket for a grouped source field. @remarks Partial: days, months, quarters and years are implemented; time-of-day units fall back to day buckets. */
+/** Unità di calendario per raggruppare un campo sorgente. @remarks Parziale: sono implementati giorni, mesi, trimestri e anni; le unità orarie vengono ricondotte ai giorni. */
 export enum DateGroupType {
 "seconds" = 0,
 "minutes" = 1,
@@ -52,7 +52,7 @@ export enum DateGroupType {
 }
 }
 export namespace Pivot {
-/** Calendar component for advanced date filter descriptors. @remarks Not implemented: the pivot filter evaluator does not interpret these components. */
+/** Componente del calendario per i descrittori dei filtri avanzati sulle date. @remarks Non implementato: il valutatore dei filtri pivot non interpreta questi componenti. */
 export enum PivotAdvancedDateFilterBy {
 "month" = 1,
 "quarter" = 2,
@@ -60,7 +60,7 @@ export enum PivotAdvancedDateFilterBy {
 }
 }
 export namespace Pivot {
-/** Comparison of pivot item labels. Numeric-looking labels compare numerically; prefix/suffix checks are case-sensitive. @remarks Partial: inclusive greater/less comparisons are reversed in the current evaluator. */
+/** Confronto delle etichette degli elementi pivot. Le etichette numeriche sono confrontate come numeri; i controlli di prefisso e suffisso distinguono maiuscole e minuscole. @remarks Parziale: nel valutatore attuale i confronti maggiore o uguale e minore o uguale sono invertiti. */
 export enum PivotCaptionFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -79,7 +79,7 @@ export enum PivotCaptionFilterOperator {
 }
 }
 export namespace Pivot {
-/** Identifies a caption, date, aggregate-value or ranked-item filter payload. @remarks Partial: date-specific evaluation is not implemented. */
+/** Identifica i dati di un filtro per etichetta, data, valore aggregato o posizione in classifica. @remarks Parziale: la valutazione specifica delle date non è implementata. */
 export enum PivotConditionType {
 "caption" = 0,
 "date" = 1,
@@ -88,7 +88,7 @@ export enum PivotConditionType {
 }
 }
 export namespace Pivot {
-/** Type inferred from nonempty source values for cache storage, sorting and field placement; mixed values are classified as strings. */
+/** Tipo dedotto dai valori sorgente non vuoti per memorizzazione in cache, ordinamento e posizionamento dei campi; i valori di tipo misto sono classificati come stringhe. */
 export enum PivotDataType {
 "number" = 0,
 "string" = 1,
@@ -96,7 +96,7 @@ export enum PivotDataType {
 }
 }
 export namespace Pivot {
-/** Date comparison and calendar-window codes for pivot filters. @remarks Not implemented: date conditions do not have a dedicated evaluator. */
+/** Codici di confronto delle date e degli intervalli di calendario per i filtri pivot. @remarks Non implementato: le condizioni sulle date non hanno un valutatore dedicato. */
 export enum PivotDateFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -142,7 +142,7 @@ export enum PivotDateFilterOperator {
 }
 }
 export namespace Pivot {
-/** Transformation of displayed aggregate values. @remarks Partial: normal and percentages of total, row or column are implemented; other modes retain the raw aggregate. Ratios do not set a percentage format. */
+/** Trasformazione dei valori aggregati visualizzati. @remarks Parziale: sono implementati normal e le percentuali del totale, della riga o della colonna; le altre modalità mantengono l'aggregato originale. I rapporti non impostano un formato percentuale. */
 export enum PivotShowDataAs {
 "normal" = 0,
 "percentOfTotal" = 1,
@@ -162,7 +162,7 @@ export enum PivotShowDataAs {
 }
 }
 export namespace Pivot {
-/** Base item selection for a relative value transformation. @remarks Not implemented: the setting is stored but relative transformations are not evaluated. */
+/** Selezione dell'elemento di base per una trasformazione relativa del valore. @remarks Non implementato: l'impostazione viene memorizzata ma le trasformazioni relative non vengono calcolate. */
 export enum PivotShowDataAsBaseItemType {
 "item" = 0,
 "next" = 1,
@@ -170,21 +170,21 @@ export enum PivotShowDataAsBaseItemType {
 }
 }
 export namespace Pivot {
-/** Marks calculated and grouped source fields in getSourceFields; ordinary source columns have no fieldType. */
+/** Identifica i campi sorgente calcolati e raggruppati in getSourceFields; le normali colonne sorgente non hanno fieldType. */
 export enum PivotSourceFieldType {
 "isCalcField" = 0,
 "isGroupField" = 1,
 }
 }
 export namespace Pivot {
-/** Selects the highest or lowest ranked items by aggregate value. @remarks Partial: bottom ranking can select an excluded item when layout re-evaluates scores against already filtered rows. */
+/** Seleziona gli elementi con valore aggregato più alto o più basso. @remarks Parziale: la classifica dal basso può selezionare un elemento escluso quando il layout ricalcola i punteggi sulle righe già filtrate. */
 export enum PivotTop10FilterOperator {
 "top" = 1,
 "bottom" = -1,
 }
 }
 export namespace Pivot {
-/** Determines the number of items retained: rounded count, percentage of item count (rounded up), or percentage of aggregate sum. @remarks Partial: the sum cutoff is computed from descending scores even for bottom filters. */
+/** Determina quanti elementi mantenere: numero arrotondato, percentuale del numero di elementi (arrotondata per eccesso) o percentuale della somma aggregata. @remarks Parziale: la soglia della somma è calcolata sui punteggi in ordine decrescente anche per i filtri dal basso. */
 export enum PivotTop10FilterType {
 "count" = 0,
 "percent" = 1,
@@ -192,7 +192,7 @@ export enum PivotTop10FilterType {
 }
 }
 export namespace Pivot {
-/** Numeric aggregate comparison for value filters; between includes both bounds and null aggregates are excluded. */
+/** Confronto numerico degli aggregati per i filtri sui valori; between include entrambi gli estremi e gli aggregati null vengono esclusi. */
 export enum PivotValueFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -205,7 +205,7 @@ export enum PivotValueFilterOperator {
 }
 }
 export namespace Pivot {
-/** Ordering of pivot items. Supply customSortList or customSortCallback for a custom order; the custom code alone falls back to ascending. */
+/** Ordinamento degli elementi pivot. Per un ordine personalizzato usa customSortList o customSortCallback; il solo codice custom ricade nell'ordine crescente. */
 export enum SortType {
 "asc" = 0,
 "desc" = 1,
@@ -213,7 +213,7 @@ export enum SortType {
 }
 }
 export namespace Pivot {
-/** Aggregate applied to a value field or dimension subtotal, including counts, numerical summaries and sample/population statistics. */
+/** Aggregazione applicata a un campo valore o al subtotale di una dimensione, inclusi conteggi, riepiloghi numerici e statistiche di campione o popolazione. */
 export enum SubtotalType {
 "average" = 0,
 "count" = 1,
@@ -292,7 +292,7 @@ export enum Key {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Controls whether calculated items contribute to aggregates; exclude also leaves calculated-item cells without a value. */
+/** Controlla se gli elementi calcolati contribuiscono agli aggregati; exclude lascia anche senza valore le celle degli elementi calcolati. */
 export enum CalcItemAggregation {
 "include" = 0,
 "exclude" = 1,
@@ -301,7 +301,7 @@ export enum CalcItemAggregation {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Order of report filter placement. @remarks Partial: the option is retained in JSON as pageOverThenDown, but does not change the layout. */
+/** Ordine di disposizione dei filtri del report. @remarks Parziale: l'opzione è conservata in JSON come pageOverThenDown, ma non cambia il layout. */
 export enum DisplayFields {
 "downThenOver" = 0,
 "overThenDown" = 1,
@@ -310,7 +310,7 @@ export enum DisplayFields {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Selects which row and column grand totals are emitted, or disables both. */
+/** Seleziona quali totali complessivi di riga e colonna generare, oppure li disabilita entrambi. */
 export enum GrandTotalPosition {
 "none" = 0,
 "row" = 1,
@@ -321,7 +321,7 @@ export enum GrandTotalPosition {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Row or column axis code for pivot area descriptors. @remarks Not implemented: the core does not use this enum for area matching. */
+/** Codice dell'asse di riga o colonna per i descrittori delle aree pivot. @remarks Non implementato: il core non usa questo enum per individuare le aree. */
 export enum PivotAreaAxisType {
 "row" = 0,
 "col" = 1,
@@ -330,7 +330,7 @@ export enum PivotAreaAxisType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Reference representation codes for pivot areas. @remarks Not implemented: no core operation switches between these modes. */
+/** Codici di rappresentazione dei riferimenti per le aree pivot. @remarks Non implementato: nessuna operazione del core distingue queste modalità. */
 export enum PivotAreaReference {
 "cellReference" = 0,
 "getPivotData" = 1,
@@ -339,7 +339,7 @@ export enum PivotAreaReference {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Region selector for pivot cell styles and area matching. @remarks Partial: button has no theme slot or dedicated matching rule; all, corner and topRight use the available report cell kinds. */
+/** Selettore della regione per gli stili delle celle pivot e l'individuazione delle aree. @remarks Parziale: button non ha uno slot del tema né una regola dedicata; all, corner e topRight usano i tipi di cella disponibili nel report. */
 export enum PivotAreaType {
 "all" = 0,
 "button" = 1,
@@ -350,7 +350,7 @@ export enum PivotAreaType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Stacked or flowing arrangement of the field panel; setting it switches the CSS layout class without rebuilding the panel. */
+/** Disposizione impilata o a flusso del pannello dei campi; impostandola si cambia la classe CSS del layout senza ricostruire il pannello. */
 export enum PivotPanelLayoutType {
 "stack" = 0,
 "flow" = 1,
@@ -359,7 +359,7 @@ export enum PivotPanelLayoutType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Bitmask of field list, field placement areas and saved-view list; combine flags with bitwise OR for sectionVisibility. */
+/** Maschera di bit per l'elenco dei campi, le aree di disposizione dei campi e l'elenco delle viste salvate; combina i flag con OR bit a bit per sectionVisibility. */
 export enum PivotPanelSection {
 "fields" = 1,
 "area" = 2,
@@ -369,7 +369,7 @@ export enum PivotPanelSection {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Role of a source field in a report: page filter, row grouping, column grouping or aggregated value. */
+/** Ruolo di un campo sorgente in un report: filtro di pagina, raggruppamento per riga, raggruppamento per colonna o valore aggregato. */
 export enum PivotTableFieldType {
 "filterField" = 0,
 "rowField" = 1,
@@ -380,7 +380,7 @@ export enum PivotTableFieldType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Structure of row labels in the report: shared compact column, outlined columns or tabular columns. */
+/** Struttura delle etichette di riga nel report: colonna compatta condivisa, colonne gerarchiche o colonne tabulari. */
 export enum PivotTableLayoutType {
 "compact" = 0,
 "outline" = 1,
@@ -390,7 +390,7 @@ export enum PivotTableLayoutType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Placement of dimension subtotal rows before or after their detail rows, or no subtotal rows. */
+/** Posizionamento delle righe di subtotale di una dimensione prima o dopo le righe di dettaglio, oppure nessun subtotale. */
 export enum SubtotalsPosition {
 "none" = 0,
 "top" = 1,
@@ -528,9 +528,9 @@ export enum RangeReferenceRelative {
 export namespace Spread {
 export namespace Sheets {
 /**
- * Workbook recalculation policy: manual defers dependent updates until calculate.
- * New formulas still evaluate themselves; leaving manual does not trigger a flush.
- * @remarks partial currently behaves like auto.
+ * Modalità di ricalcolo del workbook: manual rinvia gli aggiornamenti dipendenti fino a calculate.
+ * Le nuove formule vengono comunque valutate; uscire da manual non svuota la coda.
+ * @remarks partial attualmente si comporta come auto.
  */
 export enum CalculationMode {
 "auto" = 0,
@@ -542,9 +542,9 @@ export enum CalculationMode {
 export namespace Spread {
 export namespace Sheets {
 /**
- * Scope of Workbook.calculate: all recalculates stored formulas, rebuild also
- * reparses them and refreshes custom function bindings; minimal processes dirty work.
- * @remarks regular does not drain the dirty queue accumulated in manual mode.
+ * Ambito di Workbook.calculate: all ricalcola le formule memorizzate, rebuild inoltre
+ * le analizza di nuovo e aggiorna i binding delle funzioni personalizzate; minimal elabora il lavoro in attesa.
+ * @remarks regular non svuota la coda delle operazioni in attesa accumulata in modalità manual.
  */
 export enum CalculationType {
 "all" = 0,
@@ -1762,7 +1762,7 @@ export enum CornerPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Reduces each category group to a numeric mark; count counts rows, countDistinct counts stringified field values, and omitted aggregation defaults to sum. */
+/** Riduce ogni gruppo di categorie a un valore numerico; count conta le righe, countDistinct conta i valori del campo convertiti in stringa e l'aggregazione omessa usa sum. */
 export enum Aggregate {
 "firstValue" = 0,
 "sum" = 1,
@@ -1779,8 +1779,8 @@ export enum Aggregate {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Animation timing curve identifier.
- * @remarks Not implemented in painting; retained in chart configuration. */
+/** Identificatore della curva temporale dell'animazione.
+ * @remarks Non implementato nel disegno; il valore viene conservato nella configurazione del grafico. */
 export enum AnimationEasing {
 "linear" = 0,
 "swing" = 1,
@@ -1821,8 +1821,8 @@ export enum AnimationEasing {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested side or hiding of an axis.
- * @remarks Not implemented in layout; the painter positions axes by chart family. */
+/** Lato richiesto per l'asse o indicazione per nasconderlo.
+ * @remarks Non implementato nel layout; il renderer posiziona gli assi in base alla famiglia del grafico. */
 export enum AxisPosition {
 "none" = 0,
 "near" = 1,
@@ -1834,7 +1834,7 @@ export enum AxisPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Identifies the x or y axis; the cartesian painter uses it to select the value-axis format. */
+/** Identifica l'asse x o y; il renderer cartesiano lo usa per scegliere il formato dell'asse dei valori. */
 export enum AxisType {
 "x" = 0,
 "y" = 1,
@@ -1845,7 +1845,7 @@ export enum AxisType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Record filter comparison before aggregation. Membership and equality accept several values; ordered comparisons use the first value. */
+/** Confronto per filtrare i record prima dell'aggregazione. Appartenenza e uguaglianza accettano più valori; i confronti ordinati usano il primo valore. */
 export enum ComparisonOperator {
 "in" = "In",
 "equalsTo" = "EqualsTo",
@@ -1861,7 +1861,7 @@ export enum ComparisonOperator {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Selects plot family, binding strategy and canvas painter. Plot type also determines bar orientation; unknown inputs normalize to column. */
+/** Seleziona la famiglia del plot, la strategia di binding e il renderer canvas. Il tipo determina anche l'orientamento delle barre; i valori sconosciuti diventano column. */
 export enum DataChartType {
 "column" = "Column",
 "rangeColumn" = "RangeColumn",
@@ -1899,7 +1899,7 @@ export enum DataChartType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Buckets Date-valued categories into calendar units (week starts Monday); non-Date fields are formatted without bucketing. Milliseconds use ISO timestamps. */
+/** Raggruppa le categorie di tipo Date per unità di calendario (la settimana inizia lunedì); gli altri campi vengono formattati senza raggruppamento. I millisecondi usano timestamp ISO. */
 export enum DateMode {
 "milliSecond" = 0,
 "second" = 1,
@@ -1917,7 +1917,7 @@ export enum DateMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Special field token that derives color series from value field names; when sorting by this token, the first value field supplies the score. */
+/** Identificatore speciale di campo che ricava le serie di colore dai nomi dei campi valore; nell'ordinamento per questo identificatore il primo campo valore fornisce il criterio numerico. */
 export enum EncodingField {
 "valueNames" = "VALUE_NAMES",
 }
@@ -1927,7 +1927,7 @@ export enum EncodingField {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Text font slant; italic adds the CSS italic prefix when constructing the canvas font. */
+/** Inclinazione del font del testo; italic aggiunge il prefisso CSS italic nella costruzione del font del canvas. */
 export enum FontStyle {
 "normal" = "Normal",
 "italic" = "Italic",
@@ -1938,7 +1938,7 @@ export enum FontStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Divisor for scaled data labels; the format value is appended as a suffix. Cartesian tick labels instead use the axis custom format string. */
+/** Divisore per le etichette dati in scala; il valore del formato viene aggiunto come suffisso. Le etichette delle tacche cartesiane usano invece la stringa di formato personalizzata dell'asse. */
 export enum FormatType {
 "hundreds" = "Hundreds",
 "thousands" = "Thousands",
@@ -1956,8 +1956,8 @@ export enum FormatType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested funnel silhouette.
- * @remarks Not implemented; the painter uses one descending continuous silhouette. */
+/** Sagoma richiesta per il grafico a imbuto.
+ * @remarks Non implementato; il renderer usa una sola sagoma continua discendente. */
 export enum FunnelType {
 "default" = "Default",
 "bar" = "Bar",
@@ -1969,8 +1969,8 @@ export enum FunnelType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested horizontal text or legend alignment.
- * @remarks Not implemented as a configurable layout; the chart header is centered. */
+/** Allineamento orizzontale richiesto per testo o legenda.
+ * @remarks Non implementato come layout configurabile; l'intestazione del grafico è centrata. */
 export enum HAlign {
 "center" = "Center",
 "left" = "Left",
@@ -1982,8 +1982,8 @@ export enum HAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested legend placement.
- * @remarks Not implemented; legends are derived from binding and drawn by plot family, generally on the right. */
+/** Posizione richiesta per la legenda.
+ * @remarks Non implementato; le legende derivano dal binding e vengono disegnate per famiglia di plot, in genere a destra. */
 export enum LegendPosition {
 "none" = "None",
 "bottom" = "Bottom",
@@ -1997,8 +1997,8 @@ export enum LegendPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested legend encoding.
- * @remarks Not implemented as a selectable legend type; the painter uses color swatches. */
+/** Codifica richiesta per la legenda.
+ * @remarks Non implementato come tipo di legenda selezionabile; il renderer usa campioni di colore. */
 export enum LegendType {
 "color" = "Color",
 "size" = "Size",
@@ -2009,8 +2009,8 @@ export enum LegendType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested line interpolation.
- * @remarks Not implemented; line and area marks join points with straight segments. */
+/** Interpolazione richiesta per le linee.
+ * @remarks Non implementato; nei grafici a linee e ad area i punti sono uniti da segmenti rettilinei. */
 export enum LineAspect {
 "default" = "Default",
 "spline" = "Spline",
@@ -2025,7 +2025,7 @@ export enum LineAspect {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Combines nested record filters by intersection (and) or union (or), retaining input row order. */
+/** Combina i filtri dei record annidati per intersezione (and) o unione (or), mantenendo l'ordine delle righe in ingresso. */
 export enum LogicalOperation {
 "and" = "AND",
 "or" = "OR",
@@ -2036,7 +2036,7 @@ export enum LogicalOperation {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Category order by an aggregated sort field; none keeps first-seen order. */
+/** Ordinamento delle categorie in base a un campo aggregato; none mantiene l'ordine di prima comparsa. */
 export enum OrderType {
 "ascending" = "Ascending",
 "descending" = "Descending",
@@ -2048,8 +2048,8 @@ export enum OrderType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested funnel or waterfall orientation.
- * @remarks Not implemented; painters use fixed vertical geometry. */
+/** Orientamento richiesto per il grafico a imbuto o a cascata.
+ * @remarks Non implementato; i renderer usano una geometria verticale fissa. */
 export enum Orientation {
 "horizontal" = "Horizontal",
 "vertical" = "Vertical",
@@ -2060,8 +2060,8 @@ export enum Orientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested label collision policy.
- * @remarks Not implemented; the painter does not resolve label collisions. */
+/** Criterio richiesto per gestire la sovrapposizione delle etichette.
+ * @remarks Non implementato; il renderer non risolve le sovrapposizioni delle etichette. */
 export enum OverlappingLabels {
 "show" = "Show",
 "hide" = "Hide",
@@ -2072,7 +2072,7 @@ export enum OverlappingLabels {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Record filter text operations; prefix, suffix and substring use formatted cell text and can ignore case. */
+/** Operazioni testuali dei filtri sui record; prefisso, suffisso e sottostringa usano il testo formattato della cella e possono ignorare maiuscole e minuscole. */
 export enum StringOperator {
 "in" = "In",
 "equalsTo" = "EqualsTo",
@@ -2087,8 +2087,8 @@ export enum StringOperator {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested data mark shape.
- * @remarks Not implemented; scatter and bubble painters use circles and line symbols are round. */
+/** Forma richiesta per i simboli dei dati.
+ * @remarks Non implementato; i renderer dei grafici a dispersione e a bolle usano cerchi e i simboli delle linee sono rotondi. */
 export enum SymbolShape {
 "dot" = "Dot",
 "box" = "Box",
@@ -2103,8 +2103,8 @@ export enum SymbolShape {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested text clipping, ellipsis or wrapping.
- * @remarks Not implemented as a text overflow policy in painting. */
+/** Taglio del testo, puntini di sospensione o ritorno a capo richiesti.
+ * @remarks Non implementato nel renderer come criterio per gestire il testo eccedente. */
 export enum TextOverflow {
 "clip" = "Clip",
 "ellipsis" = "Ellipsis",
@@ -2116,8 +2116,8 @@ export enum TextOverflow {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested data label placement.
- * @remarks Not implemented; cartesian data labels are positioned relative to each mark. */
+/** Posizione richiesta per le etichette dei dati.
+ * @remarks Non implementato; le etichette dei dati cartesiani sono posizionate rispetto a ogni elemento grafico. */
 export enum TextPosition {
 "center" = "Center",
 "inside" = "Inside",
@@ -2129,8 +2129,8 @@ export enum TextPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested tick stroke placement.
- * @remarks Not implemented; grid and tick label geometry is automatic. */
+/** Posizione richiesta per il tratto delle tacche.
+ * @remarks Non implementato; la geometria della griglia e delle etichette delle tacche è automatica. */
 export enum TickMark {
 "cross" = "Cross",
 "inside" = "Inside",
@@ -2143,8 +2143,8 @@ export enum TickMark {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested vertical legend alignment.
- * @remarks Not implemented; legend blocks are centered automatically. */
+/** Allineamento verticale richiesto per la legenda.
+ * @remarks Non implementato; i blocchi della legenda sono centrati automaticamente. */
 export enum VAlign {
 "top" = "Top",
 "bottom" = "Bottom",
@@ -2156,8 +2156,8 @@ export enum VAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Distinguishes numeric and date values for axis bounds and layout sizes.
- * @remarks Not implemented as a layout override. */
+/** Distingue valori numerici e date per i limiti degli assi e le dimensioni del layout.
+ * @remarks Non implementato come personalizzazione del layout. */
 export enum ValueOptionType {
 "number" = 0,
 "date" = 1,
@@ -2168,8 +2168,8 @@ export enum ValueOptionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace DataCharts {
-/** Requested axis scale kind.
- * @remarks Not implemented as a scale override; painters derive scales from bound data. */
+/** Tipo di scala richiesto per l'asse.
+ * @remarks Non implementato come personalizzazione della scala; i renderer ricavano le scale dai dati collegati. */
 export enum ValueScaleType {
 "date" = "Date",
 "linear" = "Linear",
@@ -2374,7 +2374,7 @@ export enum FilterActionType {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
-/** Zero-based local weekday index for work-week arrays and calendar settings, starting with Sunday. */
+/** Indice del giorno della settimana locale a partire da 0 (domenica), per gli array della settimana lavorativa e le impostazioni del calendario. */
 export enum DayOfWeek {
 "Sunday" = 0,
 "Monday" = 1,
@@ -2390,7 +2390,7 @@ export enum DayOfWeek {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
-/** Chart-line pattern codes. @remarks Row/current-date lines use a dash pattern for dotted; other nonempty patterns draw solid. */
+/** Codici dei motivi delle linee del grafico. @remarks Le linee di riga e della data corrente usano un tratteggio per dotted; gli altri motivi non vuoti producono linee continue. */
 export enum GanttGridlineType {
 "empty" = 0,
 "thin" = 1,
@@ -2404,7 +2404,7 @@ export enum GanttGridlineType {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
-/** Selects the visible timescale bands. @remarks The canvas always draws two bands; topMiddleBottom uses top and bottom. */
+/** Seleziona le fasce visibili della scala temporale. @remarks Il canvas disegna sempre due fasce; topMiddleBottom usa quella superiore e quella inferiore. */
 export enum TimescaleTierMode {
 "middle" = 1,
 "middleBottom" = 2,
@@ -2416,7 +2416,7 @@ export enum TimescaleTierMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace GanttSheet {
-/** Calendar tick spacing for a tier; hours and minutes currently share day-column boundaries. */
+/** Spaziatura delle tacche di calendario per una fascia; ore e minuti usano attualmente gli stessi confini delle colonne dei giorni. */
 export enum TimescaleUnit {
 "years" = 1,
 "halfYears" = 2,
@@ -2762,7 +2762,7 @@ export enum PatternType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Paper-size table keys for PaperSize; custom dimensions must be supplied separately. */
+/** Codici della tabella dei formati carta per PaperSize; le dimensioni personalizzate vanno fornite separatamente. */
 export enum PaperKind {
 "a2" = 66,
 "a3" = 8,
@@ -2888,7 +2888,7 @@ export enum PaperKind {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Alignment of page content within the margin-delimited printable rectangle. */
+/** Allineamento del contenuto della pagina nel rettangolo stampabile delimitato dai margini. */
 export enum PrintCentering {
 "none" = 0,
 "horizontal" = 1,
@@ -2901,7 +2901,7 @@ export enum PrintCentering {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Traversal of row/column page bands; auto is equivalent to downThenOver in this implementation. */
+/** Ordine di percorrenza delle fasce di righe e colonne delle pagine; auto equivale a downThenOver in questa implementazione. */
 export enum PrintPageOrder {
 "auto" = 0,
 "downThenOver" = 1,
@@ -2913,7 +2913,7 @@ export enum PrintPageOrder {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Controls whether the stored paper width and height are swapped during pagination. */
+/** Indica se scambiare larghezza e altezza della carta memorizzate durante la paginazione. */
 export enum PrintPageOrientation {
 "portrait" = 1,
 "landscape" = 2,
@@ -2924,7 +2924,7 @@ export enum PrintPageOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Header visibility on printed pages; showOnce draws only on the first page of the sheet but reserves space on later pages. */
+/** Visibilità delle intestazioni in stampa; showOnce le disegna solo sulla prima pagina del foglio ma riserva spazio anche nelle successive. */
 export enum PrintVisibilityType {
 "inherit" = 0,
 "hide" = 1,
@@ -3685,7 +3685,7 @@ export enum SortState {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
-/** Select a vertical series from the first column or a horizontal series from the first row of the range. */
+/** Seleziona una serie verticale dalla prima colonna o orizzontale dalla prima riga dell’intervallo. */
 export enum DataOrientation {
 "vertical" = 0,
 "horizontal" = 1,
@@ -3696,7 +3696,7 @@ export enum DataOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
-/** Treat empty/non-numeric points as gaps, zeros, or connected line segments; connect only affects line charts. */
+/** Tratta i punti vuoti o non numerici come interruzioni, zeri o segmenti collegati; connect agisce solo sui grafici a linee. */
 export enum EmptyValueStyle {
 "gaps" = 0,
 "zero" = 1,
@@ -3708,7 +3708,7 @@ export enum EmptyValueStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
-/** Choose independent numeric bounds, bounds shared by a classic group, or explicit manualMin/manualMax. Formula charts have no shared group bounds. */
+/** Seleziona limiti numerici indipendenti, condivisi da un gruppo classico oppure espliciti tramite manualMin/manualMax. I grafici da formula non hanno limiti di gruppo condivisi. */
 export enum SparklineAxisMinMax {
 "individual" = 0,
 "group" = 1,
@@ -3720,7 +3720,7 @@ export enum SparklineAxisMinMax {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
-/** Classic mini-chart shape: line, proportional columns, or equal-height positive/negative bars (zero values are omitted). */
+/** Forma del minigrafico classico: linea, colonne proporzionali o barre positive/negative di uguale altezza (i valori zero sono omessi). */
 export enum SparklineType {
 "line" = 0,
 "column" = 1,

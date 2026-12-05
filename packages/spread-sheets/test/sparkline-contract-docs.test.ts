@@ -10,9 +10,9 @@ it('publishes the original classic and formula sparkline declaration docs withou
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(31);
   expect(documented.match(/\/\*\*/g)).toHaveLength(31);
-  expect(documented).toContain('Cell-anchored miniature chart');
-  expect(documented).toContain('this constructor does not implement image evaluation or painting');
-  expect(documented).toContain('Formula charts have no shared group bounds');
+  expect(documented).toContain('Minigrafico ancorato a una cella');
+  expect(documented).toContain('questo costruttore non implementa il calcolo né il disegno delle immagini');
+  expect(documented).toContain('I grafici da formula non hanno limiti di gruppo condivisi');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
     return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));

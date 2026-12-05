@@ -1,6 +1,6 @@
 import { instanceProperties } from '../not-implemented.ts';
 
-/** Numeric tags identifying the payload of a parsed formula node. Not every tag has a standalone expression decoder. */
+/** Codici numerici che identificano i dati di un nodo di formula analizzato. Non tutti i codici dispongono di un decodificatore di espressioni autonomo. */
 export const ExpressionType = {
   unknow: 0,
   reference: 1,
@@ -20,8 +20,8 @@ export const ExpressionType = {
 } as const;
 
 /**
- * Open-ended node record produced by formulaToExpression; type identifies its payload.
- * Use expressionToFormula to turn the parsed tree back into formula text.
+ * Record di un nodo a struttura aperta prodotto da formulaToExpression; type identifica i dati contenuti.
+ * Usa expressionToFormula per riconvertire l'albero analizzato in testo di formula.
  */
 export class Expression {
   // TASK 102: declared data property — the standard lazy prototype accessor keeps the
@@ -34,7 +34,7 @@ export class Expression {
 }
 instanceProperties(Expression, 'type');
 
-/** Bit mask selecting relative row and column components at each end of a range. */
+/** Maschera di bit che seleziona le componenti relative di riga e colonna a ciascun estremo di un intervallo. */
 // Preserve the public literal flag types rather than widening them to number.
 export const RangeReferenceRelative = {
   allAbsolute: 0,

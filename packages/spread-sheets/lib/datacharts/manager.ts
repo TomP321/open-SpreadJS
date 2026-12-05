@@ -6,9 +6,9 @@ import { nextDataChartShapeId } from './manager-shape-id.ts';
 import { restoreDataChartShapes } from './manager-json.ts';
 
 /**
- * Worksheet-owned collection of table-backed charts in paint order. Use this
- * manager to create and remove charts rather than constructing unattached objects.
- * Charts persist in the worksheet shapes JSON, separately from ordinary charts.
+ * Raccolta di grafici basati su tabelle del foglio, in ordine di disegno. Usa questo
+ * manager per creare e rimuovere i grafici, anziché costruire oggetti non collegati.
+ * I grafici sono salvati nella sezione shapes del JSON del foglio, separati dai grafici ordinari.
  * @example
  * const chart = sheet.dataCharts.add('Sales', 0, 0, 300, 180, DataCharts.DataChartType.bar);
  * sheet.dataCharts.zIndex(chart.name(), 0);
@@ -25,9 +25,9 @@ export class DataChartManager {
     }
 
     /**
-     * Adds a chart using sheet pixel coordinates and dimensions. A duplicate name is auto-suffixed
-     * (`name_1`, `name_2`, ...), an empty name falls back to `Chart N`.
-     * Unknown plot types fall back to column.
+     * Aggiunge un grafico usando coordinate e dimensioni in pixel del foglio. Ai nomi duplicati viene aggiunto un suffisso
+     * (`name_1`, `name_2`, ...); per un nome vuoto viene usato `Chart N`.
+     * I tipi di plot sconosciuti vengono sostituiti da column.
      */
     add(name: string, x: number, y: number, width: number, height: number, type: string): DataChart {
         const base = name ? String(name) : '';
@@ -44,14 +44,14 @@ export class DataChartManager {
         return chart;
     }
 
-    /** Returns a copy of the ordered list containing the live chart instances. */
+    /** Restituisce una copia dell'elenco ordinato contenente le istanze effettive dei grafici. */
     all(): DataChart[] { return [...this.items]; }
 
     get(name: string): DataChart | undefined {
         return this.items.find(item => String(item.name()) === String(name));
     }
 
-    /** Removes the chart and its DOM element; an unknown name is a no-op. */
+    /** Rimuove il grafico e il suo elemento DOM; un nome sconosciuto non produce effetti. */
     remove(name: string): void {
         const index = this.items.findIndex(item => String(item.name()) === String(name));
         if (index < 0) return;

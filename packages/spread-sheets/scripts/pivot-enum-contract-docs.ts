@@ -32,7 +32,7 @@ const reportEnums = [
   'SubtotalsPosition',
 ];
 
-/** Collect the original pivot calculation and report enum documentation. */
+/** Raccoglie la documentazione originale degli enum di calcolo e report pivot. */
 export function pivotEnumContractDocs(): Map<string, string> {
   const paths = [
     ...calculationEnums.map(name => `GC.Pivot.${name}`),

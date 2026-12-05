@@ -10,9 +10,9 @@ it('publishes the Gantt declarations with original documentation and identical t
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(20);
   expect(documented.match(/\/\*\*/g)).toHaveLength(20);
-  expect(documented).toContain('first matching override wins');
-  expect(documented).toContain('Viewport scrolling and automatic/range zoom are not implemented');
-  expect(documented).toContain('topMiddleBottom uses top and bottom');
+  expect(documented).toContain('prevale la prima eccezione corrispondente');
+  expect(documented).toContain('Non implementati lo scorrimento del viewport e lo zoom automatico o per intervallo');
+  expect(documented).toContain('topMiddleBottom usa quella superiore e quella inferiore');
   const printer = ts.createPrinter({ removeComments: true });
   const withoutComments = (source: string) =>
     printer.printFile(ts.createSourceFile('contract.d.ts', source, ts.ScriptTarget.Latest, true));

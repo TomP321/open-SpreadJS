@@ -7,15 +7,15 @@ import { scenarioPanelRender } from './scenario-panel-render.ts';
 import { scenarioPanelPrimary, scenarioPanelDeactivate, scenarioPanelList } from './scenario-panel-layout.ts';
 
 /**
- * DOM control for listing workbook scenarios and initiating scenario actions.
- * Pass a host element or its id and optionally a workbook. Refresh after external
- * manager changes; the panel does not subscribe to manager updates.
- * @remarks The activation badge reflects the first applied scenario, not necessarily
- * the current capture target; adding a new definition does not retain initial overrides.
+ * Controllo DOM per elencare gli scenari del workbook e avviare le azioni sugli scenari.
+ * Passa un elemento contenitore o il suo id e, opzionalmente, un workbook. Aggiorna il pannello dopo
+ * modifiche esterne al manager; il pannello non si sottoscrive agli aggiornamenti del manager.
+ * @remarks Il badge di attivazione indica il primo scenario applicato, non necessariamente
+ * quello che sta acquisendo i valori; l'aggiunta di una nuova definizione non conserva gli override iniziali.
  * @example
  * const panel = new GC.Spread.Sheets.Scenarios.ScenarioPanel(host, workbook);
  * panel.refresh();
- * // When removing the control:
+ * // Quando rimuovi il controllo:
  * panel.destroy();
  */
 export class ScenarioPanel {
@@ -29,7 +29,7 @@ export class ScenarioPanel {
   private addButton: HTMLButtonElement;
   private wb?: Workbook;
 
-  /** Appends the control to an existing host; throws if the supplied id does not resolve. */
+  /** Aggiunge il controllo a un contenitore esistente; lancia un'eccezione se l'id fornito non corrisponde a un elemento. */
   constructor(host: HTMLElement | string, workbook?: Workbook | undefined) {
     this.host = hostElement(host);
     this.original = [...this.host.childNodes];
@@ -88,14 +88,14 @@ export class ScenarioPanel {
     return undefined;
   }
 
-  /** Binds the workbook and refreshes the list and controls. */
+  /** Collega il workbook e aggiorna la lista e i controlli. */
   attach(workbook: Workbook): void {
     this.wb = workbook;
     this.addButton.disabled = false;
     this.render();
   }
 
-  /** Unbinds the workbook without removing the rendered DOM. */
+  /** Scollega il workbook senza rimuovere il DOM già renderizzato. */
   detach(): void {
     this.wb = undefined;
   }

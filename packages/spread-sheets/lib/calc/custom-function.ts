@@ -36,9 +36,9 @@ export function assertCustomFunction(fn: unknown): void {
 }
 
 /**
- * Base class for a custom formula function. Override evaluate and register the
- * instance on a sheet, workbook or the global Functions registry.
- * @remarks minArgs and maxArgs guide formula validation, not runtime argument enforcement.
+ * Classe base di una funzione personalizzata per le formule. Ridefinisci evaluate e registra
+ * l'istanza su un foglio, un workbook o nel registro globale Functions.
+ * @remarks minArgs e maxArgs guidano la validazione delle formule, non impongono il numero di argomenti a runtime.
  * @example
  * class Double extends GC.Spread.CalcEngine.Functions.Function {
  *   constructor() { super('DOUBLE', 1, 1); }
@@ -58,50 +58,50 @@ export class Function {
     this.maxArgs = maxArgs;
     this.functionDescription = description;
   }
-  /** Return true to receive a two-dimensional matrix for this zero-based argument. */
+  /** Restituisci true per ricevere una matrice bidimensionale per questo argomento con indice a partire da zero. */
   acceptsArray(_argIndex: number): boolean {
     return false;
   }
-  /** Return true to bypass ordinary scalar coercion for this argument, including error values. */
+  /** Restituisci true per evitare la normale conversione a scalare di questo argomento, inclusi i valori di errore. */
   acceptsError(_argIndex: number): boolean {
     return false;
   }
-  /** @remarks Not implemented as a gate: missing arguments reach evaluate regardless of this flag. */
+  /** @remarks Non implementato come controllo: gli argomenti mancanti arrivano a evaluate indipendentemente da questo flag. */
   acceptsMissingArgument(_argIndex: number): boolean {
     return false;
   }
-  /** Return true to receive the engine reference itself rather than its cell value. */
+  /** Restituisci true per ricevere il riferimento del motore anziché il valore della cella. */
   acceptsReference(_argIndex: number): boolean {
     return false;
   }
   description(): IFunctionDescription {
     return this.functionDescription ?? { description: '', parameters: [] };
   }
-  /** Implement the calculation here; exceptions from user code become cell errors. */
+  /** Implementa qui il calcolo; le eccezioni del codice utente diventano errori di cella. */
   evaluate(..._args: unknown[]): unknown {
     return undefined;
   }
-  /** For lazy branches, return the zero-based argument to evaluate from the test value, or -1. */
+  /** Per i rami a valutazione differita, restituisci l'indice (a partire da zero) dell'argomento da valutare in base al valore del test, oppure -1. */
   findBranchArgument(_test: unknown): number {
     return -1;
   }
-  /** Zero-based test argument evaluated first when isBranch returns true. */
+  /** Indice a partire da zero dell'argomento di test valutato per primo quando isBranch restituisce true. */
   findTestArgument(): number {
     return 0;
   }
-  /** Enable lazy evaluation of the test and selected branch only. */
+  /** Abilita la valutazione differita del solo test e del ramo selezionato. */
   isBranch(): boolean {
     return false;
   }
-  /** When true, evaluate receives a context object before the formula arguments. */
+  /** Se true, evaluate riceve un oggetto di contesto prima degli argomenti della formula. */
   isContextSensitive(): boolean {
     return false;
   }
-  /** Mark formulas using this function as volatile during dependency registration. */
+  /** Contrassegna come volatili le formule che usano questa funzione durante la registrazione delle dipendenze. */
   isVolatile(): boolean {
     return false;
   }
-  /** @remarks Calculation worker execution is not implemented by the core. */
+  /** @remarks Non implementato: il core non esegue il calcolo tramite worker. */
   supportCalcWorker(): boolean {
     return false;
   }

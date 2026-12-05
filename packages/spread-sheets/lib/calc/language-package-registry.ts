@@ -39,11 +39,11 @@ export function registeredCalcLanguagePackageNames(): string[] {
 }
 
 /**
- * Select the shared formula language for parsing and displaying formulas.
- * @param languageName Registered name (case-insensitive); null or empty restores English.
- * Omit to query the current language.
- * @returns Active name when queried or selected; undefined for an unknown name,
- * which leaves the previous language active, or after deactivation.
+ * Seleziona la lingua condivisa per l'analisi e la visualizzazione delle formule.
+ * @param {string | null | undefined} [languageName] - Nome registrato (senza distinzione tra maiuscole e minuscole); null o stringa vuota ripristinano l'inglese.
+ * Omettilo per conoscere la lingua corrente.
+ * @returns {string | undefined} - Nome attivo quando richiesto o selezionato; undefined per un nome sconosciuto,
+ * che lascia attiva la lingua precedente, o dopo la disattivazione.
  */
 export function languagePackages(languageName?: string | null): string | undefined {
   if (languageName === undefined) return active?.languageName;

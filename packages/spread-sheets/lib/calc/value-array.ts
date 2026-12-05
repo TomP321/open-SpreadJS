@@ -1,8 +1,8 @@
 import type { Value, ScalarValue } from './value-types.ts';
 
 /**
- * Matrix value used by the calculation engine. Stores the supplied rows by reference;
- * rows can be ragged, and colCount is the length of the longest row.
+ * Valore matriciale usato dal motore di calcolo. Memorizza le righe fornite per riferimento;
+ * le righe possono avere lunghezze diverse e colCount è la lunghezza della riga più lunga.
  */
 export class CalcArray {
   array: Value[][];
@@ -16,7 +16,7 @@ export class CalcArray {
   get colCount(): number {
     return this.array.reduce((max, row) => Math.max(max, row.length), 0);
   }
-  /** Read a zero-based matrix position; missing positions return null. */
+  /** Legge una posizione della matrice con indici a partire da zero; le posizioni mancanti restituiscono null. */
   at(row: number, col: number): ScalarValue {
     const value = this.array[row]?.[col];
     // Legacy array entries are exposed unchanged, including non-scalar payloads.

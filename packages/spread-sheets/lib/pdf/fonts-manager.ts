@@ -32,36 +32,36 @@ export { type PdfFontFallback } from './font-fallback.ts';
 export { decodeBase64Font } from './font-data.ts';
 
 /**
- * Shared TrueType font registry for vector PDF export via Workbook.savePDF.
- * Use the static methods: the registrations and fallback affect every workbook
- * in this module, not just the sheet currently being exported.
+ * Registro condiviso dei font TrueType per l’esportazione PDF vettoriale tramite Workbook.savePDF.
+ * Usa i metodi statici: registrazioni e fallback si applicano a tutti i workbook
+ * del modulo, non solo al foglio in corso di esportazione.
  * @example
  * GC.Spread.Sheets.PDF.PDFFontsManager.registerFont('ReportFont', { normal: fontBytes });
  */
 export class PDFFontsManager {
   /**
-   * Register the faces of one font family for PDF embedding. The first family
-   * name of a cell font that matches `name` (case-insensitive) selects this
-   * font; faces missing for the requested bold/italic style take the nearest
-   * registered face. Re-registering a name replaces its faces.
-   * @param name Non-empty CSS family name, matched without case or surrounding whitespace.
-   * @param font At least one TrueType face, as base64 text, data URL or binary bytes.
-   * @throws Invalid arguments or an unreadable font program.
+   * Registra le varianti di una famiglia di font da incorporare nel PDF. Il primo nome
+   * di famiglia del font della cella che corrisponde a `name` (senza distinzione tra maiuscole e minuscole) seleziona il
+   * font; se manca la variante grassetto/corsivo richiesta si usa quella registrata più vicina.
+   * Registrare di nuovo lo stesso nome sostituisce le sue varianti.
+   * @param {string} name - Nome CSS non vuoto della famiglia, ignorando maiuscole, minuscole e spazi ai bordi.
+   * @param {PdfFontFaces} font - Almeno una variante TrueType, come testo base64, data URL o byte binari.
+   * @throws se gli argomenti non sono validi o il programma del font non è leggibile.
    */
   static registerFont(name: string, font: PdfFontFaces): void {
     registerFont(name, font);
   }
 
   /**
-   * Get (no argument) or set the fallback used when a cell font is not
-   * registered: a CSS family string, font data (base64/ArrayBuffer), a
-   * provider function, or null to clear. Assigning a function to the property
-   * itself (the documented advanced pattern) works as well; then
-   * `fallbackFont(cssFamilyList)` is called for every unregistered family and
-   * its return value (font data) is embedded if valid. Provider results are cached
-   * per family and style. If no registered or fallback face resolves, export
-   * uses a base-14 approximation and may substitute unsupported glyphs.
-   * @returns With the built-in method, the current or newly assigned fallback.
+   * Legge (senza argomenti) o imposta il fallback quando il font di una cella non è
+   * registrato: nome di famiglia CSS, dati del font (base64/ArrayBuffer),
+   * funzione provider o null per rimuoverlo. Puoi anche assegnare una funzione direttamente alla proprietà
+   * (pattern avanzato documentato); in quel caso
+   * `fallbackFont(cssFamilyList)` viene chiamata per ogni famiglia non registrata e
+   * il valore restituito (dati del font) viene incorporato se valido. I risultati del provider sono memorizzati in cache
+   * per famiglia e stile. Se non si trova una variante registrata o di fallback, l’esportazione
+   * usa un’approssimazione base-14 e può sostituire i glifi non supportati.
+   * @returns {unknown} - Con il metodo predefinito, il fallback corrente o appena assegnato.
    */
   static fallbackFont(...args: unknown[]): unknown {
     // Rest forwarding preserves the arity: zero arguments is the getter, one the setter.

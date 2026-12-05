@@ -10,9 +10,9 @@ it('publishes the table-bound chart documentation without changing the contract'
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(30);
   expect(documented.match(/\/\*\*/g)).toHaveLength(30);
-  expect(documented).toContain('Floating canvas chart backed by a named GC.Data table');
-  expect(documented).toContain('other inspector sections and data binding are placeholders');
-  expect(documented).toContain('line and area marks join points with straight segments');
+  expect(documented).toContain('Grafico flottante su canvas basato su una tabella GC.Data con nome');
+  expect(documented).toContain('le altre sezioni dell\'inspector e il binding dei dati sono segnaposto');
+  expect(documented).toContain('nei grafici a linee e ad area i punti sono uniti da segmenti rettilinei');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
     return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));

@@ -10,9 +10,9 @@ it('publishes calc API documentation without changing the generated contract syn
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(23);
   expect(documented.match(/\/\*\*/g)).toHaveLength(23);
-  expect(documented).toContain('Async scheduling is not implemented');
-  expect(documented).toContain('Promise callbacks are not awaited');
-  expect(documented).toContain('partial currently behaves like auto');
+  expect(documented).toContain('la pianificazione asincrona non è disponibile');
+  expect(documented).toContain('Le callback che restituiscono Promise non vengono attese');
+  expect(documented).toContain('partial attualmente si comporta come auto');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
     return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));
