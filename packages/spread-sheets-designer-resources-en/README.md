@@ -99,6 +99,8 @@ npm run lint
 
 ### Per agenti AI
 
-Per chi consuma il pacchetto, parti da questo README e dai JSDoc degli export.
+Per chi consuma il pacchetto, parti dalla skill
+[spread-sheets-designer-resources-en](skills/spread-sheets-designer-resources-en/SKILL.md):
+contiene setup, registrazione delle risorse e pattern da evitare.
 Per chi modifica la libreria, segui le convenzioni in `AGENTS.md` e le skill
 di progetto in `.claude/skills/`.

@@ -193,7 +193,7 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 ## AGT-02
 
 - [x] Designer — tranche 08: skill consumer (2026-12-05).
-- [ ] Risorse EN.
+- [x] Risorse EN — tranche 09: skill consumer (2026-12-05).
 - [ ] Risorse IT.
 
 ### Tranche 08 — esito
@@ -205,6 +205,16 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - Neutralità: zero occorrenze dei nomi vietati nella nuova skill, nei tre README, nei registri e nei campi testuali dei tre manifest; 53 file di testo pubblico con occorrenze nel clone, tutti fuori perimetro (supervisore). File tecnici esclusi invariati (225 con occorrenze nella rilevazione precedente).
 - File toccati: 5 (skill, README, manifest, 2 registri). Skill 244 righe (documentazione, non sorgente); maggiori sorgenti rimasti invariati (wc -l): Designer resources.ts 3642, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1620, names-generated.ts 1475, insert-shape-aspect.ts 194, designer-registry.ts 154.
 - Prossima sessione: AGT-02 — skill Risorse EN.
+
+### Tranche 09 — esito
+
+- Pubblicata la skill `skills/spread-sheets-designer-resources-en/SKILL.md` (frontmatter inglese, corpo italiano, tre Failure Mode con Wrong/Correct nello stile di tofu). Copre installazione e peer condivisi, named export e side effect, ordine di caricamento prima del mount anche in React, nuova registrazione esplicita, merge e precedenza delle risorse nel namespace in inizializzazione, personalizzazioni senza mutare il catalogo e script tag. README aggiornato con il percorso effettivo della skill. Unica modifica del manifest: aggiunta di `skills` a `files`. Nessuna modifica a sorgenti, export, dipendenze, configurazioni o test; semver patch documentale, nessuna migrazione.
+- Esempi verificati: estratti i quattro blocchi TS corretti in file temporanei del workspace, compilati contro i barrel npm del Designer e delle risorse EN con `tsc --ignoreConfig --noEmit --strict --skipLibCheck --esModuleInterop --target ES2022 --module ESNext --moduleResolution Bundler` (exit 0, fixture rimosse). I test preesistenti `resources.test.ts` e `public-resources.test.ts` del pacchetto EN esercitano etichette, identità del catalogo e registrazione con conservazione delle risorse aggiuntive; `public-resources-types.test.ts` del Designer copre il contratto di merge. Nessuna modifica al ledger dei test.
+- Pack prima/dopo (`npm pack --dry-run --json -w @opensheets/spread-sheets-designer-resources-en`, entrambi exit 0): 8 → 9 file; 385.160 → 389.851 byte non compressi. Unica aggiunta `skills/spread-sheets-designer-resources-en/SKILL.md` (4.550 byte), nessuna rimozione; README +127 byte, manifest +14 byte. Tutti gli altri percorsi, dimensioni e mode identici (bundle ESM/CJS/script-tag, tipi e licenza).
+- Gate sequenziali tutti exit 0: `npm run build -w @opensheets/spread-sheets-designer-resources-en`, `npm run typecheck -w @opensheets/spread-sheets-designer-resources-en`, `npm test -w @opensheets/spread-sheets-designer-resources-en -- --maxWorkers=4` (baseline 11fa1438, 2 file / 3 test → finale 2 file / 3 test, 7,31 s), `npm run lint`.
+- Neutralità: zero occorrenze dei nomi vietati nei testi pubblici e nei campi testuali dei manifest del perimetro; nel clone 53 file di testo pubblico e 16 manifest con occorrenze, tutti fuori perimetro (supervisore). File tecnici esclusi nel perimetro invariati: 225 con occorrenze.
+- File toccati: 5 (skill, README, manifest, 2 registri). Skill 128 righe (documentazione, non sorgente); maggiori sorgenti del perimetro invariati (wc -l): Designer resources.ts 3642, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1620, names-generated.ts 1475, insert-shape-aspect.ts 194, designer-registry.ts 154.
+- Prossima sessione: AGT-02 — skill Risorse IT.
 
 ## Richieste al supervisore
 

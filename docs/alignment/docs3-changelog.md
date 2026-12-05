@@ -2,6 +2,7 @@
 
 ### Added
 - Designer: ship a consumer integration skill at `skills/spread-sheets-designer/SKILL.md` with setup, theme, commands, dialogs, files, React provider and localization guidance. Before: README and IDE documentation only; after: the same API with an additional packaged skill. No migration is required.
+- Designer English resources: ship a consumer integration skill at `skills/spread-sheets-designer-resources-en/SKILL.md` covering shared peers, language registration, repeated imports and resource overrides. Before: README and IDE documentation only; after: the same `import { resources } from '@opensheets/spread-sheets-designer-resources-en'` with an additional packaged skill. No migration is required.
 
 ### Changed
 - Designer: add IDE documentation and README examples for registering and looking up templates, opening and closing bound dialogs, and handling message-box responses. The named exports and their signatures are unchanged (e.g. `showDialog(name, draft, onSubmit, onError, validate)` before and after); no migration is required.
