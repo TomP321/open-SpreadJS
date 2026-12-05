@@ -1053,7 +1053,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: STD
 - Priorità: P1
 - Sforzo: L
-- Stato: [x] fatto e verificato (tracce integrate nel ramo, gate completi verdi 2026-12-04; dettagli in docs/alignment/)
+- Stato: [~] ripresa (B14, 2026-12-05: soglia misurata dopo Prettier, 817 file oltre 100 righe). Prima chiusura: fatto e verificato (tracce integrate nel ramo, gate completi verdi 2026-12-04; dettagli in docs/alignment/)
 - Evidenza: Core interaction.ts 3669 righe, workbook.ts 1654, worksheet.ts 1467; designer ribbon/menus.tsx 3469, designer.ts 1793; soglia ~100.
 - Azione: Spezzare per responsabilità in tranche, motivare eccezioni generate/dati indivisibili; mantenere comportamento, test e benchmark ad ogni tranche.
 - Criterio di accettazione: Inventario file >100 righe con motivazione o estrazione, performance e API verificate.
@@ -1472,6 +1472,28 @@ Il campo `files` è l'UNICA modifica ammessa ai `package.json`.
   (`'Times New Roman'`), senza toccare l'asserzione né il codice di produzione, e senza altri mock. Se con lo shim il test non
   passa, o se emergono altre regressioni che richiederebbero di cambiare asserzioni, l'item torna `[!]` con l'evidenza.
 - Verifiche: tutti i test di tutti i workspace su Node 24 (conteggi prima/dopo), `npm audit` aggiornato.
+
+### B14 – STD-07 ripresa dopo Prettier (2026-12-05)
+
+- Contesto: con la `.prettierrc` aziendale (righe da 80) i file `.ts`/`.tsx` di `lib/` oltre 100 righe sono passati da 107 a
+  817 (oltre 200: da 37 a 139). La soglia della REGOLA sensei «Dimensione dei file» si misura sul codice formattato: STD-07
+  torna `[~]`. Decisione dell'utente (2026-12-05): suddividere.
+- Perimetro: tutti i `lib/` dei pacchetti pubblicabili, esclusi `lib/generated/` (generato dal contratto) e i test.
+- Tracce parallele, ognuna in un clone: `splitA` = `packages/spread-sheets/lib/features/`; `splitB` = il resto di
+  `packages/spread-sheets/lib/`; `splitC` = `packages/spread-sheets-designer/lib/`, `packages/spread-sheets-io/lib/` e gli
+  altri pacchetti.
+- Il file originale resta al suo percorso come punto d'ingresso (ri-esporta o importa le parti): gli import da fuori perimetro e
+  dai test non cambiano. API pubblica, side effect e loro ordine invariati; `coverage:api` invariato.
+- Classi grandi (`Worksheet`, `Workbook`, interazione, Designer): si estraggono funzioni libere e helper che ricevono lo stato
+  necessario; i metodi pubblici restano dichiarati nella classe e delegano. Niente mixin che cambino la forma dei tipi pubblici.
+- Eccezioni ammesse (registro di traccia, poi riportate qui in `ALIGNMENT-EXCEPTIONS.md`): dati puri (dizionari di traduzione
+  `resources.ts`, cataloghi dichiarativi come `calc/function-catalog.ts`, tabelle di temi e stili), e codice che non si divide
+  in modo sensato con motivo concreto. Ogni pezzo diviso entro ~100 righe, fino a ~150 con motivo.
+- Formattazione: Prettier solo sui file creati o modificati; `npm run format:check` entra nei gate di traccia e nei gate completi.
+- Gate: gate di traccia dopo ogni commit; gate completi (incluso `dropin:check --pack`) a ogni integrazione.
+- Alcuni test leggono il TESTO dei sorgenti o dei CSS (es. `task148-dialog-frame.test.ts` su `lib/dialogs/templates.ts` ed
+  `extra-templates.ts`, test dei cursori e delle etichette su `lib/styles.css` e `styles/*.css`). Prima di dividere un file,
+  cercane il percorso in `test/`: le porzioni asserite restano nel file letto dal test; i fogli di stile non si dividono.
 
 ## Domande aperte
 
