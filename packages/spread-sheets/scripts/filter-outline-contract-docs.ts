@@ -12,7 +12,7 @@ const sources = {
   'OutlineColumn.OutlineColumn': 'features/outline-column.ts',
 };
 
-/** Original declaration documentation for row filters, sort order and worksheet outline models. */
+/** Documentazione originale delle dichiarazioni di filtri, ordinamento e strutture del foglio. */
 export function filterOutlineContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [path, file] of Object.entries(sources)) {

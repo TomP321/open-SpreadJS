@@ -5,9 +5,9 @@ import { COMMENT_DEFAULTS } from './comment-defaults.ts';
 import { installCommentMethods } from './comment-install-methods.ts';
 
 /**
- * A classic single-text note attached to a worksheet cell, separate from a threaded conversation.
- * Use the sheet's comments manager to place it; changing stored text emits CommentChanged.
- * Appearance options are stored on the note; the current overlay uses only a subset of them.
+ * Nota classica con un unico testo associata a una cella del foglio, distinta da una conversazione.
+ * Usa il manager comments del foglio per posizionarla; modificare il testo memorizzato emette CommentChanged.
+ * Le opzioni di aspetto sono memorizzate sulla nota; l'overlay corrente ne usa solo una parte.
  * @example
  * const note = sheet.comments.add(0, 0, 'Check this total');
  * note.text('Total checked');
@@ -37,7 +37,7 @@ export class Comment {
     this.explicit.add(key);
     return this;
   }
-  /** Read or replace note text; an attached note emits CommentChanged only when the text changes. */
+  /** Legge o sostituisce il testo della nota; una nota associata emette CommentChanged solo quando il testo cambia. */
   text(): string;
   text(value: string): this;
   text(value?: string, options?: JsonRecord): string | this {
@@ -52,15 +52,15 @@ export class Comment {
       this.owner._emit(Events.CommentChanged, { sheet: this.owner, sheetName: this.owner.name(), comment: this, row: this.row, col: this.col, propertyName: 'text', newValue: value, oldValue, viaCommand: options?.viaCommand === true ? true : undefined });
     return this;
   }
-  /** Zero-based worksheet row, assigned by the manager. */
+  /** Riga del foglio con indice a partire da 0, assegnata dal manager. */
   rowIndex(): number { return this.row; }
-  /** Zero-based worksheet column, assigned by the manager. */
+  /** Colonna del foglio con indice a partire da 0, assegnata dal manager. */
   colIndex(): number { return this.col; }
-  /** Assign a new anonymous author identifier to this note. */
+  /** Assegna alla nota un nuovo identificativo anonimo dell'autore. */
   assignId(): void {
     this.authorId = `{${(globalThis.crypto?.randomUUID?.() ?? 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx').toUpperCase()}}`;
   }
-  /** Copy text, position and appearance without attaching the copy to a worksheet; object-valued props are shared. */
+  /** Copia testo, posizione e aspetto senza associare la copia a un foglio; le proprietà di tipo oggetto sono condivise. */
   clone(): Comment {
     const copy = new Comment(this.content);
     for (const [key, value] of Object.entries(this.props)) copy.props[key] = value;

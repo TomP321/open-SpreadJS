@@ -1087,7 +1087,20 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry delle suite, nessun server avviato.
   - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi di dati): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518.
-- [ ] Ripasso aree STD-11 6–31 e skill consumer (AGT-02).
+- [x] Ripasso 6–8 — filtri, outline, tabelle, binding, note e conversazioni (tranche STD-11 6–8): traduzione dei JSDoc originali e delle mappe documentali, sole attese letterali autorizzate dei test documentali. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255. Nessun cambio di firma o comportamento.
+  - Esito: tradotti i JSDoc dei 30 simboli B11 (21 classi e 9 enum), dei membri non ovvi, delle 17 azioni/helper/enum runtime associati e delle tre mappe documentali. Conservati esempi, indici assoluti/relativi, vincoli di binding, visibilità, eventi, serializzazione, undo e limiti parziali/non implementati. Aggiunti tag tipizzati per parametri e ritorni degli helper di conversione e tag di errore per binding e provider. Confronto AST senza commenti identico per 33 file TypeScript (30 sorgenti, 3 mappe; 2.912 righe di sorgente escluse le 3.979 del catalogo enum). Tradotte soltanto 6 attese letterali (2 ciascuna) nei tre test documentali di filtri/outline, tabelle/binding e commenti; tutte le altre righe identiche, dettagli nel test ledger. Nessuna firma o comportamento modificati e nessuna nuova eccezione dimensionale (data-range-manager.ts già esentato, 122 → 126 righe).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry delle suite, nessun server avviato.
+  - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi di dati): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518.
+- [ ] Ripasso aree STD-11 9–11.
+- Aree STD-11 12–31, skill consumer e README: assegnate a docsB/docsC/docsD (decisione supervisore 2026-12-05 01:55); nessun ulteriore intervento in questa traccia.
 
 ## Richieste al supervisore
 Risposte 13:00 e 13:20: risolte quanto a criteri B11 e perimetro esclusivo del core; applicate dalla tranche 1. Risposta 22:05: applicata la terminologia neutra nei nuovi JSDoc della tranche 30; revisione dei README già esistenti demandata al supervisore come da risposta, poi recepita nel merge ff18c3dd. Risposte 23:20, 23:40, 23:50 e 00:00: applicate nell’area del ripasso 1, ancora in corso sul resto del core.

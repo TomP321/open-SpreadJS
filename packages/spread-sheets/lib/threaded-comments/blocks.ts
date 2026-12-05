@@ -38,8 +38,10 @@ interface ContentBlockSource {
 }
 
 /**
- * Clone a content block using only the fields associated with its discriminator.
- * Missing legacy payload fields remain absent rather than being filled with invented values.
+ * Clona un blocco di contenuto usando solo i campi associati al suo discriminante.
+ * I campi mancanti del payload legacy restano assenti invece di essere popolati con valori inventati.
+ * @param {IContentBlock} block - Blocco da clonare.
+ * @returns {IContentBlock} - Copia dei campi pertinenti al tipo di blocco.
  */
 export function cloneContentBlock(block: IContentBlock): IContentBlock {
   if (!block || typeof block !== 'object') return block;

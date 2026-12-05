@@ -217,3 +217,15 @@ Decisione del supervisore 2026-12-05 00:50: tradotte esclusivamente le tre attes
 | `conditional-formatting-contract-docs.test.ts` | 3 | «Worksheet-owned collection of conditional formatting rules» → «Raccolta di regole di formattazione condizionale del foglio di lavoro»; «state-driven style evaluation is not implemented» → «la valutazione dello stile in base allo stato non è implementata»; «Formula thresholds are partial» → «Parziale: per le soglie espresse come formula» |
 
 Verificata l'identità del file precedente dopo la sola sostituzione delle tre stringhe: numero di test, selettori, verifiche di presenza/contenuto, confronto AST e altre asserzioni invariati. Nessun test aggiunto, rimosso, saltato o indebolito.
+
+## STD-11 / ripasso italiano — tranche 6–8
+
+Decisione del supervisore 2026-12-05 00:50: tradotte esclusivamente le sei attese letterali dei test documentali sotto `packages/spread-sheets/test/`.
+
+| File | Stringhe | Prima → dopo |
+| --- | ---: | --- |
+| `filter-outline-contract-docs.test.ts` | 2 | «active column offsets» → «indici relativi delle colonne attive»; «inclusive zero-based axis indices» → «indici inclusivi dell'asse a partire da 0» |
+| `table-binding-contract-docs.test.ts` | 2 | «direct sheet writes» → «scritture dirette sul foglio»; «table-relative offsets» → «indici relativi alla tabella» |
+| `comment-contract-docs.test.ts` | 2 | «Sparse collection of classic notes» → «Raccolta sparsa di note classiche»; «incremental paging is not implemented» → «la paginazione incrementale non è implementata» |
+
+Verificata l'identità dei tre file rispetto a HEAD dopo la sola sostituzione delle sei stringhe: numero di test, selettori, verifiche di presenza/contenuto, confronto AST e altre asserzioni invariati. Nessun test aggiunto, rimosso, saltato o indebolito.

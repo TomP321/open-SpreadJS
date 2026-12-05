@@ -4,7 +4,7 @@ import { cloneContentBlock } from './blocks.ts';
 import { newAuthorId } from './users.ts';
 import { deserializeReply, serializeReply } from './reply-codec.ts';
 
-/** Mutable reply record carrying an author id, timestamp and ordered content blocks. */
+/** Record mutabile della risposta con ID autore, timestamp e blocchi di contenuto ordinati. */
 export class Reply {
   message: IContentBlock[] = [];
   createdAt: Date = new Date();

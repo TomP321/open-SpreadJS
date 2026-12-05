@@ -17,8 +17,8 @@ it('publishes all nine filter and outline declaration comments without changing 
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(9);
   expect(documented.match(/\/\*\*/g)).toHaveLength(9);
-  expect(documented).toContain('active column offsets');
-  expect(documented).toContain('inclusive zero-based axis indices');
+  expect(documented).toContain('indici relativi delle colonne attive');
+  expect(documented).toContain('indici inclusivi dell\'asse a partire da 0');
   expect(documented).toContain('declare namespace Other { class Outline {} }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

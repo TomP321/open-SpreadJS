@@ -8,8 +8,8 @@ import { Comment } from './comment-class.ts';
 import { installCommentManagerMethods } from './comment-manager-methods.ts';
 
 /**
- * Sparse collection of classic notes indexed by zero-based worksheet row and column.
- * Use worksheet.comments to keep note changes associated with the sheet.
+ * Raccolta sparsa di note classiche indicizzate per riga e colonna del foglio a partire da 0.
+ * Usa worksheet.comments per mantenere le modifiche delle note associate al foglio.
  * @example
  * const note = sheet.comments.add(2, 1, 'Needs review');
  * sheet.comments.get(2, 1) === note;
@@ -17,7 +17,7 @@ import { installCommentManagerMethods } from './comment-manager-methods.ts';
 export class CommentManager {
   constructor(private sheet?: Worksheet) {}
   private store = new SparseGrid<Comment>();
-  /** Create and place a fresh note, replacing any existing note at that cell. */
+  /** Crea e posiziona una nuova nota, sostituendo quella eventualmente presente nella cella. */
   add(row: number, col: number, text: string): Comment {
     const comment = new Comment(text);
     this.set(row, col, comment);
@@ -26,7 +26,7 @@ export class CommentManager {
   toJSON(): JsonRecord[] {
     return this.all().map((comment) => comment.toJSON());
   }
-  /** Attach a note, replacing the previous entry and emitting CellChanged (property comment), not CommentChanged. */
+  /** Associa una nota, sostituendo la voce precedente ed emettendo CellChanged (proprietà comment), non CommentChanged. */
   set(row: number, col: number, comment: Comment): void {
     const previous = this.store.get(row, col);
     previous?._setOwner(undefined);
@@ -41,7 +41,7 @@ export class CommentManager {
     // trial that the actual announcement is `CellChanged` with propertyName 'comment'.
     if (this.sheet) this.sheet.changed(row, col, GC.Spread.Sheets.SheetArea.viewport, 'comment', previous ?? null, comment);
   }
-  /** Return the stored note, or null if the cell has none. */
+  /** Restituisce la nota memorizzata, oppure null se la cella non ne contiene una. */
   get(row: number, col: number): Comment | null {
     return this.store.get(row, col) ?? null;
   }
@@ -49,7 +49,7 @@ export class CommentManager {
   *positions(): Generator<[number, number]> {
     for (const [row, col] of this.store.entries()) yield [row, col];
   }
-  /** Remove a note; for an existing entry emits CommentRemoved then CellChanged on an attached sheet. */
+  /** Rimuove una nota; su un foglio associato emette CommentRemoved e poi CellChanged se la voce esiste. */
   remove(row: number, col: number): void {
     const comment = this.store.get(row, col);
     this.store.set(row, col, undefined);
@@ -64,7 +64,7 @@ export class CommentManager {
   all(): Comment[] {
     return [...this.store.entries()].map(([, , comment]) => comment);
   }
-  /** Delete all entries, or only entries in the given range. Unlike remove, this does not emit individual removal events. */
+  /** Elimina tutte le voci o solo quelle nell'intervallo indicato. A differenza di remove, non emette singoli eventi di rimozione. */
   clear(range?: Range): void {
     if (!range) this.store.clear();
     else for (const [r, c] of this.store.entries()) if (range.contains(r, c)) this.store.set(r, c, undefined);

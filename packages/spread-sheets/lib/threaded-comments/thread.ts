@@ -6,9 +6,9 @@ import { newAuthorId } from './users.ts';
 import { addReply, removeReply, setReply, resolveThread } from './reply-mutations.ts';
 
 /**
- * A cell conversation containing ordered replies and a resolved flag, independent of classic notes.
- * Obtain a sheet-owned instance from worksheet.threadedComments; reply mutations then emit
- * cancellable change events and may notify mentioned users.
+ * Conversazione di una cella con risposte ordinate e flag di risoluzione, indipendente dalle note classiche.
+ * Ottieni un'istanza associata al foglio da worksheet.threadedComments; le modifiche delle risposte emettono quindi
+ * eventi di modifica annullabili e possono inviare notifiche agli utenti menzionati.
  * @example
  * const thread = sheet.threadedComments.add(1, 0);
  * thread?.add('Please review');
@@ -20,51 +20,51 @@ export class ThreadedComment {
   private colValue = 0;
   _manager?: ThreadedCommentManager;
 
-  /** Append a reply; absent author/time default to the manager user (empty id if detached) and now. Returns null on cancellation. */
+  /** Aggiunge una risposta; in assenza di autore/data usa l'utente del manager (ID vuoto se non associata) e l'istante corrente. Restituisce null in caso di annullamento. */
   add(reply?: Partial<IReply> | string): IReply | null {
     return addReply(this, reply);
   }
 
-  /** Return the live reply array, optionally appending replies first. Use add/set/remove for change events. */
+  /** Restituisce l'array live delle risposte, aggiungendo prima quelle eventualmente fornite. Usa add/set/remove per gli eventi di modifica. */
   all(replies?: IReply[]): IReply[] {
     if (replies) for (const reply of replies) this.add(reply);
     return this.replies;
   }
 
-  /** Zero-based worksheet column of this thread. */
+  /** Colonna del foglio di questa conversazione, con indice a partire da 0. */
   col(): number { return this.colValue; }
-  /** Zero-based worksheet row of this thread. */
+  /** Riga del foglio di questa conversazione, con indice a partire da 0. */
   row(): number { return this.rowValue; }
   _position(row: number, col: number): void { this.rowValue = row; this.colValue = col; }
 
-  /** Read a reply by its zero-based position; undefined outside the list. */
+  /** Legge una risposta dalla posizione a partire da 0; undefined fuori dall'elenco. */
   get(index: number): IReply | undefined {
     return this.replies[index];
   }
 
-  /** Remove a reply by zero-based index; null if absent or cancelled. */
+  /** Rimuove una risposta per indice a partire da 0; null se assente o se l'operazione viene annullata. */
   remove(index: number): IReply | null {
     return removeReply(this, index);
   }
 
-  /** Get or change resolved state; a cancelled change returns the unchanged state. Replies remain editable. */
+  /** Legge o modifica lo stato di risoluzione; in caso di annullamento restituisce lo stato invariato. Le risposte restano modificabili. */
   resolved(): boolean;
   resolved(resolved: boolean): boolean;
   resolved(resolved?: boolean): boolean {
     return resolveThread(this, resolved);
   }
 
-  /** Replace each reply's author id with a fresh identifier; empty threads are unchanged. */
+  /** Sostituisce l'ID autore di ogni risposta con un nuovo identificativo; le conversazioni vuote restano invariate. */
   assignId(): void {
     for (const reply of this.replies) reply.authorId = newAuthorId();
   }
 
-  /** Replace a reply at a zero-based index; absent message becomes empty, while absent author and date are preserved. Cancellation leaves it unchanged. */
+  /** Sostituisce una risposta per indice a partire da 0; un messaggio assente diventa vuoto, mentre autore e data assenti vengono mantenuti. L'annullamento la lascia invariata. */
   set(index: number, reply: Partial<IReply>): void {
     setReply(this, index, reply);
   }
 
-  /** Copy reply records and blocks, retaining cell position and manager; dates are shared. */
+  /** Copia i record e i blocchi delle risposte, mantenendo posizione della cella e manager; le date sono condivise. */
   clone(): ThreadedComment {
     const copy = new ThreadedComment();
     copy.replies = this.replies.map((reply) => ({ ...reply, message: reply.message.map((block) => ({ ...block })) }));
@@ -79,7 +79,7 @@ export class ThreadedComment {
     return { replies: this.replies.map(serializeReply), resolved: this.resolvedValue };
   }
 
-  /** Replace reply and resolved data without emitting change events. */
+  /** Sostituisce le risposte e lo stato di risoluzione senza emettere eventi di modifica. */
   fromJSON(data: JsonRecord): void {
     // The reply decoder accepts the stored record shape without additional validation.
     this.replies = ((data.replies as JsonRecord[] | undefined) ?? []).map(deserializeReply);

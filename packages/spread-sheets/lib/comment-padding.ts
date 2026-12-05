@@ -7,8 +7,8 @@ export interface PaddingLike {
 }
 
 /**
- * Four pixel measurements for a note's inner margins, ordered top, right, bottom, left.
- * Omitted sides default to zero; use toString() for a CSS padding shorthand.
+ * Quattro misure in pixel per i margini interni della nota, nell'ordine alto, destra, basso, sinistra.
+ * I lati omessi valgono 0; usa toString() per ottenere la proprietà CSS padding abbreviata.
  */
 export class Padding implements PaddingLike {
   top: number;

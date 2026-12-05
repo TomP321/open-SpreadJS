@@ -3,15 +3,15 @@ import { TableTheme } from './table-style.ts';
 import { CustomThemeManagerBase } from './workbook-managers.ts';
 
 /**
- * Workbook-scoped collection of custom table themes, available as
- * `workbook.customTableThemes`. Names are matched case-insensitively and
- * themes are saved with the workbook.
+ * Raccolta di temi tabella personalizzati del workbook, disponibile tramite
+ * `workbook.customTableThemes`. Il confronto dei nomi non distingue maiuscole e minuscole e
+ * i temi vengono salvati con il workbook.
  * @example
  * const theme = workbook.customTableThemes.add('SalesTheme');
  * if (theme) theme.name('SalesTheme');
  */
 export class CustomTableThemeManager extends CustomThemeManagerBase {
-  /** Accept a theme instance or create an empty theme from a name (not a copy of a built-in); duplicate names return undefined. */
+  /** Accetta un'istanza di tema o crea un tema vuoto dal nome (non una copia di un tema predefinito); nomi duplicati restituiscono undefined. */
   add(theme: string | TableTheme): TableTheme | undefined {
     if (typeof theme === 'string') {
       if (!theme || this.get(theme)) return undefined;
@@ -32,7 +32,7 @@ export class CustomTableThemeManager extends CustomThemeManagerBase {
   override get(name: string): TableTheme | undefined {
     return super.get(name);
   }
-  /** Replace the old entry using the replacement theme’s own name. */
+  /** Sostituisce la voce precedente usando il nome del nuovo tema. */
   override update(oldThemeName: string, newTheme: TableTheme): void {
     super.update(oldThemeName, newTheme);
   }

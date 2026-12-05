@@ -5,9 +5,9 @@ import { installTableThemeAccessors } from './table-theme-keys.ts';
 import { loadTheme, resolveTableTheme, setThemeValue } from './table-theme-state.ts';
 
 /**
- * Named collection of styles for table regions (header, footer, whole table,
- * alternating bands and edge columns). Role methods read with no argument
- * and set fluently with a style; strip sizes count rows or columns, not pixels.
+ * Raccolta nominata di stili per le aree di una tabella (intestazione, piè di tabella, intera tabella,
+ * fasce alternate e colonne ai bordi). I metodi dei ruoli leggono senza argomenti
+ * e impostano lo stile in modo concatenabile; le dimensioni delle fasce contano righe o colonne, non pixel.
  * @example
  * const theme = new GC.Spread.Sheets.Tables.TableTheme();
  * theme.name('SalesTheme');
@@ -44,12 +44,12 @@ export class TableTheme {
   name(value?: string): string | this {
     return value === undefined ? this.themeName : this.setter('name', value);
   }
-  /** Returns a detached copy of the raw theme record. */
+  /** Restituisce una copia indipendente del record grezzo del tema. */
   toJSON(): JsonRecord {
     // The JSON round trip of this raw theme retains its open record shape.
     return JSON.parse(JSON.stringify(this.raw)) as JsonRecord;
   }
-  /** Replace existing role styles, strip sizes and name from a theme record. */
+  /** Sostituisce gli stili dei ruoli, le dimensioni delle fasce e il nome da un record del tema. */
   fromJSON(data: object): void {
     this.load(data);
   }

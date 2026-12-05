@@ -7,8 +7,8 @@ import { DataRange } from './data-range.ts';
 import { loadDataRanges } from './data-range-load.ts';
 
 /**
- * Owns provider-backed ranges for a worksheet, keyed by the name supplied at
- * registration. Use `sheet.dataRanges` rather than creating a detached manager.
+ * Gestisce gli intervalli di un foglio alimentati da provider, identificati dal nome fornito
+ * alla registrazione. Usa `sheet.dataRanges` invece di creare un manager non associato.
  * @example
  * sheet.dataRanges.add('Prices', { getValue: (row, col) => row + col },
  *   new GC.Spread.Sheets.Range(2, 3, 4, 2));
@@ -20,7 +20,11 @@ export class DataRangeManager {
 
   constructor(private sheet: Worksheet) {}
 
-  /** Register and refresh a provider-backed rectangle; duplicate keys replace the handle. @remarks String provider identifiers are not implemented and throw NotImplemented. */
+  /**
+   * Registra e aggiorna un rettangolo alimentato da un provider; chiavi duplicate sostituiscono l'istanza.
+   * @remarks Non implementato: identificatori del provider come stringa.
+   * @throws NotImplemented se dataProvider è una stringa.
+   */
   add(
     name: string,
     dataProvider: IDataProvider | string,
@@ -43,13 +47,13 @@ export class DataRangeManager {
     return [...this.ranges.values()];
   }
 
-  /** Lookup is case-sensitive and uses the original registration key. */
+  /** La ricerca distingue maiuscole e minuscole e usa la chiave di registrazione originale. */
   get(name: string): DataRange | undefined {
     this._ensureLoaded();
     return this.ranges.get(String(name));
   }
 
-  /** Call the provider onDestroy hook and remove the registration; unknown keys are ignored. */
+  /** Invoca l'hook onDestroy del provider e rimuove la registrazione; ignora le chiavi sconosciute. */
   remove(name: string): void {
     this._ensureLoaded();
     const range = this.ranges.get(String(name));
@@ -59,7 +63,7 @@ export class DataRangeManager {
     this._syncJSON();
   }
 
-  /** Remove all registrations and call their provider onDestroy hooks. */
+  /** Rimuove tutte le registrazioni e invoca gli hook onDestroy dei relativi provider. */
   clear(): void {
     this._ensureLoaded();
     for (const range of this.ranges.values())
@@ -73,7 +77,7 @@ export class DataRangeManager {
     return [...this.ranges.values()].map((range) => range._toRecord());
   }
 
-  /** @remarks Partial: restores saved metadata; does not recreate provider functions from a registered type. */
+  /** @remarks Parziale: ripristina i metadati salvati; non ricrea le funzioni del provider dal tipo registrato. */
   fromJSON(json: unknown): void {
     this.ranges.clear();
     if (!Array.isArray(json)) return;

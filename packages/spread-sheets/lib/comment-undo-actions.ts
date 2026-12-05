@@ -2,7 +2,7 @@ import type { JsonRecord } from './serialization.ts';
 import type { Worksheet } from './worksheet.ts';
 import type { Comment } from './comment-class.ts';
 
-/** Snapshot a classic note and its cell; delete it on execute and restore a copy on undo. */
+/** Salva una copia della nota classica e della relativa cella; la elimina all'esecuzione e ripristina una copia con undo. */
 export class CommentDeleteUndoAction {
   private row: number;
   private col: number;
@@ -24,7 +24,7 @@ export class CommentDeleteUndoAction {
   }
 }
 
-/** Replay a classic note's before/after states at the given cell using the sheet's comments manager. */
+/** Riproduce gli stati precedente e successivo della nota classica nella cella indicata tramite il manager comments del foglio. */
 export class CommentPropertyUndoAction {
   constructor(private sheet: Worksheet, private state: { row: number; col: number; before: Comment; after: Comment }) {}
   /** Applies the recorded new state. */

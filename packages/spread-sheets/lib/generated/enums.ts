@@ -1358,7 +1358,7 @@ export enum PermissionTypes {
 export namespace Spread {
 export namespace Sheets {
 export namespace Comments {
-/** Interaction states for a classic note: active opens a blank editor, edit opens existing text, normal is idle. */
+/** Stati di interazione di una nota classica: active apre un editor vuoto, edit il testo esistente, normal è lo stato inattivo. */
 export enum CommentState {
 "active" = 1,
 "edit" = 2,
@@ -1370,7 +1370,7 @@ export enum CommentState {
 export namespace Spread {
 export namespace Sheets {
 export namespace Comments {
-/** Determines whether an idle classic note remains visible or appears when its cell is hovered. */
+/** Determina se una nota classica inattiva resta visibile o appare al passaggio del puntatore sulla cella. */
 export enum DisplayMode {
 "alwaysShown" = 1,
 "hoverShown" = 2,
@@ -2363,7 +2363,7 @@ export enum FillType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Filter {
-/** Identifies whether a range or table filter event applies or clears its conditions. */
+/** Indica se un evento di filtro di intervallo o tabella applica o disattiva le condizioni. */
 export enum FilterActionType {
 "filter" = 0,
 "unfilter" = 1,
@@ -2674,7 +2674,7 @@ export enum ListType {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Identifies a threaded-comment mention context. @remarks Partial: mention events do not currently include this context value. */
+/** Identifica il contesto di una menzione in una conversazione. @remarks Parziale: gli eventi di menzione attualmente non includono questo valore di contesto. */
 export enum MentionContextType {
 "threadedComment" = "threadedComment",
 }
@@ -2702,7 +2702,7 @@ export enum OpenMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Outlines {
-/** Selects the summary side of a group: backward above/left, forward below/right (default). */
+/** Seleziona il lato del riepilogo di un gruppo: backward sopra/a sinistra, forward sotto/a destra (predefinito). */
 export enum OutlineDirection {
 "backward" = 0,
 "forward" = 1,
@@ -2713,7 +2713,7 @@ export enum OutlineDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Outlines {
-/** Collapse state reported for an outline group, distinct from effective visibility of each member. */
+/** Stato di compressione del gruppo, distinto dalla visibilità effettiva di ciascun elemento. */
 export enum OutlineState {
 "expanded" = 0,
 "collapsed" = 1,
@@ -3674,7 +3674,7 @@ export enum TimelineLevel {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Order recorded by a row filter or selected for slicer items; none means no explicit ordering. */
+/** Ordine registrato da un filtro di riga o scelto per gli elementi dello slicer; none indica nessun ordinamento esplicito. */
 export enum SortState {
 "none" = 0,
 "ascending" = 1,
@@ -3749,7 +3749,7 @@ export enum StorageType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Tables {
-/** Bit flags for TableManager.remove: keepData preserves cell values, keepStyle preserves direct cell styles, and none clears both. Combine flags with bitwise OR. */
+/** Flag bitwise per TableManager.remove: keepData conserva i valori delle celle, keepStyle gli stili diretti, none cancella entrambi. Combina i flag con OR bitwise. */
 export enum TableRemoveOptions {
 "none" = 0,
 "keepData" = 1,

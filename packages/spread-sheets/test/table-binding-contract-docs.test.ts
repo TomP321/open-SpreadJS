@@ -20,8 +20,8 @@ it('publishes original documentation for all eleven table and binding declaratio
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(11);
   expect(documented.match(/\/\*\*/g)).toHaveLength(11);
-  expect(documented).toContain('direct sheet writes');
-  expect(documented).toContain('table-relative offsets');
+  expect(documented).toContain('scritture dirette sul foglio');
+  expect(documented).toContain('indici relativi alla tabella');
   expect(documented).toContain('declare namespace Other { class Table {} }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

@@ -3,11 +3,11 @@ import { deserializeValue, serializeValue, object as asRecord, type JsonRecord }
 import { FONT_KEYS, setTableStyleFont, installTableStyleSlots } from './table-style-font.ts';
 
 /**
- * Style values for a table theme role, including fill, text, edge/inner borders and font.
- * Unset color and border slots are null. A font shorthand takes precedence over
- * separate weight, size and family arguments.
- * @remarks Partial: the constructor does not initialize the fontStyle argument;
- * set the fontStyle property explicitly if needed.
+ * Valori di stile per un ruolo del tema tabella, tra cui riempimento, testo, bordi esterni/interni e font.
+ * I colori e i bordi non impostati valgono null. La proprietà abbreviata del font ha precedenza
+ * sugli argomenti separati di peso, dimensione e famiglia.
+ * @remarks Parziale: il costruttore non inizializza l'argomento fontStyle;
+ * se serve, imposta esplicitamente la proprietà fontStyle.
  */
 export class TableStyle {
   [key: string]: unknown;

@@ -47,3 +47,5 @@
 - Core: localize data validation and shared-condition JSDoc in Italian, including the seven validator factories, typed parameters and return values, and documented limits. Before/after: `GC.Spread.Sheets.DataValidation.createListValidator('open,closed')` → the same API with Italian usage guidance. No signature, behavior or migration change.
 
 - Core: tradotti in italiano i JSDoc delle regole di formattazione condizionale, delle scale di colori, delle barre dati, delle icone e degli helper sparkline, preservandone esempi e limiti. Prima/dopo: `sheet.conditionalFormats.addCellValueRule(operator, 10, undefined, style, ranges)` → stessa API con documentazione in italiano nell'IDE. Nessuna modifica di firma, comportamento o migrazione.
+
+- Core: tradotti in italiano i JSDoc di filtri, raggruppamenti, outline column, tabelle e temi, binding, intervalli con provider, note classiche e conversazioni, preservando esempi e limiti. Prima/dopo: `sheet.tables.add('Sales', 0, 0, 3, 2)`, `sheet.rowOutlines.group(2, 4)` e `sheet.threadedComments.add(0, 1)` → stesse API con documentazione in italiano nell'IDE. Nessuna modifica di firma, comportamento o migrazione.

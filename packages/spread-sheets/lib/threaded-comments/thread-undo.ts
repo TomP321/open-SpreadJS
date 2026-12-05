@@ -3,7 +3,7 @@ import type { IReply } from './types.ts';
 import { snapshotThread, restoreThread, type ThreadLocation } from './undo-state.ts';
 import type { JsonRecord } from '../serialization.ts';
 
-/** Record the previous conversation at a zero-based cell, create a thread, and restore the snapshot on undo. */
+/** Registra la conversazione precedente nella cella (indici a partire da 0), crea una conversazione e ripristina la copia di stato con undo. */
 export class AddThreadedCommentUndoAction {
   private before: { replies: IReply[]; resolved: boolean } | undefined;
   constructor(private sheet: Worksheet, private at: ThreadLocation) { this.before = snapshotThread(sheet, at.row, at.col); }
@@ -11,7 +11,7 @@ export class AddThreadedCommentUndoAction {
   undo(): boolean { restoreThread(this.sheet, this.at.row, this.at.col, this.before); return true; }
 }
 
-/** Snapshot a conversation before deletion so undo can restore its replies and resolved state. */
+/** Salva una copia di stato della conversazione prima dell'eliminazione per consentire a undo di ripristinare risposte e stato di risoluzione. */
 export class RemoveThreadedCommentUndoAction {
   private before: { replies: IReply[]; resolved: boolean } | undefined;
   constructor(private sheet: Worksheet, private at: ThreadLocation) { this.before = snapshotThread(sheet, at.row, at.col); }
@@ -19,7 +19,7 @@ export class RemoveThreadedCommentUndoAction {
   undo(): boolean { restoreThread(this.sheet, this.at.row, this.at.col, this.before); return true; }
 }
 
-/** Snapshot a conversation before loading replacement JSON; execute is a no-op without data or an existing thread. */
+/** Salva una copia di stato della conversazione prima di caricare il JSON sostitutivo; execute non fa nulla senza dati o senza una conversazione esistente. */
 export class UpdateThreadedCommentUndoAction {
   private before: { replies: IReply[]; resolved: boolean } | undefined;
   constructor(private sheet: Worksheet, private at: ThreadLocation) { this.before = snapshotThread(sheet, at.row, at.col); }

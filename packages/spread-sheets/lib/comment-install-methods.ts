@@ -7,63 +7,63 @@ import type { PaddingLike } from './comment-padding.ts';
 
 declare module './comment-class.ts' {
   interface Comment {
-    /** @remarks Partial: stores the flag; the note overlay does not automatically size to content. */
+    /** @remarks Parziale: memorizza il flag; l'overlay della nota non si ridimensiona automaticamente in base al contenuto. */
     autoSize(value?: boolean): unknown;
-    /** @remarks Partial: stored color; the current note overlay uses a fixed background. */
+    /** @remarks Parziale: colore memorizzato; l'overlay attuale della nota usa uno sfondo fisso. */
     backColor(value?: string): unknown;
-    /** @remarks Partial: stored color; the current overlay uses a fixed border. */
+    /** @remarks Parziale: colore memorizzato; l'overlay attuale usa un bordo fisso. */
     borderColor(value?: string): unknown;
-    /** @remarks Partial: stored style; the current overlay uses a solid border. */
+    /** @remarks Parziale: stile memorizzato; l'overlay attuale usa un bordo continuo. */
     borderStyle(value?: string): unknown;
-    /** @remarks Partial: stores the width; the current overlay uses a fixed one-pixel border. */
+    /** @remarks Parziale: memorizza la larghezza; l'overlay attuale usa un bordo fisso di un pixel. */
     borderWidth(value?: number): unknown;
-    /** Select the note interaction state with Comments.CommentState. Direct writes store the state without emitting an event. */
+    /** Seleziona lo stato di interazione della nota con Comments.CommentState. Le scritture dirette memorizzano lo stato senza emettere eventi. */
     commentState(value?: number): number | this;
-    /** Select persistent or hover visibility with Comments.DisplayMode; direct writes do not themselves refresh the overlay. */
+    /** Seleziona la visibilità persistente o al passaggio del puntatore con Comments.DisplayMode; le scritture dirette non aggiornano l'overlay. */
     displayMode(value?: number): number | this;
-    /** @remarks Partial: stores the flag; no dynamic note positioning is applied by the overlay. */
+    /** @remarks Parziale: memorizza il flag; l'overlay non applica il posizionamento dinamico della nota. */
     dynamicMove(value?: boolean): unknown;
-    /** @remarks Partial: stores the flag; no dynamic note resizing is applied by the overlay. */
+    /** @remarks Parziale: memorizza il flag; l'overlay non applica il ridimensionamento dinamico della nota. */
     dynamicSize(value?: boolean): unknown;
-    /** @remarks Partial: stored font family; the current overlay uses a fixed font. */
+    /** @remarks Parziale: famiglia del font memorizzata; l'overlay attuale usa un font fisso. */
     fontFamily(value?: string): unknown;
-    /** @remarks Partial: stored CSS font size; the current overlay uses a fixed font size. */
+    /** @remarks Parziale: dimensione CSS del font memorizzata; l'overlay attuale usa una dimensione fissa. */
     fontSize(value?: string): unknown;
-    /** @remarks Partial: stored font style; the current overlay does not apply it. */
+    /** @remarks Parziale: stile del font memorizzato; l'overlay attuale non lo applica. */
     fontStyle(value?: string): unknown;
-    /** @remarks Partial: stored font weight; the current overlay does not apply it. */
+    /** @remarks Parziale: peso del font memorizzato; l'overlay attuale non lo applica. */
     fontWeight(value?: string): unknown;
-    /** @remarks Partial: stored color; the current note overlay does not apply it. */
+    /** @remarks Parziale: colore memorizzato; l'overlay attuale della nota non lo applica. */
     foreColor(value?: string): unknown;
-    /** Height in pixels; an explicit value is used when building the overlay. */
+    /** Altezza in pixel; un valore esplicito viene usato per costruire l'overlay. */
     height(value?: number): unknown;
-    /** @remarks Partial: stores alignment; the current overlay does not apply it. */
+    /** @remarks Parziale: memorizza l'allineamento; l'overlay attuale non lo applica. */
     horizontalAlign(value?: number): unknown;
-    /** Color of the canvas marker on a cell containing a classic note. */
+    /** Colore dell'indicatore sul canvas di una cella che contiene una nota classica. */
     indicatorColor(value?: string): unknown;
-    /** Size of the canvas marker in pixels; zero falls back to the default. */
+    /** Dimensione dell'indicatore sul canvas in pixel; con 0 usa il valore predefinito. */
     indicatorSize(value?: number): unknown;
-    /** Box offset record in pixels; returns a copy. @remarks Partial: the overlay computes its own anchor. */
+    /** Record degli offset del riquadro in pixel; restituisce una copia. @remarks Parziale: l'overlay calcola il proprio punto di ancoraggio. */
     location(value?: { x: number; y: number }): { x: number; y: number } | this;
-    /** @remarks Partial: stores the lock flag; the note overlay does not enforce it. */
+    /** @remarks Parziale: memorizza il flag di blocco; l'overlay della nota non lo fa rispettare. */
     locked(value?: boolean): unknown;
-    /** @remarks Partial: stores the flag; the note editor does not enforce it. */
+    /** @remarks Parziale: memorizza il flag; l'editor della nota non lo fa rispettare. */
     lockText(value?: boolean): unknown;
-    /** @remarks Partial: stores opacity; the current overlay does not apply it. */
+    /** @remarks Parziale: memorizza l'opacità; l'overlay attuale non la applica. */
     opacity(value?: number): unknown;
-    /** Stores the supplied padding object as-is; initially undefined. @remarks Partial: the current overlay uses fixed padding. */
+    /** Memorizza l'oggetto padding fornito così com'è; inizialmente undefined. @remarks Parziale: l'overlay attuale usa un padding fisso. */
     padding(value?: PaddingLike | null): unknown;
-    /** @remarks Partial: stores the shadow flag; the current overlay does not apply it. */
+    /** @remarks Parziale: memorizza il flag dell'ombra; l'overlay attuale non lo applica. */
     showShadow(value?: boolean): unknown;
-    /** @remarks Partial: stores text decoration; the current overlay does not apply it. */
+    /** @remarks Parziale: memorizza la decorazione del testo; l'overlay attuale non la applica. */
     textDecoration(value?: number): unknown;
-    /** Width in pixels; an explicit value is used when building the overlay. */
+    /** Larghezza in pixel; un valore esplicito viene usato per costruire l'overlay. */
     width(value?: number): unknown;
-    /** Stored stacking-order value; the manager renumbers entries on set. @remarks Partial: overlay stacking is not derived from it. */
+    /** Valore memorizzato dell'ordine di sovrapposizione; il manager rinumera le voci all'impostazione. @remarks Parziale: l'ordine degli overlay non deriva da questo valore. */
     zIndex(value?: number): unknown;
-    /** Serialize text, position and stored appearance; dynamicMove, dynamicSize and fontSize are omitted. */
+    /** Serializza testo, posizione e aspetto memorizzato; dynamicMove, dynamicSize e fontSize vengono omessi. */
     toJSON(): JsonRecord;
-    /** Replace the note data from a serialized record; does not attach the note to a sheet. */
+    /** Sostituisce i dati della nota da un record serializzato; non la associa a un foglio. */
     fromJSON(data: JsonRecord): void;
     /** Comments created/edited through the UI (or with explicit styling) also serialize into `c`. */
     _materialize(): void;

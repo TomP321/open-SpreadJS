@@ -10,8 +10,8 @@ import { managerResize, managerMove } from './table-manager-position.ts';
 import { tableManagerState } from './table-manager-state.ts';
 
 /**
- * Owns the structured tables of a worksheet. Use `sheet.tables` to create,
- * locate, resize or remove tables; names are unique within that worksheet.
+ * Gestisce le tabelle strutturate del foglio. Usa `sheet.tables` per creare,
+ * cercare, ridimensionare o rimuovere tabelle; i nomi sono univoci nel foglio.
  * @example
  * const table = sheet.tables.add('Sales', 0, 0, 3, 2);
  * sheet.tables.remove(table, GC.Spread.Sheets.Tables.TableRemoveOptions.keepData);
@@ -39,7 +39,7 @@ export class TableManager {
     const parent = this.sheet.parent as { customTableThemes?: CustomTableThemeManager } | undefined;
     return themeByName(name) ?? parent?.customTableThemes?.get(name);
   }
-  /** Create a table from a sheet rectangle (including its header/footer); rejects duplicate names, overlaps and out-of-bounds ends. */
+  /** Crea una tabella da un rettangolo del foglio (compresi intestazione e piè di tabella); rifiuta nomi duplicati, sovrapposizioni ed estremi fuori dai limiti. */
   add(
     name?: string,
     row?: number,
@@ -51,7 +51,7 @@ export class TableManager {
   ): Table {
     return managerAdd(tableManagerState(this), name, row, column, rowCount, columnCount, style, options);
   }
-  /** Create a live array-bound table with columns inferred from the first record; values are not copied into the cell store. */
+  /** Crea una tabella associata in tempo reale a un array, con colonne dedotte dal primo record; i valori non vengono copiati nello storage delle celle. */
   addFromDataSource(
     name: string,
     row: number,
@@ -71,32 +71,32 @@ export class TableManager {
   all(): Table[] {
     return [...this.tables];
   }
-  /** Find the table covering an absolute zero-based sheet coordinate, including header/footer. */
+  /** Cerca la tabella che comprende una coordinata assoluta del foglio a partire da 0, comprese intestazione e piè di tabella. */
   find(row: number, column: number): Table | null {
     return this.tables.find((table) => {
       const range = table.range();
       return row >= range.row && row < range.row + range.rowCount && column >= range.col && column < range.col + range.colCount;
     }) ?? null;
   }
-  /** Looks up a table case-insensitively. */
+  /** Cerca una tabella senza distinguere maiuscole e minuscole. */
   findByName(name: string): Table | null {
     return this.tables.find((table) => String(table.name()).toLowerCase() === name.toLowerCase()) ?? null;
   }
-  /** Detach the table; flags preserve cell data and/or direct styles. Without keepData, clears values and emits CellChanged over the range. */
+  /** Rimuove l'associazione della tabella; i flag conservano dati e/o stili diretti delle celle. Senza keepData, cancella i valori ed emette CellChanged nell'intervallo. */
   remove(table: Table | string, options: number): Table | null {
     return managerRemove(tableManagerState(this), table, options);
   }
-  /** Change the full rectangle; emits cancellable TableResizing followed by TableResized on success. */
+  /** Modifica l'intero rettangolo; emette TableResizing annullabile, seguito da TableResized in caso di successo. */
   resize(table: Table | string, range: Range): void {
     managerResize(tableManagerState(this), table, range);
   }
-  /** Reposition table bounds using zero-based sheet coordinates; does not relocate stored cell values. Emits the resize events. */
+  /** Riposiziona i limiti della tabella usando coordinate del foglio a partire da 0; non sposta i valori memorizzati delle celle. Emette gli eventi di ridimensionamento. */
   move(table: Table | string, row: number, column: number): void {
     managerMove(tableManagerState(this), table, row, column);
   }
-  /** @remarks Partial: returns the table (or name lookup); performs no data-table conversion. */
+  /** @remarks Parziale: restituisce la tabella (o il risultato della ricerca per nome); non esegue la conversione in tabella dati. */
   convertFromDataTable(table: Table | string): Table { return typeof table === 'string' ? this.findByName(table)! : table; }
-  /** @remarks Partial: returns the table (or name lookup); performs no data-table conversion. */
+  /** @remarks Parziale: restituisce la tabella (o il risultato della ricerca per nome); non esegue la conversione in tabella dati. */
   convertToDataTable(table: Table | string): Table { return typeof table === 'string' ? this.findByName(table)! : table; }
   _fromJSON(json: unknown): void {
     const records: unknown[] = Array.isArray(json) ? json : [];

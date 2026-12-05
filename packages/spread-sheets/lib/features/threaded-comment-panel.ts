@@ -54,9 +54,9 @@ import { updateMentions, insertMention } from './threaded-comment-panel-mentions
 import { renderPanel } from './threaded-comment-panel-render.ts';
 
 /**
- * DOM control for browsing, filtering and replying to threaded comments on the active sheet.
- * Pass a host element (or its id) and a workbook; call destroy() when removing the control.
- * @remarks Partial: renders the whole filtered list; incremental paging is not implemented.
+ * Controllo DOM per consultare, filtrare e rispondere alle conversazioni sul foglio attivo.
+ * Passa un elemento host (o il suo id) e un workbook; chiama destroy() quando rimuovi il controllo.
+ * @remarks Parziale: renderizza l'intero elenco filtrato; la paginazione incrementale non è implementata.
  * @example
  * const panel = new GC.Spread.Sheets.ThreadedComments.ThreadedCommentPanel(host, workbook);
  * panel.destroy();
@@ -118,7 +118,7 @@ export class ThreadedCommentPanel {
     this.render();
   }
 
-  /** Unsubscribe from workbook and sheet events, leaving the last rendered DOM in place. */
+  /** Annulla le sottoscrizioni agli eventi del workbook e del foglio, lasciando l'ultimo DOM renderizzato. */
   detach(): void {
     this.detachEvents();
   }
@@ -155,7 +155,7 @@ export class ThreadedCommentPanel {
     return findRegisteredControl<ThreadedCommentPanel>(element) ?? null;
   }
 
-  /** Look up the registered panel by host, just like the static method. */
+  /** Cerca il pannello registrato per l'host, come il metodo statico. */
   findControl(host: HTMLElement | string): ThreadedCommentPanel | null {
     return ThreadedCommentPanel.findControl(host);
   }

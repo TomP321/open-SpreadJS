@@ -1,11 +1,11 @@
-/** Discriminator for reply content blocks: text carries value, mention carries userId, link carries text and href. */
+/** Discriminante dei blocchi di contenuto della risposta: text contiene value, mention contiene userId, link contiene text e href. */
 export enum ContentType {
   text = 0,
   mention = 1,
   link = 2,
 }
 
-/** Bit flags for filtering the panel's thread list by mentions and resolution state. */
+/** Flag bitwise per filtrare l'elenco delle conversazioni del pannello per menzioni e stato di risoluzione. */
 export enum ThreadedCommentFilterType {
   None = 0,
   MentionsMe = 1,

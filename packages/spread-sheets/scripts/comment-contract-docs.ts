@@ -13,7 +13,7 @@ const sources = {
   'ThreadedComments.ThreadedCommentPanel': 'features/threaded-comment-panel.ts',
 };
 
-/** Collect original declaration comments for classic notes and threaded conversations. */
+/** Raccoglie i commenti originali delle dichiarazioni di note classiche e conversazioni. */
 export function commentContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [path, file] of Object.entries(sources)) {

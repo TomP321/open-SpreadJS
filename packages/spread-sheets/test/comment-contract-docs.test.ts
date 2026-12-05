@@ -19,8 +19,8 @@ it('publishes original documentation for note and thread declarations without ch
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(10);
   expect(documented.match(/\/\*\*/g)).toHaveLength(10);
-  expect(documented).toContain('Sparse collection of classic notes');
-  expect(documented).toContain('incremental paging is not implemented');
+  expect(documented).toContain('Raccolta sparsa di note classiche');
+  expect(documented).toContain('la paginazione incrementale non è implementata');
   expect(documented).toContain('declare namespace Other { class Comment {} }');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

@@ -2,9 +2,9 @@ import { instanceProperties } from '../not-implemented.ts';
 import type { Outline } from './outlines.ts';
 
 /**
- * A node of an Outline group tree, usually obtained through Outline.find.
- * Its start and end are inclusive zero-based axis indices; level -1 is the root.
- * The tree is cached until the owning outline changes.
+ * Nodo dell'albero dei gruppi di Outline, ottenuto normalmente tramite Outline.find.
+ * Gli estremi sono indici inclusivi dell'asse a partire da 0; il livello -1 è la radice.
+ * L'albero resta in cache finché la struttura a cui appartiene non cambia.
  */
 export class OutlineInfo {
   children: OutlineInfo[] = [];
@@ -19,7 +19,7 @@ export class OutlineInfo {
     this.end = end;
     this.level = level;
   }
-  /** Links a child node and sets its parent; does not itself group worksheet rows or columns. */
+  /** Collega un nodo figlio e ne imposta il genitore; non raggruppa direttamente righe o colonne del foglio. */
   addChild(child: object): void {
     // The public signature accepts object; children are structural OutlineInfo instances at runtime.
     const info = child as OutlineInfo;
@@ -29,7 +29,7 @@ export class OutlineInfo {
   contains(index: number): boolean {
     return index >= this.start && index <= this.end;
   }
-  /** Reads OutlineState or changes collapse state on the owning model; collapsed is 1, expanded is 0. */
+  /** Legge OutlineState o modifica lo stato di compressione nel modello proprietario; 1 compresso, 0 espanso. */
   state(value?: number): number | this {
     if (value === undefined) return this.model.getState(this);
     this.model.setCollapsed(this.start, value === 1);

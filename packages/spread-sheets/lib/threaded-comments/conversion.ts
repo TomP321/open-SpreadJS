@@ -4,8 +4,10 @@ import { blocksToText, cloneContentBlock } from './blocks.ts';
 import { ThreadedComment } from './thread.ts';
 
 /**
- * Read message blocks and timestamp from a legacy record.
- * @remarks Partial: a plain classic note's text is not converted into blocks; absent timestamp is null.
+ * Legge i blocchi del messaggio e il timestamp da un record legacy.
+ * @param {JsonRecord} commentData - Record serializzato del commento.
+ * @returns {{ message: IContentBlock[]; createdAt: Date | null }} - Blocchi clonati e data di creazione.
+ * @remarks Parziale: il semplice testo di una nota classica non viene convertito in blocchi; un timestamp assente vale null.
  */
 export function fromSJSThreadedComment(commentData: JsonRecord): { message: IContentBlock[]; createdAt: Date | null } {
   const raw = commentData ?? {};
@@ -23,8 +25,11 @@ function legacyCreatedAt(raw: JsonRecord): Date | null {
 }
 
 /**
- * Flatten the first reply into a classic comment record, optionally mapping its author id.
- * @remarks Partial: subsequent replies are omitted; without a context the original author id is retained.
+ * Converte la prima risposta in un record di commento classico, associando facoltativamente l'ID dell'autore.
+ * @param {ThreadedComment | JsonRecord} comment - Conversazione o record serializzato.
+ * @param {{ idToUUIDMap?: Record<string, string> }} [context] - Mappa facoltativa degli identificativi degli autori.
+ * @returns {JsonRecord} - Record con autore, data, testo e stato di risoluzione.
+ * @remarks Parziale: le risposte successive vengono omesse; senza un contesto si conserva l'ID originale dell'autore.
  */
 export function toSJSThreadedComment(comment: ThreadedComment | JsonRecord, context?: { idToUUIDMap?: Record<string, string> }): JsonRecord {
   const data = comment instanceof ThreadedComment ? comment.toJSON() : comment ?? {};
@@ -42,7 +47,11 @@ export function toSJSThreadedComment(comment: ThreadedComment | JsonRecord, cont
   };
 }
 
-/** Build a plain reply with cloned blocks, defaulting the missing author id to empty and timestamp to now. */
+/**
+ * Costruisce un record di risposta con blocchi clonati, usando per l'ID autore mancante una stringa vuota e per il timestamp quello corrente.
+ * @param {Partial<IReply> | IReply | undefined} reply - Risposta da normalizzare, anche parziale o assente.
+ * @returns {IReply} - Record della risposta con campi valorizzati.
+ */
 export function replyToIReply(reply: Partial<IReply> | IReply | undefined): IReply {
   return {
     message: (reply?.message ?? []).map(cloneContentBlock),
@@ -51,7 +60,11 @@ export function replyToIReply(reply: Partial<IReply> | IReply | undefined): IRep
   };
 }
 
-/** Flatten a reply into display text, including mention names and link labels. */
+/**
+ * Converte una risposta in testo da visualizzare, includendo i nomi delle menzioni e le etichette dei link.
+ * @param {Partial<IReply> | IReply} reply - Risposta da convertire, anche parziale.
+ * @returns {string} - Testo del messaggio.
+ */
 export function replyToCapabilityCommentText(reply: Partial<IReply> | IReply): string {
   return blocksToText((reply?.message ?? []));
 }

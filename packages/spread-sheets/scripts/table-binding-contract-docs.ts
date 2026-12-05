@@ -14,7 +14,7 @@ const sources = {
   'Tables.TableRemoveOptions': 'generated/enums.ts',
 };
 
-/** Original documentation for worksheet tables, their themes and binding models. */
+/** Documentazione originale di tabelle del foglio, relativi temi e modelli di binding. */
 export function tableBindingContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   for (const [path, file] of Object.entries(sources)) {

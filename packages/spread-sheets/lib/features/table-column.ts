@@ -2,9 +2,9 @@ import type { Style } from '../primitives.ts';
 import { deserializeValue, serializeValue, type JsonRecord } from '../serialization.ts';
 
 /**
- * Describes one table column: stable numeric ID, display name, source field,
- * format and role-specific styles. Supply mappings to `table.bind` or
- * `table.bindColumns`; the ID is distinct from the zero-based column offset.
+ * Descrive una colonna della tabella: ID numerico stabile, nome visualizzato, campo sorgente,
+ * formato e stili specifici per ruolo. Passa le associazioni a `table.bind` o
+ * `table.bindColumns`; l'ID è distinto dall'indice relativo della colonna, che parte da 0.
  */
 export class TableColumn {
   _id: number;
@@ -40,13 +40,13 @@ export class TableColumn {
     this._id = value;
     return this;
   }
-  /** Property path within a bound record, independent of the displayed header name. */
+  /** Percorso della proprietà del record associato, indipendente dal nome visualizzato nell'intestazione. */
   dataField(value?: string): unknown { return this.prop('dataField', value); }
   name(value?: string): unknown { return this.prop('name', value); }
   formatter(value?: string): unknown { return this.prop('formatter', value); }
-  /** @remarks Partial: stores column cell-type metadata for serialization; no dedicated rendering path applies it. */
+  /** @remarks Parziale: memorizza i metadati del tipo di cella della colonna per la serializzazione; nessun percorso di rendering specifico li applica. */
   cellType(value?: unknown): unknown { return this.prop('cellType', value); }
-  /** @remarks Partial: stores the callback as metadata; it is not invoked by the table binding and functions are omitted from JSON. */
+  /** @remarks Parziale: memorizza la callback come metadato; il binding della tabella non la invoca e le funzioni vengono omesse dal JSON. */
   value(value?: (...args: unknown[]) => unknown): unknown { return this.prop('value', value); }
   headerStyle(value?: string | Style): unknown { return this.prop('headerStyle', value); }
   dataStyle(value?: string | Style): unknown { return this.prop('dataStyle', value); }
