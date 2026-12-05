@@ -192,9 +192,19 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 
 ## AGT-02
 
-- [ ] Designer.
+- [x] Designer — tranche 08: skill consumer (2026-12-05).
 - [ ] Risorse EN.
 - [ ] Risorse IT.
+
+### Tranche 08 — esito
+
+- Pubblicata la skill `skills/spread-sheets-designer/SKILL.md` (frontmatter inglese, corpo italiano, cinque Failure Mode con Wrong/Correct nello stile di tofu). Copre installazione e peer, istanza e ownership, tema e precedenza dei token, config/ribbon/comandi, dialoghi, file JSON e add-on I/O, provider/hook e localizzazione. README aggiornato con il percorso effettivo. Unica modifica al manifest: aggiunta di `skills` a `files`. Nessun export, sorgente, dipendenza, configurazione o test modificato; semver patch documentale, nessuna migrazione.
+- Verifica esempi: estratti i 7 blocchi TS/TSX corretti in un file temporaneo del workspace, compilati contro il barrel npm e le dichiarazioni generate, con `tsc --ignoreConfig --noEmit --strict --skipLibCheck --esModuleInterop --target ES2022 --module ESNext --moduleResolution Bundler --jsx react-jsx` (exit 0; fixture rimossa). I contratti illustrati sono inoltre esercitati dai test preesistenti `public-lifecycle.test.ts`, `public-config.test.ts`, `public-dialogs.test.ts`, `designer-provider.test.ts`, `designer-config-provider-theme.test.ts`, `public-resources-types.test.ts`, `task108-backstage-file.test.ts`. Nessuna modifica al ledger dei test.
+- Pack prima/dopo (`npm pack --dry-run --json -w @opensheets/spread-sheets-designer`, entrambi exit 0): 11 → 12 file; 10.859.187 → 10.868.114 byte non compressi. Unica aggiunta `skills/spread-sheets-designer/SKILL.md` (8.802 byte); nessuna rimozione. Uniche altre differenze nei metadati dei file pubblicati: README +111 byte e manifest +14 byte; liste, dimensioni e mode di tutti gli altri file identici (bundle ESM/CJS/IIFE, tipi, CSS, licenza).
+- Gate sequenziali: `npm run build -w @opensheets/spread-sheets-designer` e `npm run typecheck -w @opensheets/spread-sheets-designer` exit 0; primo `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` exit 1 (205/206 file, 1465/1466 test; timeout di 5000 ms per `ribbon-theme-controls-antd.test.ts`, «retains the custom style actions and footer command payloads»; nessuna asserzione fallita). Ripetizione integrale senza modifiche: exit 0, 206 file / 1466 test (266,82 s), identici alla baseline d590f448. `npm run lint` exit 0. Warning preesistenti sulle direttive dei moduli UI e canvas jsdom.
+- Neutralità: zero occorrenze dei nomi vietati nella nuova skill, nei tre README, nei registri e nei campi testuali dei tre manifest; 53 file di testo pubblico con occorrenze nel clone, tutti fuori perimetro (supervisore). File tecnici esclusi invariati (225 con occorrenze nella rilevazione precedente).
+- File toccati: 5 (skill, README, manifest, 2 registri). Skill 244 righe (documentazione, non sorgente); maggiori sorgenti rimasti invariati (wc -l): Designer resources.ts 3642, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1620, names-generated.ts 1475, insert-shape-aspect.ts 194, designer-registry.ts 154.
+- Prossima sessione: AGT-02 — skill Risorse EN.
 
 ## Richieste al supervisore
 

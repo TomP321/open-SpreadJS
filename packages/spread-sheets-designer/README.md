@@ -384,5 +384,6 @@ npm run lint
 ### Per agenti AI
 
 Per chi modifica la libreria: `lib/AGENTS.md`, le guide di progetto e le skill
-aziendali `.claude/skills/riskapp-*`. Le skill per chi consuma il pacchetto
-saranno aggiunte nella successiva fase di allineamento.
+aziendali `.claude/skills/riskapp-*`. Per chi consuma il pacchetto: la skill
+[`skills/spread-sheets-designer/SKILL.md`](skills/spread-sheets-designer/SKILL.md)
+è inclusa nel pacchetto npm, con i contratti e gli errori di integrazione tipici.

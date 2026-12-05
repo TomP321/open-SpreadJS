@@ -1,5 +1,8 @@
 # [Unreleased]
 
+### Added
+- Designer: ship a consumer integration skill at `skills/spread-sheets-designer/SKILL.md` with setup, theme, commands, dialogs, files, React provider and localization guidance. Before: README and IDE documentation only; after: the same API with an additional packaged skill. No migration is required.
+
 ### Changed
 - Designer: add IDE documentation and README examples for registering and looking up templates, opening and closing bound dialogs, and handling message-box responses. The named exports and their signatures are unchanged (e.g. `showDialog(name, draft, onSubmit, onError, validate)` before and after); no migration is required.
 - Designer: document the shared core exports, explicit namespace installation, latest-instance lookup, workbook ownership, initialization, file calls and event subscriptions (IDE documentation and README). The API remains unchanged, e.g. `new Designer(host, config?, spread?, spreadOptions?)`, `findControl(host)` and `designer.bind(event, callback)` have the same signatures before and after; no new migration is required.
