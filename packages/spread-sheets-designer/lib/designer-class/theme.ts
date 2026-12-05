@@ -5,6 +5,7 @@ import type { DesignerConfigProviderTheme } from "../config-provider-theme.ts";
 import { defaultTheme } from "../theme-default.ts";
 import { themeToCss } from "../resolve.ts";
 import { DesignerApp } from "../app.tsx";
+import { compactDesignerTheme } from "./compact-theme.ts";
 import { designerPrivateState } from "./private-state.ts";
 
 export function designerRenderApp(designer: Designer, theme?: DesignerConfigProviderTheme): void {
@@ -14,7 +15,7 @@ export function designerRenderApp(designer: Designer, theme?: DesignerConfigProv
   // The structural public contract accepts ThemeConfig without importing UI peer types;
   // narrow to the peer type only at this internal handoff to ConfigProvider.
   state.root.render(
-    React.createElement(ConfigProvider, { theme: (theme ?? {}) as ThemeConfig },
+    React.createElement(ConfigProvider, { theme: (theme as ThemeConfig | undefined) ?? compactDesignerTheme },
       React.createElement(DesignerApp, { designer: designer }),
     ),
   );
