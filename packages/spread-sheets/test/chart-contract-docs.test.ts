@@ -11,9 +11,9 @@ it('publishes original documentation for the 26 qualified chart declarations wit
   expect(docs.size).toBe(26);
   expect(documented.match(/\/\*\*/g)).toHaveLength(26);
   expect(docs.get('GC.Spread.Sheets.Charts.Chart')).toContain('@example');
-  expect(docs.get('GC.Spread.Sheets.Charts.SeriesCollection')).toContain('zero-based display order');
-  expect(docs.get('GC.Spread.Sheets.Charts.DisplayUnit')).toContain('Not implemented');
-  expect(docs.get('GC.Spread.Sheets.Charts.TextDirection')).toContain('do not implement');
+  expect(docs.get('GC.Spread.Sheets.Charts.SeriesCollection')).toContain('ordine di visualizzazione a partire da zero');
+  expect(docs.get('GC.Spread.Sheets.Charts.DisplayUnit')).toContain('Non implementato');
+  expect(docs.get('GC.Spread.Sheets.Charts.TextDirection')).toContain('non implementano');
   const printer = ts.createPrinter({ removeComments: true });
   const withoutComments = (source: string) =>
     printer.printFile(ts.createSourceFile('contract.d.ts', source, ts.ScriptTarget.Latest, true));

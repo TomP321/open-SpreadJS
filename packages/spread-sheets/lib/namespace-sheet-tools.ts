@@ -33,9 +33,9 @@ export function sheetTools() {
     // and 'Lock' -> the trial page's globals for those legacy classes; every other name,
     // including case variants like 'text' or 'button', answers undefined).
     /**
-     * Looks up only the exact legacy global names Text, Image or Lock.
-     * @param typeString Case-sensitive name.
-     * @returns The host global if it is a function; otherwise undefined. Does not resolve cell-type classes or arbitrary paths.
+     * Cerca esclusivamente i nomi globali legacy esatti Text, Image o Lock.
+     * @param {string} typeString - Nome sensibile alle maiuscole e minuscole.
+     * @returns {unknown} - Il globale dell’ambiente host se è una funzione, altrimenti undefined. Non risolve classi di tipi di cella o percorsi arbitrari.
      */
     getTypeFromString: (typeString: string): unknown => {
       if (typeof typeString !== 'string' || !(typeString === 'Text' || typeString === 'Image' || typeString === 'Lock')) return undefined;

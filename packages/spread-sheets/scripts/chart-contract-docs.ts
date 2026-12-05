@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect the chart declaration comments from our runtime implementation. */
+/** Raccoglie i JSDoc delle dichiarazioni dei grafici dalla nostra implementazione runtime. */
 export function chartContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   const prefix = 'GC.Spread.Sheets.Charts.';

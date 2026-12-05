@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect the core's collaboration, file integration and legacy lookup documentation. */
+/** Raccoglie la documentazione del core su collaborazione, integrazione dei file e ricerca legacy. */
 export function integrationContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   const prefix = 'GC.Spread.Sheets.';

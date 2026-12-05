@@ -15,11 +15,11 @@ interface CollaborationState {
 declare module './collaboration-model.ts' {
   interface Collaboration {
     /**
-     * Records cell value and formula writes on the current sheets until endBatchOp.
-     * Repeated start calls reuse the same batch; structural changes are not recorded.
+     * Registra le scritture di valori e formule nelle celle dei fogli correnti fino a endBatchOp.
+     * Chiamate ripetute riutilizzano lo stesso batch; le modifiche strutturali non vengono registrate.
      */
     startBatchOp(): void;
-    /** Returns a detached copy of the workbook JSON, not a server synchronization state. */
+    /** Restituisce una copia indipendente del JSON del workbook, non uno stato di sincronizzazione con il server. */
     toSnapshot(): object;
     /** @internal Registered collaboration types (introspection for tests). */
     _collaborationTypes(): CollaborationType[];
@@ -30,15 +30,15 @@ declare module './collaboration-model.ts' {
 
 const collaborationMethods = {
   /**
-   * Records cell value and formula writes on the current sheets until endBatchOp.
-   * Repeated start calls reuse the same batch; structural changes are not recorded.
+   * Registra le scritture di valori e formule nelle celle dei fogli correnti fino a endBatchOp.
+   * Chiamate ripetute riutilizzano lo stesso batch; le modifiche strutturali non vengono registrate.
    */
   startBatchOp(): void {
     this.batch ??= [];
     for (const sheet of this.workbook.sheets) sheet._collabRecord = true;
   },
 
-  /** Returns a detached copy of the workbook JSON, not a server synchronization state. */
+  /** Restituisce una copia indipendente del JSON del workbook, non uno stato di sincronizzazione con il server. */
   toSnapshot(): object {
     return structuredClone(this.workbook.toJSON());
   },

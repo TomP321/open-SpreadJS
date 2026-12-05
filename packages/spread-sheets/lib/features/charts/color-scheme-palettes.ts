@@ -26,9 +26,9 @@ export const COLOR_SCHEMES: Record<string, [number, string[]]> = {
 };
 
 /**
- * Built-in chart palette tuples: a ColorRule number paired with theme color
- * tokens. Pass a palette to charts.add or chart.colorScheme; copy its list
- * before customizing because the static members share mutable arrays.
+ * Tuple delle palette predefinite dei grafici: un numero ColorRule associato ai token
+ * dei colori del tema. Passa una palette a charts.add o chart.colorScheme; copia la lista
+ * prima di personalizzarla perché i membri statici condividono array modificabili.
  * @example
  * chart.colorScheme(GC.Spread.Sheets.Charts.ColorSchemes.monochromaticPalette1);
  */

@@ -700,7 +700,7 @@ export enum TextAlign {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Axis crossing preference for axes(); the value-axis getter reports minimum as automatic, and the painter uses fixed edge positions. */
+/** Preferenza di intersezione degli assi per axes(); il getter dell’asse dei valori indica minimum come automatico e il renderer usa posizioni fisse ai bordi. */
 export enum AxisCrossPoint {
 "automatic" = "auto",
 "maximum" = "max",
@@ -712,7 +712,7 @@ export enum AxisCrossPoint {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Select the primary or secondary scale when adding a series; secondary groups create their own axes. */
+/** Seleziona la scala primaria o secondaria quando aggiungi una serie; i gruppi secondari creano i propri assi. */
 export enum AxisGroup {
 "primary" = 0,
 "secondary" = 1,
@@ -723,7 +723,7 @@ export enum AxisGroup {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Direction of an axis scale in its configuration. Reversing the direction is stored but not reflected in canvas coordinates. */
+/** Direzione della scala di un asse nella sua configurazione. L’inversione viene memorizzata ma non si riflette nelle coordinate del canvas. */
 export enum AxisOrientation {
 "minMax" = 0,
 "maxMin" = 1,
@@ -734,7 +734,7 @@ export enum AxisOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Chart family and stacking/marker variant. combo is a reported state, not an accepted constructor or setter value. Box-whisker, pareto and map use simplified column fallbacks. */
+/** Famiglia di grafici e variante di impilamento o indicatore. combo è uno stato restituito, non un valore accettato dal costruttore o dal setter. Box plot, Pareto e mappe utilizzano grafici a colonne semplificati come ripiego. */
 export enum ChartType {
 "combo" = 0,
 "xyScatter" = 1,
@@ -782,7 +782,7 @@ export enum ChartType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** How getColor selects from a palette: cycling or a tint ramp within/across base colors, optionally reversed. */
+/** Modalità con cui getColor seleziona un colore dalla palette: ciclica o con gradazione di tonalità entro o tra i colori base, eventualmente invertita. */
 export enum ColorRule {
 "cycle" = 0,
 "withinLinear" = 1,
@@ -796,7 +796,7 @@ export enum ColorRule {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Requested location relative to a plotted value. Positions are normalized by chart family; area charts omit the position. */
+/** Posizione richiesta rispetto al valore rappresentato. Le posizioni vengono normalizzate in base alla famiglia del grafico; i grafici ad area omettono la posizione. */
 export enum DataLabelPosition {
 "bestFit" = 0,
 "below" = 1,
@@ -814,7 +814,7 @@ export enum DataLabelPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Controls missing numeric data. zero substitutes 0; gaps and connected both produce null samples, which line painting skips. */
+/** Gestisce i dati numerici mancanti. zero li sostituisce con 0; gaps e connected producono entrambi campioni null, ignorati nel disegno delle linee. */
 export enum DisplayBlanksAs {
 "connected" = 0,
 "gaps" = 1,
@@ -826,7 +826,7 @@ export enum DisplayBlanksAs {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Scale label display-unit identifiers. @remarks Not implemented by the current axis setter or painter. */
+/** Identificatori delle unità di visualizzazione delle etichette della scala. @remarks Non implementato dal setter degli assi o dal renderer attuale. */
 export enum DisplayUnit {
 "hundreds" = "hundreds",
 "thousands" = "thousands",
@@ -844,7 +844,7 @@ export enum DisplayUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Which side of each data point receives an error bar (positive, negative or both). */
+/** Lato di ogni punto dati su cui mostrare una barra di errore (positivo, negativo o entrambi). */
 export enum ErrorBarType {
 "both" = 0,
 "minus" = 1,
@@ -856,7 +856,7 @@ export enum ErrorBarType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Method of computing error magnitudes: custom references, fixed amount, percentage (0–100), sample deviation or standard error. */
+/** Metodo di calcolo dell’ampiezza dell’errore: riferimenti personalizzati, valore fisso, percentuale (0–100), deviazione campionaria o errore standard. */
 export enum ErrorBarValueType {
 "custom" = 0,
 "fixedValue" = 1,
@@ -870,7 +870,7 @@ export enum ErrorBarValueType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Legend placement in the chart layout; the available band depends on the chart family. */
+/** Posizione della legenda nel layout del grafico; lo spazio disponibile dipende dalla famiglia del grafico. */
 export enum LegendPosition {
 "top" = 1,
 "right" = 2,
@@ -884,7 +884,7 @@ export enum LegendPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Stroke dash codes, translated into canvas dash arrays for supported decorations such as trendlines. */
+/** Codici di tratteggio delle linee, convertiti in array di tratteggio del canvas per le decorazioni supportate, come le linee di tendenza. */
 export enum LineType {
 "solid" = 0,
 "dot" = 1,
@@ -904,7 +904,7 @@ export enum LineType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Pattern fill identifiers. @remarks Patterned chart fills are not implemented by the current style setters and painter. */
+/** Identificatori dei motivi di riempimento. @remarks Non implementato: i setter di stile e il renderer attuali non gestiscono i motivi di riempimento dei grafici. */
 export enum PatternType {
 "none" = 0,
 "dottedPercent5" = 1,
@@ -962,7 +962,7 @@ export enum PatternType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Choose whether source rows or source columns form chart series; omit the orientation to infer it from the range. */
+/** Sceglie se le serie del grafico sono formate dalle righe o dalle colonne di origine; ometti l’orientamento per dedurlo dall’intervallo. */
 export enum RowCol {
 "rows" = 0,
 "columns" = 1,
@@ -973,7 +973,7 @@ export enum RowCol {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Series marker shape. none disables the marker; picture is not implemented as an image and falls back to a circle. */
+/** Forma del marcatore della serie. none disabilita il marcatore; picture non è implementato come immagine e usa un cerchio come ripiego. */
 export enum SymbolShape {
 "circle" = 0,
 "dash" = 1,
@@ -993,7 +993,7 @@ export enum SymbolShape {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Text layout direction identifiers. @remarks The current chart text setters and painters do not implement these direction options. */
+/** Identificatori della direzione del layout del testo. @remarks I setter del testo e i renderer attuali dei grafici non implementano queste opzioni di direzione. */
 export enum TextDirection {
 "horz" = 0,
 "vert" = 1,
@@ -1007,7 +1007,7 @@ export enum TextDirection {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Underline codes for chart text. @remarks Not implemented by the current text setters or painter. */
+/** Codici di sottolineatura per il testo del grafico. @remarks Non implementato dai setter del testo o dal renderer attuale. */
 export enum TextUnderlineType {
 "none" = 0,
 "single" = 1,
@@ -1018,7 +1018,7 @@ export enum TextUnderlineType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Axis label placement preference; none hides value labels, while the other placements use the normal canvas layout. */
+/** Preferenza di posizione delle etichette dell’asse; none nasconde le etichette dei valori, mentre le altre posizioni usano il normale layout del canvas. */
 export enum TickLabelPosition {
 "high" = 0,
 "low" = 1,
@@ -1031,7 +1031,7 @@ export enum TickLabelPosition {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Axis tick placement configuration. @remarks Stored in axis metadata; the painter does not draw these tick mark variants. */
+/** Configurazione della posizione delle tacche degli assi. @remarks Viene memorizzata nei metadati dell’asse; il renderer non disegna queste varianti delle tacche. */
 export enum TickMark {
 "cross" = 0,
 "inside" = 1,
@@ -1044,7 +1044,7 @@ export enum TickMark {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Date axis interval unit identifiers. @remarks Calendar-based tick stepping is not implemented. */
+/** Identificatori delle unità di intervallo dell’asse delle date. @remarks Non implementato il passo delle tacche basato sul calendario. */
 export enum TimeUnit {
 "days" = 0,
 "months" = 1,
@@ -1056,7 +1056,7 @@ export enum TimeUnit {
 export namespace Spread {
 export namespace Sheets {
 export namespace Charts {
-/** Regression or smoothing method for an individual series: exponential, linear, log, moving average, polynomial or power. */
+/** Metodo di regressione o livellamento di una singola serie: esponenziale, lineare, logaritmico, media mobile, polinomiale o di potenza. */
 export enum TrendlineType {
 "exponential" = 0,
 "linear" = 1,
@@ -1113,7 +1113,7 @@ export enum ClipboardPasteOptions {
 export namespace Spread {
 export namespace Sheets {
 export namespace Collaboration {
-/** Stores the workbook browsing preference for collaboration. The local model does not enforce view-only access. */
+/** Memorizza la preferenza di navigazione del workbook per la collaborazione. Il modello locale non impone l’accesso in sola visualizzazione. */
 export enum BrowsingMode {
 "edit" = 0,
 "view" = 1,
@@ -1124,7 +1124,7 @@ export enum BrowsingMode {
 export namespace Spread {
 export namespace Sheets {
 export namespace Collaboration {
-/** Identifies collaboration changes. Only setValueForRemoteOp is recorded and replayed by the core; all other codes have no replay implementation. */
+/** Identifica le modifiche collaborative. Il core registra e riapplica solo setValueForRemoteOp; per gli altri codici il replay non è implementato. */
 export enum OpType {
 "addSheet" = 1,
 "removeSheet" = 2,
@@ -1344,7 +1344,7 @@ export enum OpType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Collaboration {
-/** Combinable flags describing allowed operations in view mode; stored as metadata, not enforced by the core. */
+/** Flag combinabili che descrivono le operazioni consentite in modalità visualizzazione; il core li memorizza come metadati senza applicarli. */
 export enum PermissionTypes {
 "allowNonDataModifyingOperations" = 1,
 "allowHideRowsOrColumns" = 2,
@@ -2286,7 +2286,7 @@ export enum EditorStatus {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Identifies Excel, workbook JSON and CSV formats for import/export provided by the optional I/O package, not the standalone core. */
+/** Identifica i formati Excel, JSON del workbook e CSV per importazione ed esportazione, fornite dal pacchetto I/O opzionale e non dal solo core. */
 export enum FileType {
 "excel" = 0,
 "ssjson" = 1,
@@ -2583,7 +2583,7 @@ export enum InvalidOperationType {
 export namespace Spread {
 export namespace Sheets {
 export namespace IO {
-/** File-operation error categories. The core partial-values reader reports fileFormatError for missing parsers or parser failures; other codes are for the optional I/O layer. */
+/** Categorie di errore delle operazioni sui file. Il lettore di valori parziali del core segnala fileFormatError in assenza di parser o in caso di errore di parsing; gli altri codici sono destinati al livello I/O opzionale. */
 export enum ErrorCode {
 "fileIOError" = 0,
 "fileFormatError" = 1,
@@ -2691,7 +2691,7 @@ export enum NumbersFitMode {
 }
 export namespace Spread {
 export namespace Sheets {
-/** Open strategy codes for file loading. The standalone core has no file-open method; lazy and incremental loading are not implemented here. */
+/** Codici delle strategie di apertura dei file. Il solo core non ha un metodo di apertura dei file; il caricamento differito e quello incrementale non sono implementati qui. */
 export enum OpenMode {
 "normal" = 0,
 "lazy" = 1,

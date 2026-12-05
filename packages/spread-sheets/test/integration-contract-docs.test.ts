@@ -10,10 +10,10 @@ it('publishes original collaboration and file integration docs without modifying
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(10);
   expect(documented.match(/\/\*\*/g)).toHaveLength(10);
-  expect(docs.get('GC.Spread.Sheets.Collaboration.Collaboration')).toContain('no network synchronization');
-  expect(docs.get('GC.Spread.Sheets.IO.getPartialValues')).toContain('neither callback');
-  expect(docs.get('GC.Spread.Sheets.IO.registerMaxDigitWidth')).toContain('not consulted');
-  expect(docs.get('GC.Spread.Sheets.getTypeFromString')).toContain('Case-sensitive');
+  expect(docs.get('GC.Spread.Sheets.Collaboration.Collaboration')).toContain('nessuna sincronizzazione in rete');
+  expect(docs.get('GC.Spread.Sheets.IO.getPartialValues')).toContain('nessuna delle due callback');
+  expect(docs.get('GC.Spread.Sheets.IO.registerMaxDigitWidth')).toContain('non viene consultata');
+  expect(docs.get('GC.Spread.Sheets.getTypeFromString')).toContain('Nome sensibile alle maiuscole e minuscole');
   const printer = ts.createPrinter({ removeComments: true });
   const withoutComments = (source: string) =>
     printer.printFile(ts.createSourceFile('contract.d.ts', source, ts.ScriptTarget.Latest, true));
