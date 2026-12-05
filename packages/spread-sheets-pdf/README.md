@@ -16,12 +16,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-pdf@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-pdf@^0.1.0
 ```
 
 Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-pdf esistente>@npm:@opensheets/spread-sheets-pdf@^0.1.0"`
-al posto di `@opensheets/spread-sheets-pdf`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-pdf esistente>@npm:@sheetsmith/spread-sheets-pdf@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-pdf`, sostituendo il relativo segnaposto.
 
 ## Peer dependencies
 
@@ -43,7 +43,7 @@ l’alias installato (e il nome dell’add-on se hai installato anche il suo ali
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-pdf';
+import '@sheetsmith/spread-sheets-pdf';
 
 async function createPdf(): Promise<Blob> {
   const workbook = new GC.Spread.Sheets.Workbook();
@@ -108,14 +108,14 @@ l’import di default del core, usa invece un import namespace o nominato.
 
 ```ts
 import GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-pdf';
+import '@sheetsmith/spread-sheets-pdf';
 ```
 
 #### CORRETTO ✅
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-pdf';
+import '@sheetsmith/spread-sheets-pdf';
 ```
 
 ## Formati distribuiti
@@ -135,7 +135,7 @@ agli alias installati):
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-pdf/dist/<file-prefix>.sheets.pdf.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-pdf/dist/<file-prefix>.sheets.pdf.min.js"></script>
 ```
 
 Se manca il globale `GC` l’entry browser lancia un errore di ordine di
@@ -146,9 +146,9 @@ caricamento; se manca il costruttore Workbook emette un avviso.
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-pdf
-npm run typecheck -w @opensheets/spread-sheets-pdf
-npm test -w @opensheets/spread-sheets-pdf -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-pdf
+npm run typecheck -w @sheetsmith/spread-sheets-pdf
+npm test -w @sheetsmith/spread-sheets-pdf -- --maxWorkers=4
 npm run lint
 ```
 

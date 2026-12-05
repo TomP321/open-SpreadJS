@@ -15,7 +15,7 @@ export function renderMenu(menu: ContextMenu, items: MenuItemData[], execute: (i
     if (item.type === 'separator' || item.type === 'groupHeader') continue;
     const content = element.querySelector<HTMLElement>('[role=menuitem]') ?? element;
     if (item.subMenu) {
-      const sub = renderMenu(menu, item.subMenu, execute); sub.classList.add('opensheets-submenu'); sub.style.display = 'none'; element.append(sub);
+      const sub = renderMenu(menu, item.subMenu, execute); sub.classList.add('sheetsmith-submenu'); sub.style.display = 'none'; element.append(sub);
       const open = () => { if (item.disable) return; sub.style.display = ''; content.setAttribute('aria-expanded', 'true'); };
       element.addEventListener('pointerenter', open);
       element.addEventListener('pointerleave', () => { sub.style.display = 'none'; content.setAttribute('aria-expanded', 'false'); });

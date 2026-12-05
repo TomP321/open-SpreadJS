@@ -1,5 +1,5 @@
 {
-  "name": "@opensheets/playground",
+  "name": "@sheetsmith/playground",
   "private": true,
   "version": "0.1.1",
   "type": "module",
@@ -10,8 +10,8 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@opensheets/spread-sheets": "^0.1.1",
-    "@opensheets/spread-sheets-react": "^0.1.1",
+    "@sheetsmith/spread-sheets": "^0.1.1",
+    "@sheetsmith/spread-sheets-react": "^0.1.1",
     "antd": "^6.7.2",
     "dayjs": "^1.11.23",
     "react": "^19.3.1",

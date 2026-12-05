@@ -6,7 +6,7 @@ import { italianResources } from './resources.ts';
  * È un alias di `italianResources`, non una copia: trattalo in sola lettura.
  * Carica il pacchetto prima di creare l'editor per applicare le etichette italiane.
  * @example
- * import { resources } from '@opensheets/spread-sheets-designer-resources-it';
+ * import { resources } from '@sheetsmith/spread-sheets-designer-resources-it';
  * console.log(resources.ribbon.home.bold); // Grassetto
  */
 export const resources = italianResources;

@@ -1,7 +1,7 @@
-# OpenSheets examples
+# Sheetsmith examples
 
 Minimal runnable applications showing the drop-in switch from the reference component 19.x —
-each imports only the reference package names; OpenSheets is installed
+each imports only the reference package names; Sheetsmith is installed
 underneath via npm aliases ([docs/MIGRATION.md](../docs/MIGRATION.md)).
 
 | Example | Shape | Shows |
@@ -13,7 +13,7 @@ underneath via npm aliases ([docs/MIGRATION.md](../docs/MIGRATION.md)).
 
 Inside this npm workspace the aliased names are `file:` specs onto the workspace
 packages (identical keys and import paths to the registry `npm:` recipe). Each
-example additionally lists the same packages under their real `@opensheets/…`
+example additionally lists the same packages under their real `@sheetsmith/…`
 names as devDependencies. The root workspace list orders builds with packages
 before their examples.
 

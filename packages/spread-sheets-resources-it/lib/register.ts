@@ -44,7 +44,7 @@ export function registerItalian(gc: unknown): boolean {
   const common = host?.Spread?.Common;
   const manager = common?.CultureManager;
   if (!manager || typeof manager.addCultureInfo !== 'function' || typeof manager.getCultureInfo !== 'function') {
-    console.warn('[opensheets/spread-sheets-resources-it] no spreadsheet core found; import/load @mescius/spread-sheets (aliased to @opensheets/spread-sheets) before this resources package.');
+    console.warn('[sheetsmith/spread-sheets-resources-it] no spreadsheet core found; import/load @mescius/spread-sheets (aliased to @sheetsmith/spread-sheets) before this resources package.');
     return false;
   }
   const cultureInfo = manager.getCultureInfo(cultureName) ?? buildCultureInfo(common?.CultureInfo);
@@ -65,7 +65,7 @@ export function registerItalian(gc: unknown): boolean {
 /** Popola un’istanza di `CultureInfo` del core con i nostri dati di cultura. */
 function buildCultureInfo(CultureInfoClass: (new () => object) | undefined): object {
   if (typeof CultureInfoClass !== 'function')
-    throw new Error('[opensheets/spread-sheets-resources-it] the core exposes no CultureInfo class to register it-it with');
+    throw new Error('[sheetsmith/spread-sheets-resources-it] the core exposes no CultureInfo class to register it-it with');
   const info = new CultureInfoClass() as Record<string, unknown>; // La classe del core espone campi di cultura con nomi dinamici.
   Object.assign(info, {
     id: cultureData.id,

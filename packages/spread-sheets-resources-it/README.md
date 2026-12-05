@@ -13,12 +13,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-resources-it@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-resources-it@^0.1.0
 ```
 
 Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-resources-it esistente>@npm:@opensheets/spread-sheets-resources-it@^0.1.0"`
-al posto di `@opensheets/spread-sheets-resources-it`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-resources-it esistente>@npm:@sheetsmith/spread-sheets-resources-it@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-resources-it`, sostituendo il relativo segnaposto.
 
 ## Peer dependencies
 
@@ -36,7 +36,7 @@ Nei frammenti sostituisci il segnaposto dell’import del core con l’alias ins
 
 ```ts
 import { GC } from '<spread-sheets esistente>';
-import { cultureName } from '@opensheets/spread-sheets-resources-it';
+import { cultureName } from '@sheetsmith/spread-sheets-resources-it';
 
 const cultures = GC.Spread.Common.CultureManager;
 const languages = GC.Spread.CalcEngine.LanguagePackages;
@@ -96,14 +96,14 @@ L’API e l’import del pacchetto non cambiano. Se usavi l’import di default 
 
 ```ts
 import GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-resources-it';
+import '@sheetsmith/spread-sheets-resources-it';
 ```
 
 #### CORRETTO ✅
 
 ```ts
 import { GC } from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-resources-it';
+import '@sheetsmith/spread-sheets-resources-it';
 ```
 
 ## Formati distribuiti
@@ -123,7 +123,7 @@ di ordine di caricamento. Seleziona poi la cultura della UI prima di creare i co
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-resources-it/dist/<file-prefix>.sheets.resources.it.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-resources-it/dist/<file-prefix>.sheets.resources.it.min.js"></script>
 <script>GC.Spread.Common.CultureManager.culture('it-it');</script>
 ```
 
@@ -132,9 +132,9 @@ di ordine di caricamento. Seleziona poi la cultura della UI prima di creare i co
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-resources-it
-npm run typecheck -w @opensheets/spread-sheets-resources-it
-npm test -w @opensheets/spread-sheets-resources-it -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-resources-it
+npm run typecheck -w @sheetsmith/spread-sheets-resources-it
+npm test -w @sheetsmith/spread-sheets-resources-it -- --maxWorkers=4
 npm run lint
 ```
 

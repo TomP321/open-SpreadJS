@@ -7,19 +7,19 @@ description: Use when integrating the spreadsheet Designer, configuring ribbon c
 
 ## Setup
 
-Installa `@opensheets/spread-sheets-designer` con React e ReactDOM (stessa
+Installa `@sheetsmith/spread-sheets-designer` con React e ReactDOM (stessa
 versione, >=18.3.1), Ant Design (^6.7.2) e dayjs (^1.11.23). Usa una sola
 istanza del core: nel manifest dell'app associa il nome peer del core
-dichiarato nel manifest del Designer a `npm:@opensheets/spread-sheets@^<version>`.
+dichiarato nel manifest del Designer a `npm:@sheetsmith/spread-sheets@^<version>`.
 Non installare il core una seconda volta sotto un altro nome. Importa lo
 stylesheet del core dal nome alias e quello del Designer dall'entry
-`@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css`.
+`@sheetsmith/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css`.
 
 Usa gli export nominati. La classe imperativa `Designer` crea l'editor
 in un elemento DOM con altezza e larghezza non nulle.
 
 ```ts
-import { Designer } from '@opensheets/spread-sheets-designer';
+import { Designer } from '@sheetsmith/spread-sheets-designer';
 
 const designer = new Designer('designer-host');
 await designer.waitForDefaultTemplateLoaded();
@@ -63,14 +63,14 @@ indipendente dai token della UI.
 
 **Wrong:**
 ```ts
-import { DefaultConfig } from '@opensheets/spread-sheets-designer';
+import { DefaultConfig } from '@sheetsmith/spread-sheets-designer';
 
 DefaultConfig.ribbon = [];
 ```
 
 **Correct:**
 ```ts
-import { CommandNames, type IDesignerConfig } from '@opensheets/spread-sheets-designer';
+import { CommandNames, type IDesignerConfig } from '@sheetsmith/spread-sheets-designer';
 
 const config: IDesignerConfig = {
   commandMap: {
@@ -115,7 +115,7 @@ all'ultimo Designer attivo, anche se nell'app ne hai creati più di uno.
 Registra prima il dialogo con un nome univoco.
 
 ```ts
-import { registerTemplate, type IDialogTemplate } from '@opensheets/spread-sheets-designer';
+import { registerTemplate, type IDialogTemplate } from '@sheetsmith/spread-sheets-designer';
 
 const editName: IDialogTemplate = {
   templateName: 'editName',
@@ -128,7 +128,7 @@ registerTemplate(editName.templateName, editName);
 
 **Wrong:**
 ```ts
-import { showDialog } from '@opensheets/spread-sheets-designer';
+import { showDialog } from '@sheetsmith/spread-sheets-designer';
 
 showDialog('editName', { name: 'Ada' }, data => {
   designer.getWorkbook().getActiveSheet().setValue(0, 0, String(data.name));
@@ -159,7 +159,7 @@ designer.saveFile();
 
 **Correct:**
 ```ts
-import { Events } from '@opensheets/spread-sheets-designer';
+import { Events } from '@sheetsmith/spread-sheets-designer';
 
 function observeFiles() {
   const onLoaded = (event: { designer: Designer; fileName: string; error?: unknown }) => {
@@ -189,7 +189,7 @@ non interpretarlo come successo incondizionato di un'apertura. Chiama
 `downloadJson` su un'azione esplicita dell'utente, non automaticamente
 dopo `openFile`. Per Excel/CSV il metodo `openFile` apre il percorso di
 importazione interattiva; per SJS, import/export Excel e CSV dal menu File
-installa e importa `@opensheets/spread-sheets-io` per side effect sullo
+installa e importa `@sheetsmith/spread-sheets-io` per side effect sullo
 stesso core. Consulta il README dell'add-on per i formati supportati; per
 il salvataggio JSON non serve l'add-on. `newWorkbook()` resetta direttamente i dati senza
 conferma: usa il menu File se ti serve un passaggio interattivo.
@@ -198,7 +198,7 @@ conferma: usa il menu File se ti serve un passaggio interattivo.
 
 **Wrong:**
 ```tsx
-import { useDesignerControls } from '@opensheets/spread-sheets-designer';
+import { useDesignerControls } from '@sheetsmith/spread-sheets-designer';
 
 function Screen() {
   const controls = useDesignerControls(); // errore senza provider antenato
@@ -209,7 +209,7 @@ function Screen() {
 **Correct:**
 ```tsx
 import { Button } from 'antd';
-import { DesignerProvider, useDesignerControls, useDesignerVersion } from '@opensheets/spread-sheets-designer';
+import { DesignerProvider, useDesignerControls, useDesignerVersion } from '@sheetsmith/spread-sheets-designer';
 
 function Actions() {
   const controls = useDesignerControls();
@@ -232,7 +232,7 @@ provider; provider annidati selezionano l'istanza più vicina. Usa
 `useDesignerControls` per i comandi senza sottoscrizione; aggiungi
 `useDesignerVersion` solo se serve la revisione UI, non per osservare
 ogni modifica alle celle. Per montare l'editor direttamente in React usa
-invece `@opensheets/spread-sheets-designer-react` e il suo provider/hook.
+invece `@sheetsmith/spread-sheets-designer-react` e il suo provider/hook.
 
 ## Localizzazione
 

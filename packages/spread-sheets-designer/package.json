@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-designer",
+  "name": "@sheetsmith/spread-sheets-designer",
   "version": "0.1.1",
-  "description": "OpenSheets Designer component: a spreadsheet UI control that embeds a ribbon, property panels and a workbook host.",
+  "description": "Sheetsmith Designer component: a spreadsheet UI control that embeds a ribbon, property panels and a workbook host.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.designer.cjs",
   "module": "./dist/gc.spread.sheets.designer.esm.js",
@@ -17,10 +17,10 @@
     "designer",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {

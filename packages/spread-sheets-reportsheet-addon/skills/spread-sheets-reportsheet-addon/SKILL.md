@@ -13,12 +13,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-reportsheet-addon@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-reportsheet-addon@^0.1.0
 ```
 
 Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-reportsheet-addon esistente>@npm:@opensheets/spread-sheets-reportsheet-addon@^0.1.0"`
-al posto di `@opensheets/spread-sheets-reportsheet-addon`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-reportsheet-addon esistente>@npm:@sheetsmith/spread-sheets-reportsheet-addon@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-reportsheet-addon`, sostituendo il relativo segnaposto.
 
 Il progetto che installa il pacchetto porta la propria istanza del core, usando
 l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
@@ -63,7 +63,7 @@ Carica tre record, espandi un elenco da un template in colonna A e suddividilo i
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-reportsheet-addon';
+import '@sheetsmith/spread-sheets-reportsheet-addon';
 
 const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
 try {
@@ -110,14 +110,14 @@ La classe ReportSheet appartiene al namespace del core.
 **Wrong:**
 
 ```ts
-import { ReportSheet } from '@opensheets/spread-sheets-reportsheet-addon';
+import { ReportSheet } from '@sheetsmith/spread-sheets-reportsheet-addon';
 ```
 
 **Correct:**
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-reportsheet-addon';
+import '@sheetsmith/spread-sheets-reportsheet-addon';
 const ReportSheet = GC.Spread.Report.ReportSheet;
 ```
 

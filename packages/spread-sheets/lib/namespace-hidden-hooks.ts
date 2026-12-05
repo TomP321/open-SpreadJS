@@ -11,7 +11,7 @@ export function installNamespaceHooks(sheets: object): void {
   // answer `#NAME?`, TASK 72). It is NOT part of the declared public surface, so the add-in reaches
   // this hidden, non-enumerable hook on whatever core namespace it finds — the ESM import, the CJS
   // require or `window.GC` for the UMD page. Idempotent; consumers that bundle the barcode feature
-  // (our Designer, the `@opensheets/spread-sheets-barcode` add-in) call it once at load.
+  // (our Designer, the `@sheetsmith/spread-sheets-barcode` add-in) call it once at load.
   Object.defineProperty(sheets, '_registerBarcodeFunctions', {
     value: registerBarcodeFunctions,
     enumerable: false,

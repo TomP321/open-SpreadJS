@@ -6,11 +6,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 1 — ingresso nel core: README, export del barrel, Workbook/Worksheet/CellRange e primitive del modello (Style, Range, LineBorder, Point, Rect, NameInfo). Documentare i vincoli e i limiti reali; verificare l'uso degli export e la trasmissione dei JSDoc alle dichiarazioni senza cambiare i tipi. Baseline consolidata delle tracce core: 256 file/6.768 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di comportamento.
   - Esito: README con setup senza peer, esempio valore/formula, API principali e migrazione named import; JSDoc dei 7 simboli del barrel e 9 classi del modello, inclusi vincoli e opzioni non implementate. 12 moduli di libreria modificati soltanto nei commenti (confronto AST senza commenti identico); nessuna nuova eccezione dimensionale. Propagazione documentale nelle dichiarazioni pubblicate senza modifica delle firme; 2 nuovi file di test (5 test). Eccezioni e ledger nei rispettivi registri della traccia.
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 256 file/6.768 test → 258 file/6.773 test passati, 1 file/test skip preesistente immutato, inclusi i test di performance.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test → 125 file/1.106 test passati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test → 4 file/255 test passati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 256 file/6.768 test → 258 file/6.773 test passati, 1 file/test skip preesistente immutato, inclusi i test di performance.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test → 125 file/1.106 test passati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test → 4 file/255 test passati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato). Report di root invariato.
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato. Nessun test esistente modificato.
@@ -18,11 +18,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 2 — core: formattazione, culture e temi (FormatterBase, GeneralFormatter, CultureInfo, CultureManager, Theme, ColorScheme, ThemeFont, ThemeColors, ThemeFonts, Themes e CustomThemeManagerBase). JSDoc originali, limiti effettivi, documentazione di classe nel contratto senza mutarne i tipi e inventario dei test. Le altre classi Common e gli enum del modello saranno trattati nelle tranche dedicate. Baseline: core 258 file/6.773 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255.
   - Esito: JSDoc originali per 11 simboli del namespace e membri non ovvi (formato/parse, culture globali e metadata parziali, palette, font, manager); 11 moduli di libreria modificati solo nei commenti. Estensione dell'innesto nel contratto anche per classi implementate come valori costruttori. Tutti i simboli sono già esercitati da test comportamentali; un nuovo test documentale (nessun test precedente modificato).
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 258 file/6.773 test → 259 file/6.774 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 258 file/6.773 test → 259 file/6.774 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -30,11 +30,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 3 — core: dispatch dei comandi, storico undo/redo, transazioni, eventi e identità utente (9 simboli da inventario API). Commenti originali nelle dichiarazioni, inclusi enum e funzioni; test di uso delle scorciatoie e di pubblicazione JSDoc. Baseline: core 259 file/6.774 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessun cambio di comportamento o firma.
   - Esito: 9 simboli documentati in 7 moduli di libreria (solo commenti); chiariti i risultati reali dei comandi, i limiti di undo/redo e della transazione di celle, gli eventi di selezione interattiva e il limite del nome evento UserManager. Aggiunti 2 test (scorciatoia tramite Key e innesto JSDoc), nessun test preesistente modificato. Propagazione dei commenti di dichiarazione, anche per enum e funzioni, senza cambiare il contratto.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 259 file/6.774 test → 261 file/6.776 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 259 file/6.774 test → 261 file/6.776 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -42,11 +42,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 4 — core: validazione dati e condizioni condivise (DefaultDataValidator, 7 factory, 5 enum DataValidation, Condition e 9 enum dei confronti/condizioni). JSDoc originali, limiti reali, innesto dei commenti nel contratto, copertura degli enum non ancora esercitati. Le regole e le visualizzazioni della formattazione condizionale restano per la tranche successiva. Baseline: core 261 file/6.776 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 23 simboli documentati, 6 moduli di libreria modificati solo nei commenti; JSDoc anche nei tipi pubblicati. Esplicitati i limiti effettivi (relazioni OR, notBetween, uniqueCondition isolata e codici di esito non gestiti dal core). Nuovi 2 file/5 test; nessun test esistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 261 file/6.776 test → 263 file/6.781 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 261 file/6.776 test → 263 file/6.781 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -54,11 +54,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 5 — core: formattazione condizionale, regole e visualizzazioni (10 classi e 10 enum residui nel contratto; helper sparkline esposti a runtime). JSDoc originali, limitazioni effettive, pubblicazione dei commenti senza mutare firme e inventario test. Baseline: core 263 file/6.781 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255.
   - Esito: documentate tutte le 10 classi e 10 enum residui dell'area, più 8 helper runtime; 12 moduli di libreria modificati solo nei commenti. JSDoc di dichiarazione nelle due forme dei tipi pubblicati e confronto AST invariato. Limiti espliciti su priorità/stop, finestre data, regole state/sparkline, assi, icone e placeholder. Aggiunti due test; nessun test preesistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 263 file/6.781 test → 265 file/6.783 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 263 file/6.781 test → 265 file/6.783 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -66,11 +66,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 6 — core: filtri di riga, ordinamento dei filtri, raggruppamento assi e outline column (5 classi, 4 enum). Documentazione originale, limiti di visibilità/indici/eventi, propagazione dei JSDoc e test degli enum mancanti. GroupSort resta per la tranche TableSheet (nessun uso nel filtro). Baseline: core 265 file/6.783 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di comportamento o firma.
   - Esito: 9 simboli documentati, 5 moduli di libreria modificati solo nei commenti. JSDoc nelle due forme dei tipi pubblicati, confronto AST identico. Chiariti indici assoluti/relativi, eventi, condizioni attive, visibilità, gerarchia e limiti effettivi. Aggiunti due test; nessun test esistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 265 file/6.783 test → 267 file/6.785 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 265 file/6.783 test → 267 file/6.785 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -78,11 +78,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 7 — core: tabelle del foglio, temi tabella, binding di celle e range con provider (10 classi, 1 enum). JSDoc originali, limiti effettivi, innesto nel contratto e test mancanti; esclusi TableSheet e DataManager, da trattare separatamente. Baseline: core 267 file/6.785 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API prima: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni.
   - Esito: 11 simboli documentati (10 classi, 1 enum), 11 moduli di libreria modificati soltanto nei commenti. Esplicitati gli indici relativi/assoluti, gli effetti di rimozione e ridimensionamento, il binding live, i limiti dei flag, delle conversioni e dei provider. 2 nuovi file/5 test; nessun test esistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 267 file/6.785 test → 269 file/6.790 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 267 file/6.785 test → 269 file/6.790 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -90,11 +90,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 8 — core: note classiche, thread, pannello commenti e relativi enum (10 simboli B11), azioni/helper runtime associati. JSDoc originali, limiti effettivi, innesto nel contratto e test mancanti; nessuna modifica di firma o comportamento. Baseline: core 269 file/6.790 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255.
   - Esito: documentati 10 simboli dell'inventario e 17 classi/azioni/helper/enum runtime associati, con 16 moduli di libreria modificati solo nei commenti. Esplicitati i limiti del rendering note, degli eventi, della paginazione e della conversione delle conversazioni. Aggiunti 2 file/4 test, nessun test preesistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 269 file/6.790 test → 271 file/6.794 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 269 file/6.790 test → 271 file/6.794 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -102,11 +102,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 9 — core: tipi di cella e stili di stato (16 classi e 8 enum CellTypes, CellStateManager e CellStatesType; Picture esposto a runtime). JSDoc originali, limiti reali di rendering/interazione/serializzazione, propagazione dei commenti e test mancanti. DropDownType e gli editor aggiuntivi restano per una tranche dedicata. Baseline: core 271 file/6.794 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API prima: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni. Nessuna modifica di firma o comportamento.
   - Esito: 26 simboli B11 documentati (17 classi, 9 enum), più Picture runtime. 17 moduli di libreria modificati solo nei commenti; 128 JSDoc nelle dichiarazioni ESM/CJS, sintassi del contratto inalterata. Limiti espliciti per editor, hit test, JSON, liste, upload, diagonale, template, hyperlink e stati. Aggiunti 2 file/3 test; nessun test esistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0 al retry; il primo tentativo si fermava in finalize per SelectionMode omonimo in AutoMerge, corretta l'estrazione per nome qualificato e aggiunto il controllo nel nuovo test.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 271 file/6.794 test → 273 file/6.797 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0 al retry; il primo tentativo si fermava in finalize per SelectionMode omonimo in AutoMerge, corretta l'estrazione per nome qualificato e aggiunto il controllo nel nuovo test.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 271 file/6.794 test → 273 file/6.797 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun server avviato.
@@ -114,11 +114,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 10 — core: pulsanti, decorazioni e label di cella, configurazione dropdown, stato editor e InputMask (16 enum, 3 funzioni). JSDoc originali e limiti di rendering, configurazioni solo serializzate, registry delle maschere e validazione; test mancanti e innesto nel contratto senza cambio di tipi. Baseline: core 273 file/6.797 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255.
   - Esito: 19 simboli B11 documentati (16 enum, 3 funzioni), e 6 membri di CellRange chiariti; 4 moduli di libreria modificati soltanto nei commenti. Esplicitati i limiti dei dropdown, IME, posizionamento delle icone e maschere; 2 nuovi file/4 test, nessun test esistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 273 file/6.797 test → 275 file/6.801 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 273 file/6.797 test → 275 file/6.801 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -126,11 +126,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 11 — core: oggetti flottanti, immagini sovrapposte e classi Shapes (12 classi). JSDoc originali, esempi dei manager, coordinate e ancoraggi, serializzazione e limiti di rendering/interazione; enum Shapes rinviati alla tranche dedicata. Innesto nel contratto senza mutarne i tipi. Baseline: core 275 file/6.801 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API prima: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni. Nessun cambio di firma o comportamento.
   - Esito: 12 classi documentate, 12 moduli di libreria modificati soltanto nei commenti. 159 JSDoc a livello dichiarativo in ciascuna forma dei tipi pubblicati ESM/CJS; confronto AST identico. Chiariti gli ancoraggi, gli indici di stacking, la semantica delle formule e dei gruppi, i limiti del canvas camera, le opzioni memorizzate senza rendering/interazione e i limiti del JSON. Tutti i simboli hanno test comportamentali preesistenti; un nuovo file/1 test documentale. Nessun test preesistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 275 file/6.801 test → 276 file/6.802 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 275 file/6.801 test → 276 file/6.802 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -138,11 +138,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 12 — core: 25 enum Shapes e ImageLayout (26 simboli B11). JSDoc originali, limiti di rendering/interazione e metadati, innesto nel contratto, test comportamentali per i codici effettivamente interpretati e test di valori pubblici per i codici senza implementazione. Baseline: core 276 file/6.802 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API attesa: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni. Nessuna modifica di firma o comportamento.
   - Esito: 26 enum documentati nel catalogo (solo commenti); JSDoc nelle dichiarazioni ESM/CJS, con AST invariato. Limiti espliciti per punte, tratto, riempimenti, testo, interazione, hit test, dimensionamento e layout immagine. Aggiunti 2 file/6 test; nessun test precedente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 276 file/6.802 test → 278 file/6.808 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 276 file/6.802 test → 278 file/6.808 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Test mirati 2 file/6 test verdi prima dei gate; nessun retry, nessun server avviato.
@@ -150,11 +150,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 13 — core: ricerca di celle, riempimento e auto-merge (2 classi, 11 enum). JSDoc originali, vincoli degli indici e delle maschere, differenze tra fillAuto e comando fill, limiti delle opzioni data e auto-merge; innesto nel contratto e test mancanti. Baseline: core 278 file/6.808 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API attesa: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni. Nessuna modifica di firma o comportamento.
   - Esito: 13 simboli B11 documentati (2 classi, 11 enum), più i membri coinvolti di Worksheet e Workbook. Quattro moduli di libreria modificati soltanto nei commenti; 198 JSDoc in ciascuna forma delle dichiarazioni pubblicate, AST del contratto invariato. Chiariti i limiti effettivi di blockRange, bound finali, step data, comando fill auto e visualizzazione/selection auto-merge. Aggiunti 2 file/4 test; nessun test esistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 278 file/6.808 test → 280 file/6.812 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 278 file/6.808 test → 280 file/6.812 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Test mirati 2 file/4 test verdi prima dei gate; nessun retry, nessun server avviato.
@@ -162,11 +162,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 14 — core: controlli DOM (FormulaPanel, FormulaTextBox, NameBox, StatusBar), lookup degli host, ContextMenu e Touch (10 classi, 5 funzioni). JSDoc originali e limiti reali, pubblicazione dei commenti, inventario dei test e copertura dei lookup eterogenei. Baseline: core 280 file/6.812 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 15 simboli B11 documentati (10 classi, 5 funzioni), 10 moduli di libreria modificati soltanto nei commenti. Chiariti i lifecycle, la distinzione dei lookup, i vincoli di binding, gli effetti dei comandi e le opzioni parziali di menu, status bar e touch. Pubblicati 213 JSDoc in ciascuna dichiarazione ESM/CJS, AST identico senza commenti. Aggiunti 2 file/3 test; nessun test preesistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 280 file/6.812 test → 282 file/6.815 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 280 file/6.812 test → 282 file/6.815 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Test mirati 2 file/3 test verdi prima dei gate, nessun retry, nessun server avviato.
@@ -174,11 +174,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 15 — core: slicer di tabelle e pivot, dati e filtri, controlli DOM, stili e manager (14 classi, 4 enum dei namespace Sheets.Slicers e Spread.Slicers). JSDoc originali, limiti effettivi, innesto nei tipi e inventario test; le classi del namespace Pivot verranno trattate separatamente. Baseline: core 282 file/6.815 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessun cambio di firma o comportamento.
   - Esito: 18 simboli B11 documentati (14 classi, 4 enum), 13 moduli di libreria modificati solo nei commenti. Precisati indici, filtri, anteprime, eventi, layout, limitazioni di DOM e rendering degli stili. 231 JSDoc in ciascuna dichiarazione ESM/CJS, AST invariato. Tutti i simboli già coperti da test comportamentali; aggiunto 1 file/1 test documentale, nessun test esistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0 (ripetuta per includere le precisazioni finali dei commenti sui bordi).
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 282 file/6.815 test → 283 file/6.816 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0 (ripetuta per includere le precisazioni finali dei commenti sui bordi).
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 282 file/6.815 test → 283 file/6.816 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei gate falliti, nessun server avviato.
@@ -186,11 +186,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 16 — core: GC.Data (DataManager, Table, View e 3 enum). JSDoc originali, vincoli di caricamento, indici, relazione, filtro, modifiche locali/remote e metadati di stato; innesto nei tipi e test mancanti. TableSheet resta per una tranche dedicata. Baseline: core 283 file/6.816 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: documentati 6 simboli B11 (3 classi, 3 enum), 5 moduli di libreria modificati solo nei commenti. Precisati caricamento e cache, relazioni, indici nominali, posizione nella view vs tabella, modifiche e limiti del batch remoto, metadati di stile. 237 JSDoc dichiarativi nelle due forme pubblicate ESM/CJS, AST identico. Nuovi 2 file/2 test, nessun test preesistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0 (ripetuta dopo precisazioni finali dei commenti).
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 283 file/6.816 test → 285 file/6.818 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0 (ripetuta dopo precisazioni finali dei commenti).
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 283 file/6.816 test → 285 file/6.818 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei gate falliti, nessun server avviato.
@@ -198,11 +198,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 17 — core: TableSheet, TableSheetPanel, BuiltInRowActions e 6 enum (4 del namespace TableSheet, GroupSort e Sheets.RowColumnStates). JSDoc originali, vincoli della vista e dei gruppi, limiti di layout e azioni, innesto nei tipi e test mancanti. Baseline: core 285 file/6.818 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 9 simboli B11 documentati (3 classi, 6 enum), 4 moduli di libreria modificati soltanto nei commenti. Precisati indici, binding, gerarchie, gruppi, filtri, opzioni e lifecycle del pannello, limiti delle azioni e dei codici enum. 246 JSDoc in ciascuna dichiarazione ESM/CJS, AST identico. Nuovi 2 file/4 test; nessun test preesistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0 al retry; primo tentativo TS18048 nel nuovo test sul valore opzionale di getColumnWidth, aggiunto controllo esplicito che fallisce se assente.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 285 file/6.818 test → 287 file/6.822 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0 al retry; primo tentativo TS18048 nel nuovo test sul valore opzionale di getColumnWidth, aggiunto controllo esplicito che fallisce se assente.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 285 file/6.818 test → 287 file/6.822 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Test mirati 2 file/4 test verdi prima dei gate; nessun server avviato.
@@ -210,11 +210,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 18 — core: le 10 classi Pivot (tabella, manager, viste, pannello, temi/stili e slicer pivot/timeline). JSDoc originali, coordinate, lifecycle, effetti sul foglio e limiti effettivi; innesto nel contratto e inventario test. I 26 enum Pivot restano per una tranche dedicata. Baseline: core 287 file/6.822 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 10 classi B11 documentate, 26 moduli di libreria modificati soltanto nei commenti. Precisati coordinate, aggiornamento delle celle, lifecycle, configurazioni delle viste e limiti effettivi di filtri, calcoli, stili e connessioni. JSDoc pubblicati nelle dichiarazioni ESM/CJS (256 ciascuna), confronto AST identico. Un nuovo test documentale; le dieci classi erano già coperte da test comportamentali. Nessun test esistente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 287 file/6.822 test → 288 file/6.823 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 287 file/6.822 test → 288 file/6.823 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry di gate falliti, nessun server avviato.
@@ -222,11 +222,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 19 — core: i 26 enum GC.Pivot e GC.Spread.Pivot (filtri, aggregazioni, raggruppamenti, layout, pannello e aree). JSDoc originali, limiti effettivi e innesto nel contratto; inventario test e nuovi test per i codici non esercitati. Baseline: core 288 file/6.823 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: documentati tutti i 26 enum B11 del namespace Pivot, in un solo catalogo di libreria modificato esclusivamente nei commenti. Precisati supporto e limiti di raggruppamento, filtri (incluso il limite bottom del layout), trasformazioni, aree e opzioni. 282 JSDoc dichiarativi in ESM/CJS, AST invariato. Tre nuovi file/7 test, nessun test precedente modificato.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 288 file/6.823 test → 291 file/6.830 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 288 file/6.823 test → 291 file/6.830 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei gate completi, nessun server avviato. I due lanci mirati durante la scrittura dei nuovi test hanno evidenziato gli offset del report, la necessità di collocare il campo raggruppato e impostare un tema esplicito, e il limite bottom del layout; i nuovi test caratterizzano il codice reale, senza cambiare codice funzionale o test preesistenti.
@@ -234,11 +234,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 20 — core: API di calcolo e funzioni personalizzate (23 simboli B11 nei namespace CalcEngine e modalità di calcolo). JSDoc originali, vincoli e limiti effettivi, propagazione nel contratto, inventario e nuovi test per lacune. Baseline: core 291 file/6.830 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 23 simboli B11 documentati (6 classi, 5 enum, 12 funzioni), 14 moduli di libreria modificati solo nei commenti. Esplicitati coordinate, maschere, binding, errori, modalità e limiti delle API async e goal seek. Aggiunti 2 file/3 test; nessun test esistente modificato; AST del contratto e della libreria invariato. Residuo inventario B11 (classi/enum/funzioni): 72 classi, 112 enum, 4 funzioni.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 291 file/6.830 test → 293 file/6.833 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 291 file/6.830 test → 293 file/6.833 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei gate completi, nessun server avviato. Il primo lancio mirato dei nuovi test ha evidenziato il limite regular in modalità manuale, descritto nel ledger; la caratterizzazione verifica ora regular e minimal.
@@ -246,11 +246,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 21 — core: modelli di report, template di celle e scenari (5 classi B11). JSDoc originali, esempi dei manager, limiti di espansione, write-back, memorizzazione, lifecycle e cattura dei valori; innesto nel contratto e inventario test. Baseline: core 293 file/6.833 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 5 classi documentate (5 moduli di libreria modificati solo nei commenti); JSDoc dichiarativi nelle forme ESM/CJS, AST della libreria e del contratto invariato. Precisati i limiti di layout, generazione, modifica e paginazione dei report, applicazione dei template, attivazione/cattura degli scenari e refresh del pannello. Aggiunti 2 file/3 test; nessun test esistente modificato. Residuo inventario B11: 67 classi, 112 enum, 4 funzioni.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 293 file/6.833 test → 295 file/6.836 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 293 file/6.833 test → 295 file/6.836 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato; build ripetuta dopo il completamento dei commenti.
@@ -258,11 +258,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 22 — core: stampa e font PDF (3 classi, 5 enum B11), opzioni di paginazione, unità, limiti della resa e innesto nel contratto. Baseline: core 295 file/6.836 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 8 simboli B11 (3 classi e 5 enum) e 3 classi runtime documentati; 8 moduli di libreria modificati soltanto nei commenti. 318 JSDoc nelle dichiarazioni ESM/CJS, confronto AST senza commenti identico a HEAD per la libreria e al contratto generato per i tipi. Esplicitati unità, indici e limiti di paginazione, opzioni solo memorizzate, filtro dei fogli e differenze tra PDF e stampa browser. Aggiunti 2 file/4 test, nessun test esistente modificato. Residuo inventario B11: 64 classi, 107 enum, 4 funzioni.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 295 file/6.836 test → 297 file/6.840 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 295 file/6.836 test → 297 file/6.840 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei test, nessun server avviato; build/typecheck ripetuti dopo la precisazione documentale del filtro fogli.
@@ -270,11 +270,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 23 — core: sparklines classiche e formula (27 classi e 4 enum B11). JSDoc originali, limiti di rendering, gruppi, registrazione delle estensioni e configurazioni; innesto nel contratto e test mirati per gli enum non esercitati. Baseline: core 297 file/6.840 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 31 simboli B11 (27 classi e 4 enum), 7 moduli di libreria modificati soltanto nei commenti. 349 JSDoc nelle dichiarazioni ESM/CJS; confronto AST senza commenti identico al sorgente HEAD per la libreria e al contratto generato per i tipi. Chiariti i limiti di ancoraggio, serie, date, gruppi, record formula e rendering delle estensioni. Due nuovi file/3 test; nessun test esistente modificato. Residuo inventario B11: 37 classi, 103 enum, 4 funzioni.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 297 file/6.840 test → 299 file/6.843 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 297 file/6.840 test → 299 file/6.843 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato; lancio mirato dei 3 nuovi test verde prima dei gate.
@@ -282,11 +282,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 24 — core: DataCharts (3 classi e 27 enum B11). JSDoc originali su configurazione, binding, coordinate, ciclo di vita e limiti dei painter/pannello; test di binding, persistenza delle opzioni non rese e innesto nel contratto. Baseline: core 299 file/6.843 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessun cambio di firma o comportamento.
   - Esito: 30 simboli B11 documentati (3 classi, 27 enum), 4 moduli di libreria modificati soltanto nei commenti; 379 JSDoc nelle dichiarazioni ESM/CJS, confronto AST invariato. Chiariti l'uso dei dati, gli ancoraggi e gli offset, la sostituzione della configurazione, i limiti del canvas e dell'inspector; testate le opzioni supportate e la persistenza di quelle non rese. 2 nuovi file/4 test, nessun test preesistente modificato. Residuo inventario B11: 34 classi, 76 enum, 4 funzioni.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 299 file/6.843 test → 301 file/6.847 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 299 file/6.843 test → 301 file/6.847 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato; lancio mirato dei 4 nuovi test verde prima dei gate.
@@ -294,11 +294,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 25 — core: namespace GanttSheet (16 classi, 4 enum), pianificazione, calendario, binding e configurazione canvas. JSDoc originali, limiti effettivi, innesto nel contratto e test degli enum mancanti. Baseline: core 301 file/6.847 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 20 simboli B11 documentati (16 classi e 4 enum), 11 moduli di libreria modificati soltanto nei commenti; 399 JSDoc nelle dichiarazioni ESM/CJS con AST invariato. Precisati intervalli di lavoro, numerazione, scheduling e deferral, binding e limiti del canvas e dello zoom. 2 nuovi file/3 test; nessun test preesistente modificato. Esempio Project compilato contro l'entry point pubblicato. Residuo inventario B11: 18 classi, 72 enum, 4 funzioni.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0 (ripetuto dopo le ultime rifiniture ai commenti, exit 0).
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 301 file/6.847 test → 303 file/6.850 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0 (ripetuto dopo le ultime rifiniture ai commenti, exit 0).
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 301 file/6.847 test → 303 file/6.850 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Lancio mirato iniziale: 2 test verdi, 1 nuovo test documentale fallito per JSDoc Calendar associato per errore a CalendarSettings; corretto il commento, retry dei 3 nuovi test verde. Nessun retry delle suite esistenti, nessun server avviato.
@@ -306,11 +306,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 26 — core: metadati workbook (CustomDocPropsManager, SheetTabStyleManager) ed enum di navigazione/layout, intestazioni, selezione e ridimensionamento (17 enum B11). JSDoc originali, limiti effettivi, innesto nel contratto e test mancanti. Baseline: core 303 file/6.850 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessun cambio di firma o comportamento.
   - Esito: 19 simboli B11 (2 classi e 17 enum), 3 moduli di libreria modificati solo nei commenti; 418 JSDoc in ESM/CJS con AST invariato. Documentati i metadati e le preferenze UI, distinguendo i comportamenti parziali e non applicati. 2 nuovi file/5 test; nessun test preesistente modificato. Residuo inventario B11: 16 classi, 55 enum, 4 funzioni.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0 (ripetuto dopo rifinitura JSDoc, exit 0).
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0; primo tentativo TS2554 nel nuovo test (costruttore Worksheet con 3 argomenti), corretto usando setRowCount/setColumnCount senza toccare test esistenti.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 303 file/6.850 test → 305 file/6.855 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0 (ripetuto dopo rifinitura JSDoc, exit 0).
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0; primo tentativo TS2554 nel nuovo test (costruttore Worksheet con 3 argomenti), corretto usando setRowCount/setColumnCount senza toccare test esistenti.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 303 file/6.850 test → 305 file/6.855 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Lancio mirato iniziale: 5 test verdi; nessun retry delle suite esistenti, nessun server avviato.
@@ -318,11 +318,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 27 — core: 14 enum di stile, allineamento, posizione di scorrimento, decorazioni e target hyperlink. JSDoc originali, distinzione tra rendering effettivo e codici di solo contratto, innesto nei tipi e test mirati. Baseline: core 305 file/6.855 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 14 enum B11 documentati, catalogo enum modificato soltanto nei commenti; 432 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico. Chiariti allineamento, pattern, bordi, decorazioni, direzione, navigazione, contesto hyperlink e limiti dei codici non interpretati dal painter. Due nuovi file/5 test; nessun test esistente modificato. Residuo inventario B11: 16 classi, 41 enum, 4 funzioni.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 305 file/6.855 test → 307 file/6.860 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 305 file/6.855 test → 307 file/6.860 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Lancio mirato iniziale: 5 test verdi; nessun retry e nessun server avviato.
@@ -330,11 +330,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 28 — core: 14 enum per clipboard, modifiche di intervalli, stato delle celle e notazione dei riferimenti. JSDoc originali, limiti effettivi, innesto nel contratto, inventario e nuovi test per le lacune. Baseline: core 307 file/6.860 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Coverage API prima: 207/207 classi, 1.796/1.796 metodi, 252/252 enum, 1.369/1.369 dichiarazioni. Nessuna modifica di firma o comportamento.
   - Esito: documentati 14 enum B11, catalogo enum modificato soltanto nei commenti; 446 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico. Chiariti maschere, copy/cut/reset, paste all e percorso separato per paste special, tracking senza revert, bounding range e codici senza dispatch. Aggiunti tre file/5 test; nessun test preesistente modificato. Residuo B11: 16 classi, 27 enum, 4 funzioni.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 307 file/6.860 test → 310 file/6.865 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 307 file/6.860 test → 310 file/6.865 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo, classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Lancio mirato iniziale: 5 test verdi; nessun retry, nessun server avviato.
@@ -342,11 +342,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 29 — core: collaborazione offline, integrazione I/O e lookup di tipi legacy (1 classe, 6 enum, 3 funzioni B11). JSDoc originali, limiti di replay, permessi non applicati, parser opzionale, codici di formato e lookup; innesto nel contratto e test mancanti. Baseline: core 310 file/6.865 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 10 simboli documentati, sei moduli di libreria modificati soltanto nei commenti; 456 JSDoc in ciascuna dichiarazione ESM/CJS, confronto AST identico. Chiariti i limiti della collaborazione locale (solo replay di valori, permessi non applicati, nessuna sincronizzazione), del parser opzionale, della cache font e del lookup globale. Aggiunti due file/4 test, nessun test esistente modificato. Residuo B11: 15 classi, 21 enum, 1 funzione (Barcode e Charts, dichiarati nel core ma forniti dagli add-on).
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 310 file/6.865 test → 312 file/6.869 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 310 file/6.865 test → 312 file/6.869 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Lancio mirato: nuovo test documentale inizialmente fallito sulla ricerca di getTypeFromString; estesa l'estrazione alle proprietà funzione annidate, retry 4/4 passati. Nessun retry dei gate completi e nessun server avviato.
@@ -354,11 +354,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 30 — core: le undici classi Barcode e la base runtime comune. JSDoc originali sui costruttori generati, separazione fra disponibilità delle classi nel core e registrazione delle formule tramite add-on, limiti dei renderer e validazione; pubblicazione dei commenti senza modificare le firme. Baseline: core 312 file/6.869 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. I 26 simboli Charts restano per la tranche seguente.
   - Esito: 11 simboli dell'inventario e BarcodeBase runtime documentati in due moduli di libreria, AST identici. Chiariti i limiti effettivi di validazione, rendering e attivazione delle formule. Aggiunto un test di pubblicazione JSDoc; tutti i costruttori erano già esercitati da barcode46.test.ts. Nessun test esistente modificato. Residuo B11: 4 classi, 21 enum e 1 funzione nel namespace Charts.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 312 file/6.869 test → 313 file/6.870 test passati, 1 file/test skip preesistente invariato; performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 312 file/6.869 test → 313 file/6.870 test passati, 1 file/test skip preesistente invariato; performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
@@ -366,11 +366,11 @@ Branch `align/docs`, perimetro esclusivo `packages/spread-sheets` (risposta supe
 - [x] Tranche 31 — core: namespace Charts (4 classi, 21 enum, 1 funzione). JSDoc originali, limiti di rendering e gestione serie, innesto nel contratto e test degli enum mancanti. Baseline: core 313 file/6.870 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Nessuna modifica di firma o comportamento.
   - Esito: 26 simboli B11 documentati, 6 moduli di libreria modificati solo nei commenti. Chiariti limiti di rendering, modifiche delle serie, orientamento e valori mancanti; 2 nuovi file/7 test, nessun test esistente modificato. Inventario finale: 493/493 classi, enum e funzioni B11 mappati, nessun nome qualificato mancante o duplicato; i 7 export del barrel e tutti i 493 simboli hanno almeno un riferimento a test nel registro.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0 al retry; primo tentativo fermato nel finalize per il percorso dell'enum AxisCrossPoint senza prefisso GC, corretto il nome qualificato nell'estrattore della tranche.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 313 file/6.870 test → 315 file/6.877 test passati, 1 file/test skip preesistente invariato; performance incluse. Test mirati: 2 file/7 test, tutti verdi.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0 al retry; primo tentativo fermato nel finalize per il percorso dell'enum AxisCrossPoint senza prefisso GC, corretto il nome qualificato nell'estrattore della tranche.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 313 file/6.870 test → 315 file/6.877 test passati, 1 file/test skip preesistente invariato; performance incluse. Test mirati: 2 file/7 test, tutti verdi.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0 prima e dopo; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato), report root invariato.
     - `git diff --check`: exit 0. Nessun server avviato.
@@ -997,14 +997,14 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] Tranche unica — skill consumer del core e pack: setup senza peer, lifecycle canvas, uso delle API reali, formati/indici/batch, serializzazione e integrazione con wrapper/add-on/I/O; Failure Modes con esempi verificati. Solo documentazione e campo `files` del manifest, nessuna modifica a runtime, tipi o export. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 125/1.106; compat 4/255. Confronto del pack prima/dopo.
   - Esito: aggiunta `packages/spread-sheets/skills/spread-sheets/SKILL.md` con frontmatter, setup/lifecycle, API principali, tre Failure Modes, batch, JSON, I/O, barcode, peer e provider React; terminologia neutra secondo la risposta del supervisore. Inclusa `skills` nel solo campo `files`; nessun cambio di tipi, comportamento, export, dipendenze o versione.
   - Verifiche sequenziali:
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente immutato (performance incluse).
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test prima e dopo.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test prima e dopo.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente immutato (performance incluse).
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 125 file/1.106 test prima e dopo.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test prima e dopo.
     - `npm run lint`: exit 0.
     - Compilazione dei 7 esempi TS/TSX estratti dalla skill, con TypeScript 6.0.3 strict, `skipLibCheck: false`, risoluzione Bundler, JSX React e tipi `vite/client`: exit 0, fixture temporanee rimosse. Al primo tentativo senza tipi Vite il solo import CSS segnalava TS2882; esplicitato il requisito Vite nella guida, nessuna modifica a configurazioni o gate.
-    - `npm pack --dry-run --json -w @opensheets/spread-sheets`: exit 0 prima/dopo; 23 → 24 file, 12.153.165 → 12.160.380 byte unpacked. Unica aggiunta: `skills/spread-sheets/SKILL.md` (7.201 byte); manifest +14 byte per `files`. Tutti gli altri path, dimensioni e mode identici; manifest confrontato strutturalmente, unico campo cambiato `files`.
+    - `npm pack --dry-run --json -w @sheetsmith/spread-sheets`: exit 0 prima/dopo; 23 → 24 file, 12.153.165 → 12.160.380 byte unpacked. Unica aggiunta: `skills/spread-sheets/SKILL.md` (7.201 byte); manifest +14 byte per `files`. Tutti gli altri path, dimensioni e mode identici; manifest confrontato strutturalmente, unico campo cambiato `files`.
     - `git diff --check`: exit 0. Nessun retry delle suite, nessun server avviato, nessun test modificato.
   - File maggiori di codice rimasti, invariati (eccezioni STD-07): worksheet.ts 1.471, workbook.ts 884, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518. Cataloghi di dati esclusi; nessuna nuova eccezione dimensionale.
 - [x] AGT-02 concluso per il core: skill presente nell'artefatto npm, esempi compilati e gate verdi.
@@ -1014,11 +1014,11 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] Ripasso 1 — ingresso nel core (tranche STD-11 n. 1): README, sette export del barrel, primitive e JSDoc dei membri Workbook/Worksheet/CellRange. Solo documentazione, nessuna modifica a firme o comportamento. Baseline sul ramo integrato: core 315 file/6.877 test passati + 1 skip preesistente, Designer 202/1.451 (piano, STD-05), compat 4/255. I due JSDoc di classe Workbook/Worksheet sono vincolati a frasi inglesi letterali in `contract-docs.test.ts`: restano temporaneamente invariati in attesa della decisione richiesta sotto; non si aggira il gate. Skill e aree successive da ripassare nelle prossime tranche.
   - Esito: README italiano secondo i riferimenti tofu/bento/guacamole, con titolo `spread-sheets`, quick start con percorso CSS reale, catalogo, contratti e migrazione. Tradotti i JSDoc dei sette export del barrel, delle primitive e dei membri introdotti nella tranche 1 (12 sorgenti, 3.175 righe); tag tipizzati ed esempi per le funzioni del barrel. Nessuna firma o comportamento modificati: confronto AST senza commenti identico per tutti i 12 file; nessuna nuova eccezione dimensionale. I due commenti di classe Workbook/Worksheet restano da tradurre per il vincolo documentale descritto sotto.
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test, invariati rispetto al ramo integrato.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test, invariati rispetto al ramo integrato.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - Compilazione strict degli esempi README e JSDoc del barrel con tipi pubblicati per GC/Spread/Data/Pivot, e in sorgente per i tre helper solo runtime: exit 0. Al primo tentativo questi ultimi non risultavano dichiarati nel pacchetto, come già registrato in docs-exceptions.md; la fixture in sorgente richiede inoltre i tipi ambientali Node (esplicitati nella verifica). Fixture temporanee rimosse, configurazioni e tipi invariati.
@@ -1028,11 +1028,11 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] Ripasso 2 — formattazione, culture e temi (tranche STD-11 n. 2): 11 sorgenti (718 righe), JSDoc di classi, gallerie e membri non ovvi secondo lo stile aziendale. Solo commenti, firme e comportamento invariati. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255. Le descrizioni di dichiarazione di FormatterBase e ThemeColors sono vincolate a stringhe inglesi in `formatting-contract-docs.test.ts`: restano invariate in attesa del supervisore, come il residuo del ripasso 1.
   - Esito: tradotti i JSDoc di 9 dichiarazioni pubbliche su 11, dei membri di formattazione, culture, temi e manager introdotti nella tranche 2, nonché della mappa documentale. Conservati contenuto, esempi e limitazioni; aggiunti tipi nei tag `@param`/`@returns` e `@throws` per gli errori effettivi. Confronto AST senza commenti identico per tutti i 12 file TypeScript (11 sorgenti e 1 mappa), nessuna firma o comportamento modificati. Nessuna nuova eccezione dimensionale (formatter-base.ts già esentato, 104 righe).
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun test modificato, nessun retry delle suite, nessun server avviato.
@@ -1041,11 +1041,11 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] Ripasso 3 — comandi, storico undo/redo, transazioni, eventi e identità utente (tranche STD-11 n. 3). Traduzione dei JSDoc originali e delle mappe documentali; solo commenti, firme e comportamento invariati. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255. I quattro commenti di dichiarazione vincolati alle stringhe inglesi di `command-contract-docs.test.ts` restano temporaneamente invariati in attesa della decisione del supervisore.
   - Esito: tradotti i JSDoc di 5 dichiarazioni pubbliche su 9, dei membri del dispatch, dello storico, della selezione interattiva e dell'identità utente, nonché dei due helper documentali. Conservati esempi, contenuto e limiti; tipi aggiunti nei tag `@param` e `@returns`. Confronto AST senza commenti identico per tutti i 7 file TypeScript (5 sorgenti, 2 script); nessuna firma o comportamento modificati. Eccezione esclusivamente documentale per command-manager.ts (100 → 101 righe), user-manager.ts già esentato (117 → 118).
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun test modificato, nessun retry delle suite, nessun server avviato.
@@ -1054,11 +1054,11 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] Ripasso residui 1–3 — completare gli otto JSDoc di dichiarazione rimasti in inglese (Workbook, Worksheet, FormatterBase, ThemeColors, Key, startTransaction, CommonEvents ed Events) e tradurre le sole otto stringhe attese nei tre test documentali, come autorizzato dal supervisore il 2026-12-05 alle 00:50. Tranche coerente dedicata alla chiusura del vincolo comune; nessun cambio di firma, comportamento, selettore o struttura dei test. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255.
   - Esito: tutti gli otto JSDoc residui tradotti, mantenendo esempi, limiti e tag di contratto (parametri tipizzati per startTransaction). Confronto AST senza commenti identico per gli 8 sorgenti; righe invariate, nessuna nuova eccezione dimensionale. Aggiornate esclusivamente le stringhe letterali attese autorizzate: `contract-docs.test.ts` (2), `formatting-contract-docs.test.ts` (2), `command-contract-docs.test.ts` (4). Verificato che le altre righe dei tre file siano identiche; numero di test, selettori, verifiche di presenza/contenuto e AST invariati. Dettagli nel test ledger.
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry delle suite, nessun server avviato.
@@ -1066,11 +1066,11 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] Ripasso 4 — validazione dati e condizioni condivise (tranche STD-11 n. 4): traduzione dei JSDoc dei 23 simboli, dei membri non ovvi e della mappa documentale; adeguamento delle tre sole stringhe attese in `validation-contract-docs.test.ts` secondo la decisione delle 00:50. Solo documentazione, nessuna modifica di firma o comportamento. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255.
   - Esito: tradotti i JSDoc dei 23 simboli pubblici (2 classi, 7 factory e 14 enum), dei membri non ovvi e della mappa documentale, conservando esempi, limiti e significato (relazioni OR, notBetween, uniqueCondition e codici di esito non gestiti). Tag `@param` e `@returns` tipizzati per le sette factory. Confronto AST senza commenti identico per tutti i 7 file TypeScript (6 sorgenti e 1 mappa); nessuna modifica a firme o comportamento. Tradotte le sole 3 attese letterali di `validation-contract-docs.test.ts`, tutte le altre righe identiche; dettagli nel test ledger. Nessuna nuova eccezione dimensionale: conditions.ts 216 righe e default-data-validator.ts 202 già esentati; il catalogo enum resta invariato nelle dimensioni (3.979 righe).
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry delle suite, nessun server avviato.
@@ -1078,11 +1078,11 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] Ripasso 5 — formattazione condizionale, regole e visualizzazioni (tranche STD-11 n. 5): traduzione dei JSDoc dei 20 simboli B11, degli 8 helper runtime, dei membri non ovvi e della mappa documentale; traduzione delle sole tre attese letterali di `conditional-formatting-contract-docs.test.ts` secondo la decisione delle 00:50. Solo documentazione, firme e comportamento invariati. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255.
   - Esito: tradotti i JSDoc dei 20 simboli B11 (10 classi, 10 enum) e degli 8 helper runtime, dei membri delle regole e della mappa documentale, preservando esempi, limiti di valutazione e rendering, priorità e serializzazione. Tag `@param` e `@returns` tipizzati nei quattro helper di normalizzazione e validazione. Confronto AST senza commenti identico per 13 file TypeScript (12 sorgenti e 1 mappa); firme e comportamento invariati. Tradotte le sole 3 attese letterali di `conditional-formatting-contract-docs.test.ts`, tutte le altre righe identiche; dettagli nel test ledger. Eccezione esclusivamente documentale per cf-sparkline-helpers.ts (94 → 113 righe); gli altri file conservano le dimensioni precedenti.
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry delle suite, nessun server avviato.
@@ -1090,11 +1090,11 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] Ripasso 6–8 — filtri, outline, tabelle, binding, note e conversazioni (tranche STD-11 6–8): traduzione dei JSDoc originali e delle mappe documentali, sole attese letterali autorizzate dei test documentali. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255. Nessun cambio di firma o comportamento.
   - Esito: tradotti i JSDoc dei 30 simboli B11 (21 classi e 9 enum), dei membri non ovvi, delle 17 azioni/helper/enum runtime associati e delle tre mappe documentali. Conservati esempi, indici assoluti/relativi, vincoli di binding, visibilità, eventi, serializzazione, undo e limiti parziali/non implementati. Aggiunti tag tipizzati per parametri e ritorni degli helper di conversione e tag di errore per binding e provider. Confronto AST senza commenti identico per 33 file TypeScript (30 sorgenti, 3 mappe; 2.912 righe di sorgente escluse le 3.979 del catalogo enum). Tradotte soltanto 6 attese letterali (2 ciascuna) nei tre test documentali di filtri/outline, tabelle/binding e commenti; tutte le altre righe identiche, dettagli nel test ledger. Nessuna firma o comportamento modificati e nessuna nuova eccezione dimensionale (data-range-manager.ts già esentato, 122 → 126 righe).
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
-    - `npm run build -w @opensheets/spread-sheets`: exit 0.
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry delle suite, nessun server avviato.
@@ -1102,11 +1102,11 @@ Tranche 31: `scripts/chart-contract-docs.ts` aggiunge i 26 nomi qualificati Char
 - [x] Ripasso 9–11 — tipi e stati di cella, accessori e maschere, oggetti flottanti e classi Shapes: traduzione dei JSDoc delle tre aree e delle mappe documentali, sole attese letterali autorizzate dei test documentali. Baseline: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255. Solo documentazione, nessun cambio di firma o comportamento.
   - Esito: tradotti i JSDoc dei 57 simboli B11 (29 classi, 25 enum, 3 funzioni), di Picture runtime, dei membri non ovvi, dei sei accessor CellRange e delle tre mappe documentali. Conservati esempi, unità, indici, limiti di rendering e interazione, serializzazione, ancoraggi, raggruppamenti e formule. Aggiunti i tipi dei parametri e dei ritorni delle funzioni InputMask. Confronto AST senza commenti identico per 35 file TypeScript (32 sorgenti, 3 mappe; 2.966 righe di sorgente escluse le 3.979 del catalogo enum). Tradotte soltanto 8 attese letterali nei tre test documentali (3 tipi di cella, 2 accessori/maschere, 3 oggetti grafici), dettagli nel test ledger; tutte le altre righe identiche. Nessuna nuova eccezione dimensionale.
   - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
-    - `npm run build -w @opensheets/spread-sheets`: exit 0 (ripetuta dopo le ultime precisazioni documentali).
-    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
-    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
-    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
-    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run build -w @sheetsmith/spread-sheets`: exit 0 (ripetuta dopo le ultime precisazioni documentali).
+    - `npm run typecheck -w @sheetsmith/spread-sheets`: exit 0.
+    - `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
     - `npm run lint`: exit 0.
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry delle suite, nessun server avviato.

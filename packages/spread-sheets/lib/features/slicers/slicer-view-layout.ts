@@ -58,7 +58,7 @@ function slicerLayer(view: WorkbookRenderer): HTMLElement {
   let layer = holder.__slicerLayer;
   if (layer && layer.isConnected) return layer;
   layer = document.createElement('div');
-  layer.className = 'opensheets-slicer-layer';
+  layer.className = 'sheetsmith-slicer-layer';
   view.root.append(layer);
   holder.__slicerLayer = layer;
   return layer;

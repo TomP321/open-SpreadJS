@@ -22,7 +22,7 @@ Puoi utilizzarla direttamente in TypeScript, in React oppure tramite script tag.
 Se ti serve solo il core:
 
 ```bash
-npm install @opensheets/spread-sheets
+npm install @sheetsmith/spread-sheets
 ```
 
 Se stai migrando un'applicazione esistente, puoi mantenere i nomi dei pacchetti che
@@ -32,12 +32,12 @@ con il nome completo del pacchetto di riferimento avente lo stesso suffisso.
 ```json
 {
   "dependencies": {
-    "<spread-sheets esistente>": "npm:@opensheets/spread-sheets@^0.1.0",
-    "<spread-sheets-react esistente>": "npm:@opensheets/spread-sheets-react@^0.1.0",
-    "<spread-sheets-io esistente>": "npm:@opensheets/spread-sheets-io@^0.1.0",
-    "<spread-sheets-designer esistente>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
-    "<spread-sheets-designer-react esistente>": "npm:@opensheets/spread-sheets-designer-react@^0.1.0",
-    "<spread-sheets-designer-resources-en esistente>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0"
+    "<spread-sheets esistente>": "npm:@sheetsmith/spread-sheets@^0.1.0",
+    "<spread-sheets-react esistente>": "npm:@sheetsmith/spread-sheets-react@^0.1.0",
+    "<spread-sheets-io esistente>": "npm:@sheetsmith/spread-sheets-io@^0.1.0",
+    "<spread-sheets-designer esistente>": "npm:@sheetsmith/spread-sheets-designer@^0.1.0",
+    "<spread-sheets-designer-react esistente>": "npm:@sheetsmith/spread-sheets-designer-react@^0.1.0",
+    "<spread-sheets-designer-resources-en esistente>": "npm:@sheetsmith/spread-sheets-designer-resources-en@^0.1.0"
   }
 }
 ```
@@ -74,9 +74,9 @@ Crea un elemento `<div id="sheet" style="height: 400px"></div>` nella pagina e i
 il workbook:
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import { GC } from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const workbook = new GC.Spread.Sheets.Workbook(document.getElementById('sheet')!);
 const sheet = workbook.getActiveSheet();
@@ -163,24 +163,24 @@ per la localizzazione dell'interfaccia.
 #### SBAGLIATO ❌
 
 ```ts
-import GC from '@opensheets/spread-sheets';
+import GC from '@sheetsmith/spread-sheets';
 ```
 
 #### CORRETTO ✅
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
-// oppure: import * as GC from '@opensheets/spread-sheets';
+import { GC } from '@sheetsmith/spread-sheets';
+// oppure: import * as GC from '@sheetsmith/spread-sheets';
 ```
 
 ### Attivare l'italiano (cultura e formule)
 
 Il componente di riferimento non distribuisce un pacchetto italiano per il core.
-Installa `@opensheets/spread-sheets-resources-it` direttamente (non richiede un
+Installa `@sheetsmith/spread-sheets-resources-it` direttamente (non richiede un
 alias proprio), mantenendo il core condiviso con la sua peer dependency:
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-resources-it
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-resources-it
 ```
 
 L'import delle risorse registra la cultura `it-it` e seleziona la grammatica
@@ -188,7 +188,7 @@ di calcolo italiana; seleziona esplicitamente la cultura dell'interfaccia:
 
 ```ts
 import { GC } from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-resources-it';         // registra la cultura it-it
+import '@sheetsmith/spread-sheets-resources-it';         // registra la cultura it-it
 
 GC.Spread.Common.CultureManager.culture('it-it');
 const wb = new GC.Spread.Sheets.Workbook();
@@ -235,7 +235,7 @@ di sviluppo lanciano un errore o emettono un avviso `NotImplemented`; sono elenc
 I 19 pacchetti pubblicabili sono in versione `0.1.1`. Quelli con un corrispettivo di riferimento si possono installare tramite alias uno-a-uno (vedi
 [docs/MIGRATION.md](docs/MIGRATION.md) § 1 per il blocco completo di alias):
 
-| Nome npm (`@opensheets/…`) | Suffisso del pacchetto di riferimento | Contenuto |
+| Nome npm (`@sheetsmith/…`) | Suffisso del pacchetto di riferimento | Contenuto |
 | --- | --- | --- |
 | `spread-sheets` | `spread-sheets` | core: modello, memorizzazione sparsa, renderer canvas, motore di formule (494 funzioni integrate), eventi, undo |
 | `spread-sheets-react` | `spread-sheets-react` | wrapper `<SpreadSheets>`, `<Worksheet>`, `<Column>` (props del wrapper di riferimento) + UMD script-tag |
@@ -261,7 +261,7 @@ I 19 pacchetti pubblicabili sono in versione `0.1.1`. Quelli con un corrispettiv
 
 Misure storiche, raccolte prima dell’allineamento ad Ant Design e al nuovo bundler, sulla stessa macchina/browser headless con le build di produzione — tabelle complete in [docs/PERFORMANCE.md](docs/PERFORMANCE.md):
 
-| | @opensheets | versione di prova di riferimento 19.2.5 |
+| | @sheetsmith | versione di prova di riferimento 19.2.5 |
 | --- | ---: | ---: |
 | Aprire un foglio virtuale 1.000.000 x 16.384 | **0.3 ms** | 1.164 ms |
 | `setArray` di 200.000 x 20 valori | **6.9 s** | 230 s (33x) |
@@ -299,8 +299,8 @@ utenti italiani.
    `vite-plugin-dts` per i tipi (ESM, CommonJS, bundle script-tag, dichiarazioni e temi);
    compila anche app ed esempi con Vite o con lo script dedicato.
 5. **Verifiche** — esegui i comandi della sezione successiva.
-6. **Prova un esempio** — `npm run dev -w opensheets-example-vite-designer`
-   (oppure i workspace `opensheets-example-vite-core`, `opensheets-example-vite-react`).
+6. **Prova un esempio** — `npm run dev -w sheetsmith-example-vite-designer`
+   (oppure i workspace `sheetsmith-example-vite-core`, `sheetsmith-example-vite-react`).
 
 Una precedente esecuzione su un clone pulito (Linux, Node 20.20, prima della migrazione
 da pnpm 10.34 a npm) aveva impiegato 7 s per installare con cache calda, 188 s per
@@ -352,7 +352,7 @@ PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers npm exec -- playwright install fir
 ### Per agenti AI
 
 - Per chi **consuma** i pacchetti, consulta il README del singolo pacchetto e,
-  dove presenti, le skill pubblicate in `node_modules/@opensheets/<pacchetto>/skills/`:
+  dove presenti, le skill pubblicate in `node_modules/@sheetsmith/<pacchetto>/skills/`:
   contengono i contratti d'uso e gli errori frequenti.
 - Per chi **modifica** il progetto, consulta [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md)
   e le guide locali dei moduli. Le convenzioni Sensei in `.claude/skills/riskapp-*`

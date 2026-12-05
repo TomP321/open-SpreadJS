@@ -15,12 +15,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-languagepackages@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-languagepackages@^0.1.0
 ```
 
 Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-languagepackages esistente>@npm:@opensheets/spread-sheets-languagepackages@^0.1.0"`
-al posto di `@opensheets/spread-sheets-languagepackages`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-languagepackages esistente>@npm:@sheetsmith/spread-sheets-languagepackages@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-languagepackages`, sostituendo il relativo segnaposto.
 
 ## Peer dependencies
 
@@ -42,7 +42,7 @@ l’alias installato (e il nome dell’add-on se hai installato anche il suo ali
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-languagepackages';
+import '@sheetsmith/spread-sheets-languagepackages';
 
 const languages = GC.Spread.CalcEngine.LanguagePackages;
 const previousLanguage = languages.languagePackages();
@@ -107,14 +107,14 @@ l’import di default del core, usa invece un import namespace o nominato.
 
 ```ts
 import GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-languagepackages';
+import '@sheetsmith/spread-sheets-languagepackages';
 ```
 
 #### CORRETTO ✅
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-languagepackages';
+import '@sheetsmith/spread-sheets-languagepackages';
 ```
 
 ## Formati distribuiti
@@ -134,7 +134,7 @@ agli alias installati):
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-languagepackages/dist/<file-prefix>.calcengine.languagepackages.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-languagepackages/dist/<file-prefix>.calcengine.languagepackages.min.js"></script>
 ```
 
 Se manca il globale `GC` l’entry browser lancia un errore di ordine di
@@ -145,9 +145,9 @@ caricamento; se manca il costruttore Workbook emette un avviso.
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-languagepackages
-npm run typecheck -w @opensheets/spread-sheets-languagepackages
-npm test -w @opensheets/spread-sheets-languagepackages -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-languagepackages
+npm run typecheck -w @sheetsmith/spread-sheets-languagepackages
+npm test -w @sheetsmith/spread-sheets-languagepackages -- --maxWorkers=4
 npm run lint
 ```
 

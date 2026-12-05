@@ -25,7 +25,7 @@ export function hostElement(host: HTMLElement | string): HTMLElement {
 /** Our own 14 px icon glyphs (drawn paths, no bitmaps). */
 export function icon(name: 'add' | 'restore' | 'delete' | 'deactivate' | 'up' | 'down' | 'trash'): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('class', 'opensheets-scenario-icon');
+  svg.setAttribute('class', 'sheetsmith-scenario-icon');
   svg.setAttribute('width', '14');
   svg.setAttribute('height', '14');
   svg.setAttribute('viewBox', '0 0 16 16');

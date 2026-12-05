@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { GC } from '@opensheets/spread-sheets';
+import { GC } from '@sheetsmith/spread-sheets';
 import { scenarios, selectScenario } from './index.js';
 it('selects registered scenarios and rejects unknown ones', () => {
   expect(selectScenario(null).name).toBe('values');

@@ -21,7 +21,7 @@ export function filteredThreads(this: PanelState): ThreadedComment[] {
 export function updateFilterUi(this: PanelState): void {
   const kinds: [ThreadedCommentFilterType, HTMLElement | undefined][] = [];
   if (this.dropdown) {
-    const rows = [...this.dropdown.querySelectorAll<HTMLElement>('.opensheets-tc-filter-option')].slice(1);
+    const rows = [...this.dropdown.querySelectorAll<HTMLElement>('.sheetsmith-tc-filter-option')].slice(1);
     kinds.push([ThreadedCommentFilterType.MentionsMe, rows[0]], [ThreadedCommentFilterType.ActiveOnly, rows[1]], [ThreadedCommentFilterType.ResolvedOnly, rows[2]]);
   }
   let active = 0;
@@ -29,7 +29,7 @@ export function updateFilterUi(this: PanelState): void {
     const on = (this.filter & kind) !== 0;
     if (row) {
       row.setAttribute('aria-checked', String(on));
-      const box = row.querySelector('.opensheets-tc-filter-checkbox');
+      const box = row.querySelector('.sheetsmith-tc-filter-checkbox');
       if (box) box.classList.toggle('checked', on);
     }
     if (on) active++;

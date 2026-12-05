@@ -21,7 +21,7 @@ export function install(gc: unknown): boolean {
   // L’host fornisce un namespace non tipizzato: verifica i membri opzionali senza imporre una classe concreta.
   const sheets = (gc as CoreView | null | undefined)?.Spread?.Sheets;
   if (typeof sheets?.Workbook !== 'function') {
-    console.warn('[opensheets/spread-sheets-languagepackages] no OpenSheets core found (GC.Spread.Sheets.Workbook is missing); install the @opensheets core under the @mescius/spread-sheets name, load the languagepackages add-in after it, and the calc-engine language-package layer will be there.');
+    console.warn('[sheetsmith/spread-sheets-languagepackages] no Sheetsmith core found (GC.Spread.Sheets.Workbook is missing); install the @sheetsmith core under the @mescius/spread-sheets name, load the languagepackages add-in after it, and the calc-engine language-package layer will be there.');
     return false;
   }
   return true;

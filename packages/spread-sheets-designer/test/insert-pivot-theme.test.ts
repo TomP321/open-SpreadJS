@@ -92,7 +92,7 @@ describe('insert and pivot surfaces inherit consumer tokens', () => {
     act(() => find('[data-tool=shape]').dispatchEvent(new MouseEvent('pointerdown', {
       bubbles: true, button: 0, clientX: 20, clientY: 30,
     })));
-    const preview = document.querySelector<HTMLElement>('.opensheets-draw-preview')!;
+    const preview = document.querySelector<HTMLElement>('.sheetsmith-draw-preview')!;
     const active = theme.getDesignToken(dark);
     const expected = document.createElement('div').style;
     expected.border = `${active.lineWidth}px dashed ${active.colorPrimary}`;

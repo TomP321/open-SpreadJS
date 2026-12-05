@@ -9,10 +9,10 @@ export function attachRotationHandle(
   selected: boolean,
   allowed: boolean,
 ): void {
-  if (!selected || !allowed) { host.querySelector('.opensheets-shape-rotate')?.remove(); return; }
-  if (host.querySelector('.opensheets-shape-rotate')) return;
+  if (!selected || !allowed) { host.querySelector('.sheetsmith-shape-rotate')?.remove(); return; }
+  if (host.querySelector('.sheetsmith-shape-rotate')) return;
   const knob = document.createElement('div');
-  knob.className = 'opensheets-shape-rotate';
+  knob.className = 'sheetsmith-shape-rotate';
   host.append(knob);
   knob.addEventListener('pointerdown', (event) => {
     event.stopPropagation();

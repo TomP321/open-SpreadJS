@@ -1,7 +1,7 @@
 import { instanceProperties } from '../not-implemented.ts';
 import { NonWorkingTimeStyle, TimescaleTier } from './appearance-styles.ts';
 
-const DEV_NOT_IMPLEMENTED = '[OpenSheets] Not implemented';
+const DEV_NOT_IMPLEMENTED = '[Sheetsmith] Not implemented';
 
 /**
  * Controlla le etichette del calendario e la scala orizzontale del grafico Gantt; lo zoom è relativo a un giorno di 32 pixel.

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as languageAddon from '@opensheets/spread-sheets-languagepackages';
+import * as languageAddon from '@sheetsmith/spread-sheets-languagepackages';
 
 const languages = GC.Spread.CalcEngine.LanguagePackages;
 

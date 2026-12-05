@@ -16,7 +16,7 @@ export const interactionFormulaOverlayMethods = {
     }
     const sheet = edit.sheet, wb = this.view.workbook;
     const { segments, references } = colorFormula(text);
-    const layer = document.createElement('div'); layer.className = 'opensheets-formula-color';
+    const layer = document.createElement('div'); layer.className = 'sheetsmith-formula-color';
     Object.assign(layer.style, { position: 'absolute', zIndex: '4', boxSizing: 'border-box', overflow: 'hidden', whiteSpace: 'pre-wrap', pointerEvents: 'none', left: editor.style.left, top: editor.style.top, width: editor.style.width, height: editor.style.height, font: editor.style.font, textAlign: editor.style.textAlign, background: 'transparent', color: foreColor });
     for (const segment of segments) { const span = document.createElement('span'); span.textContent = segment.text; if (segment.color) span.style.color = segment.color; layer.append(span); }
     this.view.root.append(layer); this.formulaLayer = layer;

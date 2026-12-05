@@ -23,9 +23,9 @@ installare questo workspace nell'applicazione consumer.
 Dalla radice del monorepo:
 
 ```bash
-npm run build -w @opensheets/compat
-npm run typecheck -w @opensheets/compat
-npm test -w @opensheets/compat -- --maxWorkers=4
+npm run build -w @sheetsmith/compat
+npm run typecheck -w @sheetsmith/compat
+npm test -w @sheetsmith/compat -- --maxWorkers=4
 npm run coverage:api
 ```
 

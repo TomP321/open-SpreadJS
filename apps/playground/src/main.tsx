@@ -1,13 +1,13 @@
 import * as React from 'react';
 import { createRoot } from 'react-dom/client';
-import { GC } from '@opensheets/spread-sheets';
-import { SpreadSheets, Worksheet } from '@opensheets/spread-sheets-react';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import { GC } from '@sheetsmith/spread-sheets';
+import { SpreadSheets, Worksheet } from '@sheetsmith/spread-sheets-react';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
 import './style.css';
 
 function App() {
   return <main>
-    <p className="eyebrow">OPENSHEETS</p>
+    <p className="eyebrow">SHEETSMITH</p>
     <h1>Spreadsheet playground</h1>
     <p>Edit cells, select ranges, drag headers to resize, and explore the sheet tabs. Try Ctrl+Z to undo an edit.</p>
     <SpreadSheets hostStyle={{ height: 560, border: '1px solid #d8dce3' }} workbookInitialized={workbook => {

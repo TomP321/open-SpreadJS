@@ -13,7 +13,7 @@ Vedi la [guida alla migrazione](../../docs/MIGRATION.md).
 ```json
 {
   "dependencies": {
-    "<spread-sheets esistente>": "npm:@opensheets/spread-sheets@^0.1.0"
+    "<spread-sheets esistente>": "npm:@sheetsmith/spread-sheets@^0.1.0"
   }
 }
 ```
@@ -58,9 +58,9 @@ Dalla radice del repository:
 ```bash
 npm ci
 npm run build
-npm run build -w opensheets-example-vite-core
-npm run typecheck -w opensheets-example-vite-core
-npm run dev -w opensheets-example-vite-core
+npm run build -w sheetsmith-example-vite-core
+npm run typecheck -w sheetsmith-example-vite-core
+npm run dev -w sheetsmith-example-vite-core
 ```
 
 Nella tua app Vite puoi usare `npm run dev` per lo sviluppo e `npm run build`

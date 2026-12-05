@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to the OpenSheets packages. The format follows
+All notable changes to the Sheetsmith packages. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/); this project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
@@ -13,9 +13,9 @@ All notable changes to the OpenSheets packages. The format follows
 - **BREAKING (STD-05)**: the three Designer CSS entry points now ship the same structural styles, not a light/dark UI palette. Before: `designer.setTheme({ colorBrandBackground: '#217346' })` or importing `<file-prefix>.sheets.designer.dark.min.css` styled the Designer chrome. After: `designer.setConfigProviderTheme({ token: { colorPrimary: '#217346' } })` for the standalone Designer, or `<ConfigProvider theme={{ token: { colorPrimary: '#217346' }, algorithm: theme.darkAlgorithm }}><Designer /></ConfigProvider>` for React. The effective consumer theme takes precedence over the imperative theme, followed by Ant Design defaults; `setTheme(Partial<ITheme> | null)` and `getTheme(): ITheme` retain all historical keys, merge/reset semantics and explicit non-default host CSS overrides for extensions, but none of the legacy color, radius or shadow keys restyles the Ant Design UI. Workbook formatting, canvas theme and CSS filenames are unchanged. See [Designer theme migration](docs/MIGRATION.md#designer-theme-std-05).
 
 
-- Minify CommonJS and add-on script-tag builds while preserving the module API names; leave ESM unminified for safe downstream bundling and tree shaking; mark pure internals and the React module entries as tree-shakeable without dropping registration scripts or CSS. Before → after: `import { GC } from '@opensheets/spread-sheets'`, `require('@opensheets/spread-sheets')`, `import '@opensheets/spread-sheets-io'` and existing CSS/script-tag URLs retain the same interface, with smaller production bundles and no migration. Explicit imports of the React script-tag now preserve its global registration when bundled.
+- Minify CommonJS and add-on script-tag builds while preserving the module API names; leave ESM unminified for safe downstream bundling and tree shaking; mark pure internals and the React module entries as tree-shakeable without dropping registration scripts or CSS. Before → after: `import { GC } from '@sheetsmith/spread-sheets'`, `require('@sheetsmith/spread-sheets')`, `import '@sheetsmith/spread-sheets-io'` and existing CSS/script-tag URLs retain the same interface, with smaller production bundles and no migration. Explicit imports of the React script-tag now preserve its global registration when bundled.
 
-- Build all 19 packages with Vite library mode and vite-plugin-dts instead of tsup. Consumer entry points are unchanged: e.g. `import { GC } from '@opensheets/spread-sheets'`, `require('@opensheets/spread-sheets')`, `import { SpreadSheets } from '@opensheets/spread-sheets-react'`, `import '@opensheets/spread-sheets-io'` and the existing script-tag URLs. Bundle sizes and internal chunk filenames change; no consumer migration is required for the bundler change.
+- Build all 19 packages with Vite library mode and vite-plugin-dts instead of tsup. Consumer entry points are unchanged: e.g. `import { GC } from '@sheetsmith/spread-sheets'`, `require('@sheetsmith/spread-sheets')`, `import { SpreadSheets } from '@sheetsmith/spread-sheets-react'`, `import '@sheetsmith/spread-sheets-io'` and the existing script-tag URLs. Bundle sizes and internal chunk filenames change; no consumer migration is required for the bundler change.
 
 - **BREAKING**: React wrapper peer minimum changes from `react/react-dom >=16.8` to `>=18.3.1`; the workspace uses React and React DOM 19.3.1 and React 19 types. Migration: install at least React and React DOM 18.3.1 together (or 19.3.1 with matching 19.x types). Existing wrapper props and JSX usage are unchanged; script-tag consumers keep React 18.3.1 UMD assets. Both wrappers use the consumer’s React runtime; the standalone Designer keeps its existing isolated bundle without installing another React dependency.
 
@@ -458,7 +458,7 @@ Fixes
 
 ### Added
 
-- `@opensheets/spread-sheets` — framework-agnostic core: Workbook/Worksheet model with
+- `@sheetsmith/spread-sheets` — framework-agnostic core: Workbook/Worksheet model with
   chunked sparse cell storage and Fenwick row/column prefix sums (1,000,000 x 16,384
   virtual sheets), canvas viewport renderer with rAF-coalesced dirty-region repaint,
   full interaction suite (selection, editing, autofill, drag, tabs, resize),
@@ -474,21 +474,21 @@ Fixes
   TableView (partial), print/PDF (`Workbook.savePDF` with embedded TrueType subsets,
   partial), and ESM/CJS/UMD builds plus `styles/<file-prefix>.sheets.css` and the seven
   official theme file names (our own CSS).
-- `@opensheets/spread-sheets-react` — `<SpreadSheets>`, `<Worksheet>`, `<Column>` with
+- `@sheetsmith/spread-sheets-react` — `<SpreadSheets>`, `<Worksheet>`, `<Column>` with
   the official wrapper props; React hosts the canvas only.
-- `@opensheets/spread-sheets-io` — optional IO plugin: XLSX/CSV/SSJSON client-side
+- `@sheetsmith/spread-sheets-io` — optional IO plugin: XLSX/CSV/SSJSON client-side
   import/export (independent OOXML reader/writer, cross-verified against the trial),
   password-protected XLSX basics. SJS `open`/`save` and encrypted OOXML report an
   explicit unsupported callback.
-- `@opensheets/spread-sheets-designer` — the Designer component: ribbon (Home/Insert/
+- `@sheetsmith/spread-sheets-designer` — the Designer component: ribbon (Home/Insert/
   Page Layout/Formulas/Data/Review/View/File + contextual tabs), formula bar, status
   bar, property/outline/format panels, galleries, dialogs (Format Cells, Data
   Validation, Sort, Find & Replace, comments…), context menus, clipboard paste modes,
   config/command/template customization (`DefaultConfig`, `CommandNames`,
   `TemplateNames`, `findControl`), three theme CSS files.
-- `@opensheets/spread-sheets-designer-react` — `<Designer>` React wrapper with the
+- `@sheetsmith/spread-sheets-designer-react` — `<Designer>` React wrapper with the
   official props.
-- `@opensheets/spread-sheets-designer-resources-en` — English UI resources.
+- `@sheetsmith/spread-sheets-designer-resources-en` — English UI resources.
 - Tooling: `pnpm coverage:api` (API-surface report against the official declarations:
   207/207 classes, 1796/1796 methods, 252/252 enums, 1369/1369 declarations),
   `pnpm dropin:check` (installs packed tarballs under the reference aliases and runs

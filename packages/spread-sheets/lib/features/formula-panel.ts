@@ -67,9 +67,9 @@ export class FormulaEditor {
     this.options = { ...options };
     registerControl(this.host, this);
     const panel = document.createElement('div');
-    panel.className = 'opensheets-formula-panel';
+    panel.className = 'sheetsmith-formula-panel';
     const input = document.createElement('textarea');
-    input.className = 'opensheets-formula-panel-input';
+    input.className = 'sheetsmith-formula-panel-input';
     input.spellcheck = false;
     input.setAttribute('role', 'textbox');
     input.setAttribute('aria-label', ltext('controls.formulaPanel', 'Formula panel'));

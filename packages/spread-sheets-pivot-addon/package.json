@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-pivot-addon",
+  "name": "@sheetsmith/spread-sheets-pivot-addon",
   "version": "0.1.1",
-  "description": "OpenSheets pivot tables add-in for the spreadsheet workbook, drop-in for the reference pivot-addon add-in.",
+  "description": "Sheetsmith pivot tables add-in for the spreadsheet workbook, drop-in for the reference pivot-addon add-in.",
   "type": "module",
   "main": "./dist/gc.spread.pivot.pivottables.cjs",
   "module": "./dist/gc.spread.pivot.pivottables.esm.js",
@@ -10,17 +10,17 @@
   "sideEffects": true,
   "keywords": [
     "spread-sheets-pivot-addon",
-    "opensheets-pivot-addon",
+    "sheetsmith-pivot-addon",
     "pivot",
     "pivottables",
     "spread",
     "sheet",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {

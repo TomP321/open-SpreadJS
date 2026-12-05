@@ -112,7 +112,7 @@ export class Workbook {
   declare customTimelineThemes: import('./features/slicers/themes-manager.ts').CustomTimelineThemeManager;
   /**
    * IO add-on members: the trial core exposes `undefined` for these until
-   * the reference `spread-sheets-io` package (ours: `@opensheets/spread-sheets-io`) patches them;
+   * the reference `spread-sheets-io` package (ours: `@sheetsmith/spread-sheets-io`) patches them;
    * `index.ts` installs the `undefined` placeholders, the IO package replaces them.
    */
   declare import: ((file: unknown, successCallback?: (data?: unknown) => void, errorCallback?: (error?: unknown) => void, importOptions?: unknown) => void) | undefined;
@@ -177,8 +177,8 @@ export class Workbook {
       this.host = element;
     } else this.host = host;
     if (this.host) {
-      this.addedHostClass = !this.host.classList.contains('opensheets-host');
-      this.host.classList.add('opensheets-host');
+      this.addedHostClass = !this.host.classList.contains('sheetsmith-host');
+      this.host.classList.add('sheetsmith-host');
       // Trial parity (TASK 53 item 2): the trial marks the host with `gc-no-user-select` and an
       // inline `overflow: visible`; see src/features/host-markers.ts for the measurements.
       attachHostMarkers(this.host);

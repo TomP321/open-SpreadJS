@@ -1,14 +1,14 @@
 ---
 name: spread-sheets
-description: Use when integrating the OpenSheets spreadsheet core in a browser app or headless calculation workflow — workbook lifecycle, cell values and formulas, batch updates, JSON persistence, add-ons and the React wrapper.
+description: Use when integrating the Sheetsmith spreadsheet core in a browser app or headless calculation workflow — workbook lifecycle, cell values and formulas, batch updates, JSON persistence, add-ons and the React wrapper.
 ---
 
-# OpenSheets — motore del foglio di calcolo
+# Sheetsmith — motore del foglio di calcolo
 
 ## Installazione e ciclo di vita
 
-`npm install @opensheets/spread-sheets`. Il core non richiede React, Ant Design
-né altre peer dependencies. Usa gli import per nome: `import { GC } from '@opensheets/spread-sheets'`
+`npm install @sheetsmith/spread-sheets`. Il core non richiede React, Ant Design
+né altre peer dependencies. Usa gli import per nome: `import { GC } from '@sheetsmith/spread-sheets'`
 oppure un import del namespace. Non c'è un default export. Con ESM/CJS importa
 dall'entry point del pacchetto, non dai moduli interni. La build per script tag
 espone `window.GC`.
@@ -20,8 +20,8 @@ Crea un solo workbook per contenitore quando il DOM è disponibile; chiama
 `destroy()` quando rimuovi il contenitore.
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import { GC } from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 export function mountSheet(host: HTMLElement) {
   const workbook = new GC.Spread.Sheets.Workbook(host);
@@ -65,7 +65,7 @@ sheet.setValue(0, 1, '=A1+2');
 
 **Correct:**
 ```ts
-import { GC } from '@opensheets/spread-sheets';
+import { GC } from '@sheetsmith/spread-sheets';
 
 export function updateTotal(sheet: GC.Spread.Sheets.Worksheet) {
   sheet.setValue(0, 0, 3);
@@ -93,7 +93,7 @@ Leggi i risultati dopo aver riattivato il motore di calcolo. Raggruppa solo
 le modifiche alle celle necessarie: non materializzare tutto il foglio virtuale.
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
+import { GC } from '@sheetsmith/spread-sheets';
 
 export function writeRows(workbook: GC.Spread.Sheets.Workbook) {
   const sheet = workbook.getActiveSheet();
@@ -120,7 +120,7 @@ Attendi il completamento del ripristino prima di leggere i fogli e recupera
 nuovamente i riferimenti ai fogli dopo `fromJSON`.
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
+import { GC } from '@sheetsmith/spread-sheets';
 
 export async function restoreCopy(source: GC.Spread.Sheets.Workbook) {
   const target = new GC.Spread.Sheets.Workbook();
@@ -141,7 +141,7 @@ siano già registrate.
 
 **Wrong:**
 ```ts
-import { GC } from '@opensheets/spread-sheets';
+import { GC } from '@sheetsmith/spread-sheets';
 // Manca l'import dell'add-on I/O.
 workbook.import(file, () => workbook.refresh(), console.error, {
   fileType: GC.Spread.Sheets.FileType.excel,
@@ -151,21 +151,21 @@ workbook.import(file, () => workbook.refresh(), console.error, {
 **Correct:**
 
 Installa e importa per side effect il relativo pacchetto
-`@opensheets/spread-sheets-io` o `@opensheets/spread-sheets-barcode`.
+`@sheetsmith/spread-sheets-io` o `@sheetsmith/spread-sheets-barcode`.
 Questi pacchetti risolvono il core tramite il nome della peer dependency
 dichiarata. Se il nome è diverso da quello usato nei tuoi import del core,
 soddisfa la peer con un alias npm in `dependencies` (ad esempio
-`"<nome peer del core>": "npm:@opensheets/spread-sheets@^<versione>"`).
+`"<nome peer del core>": "npm:@sheetsmith/spread-sheets@^<versione>"`).
 Assicurati che il bundler risolva entrambi i nomi allo stesso entry point
 installato del core, non a due istanze separate. I pacchetti corrispondono
 per suffisso: ad esempio il pacchetto I/O di riferimento con suffisso
-`/spread-sheets-io` corrisponde a `@opensheets/spread-sheets-io`. La stessa
+`/spread-sheets-io` corrisponde a `@sheetsmith/spread-sheets-io`. La stessa
 regola vale per gli altri add-on e per il wrapper React. Se usi gli script
 tag, carica prima il core.
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-io';
+import { GC } from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-io';
 
 export function importExcel(workbook: GC.Spread.Sheets.Workbook, file: File) {
   workbook.import(file, () => workbook.refresh(), console.error, {
@@ -175,8 +175,8 @@ export function importExcel(workbook: GC.Spread.Sheets.Workbook, file: File) {
 ```
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets-barcode';
+import { GC } from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets-barcode';
 
 export function writeBarcode(sheet: GC.Spread.Sheets.Worksheet) {
   sheet.setFormula(0, 0, '=BC_CODE39("ABC123")');
@@ -190,7 +190,7 @@ implementati.
 ## Utilizzo con React
 
 Il core è indipendente dal framework. Con React, usa il pacchetto separato
-`@opensheets/spread-sheets-react` (peer: React/React DOM >=18.3.1,
+`@sheetsmith/spread-sheets-react` (peer: React/React DOM >=18.3.1,
 Ant Design ^6.7.2, dayjs ^1.11.23 e il core condiviso). Non istanziare il
 wrapper con `new SpreadSheets(props)` e non creare un secondo workbook nel
 suo contenitore. Usa il callback di inizializzazione del wrapper oppure
@@ -200,8 +200,8 @@ restituisce `null` prima dell'inizializzazione e dopo lo smontaggio.
 Le modifiche alle celle vanno gestite nel workbook, non nello stato React.
 
 ```tsx
-import { SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets } from '@opensheets/spread-sheets-react';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import { SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets } from '@sheetsmith/spread-sheets-react';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 function RefreshButton() {
   const workbook = useSpreadSheets();

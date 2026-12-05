@@ -6,15 +6,15 @@ export function ensureChartElement(receiver: DataChart, view: WorkbookRenderer):
     const state = datachartState(receiver);
     if (!state._element) {
         const element = document.createElement('div');
-        element.className = 'opensheets-floating-object';
+        element.className = 'sheetsmith-floating-object';
         element.tabIndex = 0;
         const content = document.createElement('div');
-        content.className = 'opensheets-floating-content';
+        content.className = 'sheetsmith-floating-content';
         if (state._canvas) content.append(state._canvas);
         element.append(content);
         for (const dir of ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se']) {
             const handle = document.createElement('div');
-            handle.className = `opensheets-floating-handle handle-${dir}`;
+            handle.className = `sheetsmith-floating-handle handle-${dir}`;
             handle.dataset.direction = dir;
             element.append(handle);
         }

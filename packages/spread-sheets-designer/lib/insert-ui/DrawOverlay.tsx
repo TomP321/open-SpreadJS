@@ -32,7 +32,7 @@ export const DrawOverlay: FC = () => {
     event.preventDefault();
     const origin = { x: event.clientX, y: event.clientY };
     const preview = document.createElement('div');
-    preview.className = 'opensheets-draw-preview';
+    preview.className = 'sheetsmith-draw-preview';
     preview.style.position = 'fixed';
     preview.style.border = `${token.lineWidth}px dashed ${token.colorPrimary}`;
     preview.style.background = token.colorFillSecondary;

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as ganttAddon from '@opensheets/spread-sheets-ganttsheet';
+import * as ganttAddon from '@sheetsmith/spread-sheets-ganttsheet';
 
 const { Workbook, SheetType, GanttSheet } = GC.Spread.Sheets;
 

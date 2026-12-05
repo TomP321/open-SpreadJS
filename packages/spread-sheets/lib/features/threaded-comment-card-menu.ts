@@ -6,12 +6,12 @@ export function createCardMenu(this: PanelState, settings: HTMLElement, row: num
   // Card options menu (trial order: Delete Thread, Resolve Thread; the same
   // menu serves active and resolved cards — probe3 resolvedMenuItems).
   const menu = document.createElement('div');
-  menu.className = 'opensheets-tc-menu-items opensheets-tc-menu';
+  menu.className = 'sheetsmith-tc-menu-items sheetsmith-tc-menu';
   menu.setAttribute('role', 'menu');
   menu.setAttribute('aria-label', ctext('optionsMenu', 'Threaded comment options menu'));
   const menuItem = (labelKey: string, fallback: string, glyph: 'close' | 'check', action: () => void): HTMLElement => {
     const rowItem = document.createElement('div');
-    rowItem.className = 'opensheets-tc-menu-item';
+    rowItem.className = 'sheetsmith-tc-menu-item';
     rowItem.setAttribute('role', 'menuitem');
     rowItem.setAttribute('aria-label', ctext(labelKey, fallback));
     rowItem.append(icon(glyph, 16), Object.assign(document.createElement('span'), { textContent: ctext(labelKey, fallback) }));
@@ -34,5 +34,5 @@ export function toggleCardMenu(container: HTMLElement, trigger: HTMLElement, tar
   const open = !target.classList.contains('open');
   target.classList.toggle('open', open);
   trigger.setAttribute('aria-expanded', String(open));
-  for (const other of Array.from(container.querySelectorAll<HTMLElement>('.opensheets-tc-settings'))) if (other !== trigger) other.setAttribute('aria-expanded', 'false');
+  for (const other of Array.from(container.querySelectorAll<HTMLElement>('.sheetsmith-tc-settings'))) if (other !== trigger) other.setAttribute('aria-expanded', 'false');
 }

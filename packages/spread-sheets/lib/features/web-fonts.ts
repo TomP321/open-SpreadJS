@@ -3,7 +3,7 @@
  *
  * The default cell font is "11pt Calibri", the same as the official component. Calibri ships with Windows and Office only, so
  * on macOS without Office and on Linux the browser drew cell text with a serif fallback. Where Calibri is missing, we add a
- * FontFace named "Calibri" built from "OpenSheets Calibri Fallback". That is a Latin subset of Carlito, which has the same
+ * FontFace named "Calibri" built from "Sheetsmith Calibri Fallback". That is a Latin subset of Carlito, which has the same
  * metrics as Calibri, so column widths and wrapping stay the same (web-fonts-data.ts, SIL OFL 1.1).
  * - With Calibri installed (or aliased by the system, e.g. Carlito through fontconfig), nothing is added or downloaded.
  * - The font data is a separate module imported on demand, so ESM bundles split it out and only fetch it when needed.

@@ -1,7 +1,7 @@
 import { ftext } from './filter-menu-conditions.ts';
 
 export function attachFilterMenuInteraction(root: HTMLElement, close: () => void): void {
-  const grip = document.createElement('div'); grip.className = 'opensheets-filter-resize'; grip.setAttribute('aria-label', ftext('resize', 'Resize filter')); root.append(grip);
+  const grip = document.createElement('div'); grip.className = 'sheetsmith-filter-resize'; grip.setAttribute('aria-label', ftext('resize', 'Resize filter')); root.append(grip);
   grip.addEventListener('pointerdown', event => {
     event.preventDefault(); event.stopPropagation(); const x = event.clientX, y = event.clientY, width = root.offsetWidth, height = root.offsetHeight;
     grip.setPointerCapture(event.pointerId);

@@ -26,7 +26,7 @@ function validateOptions(o:IoOptions):void {
   for(const key of ['frozenColumnsAsRowHeaders','frozenRowsAsColumnHeaders','saveR1C1Formula','incrementalLoad','convertSheetTableToDataTable'])if(o[key])throw new Error(`NotImplemented: IO ${key}`);
 }
 function jsonOptions(o:IoOptions):RecordValue {return {ignoreStyle:o.includeStyles===false,ignoreFormula:o.includeFormulas===false,includeBindingSource:o.includeBindingSource,_ioOwnedData:true,_ioArrayInfo:true};}
-function errorResult(error:unknown):RecordValue {if(error instanceof Error&&error.message.startsWith('NotImplemented:')){console.warn(error.message);return {errorCode:0,errorMessage:error.message};}console.warn('[opensheets/spread-sheets-io] unexpected error',error);return formatError();}
+function errorResult(error:unknown):RecordValue {if(error instanceof Error&&error.message.startsWith('NotImplemented:')){console.warn(error.message);return {errorCode:0,errorMessage:error.message};}console.warn('[sheetsmith/spread-sheets-io] unexpected error',error);return formatError();}
 async function bytesOf(file:Blob):Promise<Uint8Array> {
   if(typeof file.arrayBuffer==='function')return new Uint8Array(await file.arrayBuffer());
   // readAsArrayBuffer determina il tipo del risultato di FileReader in caso di successo.

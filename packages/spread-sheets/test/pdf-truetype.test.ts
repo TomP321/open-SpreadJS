@@ -109,7 +109,7 @@ describe('TrueType parser', () => {
 describe('PDFFontsManager API', () => {
   it('is exposed on the GC namespace without a NotImplemented stub', () => {
     expect(typeof Manager).toBe('function');
-    const stub = Symbol.for('@opensheets/NotImplemented');
+    const stub = Symbol.for('@sheetsmith/NotImplemented');
     expect((Manager as unknown as Record<symbol, unknown>)[stub]).toBeUndefined();
     expect(typeof Manager.registerFont).toBe('function');
     expect(typeof Manager.fallbackFont).toBe('function');

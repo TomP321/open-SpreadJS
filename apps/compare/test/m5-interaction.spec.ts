@@ -26,8 +26,8 @@ async function popupReport(page: Page, name: string, open: (pane: 'official' | '
     const pictograms = await host.evaluate((element, origin) => {
       const result: Box[] = [];
       const add = (r: { x: number; y: number; width: number; height: number }) => { if (r.width > 0 && r.height > 0) result.push({ x: r.x - origin.x, y: r.y - origin.y, width: r.width, height: r.height }); };
-      for (const icon of element.querySelectorAll<HTMLElement>('.gc-ui-contextmenu-icon[class*=gc-spread-], .gc-filter-function-tr .gc-layout-table-first-column img, .gc-check-uncheck-all, .opensheets-filter-command > canvas, .opensheets-filter-check-actions canvas')) add(icon.getBoundingClientRect());
-      for (const list of element.querySelectorAll<HTMLElement>('.gc-filter-item-container, .opensheets-filter-values')) {
+      for (const icon of element.querySelectorAll<HTMLElement>('.gc-ui-contextmenu-icon[class*=gc-spread-], .gc-filter-function-tr .gc-layout-table-first-column img, .gc-check-uncheck-all, .sheetsmith-filter-command > canvas, .sheetsmith-filter-check-actions canvas')) add(icon.getBoundingClientRect());
+      for (const list of element.querySelectorAll<HTMLElement>('.gc-filter-item-container, .sheetsmith-filter-values')) {
         const r = list.getBoundingClientRect(); if (!r.width || !r.height) continue;
         // The list paints one 12px checkbox inset 12px from the list edge on
         // each visible 20px value row. The row count comes from public filter data.
@@ -82,7 +82,7 @@ for (const dpr of [1, 2]) test.describe(`M5 UI DPR ${dpr}`, () => {
       await popupReport(page, `m5-ui-filter-${kind.replaceAll(' ', '-').toLowerCase()}-${dpr}x`, async pane => {
         await click(page, pane, kind === 'Number' ? 190 : 120, 31);
         await page.locator(`#${pane}-pane`).getByText(kind.endsWith('Color') ? kind : `${kind} Filters`, { exact: true }).hover();
-      }, '.gc-filter-subMenu-wrap:visible,.opensheets-filter-submenu:visible');
+      }, '.gc-filter-subMenu-wrap:visible,.sheetsmith-filter-submenu:visible');
     });
   }
   test('custom filter dialog', async ({ page }) => {

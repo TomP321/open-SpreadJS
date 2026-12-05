@@ -17,8 +17,8 @@ di installare:
 
 ```json
 {
-  "<nome del pacchetto peer del Designer>": "npm:@opensheets/spread-sheets-designer@^<version>",
-  "<nome del pacchetto peer del core>": "npm:@opensheets/spread-sheets@^<version>"
+  "<nome del pacchetto peer del Designer>": "npm:@sheetsmith/spread-sheets-designer@^<version>",
+  "<nome del pacchetto peer del core>": "npm:@sheetsmith/spread-sheets@^<version>"
 }
 ```
 
@@ -26,12 +26,12 @@ Sostituisci i segnaposto con i nomi dei peer indicati nei manifest del pacchetto
 di risorse e del Designer, e con la versione che vuoi utilizzare. Poi installa:
 
 ```bash
-npm install @opensheets/spread-sheets-designer-resources-en react react-dom antd dayjs
+npm install @sheetsmith/spread-sheets-designer-resources-en react react-dom antd dayjs
 ```
 
 Se il tuo progetto importa già il pacchetto di risorse del componente di
 riferimento, puoi usare a tua volta l'alias npm
-`"<nome del pacchetto di risorse già importato>": "npm:@opensheets/spread-sheets-designer-resources-en@^<version>"`.
+`"<nome del pacchetto di risorse già importato>": "npm:@sheetsmith/spread-sheets-designer-resources-en@^<version>"`.
 
 ## Peer dependencies
 
@@ -46,13 +46,13 @@ copia del Designer.
 Prima di creare l'editor, importa le risorse nel tuo modulo di inizializzazione:
 
 ```ts
-import { resources } from '@opensheets/spread-sheets-designer-resources-en';
+import { resources } from '@sheetsmith/spread-sheets-designer-resources-en';
 
 console.log(resources.ribbon.home.bold); // Bold
 ```
 
 Se non ti serve leggere il catalogo, basta l'import
-`import '@opensheets/spread-sheets-designer-resources-en';`. L'import carica il
+`import '@sheetsmith/spread-sheets-designer-resources-en';`. L'import carica il
 Designer peer e registra le etichette; non crea un editor.
 
 ## Comportamento da conoscere
@@ -78,7 +78,7 @@ Designer peer e registra le etichette; non crea un editor.
 | `resources` | Espone il catalogo inglese del Designer | Named export; l'import registra le risorse, da trattare in sola lettura |
 
 Non cambia l'interfaccia del pacchetto di risorse con l'allineamento:
-`import { resources } from '@opensheets/spread-sheets-designer-resources-en'`
+`import { resources } from '@sheetsmith/spread-sheets-designer-resources-en'`
 rimane valido prima e dopo. Per i cambiamenti della UI, dei peer e del lifecycle
 consulta il README del Designer.
 
@@ -87,9 +87,9 @@ consulta il README del Designer.
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-designer-resources-en
-npm run typecheck -w @opensheets/spread-sheets-designer-resources-en
-npm test -w @opensheets/spread-sheets-designer-resources-en -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-designer-resources-en
+npm run typecheck -w @sheetsmith/spread-sheets-designer-resources-en
+npm test -w @sheetsmith/spread-sheets-designer-resources-en -- --maxWorkers=4
 npm run lint
 ```
 

@@ -19,14 +19,14 @@ for (const dpr of [1, 2]) {
       const expected = await official.locator('.gcsj-func-ac-row-name').allTextContents();
       await page.reload(); await page.waitForFunction(() => window.__compare?.ready);
       await edit(page, 'ours', '=SU');
-      const ours = page.locator('.opensheets-formula-hints[role=listbox]');
+      const ours = page.locator('.sheetsmith-formula-hints[role=listbox]');
       await expect(ours).toBeVisible();
       expect(await ours.locator('[role=option] > div:first-child').allTextContents()).toEqual(expected);
       await page.keyboard.press('ArrowDown');
       await expect(ours.locator('[aria-selected=true] > div:first-child')).toHaveText(expected[1]);
       await page.keyboard.press('Tab');
       await expect(page.locator('#ours-pane .gc-cell-editor')).toHaveValue(`=${expected[1]}(`);
-      await expect(page.locator('.opensheets-formula-hints[role=tooltip]')).toBeVisible();
+      await expect(page.locator('.sheetsmith-formula-hints[role=tooltip]')).toBeVisible();
     });
     test('function lists agree for additional prefixes', async ({ page }) => {
       test.setTimeout(120_000);
@@ -35,7 +35,7 @@ for (const dpr of [1, 2]) {
         for (const side of ['official', 'ours'] as const) {
           await page.goto('/?scenario=empty'); await page.waitForFunction(() => window.__compare?.ready);
           await edit(page, side, `=${prefix}`);
-          const selector = side === 'official' ? '.gcsj-func-ac-row-name' : '.opensheets-formula-hints [role=option] > div:first-child';
+          const selector = side === 'official' ? '.gcsj-func-ac-row-name' : '.sheetsmith-formula-hints [role=option] > div:first-child';
           lists.push(await page.locator(selector).allTextContents());
         }
         expect.soft(lists[1], prefix).toEqual(lists[0]);
@@ -44,11 +44,11 @@ for (const dpr of [1, 2]) {
     test('sparkline suggestion includes its description and argument help', async ({ page }) => {
       await page.goto('/?scenario=empty'); await page.waitForFunction(() => window.__compare?.ready);
       await edit(page, 'ours', '=SCATTER');
-      const selected = page.locator('.opensheets-formula-hints[role=listbox] [aria-selected=true]');
+      const selected = page.locator('.sheetsmith-formula-hints[role=listbox] [aria-selected=true]');
       await expect(selected).toContainText('SCATTERSPARKLINE');
       await expect(selected).toContainText('Plots pairs of values as a compact scatter chart.');
       await page.keyboard.press('Tab');
-      await expect(page.locator('.opensheets-formula-hints[role=tooltip]')).toContainText('points1');
+      await expect(page.locator('.sheetsmith-formula-hints[role=tooltip]')).toContainText('points1');
     });
     test('dynamic array option filters the SE function list', async ({ page }) => {
       for (const enabled of [false, true]) {
@@ -57,7 +57,7 @@ for (const dpr of [1, 2]) {
           await page.goto('/?scenario=empty'); await page.waitForFunction(() => window.__compare?.ready);
           await page.evaluate(({ side, enabled }) => { window.__compare![side].options.allowDynamicArray = enabled; }, { side, enabled });
           await edit(page, side, '=SE');
-          const selector = side === 'official' ? '.gcsj-func-ac-row-name' : '.opensheets-formula-hints [role=option] > div:first-child';
+          const selector = side === 'official' ? '.gcsj-func-ac-row-name' : '.sheetsmith-formula-hints [role=option] > div:first-child';
           lists.push(await page.locator(selector).allTextContents());
         }
         expect(lists[1]).toEqual(lists[0]);
@@ -66,12 +66,12 @@ for (const dpr of [1, 2]) {
     test('cell formula reference overlay follows editing and clears on cancel', async ({ page }) => {
       await page.goto('/?scenario=empty'); await page.waitForFunction(() => window.__compare?.ready);
       await edit(page, 'ours', '=SUM(A1:B2');
-      await expect(page.locator('.opensheets-formula-color')).toContainText('SUM(A1:B2');
-      await expect(page.locator('.opensheets-formula-color span')).toHaveCount(2);
-      await expect(page.locator('.opensheets-formula-hints[role=tooltip]')).toBeVisible();
+      await expect(page.locator('.sheetsmith-formula-color')).toContainText('SUM(A1:B2');
+      await expect(page.locator('.sheetsmith-formula-color span')).toHaveCount(2);
+      await expect(page.locator('.sheetsmith-formula-hints[role=tooltip]')).toBeVisible();
       await page.keyboard.press('Escape');
-      await expect(page.locator('.opensheets-formula-hints[role=tooltip]')).toHaveCount(0);
-      await expect(page.locator('.opensheets-formula-color')).toHaveCount(0);
+      await expect(page.locator('.sheetsmith-formula-hints[role=tooltip]')).toHaveCount(0);
+      await expect(page.locator('.sheetsmith-formula-color')).toHaveCount(0);
     });
     test('formula bar and status bar mirror cell editing', async ({ page }) => {
       const observed: { text: string; mode: unknown }[] = [];
@@ -95,7 +95,7 @@ for (const dpr of [1, 2]) {
       const reference = PNG.sync.read(await official.screenshot());
       await page.reload(); await page.waitForFunction(() => window.__compare?.ready);
       await edit(page, 'ours', '=SU');
-      const ours = page.locator('.opensheets-formula-hints[role=listbox]'); await expect(ours).toBeVisible();
+      const ours = page.locator('.sheetsmith-formula-hints[role=listbox]'); await expect(ours).toBeVisible();
       const actual = PNG.sync.read(await ours.screenshot());
       expect({ width: actual.width, height: actual.height }).toEqual({ width: reference.width, height: reference.height });
       const diff = new PNG({ width: reference.width, height: reference.height });

@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-pdf",
+  "name": "@sheetsmith/spread-sheets-pdf",
   "version": "0.1.1",
-  "description": "OpenSheets PDF export add-in for the spreadsheet workbook, drop-in for the reference pdf add-in.",
+  "description": "Sheetsmith PDF export add-in for the spreadsheet workbook, drop-in for the reference pdf add-in.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.pdf.cjs",
   "module": "./dist/gc.spread.sheets.pdf.esm.js",
@@ -10,17 +10,17 @@
   "sideEffects": true,
   "keywords": [
     "spread-sheets-pdf",
-    "opensheets-pdf",
+    "sheetsmith-pdf",
     "pdf",
     "export",
     "spread",
     "sheet",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {

@@ -6,7 +6,7 @@
  *
  * @example
  * import * as GC from '<spread-sheets esistente>';
- * import '@opensheets/spread-sheets-languagepackages';
+ * import '@sheetsmith/spread-sheets-languagepackages';
  * GC.Spread.CalcEngine.LanguagePackages.languagePackages('it');
  */
 import * as core from '@mescius/spread-sheets';

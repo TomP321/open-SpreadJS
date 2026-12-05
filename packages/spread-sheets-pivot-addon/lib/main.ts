@@ -6,7 +6,7 @@
  *
  * @example
  * import * as GC from '<spread-sheets esistente>';
- * import '@opensheets/spread-sheets-pivot-addon';
+ * import '@sheetsmith/spread-sheets-pivot-addon';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const pivots = workbook.getActiveSheet().pivotTables;
  * console.log(pivots.all());

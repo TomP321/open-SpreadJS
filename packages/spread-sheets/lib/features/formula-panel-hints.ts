@@ -7,7 +7,7 @@ export function formulaEditorOpenHints(receiver: FormulaEditor): void {
   const state = receiver as unknown as FormulaEditorState;
     if (state.hints || !state.wb) return;
     const list = document.createElement('ul');
-    list.className = 'opensheets-formula-panel-hints';
+    list.className = 'sheetsmith-formula-panel-hints';
     const names = [...builtinHintNames(), ...state.wb._formulaFunctionNames(state.wb.getActiveSheet())];
     for (const name of names.slice(0, 40)) {
       const item = document.createElement('li');

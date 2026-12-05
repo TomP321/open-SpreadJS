@@ -8,7 +8,7 @@ interface StubEntry {
 }
 const entries: StubEntry[] = entriesRaw;
 
-export const STUB = Symbol.for('@opensheets/NotImplemented');
+export const STUB = Symbol.for('@sheetsmith/NotImplemented');
 export function notImplemented(path: string): never { throw new Error(`NotImplemented: ${path}`); }
 function fallback(path: string) {
   const fn = function () { return notImplemented(path); };

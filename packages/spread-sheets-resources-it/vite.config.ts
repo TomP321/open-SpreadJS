@@ -7,6 +7,6 @@ export default libraryConfig({
   external: ['@mescius/spread-sheets'],
   browserEntry: 'lib/browser.ts',
   browserFile: 'gc.spread.sheets.resources.it.min.js',
-  browserName: 'OpenSheetsResources',
+  browserName: 'SheetsmithResources',
   browserExternal: ['@mescius/spread-sheets'],
 });

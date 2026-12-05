@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-charts",
+  "name": "@sheetsmith/spread-sheets-charts",
   "version": "0.1.1",
-  "description": "OpenSheets Charts add-in for the spreadsheet workbook, drop-in for the reference charts add-in.",
+  "description": "Sheetsmith Charts add-in for the spreadsheet workbook, drop-in for the reference charts add-in.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.charts.cjs",
   "module": "./dist/gc.spread.sheets.charts.esm.js",
@@ -10,17 +10,17 @@
   "sideEffects": true,
   "keywords": [
     "spread-sheets-charts",
-    "opensheets-charts",
+    "sheetsmith-charts",
     "charts",
     "graph",
     "spread",
     "sheet",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {

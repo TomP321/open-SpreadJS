@@ -13,13 +13,13 @@ export function updateMentions(this: PanelState, editor: HTMLElement, list: HTML
     list.replaceChildren();
     if (!current.length) {
       const empty = document.createElement('div');
-      empty.className = 'opensheets-tc-mention-empty';
+      empty.className = 'sheetsmith-tc-mention-empty';
       empty.textContent = ctext('noMatches', "Couldn't find any matches");
       list.appendChild(empty);
     } else {
       for (const user of current.slice(0, 8)) {
         const row = document.createElement('div');
-        row.className = 'opensheets-tc-mention-option';
+        row.className = 'sheetsmith-tc-mention-option';
         row.setAttribute('role', 'option');
         row.setAttribute('aria-label', user.name);
         row.textContent = `@${user.name}`;

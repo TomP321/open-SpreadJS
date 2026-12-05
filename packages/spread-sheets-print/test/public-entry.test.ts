@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as printAddon from '@opensheets/spread-sheets-print';
+import * as printAddon from '@sheetsmith/spread-sheets-print';
 
 it('configures and paginates the README sheet through the public package entry', () => {
   expect(Object.keys(printAddon)).toEqual([]);

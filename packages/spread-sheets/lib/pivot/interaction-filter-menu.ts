@@ -49,7 +49,7 @@ export function addFilterMenu(table: PivotTable, panel: HTMLElement, host: HTMLE
   const submenuFor = (kind: 'label' | 'value'): (() => void) => () => {
     openSub?.remove();
     const submenu = document.createElement('div');
-    submenu.className = 'gc-pivot-filter-submenu opensheets-pivot-filter';
+    submenu.className = 'gc-pivot-filter-submenu sheetsmith-pivot-filter';
     styleDropdown(submenu);
     submenu.style.left = `${panel.offsetWidth - 6}px`;
     submenu.style.top = `${(kind === 'label' ? labelRow : valueRow).offsetTop}px`;

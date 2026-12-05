@@ -56,14 +56,14 @@ test('clipboard includes TSV and HTML, paste events, cut indicator and undo', as
   const copy = await page.evaluate(() => {
     const s = window.__compare!.ours.getActiveSheet();
     s.setArray(0, 0, [['<tag>', 'multi\nline'], [2, 3]]); s.setSelection(0, 0, 2, 2);
-    const data = new DataTransfer(); document.querySelector('#ours-pane .opensheets-viewport')!.dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, bubbles: true, cancelable: true }));
+    const data = new DataTransfer(); document.querySelector('#ours-pane .sheetsmith-viewport')!.dispatchEvent(new ClipboardEvent('copy', { clipboardData: data, bubbles: true, cancelable: true }));
     return { text: data.getData('text/plain'), html: data.getData('text/html') };
   });
   expect(copy.text).toBe('<tag>\t"multi\nline"\r\n2\t3'); expect(copy.html).toContain('&lt;tag&gt;');
   await page.evaluate(() => {
     const s = window.__compare!.ours.getActiveSheet(); s.setActiveCell(5, 2);
     const data = new DataTransfer(); data.setData('text/plain', '5\t6\n7\t8');
-    document.querySelector('#ours-pane .opensheets-viewport')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+    document.querySelector('#ours-pane .sheetsmith-viewport')!.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
   });
   expect(await page.evaluate(() => window.__compare!.ours.getActiveSheet().getArray(5, 2, 2, 2))).toEqual([[5, 6], [7, 8]]);
   await page.evaluate(() => window.__compare!.ours.undoManager().undo());
@@ -127,7 +127,7 @@ test('cut/paste and drag-drop preserve cells and support undo, while clear-all s
   await page.evaluate(() => {
     const wb = window.__compare!.ours, s = wb.getActiveSheet();
     s.setValue(0, 0, 'source'); s.setValue(4, 2, 'destination'); s.setSelection(0, 0, 1, 1);
-    const root = document.querySelector('#ours-pane .opensheets-viewport')!;
+    const root = document.querySelector('#ours-pane .sheetsmith-viewport')!;
     const clipboard = new DataTransfer(); root.dispatchEvent(new ClipboardEvent('cut', { clipboardData: clipboard, bubbles: true, cancelable: true }));
     s.setActiveCell(4, 2); root.dispatchEvent(new ClipboardEvent('paste', { clipboardData: clipboard, bubbles: true, cancelable: true }));
   });
@@ -161,7 +161,7 @@ test('cancellable edit, custom shortcuts, public resize events and zoom gestures
   });
   await page.keyboard.press('Control+k');
   expect(await page.evaluate(() => window.__compare!.ours.getActiveSheet().getValue(8, 8))).toBe('shortcut');
-  await page.evaluate(() => document.querySelector('#ours-pane .opensheets-viewport')!.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -100, cancelable: true, bubbles: true })));
+  await page.evaluate(() => document.querySelector('#ours-pane .sheetsmith-viewport')!.dispatchEvent(new WheelEvent('wheel', { ctrlKey: true, deltaY: -100, cancelable: true, bubbles: true })));
   expect(await page.evaluate(() => window.__compare!.ours.getActiveSheet().zoom())).toBe(1.1);
 });
 

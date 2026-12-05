@@ -27,7 +27,7 @@ export function addonConfig(name: string) {
         lib: browser ? {
           entry: 'lib/browser.ts',
           formats: ['iife'],
-          name: 'OpenSheetsAddon',
+          name: 'SheetsmithAddon',
           fileName: () => `${name}.umd.js`,
         } : {
           entry: 'lib/main.ts',

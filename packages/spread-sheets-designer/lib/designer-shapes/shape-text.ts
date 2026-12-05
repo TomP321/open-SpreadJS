@@ -16,7 +16,7 @@ export function beginShapeTextEdit(d: Designer): void {
     ? objectElement.getBoundingClientRect()
     : { left: hostBox.left + Number(shape.x?.() ?? 0), top: hostBox.top + Number(shape.y?.() ?? 0), width: Number(shape.width?.() ?? 120), height: Number(shape.height?.() ?? 60) };
   const editor = document.createElement('div');
-  editor.className = 'opensheets-shape-text-editor';
+  editor.className = 'sheetsmith-shape-text-editor';
   editor.contentEditable = 'true';
   editor.style.cssText = `position:absolute;left:${box.left - hostBox.left}px;top:${box.top - hostBox.top}px;width:${box.width}px;height:${box.height}px;z-index:900;display:flex;align-items:center;justify-content:center;text-align:center;outline:1px solid #4472c4;background:transparent;font:12px Calibri,sans-serif`;
   editor.textContent = String(shape.text() ?? '');

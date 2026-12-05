@@ -41,7 +41,7 @@ export function icon(name: 'new' | 'filter' | 'more' | 'dots' | 'reopen' | 'clos
 }
 
 /** Reply-editor chip for a mention (carries the user id for serialisation). */
-export const CHIP_CLASS = 'opensheets-tc-mention-chip';
+export const CHIP_CLASS = 'sheetsmith-tc-mention-chip';
 
 /** Format like the trial's reply timestamp ("1/2/2026 11:00:00", local fields). */
 export function trialTimestamp(date: Date): string {

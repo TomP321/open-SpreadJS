@@ -68,8 +68,8 @@ export class DataChartConfigPanel {
     refresh(): void {
         if (!this.root) return;
         const chart = this.chart();
-        const typeSelect = this.root.querySelector<HTMLSelectElement>('select.opensheets-dc-type');
-        const titleInput = this.root.querySelector<HTMLInputElement>('input.opensheets-dc-title');
+        const typeSelect = this.root.querySelector<HTMLSelectElement>('select.sheetsmith-dc-type');
+        const titleInput = this.root.querySelector<HTMLInputElement>('input.sheetsmith-dc-title');
         const config = chart?.getChartConfig();
         if (typeSelect && config?.plots?.[0]) typeSelect.value = String(config.plots[0].type);
         if (titleInput) titleInput.value = String(config?.config?.header?.title ?? '');

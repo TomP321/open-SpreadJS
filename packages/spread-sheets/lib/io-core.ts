@@ -19,7 +19,7 @@
 //    the trial showed no observable change to `autoFitColumn` (77 px before and
 //    after registering 99 px for Arial 12); it seeds the internal font metrics
 //    cache only.
-// XLSX parsing itself lives in the optional `@opensheets/spread-sheets-io`
+// XLSX parsing itself lives in the optional `@sheetsmith/spread-sheets-io`
 // package; when loaded it registers a parser through the hidden symbol hook
 // below (core-only builds mirror the trial's `{errorCode: 1}` error path, the
 // same as the trial returns for content it cannot parse).
@@ -29,7 +29,7 @@ import { registerFileParser, getPartialValues } from './io-partial-values.ts';
 export { registerFileParser, getPartialValues } from './io-partial-values.ts';
 export type { ExternalReferenceLike, PartialValuesMap, IoFileParser } from './io-reference-types.ts';
 
-export const IO_FILE_PARSER_HOOK = Symbol.for('@opensheets/io-file-parser');
+export const IO_FILE_PARSER_HOOK = Symbol.for('@sheetsmith/io-file-parser');
 
 /** Internal font-metrics cache seeded by `registerMaxDigitWidth`. */
 const maxDigitWidths = new Map<string, number | undefined>();

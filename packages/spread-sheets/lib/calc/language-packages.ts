@@ -4,7 +4,7 @@
  * Public surface (declared in the official d.ts): `GC.Spread.CalcEngine.LanguagePackages.languagePackages(name?)`.
  * The core owns the *mechanism* (registry, active package, separator/number/name tables the
  * lexer and renderer consult) while the localized data itself ships with the
- * `@opensheets/spread-sheets-languagepackages` add-in, mirroring the official split where the
+ * `@sheetsmith/spread-sheets-languagepackages` add-in, mirroring the official split where the
  * core answers `languagePackages() -> undefined` until the add-in registers a package.
  *
  * Model implemented here (see docs/STATUS.md "TASK 89" for the documented contract):

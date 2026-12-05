@@ -34,7 +34,7 @@ export interface BarcodeNamespace {
   QRCode: BarcodeClass;
 }
 
-/** I costruttori delle sparkline barcode sono disponibili nel core. Carica @opensheets/spread-sheets-barcode per registrare le relative formule BC_* del foglio. */
+/** I costruttori delle sparkline barcode sono disponibili nel core. Carica @sheetsmith/spread-sheets-barcode per registrare le relative formule BC_* del foglio. */
 export const Barcode: BarcodeNamespace = {
   /** Base condivisa per le estensioni sparkline barcode; da sola non ha un descrittore di simbologia né una funzione di calcolo. */
   BarcodeBase: asClass(BarcodeExBase),

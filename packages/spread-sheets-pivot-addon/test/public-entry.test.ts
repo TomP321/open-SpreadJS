@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as pivotAddon from '@opensheets/spread-sheets-pivot-addon';
+import * as pivotAddon from '@sheetsmith/spread-sheets-pivot-addon';
 
 const { Pivot } = GC.Spread;
 

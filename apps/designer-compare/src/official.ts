@@ -12,7 +12,7 @@ export async function bootOfficial(host: HTMLElement): Promise<any> {
   const GC = (window as any).GC ?? core?.default ?? core;
   (window as any).GC = GC;
   // Explicit black-box reference mode for commands whose backing add-ons are
-  // unavailable in OpenSheets. Normal comparisons retain the original imports.
+  // unavailable in Sheetsmith. Normal comparisons retain the original imports.
   if (new URLSearchParams(location.search).get('plugins') !== 'none') {
     await import('@mescius/spread-sheets-barcode');
     await import('@mescius/spread-sheets-shapes');

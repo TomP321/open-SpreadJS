@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-reportsheet-addon",
+  "name": "@sheetsmith/spread-sheets-reportsheet-addon",
   "version": "0.1.1",
-  "description": "OpenSheets report sheet add-in for the spreadsheet workbook, drop-in for the reference reportsheet-addon add-in.",
+  "description": "Sheetsmith report sheet add-in for the spreadsheet workbook, drop-in for the reference reportsheet-addon add-in.",
   "type": "module",
   "main": "./dist/gc.spread.report.reportsheet.cjs",
   "module": "./dist/gc.spread.report.reportsheet.esm.js",
@@ -10,17 +10,17 @@
   "sideEffects": true,
   "keywords": [
     "spread-sheets-reportsheet-addon",
-    "opensheets-reportsheet-addon",
+    "sheetsmith-reportsheet-addon",
     "report",
     "reportsheet",
     "spread",
     "sheet",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {

@@ -17,7 +17,7 @@ Il motore è indipendente dal framework e disegna la griglia su canvas. Espone l
 Per installare il pacchetto nel tuo progetto:
 
 ```bash
-npm install @opensheets/spread-sheets
+npm install @sheetsmith/spread-sheets
 ```
 
 Se la tua applicazione usa già il componente di riferimento, puoi installare la libreria
@@ -26,13 +26,13 @@ tramite un alias npm nel tuo `package.json`:
 ```json
 {
   "dependencies": {
-    "<nome del pacchetto che la tua app importa già>": "npm:@opensheets/spread-sheets@^0.1.0"
+    "<nome del pacchetto che la tua app importa già>": "npm:@sheetsmith/spread-sheets@^0.1.0"
   }
 }
 ```
 
 I pacchetti corrispondono per suffisso (ad esempio `…/spread-sheets-io` ↔
-`@opensheets/spread-sheets-io`). Sostituisci il segnaposto con il nome effettivo
+`@sheetsmith/spread-sheets-io`). Sostituisci il segnaposto con il nome effettivo
 e usa sempre lo stesso alias nei tuoi import. Gli import di default vanno migrati
 a import per nome (vedi sotto).
 
@@ -54,8 +54,8 @@ Crea il contenitore nella tua pagina:
 In un progetto con un bundler che supporta gli import CSS (ad esempio Vite):
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
+import { GC } from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
 
 const host = document.getElementById('sheet');
 if (!host) throw new Error('Contenitore del foglio non trovato');
@@ -86,7 +86,7 @@ senza passare il contenitore.
   `getActualStyle()` risolve anche gli stili ereditati.
 - Il JSON del workbook rappresenta lo stato del foglio di calcolo, non un file Excel.
   Per usare i metodi `import`, `export`, `open` e `save` installa anche
-  `@opensheets/spread-sheets-io` e caricalo con `import '@opensheets/spread-sheets-io';`
+  `@sheetsmith/spread-sheets-io` e caricalo con `import '@sheetsmith/spread-sheets-io';`
   (senza importare simboli). Il pacchetto aggiunge questi metodi al workbook del core
   condiviso; prima di caricarlo, i metodi non sono disponibili. Non tutti i formati di
   file e le opzioni avanzate sono implementati.
@@ -112,16 +112,16 @@ Il pacchetto non ha più un default export.
 #### Prima
 
 ```ts
-import GC from '@opensheets/spread-sheets';
+import GC from '@sheetsmith/spread-sheets';
 ```
 
 #### Dopo
 
 ```ts
-import { GC } from '@opensheets/spread-sheets';
+import { GC } from '@sheetsmith/spread-sheets';
 ```
 
-Puoi continuare a usare anche `import * as GC from '@opensheets/spread-sheets'`
+Puoi continuare a usare anche `import * as GC from '@sheetsmith/spread-sheets'`
 oppure gli import per nome `Spread`, `Data` e `Pivot`. Se usi un alias npm,
 applica lo stesso cambio al nome del pacchetto che importi.
 
@@ -153,11 +153,11 @@ applica lo stesso cambio al nome del pacchetto che importi.
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets
-npm run typecheck -w @opensheets/spread-sheets
-npm test -w @opensheets/spread-sheets -- --maxWorkers=4
-npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4
-npm test -w @opensheets/compat -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets
+npm run typecheck -w @sheetsmith/spread-sheets
+npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4
+npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4
+npm test -w @sheetsmith/compat -- --maxWorkers=4
 npm run lint
 ```
 
@@ -169,7 +169,7 @@ npm run lint
 ### Per agenti AI
 
 - Per chi **consuma** il pacchetto: [`skills/spread-sheets/SKILL.md`](skills/spread-sheets/SKILL.md),
-  pubblicato anche in `node_modules/@opensheets/spread-sheets/skills/spread-sheets/SKILL.md`.
+  pubblicato anche in `node_modules/@sheetsmith/spread-sheets/skills/spread-sheets/SKILL.md`.
 - Per chi **modifica** il motore: `lib/AGENTS.md` e le convenzioni generali in
   `AGENTS.md` e `.claude/skills/riskapp-*` della radice.
 

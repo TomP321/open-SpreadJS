@@ -79,7 +79,7 @@ export function writeRows(s:RecordValue,i:number,options:IoOptions,styles:StyleW
         }
         let f='';
         if(formula){formula=prefixFutureFunctions(normalFormula(formula));const ai=obj(cell.arrayInfo??cell.arrayFormula);if(ai.isDynamicArray){a.cm=1;markDynamic();}if(ai.rowCount&&ai.colCount)f=tag('f',{t:'array',ref:rangeAddress({row:r,col:c,rowCount:Number(ai.rowCount),colCount:Number(ai.colCount)}),aca:ai.isDynamicArray?1:undefined},escapeXml(formula));
-          else if(options.exportSharedFormula!==false){const translated=c+':'+shiftFormula(formula,-r,-c,true),master=sharedMasters.get(translated);if(master&&master.lastRow===r-1){master.lastRow=r;f=tag('f',{t:'shared',si:master.id});}else {const id=sharedRanges.length,next={id,row:r,col:c,lastRow:r};sharedMasters.set(translated,next);sharedRanges.push(next);f=tag('f',{t:'shared',si:id,ref:`__opensheets_shared_${id}__`},escapeXml(formula));}}
+          else if(options.exportSharedFormula!==false){const translated=c+':'+shiftFormula(formula,-r,-c,true),master=sharedMasters.get(translated);if(master&&master.lastRow===r-1){master.lastRow=r;f=tag('f',{t:'shared',si:master.id});}else {const id=sharedRanges.length,next={id,row:r,col:c,lastRow:r};sharedMasters.set(translated,next);sharedRanges.push(next);f=tag('f',{t:'shared',si:id,ref:`__sheetsmith_shared_${id}__`},escapeXml(formula));}}
           else f=tag('f',{},escapeXml(formula));
         }
         let v='';switch(true){

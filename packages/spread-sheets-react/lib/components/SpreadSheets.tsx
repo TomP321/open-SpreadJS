@@ -41,7 +41,7 @@ export const SpreadSheets: FC<SpreadSheetsProp> = (props) => {
   });
 
   // Classi e dimensioni dell’host conservano il contratto DOM del wrapper.
-  const className = ['container', 'opensheets-host', props.hostClass, props.className].filter(Boolean).join(' ') || undefined;
+  const className = ['container', 'sheetsmith-host', props.hostClass, props.className].filter(Boolean).join(' ') || undefined;
   // hostStyle include il tipo object storico; React ne usa le proprietà CSS.
   const style = { width: '100%', height: '100%', overflow: 'visible', ...(props.hostStyle as CSSProperties | undefined) };
   return <div ref={handleHost} className={className} style={style} />;

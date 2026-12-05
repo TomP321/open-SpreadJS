@@ -5,7 +5,7 @@
 // ?side=ours loads only our library + our CSS, so each panel is styled by its own code.
 const side = new URLSearchParams(location.search).get('side') ?? 'official';
 const libs = side === 'ours'
-  ? { load: async () => { await import('@opensheets/spread-sheets/styles/gc.spread.sheets.css'); return (await import('@opensheets/spread-sheets')).default; } }
+  ? { load: async () => { await import('@sheetsmith/spread-sheets/styles/gc.spread.sheets.css'); return (await import('@sheetsmith/spread-sheets')).default; } }
   : { load: async () => { await import('@mescius/spread-sheets/styles/gc.spread.sheets.css'); await import('@mescius/spread-sheets-tablesheet'); return (await import('@mescius/spread-sheets')).default; } };
 const GC = await libs.load();
 window.panelLibraries = { official: null, ours: null };

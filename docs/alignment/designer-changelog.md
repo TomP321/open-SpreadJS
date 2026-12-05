@@ -4,8 +4,8 @@
 
 ### Changed
 
-- **BREAKING (STD-04):** i pacchetti `@opensheets/spread-sheets-designer`,
-  `@opensheets/spread-sheets-designer-react` e `@opensheets/spread-sheets-react` richiedono
+- **BREAKING (STD-04):** i pacchetti `@sheetsmith/spread-sheets-designer`,
+  `@sheetsmith/spread-sheets-designer-react` e `@sheetsmith/spread-sheets-react` richiedono
   React/ReactDOM >=18.3.1, Ant Design ^6.7.2 e dayjs ^1.11.23 come peer. In ESM/CJS
   il Designer non incorpora più React/ReactDOM; tutti e tre i pacchetti condividono
   le dipendenze UI del consumer (anche per gli import dai subpath).
@@ -13,12 +13,12 @@
 
   Prima:
   ```sh
-  npm install @opensheets/spread-sheets-designer
+  npm install @sheetsmith/spread-sheets-designer
   ```
 
   Dopo:
   ```sh
-  npm install @opensheets/spread-sheets-designer react react-dom antd dayjs
+  npm install @sheetsmith/spread-sheets-designer react react-dom antd dayjs
   ```
 
   Le firme API, i named export e i percorsi degli artefatti restano invariati.
@@ -579,7 +579,7 @@
   ```
   Dopo (accesso all'istanza nello scope del provider):
   ```tsx
-  import { DesignerProvider, useDesignerControls } from '@opensheets/spread-sheets-designer';
+  import { DesignerProvider, useDesignerControls } from '@sheetsmith/spread-sheets-designer';
   <DesignerProvider designer={designer}><DesignerActions /></DesignerProvider>
   // Nel componente: useDesignerControls().getWorkbook()
   ```

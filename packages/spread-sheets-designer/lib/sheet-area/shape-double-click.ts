@@ -6,7 +6,7 @@ import type { HostableObject } from '../app-helpers.ts';
 export function handleSheetDoubleClick(designer: Designer, event: React.MouseEvent): void {
   // Double-click on a shape opens the inline text editor, as in the trial.
   // The pointer target is a DOM element, potentially an SVG descendant.
-  const objectElement = (event.target as HTMLElement).closest<HTMLElement>('.opensheets-floating-object');
+  const objectElement = (event.target as HTMLElement).closest<HTMLElement>('.sheetsmith-floating-object');
   if (!objectElement) return;
   const sheet = designer.getWorkbook().getActiveSheet();
   const all: HostableObject[] = [...sheet.floatingObjects.all(), ...sheet.pictures.all(), ...shapesOf(sheet).all()];

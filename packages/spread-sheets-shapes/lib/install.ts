@@ -13,7 +13,7 @@ export function install(gc: unknown): boolean {
   // Il namespace arriva senza tipo: verifica i membri opzionali senza imporre una classe concreta del core.
   const sheets = (gc as CoreView | null | undefined)?.Spread?.Sheets;
   if (typeof sheets?.Workbook !== 'function') {
-    console.warn('[opensheets/spread-sheets-shapes] no OpenSheets core found (GC.Spread.Sheets.Workbook is missing); install the @opensheets core under the @mescius/spread-sheets name, load the shapes add-in after it, and the auto-shape layer will be there.');
+    console.warn('[sheetsmith/spread-sheets-shapes] no Sheetsmith core found (GC.Spread.Sheets.Workbook is missing); install the @sheetsmith core under the @mescius/spread-sheets name, load the shapes add-in after it, and the auto-shape layer will be there.');
     return false;
   }
   return true;

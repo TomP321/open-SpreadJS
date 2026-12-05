@@ -19,8 +19,8 @@ configura invece i loro alias npm nel `package.json` prima di installare:
 
 ```json
 {
-  "<nome del pacchetto peer del Designer>": "npm:@opensheets/spread-sheets-designer@^<version>",
-  "<nome del pacchetto peer del core>": "npm:@opensheets/spread-sheets@^<version>"
+  "<nome del pacchetto peer del Designer>": "npm:@sheetsmith/spread-sheets-designer@^<version>",
+  "<nome del pacchetto peer del core>": "npm:@sheetsmith/spread-sheets@^<version>"
 }
 ```
 
@@ -28,7 +28,7 @@ Sostituisci i segnaposto con i nomi dei peer indicati nei manifest del pacchetto
 di risorse e del Designer, e con la versione che vuoi utilizzare. Poi installa:
 
 ```bash
-npm install @opensheets/spread-sheets-designer-resources-it react react-dom antd dayjs
+npm install @sheetsmith/spread-sheets-designer-resources-it react react-dom antd dayjs
 ```
 
 ## Peer dependencies
@@ -44,7 +44,7 @@ Designer per caricare le risorse.
 Prima di creare l'editor, importa le risorse nel modulo di inizializzazione:
 
 ```ts
-import { resources, italianResources } from '@opensheets/spread-sheets-designer-resources-it';
+import { resources, italianResources } from '@sheetsmith/spread-sheets-designer-resources-it';
 
 console.log(resources.ribbon.home.bold); // Grassetto
 console.log(italianResources.formatDialog.title); // Formato celle
@@ -52,9 +52,9 @@ console.log(resources === italianResources); // true
 ```
 
 Se non devi leggere direttamente le etichette, basta
-`import '@opensheets/spread-sheets-designer-resources-it';`.
+`import '@sheetsmith/spread-sheets-designer-resources-it';`.
 L'import carica il Designer peer e registra il catalogo italiano; non crea un
-editor. In CommonJS puoi usare `require('@opensheets/spread-sheets-designer-resources-it')`.
+editor. In CommonJS puoi usare `require('@sheetsmith/spread-sheets-designer-resources-it')`.
 
 ## Comportamento da conoscere
 
@@ -83,7 +83,7 @@ editor. In CommonJS puoi usare `require('@opensheets/spread-sheets-designer-reso
 | `italianResources` | Espone la traduzione italiana con la struttura del catalogo inglese | Named export; da trattare in sola lettura |
 
 Non cambia l'interfaccia del pacchetto di risorse con l'allineamento:
-`import { resources, italianResources } from '@opensheets/spread-sheets-designer-resources-it'`
+`import { resources, italianResources } from '@sheetsmith/spread-sheets-designer-resources-it'`
 rimane valido prima e dopo. Per i cambiamenti della UI, dei peer e del lifecycle
 consulta il README del Designer.
 
@@ -92,9 +92,9 @@ consulta il README del Designer.
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-designer-resources-it
-npm run typecheck -w @opensheets/spread-sheets-designer-resources-it
-npm test -w @opensheets/spread-sheets-designer-resources-it -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-designer-resources-it
+npm run typecheck -w @sheetsmith/spread-sheets-designer-resources-it
+npm test -w @sheetsmith/spread-sheets-designer-resources-it -- --maxWorkers=4
 npm run lint
 ```
 

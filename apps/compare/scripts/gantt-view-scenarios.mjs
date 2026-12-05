@@ -1,6 +1,6 @@
 /**
  * TASK 36b item 4: screenshot the GanttSheet *view* scenarios in both the official trial and
- * OpenSheets (same public-API script for both) and report the pixel diff percentage per
+ * Sheetsmith (same public-API script for both) and report the pixel diff percentage per
  * scenario. Scenarios: default project, summary + milestone outline, non-working time shading
  * colour, and a timescale zoom. No masking and no filler content: every pixel of the sheet
  * canvas participates in the diff.
@@ -25,7 +25,7 @@ export const VIEW_SCENARIOS = ['default', 'summary-milestone', 'non-working', 't
 export const BUILD_SOURCE = `
   const scenario = window.__scenario, ours = window.__kind === 'ours';
   document.body.innerHTML = ours
-    ? '<div id="host" class="opensheets-host" style="position:absolute;left:8px;top:8px;width:1200px;height:600px"></div>'
+    ? '<div id="host" class="sheetsmith-host" style="position:absolute;left:8px;top:8px;width:1200px;height:600px"></div>'
     : '<div id="host" style="position:absolute;left:8px;top:8px;width:1200px;height:600px"></div>';
   const spread = new GC.Spread.Sheets.Workbook(document.getElementById('host'), { sheetCount: 0 });
   const sheet = spread.addSheetTab(0, 'GanttSheet1', GC.Spread.Sheets.SheetType.ganttSheet);

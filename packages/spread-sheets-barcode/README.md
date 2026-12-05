@@ -15,12 +15,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-barcode@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-barcode@^0.1.0
 ```
 
 Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-barcode esistente>@npm:@opensheets/spread-sheets-barcode@^0.1.0"`
-al posto di `@opensheets/spread-sheets-barcode`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-barcode esistente>@npm:@sheetsmith/spread-sheets-barcode@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-barcode`, sostituendo il relativo segnaposto.
 
 ## Peer dependencies
 
@@ -42,7 +42,7 @@ l’alias installato (e il nome dell’add-on se hai installato anche il suo ali
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-barcode';
+import '@sheetsmith/spread-sheets-barcode';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -107,14 +107,14 @@ l’import di default del core, usa invece un import namespace o nominato.
 
 ```ts
 import GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-barcode';
+import '@sheetsmith/spread-sheets-barcode';
 ```
 
 #### CORRETTO ✅
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-barcode';
+import '@sheetsmith/spread-sheets-barcode';
 ```
 
 ## Formati distribuiti
@@ -134,7 +134,7 @@ agli alias installati):
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-barcode/dist/<file-prefix>.sheets.barcode.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-barcode/dist/<file-prefix>.sheets.barcode.min.js"></script>
 ```
 
 Se manca il globale `GC` l’entry browser lancia un errore di ordine di
@@ -145,9 +145,9 @@ caricamento; se manca l’hook interno di registrazione emette un avviso.
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-barcode
-npm run typecheck -w @opensheets/spread-sheets-barcode
-npm test -w @opensheets/spread-sheets-barcode -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-barcode
+npm run typecheck -w @sheetsmith/spread-sheets-barcode
+npm test -w @sheetsmith/spread-sheets-barcode -- --maxWorkers=4
 npm run lint
 ```
 

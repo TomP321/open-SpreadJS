@@ -12,11 +12,11 @@ Installa l'add-on e il core peer sotto l'alias usato dall'add-on. Sostituisci
 avente lo stesso suffisso.
 
 ```sh
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets" @opensheets/spread-sheets-io
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets" @sheetsmith/spread-sheets-io
 ```
 
 Se usi già un alias per I/O, puoi installare
-`"<spread-sheets-io esistente>@npm:@opensheets/spread-sheets-io"` invece del nome
+`"<spread-sheets-io esistente>@npm:@sheetsmith/spread-sheets-io"` invece del nome
 diretto. Sostituisci i segnaposto e usa gli alias installati in tutti i tuoi import.
 
 Usa la stessa istanza del core in tutta l'applicazione. L'add-on I/O non ha
@@ -51,7 +51,7 @@ anche se non ti serve il risultato; mantieni il workbook attivo fino al termine.
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-io';
+import '@sheetsmith/spread-sheets-io';
 
 const { Workbook, FileType } = GC.Spread.Sheets;
 

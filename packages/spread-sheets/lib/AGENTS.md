@@ -1,4 +1,4 @@
-# Core OpenSheets — istruzioni per chi modifica il motore
+# Core Sheetsmith — istruzioni per chi modifica il motore
 
 Leggi [AGENTS.md](../../../AGENTS.md), [CLAUDE.md](../../../CLAUDE.md) e le
 decisioni in [ALIGNMENT-PLAN.md](../../../docs/ALIGNMENT-PLAN.md).
@@ -34,5 +34,5 @@ Clean-room, integrità dei test e requisiti prestazionali valgono anche qui.
    `serialization.test.ts`, `rendering.test.ts`). Per modifiche a percorsi
    critici controlla anche `performance.test.ts` e `calc/performance.test.ts`.
 
-Dalla radice: `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`,
+Dalla radice: `npm test -w @sheetsmith/spread-sheets -- --maxWorkers=4`,
 oltre ai gate comuni sequenziali. API, migrazioni e changelog seguono la radice.

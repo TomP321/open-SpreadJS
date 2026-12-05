@@ -1,6 +1,6 @@
 /**
  * Single typed entry point into the parts of the core that its public type
- * contract (`@opensheets/spread-sheets` d.ts) does not declare: the underscore
+ * contract (`@sheetsmith/spread-sheets` d.ts) does not declare: the underscore
  * internal members the designer commands call, and a few members our own core
  * implements that the contract has not listed yet (documented per member below).
  *

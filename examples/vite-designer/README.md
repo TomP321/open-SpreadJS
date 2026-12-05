@@ -13,9 +13,9 @@ Vedi la [guida alla migrazione](../../docs/MIGRATION.md).
 ```json
 {
   "dependencies": {
-    "<spread-sheets esistente>": "npm:@opensheets/spread-sheets@^0.1.0",
-    "<spread-sheets-designer esistente>": "npm:@opensheets/spread-sheets-designer@^0.1.0",
-    "<spread-sheets-designer-resources-en esistente>": "npm:@opensheets/spread-sheets-designer-resources-en@^0.1.0",
+    "<spread-sheets esistente>": "npm:@sheetsmith/spread-sheets@^0.1.0",
+    "<spread-sheets-designer esistente>": "npm:@sheetsmith/spread-sheets-designer@^0.1.0",
+    "<spread-sheets-designer-resources-en esistente>": "npm:@sheetsmith/spread-sheets-designer-resources-en@^0.1.0",
     "antd": "^6.7.2",
     "dayjs": "^1.11.23",
     "react": "^18.3.1",
@@ -58,7 +58,7 @@ le chiamate `designer.getWorkbook()`, `designer.activeRibbonTab()`,
 `findControl(host)` e il rilascio del Designer con `destroy()` alla chiusura della pagina.
 
 Se usi React, puoi anche montare il wrapper `Designer` dal pacchetto
-`@opensheets/spread-sheets-designer-react` (con `config`, `initData` e
+`@sheetsmith/spread-sheets-designer-react` (con `config`, `initData` e
 `designerInitialized`). L'aspetto dei controlli Ant Design differisce da
 quello del componente di riferimento.
 
@@ -75,9 +75,9 @@ Dalla radice del repository:
 ```bash
 npm ci
 npm run build
-npm run build -w opensheets-example-vite-designer
-npm run typecheck -w opensheets-example-vite-designer
-npm run dev -w opensheets-example-vite-designer
+npm run build -w sheetsmith-example-vite-designer
+npm run typecheck -w sheetsmith-example-vite-designer
+npm run dev -w sheetsmith-example-vite-designer
 ```
 
 Nella tua app Vite puoi usare `npm run dev` per lo sviluppo e `npm run build`

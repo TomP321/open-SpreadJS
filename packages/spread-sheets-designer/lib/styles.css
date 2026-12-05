@@ -284,7 +284,7 @@
 /* Sheet + status --------------------------------------------------------- */
 .gc-designer-sheet-area { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 .gc-designer-sheet-host { width: 100%; height: 100%; overflow: hidden; }
-.gc-designer-sheet-host .opensheets-host { width: 100%; height: 100%; }
+.gc-designer-sheet-host .sheetsmith-host { width: 100%; height: 100%; }
 .gc-designer-status-panel { flex: 0 0 auto; }
 .gc-statusbar { overflow: hidden; }
 .gc-statusbar-zoom { order: 2; flex: none; margin-left: auto; }
@@ -706,7 +706,7 @@
 .gc-list-control-item-icon { width: 20px; height: 20px; margin: 4px; display: flex; align-items: center; justify-content: center; }
 .gc-designer-thumb { image-rendering: auto; display: block; }
 .gc-designer-draw-overlay { position: fixed; inset: 0; z-index: 9500; cursor: crosshair; }
-.opensheets-draw-preview { pointer-events: none; z-index: 9600; }
+.sheetsmith-draw-preview { pointer-events: none; z-index: 9600; }
 .gc-format-shape-panel {
   position: absolute; right: 0; top: 179px; bottom: 22px; width: 315px; max-width: 100%; z-index: 400; overflow-y: auto;
 }

@@ -16,12 +16,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso, e usa sempre lo stesso alias nei tuoi import.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets" @opensheets/spread-sheets-react
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets" @sheetsmith/spread-sheets-react
 ```
 
 Se la tua applicazione importa già il wrapper di riferimento, puoi installarlo con
-l'alias `"<spread-sheets-react esistente>@npm:@opensheets/spread-sheets-react"`
-al posto di `@opensheets/spread-sheets-react`, mantenendo lo stesso alias del core.
+l'alias `"<spread-sheets-react esistente>@npm:@sheetsmith/spread-sheets-react"`
+al posto di `@sheetsmith/spread-sheets-react`, mantenendo lo stesso alias del core.
 
 ## Peer dependencies
 
@@ -39,7 +39,7 @@ npm install "react@>=18.3.1" "react-dom@>=18.3.1" "antd@^6.7.2" "dayjs@^1.11.23"
 Sostituisci il segnaposto negli import CSS con il nome dell'alias che hai installato.
 
 ```tsx
-import { SpreadSheets, Worksheet, Column } from '@opensheets/spread-sheets-react';
+import { SpreadSheets, Worksheet, Column } from '@sheetsmith/spread-sheets-react';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
 
@@ -99,7 +99,7 @@ Se anche un componente fratello dell'host deve accedere al workbook, usa il prov
 e l'hook (l'esempio presuppone gli import CSS del Quick start):
 
 ```tsx
-import { SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets } from '@opensheets/spread-sheets-react';
+import { SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets } from '@sheetsmith/spread-sheets-react';
 
 function WorkbookConsumer() {
   const workbook = useSpreadSheets();
@@ -135,16 +135,16 @@ riferimento; carica prima React, ReactDOM e il core come globali. Il bundle
 registra i componenti in `GC.Spread.Sheets.React`, senza provider, context e hook.
 
 Con questi percorsi HTML servi direttamente i pacchetti installati sotto
-`@opensheets/...`; se usi alias, adatta i percorsi ai nomi installati.
+`@sheetsmith/...`; se usi alias, adatta i percorsi ai nomi installati.
 
 ```html
-<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/gc.spread.sheets.css" />
-<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
+<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.css" />
+<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
 <div id="sheet" style="width: 900px; height: 460px"></div>
 <script src="/node_modules/react/umd/react.production.min.js"></script>
 <script src="/node_modules/react-dom/umd/react-dom.production.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-react/dist/gc.spread.sheets.react.min.js"></script>
+<script src="/node_modules/@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="/node_modules/@sheetsmith/spread-sheets-react/dist/gc.spread.sheets.react.min.js"></script>
 <script>
   var R = GC.Spread.Sheets.React; // { SpreadSheets, Worksheet, Column }
   ReactDOM.createRoot(document.getElementById('sheet')).render(
@@ -162,9 +162,9 @@ namespace `GC.Spread.Sheets.React` (docs/STATUS.md, GAP-52-3).
 Dalla radice del monorepo:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-react
-npm run typecheck -w @opensheets/spread-sheets-react
-npm test -w @opensheets/spread-sheets-react -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-react
+npm run typecheck -w @sheetsmith/spread-sheets-react
+npm test -w @sheetsmith/spread-sheets-react -- --maxWorkers=4
 npm run lint
 ```
 

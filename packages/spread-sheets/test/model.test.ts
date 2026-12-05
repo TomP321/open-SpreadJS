@@ -5,7 +5,7 @@ const { Workbook, Worksheet, SheetArea, ValueType } = Spread.Sheets;
 describe('M0 model', () => {
   it('exposes the same namespace through named and default imports', () => {
     expect(GC.Spread).toBe(Spread);
-    expect(Spread.Sheets.productInfo).toEqual({ name: 'OpenSheets', version: '0.1.1' });
+    expect(Spread.Sheets.productInfo).toEqual({ name: 'Sheetsmith', version: '0.1.1' });
     Spread.Sheets.LicenseKey = 'test';
     expect(GC.Spread.Sheets.LicenseKey).toBe('test');
     Spread.Sheets.LicenseKey = '';

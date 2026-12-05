@@ -7,7 +7,7 @@
  *
  * @example
  * import { GC } from '<spread-sheets esistente>';
- * import '@opensheets/spread-sheets-pdf';
+ * import '@sheetsmith/spread-sheets-pdf';
  */
 import * as core from '@mescius/spread-sheets';
 import { install } from './install.ts';

@@ -16,8 +16,8 @@ declare module '*/gc.spread.sheets.io.esm.js';
 // Set by bootSide before the tests interact with the workbook.
 interface Window {
   __designerCompare: {
-    designer: import('@opensheets/spread-sheets-designer').Designer;
-    spread: import('@opensheets/spread-sheets').GC.Spread.Sheets.Workbook;
+    designer: import('@sheetsmith/spread-sheets-designer').Designer;
+    spread: import('@sheetsmith/spread-sheets').GC.Spread.Sheets.Workbook;
     ready: boolean;
   };
 }

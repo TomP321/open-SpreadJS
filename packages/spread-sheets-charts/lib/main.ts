@@ -6,7 +6,7 @@
  *
  * @example
  * import * as GC from '<spread-sheets esistente>';
- * import '@opensheets/spread-sheets-charts';
+ * import '@sheetsmith/spread-sheets-charts';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const charts = workbook.getActiveSheet().charts;
  */

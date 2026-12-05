@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Usage: npm run io-probe --workspace @opensheets/compare -- "<async expression using helpers>"
+// Usage: npm run io-probe --workspace @sheetsmith/compare -- "<async expression using helpers>"
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';

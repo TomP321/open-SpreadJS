@@ -122,7 +122,7 @@ describe('TASK 133 stylesheet cursors', () => {
   });
 
   it('floating-object handles use the two-way edge cursors and a 13 px hit box', () => {
-    expect(css).toMatch(/\.opensheets-floating-handle \{ display: none; position: absolute; width: 13px; height: 13px; margin: -6\.5px;/);
+    expect(css).toMatch(/\.sheetsmith-floating-handle \{ display: none; position: absolute; width: 13px; height: 13px; margin: -6\.5px;/);
     expect(css).toMatch(/\.handle-n \{ left: 50%; top: 0; cursor: ns-resize; \}/);
     expect(css).toMatch(/\.handle-s \{ left: 50%; top: 100%; cursor: ns-resize; \}/);
     expect(css).toMatch(/\.handle-w \{ left: 0; top: 50%; cursor: ew-resize; \}/);
@@ -132,8 +132,8 @@ describe('TASK 133 stylesheet cursors', () => {
   });
 
   it('a selected floating object shows the move cursor; the rotate handle is crosshair at top −20 px', () => {
-    expect(css).toMatch(/\.opensheets-floating-object\.selected \{ cursor: move; \}|\.opensheets-floating-object\.selected, \.opensheets-host \.opensheets-floating-object\.selected \.opensheets-floating-content \{ cursor: move; \}/);
-    expect(css).toMatch(/\.opensheets-shape-rotate \{ position: absolute; left: calc\(50% - 2px\); top: -20px;[^}]*cursor: crosshair/);
-    expect(css).not.toMatch(/\.opensheets-shape-rotate[^{]*\{[^}]*cursor: grab/);
+    expect(css).toMatch(/\.sheetsmith-floating-object\.selected \{ cursor: move; \}|\.sheetsmith-floating-object\.selected, \.sheetsmith-host \.sheetsmith-floating-object\.selected \.sheetsmith-floating-content \{ cursor: move; \}/);
+    expect(css).toMatch(/\.sheetsmith-shape-rotate \{ position: absolute; left: calc\(50% - 2px\); top: -20px;[^}]*cursor: crosshair/);
+    expect(css).not.toMatch(/\.sheetsmith-shape-rotate[^{]*\{[^}]*cursor: grab/);
   });
 });

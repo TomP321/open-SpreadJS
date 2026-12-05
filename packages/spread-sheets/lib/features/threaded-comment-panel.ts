@@ -85,7 +85,7 @@ export class ThreadedCommentPanel {
     this.host = hostElement(host);
     registerControl(this.host, this);
     const root = document.createElement('div');
-    root.className = 'opensheets-threaded-comment-panel';
+    root.className = 'sheetsmith-threaded-comment-panel';
     root.setAttribute('role', 'region');
     root.setAttribute('aria-label', ctext('title', 'Threaded Comments'));
 

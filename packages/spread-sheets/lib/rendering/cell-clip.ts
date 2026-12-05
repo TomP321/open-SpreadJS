@@ -24,7 +24,7 @@ export function clipCell(renderer: WorkbookRenderer, ctx: CanvasRenderingContext
       const message = error instanceof Error ? error.message : String(error);
       if (!renderer.paintWarnings.has(message)) {
         renderer.paintWarnings.add(message);
-        console.warn(`OpenSheets: could not paint cell ${row.index},${col.index}: ${message}`);
+        console.warn(`Sheetsmith: could not paint cell ${row.index},${col.index}: ${message}`);
       }
     } finally { while (renderer.contextDepth > previousDepth) ctx.restore(); }
 }

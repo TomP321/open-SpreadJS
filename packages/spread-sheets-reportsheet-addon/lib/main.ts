@@ -7,7 +7,7 @@
  *
  * @example
  * import * as GC from '<spread-sheets esistente>';
- * import '@opensheets/spread-sheets-reportsheet-addon';
+ * import '@sheetsmith/spread-sheets-reportsheet-addon';
  * const workbook = new GC.Spread.Sheets.Workbook(undefined, { sheetCount: 0 });
  * const report = workbook.addSheetTab(0, 'Orders', GC.Spread.Sheets.SheetType.reportSheet);
  * workbook.destroy();

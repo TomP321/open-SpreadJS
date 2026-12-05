@@ -1,6 +1,6 @@
 # Third-party notices
 
-OpenSheets is original code. The items below record the open-source libraries this package
+Sheetsmith is original code. The items below record the open-source libraries this package
 depends on and how their licences are respected.
 
 ## fflate — MIT

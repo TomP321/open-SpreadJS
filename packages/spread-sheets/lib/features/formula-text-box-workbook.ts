@@ -13,7 +13,7 @@ export function formulaTextBoxWorkbook(receiver: FormulaTextBox, value?: Workboo
     state.wb = value;
     if (!state.input) {
       state.input = state.host instanceof HTMLInputElement || state.host instanceof HTMLTextAreaElement ? state.host : document.createElement('div');
-      if (state.input !== state.host) { state.input.contentEditable = 'true'; state.input.className = 'opensheets-formula-input'; state.host.replaceChildren(state.input); }
+      if (state.input !== state.host) { state.input.contentEditable = 'true'; state.input.className = 'sheetsmith-formula-input'; state.host.replaceChildren(state.input); }
       state.input.setAttribute('aria-label', ctext('formulaBar', 'Formula bar')); state.input.setAttribute('role', 'textbox'); state.input.spellcheck = false;
       const signal = state.abort.signal;
       state.input.addEventListener('input', () => {

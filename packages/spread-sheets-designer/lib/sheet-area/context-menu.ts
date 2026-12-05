@@ -21,7 +21,7 @@ export function handleSheetContextMenu(designer: Designer, event: React.MouseEve
   // Right-click directly on a shape/picture opens the object menu (like the trial).
   // The pointer event is delivered by the sheet DOM, including SVG descendants.
   const target = event.target as HTMLElement;
-  const objectElement = target.closest<HTMLElement>('.opensheets-floating-object');
+  const objectElement = target.closest<HTMLElement>('.sheetsmith-floating-object');
   if (objectElement) {
     const sheet = designer.getWorkbook().getActiveSheet();
     const all: HostableObject[] = [...sheet.floatingObjects.all(), ...sheet.pictures.all(), ...shapesOf(sheet).all(), ...sheet.charts.all()];

@@ -19,12 +19,12 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     I/O già integrati. Quattro README degli esempi e README del gate drop-in
     tradotti e confrontati con i riferimenti aziendali; corretti i gap storici
     ormai risolti e gli scenari documentati, senza cambiare il gate.
-  - Build/typecheck (exit 0, seriali) per `opensheets-example-{script-tag-umd,vite-core,vite-react,vite-designer}`:
+  - Build/typecheck (exit 0, seriali) per `sheetsmith-example-{script-tag-umd,vite-core,vite-react,vite-designer}`:
     `npm run build -w <ws> --if-present`, `npm run typecheck -w <ws> --if-present`.
     Warning non bloccanti relativi alle direttive `use client` di Ant Design nella build Vite.
-    `@opensheets/dropin-check` non ha script build/typecheck; nessuno dei cinque
+    `@sheetsmith/dropin-check` non ha script build/typecheck; nessuno dei cinque
     workspace privati ha uno script test (`npm test -w <ws> --if-present -- --maxWorkers=4`, exit 0, non applicabile).
-  - `npm test -w @opensheets/compat -- --maxWorkers=4`: prima e dopo 4 file / 255 test
+  - `npm test -w @sheetsmith/compat -- --maxWorkers=4`: prima e dopo 4 file / 255 test
     passati, exit 0. `npm run lint`: exit 0. Nessun test toccato; nessun server avviato.
   - `npm pack --dry-run --json -w <ws>`: stessi identici insiemi di percorsi prima/dopo
     per i cinque workspace privati (script-tag 5/5, core 6/6, React 7/7, Designer 6/6,
@@ -48,9 +48,9 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     modificati. Dettaglio e motivazione in `docsit-exceptions.md`.
   - Verifiche seriali: `npm run build -w <ws>`, `npm run typecheck -w <ws>`,
     `npm test -w <ws> -- --maxWorkers=4` per i tre workspace (exit 0);
-    `npm run lint` (exit 0). Conteggi prima/dopo: `@opensheets/spread-sheets-react`
-    4 file / 14 test, `@opensheets/spread-sheets-designer-react` 5 file / 11 test,
-    `@opensheets/compat` 4 file / 255 test, tutti passati e invariati
+    `npm run lint` (exit 0). Conteggi prima/dopo: `@sheetsmith/spread-sheets-react`
+    4 file / 14 test, `@sheetsmith/spread-sheets-designer-react` 5 file / 11 test,
+    `@sheetsmith/compat` 4 file / 255 test, tutti passati e invariati
     (totale 13 file / 280 test). Nessun test toccato; nessun server avviato.
   - Compilati anche 7 esempi TSX completi di README/skill (3 React, 4 Designer React)
     con le opzioni TypeScript dei rispettivi workspace, risolvendo gli alias e
@@ -73,16 +73,16 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     italiano, Failure Mode Wrong/Correct. JSDoc e commenti originali tradotti,
     inclusi quelli di bench e finalize; nessun cambiamento al codice/API/test.
     AST senza commenti identico per tutti i 39 file TypeScript modificati.
-  - Verifiche seriali (exit 0): `npm run build -w @opensheets/spread-sheets-io`,
-    `npm run typecheck -w @opensheets/spread-sheets-io`,
-    `npm test -w @opensheets/spread-sheets-io -- --maxWorkers=4`,
-    `npm test -w @opensheets/compat -- --maxWorkers=4`, `npm run lint`.
+  - Verifiche seriali (exit 0): `npm run build -w @sheetsmith/spread-sheets-io`,
+    `npm run typecheck -w @sheetsmith/spread-sheets-io`,
+    `npm test -w @sheetsmith/spread-sheets-io -- --maxWorkers=4`,
+    `npm test -w @sheetsmith/compat -- --maxWorkers=4`, `npm run lint`.
     Conteggi prima/dopo identici: I/O 11 file / 61 test e compat 4 file / 255 test
     (totale 15 file / 316 test), tutti passati. Nessun test toccato.
   - Compilati 7 esempi corretti di README/skill con i tipi e le opzioni del
     workspace, sostituendo il segnaposto dell'alias con il peer reale e fornendo
     il contesto dei frammenti (exit 0, nessun file aggiunto).
-    `npm pack --dry-run --json -w @opensheets/spread-sheets-io`: identici
+    `npm pack --dry-run --json -w @sheetsmith/spread-sheets-io`: identici
     insiemi di percorsi (11/11), README e skill inclusi; `git diff --check` pulito.
   - File di codice più grandi (wc -l), invariati: `lib/install.ts` 106
     (eccezione B11.5 preesistente, confermata in `docsit-exceptions.md`),
@@ -102,7 +102,7 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     nessun cambio di API, comportamento, configurazioni o test.
   - Verifiche seriali: `npm run build -w <ws>`, `npm run typecheck -w <ws>`,
     `npm test -w <ws> -- --maxWorkers=4` per i sei workspace (exit 0);
-    `npm test -w @opensheets/compat -- --maxWorkers=4` e `npm run lint`
+    `npm test -w @sheetsmith/compat -- --maxWorkers=4` e `npm run lint`
     (exit 0). Conteggi prima/dopo invariati: barcode 3 file / 17 test,
     charts 2 / 5, ganttsheet 2 / 5, languagepackages 2 / 5, pdf 2 / 7,
     pivot-addon 2 / 5, compat 4 / 255 (totale 17 file / 299 test passati).
@@ -136,7 +136,7 @@ bento e guacamole; JSDoc, skill e AGENTS locali di tofu.
     a codice eseguibile, API, configurazioni o test.
   - Verifiche seriali: `npm run build -w <ws>`, `npm run typecheck -w <ws>`,
     `npm test -w <ws> -- --maxWorkers=4` per i sei workspace (exit 0);
-    `npm test -w @opensheets/compat -- --maxWorkers=4` e `npm run lint`
+    `npm test -w @sheetsmith/compat -- --maxWorkers=4` e `npm run lint`
     (exit 0). Conteggi prima/dopo identici: print 2 file / 6 test,
     reportsheet-addon 2 / 5, resources-it 2 / 7, shapes 2 / 6, slicers 2 / 6,
     tablesheet 2 / 5, compat 4 / 255 (totale 16 file / 290 test passati).

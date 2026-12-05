@@ -112,7 +112,7 @@ describe('batch operations and change sets', () => {
     const wb = new Workbook();
     const c = wb.collaboration;
     const transform = (a: unknown) => a;
-    c.registerCollaborationType({ uri: 'urn:opensheets:test', transform } as never);
+    c.registerCollaborationType({ uri: 'urn:sheetsmith:test', transform } as never);
     expect(c._collaborationTypes()).toHaveLength(1);
     wb.destroy();
   });

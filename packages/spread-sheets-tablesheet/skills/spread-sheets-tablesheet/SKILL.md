@@ -13,12 +13,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-tablesheet@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-tablesheet@^0.1.0
 ```
 
 Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-tablesheet esistente>@npm:@opensheets/spread-sheets-tablesheet@^0.1.0"`
-al posto di `@opensheets/spread-sheets-tablesheet`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-tablesheet esistente>@npm:@sheetsmith/spread-sheets-tablesheet@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-tablesheet`, sostituendo il relativo segnaposto.
 
 Il progetto che installa il pacchetto porta la propria istanza del core, usando
 l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
@@ -65,7 +65,7 @@ Crea una tabella dati locale, carica una vista e collegala a un tab TableSheet. 
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-tablesheet';
+import '@sheetsmith/spread-sheets-tablesheet';
 
 const { Workbook, SheetType, TableSheet } = GC.Spread.Sheets;
 
@@ -116,14 +116,14 @@ La classe e SheetType appartengono al core.
 **Wrong:**
 
 ```ts
-import { TableSheet } from '@opensheets/spread-sheets-tablesheet';
+import { TableSheet } from '@sheetsmith/spread-sheets-tablesheet';
 ```
 
 **Correct:**
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-tablesheet';
+import '@sheetsmith/spread-sheets-tablesheet';
 const { TableSheet, SheetType } = GC.Spread.Sheets;
 ```
 

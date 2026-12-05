@@ -4,7 +4,7 @@
  * the same pages with `Workbook.savePDF`; `scripts/pdf-oracle.mjs` rasterises
  * the PDF with pymupdf and diffs the two rasters.
  */
-import { GC as OpenSheets } from '@opensheets/spread-sheets';
+import { GC as Sheetsmith } from '@sheetsmith/spread-sheets';
 // The oracle renders exactly the print pipeline's own code: `collectPrintPages`
 // and `paintPrintPage` are internal (not part of the GC namespace), so the page
 // imports them from the core's sources — the same modules the built bundle uses.
@@ -14,7 +14,7 @@ import type { PageModel } from '../../../packages/spread-sheets/lib/print.ts';
 type PrintPage = PageModel;
 type PrintSheet = Parameters<typeof paintPrintPage>[1];
 
-const GC = OpenSheets as unknown as {
+const GC = Sheetsmith as unknown as {
   Spread: {
     Sheets: {
       Workbook: new () => OracleWorkbook;
@@ -161,7 +161,7 @@ async function buildScenario(fontFamily: string, withImages: boolean): Promise<B
   printInfo.pageHeaderFooter({
     normal: {
       header: { left: '&A', center: '&BQuarterly Report&b &I(continued)&i', right: '&D' },
-      footer: { left: 'Prepared by OpenSheets', center: 'Page &P of &N', right: '&T' },
+      footer: { left: 'Prepared by Sheetsmith', center: 'Page &P of &N', right: '&T' },
     },
   });
   const run = collectPrintPages(workbook as never, [0])[0]!;
@@ -178,7 +178,7 @@ async function buildScenario(fontFamily: string, withImages: boolean): Promise<B
       normal: {
         header: { left: '&A', center: '&BQuarterly Report&b &I(continued)&i', right: '&D' },
         footer: {
-          left: 'Prepared by OpenSheets',
+          left: 'Prepared by Sheetsmith',
           center: 'Page &P of &N',
           right: '&T',
           leftImage: tile,
@@ -261,7 +261,7 @@ const api: OracleApi = {
           api.pdfError = error;
           reject(new Error(`${error.errorCode}: ${error.errorMessage}`));
         },
-        { title: 'Oracle', author: 'OpenSheets', creator: 'pdf-oracle', subject: 'task 16', keywords: 'pdf,oracle' },
+        { title: 'Oracle', author: 'Sheetsmith', creator: 'pdf-oracle', subject: 'task 16', keywords: 'pdf,oracle' },
         0,
       );
     });
@@ -270,7 +270,7 @@ const api: OracleApi = {
 
 window.__pdfOracle = api;
 try {
-  void OpenSheets;
+  void Sheetsmith;
   const status = document.getElementById('status');
   if (status) status.textContent = 'pdf oracle ready';
   api.ready = true;

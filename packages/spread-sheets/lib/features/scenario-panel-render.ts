@@ -21,7 +21,7 @@ export function scenarioPanelRender(receiver: ScenarioPanel): void {
     state.emptyElement.classList.toggle('visible', scenarios.length === 0);
     for (const scenario of scenarios) {
       const card = document.createElement('div');
-      card.className = 'opensheets-scenario-card scenario-card';
+      card.className = 'sheetsmith-scenario-card scenario-card';
       card.setAttribute('role', 'listitem');
       const item = document.createElement('div');
       item.className = 'item';

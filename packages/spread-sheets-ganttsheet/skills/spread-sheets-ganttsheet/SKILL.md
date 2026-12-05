@@ -15,12 +15,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-ganttsheet@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-ganttsheet@^0.1.0
 ```
 
 Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-ganttsheet esistente>@npm:@opensheets/spread-sheets-ganttsheet@^0.1.0"`
-al posto di `@opensheets/spread-sheets-ganttsheet`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-ganttsheet esistente>@npm:@sheetsmith/spread-sheets-ganttsheet@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-ganttsheet`, sostituendo il relativo segnaposto.
 
 Il progetto che installa l’add-on porta la propria istanza del core, usando
 l’alias di installazione indicato sopra. Non installare una seconda copia del
@@ -66,7 +66,7 @@ dimensionato.
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-ganttsheet';
+import '@sheetsmith/spread-sheets-ganttsheet';
 
 const { Workbook, SheetType, GanttSheet } = GC.Spread.Sheets;
 
@@ -119,14 +119,14 @@ Il namespace `GanttSheet` appartiene al core.
 **Wrong:**
 
 ```ts
-import { GanttSheet } from '@opensheets/spread-sheets-ganttsheet';
+import { GanttSheet } from '@sheetsmith/spread-sheets-ganttsheet';
 ```
 
 **Correct:**
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-ganttsheet';
+import '@sheetsmith/spread-sheets-ganttsheet';
 const { GanttSheet } = GC.Spread.Sheets;
 ```
 

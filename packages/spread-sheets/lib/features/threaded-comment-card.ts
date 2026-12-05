@@ -11,7 +11,7 @@ export function buildCommentCard(this: PanelState, spec: CardSpec): HTMLElement 
   const { row, col, thread, draft } = spec;
   const resolved = !!thread?.resolved();
   const item = document.createElement('div');
-  item.className = 'opensheets-tc-item';
+  item.className = 'sheetsmith-tc-item';
   item.setAttribute('role', 'listitem');
   item.setAttribute('aria-label', ctext('itemAria', 'Threaded comment at row {0}, column {1}', row + 1, col + 1));
   item.dataset.row = String(row);
@@ -19,7 +19,7 @@ export function buildCommentCard(this: PanelState, spec: CardSpec): HTMLElement 
   // Trial card (probe panels46g): data-comment-key "<row>_<col>" — drafts have none.
   if (!draft) item.dataset.commentKey = `${row}_${col}`;
   const container = document.createElement('div');
-  container.className = 'opensheets-tc-comment';
+  container.className = 'sheetsmith-tc-comment';
   container.setAttribute('role', 'article');
   container.setAttribute('aria-label', ctext('item', 'Threaded comment'));
 
@@ -27,12 +27,12 @@ export function buildCommentCard(this: PanelState, spec: CardSpec): HTMLElement 
 
   // Card head: cell reference text + the "More options" settings button.
   const head = document.createElement('div');
-  head.className = 'opensheets-tc-head';
+  head.className = 'sheetsmith-tc-head';
   const ref = document.createElement('span');
-  ref.className = 'opensheets-tc-ref';
+  ref.className = 'sheetsmith-tc-ref';
   ref.textContent = `${columnLabel(col)}${row + 1}`;
   const settings = document.createElement('div');
-  settings.className = 'opensheets-tc-settings';
+  settings.className = 'sheetsmith-tc-settings';
   settings.setAttribute('role', 'button');
   settings.setAttribute('aria-label', ctext('moreOptions', 'More options'));
   settings.title = ctext('moreOptions', 'More options');

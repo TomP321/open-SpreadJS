@@ -8,11 +8,11 @@
  * Catalogo assemblato dalle chiavi inglesi e dalle tabelle di traduzione
  * (TASK 87); aggiornalo con .probe/t87/assemble-it.mjs al cambio delle chiavi EN.
  * @example
- * import { italianResources } from '@opensheets/spread-sheets-designer-resources-it';
+ * import { italianResources } from '@sheetsmith/spread-sheets-designer-resources-it';
  * console.log(italianResources.formatDialog.title); // Formato celle
  */
 export const italianResources = {
-  title: 'OpenSheets Designer',
+  title: 'Sheetsmith Designer',
   defaultFont: '11 pt Calibri',
   ok: 'OK',
   /* TASK 128: dialogo "Salva file" del backstage (Esporta). */
@@ -1819,7 +1819,7 @@ export const italianResources = {
   },
   backstage: {
     printButton: 'Stampa',
-    infoText: 'OpenSheets Designer',
+    infoText: 'Sheetsmith Designer',
     sjsFile: 'File SpreadJS (.sjs)',
     openSjsButton: 'Apri file SJS',
     saveButton: 'Salva',

@@ -7,8 +7,8 @@
 <script type="module">
 import Official from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import { GC as OpenSheets } from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import { GC as Sheetsmith } from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
 import shapesUrl from '@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js?url';
 import slicersUrl from '@mescius/spread-sheets-slicers/dist/gc.spread.sheets.slicers.min.js?url';
 import pivotUrl from '@mescius/spread-sheets-pivot-addon/dist/gc.spread.pivot.pivottables.min.js?url';
@@ -26,7 +26,7 @@ await loadScript(fixFs(shapesUrl));
 await loadScript(fixFs(slicersUrl));
 await loadScript(fixFs(pivotUrl));
 
-const LIBS = { official: window.GC, ours: OpenSheets };
+const LIBS = { official: window.GC, ours: Sheetsmith };
 const sessions = {};
 
 /* ---------- shared fixture ---------- */

@@ -85,7 +85,7 @@ export function writeXlsx(json:RecordValue,options:IoOptions={},state?:IoState):
     const preserved=topLevelRaw(oldXml).filter(n=>!knownSheetSections.has(n.name)).map(n=>n.raw).join('');
     const rootAttrs=oldRoot?.attrs??{xmlns:MAIN,'xmlns:r':REL};
     const sharedById=new Map(sharedRanges.map(m=>[m.id,m]));
-    const rowXml=xmlRows.join('').replace(/ref="__opensheets_shared_(\d+)__"/g,(_,id:string)=>{const m=sharedById.get(+id)!;return `ref="${rangeAddress({row:m.row,col:m.col,rowCount:m.lastRow-m.row+1,colCount:1})}"`;});
+    const rowXml=xmlRows.join('').replace(/ref="__sheetsmith_shared_(\d+)__"/g,(_,id:string)=>{const m=sharedById.get(+id)!;return `ref="${rangeAddress({row:m.row,col:m.col,rowCount:m.lastRow-m.row+1,colCount:1})}"`;});
     files[path]=declaration+tag('worksheet',rootAttrs,pr+tag('dimension',{ref:`A1:${address(countRows-1,countCols-1)}`})+view+tag('sheetFormatPr',{defaultRowHeight:Number(defaults.rowHeight??20)*0.75,defaultColWidth:Math.floor(Number(defaults.colWidth??62)/7*256)/256})+(colXml?tag('cols',{},colXml):'')+tag('sheetData',{},rowXml)+protection+af+merge+(options.includeStyles===false?'':writeConditional(s.conditionalFormats,styles,warnings))+writeValidations(s.validations)+hyperlinks+printXml+drawingTag+commentDrawing+(tables.length?tag('tableParts',{count:tables.length},tables.join('')):'')+preserved);
     if(rels.length)files[relsPath(path)]=relationshipXml(rels);else delete files[relsPath(path)];
   });

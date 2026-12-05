@@ -7,7 +7,7 @@
  *
  * @example
  * import * as GC from '<spread-sheets esistente>';
- * import '@opensheets/spread-sheets-slicers';
+ * import '@sheetsmith/spread-sheets-slicers';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const sheet = workbook.getActiveSheet();
  * sheet.setArray(0, 0, [['Region'], ['East'], ['West']]);

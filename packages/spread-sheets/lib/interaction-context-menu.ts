@@ -61,7 +61,7 @@ export const interactionContextMenuMethods = {
       const options = menu.menuView.getCommandOptions(item, host, e);
       this.closeMenu(); this.menuCommand(item, options, event);
     });
-    if (tab) root.classList.add('opensheets-tab-menu');
+    if (tab) root.classList.add('sheetsmith-tab-menu');
     this.view.root.append(root); this.menu = root;
     // The trial right-aligns the menu to the cursor when it would overflow the host, and lets tab menus reach 13px past the strip edge.
     const menuWidth = root.offsetWidth;

@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-slicers",
+  "name": "@sheetsmith/spread-sheets-slicers",
   "version": "0.1.1",
-  "description": "OpenSheets slicers add-in for the spreadsheet workbook, drop-in for the reference slicers add-in.",
+  "description": "Sheetsmith slicers add-in for the spreadsheet workbook, drop-in for the reference slicers add-in.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.slicers.cjs",
   "module": "./dist/gc.spread.sheets.slicers.esm.js",
@@ -10,17 +10,17 @@
   "sideEffects": true,
   "keywords": [
     "spread-sheets-slicers",
-    "opensheets-slicers",
+    "sheetsmith-slicers",
     "slicers",
     "timeline",
     "spread",
     "sheet",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {

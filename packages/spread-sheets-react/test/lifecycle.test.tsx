@@ -60,7 +60,7 @@ it('keeps the workbook across equivalent parent renders and updates host styles'
   act(() => root.render(<SpreadSheets workbookInitialized={initialized}><Worksheet name="Stable" /></SpreadSheets>));
   act(() => root.render(<SpreadSheets workbookInitialized={initialized} className="updated" hostStyle={{ height: 400 }}><Worksheet name="Stable" /></SpreadSheets>));
   expect(initialized).toHaveBeenCalledTimes(1);
-  expect(host.firstElementChild?.classList.contains('opensheets-host')).toBe(true);
+  expect(host.firstElementChild?.classList.contains('sheetsmith-host')).toBe(true);
   expect(host.firstElementChild?.classList.contains('updated')).toBe(true);
   expect((host.firstElementChild as HTMLElement).style.height).toBe('400px');
   act(() => root.unmount());

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Usage: npm run probe --workspace @opensheets/compare -- "<expression using GC, wb, sheet>"
-// Runs the expression against the official trial and OpenSheets, printing both results.
+// Usage: npm run probe --workspace @sheetsmith/compare -- "<expression using GC, wb, sheet>"
+// Runs the expression against the official trial and Sheetsmith, printing both results.
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';

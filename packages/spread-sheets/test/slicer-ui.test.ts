@@ -45,7 +45,7 @@ function makeHarness() {
   const slicer = sheet.slicers.add('slicer1', 'Sales', 'Region');
   const view = sheet._view()!;
   view.paint();
-  const root = host.querySelector<HTMLElement>('.opensheets-slicer')!;
+  const root = host.querySelector<HTMLElement>('.sheetsmith-slicer')!;
   const click = (x: number, y: number, ctrl = false): void => {
     root.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, button: 0, clientX: x, clientY: y, ctrlKey: ctrl }));
     view.paint(); // flush the schedule() the click triggered, like the next animation frame would
@@ -58,9 +58,9 @@ afterEach(() => { document.body.innerHTML = ''; });
 describe('slicer canvas panel', () => {
   it('creates the slicer layer with one positioned panel and canvas per slicer', () => {
     const { wb, root, view } = makeHarness();
-    const layer = view.root.querySelector('.opensheets-slicer-layer');
+    const layer = view.root.querySelector('.sheetsmith-slicer-layer');
     expect(layer).toBeTruthy();
-    expect(layer!.querySelectorAll('.opensheets-slicer').length).toBe(1);
+    expect(layer!.querySelectorAll('.sheetsmith-slicer').length).toBe(1);
     expect(root.querySelector('canvas')).toBeTruthy();
     expect(root.style.width).toBe('186px');
     expect(root.style.height).toBe('258px');
@@ -174,7 +174,7 @@ describe('slicer hit-testing and clicking', () => {
     const slicer = sheet.slicers.add('big1', 'Big', 'Region');
     const view = sheet._view()!;
     view.paint();
-    const panel = view.root.querySelectorAll('.opensheets-slicer')[1] as HTMLElement;
+    const panel = view.root.querySelectorAll('.sheetsmith-slicer')[1] as HTMLElement;
     expect(panel).toBeTruthy();
     expect(slicer.viewState.first).toBe(0);
     const layout = slicerLayout(186, 258, 21, 1, 40);

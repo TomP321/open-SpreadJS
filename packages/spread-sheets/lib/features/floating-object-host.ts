@@ -6,10 +6,10 @@ import { type FloatingObjectState } from './floating-object-state.ts';
 export function createFloatingHost(receiver: FloatingObject, view: WorkbookRenderer): void {
   // Internal view of the original receiver; host listeners close over the same object.
   const state = receiver as unknown as FloatingObjectState;
-      state.element = document.createElement('div'); state.element.className = 'opensheets-floating-object'; state.element.tabIndex = 0;
-      const content = document.createElement('div'); content.className = 'opensheets-floating-content'; state.element.append(content);
+      state.element = document.createElement('div'); state.element.className = 'sheetsmith-floating-object'; state.element.tabIndex = 0;
+      const content = document.createElement('div'); content.className = 'sheetsmith-floating-content'; state.element.append(content);
       if (state.contentElement) content.append(state.contentElement);
-      for (const dir of ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se']) { const handle = document.createElement('div'); handle.className = `opensheets-floating-handle handle-${dir}`; handle.dataset.direction = dir; state.element.append(handle); }
+      for (const dir of ['nw', 'n', 'ne', 'w', 'e', 'sw', 's', 'se']) { const handle = document.createElement('div'); handle.className = `sheetsmith-floating-handle handle-${dir}`; handle.dataset.direction = dir; state.element.append(handle); }
       state.element.addEventListener('pointerdown', event => {
         if (event.button === 2) {
           // Right-click selects the object like the trial so the context menu applies to it.

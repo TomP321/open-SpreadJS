@@ -52,7 +52,7 @@ function harness() {
   Object.defineProperty(view.root, 'clientWidth', { value: 800, configurable: true });
   Object.defineProperty(view.root, 'clientHeight', { value: 600, configurable: true });
   view.paint();
-  const el = view.floatingLayer!.querySelector<HTMLElement>('.opensheets-floating-object')!;
+  const el = view.floatingLayer!.querySelector<HTMLElement>('.sheetsmith-floating-object')!;
   return { wb, sheet, root: view.root, chart, el };
 }
 

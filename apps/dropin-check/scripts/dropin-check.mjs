@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
  * TASK 52 drop-in check (item 4): build and run the sample applications from freshly
- * packed tarballs, the way an application switches to OpenSheets (TASK 73 added (g), the
+ * packed tarballs, the way an application switches to Sheetsmith (TASK 73 added (g), the
  * barcode add-in scenario, and its official black-box twin; TASK 76 added (h), the
  * all-add-ins scenario, and its official twin):
  *
- *   "@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0"   (registry alias recipe)
+ *   "@mescius/spread-sheets": "npm:@sheetsmith/spread-sheets@^0.1.0"   (registry alias recipe)
  *   "@mescius/spread-sheets": "file:<tarball>"                         (local tarball recipe)
  *
  * npm refuses `npm:` aliases for local tarballs ("aliases only work for registry deps"), so the
@@ -93,7 +93,7 @@ const OFFICIAL = {
   datacharts: officialDir('spread-sheets-datacharts-addon'),
 };
 
-const tarballName = (packageDirName) => `opensheets-${packageDirName}-${VERSION}.tgz`;
+const tarballName = (packageDirName) => `sheetsmith-${packageDirName}-${VERSION}.tgz`;
 
 /* ------------------------------------------------------------- app specs --- */
 
@@ -513,7 +513,7 @@ process.stdout.write(JSON.stringify(out));`;
   return { ok: true, paths };
 }
 
-/** Every copy of an @opensheets package that the installed tree holds, under any alias name. */
+/** Every copy of an @sheetsmith package that the installed tree holds, under any alias name. */
 function packageInstances(appDir) {
   const found = new Set();
   const scan = (at, depth) => {
@@ -528,7 +528,7 @@ function packageInstances(appDir) {
       const manifest = path.join(full, 'package.json');
       if (fs.existsSync(manifest)) {
         const name = JSON.parse(fs.readFileSync(manifest, 'utf8')).name;
-        if (typeof name === 'string' && name.startsWith('@opensheets/')) found.add(`${name} at ${path.relative(appDir, full)}`);
+        if (typeof name === 'string' && name.startsWith('@sheetsmith/')) found.add(`${name} at ${path.relative(appDir, full)}`);
       }
       if (entry.name === 'node_modules') scan(full, depth + 1);
     }
@@ -612,7 +612,7 @@ async function runPage(browser, spec, appDir, screenshot) {
         canvasCount: document.querySelectorAll('canvas').length,
         buttonCount: document.querySelectorAll('button').length,
         designerContainers: document.querySelectorAll('.gc-designer-container').length,
-        sheetHosts: document.querySelectorAll('.opensheets-host, .gc-spread-sheets-host').length,
+        sheetHosts: document.querySelectorAll('.sheetsmith-host, .gc-spread-sheets-host').length,
         controlCount: document.querySelectorAll('button, [role="button"], [class*="btn"]').length,
         ribbonTabs: (() => {
           const container = document.querySelector('.gc-designer-container') ?? document.body;
@@ -675,7 +675,7 @@ async function main() {
       const manifestPath = path.join(PACKAGES, dir, 'package.json');
       if (!fs.existsSync(manifestPath)) continue;
       const pkg = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
-      if (pkg.private || !pkg.name?.startsWith('@opensheets/')) continue;
+      if (pkg.private || !pkg.name?.startsWith('@sheetsmith/')) continue;
       const packed = exec('npm', ['pack', '--pack-destination', TARBALLS, '--no-color'], path.join(PACKAGES, dir));
       if (!packed.ok) throw new Error(`npm pack failed for ${pkg.name}: ${packed.out}`);
     }
@@ -714,7 +714,7 @@ async function main() {
     if (spec.mustResolveTo) {
       const foreign = Object.values(entry.steps.resolved.paths ?? {}).filter((file) => typeof file === 'string' && file.startsWith('RESOLVED OUTSIDE'));
       if (foreign.length) entry.problems.push(`an aliased package resolved outside the app tree: ${foreign.join(' | ')}`);
-      const coreCopies = entry.steps.packageInstances.filter((item) => item.startsWith('@opensheets/spread-sheets at '));
+      const coreCopies = entry.steps.packageInstances.filter((item) => item.startsWith('@sheetsmith/spread-sheets at '));
       if (coreCopies.length !== 1) entry.problems.push(`the installed tree must hold exactly one copy of the core, it holds ${coreCopies.length}: ${coreCopies.join(', ')}`);
     }
 
@@ -755,9 +755,9 @@ async function main() {
   if (designer?.steps.install === 'ok') {
     const instances = designer.steps.packageInstances ?? [];
     // The aliased copy (`node_modules/@mescius/...`, whose package.json still carries the published
-    // @opensheets name) is the ONE legal copy; a copy under the plain `@opensheets/...` path is the
+    // @sheetsmith name) is the ONE legal copy; a copy under the plain `@sheetsmith/...` path is the
     // second core instance GAP-52-1 measured, and it must be gone.
-    const coreInstances = instances.filter((item) => item.startsWith('@opensheets/spread-sheets at '));
+    const coreInstances = instances.filter((item) => item.startsWith('@sheetsmith/spread-sheets at '));
     const unaliased = coreInstances.filter((item) => !item.includes(' at node_modules/@mescius/'));
     if (unaliased.length || coreInstances.length > 1)
       designer.problems.push(`GAP-52-1 is not closed: the installed tree holds ${coreInstances.length} copies of the core (${coreInstances.join(', ')}).`);

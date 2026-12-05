@@ -36,5 +36,5 @@ mai dall'implementazione ufficiale.
    test specifici di formule, disegni o CSV). Verifica anche l'esito sul
    workbook host, non solo la struttura del file prodotto.
 
-Dalla radice: `npm test -w @opensheets/spread-sheets-io -- --maxWorkers=4`
+Dalla radice: `npm test -w @sheetsmith/spread-sheets-io -- --maxWorkers=4`
 e gate comuni sequenziali. Nessun cambiamento delle soglie o degli oracle.

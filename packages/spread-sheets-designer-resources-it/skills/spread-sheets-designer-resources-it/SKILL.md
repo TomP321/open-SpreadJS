@@ -18,25 +18,25 @@ dei peer dichiarati nei rispettivi manifest:
 
 ```json
 {
-  "<nome peer del Designer>": "npm:@opensheets/spread-sheets-designer@^<version>",
-  "<nome peer del core>": "npm:@opensheets/spread-sheets@^<version>"
+  "<nome peer del Designer>": "npm:@sheetsmith/spread-sheets-designer@^<version>",
+  "<nome peer del core>": "npm:@sheetsmith/spread-sheets@^<version>"
 }
 ```
 
 Sostituisci i segnaposto e usa versioni compatibili tra loro. Poi installa:
 
 ```bash
-npm install @opensheets/spread-sheets-designer-resources-it react react-dom antd dayjs
+npm install @sheetsmith/spread-sheets-designer-resources-it react react-dom antd dayjs
 ```
 
 Il Designer è il peer diretto; il core, React e ReactDOM (>=18.3.1),
 Ant Design (^6.7.2) e dayjs (^1.11.23) sono richiesti dal Designer.
 Usa una sola istanza del Designer e del core. Negli esempi gli import
-usano i nomi `@opensheets/...`; se hai configurato alias, usa lo
+usano i nomi `@sheetsmith/...`; se hai configurato alias, usa lo
 specifier che risolve la stessa istanza peer nella tua app.
 
 ```ts
-import { resources, italianResources } from '@opensheets/spread-sheets-designer-resources-it';
+import { resources, italianResources } from '@sheetsmith/spread-sheets-designer-resources-it';
 
 console.log(resources.ribbon.home.bold); // Grassetto
 console.log(italianResources.formatDialog.title); // Formato celle
@@ -44,7 +44,7 @@ console.log(resources === italianResources); // true
 ```
 
 Se ti serve solo registrare la lingua, basta un import per side effect.
-In CommonJS usa `require('@opensheets/spread-sheets-designer-resources-it')`.
+In CommonJS usa `require('@sheetsmith/spread-sheets-designer-resources-it')`.
 
 ## Failure Mode: impostare la lingua dopo il mount
 
@@ -53,16 +53,16 @@ dopo aver creato l'editor non aggiorna automaticamente le etichette già montate
 
 **Wrong:**
 ```ts
-import { Designer } from '@opensheets/spread-sheets-designer';
+import { Designer } from '@sheetsmith/spread-sheets-designer';
 
 const designer = new Designer('designer-host');
-await import('@opensheets/spread-sheets-designer-resources-it');
+await import('@sheetsmith/spread-sheets-designer-resources-it');
 ```
 
 **Correct:**
 ```ts
-import { Designer } from '@opensheets/spread-sheets-designer';
-import '@opensheets/spread-sheets-designer-resources-it';
+import { Designer } from '@sheetsmith/spread-sheets-designer';
+import '@sheetsmith/spread-sheets-designer-resources-it';
 
 const designer = new Designer('designer-host');
 await designer.waitForDefaultTemplateLoaded();
@@ -79,13 +79,13 @@ Un modulo già valutato non riesegue il side effect all'import.
 
 **Wrong:**
 ```ts
-await import('@opensheets/spread-sheets-designer-resources-it'); // già caricato
+await import('@sheetsmith/spread-sheets-designer-resources-it'); // già caricato
 ```
 
 **Correct:**
 ```ts
-import { getResources, setResources } from '@opensheets/spread-sheets-designer';
-import { italianResources } from '@opensheets/spread-sheets-designer-resources-it';
+import { getResources, setResources } from '@sheetsmith/spread-sheets-designer';
+import { italianResources } from '@sheetsmith/spread-sheets-designer-resources-it';
 
 setResources(italianResources);
 console.log(getResources().ribbon);
@@ -104,15 +104,15 @@ e il risultato di `getResources()`, in sola lettura.
 
 **Wrong:**
 ```ts
-import { italianResources } from '@opensheets/spread-sheets-designer-resources-it';
+import { italianResources } from '@sheetsmith/spread-sheets-designer-resources-it';
 
 italianResources.ribbon.home.bold = 'Evidenzia';
 ```
 
 **Correct:**
 ```ts
-import { setResources } from '@opensheets/spread-sheets-designer';
-import '@opensheets/spread-sheets-designer-resources-it';
+import { setResources } from '@sheetsmith/spread-sheets-designer';
+import '@sheetsmith/spread-sheets-designer-resources-it';
 
 setResources({ ribbon: { home: { bold: 'Evidenzia' } }, custom: { greeting: 'Ciao' } });
 ```

@@ -7,9 +7,9 @@ import { CF, ftext } from './filter-menu-conditions.ts';
 import { drawFilterScrollbar } from './filter-menu-scrollbar.ts';
 
 export function addFilterValueList(root: HTMLElement, sheet: Worksheet, filter: RowFilterBase, range: Range, column: number, values: Map<string, unknown>, sorted: [string, unknown][], selected: Set<string>, close: () => void, apply: (conditions: Condition[]) => void): void {
-  const search = document.createElement('input'); search.type = 'text'; search.placeholder = ftext('search', 'Search'); search.setAttribute('aria-label', ftext('search', 'Search')); search.className = 'opensheets-filter-search'; root.append(search);
-  const actions = document.createElement('div'); actions.className = 'opensheets-filter-check-actions'; root.append(actions);
-  const canvas = document.createElement('canvas'); canvas.className = 'opensheets-filter-values'; canvas.setAttribute('role', 'group'); canvas.setAttribute('aria-label', ftext('filterValues', 'Filter values')); canvas.tabIndex = 0; root.append(canvas);
+  const search = document.createElement('input'); search.type = 'text'; search.placeholder = ftext('search', 'Search'); search.setAttribute('aria-label', ftext('search', 'Search')); search.className = 'sheetsmith-filter-search'; root.append(search);
+  const actions = document.createElement('div'); actions.className = 'sheetsmith-filter-check-actions'; root.append(actions);
+  const canvas = document.createElement('canvas'); canvas.className = 'sheetsmith-filter-values'; canvas.setAttribute('role', 'group'); canvas.setAttribute('aria-label', ftext('filterValues', 'Filter values')); canvas.tabIndex = 0; root.append(canvas);
   let offset = 0, focus = 0;
   const matches = () => sorted.filter(([key]) => key.toLowerCase().includes(search.value.toLowerCase()));
   const draw = () => {
@@ -45,7 +45,7 @@ export function addFilterValueList(root: HTMLElement, sheet: Worksheet, filter: 
   canvas.addEventListener('click', e => { const index = offset + Math.floor((e.clientY - canvas.getBoundingClientRect().top) / 20); const entry = matches()[index]; if (entry) { focus = index; toggle(entry[0]); } });
   canvas.addEventListener('wheel', e => { e.preventDefault(); offset += Math.sign(e.deltaY); draw(); }, { passive: false });
   canvas.addEventListener('keydown', e => { if (e.key === ' ' && matches()[focus]) { e.preventDefault(); toggle(matches()[focus][0]); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); focus = Math.max(0, Math.min(matches().length - 1, focus + (e.key === 'ArrowDown' ? 1 : -1))); if (focus < offset || focus >= offset + canvas.clientHeight / 20) offset = focus; draw(); } });
-  const footer = document.createElement('div'); footer.className = 'opensheets-filter-footer'; root.append(footer);
+  const footer = document.createElement('div'); footer.className = 'sheetsmith-filter-footer'; root.append(footer);
   const ok = document.createElement('button'); ok.type = 'button'; ok.textContent = ftext('ok', 'OK'); ok.addEventListener('click', () => { if (selected.size === sorted.length) { filter.unfilter(column); close(); } else apply([new Condition(CF.ConditionType.areaCondition, { expected: sorted.filter(([k]) => selected.has(k)).map(([, v]) => v) })]); });
   const cancel = document.createElement('button'); cancel.type = 'button'; cancel.textContent = ftext('cancel', 'Cancel'); cancel.addEventListener('click', close); footer.append(ok, cancel);
   requestAnimationFrame(draw);

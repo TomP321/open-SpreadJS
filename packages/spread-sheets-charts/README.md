@@ -15,12 +15,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-charts@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-charts@^0.1.0
 ```
 
 Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-charts esistente>@npm:@opensheets/spread-sheets-charts@^0.1.0"`
-al posto di `@opensheets/spread-sheets-charts`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-charts esistente>@npm:@sheetsmith/spread-sheets-charts@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-charts`, sostituendo il relativo segnaposto.
 
 ## Peer dependencies
 
@@ -42,7 +42,7 @@ l’alias installato (e il nome dell’add-on se hai installato anche il suo ali
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-charts';
+import '@sheetsmith/spread-sheets-charts';
 
 const { Workbook, Charts } = GC.Spread.Sheets;
 const workbook = new Workbook();
@@ -99,14 +99,14 @@ l’import di default del core, usa invece un import namespace o nominato.
 
 ```ts
 import GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-charts';
+import '@sheetsmith/spread-sheets-charts';
 ```
 
 #### CORRETTO ✅
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-charts';
+import '@sheetsmith/spread-sheets-charts';
 ```
 
 ## Formati distribuiti
@@ -126,7 +126,7 @@ agli alias installati):
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-charts/dist/<file-prefix>.sheets.charts.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-charts/dist/<file-prefix>.sheets.charts.min.js"></script>
 ```
 
 Se manca il globale `GC` l’entry browser lancia un errore di ordine di
@@ -137,9 +137,9 @@ caricamento; se manca il costruttore Workbook emette un avviso.
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-charts
-npm run typecheck -w @opensheets/spread-sheets-charts
-npm test -w @opensheets/spread-sheets-charts -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-charts
+npm run typecheck -w @sheetsmith/spread-sheets-charts
+npm test -w @sheetsmith/spread-sheets-charts -- --maxWorkers=4
 npm run lint
 ```
 

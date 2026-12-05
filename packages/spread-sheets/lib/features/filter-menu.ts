@@ -10,7 +10,7 @@ import { addFilterValueList } from './filter-menu-list.ts';
 import { attachFilterMenuInteraction } from './filter-menu-interaction.ts';
 
 export function filterMenu(sheet: Worksheet, filter: RowFilterBase, column: number, title: string, close: () => void, mount: (element: HTMLElement) => void): HTMLElement {
-  const root = document.createElement('div'); root.className = 'opensheets-filter-menu gc-filter-dialog-style'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', ftext('title', 'Filter {0}', title)); root.tabIndex = -1;
+  const root = document.createElement('div'); root.className = 'sheetsmith-filter-menu gc-filter-dialog-style'; root.setAttribute('role', 'dialog'); root.setAttribute('aria-label', ftext('title', 'Filter {0}', title)); root.tabIndex = -1;
   const range = filter.range!;
   const { values, sorted, kind, selected } = filterMenuValues(sheet, filter, range, column);
   const apply = (conditions: Condition[]) => { filter.removeFilterItems(column); filter.addFilterItem(column, conditions); filter.filter(column); close(); };

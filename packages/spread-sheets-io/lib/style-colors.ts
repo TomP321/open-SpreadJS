@@ -40,6 +40,6 @@ export function colorXml(value: unknown, theme: string[]=defaultTheme, name='col
 }
 export function themeXml(colors:string[]=defaultTheme):string {
   const slots=['lt1','dk1','lt2','dk2','accent1','accent2','accent3','accent4','accent5','accent6','hlink','folHlink'];
-  return declaration+tag('a:theme',{'xmlns:a':'http://schemas.openxmlformats.org/drawingml/2006/main',name:'OpenSheets'},tag('a:themeElements',{},tag('a:clrScheme',{name:'OpenSheets'},slots.map((s,i)=>tag('a:'+s,{},tag('a:srgbClr',{val:colors[i]}))).join(''))+tag('a:fontScheme',{name:'OpenSheets'},['major','minor'].map(s=>tag(`a:${s}Font`,{},tag('a:latin',{typeface:s==='minor'?'Calibri':'Cambria'})+tag('a:ea',{typeface:''})+tag('a:cs',{typeface:''}))).join(''))+tag('a:fmtScheme',{name:'OpenSheets'},tag('a:fillStyleLst')+tag('a:lnStyleLst')+tag('a:effectStyleLst')+tag('a:bgFillStyleLst'))));
+  return declaration+tag('a:theme',{'xmlns:a':'http://schemas.openxmlformats.org/drawingml/2006/main',name:'Sheetsmith'},tag('a:themeElements',{},tag('a:clrScheme',{name:'Sheetsmith'},slots.map((s,i)=>tag('a:'+s,{},tag('a:srgbClr',{val:colors[i]}))).join(''))+tag('a:fontScheme',{name:'Sheetsmith'},['major','minor'].map(s=>tag(`a:${s}Font`,{},tag('a:latin',{typeface:s==='minor'?'Calibri':'Cambria'})+tag('a:ea',{typeface:''})+tag('a:cs',{typeface:''}))).join(''))+tag('a:fmtScheme',{name:'Sheetsmith'},tag('a:fillStyleLst')+tag('a:lnStyleLst')+tag('a:effectStyleLst')+tag('a:bgFillStyleLst'))));
 }
 void arr;void escapeXml;

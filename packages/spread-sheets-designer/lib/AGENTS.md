@@ -37,6 +37,6 @@ Leggi [AGENTS.md](../../../AGENTS.md), [CLAUDE.md](../../../CLAUDE.md)
    `task127-destroy.test.ts`, `task139-undo-bridge.test.ts`).
    Nessuna modifica alle asserzioni fuori dalle autorizzazioni del piano.
 
-Dalla radice: `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`
+Dalla radice: `npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4`
 e gate comuni sequenziali. Se tocchi il contratto React, verifica anche
-`@opensheets/spread-sheets-designer-react`.
+`@sheetsmith/spread-sheets-designer-react`.

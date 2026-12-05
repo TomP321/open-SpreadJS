@@ -13,8 +13,8 @@ Vedi la [guida alla migrazione](../../docs/MIGRATION.md).
 ```json
 {
   "dependencies": {
-    "<spread-sheets esistente>": "npm:@opensheets/spread-sheets@^0.1.0",
-    "<spread-sheets-react esistente>": "npm:@opensheets/spread-sheets-react@^0.1.0",
+    "<spread-sheets esistente>": "npm:@sheetsmith/spread-sheets@^0.1.0",
+    "<spread-sheets-react esistente>": "npm:@sheetsmith/spread-sheets-react@^0.1.0",
     "antd": "^6.7.2",
     "dayjs": "^1.11.23",
     "react": "^18.3.1",
@@ -73,9 +73,9 @@ Dalla radice del repository:
 ```bash
 npm ci
 npm run build
-npm run build -w opensheets-example-vite-react
-npm run typecheck -w opensheets-example-vite-react
-npm run dev -w opensheets-example-vite-react
+npm run build -w sheetsmith-example-vite-react
+npm run typecheck -w sheetsmith-example-vite-react
+npm run dev -w sheetsmith-example-vite-react
 ```
 
 Nella tua app Vite puoi usare `npm run dev` per lo sviluppo e `npm run build`

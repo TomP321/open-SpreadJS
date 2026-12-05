@@ -16,7 +16,7 @@ export default defineConfig({
   server: { port: 5175 },
   plugins: [
     {
-      name: 'opensheets-designer-peers',
+      name: 'sheetsmith-designer-peers',
       enforce: 'pre',
       resolveId(id, importer) {
         if (!id.startsWith('@mescius/') || !importer) return null;

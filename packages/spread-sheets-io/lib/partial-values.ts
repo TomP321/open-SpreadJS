@@ -3,7 +3,7 @@ import { readXlsx } from './xlsx.ts';
 // GC.Spread.Sheets.IO.getPartialValues del core delega la decodifica binaria XLSX
 // a questo pacchetto tramite l'hook interno esposto dal core (TASK 44 punto 3; comportamento
 // del riferimento osservato in `.probe/api-sweep-probe.mjs`, segmento `io2`).
-export const IO_PARSER_HOOK=Symbol.for('@opensheets/io-file-parser');
+export const IO_PARSER_HOOK=Symbol.for('@sheetsmith/io-file-parser');
 interface PartialRef{items?:{source?:unknown}[]}
 export async function partialValuesParser(file:Blob|File,refs:PartialRef[]):Promise<Record<string,Record<string,Record<string,unknown>>>>{
   const bytes=new Uint8Array(await file.arrayBuffer());

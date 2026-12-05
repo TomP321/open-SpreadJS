@@ -15,8 +15,8 @@ export function infoDictionary(options: SavePdfOptions, created: Date, report: P
   add('Author', options.author);
   add('Subject', options.subject);
   add('Keywords', options.keywords);
-  add('Creator', options.creator ?? 'OpenSheets');
-  add('Producer', 'OpenSheets PDF writer');
+  add('Creator', options.creator ?? 'Sheetsmith');
+  add('Producer', 'Sheetsmith PDF writer');
   const stamp = pdfDate(created);
   dict.set('CreationDate', new PdfTextString(stamp));
   dict.set('ModDate', new PdfTextString(stamp));

@@ -1,4 +1,4 @@
-// Core's internal geometry painters are aliased to OpenSheets in this workspace.
+// Core's internal geometry painters are aliased to Sheetsmith in this workspace.
 import { paintShape } from '@mescius/spread-sheets/dist/gc.spread.sheets.internals.js';
 import { shapeGalleryThumbBox } from '../commands/insert-shape-aspect.ts';
 import { roundRectPath, PLATE_GLYPH_BOX, PLATE_GLYPH_SOLID } from './plate-glyph.ts';

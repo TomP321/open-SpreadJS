@@ -10,7 +10,7 @@ const monthNames = () => [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(i => new Dat
  */
 export function attachPeriodFlyout(menu: HTMLElement, row: HTMLElement, applyOne: (condition: Condition) => void): void {
   const flyout = document.createElement('div');
-  flyout.className = 'opensheets-filter-period-menu';
+  flyout.className = 'sheetsmith-filter-period-menu';
   flyout.setAttribute('role', 'menu');
   const quarters = ['Quarter 1', 'Quarter 2', 'Quarter 3', 'Quarter 4'];
   const items: { label: string; make: () => Condition }[] = [
@@ -19,7 +19,7 @@ export function attachPeriodFlyout(menu: HTMLElement, row: HTMLElement, applyOne
   ];
   for (const item of items) {
     const button = document.createElement('div');
-    button.className = 'opensheets-filter-period-item';
+    button.className = 'sheetsmith-filter-period-item';
     button.tabIndex = 0;
     button.setAttribute('role', 'menuitem');
     button.textContent = item.label;

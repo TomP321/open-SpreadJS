@@ -17,12 +17,12 @@ lo stesso suffisso. Installa il core e il Designer sotto questi alias per condiv
 una sola istanza di ciascun pacchetto.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets" "<spread-sheets-designer esistente>@npm:@opensheets/spread-sheets-designer" @opensheets/spread-sheets-designer-react
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets" "<spread-sheets-designer esistente>@npm:@sheetsmith/spread-sheets-designer" @sheetsmith/spread-sheets-designer-react
 ```
 
 Se la tua applicazione importa già il wrapper di riferimento, usa
-`"<spread-sheets-designer-react esistente>@npm:@opensheets/spread-sheets-designer-react"`
-al posto di `@opensheets/spread-sheets-designer-react`. Mantieni gli stessi alias
+`"<spread-sheets-designer-react esistente>@npm:@sheetsmith/spread-sheets-designer-react"`
+al posto di `@sheetsmith/spread-sheets-designer-react`. Mantieni gli stessi alias
 del core e del Designer.
 
 ## Peer dependencies
@@ -40,7 +40,7 @@ npm install "react@>=18.3.1" "react-dom@>=18.3.1" "antd@^6.7.2" "dayjs@^1.11.23"
 Sostituisci i segnaposto negli import CSS con i nomi degli alias installati.
 
 ```tsx
-import { Designer } from '@opensheets/spread-sheets-designer-react';
+import { Designer } from '@sheetsmith/spread-sheets-designer-react';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
 import '<spread-sheets-designer esistente>/styles/gc.spread.sheets.designer.min.css';
@@ -71,7 +71,7 @@ Non occorrono prop aggiuntive o callback di inizializzazione.
 
 ```tsx
 import { ConfigProvider, theme } from 'antd';
-import { Designer } from '@opensheets/spread-sheets-designer-react';
+import { Designer } from '@sheetsmith/spread-sheets-designer-react';
 
 export function ThemedDesigner({ dark }: { dark: boolean }) {
   return (
@@ -121,7 +121,7 @@ Con il provider puoi accedere al controllo anche da un componente fratello
 (l'esempio presuppone gli import CSS del Quick start):
 
 ```tsx
-import { Designer, DesignerProvider, useDesigner } from '@opensheets/spread-sheets-designer-react';
+import { Designer, DesignerProvider, useDesigner } from '@sheetsmith/spread-sheets-designer-react';
 
 function DesignerConsumer() {
   const designer = useDesigner();
@@ -149,7 +149,7 @@ export function DesignerScreen() {
 ## Script tag (senza bundler)
 
 Usa React e ReactDOM 18.3.1 per questi percorsi UMD: React 19 non distribuisce più
-questi file. Installa anche `@opensheets/spread-sheets-designer-resources-en` se
+questi file. Installa anche `@sheetsmith/spread-sheets-designer-resources-en` se
 usi lo script delle risorse inglesi nell'esempio.
 
 Le build per script tag mantengono i nomi dei file del wrapper di riferimento
@@ -159,16 +159,16 @@ context e hook. Adatta i percorsi HTML ai nomi dei pacchetti che hai installato
 (alias se presenti).
 
 ```html
-<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/gc.spread.sheets.css" />
-<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
-<link rel="stylesheet" href="/node_modules/@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css" />
+<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.css" />
+<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets/styles/gc.spread.sheets.excel2013white.css" />
+<link rel="stylesheet" href="/node_modules/@sheetsmith/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css" />
 <div id="host" style="width: 900px; height: 480px"></div>
 <script src="/node_modules/react/umd/react.production.min.js"></script>
 <script src="/node_modules/react-dom/umd/react-dom.production.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-designer/dist/gc.spread.sheets.designer.all.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-designer-resources-en/dist/gc.spread.sheets.designer.resource.en.min.js"></script>
-<script src="/node_modules/@opensheets/spread-sheets-designer-react/dist/gc.spread.sheets.designer.react.min.js"></script>
+<script src="/node_modules/@sheetsmith/spread-sheets/dist/gc.spread.sheets.all.min.js"></script>
+<script src="/node_modules/@sheetsmith/spread-sheets-designer/dist/gc.spread.sheets.designer.all.min.js"></script>
+<script src="/node_modules/@sheetsmith/spread-sheets-designer-resources-en/dist/gc.spread.sheets.designer.resource.en.min.js"></script>
+<script src="/node_modules/@sheetsmith/spread-sheets-designer-react/dist/gc.spread.sheets.designer.react.min.js"></script>
 <script>
   var Designer = GC.Spread.Sheets.Designer.React.Designer;
   ReactDOM.createRoot(document.getElementById('host')).render(React.createElement(Designer, null));
@@ -184,9 +184,9 @@ namespace `GC.Spread.Sheets.Designer.React` (docs/STATUS.md, GAP-52-3).
 Dalla radice del monorepo:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-designer-react
-npm run typecheck -w @opensheets/spread-sheets-designer-react
-npm test -w @opensheets/spread-sheets-designer-react -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-designer-react
+npm run typecheck -w @sheetsmith/spread-sheets-designer-react
+npm test -w @sheetsmith/spread-sheets-designer-react -- --maxWorkers=4
 npm run lint
 ```
 

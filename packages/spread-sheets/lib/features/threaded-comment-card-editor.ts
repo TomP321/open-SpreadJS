@@ -7,28 +7,28 @@ export function appendEditor(this: PanelState, item: HTMLElement, container: HTM
   // Reply editor (the trial shows it on resolved cards too; probe3 posted a
   // reply into a resolved thread and the thread stayed resolved).
   const editorWrap = document.createElement('div');
-  editorWrap.className = 'opensheets-tc-editor-wrap';
+  editorWrap.className = 'sheetsmith-tc-editor-wrap';
   const editor = document.createElement('div');
-  editor.className = 'opensheets-tc-editor';
+  editor.className = 'sheetsmith-tc-editor';
   editor.setAttribute('contenteditable', 'true');
   editor.setAttribute('data-placeholder', ctext('mentionReply', '@mention or reply'));
   const buttons = document.createElement('div');
-  buttons.className = 'opensheets-tc-editor-buttons';
+  buttons.className = 'sheetsmith-tc-editor-buttons';
   const postButton = document.createElement('button');
   postButton.type = 'button';
-  postButton.className = 'opensheets-tc-editor-post';
+  postButton.className = 'sheetsmith-tc-editor-post';
   postButton.title = ctext('postComment', 'Post Comment');
   postButton.setAttribute('aria-label', ctext('postComment', 'Post Comment'));
   postButton.append(icon('post', 16));
   const cancelButton = document.createElement('button');
   cancelButton.type = 'button';
-  cancelButton.className = 'opensheets-tc-editor-cancel';
+  cancelButton.className = 'sheetsmith-tc-editor-cancel';
   cancelButton.title = ctext('cancel', 'Cancel');
   cancelButton.setAttribute('aria-label', ctext('cancel', 'Cancel'));
   cancelButton.append(icon('close', 16));
   buttons.append(postButton, cancelButton);
   const mentionList = document.createElement('div');
-  mentionList.className = 'opensheets-tc-mention-list';
+  mentionList.className = 'sheetsmith-tc-mention-list';
   mentionList.setAttribute('role', 'listbox');
   mentionList.style.display = 'none';
   editorWrap.append(editor, buttons, mentionList);

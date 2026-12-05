@@ -95,7 +95,7 @@ export class FloatingObject {
   /** Restituisce il contenitore DOM esterno corrente, o un array vuoto prima del rendering o dopo la rimozione. */
   getHost(): HTMLElement[] { return this.element ? [this.element] : []; }
   /** Sostituisce il contenuto del contenitore con il nodo memorizzato e pianifica il ridisegno. */
-  refreshContent(): void { if (this.element) { this.element.querySelector('.opensheets-floating-content')?.replaceChildren(...(this.contentElement ? [this.contentElement] : [])); } this._sheet?._view()?.schedule(); }
+  refreshContent(): void { if (this.element) { this.element.querySelector('.sheetsmith-floating-content')?.replaceChildren(...(this.contentElement ? [this.contentElement] : [])); } this._sheet?._view()?.schedule(); }
   /** Captures the row/column anchors against the current layout (called when the object is added to a sheet so later row/column resizes move/resize it like the trial). */
   _captureAnchors(): void { if (this._sheet) this.anchors(); }
   /** Internal anchor snapshot (used by the slicer serialisation). */
@@ -124,7 +124,7 @@ export class FloatingObject {
   _render(view: WorkbookRenderer, layer: HTMLElement, zIndex: number): void {
     if (!this.element) createFloatingHost(this, view);
     layoutFloatingHost(this, view, layer, zIndex);
-    if (this instanceof Picture) this._paintImage(this.element!.querySelector<HTMLElement>('.opensheets-floating-content')!);
+    if (this instanceof Picture) this._paintImage(this.element!.querySelector<HTMLElement>('.sheetsmith-floating-content')!);
   }
   _dispose(): void { this.element?.remove(); this.element = undefined; }
   /** Memorizza ancoraggi e markup del contenuto. @remarks I listener DOM e il testo alternativo non vengono serializzati. */

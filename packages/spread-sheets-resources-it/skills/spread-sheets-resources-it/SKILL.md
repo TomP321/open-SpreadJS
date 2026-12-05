@@ -13,12 +13,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-resources-it@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-resources-it@^0.1.0
 ```
 
 Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-resources-it esistente>@npm:@opensheets/spread-sheets-resources-it@^0.1.0"`
-al posto di `@opensheets/spread-sheets-resources-it`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-resources-it esistente>@npm:@sheetsmith/spread-sheets-resources-it@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-resources-it`, sostituendo il relativo segnaposto.
 
 Il progetto che installa il pacchetto porta la propria istanza del core, usando
 l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
@@ -60,7 +60,7 @@ Seleziona esplicitamente la cultura della UI e usa le formule italiane in un wor
 
 ```ts
 import { GC } from '<spread-sheets esistente>';
-import { cultureName, registerItalian } from '@opensheets/spread-sheets-resources-it';
+import { cultureName, registerItalian } from '@sheetsmith/spread-sheets-resources-it';
 
 const cultures = GC.Spread.Common.CultureManager;
 const languages = GC.Spread.CalcEngine.LanguagePackages;
@@ -144,7 +144,7 @@ L’oggetto culture non è un CultureInfo tipizzato e potrebbe non corrispondere
 **Wrong:**
 
 ```ts
-import { culture } from '@opensheets/spread-sheets-resources-it';
+import { culture } from '@sheetsmith/spread-sheets-resources-it';
 const currencySymbol = culture.NumberFormat.currencySymbol;
 ```
 

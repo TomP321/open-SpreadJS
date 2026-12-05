@@ -6,7 +6,7 @@
  * workbook; il caricamento ripetuto è sicuro. Le API di stampa sono nel core.
  *
  * @example
- * import '@opensheets/spread-sheets-print';
+ * import '@sheetsmith/spread-sheets-print';
  */
 import * as core from '@mescius/spread-sheets';
 import { install } from './install.ts';

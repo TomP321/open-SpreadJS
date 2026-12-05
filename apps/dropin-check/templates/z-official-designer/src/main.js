@@ -1,5 +1,5 @@
 // Black-box reference app: the same Designer scenario written against the official package
-// names, built and run exactly like the OpenSheets sample (import order mirrors the working
+// names, built and run exactly like the Sheetsmith sample (import order mirrors the working
 // official boot sequence: core, the add-ons the official Designer needs, resources, designer).
 import * as GCModule from '@mescius/spread-sheets';
 

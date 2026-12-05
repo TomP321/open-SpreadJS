@@ -6,7 +6,7 @@
  *
  * @example
  * import * as GC from '<spread-sheets esistente>';
- * import '@opensheets/spread-sheets-barcode';
+ * import '@sheetsmith/spread-sheets-barcode';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * workbook.getActiveSheet().setFormula(0, 0, '=BC_QRCODE("Inventory-42")');
  */

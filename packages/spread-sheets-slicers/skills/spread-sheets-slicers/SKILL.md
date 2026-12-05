@@ -13,12 +13,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-slicers@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-slicers@^0.1.0
 ```
 
 Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-slicers esistente>@npm:@opensheets/spread-sheets-slicers@^0.1.0"`
-al posto di `@opensheets/spread-sheets-slicers`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-slicers esistente>@npm:@sheetsmith/spread-sheets-slicers@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-slicers`, sostituendo il relativo segnaposto.
 
 Il progetto che installa il pacchetto porta la propria istanza del core, usando
 l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
@@ -62,7 +62,7 @@ Crea uno slicer per la colonna Region di una tabella. Imposta didascalia e largh
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-slicers';
+import '@sheetsmith/spread-sheets-slicers';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -98,14 +98,14 @@ Il namespace Slicers appartiene al core.
 **Wrong:**
 
 ```ts
-import { Slicers } from '@opensheets/spread-sheets-slicers';
+import { Slicers } from '@sheetsmith/spread-sheets-slicers';
 ```
 
 **Correct:**
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-slicers';
+import '@sheetsmith/spread-sheets-slicers';
 const { Slicers } = GC.Spread.Sheets;
 ```
 

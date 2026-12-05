@@ -24,7 +24,7 @@ export function warnPdfReport(report: PdfReport, pages: number): void {
   if (!counts.length && !report.missingChars.size) return;
   const parts = counts.map(([key, value]) => `${key} x${value}`);
   if (report.missingChars.size) parts.push(`${report.missingChars.size} non-WinAnsi character(s) drawn as "?"`);
-  console.warn(`OpenSheets savePDF: approximated ${parts.join(', ')} on ${pages} page(s).`);
+  console.warn(`Sheetsmith savePDF: approximated ${parts.join(', ')} on ${pages} page(s).`);
 }
 
 /** Public `Workbook.savePDF` implementation: reports through callbacks only. */
@@ -47,7 +47,7 @@ export function saveWorkbookPdf(
         // Preserve the public Blob callback contract and the existing raw-byte fallback in hosts without Blob.
         successCallback?.(payload as Blob);
       } catch (error) {
-        console.warn(`OpenSheets savePDF: successCallback threw: ${String(error)}`);
+        console.warn(`Sheetsmith savePDF: successCallback threw: ${String(error)}`);
       }
     },
     (error: unknown) => {
@@ -57,10 +57,10 @@ export function saveWorkbookPdf(
         try {
           errorCallback({ errorCode: code, errorMessage: message });
         } catch (callbackError) {
-          console.warn(`OpenSheets savePDF: errorCallback threw: ${String(callbackError)}`);
+          console.warn(`Sheetsmith savePDF: errorCallback threw: ${String(callbackError)}`);
         }
       } else {
-        console.warn(`OpenSheets savePDF failed (errorCode ${code}): ${message}`);
+        console.warn(`Sheetsmith savePDF failed (errorCode ${code}): ${message}`);
       }
     },
   );

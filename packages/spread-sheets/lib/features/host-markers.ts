@@ -9,7 +9,7 @@
  *   application's own style text instead of replacing the attribute).
  * - after `workbook.destroy()` the trial host no longer has `gc-no-user-select`, while the
  *   `overflow: visible` it added stays.
- * Our own class (`opensheets-host`, the hook our stylesheet hangs on) is kept as well; the trial
+ * Our own class (`sheetsmith-host`, the hook our stylesheet hangs on) is kept as well; the trial
  * measures as `gc-no-user-select` only, so anything that selects the host must work through both.
  */
 export const NO_SELECT_CLASS = 'gc-no-user-select';

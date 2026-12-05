@@ -41,8 +41,8 @@ function openMenu(sheet: Sheet, filter: HideRowFilter, column: number) {
   const mounted: HTMLElement[] = [];
   const root = filterMenu(sheet, filter, column, 'Value', () => closed++, (el) => { mounted.push(el); document.body.append(el); });
   document.body.append(root);
-  const command = (label: string) => [...root.querySelectorAll<HTMLButtonElement>('button.opensheets-filter-command')].find((b) => b.textContent === label);
-  const sub = (label: string) => [...root.querySelectorAll<HTMLElement>('.opensheets-filter-submenu .opensheets-filter-command')].find((b) => b.textContent === label);
+  const command = (label: string) => [...root.querySelectorAll<HTMLButtonElement>('button.sheetsmith-filter-command')].find((b) => b.textContent === label);
+  const sub = (label: string) => [...root.querySelectorAll<HTMLElement>('.sheetsmith-filter-submenu .sheetsmith-filter-command')].find((b) => b.textContent === label);
   return { root, mounted, closed: () => closed, command, sub };
 }
 
@@ -121,8 +121,8 @@ describe('filter menu: Top 10 dialog', () => {
     const sheetState = dataSheet([1, 2, 3, 4]);
     const { dialog } = openTop10(sheetState);
     expect(dialog.textContent).toContain('Top 10 Auto Filter');
-    (dialog.querySelector('.opensheets-top10-count') as HTMLInputElement).value = '2';
-    (dialog.querySelector('.opensheets-custom-footer input') as HTMLInputElement).click();
+    (dialog.querySelector('.sheetsmith-top10-count') as HTMLInputElement).value = '2';
+    (dialog.querySelector('.sheetsmith-custom-footer input') as HTMLInputElement).click();
     expect(sheetState.visible()).toEqual([false, false, true, true]);
   });
   it('Bottom 50 percent keeps the smaller half', () => {
@@ -130,9 +130,9 @@ describe('filter menu: Top 10 dialog', () => {
     const { dialog } = openTop10(sheetState);
     const selects = [...dialog.querySelectorAll<HTMLSelectElement>('select')];
     selects[0].value = '1'; // bottom
-    (dialog.querySelector('.opensheets-top10-count') as HTMLInputElement).value = '50';
+    (dialog.querySelector('.sheetsmith-top10-count') as HTMLInputElement).value = '50';
     selects[1].value = '1'; // percent
-    (dialog.querySelector('.opensheets-custom-footer input') as HTMLInputElement).click();
+    (dialog.querySelector('.sheetsmith-custom-footer input') as HTMLInputElement).click();
     expect(sheetState.visible()).toEqual([true, true, false, false]);
   });
   it('stores the trial condition shape {conType:8, expected, type, isPercent, ranges}', () => {
@@ -140,7 +140,7 @@ describe('filter menu: Top 10 dialog', () => {
     const { dialog } = openTop10(sheetState);
     const selects = [...dialog.querySelectorAll<HTMLSelectElement>('select')];
     selects[1].value = '1';
-    (dialog.querySelector('.opensheets-custom-footer input') as HTMLInputElement).click();
+    (dialog.querySelector('.sheetsmith-custom-footer input') as HTMLInputElement).click();
     const json = sheetState.filter.getFilterItems(0)[0].toJSON() as Record<string, unknown>;
     expect(json.conType).toBe(SS.ConditionalFormatting.ConditionType.top10Condition);
     expect(json.expected).toBe(10);
@@ -191,9 +191,9 @@ describe('filter menu: dynamic date choices', () => {
     const menu = openMenu(sheetState.sheet, sheetState.filter, 0);
     menu.command('Date Filters')!.dispatchEvent(new Event('pointerenter'));
     const period = menu.sub('All Dates in Period')!;
-    expect(period.classList.contains('opensheets-filter-has-nested')).toBe(true);
+    expect(period.classList.contains('sheetsmith-filter-has-nested')).toBe(true);
     period.dispatchEvent(new Event('pointerenter'));
-    const items = [...menu.root.querySelectorAll<HTMLElement>('.opensheets-filter-period-item')];
+    const items = [...menu.root.querySelectorAll<HTMLElement>('.sheetsmith-filter-period-item')];
     const monthLabel = d.toLocaleString(undefined, { month: 'long' });
     items.find((item) => item.textContent === monthLabel)!.click();
     expect(sheetState.visible()).toEqual([true, false]);

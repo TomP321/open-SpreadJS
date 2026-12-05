@@ -6,7 +6,7 @@
  *
  * @example
  * import * as GC from '<spread-sheets esistente>';
- * import '@opensheets/spread-sheets-ganttsheet';
+ * import '@sheetsmith/spread-sheets-ganttsheet';
  * const sheet = new GC.Spread.Sheets.GanttSheet.GanttSheet('Plan');
  */
 import * as core from '@mescius/spread-sheets';

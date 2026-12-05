@@ -1,4 +1,4 @@
-import type { GC } from '@opensheets/spread-sheets';
+import type { GC } from '@sheetsmith/spread-sheets';
 type Book=InstanceType<typeof GC.Spread.Sheets.Workbook>;
 export const fixtureNames=['m7-values-styles','m7-structure','m7-data-features','m7-formulas'] as const;
 export function buildFixture(G:typeof GC,w:Book,name:string):void {

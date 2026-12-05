@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-io",
+  "name": "@sheetsmith/spread-sheets-io",
   "version": "0.1.1",
-  "description": "OpenSheets import/export (IO) plugin for the spreadsheet workbook, drop-in for the reference IO plugin.",
+  "description": "Sheetsmith import/export (IO) plugin for the spreadsheet workbook, drop-in for the reference IO plugin.",
   "type": "module",
   "main": "./dist/gc.spread.sheets.io.cjs",
   "module": "./dist/gc.spread.sheets.io.esm.js",
@@ -10,7 +10,7 @@
   "sideEffects": true,
   "keywords": [
     "spread-sheets-io",
-    "opensheets-io",
+    "sheetsmith-io",
     "javascript spreadsheet",
     "javascript excel",
     "io",
@@ -18,10 +18,10 @@
     "sheet",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {

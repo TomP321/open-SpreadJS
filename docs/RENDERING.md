@@ -1,6 +1,6 @@
 # M2 rendering reference and verification
 
-The reference is the installed 19.2.5 trial executed inside `apps/compare`. No vendor JavaScript or stylesheet contents were read. Public declarations, screenshots, canvas geometry returned by public worksheet methods, and computed styles of runtime DOM informed the implementation. Our CSS is scoped to `.opensheets-host` so it cannot restyle the reference pane.
+The reference is the installed 19.2.5 trial executed inside `apps/compare`. No vendor JavaScript or stylesheet contents were read. Public declarations, screenshots, canvas geometry returned by public worksheet methods, and computed styles of runtime DOM informed the implementation. Our CSS is scoped to `.sheetsmith-host` so it cannot restyle the reference pane.
 
 Run `pnpm -r build`, then `pnpm test:compare`. Chromium must already be installed with `pnpm setup:compare`. Each scenario produces original official/ours captures, a pixelmatch difference image, and numeric results under `test-results/compare`. `report.html` presents all three images per scenario, including failures. `runtime-metrics.json` records public reference geometry and computed DOM styles. `performance.json` contains every scrolling sample.
 
@@ -39,7 +39,7 @@ Font line height comes from normal browser text layout. Ascent is measured at a 
 
 Scrolling verification populates 200k cells in a 1,000,000 × 16,384 model, scrolls for 90 frames, and records render duration and rAF intervals. The gate requires p95 and maximum rendering below 16 ms and p95 intervals below 25 ms (60 Hz rAF intervals normally approach 16.7 ms). It also checks visible cell count, paint suspension, and canvas backing dimensions. It is a Chromium workload, not a guarantee for every device.
 
-`pnpm --filter @opensheets/spread-sheets bench` runs the Vitest benchmarks; `bench:cjs` measures the distributed CommonJS entry. The CJS benchmark includes the scattered pattern `setValue(r, r % 50, r)` on a 1,000,000 × 16,384 sheet. Row pages pack one primary coordinate per touched row; additional columns use column blocks. This avoids allocating 50 mostly empty column buffers per row block for scattered writes. The CJS regression tests run in isolated processes with explicit garbage collection and limits retained heap plus ArrayBuffer memory, so moving numeric payloads off the JS heap cannot hide allocations. Timing thresholds in unit tests permit shared CI load; the stricter 80 ms target is assessed by the benchmark.
+`pnpm --filter @sheetsmith/spread-sheets bench` runs the Vitest benchmarks; `bench:cjs` measures the distributed CommonJS entry. The CJS benchmark includes the scattered pattern `setValue(r, r % 50, r)` on a 1,000,000 × 16,384 sheet. Row pages pack one primary coordinate per touched row; additional columns use column blocks. This avoids allocating 50 mostly empty column buffers per row block for scattered writes. The CJS regression tests run in isolated processes with explicit garbage collection and limits retained heap plus ArrayBuffer memory, so moving numeric payloads off the JS heap cannot hide allocations. Timing thresholds in unit tests permit shared CI load; the stricter 80 ms target is assessed by the benchmark.
 
 ## M5 verification changes
 

@@ -15,7 +15,7 @@ Puoi creare l'editor tramite `Designer` (disponibile anche nel namespace
 ## Installazione
 
 ```bash
-npm install @opensheets/spread-sheets-designer react react-dom antd dayjs
+npm install @sheetsmith/spread-sheets-designer react react-dom antd dayjs
 ```
 
 Il Designer risolve il core attraverso il nome del pacchetto peer del componente
@@ -24,8 +24,8 @@ nel `package.json` del tuo progetto prima di installare:
 
 ```json
 {
-  "<nome del pacchetto peer del core>": "npm:@opensheets/spread-sheets@^<version>",
-  "@opensheets/spread-sheets-designer": "^<version>"
+  "<nome del pacchetto peer del core>": "npm:@sheetsmith/spread-sheets@^<version>",
+  "@sheetsmith/spread-sheets-designer": "^<version>"
 }
 ```
 
@@ -33,7 +33,7 @@ Sostituisci i segnaposto con la chiave peer riportata nel manifest del Designer
 e con la versione che vuoi utilizzare. Non occorrono alias del bundler o bridge
 aggiuntivi. Se anche il Designer viene importato con il nome del pacchetto del
 componente di riferimento, puoi usare lo stesso meccanismo:
-`"<nome del pacchetto Designer già importato>": "npm:@opensheets/spread-sheets-designer@^<version>"`.
+`"<nome del pacchetto Designer già importato>": "npm:@sheetsmith/spread-sheets-designer@^<version>"`.
 
 ## Peer dependencies
 
@@ -51,8 +51,8 @@ Prepara nella pagina un contenitore con dimensioni esplicite:
 ```
 
 ```ts
-import { Designer } from '@opensheets/spread-sheets-designer';
-import '@opensheets/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
+import { Designer } from '@sheetsmith/spread-sheets-designer';
+import '@sheetsmith/spread-sheets-designer/styles/gc.spread.sheets.designer.min.css';
 // Importa anche styles/gc.spread.sheets.css dal pacchetto core installato tramite alias npm.
 
 const designer = new Designer('designer-host');
@@ -92,7 +92,7 @@ L'import registra automaticamente il namespace Designer; con
 `installDesigner(GC)` puoi registrarlo esplicitamente sul core.
 
 ```ts
-import { GC, Designer, Events, findControl } from '@opensheets/spread-sheets-designer';
+import { GC, Designer, Events, findControl } from '@sheetsmith/spread-sheets-designer';
 
 const designer = new Designer('designer-host');
 const onReady = () => console.log('Template registrati');
@@ -119,7 +119,7 @@ Per esempio, puoi sostituire il ribbon con una scheda dedicata alla tua applicaz
 senza perdere le definizioni dei comandi standard:
 
 ```ts
-import { Designer, CommandNames, DefaultConfig, type IDesignerConfig } from '@opensheets/spread-sheets-designer';
+import { Designer, CommandNames, DefaultConfig, type IDesignerConfig } from '@sheetsmith/spread-sheets-designer';
 
 const config: IDesignerConfig = {
   commandMap: {
@@ -182,7 +182,7 @@ copia per consultazione o modifica, non l'oggetto registrato. Le funzioni standa
 agiscono sull'ultimo Designer attivo: con più editor usa i metodi dell'istanza.
 
 ```ts
-import { registerTemplate, showDialog, type IDialogTemplate } from '@opensheets/spread-sheets-designer';
+import { registerTemplate, showDialog, type IDialogTemplate } from '@sheetsmith/spread-sheets-designer';
 
 const template: IDialogTemplate = {
   templateName: 'editName',
@@ -205,7 +205,7 @@ di errore. `closeDialog(name, true)` conferma il dialogo attivo,
 `TemplateNames`: controlla `getTemplate(name)` dopo l'inizializzazione prima di usarli.
 
 ```ts
-import { showMessageBox, MessageBoxButtons, MessageBoxIcon, MessageBoxResult } from '@opensheets/spread-sheets-designer';
+import { showMessageBox, MessageBoxButtons, MessageBoxIcon, MessageBoxResult } from '@sheetsmith/spread-sheets-designer';
 
 showMessageBox('Applicare le modifiche?', 'Conferma', MessageBoxIcon.info, (result) => {
   if (result === MessageBoxResult.yes) console.log('Confermato');
@@ -222,7 +222,7 @@ passargli il tema del tuo progetto:
 
 ```ts
 import { theme } from 'antd';
-import type { DesignerConfigProviderTheme } from '@opensheets/spread-sheets-designer';
+import type { DesignerConfigProviderTheme } from '@sheetsmith/spread-sheets-designer';
 
 const editorTheme: DesignerConfigProviderTheme = {
   algorithm: theme.darkAlgorithm,
@@ -231,7 +231,7 @@ const editorTheme: DesignerConfigProviderTheme = {
 designer.setConfigProviderTheme(editorTheme);
 ```
 
-Il wrapper React (`@opensheets/spread-sheets-designer-react`) eredita
+Il wrapper React (`@sheetsmith/spread-sheets-designer-react`) eredita
 automaticamente il tema effettivo del `ConfigProvider` del tuo progetto:
 questo prevale sul tema impostato con `setConfigProviderTheme`, che a sua volta
 prevale sui default Ant Design. Per ripristinare il tema imperativo o i default,
@@ -246,7 +246,7 @@ array vengono sostituiti e le chiavi omesse conservate. `getResources()`
 restituisce il catalogo corrente, non una copia.
 
 ```ts
-import { englishResources, getResources, setResources } from '@opensheets/spread-sheets-designer';
+import { englishResources, getResources, setResources } from '@sheetsmith/spread-sheets-designer';
 
 console.log(englishResources.ribbon.home.bold); // Bold
 setResources({ custom: { greeting: 'Ciao' } });
@@ -264,7 +264,7 @@ Puoi condividere un'istanza già inizializzata con i componenti della tua app:
 
 ```tsx
 import { Button } from 'antd';
-import { DesignerProvider, useDesignerControls, useDesignerVersion } from '@opensheets/spread-sheets-designer';
+import { DesignerProvider, useDesignerControls, useDesignerVersion } from '@sheetsmith/spread-sheets-designer';
 
 function DesignerActions() {
   const controls = useDesignerControls();
@@ -330,8 +330,8 @@ function Actions() {
 
 ## Migrazione
 
-- **Import:** prima `import GC from '@opensheets/spread-sheets-designer'`;
-  ora `import { GC, Designer } from '@opensheets/spread-sheets-designer'`.
+- **Import:** prima `import GC from '@sheetsmith/spread-sheets-designer'`;
+  ora `import { GC, Designer } from '@sheetsmith/spread-sheets-designer'`.
   Il default export non è più disponibile.
 - **Peer UI:** prima le dipendenze UI erano interne al bundle; ora installa
   React, ReactDOM, Ant Design e dayjs nel tuo progetto (vedi Installazione).
@@ -369,9 +369,9 @@ Licenza MIT (vedi `LICENSE.md`). Icone e note open source: `ICONS.md`.
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-designer
-npm run typecheck -w @opensheets/spread-sheets-designer
-npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-designer
+npm run typecheck -w @sheetsmith/spread-sheets-designer
+npm test -w @sheetsmith/spread-sheets-designer -- --maxWorkers=4
 npm run lint
 ```
 

@@ -25,7 +25,7 @@ export function chartPreviewEnabled(sheet: Worksheet): boolean {
  * `apps/designer-compare/test/data-regressions.spec.ts`): with the charts add-in not
  * loaded the trial greys out all eight Insert-tab chart launchers, because
  * `GC.Spread.Sheets.Charts` is missing and the commands would have nothing to call.
- * OpenSheets ships its charts engine inside the core bundle, so this guard is inert in
+ * Sheetsmith ships its charts engine inside the core bundle, so this guard is inert in
  * this product — it exists so a host that loads the designer against a core build
  * without charts gets the trial's greyed-out ribbon instead of a throwing click.
  */

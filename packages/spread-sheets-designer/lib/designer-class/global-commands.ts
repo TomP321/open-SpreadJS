@@ -31,7 +31,7 @@ export function designerUpdateGlobalCommands(designer: Designer): void {
         delete rest.value;
         return rest;
       };
-      getState._opensheetsDefault = true;
+      getState._sheetsmithDefault = true;
       command.getState = getState;
     }
   }

@@ -6,7 +6,7 @@
  *
  * @example
  * import * as GC from '<spread-sheets esistente>';
- * import '@opensheets/spread-sheets-shapes';
+ * import '@sheetsmith/spread-sheets-shapes';
  * const workbook = new GC.Spread.Sheets.Workbook();
  * const sheet = workbook.getActiveSheet();
  * sheet.shapes.add('Box', GC.Spread.Sheets.Shapes.AutoShapeType.rectangle, 50, 50, 120, 80);

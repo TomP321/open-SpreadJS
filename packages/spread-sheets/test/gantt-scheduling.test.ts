@@ -6,7 +6,7 @@ import { TaskbarStyleRule } from '../lib/gantt/appearance.ts';
 import { Calendar, CustomWorkWeek, WorkWeek } from '../lib/gantt/calendar.ts';
 
 // All expected values were observed through the public API of the 19.2.5 official trial
-// (apps/compare black-box runs) unless noted as an OpenSheets engine extension.
+// (apps/compare black-box runs) unless noted as an Sheetsmith engine extension.
 
 const DAY8 = 28800000;
 

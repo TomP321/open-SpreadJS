@@ -149,11 +149,11 @@ describe('it-it core resource table', () => {
     };
     const english = build('Name');
     expect(english.root.getAttribute('aria-label')).toBe('Filter Name');
-    expect([...english.root.querySelectorAll<HTMLButtonElement>('button.opensheets-filter-command')].map(b => b.textContent)).toContain('Sort Ascending');
+    expect([...english.root.querySelectorAll<HTMLButtonElement>('button.sheetsmith-filter-command')].map(b => b.textContent)).toContain('Sort Ascending');
 
     CultureManager.culture('it-it');
     const { root, mounted } = build('Nome');
-    const captions = [...root.querySelectorAll<HTMLButtonElement>('button.opensheets-filter-command')].map(b => b.textContent);
+    const captions = [...root.querySelectorAll<HTMLButtonElement>('button.sheetsmith-filter-command')].map(b => b.textContent);
     expect(captions).toContain('Ordina in modo crescente');
     expect(captions).toContain('Ordina in modo decrescente');
     expect(captions).toContain('Cancella filtro da "Nome"');
@@ -161,16 +161,16 @@ describe('it-it core resource table', () => {
     expect(captions).toContain('Ordina per colore');
     expect(captions).toContain('Filtra per colore');
     expect(root.getAttribute('aria-label')).toBe('Filtro Nome');
-    expect(root.querySelector<HTMLInputElement>('input.opensheets-filter-search')!.placeholder).toBe('Cerca');
+    expect(root.querySelector<HTMLInputElement>('input.sheetsmith-filter-search')!.placeholder).toBe('Cerca');
     expect([...root.querySelectorAll('button')].map(b => b.textContent)).toEqual(expect.arrayContaining(['Seleziona tutto', 'Deseleziona tutto', 'OK', 'Annulla']));
-    const valueMenu = [...root.querySelectorAll<HTMLElement>('.opensheets-filter-submenu')]
+    const valueMenu = [...root.querySelectorAll<HTMLElement>('.sheetsmith-filter-submenu')]
       .map(menu => [...menu.querySelectorAll<HTMLElement>('[role=menuitem]')].map(e => e.textContent))
       .find(labels => labels.includes('Uguale a...'));
     expect(valueMenu).toBeTruthy();
     expect(valueMenu).toContain('Non contiene...');
     expect(valueMenu).toContain('Filtro personalizzato...');
     // Choosing a value filter opens the custom dialog in Italian too.
-    const entry = [...root.querySelectorAll<HTMLElement>('.opensheets-filter-submenu [role=menuitem]')].find(e => e.textContent === 'Uguale a...')!;
+    const entry = [...root.querySelectorAll<HTMLElement>('.sheetsmith-filter-submenu [role=menuitem]')].find(e => e.textContent === 'Uguale a...')!;
     entry.click();
     expect(mounted.length).toBe(1);
     expect(mounted[0].textContent).toContain('Filtro automatico personalizzato');
@@ -218,7 +218,7 @@ describe('it-it core resource table', () => {
     const italian = build();
     expect(italian.host.textContent).toContain('Commenti con thread');
     expect(italian.host.textContent).toContain('Vedi altri commenti');
-    expect(italian.host.querySelector<HTMLElement>('.opensheets-tc-new')!.textContent).toContain('Nuovo');
+    expect(italian.host.querySelector<HTMLElement>('.sheetsmith-tc-new')!.textContent).toContain('Nuovo');
     expect(italian.host.querySelector<HTMLElement>('[role=region]')!.getAttribute('aria-label')).toBe('Commenti con thread');
     // The dynamic parts re-render in the current culture.
     italian.panel.refresh();

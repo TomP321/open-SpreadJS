@@ -68,9 +68,9 @@ const PANEL_CSS = `/* ---- PivotTable Fields panel (TASK 42 item 5 / TASK 47 ite
 .gc-panel-addon, .gc-panel-right { display: none; }`;
 
 export function ensureStyles(): void {
-  if (typeof document === 'undefined' || document.querySelector('style[data-opensheets-pivot-panel]')) return;
+  if (typeof document === 'undefined' || document.querySelector('style[data-sheetsmith-pivot-panel]')) return;
   const tag = document.createElement('style');
-  tag.setAttribute('data-opensheets-pivot-panel', '');
+  tag.setAttribute('data-sheetsmith-pivot-panel', '');
   tag.textContent = PANEL_CSS;
   document.head.append(tag);
 }

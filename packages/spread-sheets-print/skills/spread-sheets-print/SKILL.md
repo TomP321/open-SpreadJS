@@ -13,12 +13,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-print@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-print@^0.1.0
 ```
 
 Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-print esistente>@npm:@opensheets/spread-sheets-print@^0.1.0"`
-al posto di `@opensheets/spread-sheets-print`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-print esistente>@npm:@sheetsmith/spread-sheets-print@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-print`, sostituendo il relativo segnaposto.
 
 Il progetto che installa il pacchetto porta la propria istanza del core, usando
 l’alias indicato sopra. Non installare una seconda copia del core sotto un nome
@@ -58,7 +58,7 @@ Popola un foglio, mostra la griglia e inserisci un’interruzione prima della te
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-print';
+import '@sheetsmith/spread-sheets-print';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -104,14 +104,14 @@ Il costruttore appartiene al core, non all’add-on.
 **Wrong:**
 
 ```ts
-import { PrintInfo } from '@opensheets/spread-sheets-print';
+import { PrintInfo } from '@sheetsmith/spread-sheets-print';
 ```
 
 **Correct:**
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-print';
+import '@sheetsmith/spread-sheets-print';
 const settings = new GC.Spread.Sheets.Print.PrintInfo();
 ```
 

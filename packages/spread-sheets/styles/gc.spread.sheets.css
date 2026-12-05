@@ -1,277 +1,277 @@
-/* OpenSheets: independently authored styles based on observable runtime layout. */
-.opensheets-host { position: relative; overflow: hidden; background: #fff; }
-.opensheets-host .opensheets-viewport { position: absolute; inset: 0; overflow: hidden; outline: none; background: #f6f6f6; font: 11pt Calibri; user-select: none; touch-action: none; }
-.opensheets-host .gc-sheet-canvas, .opensheets-host .gc-selection-canvas, .opensheets-host .gc-tab-strip { position: absolute; left: 0; top: 0; display: block; }
-.opensheets-host .gc-selection-canvas { cursor: default; }
-.opensheets-host .gc-tab-strip { cursor: default; }
-.opensheets-host .gc-cell-editor { position: absolute; z-index: 5; box-sizing: border-box; margin: 0; border: 0; border-radius: 0; outline: none; resize: none; overflow: hidden; user-select: text; white-space: pre-wrap; }
-.opensheets-host .gc-sheetTabEditor, .opensheets-host .gc-tab-editor { position: absolute; z-index: 1; box-sizing: border-box; margin: 0; border: 0; outline: none; padding: 0; background: #fff; font: 700 10pt "Segoe UI", Arial, sans-serif; }
-.opensheets-host .gc-scroll-container { position: absolute; background: #eaeaea; box-sizing: border-box; }
-.opensheets-host .gc-vertical-scrollbar { width: 15px; }
-.opensheets-host .gc-horizontal-scrollbar { height: 15px; }
-.opensheets-host .gc-scrollbar-wrapper { position: absolute; }
-.opensheets-host .gc-vertical-scrollbar .gc-scrollbar-wrapper { top: 15px; bottom: 15px; width: 15px; }
-.opensheets-host .gc-horizontal-scrollbar .gc-scrollbar-wrapper { left: 15px; right: 15px; height: 15px; }
-.opensheets-host .gc-scroll-bar, .opensheets-host .gc-scroll-arrow { position: absolute; box-sizing: border-box; background: white; border: 1px solid #ababab; }
-.opensheets-host .gc-scroll-bar:hover, .opensheets-host .gc-scroll-arrow:hover { background: #e1e1e1; }
-.opensheets-host .gc-vertical-scrollbar .gc-scroll-bar { width: 15px; }
-.opensheets-host .gc-horizontal-scrollbar .gc-scroll-bar { height: 15px; }
-.opensheets-host .gc-scroll-arrow { width: 15px; height: 15px; }
-.opensheets-host .gc-scroll-arrowDown { bottom: 0; }
-.opensheets-host .gc-scroll-arrowRight { right: 0; }
-.opensheets-host .gc-scroll-arrow::after { content: ''; position: absolute; width: 0; height: 0; border: 4px solid transparent; }
-.opensheets-host .gc-scroll-arrowUp::after { border-bottom-color: #7f7f7f; left: 3px; top: 0; }
-.opensheets-host .gc-scroll-arrowDown::after { border-top-color: #7f7f7f; left: 3px; top: 5px; }
-.opensheets-host .gc-scroll-arrowLeft::after { border-right-color: #7f7f7f; top: 3px; left: 0; }
-.opensheets-host .gc-scroll-arrowRight::after { border-left-color: #7f7f7f; top: 3px; left: 5px; }
+/* Sheetsmith: independently authored styles based on observable runtime layout. */
+.sheetsmith-host { position: relative; overflow: hidden; background: #fff; }
+.sheetsmith-host .sheetsmith-viewport { position: absolute; inset: 0; overflow: hidden; outline: none; background: #f6f6f6; font: 11pt Calibri; user-select: none; touch-action: none; }
+.sheetsmith-host .gc-sheet-canvas, .sheetsmith-host .gc-selection-canvas, .sheetsmith-host .gc-tab-strip { position: absolute; left: 0; top: 0; display: block; }
+.sheetsmith-host .gc-selection-canvas { cursor: default; }
+.sheetsmith-host .gc-tab-strip { cursor: default; }
+.sheetsmith-host .gc-cell-editor { position: absolute; z-index: 5; box-sizing: border-box; margin: 0; border: 0; border-radius: 0; outline: none; resize: none; overflow: hidden; user-select: text; white-space: pre-wrap; }
+.sheetsmith-host .gc-sheetTabEditor, .sheetsmith-host .gc-tab-editor { position: absolute; z-index: 1; box-sizing: border-box; margin: 0; border: 0; outline: none; padding: 0; background: #fff; font: 700 10pt "Segoe UI", Arial, sans-serif; }
+.sheetsmith-host .gc-scroll-container { position: absolute; background: #eaeaea; box-sizing: border-box; }
+.sheetsmith-host .gc-vertical-scrollbar { width: 15px; }
+.sheetsmith-host .gc-horizontal-scrollbar { height: 15px; }
+.sheetsmith-host .gc-scrollbar-wrapper { position: absolute; }
+.sheetsmith-host .gc-vertical-scrollbar .gc-scrollbar-wrapper { top: 15px; bottom: 15px; width: 15px; }
+.sheetsmith-host .gc-horizontal-scrollbar .gc-scrollbar-wrapper { left: 15px; right: 15px; height: 15px; }
+.sheetsmith-host .gc-scroll-bar, .sheetsmith-host .gc-scroll-arrow { position: absolute; box-sizing: border-box; background: white; border: 1px solid #ababab; }
+.sheetsmith-host .gc-scroll-bar:hover, .sheetsmith-host .gc-scroll-arrow:hover { background: #e1e1e1; }
+.sheetsmith-host .gc-vertical-scrollbar .gc-scroll-bar { width: 15px; }
+.sheetsmith-host .gc-horizontal-scrollbar .gc-scroll-bar { height: 15px; }
+.sheetsmith-host .gc-scroll-arrow { width: 15px; height: 15px; }
+.sheetsmith-host .gc-scroll-arrowDown { bottom: 0; }
+.sheetsmith-host .gc-scroll-arrowRight { right: 0; }
+.sheetsmith-host .gc-scroll-arrow::after { content: ''; position: absolute; width: 0; height: 0; border: 4px solid transparent; }
+.sheetsmith-host .gc-scroll-arrowUp::after { border-bottom-color: #7f7f7f; left: 3px; top: 0; }
+.sheetsmith-host .gc-scroll-arrowDown::after { border-top-color: #7f7f7f; left: 3px; top: 5px; }
+.sheetsmith-host .gc-scroll-arrowLeft::after { border-right-color: #7f7f7f; top: 3px; left: 0; }
+.sheetsmith-host .gc-scroll-arrowRight::after { border-left-color: #7f7f7f; top: 3px; left: 5px; }
 /* TASK 133 (tab-strip grip probe): the trial's col-resize cursor zone around the splitter grip is
  * ~28 px wide (measured x 680..708 at the strip edge, centred on the visible dots) — ours was 8 px. */
-.opensheets-host .gc-hscrollbar-splitter { position: absolute; width: 32px; cursor: col-resize; }
-.opensheets-host .gc-contextmenu { position: absolute; z-index: 10; min-width: 170px; padding: 3px 0; background: #fff; color: #444; border: 1px solid #aaa; box-shadow: 2px 3px 5px #0003; font: 12px Arial; }
-.opensheets-host .gc-contextmenu-menuitem { display: block; width: 100%; border: 0; padding: 7px 24px; background: transparent; color: inherit; text-align: left; font: inherit; }
-.opensheets-host .gc-contextmenu-menuitem:hover { background: #e1e1e1; }
+.sheetsmith-host .gc-hscrollbar-splitter { position: absolute; width: 32px; cursor: col-resize; }
+.sheetsmith-host .gc-contextmenu { position: absolute; z-index: 10; min-width: 170px; padding: 3px 0; background: #fff; color: #444; border: 1px solid #aaa; box-shadow: 2px 3px 5px #0003; font: 12px Arial; }
+.sheetsmith-host .gc-contextmenu-menuitem { display: block; width: 100%; border: 0; padding: 7px 24px; background: transparent; color: inherit; text-align: left; font: inherit; }
+.sheetsmith-host .gc-contextmenu-menuitem:hover { background: #e1e1e1; }
 
-.opensheets-host .gc-sheet-canvas { border-right: 1px solid #ababab; }
-.opensheets-host .gc-gantt-canvas { border-right-color: #ffffff; }
+.sheetsmith-host .gc-sheet-canvas { border-right: 1px solid #ababab; }
+.sheetsmith-host .gc-gantt-canvas { border-right-color: #ffffff; }
 
-.opensheets-host .gc-cell-editor-container { position: absolute; z-index: 4; box-sizing: border-box; border: 2px solid #5292f7; box-shadow: 1px 2px 5px #0006; background: white; }
-.opensheets-host .gc-ui-contextmenu-container { font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
+.sheetsmith-host .gc-cell-editor-container { position: absolute; z-index: 4; box-sizing: border-box; border: 2px solid #5292f7; box-shadow: 1px 2px 5px #0006; background: white; }
+.sheetsmith-host .gc-ui-contextmenu-container { font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
 /* Popup layout measured from public runtime DOM; icon drawings live in TS. */
-.opensheets-host .gc-ui-contextmenu-container { width: 248px; min-width: 0; box-sizing: border-box; border: 1px solid #ccc; padding: 0 2px; background: white; color: #444; box-shadow: 1px 2px 5px #0005; }
-.opensheets-host .gc-ui-contextmenu-menuitem { position: relative; }
-.opensheets-host .gc-ui-contextmenu-menuitem-content { box-sizing: border-box; display: flex; align-items: center; position: relative; min-height: 26px; padding: 0 4px; white-space: nowrap; cursor: default; outline: none; }
-.opensheets-host .gc-ui-contextmenu-menuitem-content:hover, .opensheets-host .gc-ui-contextmenu-menuitem-content:focus { background: #e1e1e1; }
-.opensheets-host .gc-ui-contextmenu-icon { width: 26px; flex: 0 0 26px; display: inline-flex; align-items: center; }
-.opensheets-host .gc-ui-contextmenu-text { line-height: 26px; }
-.opensheets-host .gc-ui-contextmenu-group-header { background: #ddd; font-weight: bold; height: 28px; }
-.opensheets-host .gc-ui-contextmenu-groupitems-container { display: flex; height: 44px; align-items: center; padding-left: 28px; }
-.opensheets-host .gc-ui-contextmenu-groupitem { width: 34px; }
-.opensheets-host .gc-ui-contextmenu-groupitem .gc-ui-contextmenu-menuitem-content { height: 32px; padding: 4px; }
-.opensheets-host .gc-ui-contextmenu-groupitem canvas { width: 24px !important; height: 24px !important; }
-.opensheets-host .gc-ui-contextmenu-separator { height: 1px; background: #e1e1e1; margin: 1px 3px 1px 18px; }
-.opensheets-host .gc-ui-contextmenu-disabled { color: #aaa; }
-.opensheets-host .gc-ui-contextmenu-disabled canvas { opacity: .4; }
-.opensheets-host .opensheets-menu-arrow { position: absolute; right: 7px; border-left: 4px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
-.opensheets-host .opensheets-submenu { position: absolute; top: -1px; left: 100%; }
-.opensheets-host .opensheets-filter-menu { position: absolute; z-index: 12; width: 239px; height: 412px; min-width: 239px; min-height: 350px; box-sizing: border-box; border: 1px solid #ababab; background: #fff; box-shadow: 2px 3px 5px #0004; resize: both; overflow: hidden; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; color: #222; }
-.opensheets-host .opensheets-filter-command { display: block; position: relative; border: 0; margin: 0; padding: 0 18px 0 29px; background: transparent; color: inherit; font: inherit; text-align: left; height: 26px; width: 100%; white-space: nowrap; cursor: default; }
-.opensheets-host .opensheets-filter-command > canvas { position: absolute; left: 5px; top: 4px; }
-.opensheets-host .opensheets-filter-command:disabled { color: #c4bec2; }
+.sheetsmith-host .gc-ui-contextmenu-container { width: 248px; min-width: 0; box-sizing: border-box; border: 1px solid #ccc; padding: 0 2px; background: white; color: #444; box-shadow: 1px 2px 5px #0005; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem { position: relative; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem-content { box-sizing: border-box; display: flex; align-items: center; position: relative; min-height: 26px; padding: 0 4px; white-space: nowrap; cursor: default; outline: none; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem-content:hover, .sheetsmith-host .gc-ui-contextmenu-menuitem-content:focus { background: #e1e1e1; }
+.sheetsmith-host .gc-ui-contextmenu-icon { width: 26px; flex: 0 0 26px; display: inline-flex; align-items: center; }
+.sheetsmith-host .gc-ui-contextmenu-text { line-height: 26px; }
+.sheetsmith-host .gc-ui-contextmenu-group-header { background: #ddd; font-weight: bold; height: 28px; }
+.sheetsmith-host .gc-ui-contextmenu-groupitems-container { display: flex; height: 44px; align-items: center; padding-left: 28px; }
+.sheetsmith-host .gc-ui-contextmenu-groupitem { width: 34px; }
+.sheetsmith-host .gc-ui-contextmenu-groupitem .gc-ui-contextmenu-menuitem-content { height: 32px; padding: 4px; }
+.sheetsmith-host .gc-ui-contextmenu-groupitem canvas { width: 24px !important; height: 24px !important; }
+.sheetsmith-host .gc-ui-contextmenu-separator { height: 1px; background: #e1e1e1; margin: 1px 3px 1px 18px; }
+.sheetsmith-host .gc-ui-contextmenu-disabled { color: #aaa; }
+.sheetsmith-host .gc-ui-contextmenu-disabled canvas { opacity: .4; }
+.sheetsmith-host .sheetsmith-menu-arrow { position: absolute; right: 7px; border-left: 4px solid currentColor; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.sheetsmith-host .sheetsmith-submenu { position: absolute; top: -1px; left: 100%; }
+.sheetsmith-host .sheetsmith-filter-menu { position: absolute; z-index: 12; width: 239px; height: 412px; min-width: 239px; min-height: 350px; box-sizing: border-box; border: 1px solid #ababab; background: #fff; box-shadow: 2px 3px 5px #0004; resize: both; overflow: hidden; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; color: #222; }
+.sheetsmith-host .sheetsmith-filter-command { display: block; position: relative; border: 0; margin: 0; padding: 0 18px 0 29px; background: transparent; color: inherit; font: inherit; text-align: left; height: 26px; width: 100%; white-space: nowrap; cursor: default; }
+.sheetsmith-host .sheetsmith-filter-command > canvas { position: absolute; left: 5px; top: 4px; }
+.sheetsmith-host .sheetsmith-filter-command:disabled { color: #c4bec2; }
 /* The trial does not wash out a disabled row's pictogram: the dim look is painted into
    the icon art itself (solid #c3c3c3 funnel body, X reduced to its light #f5f6f6 halo). */
-.opensheets-host .opensheets-filter-command:disabled canvas { opacity: 1; }
-.opensheets-host .opensheets-filter-command:not(:disabled):hover, .opensheets-host .opensheets-filter-command:focus { background: #e1e1e1; outline: none; }
-.opensheets-host .opensheets-filter-has-submenu::after { content: ''; position: absolute; right: 7px; top: 10px; border-left: 4px solid #999; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
-.opensheets-host .opensheets-filter-has-submenu:disabled::after { border-left-color: #ddd; }
-.opensheets-host .opensheets-filter-submenu { position: absolute; left: 100%; top: 130px; display: none; min-width: 180px; background: white; border: 1px solid #ababab; box-shadow: 2px 3px 5px #0004; z-index: 14; }
-.opensheets-host .opensheets-filter-menu:has(.opensheets-filter-submenu:hover), .opensheets-host .opensheets-filter-menu:has(.opensheets-filter-command:hover) { overflow: visible; }
-.opensheets-host .opensheets-filter-search { position: absolute; left: 28px; top: 168px; width: calc(100% - 54px); height: 21px; border: 1px solid #ababab; border-radius: 0; padding: 0; box-sizing: border-box; font: 12px Arial; }
-.opensheets-host .opensheets-filter-check-actions { position: absolute; left: 28px; top: 193px; display: flex; gap: 7px; transform: translateZ(0); background: #fcfdfd; }
-.opensheets-host .opensheets-filter-check-actions button { display: inline-flex; align-items: flex-start; border: 0; padding: 0; background: transparent; color: #1e395b; font: inherit; height: 16px; }
+.sheetsmith-host .sheetsmith-filter-command:disabled canvas { opacity: 1; }
+.sheetsmith-host .sheetsmith-filter-command:not(:disabled):hover, .sheetsmith-host .sheetsmith-filter-command:focus { background: #e1e1e1; outline: none; }
+.sheetsmith-host .sheetsmith-filter-has-submenu::after { content: ''; position: absolute; right: 7px; top: 10px; border-left: 4px solid #999; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.sheetsmith-host .sheetsmith-filter-has-submenu:disabled::after { border-left-color: #ddd; }
+.sheetsmith-host .sheetsmith-filter-submenu { position: absolute; left: 100%; top: 130px; display: none; min-width: 180px; background: white; border: 1px solid #ababab; box-shadow: 2px 3px 5px #0004; z-index: 14; }
+.sheetsmith-host .sheetsmith-filter-menu:has(.sheetsmith-filter-submenu:hover), .sheetsmith-host .sheetsmith-filter-menu:has(.sheetsmith-filter-command:hover) { overflow: visible; }
+.sheetsmith-host .sheetsmith-filter-search { position: absolute; left: 28px; top: 168px; width: calc(100% - 54px); height: 21px; border: 1px solid #ababab; border-radius: 0; padding: 0; box-sizing: border-box; font: 12px Arial; }
+.sheetsmith-host .sheetsmith-filter-check-actions { position: absolute; left: 28px; top: 193px; display: flex; gap: 7px; transform: translateZ(0); background: #fcfdfd; }
+.sheetsmith-host .sheetsmith-filter-check-actions button { display: inline-flex; align-items: flex-start; border: 0; padding: 0; background: transparent; color: #1e395b; font: inherit; height: 16px; }
 /* Trial lays this row out with fractional table cells; the 0.1px text nudge reproduces its
    measured sub-pixel raster phase (−148 px content diff on the sheet-filter popup). */
-.opensheets-host .opensheets-filter-check-actions button > span { position: relative; left: .1px; }
-.opensheets-host .opensheets-filter-values { position: absolute; left: 25px; top: 222px; border: 1px solid #a2a9b7; border-radius: 2px; }
-.opensheets-host .opensheets-filter-footer { position: absolute; bottom: 3px; left: 36px; right: 18px; display: flex; gap: 2px; }
-.opensheets-host .opensheets-filter-footer button { flex: 1; height: 27px; min-width: 60px; padding: 1px 6px; border: 1px solid #acacac; border-radius: 0; background: linear-gradient(#eee,#e5e5e5); font: 12px Arial; }
-.opensheets-host .opensheets-filter-footer button:hover { background: #dcecf7; }
-.opensheets-host .opensheets-custom-filter { position: absolute; z-index: 15; left: 5px; top: 100px; width: 640px; max-width: calc(100% - 12px); border: 1px solid #a2a9b7; color: #1e395b; background: #f0f0f0; font: 12px Arial; }
-.opensheets-host .opensheets-dialog-header { height: 34px; background: white; padding: 10px 12px; box-sizing: border-box; }
-.opensheets-host .opensheets-dialog-header button { float: right; border: 0; background: none; color: inherit; }
-.opensheets-host .opensheets-dialog-body { padding: 5px 12px; }
-.opensheets-host .opensheets-dialog-body p { margin: 10px 15px; }
-.opensheets-host .opensheets-filter-condition { display: flex; gap: 10px; margin: 0 12px 8px 30px; }
-.opensheets-host .opensheets-filter-condition select { width: 30%; }
-.opensheets-host .opensheets-filter-condition input { flex: 1; min-width: 0; }
-.opensheets-host .opensheets-filter-condition select, .opensheets-host .opensheets-filter-condition input { height: 25px; box-sizing: border-box; border: 1px solid #888; border-radius: 5px; background: white; font: 12px Arial; }
-.opensheets-host .opensheets-filter-conjunction { margin: 12px 30px; }
-.opensheets-host .opensheets-filter-hint { white-space: pre-line; font-size: 10px; }
-.opensheets-host .opensheets-dialog-footer { display: flex; justify-content: flex-end; gap: 12px; padding: 8px 12px 18px; }
-.opensheets-host .opensheets-dialog-footer button { width: 75px; height: 23px; border: 1px solid #bbb; background: #e1e1e1; font: 12px Arial; }
-.opensheets-host .opensheets-filter-menu { outline: none; }
-.opensheets-host .opensheets-floating-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.opensheets-host .opensheets-slicer-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 120; }
-.opensheets-host .opensheets-slicer { touch-action: none; user-select: none; font: 11pt Calibri, 'Segoe UI', Arial, sans-serif; }
-.opensheets-host .opensheets-slicer > canvas { position: absolute; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); }
-.opensheets-host .opensheets-floating-object { position: absolute; pointer-events: auto; outline: none; box-sizing: border-box; }
-.opensheets-host .opensheets-floating-content { width: 100%; height: 100%; overflow: hidden; }
-.opensheets-host .opensheets-floating-object.selected { outline: 1px solid #777; }
-.opensheets-host .opensheets-slicer.selected { outline: none; }
-.opensheets-host .opensheets-floating-handle { display: none; position: absolute; width: 13px; height: 13px; margin: -6.5px; box-sizing: border-box; }
+.sheetsmith-host .sheetsmith-filter-check-actions button > span { position: relative; left: .1px; }
+.sheetsmith-host .sheetsmith-filter-values { position: absolute; left: 25px; top: 222px; border: 1px solid #a2a9b7; border-radius: 2px; }
+.sheetsmith-host .sheetsmith-filter-footer { position: absolute; bottom: 3px; left: 36px; right: 18px; display: flex; gap: 2px; }
+.sheetsmith-host .sheetsmith-filter-footer button { flex: 1; height: 27px; min-width: 60px; padding: 1px 6px; border: 1px solid #acacac; border-radius: 0; background: linear-gradient(#eee,#e5e5e5); font: 12px Arial; }
+.sheetsmith-host .sheetsmith-filter-footer button:hover { background: #dcecf7; }
+.sheetsmith-host .sheetsmith-custom-filter { position: absolute; z-index: 15; left: 5px; top: 100px; width: 640px; max-width: calc(100% - 12px); border: 1px solid #a2a9b7; color: #1e395b; background: #f0f0f0; font: 12px Arial; }
+.sheetsmith-host .sheetsmith-dialog-header { height: 34px; background: white; padding: 10px 12px; box-sizing: border-box; }
+.sheetsmith-host .sheetsmith-dialog-header button { float: right; border: 0; background: none; color: inherit; }
+.sheetsmith-host .sheetsmith-dialog-body { padding: 5px 12px; }
+.sheetsmith-host .sheetsmith-dialog-body p { margin: 10px 15px; }
+.sheetsmith-host .sheetsmith-filter-condition { display: flex; gap: 10px; margin: 0 12px 8px 30px; }
+.sheetsmith-host .sheetsmith-filter-condition select { width: 30%; }
+.sheetsmith-host .sheetsmith-filter-condition input { flex: 1; min-width: 0; }
+.sheetsmith-host .sheetsmith-filter-condition select, .sheetsmith-host .sheetsmith-filter-condition input { height: 25px; box-sizing: border-box; border: 1px solid #888; border-radius: 5px; background: white; font: 12px Arial; }
+.sheetsmith-host .sheetsmith-filter-conjunction { margin: 12px 30px; }
+.sheetsmith-host .sheetsmith-filter-hint { white-space: pre-line; font-size: 10px; }
+.sheetsmith-host .sheetsmith-dialog-footer { display: flex; justify-content: flex-end; gap: 12px; padding: 8px 12px 18px; }
+.sheetsmith-host .sheetsmith-dialog-footer button { width: 75px; height: 23px; border: 1px solid #bbb; background: #e1e1e1; font: 12px Arial; }
+.sheetsmith-host .sheetsmith-filter-menu { outline: none; }
+.sheetsmith-host .sheetsmith-floating-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.sheetsmith-host .sheetsmith-slicer-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 120; }
+.sheetsmith-host .sheetsmith-slicer { touch-action: none; user-select: none; font: 11pt Calibri, 'Segoe UI', Arial, sans-serif; }
+.sheetsmith-host .sheetsmith-slicer > canvas { position: absolute; left: -1px; top: -1px; width: calc(100% + 2px); height: calc(100% + 2px); }
+.sheetsmith-host .sheetsmith-floating-object { position: absolute; pointer-events: auto; outline: none; box-sizing: border-box; }
+.sheetsmith-host .sheetsmith-floating-content { width: 100%; height: 100%; overflow: hidden; }
+.sheetsmith-host .sheetsmith-floating-object.selected { outline: 1px solid #777; }
+.sheetsmith-host .sheetsmith-slicer.selected { outline: none; }
+.sheetsmith-host .sheetsmith-floating-handle { display: none; position: absolute; width: 13px; height: 13px; margin: -6.5px; box-sizing: border-box; }
 /* TASK 133: the trial's resize cursor zone around a floating-object handle is ~13 px wide
  * (measured ±6 px around the handle centre on `?side=official&platform=win`); the painted
  * square stays 7 px, centred inside the larger transparent hit box. */
-.opensheets-host .opensheets-floating-handle::before { content: ''; position: absolute; left: 3px; top: 3px; width: 7px; height: 7px; border: 1px solid #808080; background: white; box-sizing: border-box; }
-.opensheets-host .selected.resizable .opensheets-floating-handle { display: block; }
+.sheetsmith-host .sheetsmith-floating-handle::before { content: ''; position: absolute; left: 3px; top: 3px; width: 7px; height: 7px; border: 1px solid #808080; background: white; box-sizing: border-box; }
+.sheetsmith-host .selected.resizable .sheetsmith-floating-handle { display: block; }
 /* TASK 133: cursor names measured on the trial: edge handles are two-way (`ns-`/`ew-resize`), not one-way. */
-.opensheets-host .handle-nw { left: 0; top: 0; cursor: nw-resize; }.opensheets-host .handle-n { left: 50%; top: 0; cursor: ns-resize; }.opensheets-host .handle-ne { left: 100%; top: 0; cursor: ne-resize; }.opensheets-host .handle-w { left: 0; top: 50%; cursor: ew-resize; }.opensheets-host .handle-e { left: 100%; top: 50%; cursor: ew-resize; }.opensheets-host .handle-sw { left: 0; top: 100%; cursor: sw-resize; }.opensheets-host .handle-s { left: 50%; top: 100%; cursor: ns-resize; }.opensheets-host .handle-se { left: 100%; top: 100%; cursor: se-resize; }
+.sheetsmith-host .handle-nw { left: 0; top: 0; cursor: nw-resize; }.sheetsmith-host .handle-n { left: 50%; top: 0; cursor: ns-resize; }.sheetsmith-host .handle-ne { left: 100%; top: 0; cursor: ne-resize; }.sheetsmith-host .handle-w { left: 0; top: 50%; cursor: ew-resize; }.sheetsmith-host .handle-e { left: 100%; top: 50%; cursor: ew-resize; }.sheetsmith-host .handle-sw { left: 0; top: 100%; cursor: sw-resize; }.sheetsmith-host .handle-s { left: 50%; top: 100%; cursor: ns-resize; }.sheetsmith-host .handle-se { left: 100%; top: 100%; cursor: se-resize; }
 /* TASK 133: selected object body shows the four-arrow `move` cursor on the trial; the rotate
  * handle sits 20 px above the top edge, 2 px left of centre, and shows `crosshair` (measured). */
-.opensheets-host .opensheets-floating-object.selected, .opensheets-host .opensheets-floating-object.selected .opensheets-floating-content { cursor: move; }
-.opensheets-host .opensheets-shape-rotate { position: absolute; left: calc(50% - 2px); top: -20px; width: 9px; height: 9px; margin: -4.5px; border: 1px solid #4472c4; border-radius: 50%; background: white; cursor: crosshair; box-sizing: border-box; }
-.opensheets-host .opensheets-shape-rotate::before { content: ''; position: absolute; left: 50%; top: 10px; width: 1px; height: 11px; background: #4472c4; }
-.opensheets-formula-input { min-height: 20px; padding: 3px; box-sizing: border-box; font: 11pt Calibri; white-space: pre-wrap; outline: none; background: white; color: black; }
-.opensheets-name-input { width: 100%; height: 100%; min-height: 22px; border: 1px solid #ccc; padding: 2px 4px; box-sizing: border-box; font: 11pt Calibri; }
-.opensheets-status-bar { display: flex; gap: 16px; align-items: center; min-height: 22px; border-top: 1px solid #ccc; background: #f6f6f6; font: 12px 'Segoe UI', Arial; color: #444; padding: 0 8px; box-sizing: border-box; }
-.opensheets-status-item[data-align=right]:first-of-type { margin-left: auto; }
-.opensheets-status-item input[type=range] { width: 100px; height: 18px; vertical-align: middle; accent-color: #217346; }
-.opensheets-host .gc-ui-contextmenu-menuitem, .opensheets-host .gc-ui-contextmenu-nonselective-menuitem { margin: 0; padding: 0; border: 0; }
-.opensheets-host .gc-ui-contextmenu-menuitem-content { margin: 0; border: 0; }
-.opensheets-host .gc-ui-contextmenu-groupitems-container { margin: 0; border: 0; padding-top: 0; padding-bottom: 0; height: 50px; }
-.opensheets-host .gc-ui-contextmenu-icon { margin: 0; padding: 0; border: 0; }
-.opensheets-host .gc-ui-contextmenu-separator { padding: 0; border: 0; }
-.opensheets-status-bar { background: #217346; color: white; font: 10px Arial; gap: 10px; min-height: 24px; border: 0; padding: 0 12px; }
-.opensheets-status-item.status-average { margin-left: auto; }
-.opensheets-status-item input[type=range] { appearance: none; -webkit-appearance: none; background: transparent; width: 140px; height: 16px; }
-.opensheets-status-item input[type=range]::-webkit-slider-runnable-track { height: 1px; background: white; }
-.opensheets-status-item input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 3px; height: 12px; margin-top: -5px; background: white; }
+.sheetsmith-host .sheetsmith-floating-object.selected, .sheetsmith-host .sheetsmith-floating-object.selected .sheetsmith-floating-content { cursor: move; }
+.sheetsmith-host .sheetsmith-shape-rotate { position: absolute; left: calc(50% - 2px); top: -20px; width: 9px; height: 9px; margin: -4.5px; border: 1px solid #4472c4; border-radius: 50%; background: white; cursor: crosshair; box-sizing: border-box; }
+.sheetsmith-host .sheetsmith-shape-rotate::before { content: ''; position: absolute; left: 50%; top: 10px; width: 1px; height: 11px; background: #4472c4; }
+.sheetsmith-formula-input { min-height: 20px; padding: 3px; box-sizing: border-box; font: 11pt Calibri; white-space: pre-wrap; outline: none; background: white; color: black; }
+.sheetsmith-name-input { width: 100%; height: 100%; min-height: 22px; border: 1px solid #ccc; padding: 2px 4px; box-sizing: border-box; font: 11pt Calibri; }
+.sheetsmith-status-bar { display: flex; gap: 16px; align-items: center; min-height: 22px; border-top: 1px solid #ccc; background: #f6f6f6; font: 12px 'Segoe UI', Arial; color: #444; padding: 0 8px; box-sizing: border-box; }
+.sheetsmith-status-item[data-align=right]:first-of-type { margin-left: auto; }
+.sheetsmith-status-item input[type=range] { width: 100px; height: 18px; vertical-align: middle; accent-color: #217346; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem, .sheetsmith-host .gc-ui-contextmenu-nonselective-menuitem { margin: 0; padding: 0; border: 0; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem-content { margin: 0; border: 0; }
+.sheetsmith-host .gc-ui-contextmenu-groupitems-container { margin: 0; border: 0; padding-top: 0; padding-bottom: 0; height: 50px; }
+.sheetsmith-host .gc-ui-contextmenu-icon { margin: 0; padding: 0; border: 0; }
+.sheetsmith-host .gc-ui-contextmenu-separator { padding: 0; border: 0; }
+.sheetsmith-status-bar { background: #217346; color: white; font: 10px Arial; gap: 10px; min-height: 24px; border: 0; padding: 0 12px; }
+.sheetsmith-status-item.status-average { margin-left: auto; }
+.sheetsmith-status-item input[type=range] { appearance: none; -webkit-appearance: none; background: transparent; width: 140px; height: 16px; }
+.sheetsmith-status-item input[type=range]::-webkit-slider-runnable-track { height: 1px; background: white; }
+.sheetsmith-status-item input[type=range]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 3px; height: 12px; margin-top: -5px; background: white; }
 
-.opensheets-host .opensheets-custom-filter { position: fixed; left: calc(50vw - 421px); top: calc(50vh - 131px); width: 842px; height: 262px; max-width: calc(100vw - 20px); box-sizing: border-box; }
-.opensheets-host .opensheets-sheet-list { width: 202px; padding: 0; font-size: 14px; }
-.opensheets-host .opensheets-sheet-list .gc-ui-contextmenu-icon { width: 16px; flex-basis: 16px; }
-.opensheets-host .gc-ui-contextmenu-container { outline: none; }
-.opensheets-status-bar { width: 100%; height: 100%; padding: 0 8px; }
-.opensheets-name-input { text-align: center; padding: 0 20px 0 0; border: 0; font: 13px Calibri; }
-.opensheets-name-arrow { position: absolute; right: 0; top: 0; width: 20px; height: 100%; padding: 0; border: 0; background: transparent; }
-.opensheets-name-arrow::after { content: ''; position: absolute; top: calc(50% - 2px); left: 7px; border-top: 5px solid #777; border-left: 3px solid transparent; border-right: 3px solid transparent; }
-.opensheets-name-list { position: absolute; top: 100%; left: 0; min-width: 160px; overflow: auto; background: white; border: 1px solid #aaa; z-index: 30; }
-.opensheets-name-list button { display: block; width: 100%; border: 0; background: white; padding: 4px 8px; text-align: left; }
-.opensheets-name-list button:hover { background: #e1e1e1; }
+.sheetsmith-host .sheetsmith-custom-filter { position: fixed; left: calc(50vw - 421px); top: calc(50vh - 131px); width: 842px; height: 262px; max-width: calc(100vw - 20px); box-sizing: border-box; }
+.sheetsmith-host .sheetsmith-sheet-list { width: 202px; padding: 0; font-size: 14px; }
+.sheetsmith-host .sheetsmith-sheet-list .gc-ui-contextmenu-icon { width: 16px; flex-basis: 16px; }
+.sheetsmith-host .gc-ui-contextmenu-container { outline: none; }
+.sheetsmith-status-bar { width: 100%; height: 100%; padding: 0 8px; }
+.sheetsmith-name-input { text-align: center; padding: 0 20px 0 0; border: 0; font: 13px Calibri; }
+.sheetsmith-name-arrow { position: absolute; right: 0; top: 0; width: 20px; height: 100%; padding: 0; border: 0; background: transparent; }
+.sheetsmith-name-arrow::after { content: ''; position: absolute; top: calc(50% - 2px); left: 7px; border-top: 5px solid #777; border-left: 3px solid transparent; border-right: 3px solid transparent; }
+.sheetsmith-name-list { position: absolute; top: 100%; left: 0; min-width: 160px; overflow: auto; background: white; border: 1px solid #aaa; z-index: 30; }
+.sheetsmith-name-list button { display: block; width: 100%; border: 0; background: white; padding: 4px 8px; text-align: left; }
+.sheetsmith-name-list button:hover { background: #e1e1e1; }
 
-.opensheets-name-container { position: relative; display: flex; width: calc(100% + 2px); height: calc(100% + 2px); border: 1px solid #c6c6c6; box-sizing: border-box; background: white; }
-.opensheets-formula-input { font: inherit; color: inherit; padding: 0; min-height: 100%; }
-.opensheets-status-bar { font: 10.6667px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
+.sheetsmith-name-container { position: relative; display: flex; width: calc(100% + 2px); height: calc(100% + 2px); border: 1px solid #c6c6c6; box-sizing: border-box; background: white; }
+.sheetsmith-formula-input { font: inherit; color: inherit; padding: 0; min-height: 100%; }
+.sheetsmith-status-bar { font: 10.6667px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
 /* Popup metrics observed through the running 19.2.5 trial. */
-.opensheets-host .gc-ui-contextmenu-container { padding: 0; box-shadow: 2px 4px 5px #00000026; }
-.opensheets-host .gc-ui-contextmenu-menuitem { box-sizing: border-box; padding: 1px; }
-.opensheets-host .gc-ui-contextmenu-menuitem-content { min-height: 22px; height: 22px; padding: 3px; margin: 1px; border: 1px solid transparent; box-sizing: content-box; }
-.opensheets-host .gc-ui-contextmenu-menuitem-content { height: 16px; min-height: 16px; }
-.opensheets-host .gc-ui-contextmenu-icon { width: 16px; flex-basis: 16px; margin-right: 12px; }
-.opensheets-host .gc-ui-contextmenu-text { line-height: 16px; }
+.sheetsmith-host .gc-ui-contextmenu-container { padding: 0; box-shadow: 2px 4px 5px #00000026; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem { box-sizing: border-box; padding: 1px; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem-content { min-height: 22px; height: 22px; padding: 3px; margin: 1px; border: 1px solid transparent; box-sizing: content-box; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem-content { height: 16px; min-height: 16px; }
+.sheetsmith-host .gc-ui-contextmenu-icon { width: 16px; flex-basis: 16px; margin-right: 12px; }
+.sheetsmith-host .gc-ui-contextmenu-text { line-height: 16px; }
 /* Trial (measured): every top-level row reserves a 16x16 icon gutter at menu (6,6) even
    for icon-less items, so all labels start at x=34; the group-header row pads a bit wider. */
-.opensheets-host .gc-ui-contextmenu-container:not(.opensheets-sheet-list) > .gc-ui-contextmenu-menuitem > .gc-ui-contextmenu-menuitem-content { padding-left: 31px; }
-.opensheets-host .gc-ui-contextmenu-container:not(.opensheets-sheet-list) > .gc-ui-contextmenu-menuitem > .gc-ui-contextmenu-menuitem-content > .gc-ui-contextmenu-icon { position: absolute; left: 3px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; margin: 0; }
-.opensheets-host .gc-ui-contextmenu-container:not(.opensheets-sheet-list) > .gc-ui-contextmenu-menuitem > .gc-ui-contextmenu-menuitem-content.gc-ui-contextmenu-group-header { padding-left: 33px; }
-.opensheets-host .gc-ui-contextmenu-container:not(.opensheets-sheet-list) > .gc-ui-contextmenu-menuitem > .gc-ui-contextmenu-menuitem-content.gc-ui-contextmenu-group-header > .gc-ui-contextmenu-icon { left: 5px; }
-.opensheets-host .gc-ui-contextmenu-menuitem-content:hover, .opensheets-host .gc-ui-contextmenu-menuitem-content:focus { background: #d3f0e0; }
-.opensheets-host .gc-ui-contextmenu-group-header { height: 16px; padding: 5px; font-weight: bold; }
-.opensheets-host .gc-ui-contextmenu-groupitems-container { height: 46px; box-sizing: border-box; margin-left: 28px; padding: 5px; align-items: center; }
-.opensheets-host .gc-ui-contextmenu-groupitem { flex: 0 0 34px; height: 34px; }
-.opensheets-host .gc-ui-contextmenu-groupitem .gc-ui-contextmenu-menuitem-content { height: 24px; min-height: 24px; padding: 3px; }
-.opensheets-host .gc-ui-contextmenu-groupitem .gc-ui-contextmenu-icon { width: 24px; flex-basis: 24px; margin: 0; }
-.opensheets-host .gc-ui-contextmenu-nonselective-menuitem { padding: 1px; }
-.opensheets-host .gc-ui-contextmenu-separator { background: #e3e3e3; margin: 0 5px 0 20px; }
-.opensheets-host .gc-ui-contextmenu-disabled { color: #a6a6a6; }
-.opensheets-host .opensheets-tab-menu { width: 190px; }
-.opensheets-host .opensheets-filter-menu { border-color: #a7abb0; background: #fcfdfd; box-shadow: 2px 4px 5px #00000026; resize: none; overflow: visible; }
-.opensheets-host .opensheets-filter-command:not(:disabled):hover, .opensheets-host .opensheets-filter-command:not(:disabled):focus { background: #d3f0e0; }
-.opensheets-host .opensheets-filter-command > canvas { transform: translateY(-.5px); }
-.opensheets-host .opensheets-filter-command > canvas.opensheets-filter-icon-18 { left: 3px; top: 3px; }
-.opensheets-host .opensheets-filter-submenu { min-width: 0; width: max-content; border-color: #a7abb0; box-shadow: none; background: #fff; }
-.opensheets-host .opensheets-filter-submenu .opensheets-filter-command { height: 24px; padding: 0 24px 0 28px; transform: none; }
-.opensheets-host .opensheets-filter-values { border-color: #a7abb0; border-radius: 3px; }
-.opensheets-host .opensheets-filter-check-actions { top: 192.5px; }
-.opensheets-host .opensheets-filter-footer { right: 19px; }
-.opensheets-host .opensheets-filter-resize { position: absolute; right: 1px; bottom: 2px; width: 9px; height: 7px; cursor: nwse-resize; background: linear-gradient(135deg,transparent 52%,#666666 52%,#666666 60%,transparent 63%,transparent 78%,#666666 76%,#666666 84%,transparent 89%); clip-path: polygon(100% 0,100% 100%,0 100%); }
-.opensheets-host .opensheets-sheet-search { box-sizing: border-box; width: 202px; border: 1px solid #ccc; padding: 5px 0; background: white; box-shadow: 2px 4px 5px #00000026; color: #444; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
-.opensheets-host .opensheets-sheet-search label { display: block; margin: 2px 15px; height: 14px; }
-.opensheets-host .opensheets-sheet-search input { display: block; box-sizing: border-box; margin: 5px 15px; padding: 1px 8px; width: 170px; height: 26px; border: 1px solid #ccc; font: inherit; }
-.opensheets-host .opensheets-sheet-list { position: static; width: 200px; padding: 0; border: 0; box-shadow: none; font-size: 12px; }
-.opensheets-host .opensheets-sheet-list .gc-ui-contextmenu-icon { margin-right: 0; }
-.opensheets-host .opensheets-sheet-list .opensheets-active-sheet { background: #ddd; }
-.opensheets-host .gc-ui-contextmenu-menuitem-content { border: 0; }
-.opensheets-host .gc-ui-contextmenu-group-header { border: 1px solid transparent; }
-.opensheets-host .opensheets-filter-submenu { left: calc(100% - 1px); background: #fcfdfd; }
-.opensheets-host .opensheets-filter-submenu .opensheets-filter-command { padding: 0 10px 0 24px; line-height: 24px; }
-.opensheets-host .opensheets-filter-command { transform: none; }
-.opensheets-host .opensheets-filter-menu > .opensheets-filter-command > span { position: relative; top: -.5px; }
-.opensheets-host .opensheets-filter-color-menu { width: 142px; }
-.opensheets-host .opensheets-filter-color-caption { height: 32px; line-height: 32px; text-indent: 8px; background: #ebebeb; color: #6a6a6a; margin-bottom: 7px; white-space: nowrap; }
-.opensheets-host .opensheets-filter-color-menu .opensheets-filter-color-row { height: 29px; line-height: 23px; padding: 2px 0 2px 27px; border: 1px solid transparent; box-sizing: border-box; }
-.opensheets-host .opensheets-filter-swatch { display: block; width: 75px; height: 22px; border: 1px solid #828282; box-sizing: border-box; }
-.opensheets-host .gc-ui-contextmenu-container { border-color: #c6c6c6; box-shadow: 1px 2px 5px #0006; }
-.opensheets-host .gc-ui-contextmenu-text { height: 16px; line-height: normal; }
-.opensheets-host .gc-ui-contextmenu-groupitems-container { padding-left: 6px; }
-.opensheets-host .opensheets-menu-arrow { color: #000; right: 5px; }
-.opensheets-host .opensheets-filter-submenu { position: fixed; left: 0; top: 0; }
-.opensheets-host .opensheets-filter-date-menu .opensheets-filter-command { padding-right: 30px; }
-.opensheets-host .opensheets-filter-has-nested::after { content: ''; position: absolute; right: 12px; top: 10px; border-left: 4px solid #999; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
-.opensheets-host .opensheets-filter-date-menu { min-width: 153.72px; }
-.opensheets-host .opensheets-filter-submenu { contain: layout paint; }
-.opensheets-host .opensheets-filter-color-menu { filter: opacity(1); }
-.opensheets-host .opensheets-filter-command:not(:disabled):hover, .opensheets-host .opensheets-filter-command:not(:disabled):focus { background: transparent; }
-.opensheets-host .opensheets-filter-menu > .opensheets-filter-command:not(:disabled):hover::before, .opensheets-host .opensheets-filter-menu > .opensheets-filter-command:not(:disabled):focus::before { content: ''; position: absolute; left: 24px; right: 18px; top: 0; bottom: 0; background: #d3f0e0; }
-.opensheets-host .opensheets-filter-menu > .opensheets-filter-command > span { position: relative; z-index: 1; }
-.opensheets-host .opensheets-filter-search { top: 167.5px; }
-.opensheets-host .opensheets-filter-footer button { background: #ebebeb; border-color: #acacac; color: #000; }
+.sheetsmith-host .gc-ui-contextmenu-container:not(.sheetsmith-sheet-list) > .gc-ui-contextmenu-menuitem > .gc-ui-contextmenu-menuitem-content { padding-left: 31px; }
+.sheetsmith-host .gc-ui-contextmenu-container:not(.sheetsmith-sheet-list) > .gc-ui-contextmenu-menuitem > .gc-ui-contextmenu-menuitem-content > .gc-ui-contextmenu-icon { position: absolute; left: 3px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; margin: 0; }
+.sheetsmith-host .gc-ui-contextmenu-container:not(.sheetsmith-sheet-list) > .gc-ui-contextmenu-menuitem > .gc-ui-contextmenu-menuitem-content.gc-ui-contextmenu-group-header { padding-left: 33px; }
+.sheetsmith-host .gc-ui-contextmenu-container:not(.sheetsmith-sheet-list) > .gc-ui-contextmenu-menuitem > .gc-ui-contextmenu-menuitem-content.gc-ui-contextmenu-group-header > .gc-ui-contextmenu-icon { left: 5px; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem-content:hover, .sheetsmith-host .gc-ui-contextmenu-menuitem-content:focus { background: #d3f0e0; }
+.sheetsmith-host .gc-ui-contextmenu-group-header { height: 16px; padding: 5px; font-weight: bold; }
+.sheetsmith-host .gc-ui-contextmenu-groupitems-container { height: 46px; box-sizing: border-box; margin-left: 28px; padding: 5px; align-items: center; }
+.sheetsmith-host .gc-ui-contextmenu-groupitem { flex: 0 0 34px; height: 34px; }
+.sheetsmith-host .gc-ui-contextmenu-groupitem .gc-ui-contextmenu-menuitem-content { height: 24px; min-height: 24px; padding: 3px; }
+.sheetsmith-host .gc-ui-contextmenu-groupitem .gc-ui-contextmenu-icon { width: 24px; flex-basis: 24px; margin: 0; }
+.sheetsmith-host .gc-ui-contextmenu-nonselective-menuitem { padding: 1px; }
+.sheetsmith-host .gc-ui-contextmenu-separator { background: #e3e3e3; margin: 0 5px 0 20px; }
+.sheetsmith-host .gc-ui-contextmenu-disabled { color: #a6a6a6; }
+.sheetsmith-host .sheetsmith-tab-menu { width: 190px; }
+.sheetsmith-host .sheetsmith-filter-menu { border-color: #a7abb0; background: #fcfdfd; box-shadow: 2px 4px 5px #00000026; resize: none; overflow: visible; }
+.sheetsmith-host .sheetsmith-filter-command:not(:disabled):hover, .sheetsmith-host .sheetsmith-filter-command:not(:disabled):focus { background: #d3f0e0; }
+.sheetsmith-host .sheetsmith-filter-command > canvas { transform: translateY(-.5px); }
+.sheetsmith-host .sheetsmith-filter-command > canvas.sheetsmith-filter-icon-18 { left: 3px; top: 3px; }
+.sheetsmith-host .sheetsmith-filter-submenu { min-width: 0; width: max-content; border-color: #a7abb0; box-shadow: none; background: #fff; }
+.sheetsmith-host .sheetsmith-filter-submenu .sheetsmith-filter-command { height: 24px; padding: 0 24px 0 28px; transform: none; }
+.sheetsmith-host .sheetsmith-filter-values { border-color: #a7abb0; border-radius: 3px; }
+.sheetsmith-host .sheetsmith-filter-check-actions { top: 192.5px; }
+.sheetsmith-host .sheetsmith-filter-footer { right: 19px; }
+.sheetsmith-host .sheetsmith-filter-resize { position: absolute; right: 1px; bottom: 2px; width: 9px; height: 7px; cursor: nwse-resize; background: linear-gradient(135deg,transparent 52%,#666666 52%,#666666 60%,transparent 63%,transparent 78%,#666666 76%,#666666 84%,transparent 89%); clip-path: polygon(100% 0,100% 100%,0 100%); }
+.sheetsmith-host .sheetsmith-sheet-search { box-sizing: border-box; width: 202px; border: 1px solid #ccc; padding: 5px 0; background: white; box-shadow: 2px 4px 5px #00000026; color: #444; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
+.sheetsmith-host .sheetsmith-sheet-search label { display: block; margin: 2px 15px; height: 14px; }
+.sheetsmith-host .sheetsmith-sheet-search input { display: block; box-sizing: border-box; margin: 5px 15px; padding: 1px 8px; width: 170px; height: 26px; border: 1px solid #ccc; font: inherit; }
+.sheetsmith-host .sheetsmith-sheet-list { position: static; width: 200px; padding: 0; border: 0; box-shadow: none; font-size: 12px; }
+.sheetsmith-host .sheetsmith-sheet-list .gc-ui-contextmenu-icon { margin-right: 0; }
+.sheetsmith-host .sheetsmith-sheet-list .sheetsmith-active-sheet { background: #ddd; }
+.sheetsmith-host .gc-ui-contextmenu-menuitem-content { border: 0; }
+.sheetsmith-host .gc-ui-contextmenu-group-header { border: 1px solid transparent; }
+.sheetsmith-host .sheetsmith-filter-submenu { left: calc(100% - 1px); background: #fcfdfd; }
+.sheetsmith-host .sheetsmith-filter-submenu .sheetsmith-filter-command { padding: 0 10px 0 24px; line-height: 24px; }
+.sheetsmith-host .sheetsmith-filter-command { transform: none; }
+.sheetsmith-host .sheetsmith-filter-menu > .sheetsmith-filter-command > span { position: relative; top: -.5px; }
+.sheetsmith-host .sheetsmith-filter-color-menu { width: 142px; }
+.sheetsmith-host .sheetsmith-filter-color-caption { height: 32px; line-height: 32px; text-indent: 8px; background: #ebebeb; color: #6a6a6a; margin-bottom: 7px; white-space: nowrap; }
+.sheetsmith-host .sheetsmith-filter-color-menu .sheetsmith-filter-color-row { height: 29px; line-height: 23px; padding: 2px 0 2px 27px; border: 1px solid transparent; box-sizing: border-box; }
+.sheetsmith-host .sheetsmith-filter-swatch { display: block; width: 75px; height: 22px; border: 1px solid #828282; box-sizing: border-box; }
+.sheetsmith-host .gc-ui-contextmenu-container { border-color: #c6c6c6; box-shadow: 1px 2px 5px #0006; }
+.sheetsmith-host .gc-ui-contextmenu-text { height: 16px; line-height: normal; }
+.sheetsmith-host .gc-ui-contextmenu-groupitems-container { padding-left: 6px; }
+.sheetsmith-host .sheetsmith-menu-arrow { color: #000; right: 5px; }
+.sheetsmith-host .sheetsmith-filter-submenu { position: fixed; left: 0; top: 0; }
+.sheetsmith-host .sheetsmith-filter-date-menu .sheetsmith-filter-command { padding-right: 30px; }
+.sheetsmith-host .sheetsmith-filter-has-nested::after { content: ''; position: absolute; right: 12px; top: 10px; border-left: 4px solid #999; border-top: 4px solid transparent; border-bottom: 4px solid transparent; }
+.sheetsmith-host .sheetsmith-filter-date-menu { min-width: 153.72px; }
+.sheetsmith-host .sheetsmith-filter-submenu { contain: layout paint; }
+.sheetsmith-host .sheetsmith-filter-color-menu { filter: opacity(1); }
+.sheetsmith-host .sheetsmith-filter-command:not(:disabled):hover, .sheetsmith-host .sheetsmith-filter-command:not(:disabled):focus { background: transparent; }
+.sheetsmith-host .sheetsmith-filter-menu > .sheetsmith-filter-command:not(:disabled):hover::before, .sheetsmith-host .sheetsmith-filter-menu > .sheetsmith-filter-command:not(:disabled):focus::before { content: ''; position: absolute; left: 24px; right: 18px; top: 0; bottom: 0; background: #d3f0e0; }
+.sheetsmith-host .sheetsmith-filter-menu > .sheetsmith-filter-command > span { position: relative; z-index: 1; }
+.sheetsmith-host .sheetsmith-filter-search { top: 167.5px; }
+.sheetsmith-host .sheetsmith-filter-footer button { background: #ebebeb; border-color: #acacac; color: #000; }
 /* Keep footer captions on their own layer: the trial paints them with LCD (colour-AA) text like
    this, which only holds for promoted elements inside a canvas-backed host. Measured −231 px. */
 
-.opensheets-host .opensheets-filter-footer button:disabled { background: #f6f6f6; border-color: #dfe0e0; color: #a0a0a0; }
-.opensheets-host .opensheets-custom-filter { position: fixed; left: calc(50vw - 421px); top: calc(50vh - 131px); width: 842px; height: 262px; box-sizing: border-box; border: 1px solid #a7abb0; background: #f0f0f0; color: #242f48; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
-.opensheets-custom-title { position: absolute; left: 1px; top: 1px; width: 840px; height: 34px; background: white; }
-.opensheets-custom-title-text { position: absolute; left: 12px; top: 0; line-height: 34px; }
-.opensheets-custom-close { position: absolute; right: 18px; top: 0; width: 36px; height: 34px; line-height: 34px; text-align: center; font-size: 18px; }
-.opensheets-custom-show { position: absolute; left: 13px; top: 35px; height: 24px; line-height: 24px; }
-.opensheets-custom-item { position: absolute; left: 28px; top: 59px; height: 24px; line-height: 24px; font-size: 10px; }
-.opensheets-custom-condition { position: absolute; left: 0; width: 840px; height: 37px; }
-.opensheets-custom-condition > select { position: absolute; left: 42.59px; top: 0; width: 233.84px; height: 25px; box-sizing: border-box; border: 1px solid #767676; background: white; font: 12px Arial; padding: 0 2px; }
-.opensheets-custom-value { position: absolute; left: 286.59px; top: 0; width: 529.19px; height: 25px; }
-.opensheets-custom-value select { width: 100%; height: 25px; box-sizing: border-box; border: 1px solid #767676; background: white; font: 13.3333px Arial; padding: 0 2px; }
-.opensheets-custom-value input { position: absolute; left: 2px; top: 2px; width: calc(100% - 26px); height: 21px; border: 0; background: transparent; font: 13.3333px Arial; padding: 0; }
-.opensheets-custom-conjunction { position: absolute; left: 40px; top: 120px; height: 30px; line-height: 30px; font: 13px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
-.opensheets-custom-conjunction label { margin-right: 25px; }
-.opensheets-custom-conjunction input { width: 13px; height: 13px; vertical-align: middle; }
-.opensheets-custom-hint { position: absolute; left: 1px; top: 187px; width: 840px; font-size: 10px; }
-.opensheets-custom-hint p { margin: 0; height: 11px; line-height: 11px; }
-.opensheets-custom-footer { position: absolute; left: 0; top: 209px; width: 840px; height: 45px; }
-.opensheets-custom-footer input { position: absolute; top: 10px; width: 75px; height: 23px; border: 1px solid #c2c2c2; background: #e1e1e1; font: 12px/21px Arial; }
-.opensheets-custom-footer input:first-child { left: 666px; }
-.opensheets-custom-footer input:last-child { left: 753px; }
-.opensheets-host .opensheets-custom-filter { border: 0; box-shadow: inset 0 0 0 1px #a7abb0; }
-.opensheets-host .opensheets-custom-condition > select, .opensheets-host .opensheets-custom-value select { margin: 0; }
-.opensheets-host .opensheets-custom-conjunction { position: absolute; left: 341px; top: 120px; width: 400px; height: 30px; }
-.opensheets-host .opensheets-custom-conjunction input { position: absolute; margin: 0; top: 3px; width: 13px; height: 13px; }
-.opensheets-host .opensheets-custom-conjunction input:nth-of-type(1) { left: 4px; }
-.opensheets-host .opensheets-custom-conjunction input:nth-of-type(2) { left: 58px; }
-.opensheets-host .opensheets-custom-conjunction label { position: absolute; top: 1px; margin: 0; font: 13px 'Segoe UI', Calibri, Thonuri, Arial, Verdana, sans-serif; }
-.opensheets-host .opensheets-custom-conjunction label:nth-of-type(1) { left: 20px; }
-.opensheets-host .opensheets-custom-conjunction label:nth-of-type(2) { left: 74px; }
-.opensheets-host .opensheets-custom-filter input, .opensheets-host .opensheets-custom-filter select { outline: none; }
-.opensheets-host .opensheets-custom-conjunction { left: 40px; }
-.opensheets-host .opensheets-custom-conjunction input:nth-of-type(1) { left: 6px; }
-.opensheets-host .opensheets-custom-conjunction input:nth-of-type(2) { left: 60px; }
-.opensheets-host .opensheets-custom-conjunction label:nth-of-type(1) { left: 22px; }
-.opensheets-host .opensheets-custom-conjunction label:nth-of-type(2) { left: 76px; }
-.opensheets-host .opensheets-custom-hint { left: 13px; }
-.opensheets-host .opensheets-custom-footer input:first-child { left: 667px; top: 9px; }
-.opensheets-host .opensheets-custom-footer input:last-child { left: 754px; top: 9px; }
-.opensheets-host .opensheets-custom-footer input:first-child { top: 10px; }
-.opensheets-host .opensheets-custom-footer input:last-child { top: 10px; }
-.opensheets-host .opensheets-custom-filter { border: 1px solid #a7abb0; box-shadow: none; }
-.opensheets-host .opensheets-custom-title { left: 0; top: 0; }
-.opensheets-host .opensheets-custom-title-text { left: 12px; }
-.opensheets-host .opensheets-custom-close { right: 19px; }
-.opensheets-host .opensheets-custom-show { left: 12px; top: 34px; }
-.opensheets-host .opensheets-custom-item { left: 27px; top: 58px; }
-.opensheets-host .opensheets-custom-condition { margin-top: -1px; }
-.opensheets-host .opensheets-custom-condition > select { left: 41.59px; }
-.opensheets-host .opensheets-custom-value { left: 285.59px; }
-.opensheets-host .opensheets-custom-conjunction { left: 39px; top: 119px; }
-.opensheets-host .opensheets-custom-hint { left: 12px; top: 186px; }
-.opensheets-host .opensheets-custom-footer { top: 208px; }
-.opensheets-host .opensheets-custom-footer input { top: 10px; }
-.opensheets-host .opensheets-custom-footer input:first-child { left: 666px; }
-.opensheets-host .opensheets-custom-footer input:last-child { left: 753px; }
-.opensheets-host .opensheets-custom-filter { contain: layout paint; }
+.sheetsmith-host .sheetsmith-filter-footer button:disabled { background: #f6f6f6; border-color: #dfe0e0; color: #a0a0a0; }
+.sheetsmith-host .sheetsmith-custom-filter { position: fixed; left: calc(50vw - 421px); top: calc(50vh - 131px); width: 842px; height: 262px; box-sizing: border-box; border: 1px solid #a7abb0; background: #f0f0f0; color: #242f48; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
+.sheetsmith-custom-title { position: absolute; left: 1px; top: 1px; width: 840px; height: 34px; background: white; }
+.sheetsmith-custom-title-text { position: absolute; left: 12px; top: 0; line-height: 34px; }
+.sheetsmith-custom-close { position: absolute; right: 18px; top: 0; width: 36px; height: 34px; line-height: 34px; text-align: center; font-size: 18px; }
+.sheetsmith-custom-show { position: absolute; left: 13px; top: 35px; height: 24px; line-height: 24px; }
+.sheetsmith-custom-item { position: absolute; left: 28px; top: 59px; height: 24px; line-height: 24px; font-size: 10px; }
+.sheetsmith-custom-condition { position: absolute; left: 0; width: 840px; height: 37px; }
+.sheetsmith-custom-condition > select { position: absolute; left: 42.59px; top: 0; width: 233.84px; height: 25px; box-sizing: border-box; border: 1px solid #767676; background: white; font: 12px Arial; padding: 0 2px; }
+.sheetsmith-custom-value { position: absolute; left: 286.59px; top: 0; width: 529.19px; height: 25px; }
+.sheetsmith-custom-value select { width: 100%; height: 25px; box-sizing: border-box; border: 1px solid #767676; background: white; font: 13.3333px Arial; padding: 0 2px; }
+.sheetsmith-custom-value input { position: absolute; left: 2px; top: 2px; width: calc(100% - 26px); height: 21px; border: 0; background: transparent; font: 13.3333px Arial; padding: 0; }
+.sheetsmith-custom-conjunction { position: absolute; left: 40px; top: 120px; height: 30px; line-height: 30px; font: 13px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
+.sheetsmith-custom-conjunction label { margin-right: 25px; }
+.sheetsmith-custom-conjunction input { width: 13px; height: 13px; vertical-align: middle; }
+.sheetsmith-custom-hint { position: absolute; left: 1px; top: 187px; width: 840px; font-size: 10px; }
+.sheetsmith-custom-hint p { margin: 0; height: 11px; line-height: 11px; }
+.sheetsmith-custom-footer { position: absolute; left: 0; top: 209px; width: 840px; height: 45px; }
+.sheetsmith-custom-footer input { position: absolute; top: 10px; width: 75px; height: 23px; border: 1px solid #c2c2c2; background: #e1e1e1; font: 12px/21px Arial; }
+.sheetsmith-custom-footer input:first-child { left: 666px; }
+.sheetsmith-custom-footer input:last-child { left: 753px; }
+.sheetsmith-host .sheetsmith-custom-filter { border: 0; box-shadow: inset 0 0 0 1px #a7abb0; }
+.sheetsmith-host .sheetsmith-custom-condition > select, .sheetsmith-host .sheetsmith-custom-value select { margin: 0; }
+.sheetsmith-host .sheetsmith-custom-conjunction { position: absolute; left: 341px; top: 120px; width: 400px; height: 30px; }
+.sheetsmith-host .sheetsmith-custom-conjunction input { position: absolute; margin: 0; top: 3px; width: 13px; height: 13px; }
+.sheetsmith-host .sheetsmith-custom-conjunction input:nth-of-type(1) { left: 4px; }
+.sheetsmith-host .sheetsmith-custom-conjunction input:nth-of-type(2) { left: 58px; }
+.sheetsmith-host .sheetsmith-custom-conjunction label { position: absolute; top: 1px; margin: 0; font: 13px 'Segoe UI', Calibri, Thonuri, Arial, Verdana, sans-serif; }
+.sheetsmith-host .sheetsmith-custom-conjunction label:nth-of-type(1) { left: 20px; }
+.sheetsmith-host .sheetsmith-custom-conjunction label:nth-of-type(2) { left: 74px; }
+.sheetsmith-host .sheetsmith-custom-filter input, .sheetsmith-host .sheetsmith-custom-filter select { outline: none; }
+.sheetsmith-host .sheetsmith-custom-conjunction { left: 40px; }
+.sheetsmith-host .sheetsmith-custom-conjunction input:nth-of-type(1) { left: 6px; }
+.sheetsmith-host .sheetsmith-custom-conjunction input:nth-of-type(2) { left: 60px; }
+.sheetsmith-host .sheetsmith-custom-conjunction label:nth-of-type(1) { left: 22px; }
+.sheetsmith-host .sheetsmith-custom-conjunction label:nth-of-type(2) { left: 76px; }
+.sheetsmith-host .sheetsmith-custom-hint { left: 13px; }
+.sheetsmith-host .sheetsmith-custom-footer input:first-child { left: 667px; top: 9px; }
+.sheetsmith-host .sheetsmith-custom-footer input:last-child { left: 754px; top: 9px; }
+.sheetsmith-host .sheetsmith-custom-footer input:first-child { top: 10px; }
+.sheetsmith-host .sheetsmith-custom-footer input:last-child { top: 10px; }
+.sheetsmith-host .sheetsmith-custom-filter { border: 1px solid #a7abb0; box-shadow: none; }
+.sheetsmith-host .sheetsmith-custom-title { left: 0; top: 0; }
+.sheetsmith-host .sheetsmith-custom-title-text { left: 12px; }
+.sheetsmith-host .sheetsmith-custom-close { right: 19px; }
+.sheetsmith-host .sheetsmith-custom-show { left: 12px; top: 34px; }
+.sheetsmith-host .sheetsmith-custom-item { left: 27px; top: 58px; }
+.sheetsmith-host .sheetsmith-custom-condition { margin-top: -1px; }
+.sheetsmith-host .sheetsmith-custom-condition > select { left: 41.59px; }
+.sheetsmith-host .sheetsmith-custom-value { left: 285.59px; }
+.sheetsmith-host .sheetsmith-custom-conjunction { left: 39px; top: 119px; }
+.sheetsmith-host .sheetsmith-custom-hint { left: 12px; top: 186px; }
+.sheetsmith-host .sheetsmith-custom-footer { top: 208px; }
+.sheetsmith-host .sheetsmith-custom-footer input { top: 10px; }
+.sheetsmith-host .sheetsmith-custom-footer input:first-child { left: 666px; }
+.sheetsmith-host .sheetsmith-custom-footer input:last-child { left: 753px; }
+.sheetsmith-host .sheetsmith-custom-filter { contain: layout paint; }
 
 /* The trial paints colour-menu text on the grayscale path; the no-op filter
    selects the same Chromium text rasterization without changing any pixels. */
-.opensheets-host .opensheets-filter-color-menu { filter: opacity(1); }
+.sheetsmith-host .sheetsmith-filter-color-menu { filter: opacity(1); }
 /* Fixed popups can be culled by the host clip. Paint containment keeps their
    text on the LCD path while leaving the declared content bounds unchanged. */
-.opensheets-host .opensheets-filter-submenu, .opensheets-host .opensheets-custom-filter { contain: layout paint; }
+.sheetsmith-host .sheetsmith-filter-submenu, .sheetsmith-host .sheetsmith-custom-filter { contain: layout paint; }
 
 /* TableSheet field panel (.gc-table-sheet-*): geometry, palette and typography measured
  * black-box from the reference panel; every glyph below is drawn by our own SVG paths. */
@@ -305,115 +305,115 @@
 .gc-table-sheet-summary-item input { position: absolute; left: 78px; top: 0; width: 168px; height: 16px; box-sizing: content-box; border: 1px solid #dae2ed; background: #fff; color: #333; }
 .gc-table-sheet-summary-item-remove-icon { display: block; position: absolute; right: 8px; top: 0; width: 16px; height: 16px; cursor: pointer; background-repeat: no-repeat; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill-rule='evenodd' clip-rule='evenodd' d='M6.4 1C5.6 1 5 1.6 5 2.4V3H2v1.6h.6L3.4 15h9.2l.8-10.4h.6V3h-3v-.6C11 1.6 10.4 1 9.6 1h-3.2Zm.6 1h2c.3 0 .6.2.6.5V3H6.4v-.5c0-.3.2-.5.6-.5ZM4.9 4.6h6.2L10.4 14H5.6L4.9 4.6Zm1.3 1.6v6h1v-6h-1Zm2.6 0v6h1v-6h-1Z' fill='%23666666'/></svg>"); }
 /* Scenario panel (TASK 46 item 4, our own panel DOM). */
-.opensheets-scenario-panel { position: relative; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; font: 12px 'Segoe UI', Arial; color: #333; background: #fff; }
-.opensheets-scenario-panel .fixed-header { padding: 8px 10px 4px; }
-.opensheets-scenario-panel .title { font-size: 13px; font-weight: 600; }
-.opensheets-scenario-panel .action-bar { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
-.opensheets-scenario-panel .primary-actions { display: flex; gap: 4px; }
-.opensheets-scenario-panel .opensheets-scenario-action { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #ccc; background: #fff; color: #555; cursor: pointer; }
-.opensheets-scenario-panel .opensheets-scenario-action svg { width: 14px; height: 14px; flex: none; }
-.opensheets-scenario-panel .opensheets-scenario-action:disabled { color: #bbb; cursor: default; background: #f7f7f7; }
-.opensheets-scenario-panel .active-badge { margin-left: auto; font-size: 11px; color: #217346; }
-.opensheets-scenario-panel .header-actions { position: absolute; right: 8px; top: 8px; }
-.opensheets-scenario-panel .scrollable-container { flex: 1; overflow: auto; }
-.opensheets-scenario-panel .scenario-card { margin: 6px 10px; padding: 6px 8px; border: 1px solid #dde3ea; border-radius: 3px; background: #fff; cursor: pointer; }
-.opensheets-scenario-panel .scenario-card.active { border-color: #217346; background: #f2f8f4; }
-.opensheets-scenario-panel .item-header-content { display: flex; gap: 8px; align-items: baseline; }
-.opensheets-scenario-panel .item-header-content .name { font-weight: 600; }
-.opensheets-scenario-panel .item-header-content .count { color: #777; font-size: 11px; }
-.opensheets-scenario-panel .details { margin-top: 4px; color: #555; font-size: 11px; }
-.opensheets-scenario-panel .item-footer { display: flex; align-items: center; gap: 6px; margin-top: 6px; justify-content: center; }
-.opensheets-scenario-panel .item-footer .chip { padding: 2px 8px; border: 1px solid #dde3ea; border-radius: 10px; background: #f5f7fa; color: #555; font-size: 11px; }
-.opensheets-scenario-panel .item-footer .activate { padding: 2px 10px; border: 1px solid #dde3ea; border-radius: 10px; background: #f5f7fa; color: #333; font-size: 11px; cursor: pointer; }
-.opensheets-scenario-panel .item-footer .activate:hover { background: #e8eef5; }
-.opensheets-scenario-panel .empty { margin: 24px 12px; color: #777; text-align: center; white-space: pre-line; display: none; }
-.opensheets-scenario-panel .empty.visible { display: block; }
+.sheetsmith-scenario-panel { position: relative; height: 100%; display: flex; flex-direction: column; box-sizing: border-box; font: 12px 'Segoe UI', Arial; color: #333; background: #fff; }
+.sheetsmith-scenario-panel .fixed-header { padding: 8px 10px 4px; }
+.sheetsmith-scenario-panel .title { font-size: 13px; font-weight: 600; }
+.sheetsmith-scenario-panel .action-bar { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.sheetsmith-scenario-panel .primary-actions { display: flex; gap: 4px; }
+.sheetsmith-scenario-panel .sheetsmith-scenario-action { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #ccc; background: #fff; color: #555; cursor: pointer; }
+.sheetsmith-scenario-panel .sheetsmith-scenario-action svg { width: 14px; height: 14px; flex: none; }
+.sheetsmith-scenario-panel .sheetsmith-scenario-action:disabled { color: #bbb; cursor: default; background: #f7f7f7; }
+.sheetsmith-scenario-panel .active-badge { margin-left: auto; font-size: 11px; color: #217346; }
+.sheetsmith-scenario-panel .header-actions { position: absolute; right: 8px; top: 8px; }
+.sheetsmith-scenario-panel .scrollable-container { flex: 1; overflow: auto; }
+.sheetsmith-scenario-panel .scenario-card { margin: 6px 10px; padding: 6px 8px; border: 1px solid #dde3ea; border-radius: 3px; background: #fff; cursor: pointer; }
+.sheetsmith-scenario-panel .scenario-card.active { border-color: #217346; background: #f2f8f4; }
+.sheetsmith-scenario-panel .item-header-content { display: flex; gap: 8px; align-items: baseline; }
+.sheetsmith-scenario-panel .item-header-content .name { font-weight: 600; }
+.sheetsmith-scenario-panel .item-header-content .count { color: #777; font-size: 11px; }
+.sheetsmith-scenario-panel .details { margin-top: 4px; color: #555; font-size: 11px; }
+.sheetsmith-scenario-panel .item-footer { display: flex; align-items: center; gap: 6px; margin-top: 6px; justify-content: center; }
+.sheetsmith-scenario-panel .item-footer .chip { padding: 2px 8px; border: 1px solid #dde3ea; border-radius: 10px; background: #f5f7fa; color: #555; font-size: 11px; }
+.sheetsmith-scenario-panel .item-footer .activate { padding: 2px 10px; border: 1px solid #dde3ea; border-radius: 10px; background: #f5f7fa; color: #333; font-size: 11px; cursor: pointer; }
+.sheetsmith-scenario-panel .item-footer .activate:hover { background: #e8eef5; }
+.sheetsmith-scenario-panel .empty { margin: 24px 12px; color: #777; text-align: center; white-space: pre-line; display: none; }
+.sheetsmith-scenario-panel .empty.visible { display: block; }
 /* Threaded comments panel (TASK 46 item 4, our own panel DOM; TASK 95 rebuilt
    on the official DOM measured black-box — probes .probe/t95: 30 px New/filter
    buttons, 18 px resolved-banner actions, 24 px per-reply avatars, per-reply
    timestamps, a "More options" settings button on the card head and on each
    active-thread reply, a Delete/Resolve options menu, a 28 px contenteditable
    reply editor with Post Comment / Cancel buttons and a mention dropdown). */
-.opensheets-threaded-comment-panel { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; font: 12px 'Segoe UI', Arial; color: #333; background: #fafafa; }
-.opensheets-tc-header { padding: 7px 10px 10px; background: #fff; border-bottom: 1px solid #e5e5e5; }
-.opensheets-tc-title { font-size: 13px; font-weight: 600; }
-.opensheets-tc-buttons { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
-.opensheets-tc-new { display: inline-flex; align-items: center; gap: 6px; min-width: 66px; height: 30px; box-sizing: border-box; border: 1px solid #ccc; background: #fff; padding: 0 8px; font: 12px 'Segoe UI', Arial; cursor: pointer; }
-.opensheets-tc-new svg { width: 20px; height: 20px; flex: none; }
-.opensheets-tc-count { color: #666; }
-.opensheets-tc-filter-wrap { margin-left: auto; position: relative; }
-.opensheets-tc-filter { position: relative; width: 35px; height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #ccc; background: #fff; color: #555; cursor: pointer; }
-.opensheets-tc-filter svg { width: 18px; height: 18px; flex: none; }
-.opensheets-tc-filter-badge { position: absolute; top: -6px; right: -6px; min-width: 12px; background: #217346; color: #fff; border-radius: 8px; font-size: 10px; padding: 0 4px; }
-.opensheets-tc-filter-dropdown { position: absolute; right: 0; top: 32px; z-index: 10; min-width: 150px; padding: 4px 0; background: #fff; border: 1px solid #d8d8d8; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
-.opensheets-tc-filter-option { display: flex; align-items: center; gap: 6px; padding: 4px 10px; cursor: pointer; }
-.opensheets-tc-filter-option:hover { background: #f0f4f8; }
-.opensheets-tc-filter-separator { padding: 4px 10px; color: #888; font-size: 11px; border-top: 1px solid #e5e5e5; margin-top: 4px; }
-.opensheets-tc-filter-checkbox { width: 12px; height: 12px; display: inline-block; border: 1px solid #bbb; background: #fff; }
-.opensheets-tc-filter-checkbox.checked { background: #217346; border-color: #217346; }
-.opensheets-tc-scrollable { flex: 1; overflow: auto; padding: 5px 10px; }
-.opensheets-tc-item { margin-bottom: 12px; }
-.opensheets-tc-comment { position: relative; padding: 10px; background: #fff; border: 1px solid #e2e2e2; border-radius: 4px; }
-.opensheets-tc-resolved { display: flex; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #eee; color: #555; font-size: 11px; }
-.opensheets-tc-resolved-left { display: flex; align-items: center; gap: 4px; }
-.opensheets-tc-resolved-right { margin-left: auto; display: flex; gap: 2px; }
-.opensheets-tc-resolved-check, .opensheets-tc-resolved-action { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; cursor: pointer; color: #777; }
-.opensheets-tc-resolved-label { margin-left: 2px; }
-.opensheets-tc-head { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
-.opensheets-tc-ref { font-weight: 600; margin-left: auto; }
-.opensheets-tc-settings { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; box-sizing: border-box; color: #777; cursor: pointer; }
-.opensheets-tc-replies { margin-top: 6px; }
-.opensheets-tc-reply { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
-.opensheets-tc-avatar { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
-.opensheets-tc-message { flex: 1; min-width: 0; }
-.opensheets-tc-message-head { display: flex; align-items: center; gap: 4px; }
-.opensheets-tc-author { font-weight: 600; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.opensheets-tc-reply-settings { margin-left: auto; }
-.opensheets-tc-text { color: #444; white-space: pre-line; word-break: break-word; }
-.opensheets-tc-time { display: block; color: #999; font-size: 11px; margin-top: 2px; }
-.opensheets-tc-mention-chip { color: #217346; font-weight: 600; }
-.opensheets-tc-link { color: #0563c1; text-decoration: underline; }
-.opensheets-tc-editor-wrap { position: relative; margin-top: 8px; }
-.opensheets-tc-editor { min-height: 28px; box-sizing: border-box; border: 1px solid #ddd; background: #fff; border-radius: 3px; padding: 5px 8px; font: 12px 'Segoe UI', Arial; color: #333; }
-.opensheets-tc-editor:empty::before { content: attr(data-placeholder); color: #999; }
-.opensheets-tc-editor-buttons { display: none; justify-content: flex-end; gap: 6px; margin-top: 4px; }
-.opensheets-tc-editor-buttons.visible { display: flex; }
-.opensheets-tc-editor-post, .opensheets-tc-editor-cancel { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; box-sizing: border-box; border: 1px solid #ccc; background: #fff; color: #555; cursor: pointer; }
-.opensheets-tc-mention-list { position: absolute; left: 0; top: 100%; z-index: 11; min-width: 160px; max-height: 140px; overflow: auto; background: #fff; border: 1px solid #d8d8d8; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
-.opensheets-tc-mention-option { padding: 4px 10px; cursor: pointer; }
-.opensheets-tc-mention-option:hover { background: #f0f4f8; }
-.opensheets-tc-mention-empty { padding: 6px 10px; color: #888; }
-.opensheets-tc-menu-items { display: none; }
-.opensheets-tc-menu { position: absolute; right: 8px; top: 40px; z-index: 12; min-width: 160px; padding: 4px 0; background: #fff; border: 1px solid #d8d8d8; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
-.opensheets-tc-menu.open { display: block; }
-.opensheets-tc-menu-item { display: flex; align-items: center; gap: 6px; padding: 5px 10px; cursor: pointer; color: #444; }
-.opensheets-tc-menu-item:hover { background: #f0f4f8; }
-.opensheets-tc-navigate { padding: 6px 0; text-align: center; color: #555; cursor: pointer; display: none; }
-.opensheets-tc-navigate.visible { display: block; }
+.sheetsmith-threaded-comment-panel { height: 100%; display: flex; flex-direction: column; box-sizing: border-box; font: 12px 'Segoe UI', Arial; color: #333; background: #fafafa; }
+.sheetsmith-tc-header { padding: 7px 10px 10px; background: #fff; border-bottom: 1px solid #e5e5e5; }
+.sheetsmith-tc-title { font-size: 13px; font-weight: 600; }
+.sheetsmith-tc-buttons { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.sheetsmith-tc-new { display: inline-flex; align-items: center; gap: 6px; min-width: 66px; height: 30px; box-sizing: border-box; border: 1px solid #ccc; background: #fff; padding: 0 8px; font: 12px 'Segoe UI', Arial; cursor: pointer; }
+.sheetsmith-tc-new svg { width: 20px; height: 20px; flex: none; }
+.sheetsmith-tc-count { color: #666; }
+.sheetsmith-tc-filter-wrap { margin-left: auto; position: relative; }
+.sheetsmith-tc-filter { position: relative; width: 35px; height: 30px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border: 1px solid #ccc; background: #fff; color: #555; cursor: pointer; }
+.sheetsmith-tc-filter svg { width: 18px; height: 18px; flex: none; }
+.sheetsmith-tc-filter-badge { position: absolute; top: -6px; right: -6px; min-width: 12px; background: #217346; color: #fff; border-radius: 8px; font-size: 10px; padding: 0 4px; }
+.sheetsmith-tc-filter-dropdown { position: absolute; right: 0; top: 32px; z-index: 10; min-width: 150px; padding: 4px 0; background: #fff; border: 1px solid #d8d8d8; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
+.sheetsmith-tc-filter-option { display: flex; align-items: center; gap: 6px; padding: 4px 10px; cursor: pointer; }
+.sheetsmith-tc-filter-option:hover { background: #f0f4f8; }
+.sheetsmith-tc-filter-separator { padding: 4px 10px; color: #888; font-size: 11px; border-top: 1px solid #e5e5e5; margin-top: 4px; }
+.sheetsmith-tc-filter-checkbox { width: 12px; height: 12px; display: inline-block; border: 1px solid #bbb; background: #fff; }
+.sheetsmith-tc-filter-checkbox.checked { background: #217346; border-color: #217346; }
+.sheetsmith-tc-scrollable { flex: 1; overflow: auto; padding: 5px 10px; }
+.sheetsmith-tc-item { margin-bottom: 12px; }
+.sheetsmith-tc-comment { position: relative; padding: 10px; background: #fff; border: 1px solid #e2e2e2; border-radius: 4px; }
+.sheetsmith-tc-resolved { display: flex; align-items: center; padding-bottom: 8px; margin-bottom: 8px; border-bottom: 1px solid #eee; color: #555; font-size: 11px; }
+.sheetsmith-tc-resolved-left { display: flex; align-items: center; gap: 4px; }
+.sheetsmith-tc-resolved-right { margin-left: auto; display: flex; gap: 2px; }
+.sheetsmith-tc-resolved-check, .sheetsmith-tc-resolved-action { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; cursor: pointer; color: #777; }
+.sheetsmith-tc-resolved-label { margin-left: 2px; }
+.sheetsmith-tc-head { display: flex; align-items: center; gap: 8px; justify-content: flex-end; }
+.sheetsmith-tc-ref { font-weight: 600; margin-left: auto; }
+.sheetsmith-tc-settings { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; box-sizing: border-box; color: #777; cursor: pointer; }
+.sheetsmith-tc-replies { margin-top: 6px; }
+.sheetsmith-tc-reply { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+.sheetsmith-tc-avatar { width: 24px; height: 24px; border-radius: 50%; color: #fff; font-size: 12px; display: inline-flex; align-items: center; justify-content: center; flex: none; }
+.sheetsmith-tc-message { flex: 1; min-width: 0; }
+.sheetsmith-tc-message-head { display: flex; align-items: center; gap: 4px; }
+.sheetsmith-tc-author { font-weight: 600; max-width: 70%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sheetsmith-tc-reply-settings { margin-left: auto; }
+.sheetsmith-tc-text { color: #444; white-space: pre-line; word-break: break-word; }
+.sheetsmith-tc-time { display: block; color: #999; font-size: 11px; margin-top: 2px; }
+.sheetsmith-tc-mention-chip { color: #217346; font-weight: 600; }
+.sheetsmith-tc-link { color: #0563c1; text-decoration: underline; }
+.sheetsmith-tc-editor-wrap { position: relative; margin-top: 8px; }
+.sheetsmith-tc-editor { min-height: 28px; box-sizing: border-box; border: 1px solid #ddd; background: #fff; border-radius: 3px; padding: 5px 8px; font: 12px 'Segoe UI', Arial; color: #333; }
+.sheetsmith-tc-editor:empty::before { content: attr(data-placeholder); color: #999; }
+.sheetsmith-tc-editor-buttons { display: none; justify-content: flex-end; gap: 6px; margin-top: 4px; }
+.sheetsmith-tc-editor-buttons.visible { display: flex; }
+.sheetsmith-tc-editor-post, .sheetsmith-tc-editor-cancel { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 22px; box-sizing: border-box; border: 1px solid #ccc; background: #fff; color: #555; cursor: pointer; }
+.sheetsmith-tc-mention-list { position: absolute; left: 0; top: 100%; z-index: 11; min-width: 160px; max-height: 140px; overflow: auto; background: #fff; border: 1px solid #d8d8d8; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
+.sheetsmith-tc-mention-option { padding: 4px 10px; cursor: pointer; }
+.sheetsmith-tc-mention-option:hover { background: #f0f4f8; }
+.sheetsmith-tc-mention-empty { padding: 6px 10px; color: #888; }
+.sheetsmith-tc-menu-items { display: none; }
+.sheetsmith-tc-menu { position: absolute; right: 8px; top: 40px; z-index: 12; min-width: 160px; padding: 4px 0; background: #fff; border: 1px solid #d8d8d8; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15); }
+.sheetsmith-tc-menu.open { display: block; }
+.sheetsmith-tc-menu-item { display: flex; align-items: center; gap: 6px; padding: 5px 10px; cursor: pointer; color: #444; }
+.sheetsmith-tc-menu-item:hover { background: #f0f4f8; }
+.sheetsmith-tc-navigate { padding: 6px 0; text-align: center; color: #555; cursor: pointer; display: none; }
+.sheetsmith-tc-navigate.visible { display: block; }
 
 /* TASK 99 */
 /* Filter menu "Top 10" dialog (our own layout, same structure as the custom-filter dialog). */
-.opensheets-host .opensheets-top10-dialog { position: fixed; left: calc(50vw - 172px); top: calc(50vh - 84px); width: 344px; height: 168px; box-sizing: border-box; border: 0; box-shadow: inset 0 0 0 1px #a7abb0; background: #f0f0f0; color: #242f48; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
-.opensheets-host .opensheets-top10-dialog .opensheets-custom-title { left: 1px; top: 1px; width: 342px; height: 30px; }
-.opensheets-host .opensheets-top10-dialog .opensheets-custom-title-text { line-height: 30px; }
-.opensheets-host .opensheets-top10-dialog .opensheets-custom-close { right: 4px; width: 28px; height: 30px; line-height: 30px; }
-.opensheets-host .opensheets-top10-dialog .opensheets-custom-show { top: 38px; }
-.opensheets-host .opensheets-top10-row { position: absolute; left: 26px; top: 64px; height: 28px; display: flex; align-items: center; gap: 12px; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
-.opensheets-host .opensheets-top10-row label { display: inline-flex; align-items: center; gap: 4px; }
-.opensheets-host .opensheets-top10-row input[type='radio'] { width: 13px; height: 13px; margin: 0; }
-.opensheets-host .opensheets-top10-count { width: 60px; height: 23px; box-sizing: border-box; border: 1px solid #767676; background: white; font: 12px Arial; padding: 0 2px; }
-.opensheets-host .opensheets-top10-row select { width: 90px; height: 25px; box-sizing: border-box; border: 1px solid #767676; background: white; font: 12px Arial; padding: 0 2px; }
-.opensheets-host .opensheets-top10-dialog .opensheets-custom-footer { top: 114px; width: 342px; }
-.opensheets-host .opensheets-top10-dialog .opensheets-custom-footer input:first-child { left: 150px; }
-.opensheets-host .opensheets-top10-dialog .opensheets-custom-footer input:last-child { left: 237px; }
+.sheetsmith-host .sheetsmith-top10-dialog { position: fixed; left: calc(50vw - 172px); top: calc(50vh - 84px); width: 344px; height: 168px; box-sizing: border-box; border: 0; box-shadow: inset 0 0 0 1px #a7abb0; background: #f0f0f0; color: #242f48; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
+.sheetsmith-host .sheetsmith-top10-dialog .sheetsmith-custom-title { left: 1px; top: 1px; width: 342px; height: 30px; }
+.sheetsmith-host .sheetsmith-top10-dialog .sheetsmith-custom-title-text { line-height: 30px; }
+.sheetsmith-host .sheetsmith-top10-dialog .sheetsmith-custom-close { right: 4px; width: 28px; height: 30px; line-height: 30px; }
+.sheetsmith-host .sheetsmith-top10-dialog .sheetsmith-custom-show { top: 38px; }
+.sheetsmith-host .sheetsmith-top10-row { position: absolute; left: 26px; top: 64px; height: 28px; display: flex; align-items: center; gap: 12px; font: 12px 'Segoe UI', Calibri, Thonburi, Arial, Verdana, sans-serif; }
+.sheetsmith-host .sheetsmith-top10-row label { display: inline-flex; align-items: center; gap: 4px; }
+.sheetsmith-host .sheetsmith-top10-row input[type='radio'] { width: 13px; height: 13px; margin: 0; }
+.sheetsmith-host .sheetsmith-top10-count { width: 60px; height: 23px; box-sizing: border-box; border: 1px solid #767676; background: white; font: 12px Arial; padding: 0 2px; }
+.sheetsmith-host .sheetsmith-top10-row select { width: 90px; height: 25px; box-sizing: border-box; border: 1px solid #767676; background: white; font: 12px Arial; padding: 0 2px; }
+.sheetsmith-host .sheetsmith-top10-dialog .sheetsmith-custom-footer { top: 114px; width: 342px; }
+.sheetsmith-host .sheetsmith-top10-dialog .sheetsmith-custom-footer input:first-child { left: 150px; }
+.sheetsmith-host .sheetsmith-top10-dialog .sheetsmith-custom-footer input:last-child { left: 237px; }
 /* Nested "All Dates in Period" flyout in the date filter submenu (single list:
    Quarter 1-4 then the month names, like the trial). */
-.opensheets-host .opensheets-filter-period-menu { position: absolute; display: none; z-index: 3; background: white; border: 1px solid #a7abb0; box-shadow: 2px 3px 5px #0004; white-space: nowrap; max-height: 420px; overflow-y: auto; }
-.opensheets-host .opensheets-filter-period-item { height: 20px; line-height: 20px; padding: 0 14px; cursor: pointer; outline: none; }
-.opensheets-host .opensheets-filter-period-item:hover, .opensheets-host .opensheets-filter-period-item:focus { background: #e5f1fb; color: #1e395b; }
+.sheetsmith-host .sheetsmith-filter-period-menu { position: absolute; display: none; z-index: 3; background: white; border: 1px solid #a7abb0; box-shadow: 2px 3px 5px #0004; white-space: nowrap; max-height: 420px; overflow-y: auto; }
+.sheetsmith-host .sheetsmith-filter-period-item { height: 20px; line-height: 20px; padding: 0 14px; cursor: pointer; outline: none; }
+.sheetsmith-host .sheetsmith-filter-period-item:hover, .sheetsmith-host .sheetsmith-filter-period-item:focus { background: #e5f1fb; color: #1e395b; }
 
 /* TASK 108: in-cell list validation dropdown (official probe: cell-wide white list under the cell). */
-.opensheets-host .gc-validation-dropdown { position: absolute; z-index: 6; background: white; border: 1px solid #999; max-height: 210px; overflow-y: auto; box-sizing: border-box; font: 11pt Calibri, 'Segoe UI', Arial, sans-serif; color: #000; }
-.opensheets-host .gc-validation-dropdown-item { height: 17px; line-height: 17px; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
-.opensheets-host .gc-validation-dropdown-item:hover { background: #f1f1f1; }
-.opensheets-host .gc-validation-dropdown-active { background: #e5e5e5; }
+.sheetsmith-host .gc-validation-dropdown { position: absolute; z-index: 6; background: white; border: 1px solid #999; max-height: 210px; overflow-y: auto; box-sizing: border-box; font: 11pt Calibri, 'Segoe UI', Arial, sans-serif; color: #000; }
+.sheetsmith-host .gc-validation-dropdown-item { height: 17px; line-height: 17px; padding: 0 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.sheetsmith-host .gc-validation-dropdown-item:hover { background: #f1f1f1; }
+.sheetsmith-host .gc-validation-dropdown-active { background: #e5e5e5; }

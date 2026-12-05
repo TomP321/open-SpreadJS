@@ -15,12 +15,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-pdf@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-pdf@^0.1.0
 ```
 
 Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-pdf esistente>@npm:@opensheets/spread-sheets-pdf@^0.1.0"`
-al posto di `@opensheets/spread-sheets-pdf`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-pdf esistente>@npm:@sheetsmith/spread-sheets-pdf@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-pdf`, sostituendo il relativo segnaposto.
 
 Il progetto che installa l’add-on porta la propria istanza del core, usando
 l’alias di installazione indicato sopra. Non installare una seconda copia del
@@ -60,7 +60,7 @@ responsabilità della tua applicazione.
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-pdf';
+import '@sheetsmith/spread-sheets-pdf';
 
 async function createPdf(): Promise<Blob> {
   const workbook = new GC.Spread.Sheets.Workbook();

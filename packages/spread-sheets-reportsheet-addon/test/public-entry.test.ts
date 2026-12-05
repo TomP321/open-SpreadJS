@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as reportAddon from '@opensheets/spread-sheets-reportsheet-addon';
+import * as reportAddon from '@sheetsmith/spread-sheets-reportsheet-addon';
 
 it('expands a fetched table and generates report pages through the public package entry', async () => {
   expect(Object.keys(reportAddon)).toEqual([]);

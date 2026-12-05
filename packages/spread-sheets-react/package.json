@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-react",
+  "name": "@sheetsmith/spread-sheets-react",
   "version": "0.1.1",
-  "description": "React wrapper components for the OpenSheets spreadsheet, drop-in for the reference React wrapper.",
+  "description": "React wrapper components for the Sheetsmith spreadsheet, drop-in for the reference React wrapper.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -17,10 +17,10 @@
     "spread",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {

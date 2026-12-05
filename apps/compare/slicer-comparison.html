@@ -4,8 +4,8 @@
 <script type="module">
 import Official from '@mescius/spread-sheets';
 import '@mescius/spread-sheets/styles/gc.spread.sheets.excel2013white.css';
-import { GC as OpenSheets } from '@opensheets/spread-sheets';
-import '@opensheets/spread-sheets/styles/gc.spread.sheets.css';
+import { GC as Sheetsmith } from '@sheetsmith/spread-sheets';
+import '@sheetsmith/spread-sheets/styles/gc.spread.sheets.css';
 import shapesUrl from '@mescius/spread-sheets-shapes/dist/gc.spread.sheets.shapes.min.js?url';
 import slicersUrl from '@mescius/spread-sheets-slicers/dist/gc.spread.sheets.slicers.min.js?url';
 window.GC = Official;
@@ -21,7 +21,7 @@ const loadScript = src => new Promise((resolve, reject) => {
 await loadScript(fixFs(shapesUrl));
 await loadScript(fixFs(slicersUrl));
 
-const LIBS = { official: Official, ours: OpenSheets };
+const LIBS = { official: Official, ours: Sheetsmith };
 window.__LIBS__ = LIBS; // exposed for the style-dump probe
 const sessions = {};
 const FIXTURE = [

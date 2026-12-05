@@ -1,6 +1,6 @@
 # dropin-check
 
-Un gate di verifica dei pacchetti `@opensheets/*` prima della pubblicazione (TASK 52).
+Un gate di verifica dei pacchetti `@sheetsmith/*` prima della pubblicazione (TASK 52).
 Installa i tarball in applicazioni temporanee sotto i nomi dei pacchetti di riferimento,
 compila il codice applicativo, verifica i tipi con `tsc --noEmit` ed esegue le app
 in un browser headless. Registra anche i risultati delle app equivalenti con la
@@ -48,7 +48,7 @@ nome completo del pacchetto di riferimento già importato nella tua app
 (stesso suffisso):
 
 ```json
-{ "dependencies": { "<spread-sheets esistente>": "npm:@opensheets/spread-sheets@^0.1.0" } }
+{ "dependencies": { "<spread-sheets esistente>": "npm:@sheetsmith/spread-sheets@^0.1.0" } }
 ```
 
 npm non accetta un alias `npm:` verso un tarball locale
@@ -56,7 +56,7 @@ npm non accetta un alias `npm:` verso un tarball locale
 Il gate utilizza invece una dipendenza `file:`:
 
 ```json
-{ "dependencies": { "<spread-sheets esistente>": "file:.probe/t52/tarballs/opensheets-spread-sheets-0.1.1.tgz" } }
+{ "dependencies": { "<spread-sheets esistente>": "file:.probe/t52/tarballs/sheetsmith-spread-sheets-0.1.1.tgz" } }
 ```
 
 La chiave della dipendenza, il contenuto dei pacchetti e i percorsi degli

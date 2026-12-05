@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as io from '@opensheets/spread-sheets-io';
+import * as io from '@sheetsmith/spread-sheets-io';
 
 const { Workbook, FileType } = GC.Spread.Sheets;
 

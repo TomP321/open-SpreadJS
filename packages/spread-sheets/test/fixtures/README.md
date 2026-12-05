@@ -3,7 +3,7 @@ These ssjson fixtures are public `Workbook.toJSON()` results from the reference 
 Regenerate from the repository root after building the core:
 
 ```sh
-UPDATE_REFERENCE=1 npm run test:visual --workspace @opensheets/compare -- m1-fixtures
+UPDATE_REFERENCE=1 npm run test:visual --workspace @sheetsmith/compare -- m1-fixtures
 ```
 
 The scenario is our code in `apps/compare/src/scenarios/m1.ts`. `official-blank.json` is the seed, `official-model.json` adds the M1 scenario, and `official-formulas.json` additionally contains an evaluated formula and a note. Generated Guest user IDs vary on regeneration; all three files must be regenerated together. Independent replay loads the same blank seed into ours to retain that metadata, then executes the scenario separately.

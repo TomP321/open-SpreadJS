@@ -7,7 +7,7 @@
  * `CultureManager.getResources()` exposes it. English is the built-in default:
  * every string call carries its English text, so without any registered
  * language object the UI is byte-identical to the unlocalised build. A
- * resources package (e.g. `@opensheets/spread-sheets-resources-it`, which
+ * resources package (e.g. `@sheetsmith/spread-sheets-resources-it`, which
  * registers the `it-it` language table) switches every core string at runtime.
  *
  * Lookup walks the language object along the key path, case-insensitive per

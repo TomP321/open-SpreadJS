@@ -19,12 +19,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-io@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-io@^0.1.0
 ```
 
 Se il tuo progetto importa già il modulo I/O di riferimento, puoi installarlo
-con l'alias `"<spread-sheets-io esistente>@npm:@opensheets/spread-sheets-io@^0.1.0"`
-al posto di `@opensheets/spread-sheets-io`, sostituendo anche il relativo segnaposto.
+con l'alias `"<spread-sheets-io esistente>@npm:@sheetsmith/spread-sheets-io@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-io`, sostituendo anche il relativo segnaposto.
 
 ## Peer dependencies
 
@@ -40,7 +40,7 @@ workbook. Usa negli import il nome dell'alias che hai installato per il core
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-io';
+import '@sheetsmith/spread-sheets-io';
 
 const { Workbook, FileType } = GC.Spread.Sheets;
 const source = new Workbook();
@@ -152,14 +152,14 @@ con il nome con cui hai installato il core.
 
 ```ts
 import GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-io';
+import '@sheetsmith/spread-sheets-io';
 ```
 
 #### Dopo
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-io';
+import '@sheetsmith/spread-sheets-io';
 ```
 
 ## Contenuto del pacchetto
@@ -170,7 +170,7 @@ installati in `dist/`: i nomi corrispondono a quelli del pacchetto di riferiment
 | Percorso | Formato |
 | --- | --- |
 | `dist/<file-prefix>.sheets.io.esm.js` | ESM (import per effetti collaterali) |
-| `dist/<file-prefix>.sheets.io.cjs` | CommonJS (`require('@opensheets/spread-sheets-io')`) |
+| `dist/<file-prefix>.sheets.io.cjs` | CommonJS (`require('@sheetsmith/spread-sheets-io')`) |
 | `dist/<file-prefix>.sheets.io.umd.js` | Script tag browser (supporta AMD/CommonJS); carica prima il core perché esista il globale `GC` |
 | `dist/<file-prefix>.sheets.io.d.ts` / `.d.cts` | Dichiarazioni dei tipi |
 
@@ -182,9 +182,9 @@ Dalla radice del repository, dopo aver installato le dipendenze con `npm ci`
 e compilato il core:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-io
-npm run typecheck -w @opensheets/spread-sheets-io
-npm test -w @opensheets/spread-sheets-io -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-io
+npm run typecheck -w @sheetsmith/spread-sheets-io
+npm test -w @sheetsmith/spread-sheets-io -- --maxWorkers=4
 npm run lint
 ```
 
@@ -199,7 +199,7 @@ npm run lint
 
 - Contratto d'uso per chi **consuma** il pacchetto:
   [skills/spread-sheets-io/SKILL.md](skills/spread-sheets-io/SKILL.md)
-  (pubblicato con il pacchetto in `node_modules/@opensheets/spread-sheets-io/skills/spread-sheets-io/SKILL.md`,
+  (pubblicato con il pacchetto in `node_modules/@sheetsmith/spread-sheets-io/skills/spread-sheets-io/SKILL.md`,
   oppure sotto l'alias installato).
 - Per chi **modifica** la libreria: `lib/AGENTS.md`, `AGENTS.md` di radice e
   skill di progetto in `.claude/skills/riskapp-*`.

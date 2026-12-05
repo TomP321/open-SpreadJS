@@ -1,7 +1,7 @@
 import Official from '@mescius/spread-sheets';
-import { GC as Ours } from '@opensheets/spread-sheets';
-import * as Namespace from '@opensheets/spread-sheets';
-import type { SpreadSheetsProp, WorksheetProp, ColumnProp } from '@opensheets/spread-sheets-react';
+import { GC as Ours } from '@sheetsmith/spread-sheets';
+import * as Namespace from '@sheetsmith/spread-sheets';
+import type { SpreadSheetsProp, WorksheetProp, ColumnProp } from '@sheetsmith/spread-sheets-react';
 import type { SpreadSheetsProp as OfficialSpreadProps, WorksheetProp as OfficialWorksheetProps, ColumnProp as OfficialColumnProps } from '@mescius/spread-sheets-react';
 
 type Assert<T extends true> = T;

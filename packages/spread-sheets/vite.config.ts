@@ -26,7 +26,7 @@ export default defineConfig(({ mode }) => {
       lib: browser ? {
         entry: 'lib/browser.ts',
         formats: ['iife'],
-        name: 'OpenSheets',
+        name: 'Sheetsmith',
         fileName: () => `${name}.all.min.js`,
       } : {
         entry: internals ? 'lib/internals.ts' : 'lib/main.ts',

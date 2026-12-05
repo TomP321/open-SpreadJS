@@ -26,12 +26,12 @@ export function openDraftCard(this: PanelState): void {
   const row = sheet.getActiveRowIndex();
   const col = sheet.getActiveColumnIndex();
   const existing = this.listElement?.querySelector<HTMLElement>(`[data-row="${row}"][data-col="${col}"]`);
-  if (existing) { existing.querySelector<HTMLElement>('.opensheets-tc-editor')?.focus(); return; }
+  if (existing) { existing.querySelector<HTMLElement>('.sheetsmith-tc-editor')?.focus(); return; }
   if (this.draft) this.draft.element.remove();
   const element = this.buildCard({ row, col, thread: undefined, draft: true });
   this.draft = { row, col, element };
   this.listElement?.appendChild(element);
-  element.querySelector<HTMLElement>('.opensheets-tc-editor')?.focus();
+  element.querySelector<HTMLElement>('.sheetsmith-tc-editor')?.focus();
   this.updateNavigate();
 }
 
@@ -48,6 +48,6 @@ export function postComment(this: PanelState, editor: HTMLElement, thread: Threa
 }
 
 export function hideEditorButtons(this: PanelState, editor: HTMLElement): void {
-  const buttons = editor.parentElement?.querySelector<HTMLElement>('.opensheets-tc-editor-buttons');
+  const buttons = editor.parentElement?.querySelector<HTMLElement>('.sheetsmith-tc-editor-buttons');
   buttons?.classList.remove('visible');
 }

@@ -14,12 +14,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-barcode@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-barcode@^0.1.0
 ```
 
 Se il tuo progetto importava già l’add-on di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-barcode esistente>@npm:@opensheets/spread-sheets-barcode@^0.1.0"`
-al posto di `@opensheets/spread-sheets-barcode`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-barcode esistente>@npm:@sheetsmith/spread-sheets-barcode@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-barcode`, sostituendo il relativo segnaposto.
 
 Il progetto che installa l’add-on porta la propria istanza del core, usando
 l’alias di installazione indicato sopra. Non installare una seconda copia del
@@ -65,7 +65,7 @@ elemento DOM; per visualizzarle passa un elemento host al costruttore del workbo
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-barcode';
+import '@sheetsmith/spread-sheets-barcode';
 
 const workbook = new GC.Spread.Sheets.Workbook();
 try {
@@ -106,7 +106,7 @@ import * as GC from '<spread-sheets esistente>';
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-barcode';
+import '@sheetsmith/spread-sheets-barcode';
 ```
 
 ## Failure Mode: leggere il testo visualizzato invece del valore

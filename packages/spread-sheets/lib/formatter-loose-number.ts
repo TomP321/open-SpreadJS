@@ -36,5 +36,5 @@ const warnedFormats = new Set<string>();
 export function warnUnparsable(format: string): void {
   if (warnedFormats.has(format)) return;
   warnedFormats.add(format);
-  console.warn(`OpenSheets: NotImplemented: GeneralFormatter format ${format} — the value is shown the General way.`);
+  console.warn(`Sheetsmith: NotImplemented: GeneralFormatter format ${format} — the value is shown the General way.`);
 }

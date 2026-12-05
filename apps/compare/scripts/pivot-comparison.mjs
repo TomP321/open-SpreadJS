@@ -3,7 +3,7 @@
 
    Runs the same pivot scenarios against the official trial runtime
    (@mescius/spread-sheets 19.2.5 + @mescius/spread-sheets-pivot-addon) and
-   @opensheets/spread-sheets in ONE page, on the sheet that holds the pivot.
+   @sheetsmith/spread-sheets in ONE page, on the sheet that holds the pivot.
    Per scenario it compares, field by field:
      - pivotTable.serialize() (public API shape),
      - the pivot node grid: getNodeInfo/getNodeValue at every content cell
@@ -242,7 +242,7 @@ const SCENARIOS = [
 /* ---------- runner ---------- */
 const server = await createServer({ root, logLevel: 'error',
   server: { port: Number(process.env.CMP_PORT ?? 5187), strictPort: true, host: '127.0.0.1' },
-  optimizeDeps: { exclude: ['@opensheets/spread-sheets'] } });
+  optimizeDeps: { exclude: ['@sheetsmith/spread-sheets'] } });
 let browser;
 const report = [];
 try {

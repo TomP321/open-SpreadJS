@@ -59,7 +59,7 @@ export class MenuView {
     const text = document.createElement('span'); text.className = 'gc-ui-contextmenu-text'; text.textContent = menuText(item);
     content.append(icon, text); element.append(content);
     if (item.title) content.title = item.title;
-    if (item.subMenu) { content.setAttribute('aria-haspopup', 'true'); content.setAttribute('aria-expanded', 'false'); const arrow = document.createElement('span'); arrow.className = 'opensheets-menu-arrow'; content.append(arrow); }
+    if (item.subMenu) { content.setAttribute('aria-haspopup', 'true'); content.setAttribute('aria-expanded', 'false'); const arrow = document.createElement('span'); arrow.className = 'sheetsmith-menu-arrow'; content.append(arrow); }
     if (item.type === 'groupHeader') { content.classList.add('gc-ui-contextmenu-group-header'); content.removeAttribute('role'); content.tabIndex = -1; }
     return element;
   }

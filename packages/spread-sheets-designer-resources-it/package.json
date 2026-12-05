@@ -1,7 +1,7 @@
 {
-  "name": "@opensheets/spread-sheets-designer-resources-it",
+  "name": "@sheetsmith/spread-sheets-designer-resources-it",
   "version": "0.1.1",
-  "description": "Italian resource strings (ribbon labels, dialog text) for the OpenSheets Designer component.",
+  "description": "Italian resource strings (ribbon labels, dialog text) for the Sheetsmith Designer component.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -16,10 +16,10 @@
     "italian",
     "javascript",
     "excel",
-    "opensheets"
+    "sheetsmith"
   ],
   "author": {
-    "name": "OpenSheets contributors"
+    "name": "Sheetsmith contributors"
   },
   "exports": {
     ".": {

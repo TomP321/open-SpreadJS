@@ -13,14 +13,14 @@ del core e del controllo. Sostituisci i segnaposto con i nomi completi dei
 pacchetti di riferimento aventi lo stesso suffisso.
 
 ```sh
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets" "<spread-sheets-designer esistente>@npm:@opensheets/spread-sheets-designer" @opensheets/spread-sheets-designer-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets" "<spread-sheets-designer esistente>@npm:@sheetsmith/spread-sheets-designer" @sheetsmith/spread-sheets-designer-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
 ```
 
 Usa versioni corrispondenti di React e ReactDOM. Importa i CSS del core e del
 Designer dall'entry dell'applicazione. In TypeScript con Vite includi i tipi
 `vite/client` per gli import CSS. Se importi già il wrapper di riferimento,
 installalo sotto quel nome usando
-`"<spread-sheets-designer-react esistente>@npm:@opensheets/spread-sheets-designer-react"`.
+`"<spread-sheets-designer-react esistente>@npm:@sheetsmith/spread-sheets-designer-react"`.
 In entrambi i casi usa import nominati. Non installare una seconda copia
 del core o del Designer accanto agli alias.
 
@@ -62,7 +62,7 @@ Sostituisci i segnaposto negli import dei CSS con i nomi degli alias installati.
 
 ```tsx
 import { Button } from 'antd';
-import { Designer, DesignerProvider, useDesigner } from '@opensheets/spread-sheets-designer-react';
+import { Designer, DesignerProvider, useDesigner } from '@sheetsmith/spread-sheets-designer-react';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.css';
 import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
 import '<spread-sheets-designer esistente>/styles/gc.spread.sheets.designer.min.css';

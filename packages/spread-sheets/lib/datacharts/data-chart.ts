@@ -247,7 +247,7 @@ export class DataChart extends FloatingObject {
     private _ensureTooltip(element: HTMLElement): HTMLElement {
         if (!this._tooltip) {
             const tip = document.createElement('div');
-            tip.className = 'opensheets-datachart-tooltip';
+            tip.className = 'sheetsmith-datachart-tooltip';
             tip.style.cssText = 'display:none;position:absolute;z-index:3;pointer-events:none;background:#ffffff;border:1px solid #E0E0E0;color:#555;font:12px Calibri,"Segoe UI",Arial,sans-serif;padding:4px 8px;box-shadow:0 1px 3px rgba(0,0,0,0.15);white-space:nowrap';
             element.append(tip);
             this._tooltip = tip;

@@ -23,9 +23,9 @@ export function addFilterValueCommands(root: HTMLElement, filter: RowFilterBase,
     mount(dialog);
   } })));
   if (kind === 'Date') {
-    filterButton.parentElement?.querySelectorAll('.opensheets-filter-submenu').forEach(menu => menu.classList.add('opensheets-filter-date-menu'));
-    const nested = [...root.querySelectorAll<HTMLElement>('.opensheets-filter-date-menu .opensheets-filter-command')].find(item => item.textContent === ftext('choice.allDatesInPeriod', 'All Dates in Period'));
-    nested?.classList.add('opensheets-filter-has-nested');
+    filterButton.parentElement?.querySelectorAll('.sheetsmith-filter-submenu').forEach(menu => menu.classList.add('sheetsmith-filter-date-menu'));
+    const nested = [...root.querySelectorAll<HTMLElement>('.sheetsmith-filter-date-menu .sheetsmith-filter-command')].find(item => item.textContent === ftext('choice.allDatesInPeriod', 'All Dates in Period'));
+    nested?.classList.add('sheetsmith-filter-has-nested');
     if (nested?.parentElement) attachPeriodFlyout(nested.parentElement, nested, (condition) => apply([condition]));
   }
 }

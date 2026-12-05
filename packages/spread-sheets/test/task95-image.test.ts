@@ -4,7 +4,7 @@
  * the live viewport/scroll) with the size semantics measured black-box against
  * the official runtime (dual-runtime probes .probe/t95/out/images.json and
  * .probe/t95/out/charts.json, official trial = @mescius/spread-sheets 19.2.5 +
- * the charts/shapes plug-ins, our side = @opensheets/spread-sheets):
+ * the charts/shapes plug-ins, our side = @sheetsmith/spread-sheets):
  *  - trial core exposes NO Workbook.toImageSrc / Worksheet.toImageSrc (the d.ts
  *    declares toImageSrc only on Chart / ShapeBase / Slicer / DOMTableSlicer);
  *  - chart snapshots use exactly width() x height(): 400x300 -> 400x300,

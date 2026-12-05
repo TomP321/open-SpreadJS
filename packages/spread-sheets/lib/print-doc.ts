@@ -27,7 +27,7 @@ export { getPrintLines, invalidatePrintLines } from './print/print-lines.ts';
  * Designer backstage preview pane). Hidden from `Object.keys`, the same
  * internal-hook style as the IO file-parser hook.
  */
-export const PRINT_PREVIEW_HOOK = Symbol.for('@opensheets/print-preview-api');
+export const PRINT_PREVIEW_HOOK = Symbol.for('@sheetsmith/print-preview-api');
 
 /** @internal Value installed at `GC.Spread.Sheets.Print[PRINT_PREVIEW_HOOK]`. */
 export const printPreviewApi = {

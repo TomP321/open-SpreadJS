@@ -17,7 +17,7 @@ export class FormulaHints {
   update(text: string, caret: number, autocomplete = true, help = true): void {
     this.close(); if (!text.startsWith('=')) return;
     const before = text.slice(0, caret), partial = new RegExp(`(${identifierCharClass})$`).exec(before);
-    const panel = document.createElement('div'); panel.className = 'opensheets-formula-hints';
+    const panel = document.createElement('div'); panel.className = 'sheetsmith-formula-hints';
     const rect = this.anchor.getBoundingClientRect(); Object.assign(panel.style, { position: 'fixed', left: `${rect.left}px`, top: `${rect.bottom}px`, zIndex: '1000', background: 'white', color: '#333', border: '1px solid rgba(0,0,0,.2)', font: '12px/22px Arial, sans-serif', boxShadow: '0 2px 4px #0003' });
     if (partial && autocomplete && !/^\$?[A-Za-z]{1,3}\$?\d+$/.test(partial[1])) {
       const sheet = this.wb.getActiveSheet();

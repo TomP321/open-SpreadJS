@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as tableSheetAddon from '@opensheets/spread-sheets-tablesheet';
+import * as tableSheetAddon from '@sheetsmith/spread-sheets-tablesheet';
 
 const { Workbook, SheetType, TableSheet } = GC.Spread.Sheets;
 

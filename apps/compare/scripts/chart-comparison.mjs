@@ -3,7 +3,7 @@
 
    Runs the same chart scenarios against the official trial runtime
    (@mescius/spread-sheets 19.2.5 + @mescius/spread-sheets-charts plugin) and
-   @opensheets/spread-sheets in ONE page. Every step compares, field by field:
+   @sheetsmith/spread-sheets in ONE page. Every step compares, field by field:
      - chart.toJSON() (full shapeData/graphicFrame/chartSpace tree),
      - the sheet-JSON `shapes` section (trial stores charts there),
      - chart.series() results and every public getter (title/legend/axes/
@@ -383,7 +383,7 @@ const scenarios = [
 /* ---------- driver ---------- */
 const server = await createServer({ root, logLevel: 'error', server: { port: Number(process.env.CMP_PORT ?? 5187), strictPort: true },
   // Serve our workspace build directly; pre-bundling caches stale dist copies.
-  optimizeDeps: { exclude: ['@opensheets/spread-sheets'] } });
+  optimizeDeps: { exclude: ['@sheetsmith/spread-sheets'] } });
 let browser;
 let totalDiffs = 0;
 const report = [];

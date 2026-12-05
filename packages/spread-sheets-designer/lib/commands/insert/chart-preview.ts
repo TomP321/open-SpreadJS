@@ -24,7 +24,7 @@ export function insertChartPreview(d: Designer, name: string): boolean {
      * fit the type inserts NOTHING and says NOTHING — no dialog, no toast, no exception.
      * (The core still throws the trial's stock-layout message on the public API path.) */
     // Core chart construction throws Error; preserve its message without coercing the caught value.
-    console.warn('[OpenSheets Designer] chart gallery item skipped:', (error as Error).message);
+    console.warn('[Sheetsmith Designer] chart gallery item skipped:', (error as Error).message);
     return false;
   }
   charts.all().forEach((item) => item.isSelected(item === chart));

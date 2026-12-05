@@ -10,7 +10,7 @@ it('registers Italian resources on import and exposes the five public exports', 
 
   try {
     // Import only after clearing the language to prove automatic registration.
-    const entry = await import('@opensheets/spread-sheets-resources-it');
+    const entry = await import('@sheetsmith/spread-sheets-resources-it');
     expect(Object.keys(entry).sort()).toEqual([
       'culture', 'cultureDisplayName', 'cultureName', 'registerItalian', 'resources',
     ]);

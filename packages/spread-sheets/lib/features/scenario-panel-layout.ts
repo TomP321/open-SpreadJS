@@ -19,7 +19,7 @@ export function scenarioPanelPrimary(receiver: ScenarioPanel) {
     primary.className = 'primary-actions';
     const addButton = document.createElement('button');
     addButton.type = 'button';
-    addButton.className = 'opensheets-scenario-action';
+    addButton.className = 'sheetsmith-scenario-action';
     addButton.title = stext('add', 'Add');
     addButton.setAttribute('aria-label', stext('add', 'Add'));
     addButton.disabled = true; // enabled once the panel is attached to a workbook
@@ -27,14 +27,14 @@ export function scenarioPanelPrimary(receiver: ScenarioPanel) {
     addButton.addEventListener('click', () => state.addScenarioFromSelection());
     const restoreButton = document.createElement('button');
     restoreButton.type = 'button';
-    restoreButton.className = 'opensheets-scenario-action';
+    restoreButton.className = 'sheetsmith-scenario-action';
     restoreButton.title = stext('restoreAll', 'Restore All');
     restoreButton.setAttribute('aria-label', stext('restoreAll', 'Restore All'));
     restoreButton.appendChild(icon('restore'));
     restoreButton.addEventListener('click', () => { state.manager()?.restore(); state.refresh(); });
     const deleteButton = document.createElement('button');
     deleteButton.type = 'button';
-    deleteButton.className = 'opensheets-scenario-action';
+    deleteButton.className = 'sheetsmith-scenario-action';
     deleteButton.title = stext('deleteAll', 'Delete All');
     deleteButton.setAttribute('aria-label', stext('deleteAll', 'Delete All'));
     deleteButton.appendChild(icon('delete'));
@@ -50,7 +50,7 @@ export function scenarioPanelDeactivate(receiver: ScenarioPanel) {
     headerActions.className = 'header-actions';
     const deactivate = document.createElement('button');
     deactivate.type = 'button';
-    deactivate.className = 'opensheets-scenario-action';
+    deactivate.className = 'sheetsmith-scenario-action';
     deactivate.title = stext('deactivate', 'Deactivate');
     deactivate.setAttribute('aria-label', stext('deactivate', 'Deactivate'));
     deactivate.appendChild(icon('deactivate'));

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as chartsAddon from '@opensheets/spread-sheets-charts';
+import * as chartsAddon from '@sheetsmith/spread-sheets-charts';
 
 const { Workbook, Charts } = GC.Spread.Sheets;
 

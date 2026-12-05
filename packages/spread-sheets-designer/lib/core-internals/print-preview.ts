@@ -6,7 +6,7 @@ import { extendView } from './view-helpers.ts';
  * through the non-enumerable symbol hook the core installs on
  * `GC.Spread.Sheets.Print`. Undefined on a core without the hook.
  */
-const PRINT_PREVIEW_HOOK = Symbol.for('@opensheets/print-preview-api');
+const PRINT_PREVIEW_HOOK = Symbol.for('@sheetsmith/print-preview-api');
 export interface PrintPreviewPageModel { paperSize: { width: number; height: number }; [key: string]: unknown }
 export interface PrintPreviewRun { sheetIndex: number; sheet: Worksheet; pages: PrintPreviewPageModel[] }
 export interface PrintPreviewApiView {

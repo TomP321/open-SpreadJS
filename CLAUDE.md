@@ -2,9 +2,9 @@
 
 @AGENTS.md
 
-Le regole aziendali sono in AGENTS.md. Le regole specifiche di OpenSheets, riportate di seguito, restano valide secondo le decisioni di applicazione del supervisore in docs/ALIGNMENT-PLAN.md. Questo file conserva lo stato dell’allineamento aziendale; non autorizza l’esecuzione della fase 5.
+Le regole aziendali sono in AGENTS.md. Le regole specifiche di Sheetsmith, riportate di seguito, restano valide secondo le decisioni di applicazione del supervisore in docs/ALIGNMENT-PLAN.md. Questo file conserva lo stato dell’allineamento aziendale; non autorizza l’esecuzione della fase 5.
 
-# OpenSheets — clean-room, drop-in compatible reimplementation of SpreadJS
+# Sheetsmith — clean-room, drop-in compatible reimplementation of SpreadJS
 
 Goal: a spreadsheet component that is a **drop-in replacement** for
 `@mescius/spread-sheets` (+ `@mescius/spread-sheets-react`) v19.x:
@@ -13,8 +13,8 @@ and same look & feel — but our own code, written in TypeScript, very fast.
 
 Apps switch to us via npm aliases (migrating default imports to named imports):
 ```json
-"@mescius/spread-sheets": "npm:@opensheets/spread-sheets@^0.1.0",
-"@mescius/spread-sheets-react": "npm:@opensheets/spread-sheets-react@^0.1.0"
+"@mescius/spread-sheets": "npm:@sheetsmith/spread-sheets@^0.1.0",
+"@mescius/spread-sheets-react": "npm:@sheetsmith/spread-sheets-react@^0.1.0"
 ```
 
 ## Clean-room rules (MANDATORY)
@@ -83,7 +83,7 @@ Apps switch to us via npm aliases (migrating default imports to named imports):
   and migration instructions for breaking changes; update `docs/MIGRATION.md` when needed.
   During parallel alignment, track-specific changelog entries are merged by the supervisor.
 - Suggest the semver bump; only the developer changes versions, closes Unreleased,
-  creates tags/releases or publishes. Keep the public npm registry and `@opensheets/*`
+  creates tags/releases or publishes. Keep the public npm registry and `@sheetsmith/*`
   names; `.github/workflows/ci.yml` verifies, it does not publish.
 - Use the Sensei commit convention (English, verb first, no prefix) for ordinary work.
   For this alignment only, use the supervisor's explicit `chore(allineamento): <ID> <titolo>` format.

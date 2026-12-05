@@ -38,7 +38,7 @@ export class ScenarioPanel {
     wrapper.setAttribute('role', 'region');
     wrapper.setAttribute('aria-label', stext('title', 'Scenarios'));
     const panel = document.createElement('div');
-    panel.className = 'opensheets-scenario-panel panel-side-panel';
+    panel.className = 'sheetsmith-scenario-panel panel-side-panel';
 
     const { header, titleRow, actionBar, primary, addButton } = scenarioPanelPrimary(this);
     this.addButton = addButton;

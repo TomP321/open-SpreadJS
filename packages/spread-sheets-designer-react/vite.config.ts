@@ -10,13 +10,13 @@ export default libraryConfig({
   external: [reactPeerExternal, '@mescius/spread-sheets', '@mescius/spread-sheets-designer'],
   browserEntry: 'lib/browser.tsx',
   browserFile: 'gc.spread.sheets.designer.react.min.js',
-  browserName: '__openSheetsDesignerReactUMD',
+  browserName: '__sheetsmithDesignerReactUMD',
   browserAliases: {
     '@mescius/spread-sheets-designer': shim('spread-sheets-designer.cjs'),
     'react/jsx-dev-runtime': shim('react-jsx-runtime.cjs'),
     'react/jsx-runtime': shim('react-jsx-runtime.cjs'),
     'react': shim('react.cjs'),
   },
-  browserFooter: "if (window.GC && window.GC.Spread && window.GC.Spread.Sheets && window.GC.Spread.Sheets.Designer) { window.GC.Spread.Sheets.Designer.React = __openSheetsDesignerReactUMD; } else { console.warn('OpenSheets Designer React UMD: GC.Spread.Sheets.Designer is missing; load the Designer bundle before this script.'); }",
+  browserFooter: "if (window.GC && window.GC.Spread && window.GC.Spread.Sheets && window.GC.Spread.Sheets.Designer) { window.GC.Spread.Sheets.Designer.React = __sheetsmithDesignerReactUMD; } else { console.warn('Sheetsmith Designer React UMD: GC.Spread.Sheets.Designer is missing; load the Designer bundle before this script.'); }",
   browserDebugFile: 'gc.spread.sheets.designer.react.js',
 });

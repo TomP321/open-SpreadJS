@@ -8,11 +8,11 @@ import { extendView } from './view-helpers.ts';
 // Designer bundles that add-in feature, so loading the Designer registers the formula layer on
 // the paired core — the same point the add-in occupies in the official install. TASK 73 moved
 // the registration behind the core's non-enumerable `_registerBarcodeFunctions` hook, which is
-// exactly what the published `@opensheets/spread-sheets-barcode` add-in calls.
+// exactly what the published `@sheetsmith/spread-sheets-barcode` add-in calls.
 {
   const register = sheetsNamespace(core)._registerBarcodeFunctions;
   if (typeof register === 'function') register();
-  else console.warn('[OpenSheets Designer] the paired core exposes no _registerBarcodeFunctions hook; BC_* formulas stay #NAME?');
+  else console.warn('[Sheetsmith Designer] the paired core exposes no _registerBarcodeFunctions hook; BC_* formulas stay #NAME?');
 }
 
 /**

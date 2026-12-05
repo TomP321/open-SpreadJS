@@ -17,31 +17,31 @@ dei peer dichiarati nei manifest del pacchetto di risorse e del Designer:
 
 ```json
 {
-  "<nome peer del Designer>": "npm:@opensheets/spread-sheets-designer@^<version>",
-  "<nome peer del core>": "npm:@opensheets/spread-sheets@^<version>"
+  "<nome peer del Designer>": "npm:@sheetsmith/spread-sheets-designer@^<version>",
+  "<nome peer del core>": "npm:@sheetsmith/spread-sheets@^<version>"
 }
 ```
 
 Sostituisci i segnaposto e usa versioni compatibili tra loro. Poi installa:
 
 ```bash
-npm install @opensheets/spread-sheets-designer-resources-en react react-dom antd dayjs
+npm install @sheetsmith/spread-sheets-designer-resources-en react react-dom antd dayjs
 ```
 
 Il Designer è il peer diretto; il core, React e ReactDOM (>=18.3.1),
 Ant Design (^6.7.2) e dayjs (^1.11.23) sono richiesti dal Designer.
 Usa una sola istanza del Designer e del core: negli esempi gli import
-usano i nomi `@opensheets/...`; se hai configurato alias, usa lo
+usano i nomi `@sheetsmith/...`; se hai configurato alias, usa lo
 specifier che risolve la stessa istanza peer nella tua app.
 
 ```ts
-import { resources } from '@opensheets/spread-sheets-designer-resources-en';
+import { resources } from '@sheetsmith/spread-sheets-designer-resources-en';
 
 console.log(resources.ribbon.home.bold); // Bold
 ```
 
 Se ti serve solo registrare la lingua, basta un import per side effect.
-In CommonJS usa `require('@opensheets/spread-sheets-designer-resources-en')`.
+In CommonJS usa `require('@sheetsmith/spread-sheets-designer-resources-en')`.
 
 ## Failure Mode: caricare le risorse dopo aver creato l'editor
 
@@ -50,16 +50,16 @@ successiva non aggiorna automaticamente il ribbon e i dialoghi già montati.
 
 **Wrong:**
 ```ts
-import { Designer } from '@opensheets/spread-sheets-designer';
+import { Designer } from '@sheetsmith/spread-sheets-designer';
 
 const designer = new Designer('designer-host');
-await import('@opensheets/spread-sheets-designer-resources-en');
+await import('@sheetsmith/spread-sheets-designer-resources-en');
 ```
 
 **Correct:**
 ```ts
-import { Designer } from '@opensheets/spread-sheets-designer';
-import '@opensheets/spread-sheets-designer-resources-en';
+import { Designer } from '@sheetsmith/spread-sheets-designer';
+import '@sheetsmith/spread-sheets-designer-resources-en';
 
 const designer = new Designer('designer-host');
 await designer.waitForDefaultTemplateLoaded();
@@ -75,13 +75,13 @@ L'import di un modulo già valutato non riesegue il suo side effect.
 
 **Wrong:**
 ```ts
-await import('@opensheets/spread-sheets-designer-resources-en'); // già caricato
+await import('@sheetsmith/spread-sheets-designer-resources-en'); // già caricato
 ```
 
 **Correct:**
 ```ts
-import { getResources, setResources } from '@opensheets/spread-sheets-designer';
-import { resources } from '@opensheets/spread-sheets-designer-resources-en';
+import { getResources, setResources } from '@sheetsmith/spread-sheets-designer';
+import { resources } from '@sheetsmith/spread-sheets-designer-resources-en';
 
 setResources(resources);
 console.log(getResources().ribbon);
@@ -99,14 +99,14 @@ non una copia. Tratta anche il risultato di `getResources()` in sola lettura.
 
 **Wrong:**
 ```ts
-import { resources } from '@opensheets/spread-sheets-designer-resources-en';
+import { resources } from '@sheetsmith/spread-sheets-designer-resources-en';
 
 resources.ribbon.home.bold = 'Custom bold';
 ```
 
 **Correct:**
 ```ts
-import { setResources } from '@opensheets/spread-sheets-designer';
+import { setResources } from '@sheetsmith/spread-sheets-designer';
 
 setResources({ custom: { greeting: 'Welcome' } });
 ```

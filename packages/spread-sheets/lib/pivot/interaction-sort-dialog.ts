@@ -4,7 +4,7 @@ import { FONT, ptext, styleDropdown } from './interaction-dropdown-dom.ts';
 export function openMoreSortDialog(table: PivotTable, fieldName: string, panel: HTMLElement, host: HTMLElement): void {
   panel.querySelector('.gc-pivot-sort-dialog')?.remove();
   const dialog = document.createElement('div');
-  dialog.className = 'gc-pivot-sort-dialog opensheets-pivot-filter';
+  dialog.className = 'gc-pivot-sort-dialog sheetsmith-pivot-filter';
   styleDropdown(dialog);
   dialog.style.left = '40px';
   dialog.style.top = '60px';

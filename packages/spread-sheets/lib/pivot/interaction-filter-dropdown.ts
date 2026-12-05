@@ -8,7 +8,7 @@ import { addFilterButtons } from './interaction-filter-buttons.ts';
 /** The "Select field" filter/sort dropdown of a pivot header button. */
 export function openPivotFilterDropdown(table: PivotTable, fieldName: string, host: HTMLElement, x: number, y: number): void {
   const panel = document.createElement('div');
-  panel.className = 'gc-pivot-filter-panel opensheets-pivot-filter';
+  panel.className = 'gc-pivot-filter-panel sheetsmith-pivot-filter';
   styleDropdown(panel);
   panel.style.left = `${Math.min(x, (host.clientWidth ?? host.offsetWidth) - 260)}px`;
   panel.style.top = `${y}px`;

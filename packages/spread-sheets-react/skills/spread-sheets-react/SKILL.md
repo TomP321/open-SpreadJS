@@ -12,7 +12,7 @@ alle dipendenze di React e della UI. Sostituisci il segnaposto con il nome compl
 del pacchetto di riferimento avente lo stesso suffisso.
 
 ```sh
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets" @opensheets/spread-sheets-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets" @sheetsmith/spread-sheets-react 'react@>=18.3.1' 'react-dom@>=18.3.1' 'antd@^6.7.2' 'dayjs@^1.11.23'
 ```
 
 Usa versioni corrispondenti di React e ReactDOM. Importa i CSS del core
@@ -25,7 +25,7 @@ import '<spread-sheets esistente>/styles/gc.spread.sheets.excel2013white.css';
 
 Non installare una seconda copia del core sotto un altro nome: workbook e add-on
 devono condividere la stessa istanza. Se importi già il wrapper di riferimento,
-installalo come alias npm (`"<spread-sheets-react esistente>@npm:@opensheets/spread-sheets-react"`)
+installalo come alias npm (`"<spread-sheets-react esistente>@npm:@sheetsmith/spread-sheets-react"`)
 e usa quel nome in tutti gli import. Gli import dei componenti sono nominati.
 
 ## API e ciclo di vita
@@ -57,7 +57,7 @@ allo smontaggio; aggiornare normalmente le prop non richiede di ricrearlo.
 import {
   Column, SpreadSheets, SpreadSheetsProvider, Worksheet, useSpreadSheets,
   type IEventTypeObj,
-} from '@opensheets/spread-sheets-react';
+} from '@sheetsmith/spread-sheets-react';
 
 function EditAmount() {
   const workbook = useSpreadSheets();

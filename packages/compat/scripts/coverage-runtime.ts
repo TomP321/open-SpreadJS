@@ -1,4 +1,4 @@
-const STUB = Symbol.for('@opensheets/NotImplemented');
+const STUB = Symbol.for('@sheetsmith/NotImplemented');
 type Runtime = Record<string | symbol, unknown>;
 export function descriptorAt(GC: object, apiPath: string): PropertyDescriptor | undefined {
   let object: unknown = { GC };

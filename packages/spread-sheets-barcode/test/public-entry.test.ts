@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as barcodeAddon from '@opensheets/spread-sheets-barcode';
+import * as barcodeAddon from '@sheetsmith/spread-sheets-barcode';
 
 const { Workbook } = GC.Spread.Sheets;
 

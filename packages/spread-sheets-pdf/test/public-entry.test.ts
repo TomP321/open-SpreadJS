@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import * as GC from '@mescius/spread-sheets';
-import * as pdfAddon from '@opensheets/spread-sheets-pdf';
+import * as pdfAddon from '@sheetsmith/spread-sheets-pdf';
 
 it('exports a populated sheet to a PDF Blob through the public package entry', async () => {
   expect(Object.keys(pdfAddon)).toEqual([]);

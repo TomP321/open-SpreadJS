@@ -5,12 +5,12 @@ import { SECTIONS } from './panel-captions.ts';
 export function buildChartPropertyList(receiver: DataChartConfigPanel, doc: Document, search: HTMLInputElement): HTMLElement {
     const state = panelState(receiver);
     const list = doc.createElement('div');
-    list.className = 'opensheets-dc-panel-list';
+    list.className = 'sheetsmith-dc-panel-list';
     for (const name of SECTIONS) {
         const section = state.section(doc, name);
         if (name === 'Title') {
             const titleInput = doc.createElement('input');
-            titleInput.className = 'opensheets-dc-title';
+            titleInput.className = 'sheetsmith-dc-title';
             titleInput.setAttribute('style', 'width:100%;box-sizing:border-box;padding:3px;border:1px solid #ddd');
             titleInput.addEventListener('input', () => {
                 const chart = state.chart();

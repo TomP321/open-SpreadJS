@@ -1,5 +1,5 @@
 {
-  "name": "@opensheets/compare",
+  "name": "@sheetsmith/compare",
   "private": true,
   "version": "0.1.1",
   "type": "module",
@@ -18,8 +18,8 @@
   "dependencies": {
     "@mescius/spread-sheets": "19.2.6",
     "@mescius/spread-sheets-io": "19.2.6",
-    "@opensheets/spread-sheets": "^0.1.1",
-    "@opensheets/spread-sheets-io": "^0.1.1"
+    "@sheetsmith/spread-sheets": "^0.1.1",
+    "@sheetsmith/spread-sheets-io": "^0.1.1"
   },
   "devDependencies": {
     "@mescius/spread-sheets-barcode": "19.2.6",

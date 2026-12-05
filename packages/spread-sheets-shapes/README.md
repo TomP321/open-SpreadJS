@@ -13,12 +13,12 @@ Sostituisci `<spread-sheets esistente>` con il nome completo del pacchetto di
 riferimento avente lo stesso suffisso.
 
 ```bash
-npm install "<spread-sheets esistente>@npm:@opensheets/spread-sheets@^0.1.0" @opensheets/spread-sheets-shapes@^0.1.0
+npm install "<spread-sheets esistente>@npm:@sheetsmith/spread-sheets@^0.1.0" @sheetsmith/spread-sheets-shapes@^0.1.0
 ```
 
 Se il tuo progetto importava già il pacchetto di riferimento, puoi installarlo con
-l’alias `"<spread-sheets-shapes esistente>@npm:@opensheets/spread-sheets-shapes@^0.1.0"`
-al posto di `@opensheets/spread-sheets-shapes`, sostituendo il relativo segnaposto.
+l’alias `"<spread-sheets-shapes esistente>@npm:@sheetsmith/spread-sheets-shapes@^0.1.0"`
+al posto di `@sheetsmith/spread-sheets-shapes`, sostituendo il relativo segnaposto.
 
 ## Peer dependencies
 
@@ -38,7 +38,7 @@ Nei frammenti sostituisci il segnaposto dell’import del core con l’alias ins
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-shapes';
+import '@sheetsmith/spread-sheets-shapes';
 
 const { Workbook, Shapes } = GC.Spread.Sheets;
 const workbook = new Workbook();
@@ -91,14 +91,14 @@ L’API e l’import del pacchetto non cambiano. Se usavi l’import di default 
 
 ```ts
 import GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-shapes';
+import '@sheetsmith/spread-sheets-shapes';
 ```
 
 #### CORRETTO ✅
 
 ```ts
 import * as GC from '<spread-sheets esistente>';
-import '@opensheets/spread-sheets-shapes';
+import '@sheetsmith/spread-sheets-shapes';
 ```
 
 ## Formati distribuiti
@@ -118,7 +118,7 @@ di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
 
 ```html
 <script src="./node_modules/<spread-sheets esistente>/dist/<file-prefix>.sheets.all.min.js"></script>
-<script src="./node_modules/@opensheets/spread-sheets-shapes/dist/<file-prefix>.sheets.shapes.min.js"></script>
+<script src="./node_modules/@sheetsmith/spread-sheets-shapes/dist/<file-prefix>.sheets.shapes.min.js"></script>
 ```
 
 ## Sviluppo e manutenzione della libreria
@@ -126,9 +126,9 @@ di ordine di caricamento. Se manca il costruttore Workbook emette un avviso.
 Dalla radice del repository:
 
 ```bash
-npm run build -w @opensheets/spread-sheets-shapes
-npm run typecheck -w @opensheets/spread-sheets-shapes
-npm test -w @opensheets/spread-sheets-shapes -- --maxWorkers=4
+npm run build -w @sheetsmith/spread-sheets-shapes
+npm run typecheck -w @sheetsmith/spread-sheets-shapes
+npm test -w @sheetsmith/spread-sheets-shapes -- --maxWorkers=4
 npm run lint
 ```
 

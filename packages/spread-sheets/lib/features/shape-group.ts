@@ -249,9 +249,9 @@ export class GroupShape extends ShapeBase {
     if (!host) return;
     if (!this.canvas) {
       this.canvas = document.createElement('canvas');
-      this.canvas.className = 'opensheets-shape-canvas';
+      this.canvas.className = 'sheetsmith-shape-canvas';
       this.canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-      host.querySelector('.opensheets-floating-content')?.append(this.canvas);
+      host.querySelector('.sheetsmith-floating-content')?.append(this.canvas);
     }
     const dpr = window.devicePixelRatio ?? 1;
     const box = this._box;

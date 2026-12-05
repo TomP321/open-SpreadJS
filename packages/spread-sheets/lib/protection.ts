@@ -7,7 +7,7 @@
  * construction of that product is not published, so we keep the same JSON
  * shape but derive the verifier with our own scheme: RFC 6070 style
  * PBKDF2-HMAC-SHA512, password encoded as UTF-16LE, 100000 iterations,
- * 64-byte output. Verifiers produced by this module verify inside OpenSheets;
+ * 64-byte output. Verifiers produced by this module verify inside Sheetsmith;
  * password verifiers written by the other product cannot be verified here and
  * vice versa (documented limitation in docs/DESIGNER.md).
  */

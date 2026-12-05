@@ -205,7 +205,7 @@ describe('PDF document structure', () => {
   it('writes the Info entries from the savePDF options', async () => {
     const { bytes } = await exportWorkbookPdf(bookWith((sheet) => sheet.setArray(0, 0, [['x']])), {
       title: 'Quarterly Report',
-      author: 'OpenSheets',
+      author: 'Sheetsmith',
       subject: 'Finance',
       keywords: 'a, b',
       creator: 'My App',
@@ -213,7 +213,7 @@ describe('PDF document structure', () => {
     }, 0);
     const pdf = readPdf(bytes);
     const info = pdf.objects.get(Number(/\/Info (\d+) 0 R/.exec(pdf.trailer)?.[1]))!.dict;
-    for (const value of ['(Quarterly Report)', '(OpenSheets)', '(Finance)', '(a, b)', '(My App)', '(OpenSheets PDF writer)', '(D:20261112080910Z)']) {
+    for (const value of ['(Quarterly Report)', '(Sheetsmith)', '(Finance)', '(a, b)', '(My App)', '(Sheetsmith PDF writer)', '(D:20261112080910Z)']) {
       expect(info, value).toContain(value);
     }
   });
@@ -222,7 +222,7 @@ describe('PDF document structure', () => {
     const { bytes } = await exportWorkbookPdf(bookWith((sheet) => sheet.setArray(0, 0, [['x']])), {}, 0);
     const pdf = readPdf(bytes);
     const info = pdf.objects.get(Number(/\/Info (\d+) 0 R/.exec(pdf.trailer)?.[1]))!.dict;
-    expect(info).toContain('/Creator (OpenSheets)');
+    expect(info).toContain('/Creator (Sheetsmith)');
     expect(info).not.toContain('/Title');
     expect(info).not.toContain('/Keywords');
   });
@@ -707,8 +707,8 @@ describe('Workbook.savePDF', () => {
   it('is implemented: no NotImplemented fallback on the prototype', () => {
     const prototype = Workbook.prototype as unknown as Record<symbol | string, unknown>;
     expect(typeof prototype.savePDF).toBe('function');
-    expect(prototype[Symbol.for('@opensheets/NotImplemented')]).toBeUndefined();
-    const stub = Symbol.for('@opensheets/NotImplemented');
+    expect(prototype[Symbol.for('@sheetsmith/NotImplemented')]).toBeUndefined();
+    const stub = Symbol.for('@sheetsmith/NotImplemented');
     expect((prototype.savePDF as Record<symbol, unknown>)[stub]).toBeUndefined();
   });
 

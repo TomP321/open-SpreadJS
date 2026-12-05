@@ -1,4 +1,4 @@
-The SVG artwork in `src/icons.tsx` is authored for OpenSheets from elementary
+The SVG artwork in `src/icons.tsx` is authored for Sheetsmith from elementary
 paths, rectangles, circles and text. It uses no third-party icon assets or
 vendor artwork. The 32-unit coordinate system supports 16px and 32px rendering
 at device pixel ratios 1 and 2 (the trial ribbon uses 24px for its large icons).

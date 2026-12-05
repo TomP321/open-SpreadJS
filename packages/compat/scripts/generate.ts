@@ -38,4 +38,4 @@ const reactPropDocs: Record<string, string> = {
   IEventTypeObj: "/**\n * Primo argomento delle callback degli eventi del workbook; type è il nome dell’evento del modello.\n * Il secondo argomento contiene i dettagli specifici dell’evento.\n */",
 };
 const reactInterfaces = reactSource.statements.filter(ts.isInterfaceDeclaration).map(node => [reactPropDocs[node.name.text], printer.printNode(ts.EmitHint.Unspecified, node, reactSource)].filter(Boolean).join('\n')).join('\n');
-fs.writeFileSync(path.join(repoRoot, 'packages/spread-sheets-react/lib/props.ts'), '// Firme pubbliche delle prop generate senza commenti del fornitore.\nimport type * as React from "react";\nimport type { GC } from "@opensheets/spread-sheets";\n' + reactInterfaces + '\n');
+fs.writeFileSync(path.join(repoRoot, 'packages/spread-sheets-react/lib/props.ts'), '// Firme pubbliche delle prop generate senza commenti del fornitore.\nimport type * as React from "react";\nimport type { GC } from "@sheetsmith/spread-sheets";\n' + reactInterfaces + '\n');
