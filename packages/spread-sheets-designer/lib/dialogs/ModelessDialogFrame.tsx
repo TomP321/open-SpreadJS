@@ -1,6 +1,7 @@
 import { Button, Card, Flex, Typography, theme, type CardProps } from 'antd';
 import { DialogCloseIcon } from './DialogCloseIcon.tsx';
 import { dialogFrameSize } from './dialog-frame-sizes.ts';
+import { useDialogBrandStyle } from './useDialogBrand.ts';
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { useCallback, type FC, type KeyboardEventHandler, type PointerEventHandler, type ReactNode, type RefObject } from 'react';
 
@@ -27,6 +28,7 @@ export const ModelessDialogFrame: FC<ModelessDialogFrameProps> = ({
   const { token } = theme.useToken();
   const surfaceStyle = useDialogSurfaceStyle();
   const frameSize = dialogFrameSize(name, activeTab);
+  const brandStyle = useDialogBrandStyle();
   const bindDialog = useCallback((element: HTMLDivElement | null) => {
     dialogRef.current = element;
     onDialogRoot?.(element);
@@ -38,7 +40,7 @@ export const ModelessDialogFrame: FC<ModelessDialogFrameProps> = ({
       classNames={{ header: 'gc-designer-dialog-header', title: 'gc-designer-dialog-title', extra: 'gc-designer-dialog-close-host', body: 'gc-designer-dialog-card-body' }}
       aria-label={title} tabIndex={-1} data-template={name} data-active-tab={activeTab}
       onKeyDown={onKeyDown}
-      style={{ width: frameSize?.[0], height: frameSize?.[1], maxWidth: `calc(100vw - ${token.margin * 2}px)`, maxHeight: `calc(100dvh - ${token.margin * 2}px)` }}
+      style={{ ...brandStyle, width: frameSize?.[0], height: frameSize?.[1], maxWidth: `calc(100vw - ${token.margin * 2}px)`, maxHeight: `calc(100dvh - ${token.margin * 2}px)` }}
       title={<Flex align="center" className="gc-dialog-drag-handle" style={{ minWidth: 0 }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove}
         onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>

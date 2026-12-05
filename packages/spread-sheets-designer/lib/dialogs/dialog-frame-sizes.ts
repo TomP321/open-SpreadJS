@@ -2,6 +2,12 @@
  * reference fixes; every other template sizes itself from its content. Measured on the reference at DPR 1. */
 const FRAME_SIZES: ReadonlyMap<string, readonly [number, number]> = new Map([
   ['formatDialogTemplate', [678, 576.66]],
+  ['cellTagDialogTemplate', [334, 191]],
+  ['defaultValueDialogTemplate', [313, 129]],
+  ['richTextDialogTemplate', [668, 432]],
+  ['transformCellsDialogTemplate', [414, 168]],
+  ['outlineColumnDialogTemplate', [377, 189]],
+  ['cellTemplateDialogTemplate', [320, 200]],
   ['newCellStyleDialogTemplate', [288, 157.7]],
   ['cellStateManagerTemplate', [547, 395.7]],
   ['ruleManagerDialogTemplate', [767, 404.7]],

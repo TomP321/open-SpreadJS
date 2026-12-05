@@ -55,7 +55,7 @@ export const SheetDialogFrame: FC<SheetDialogFrameProps> = ({
   );
   return (
     <Modal open centered destroyOnHidden getContainer={false}
-      className="gc-designer-sheet-dialog"
+      className="gc-designer-sheet-dialog gc-designer-dialog"
       style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)` }}
       title={title}
       keyboard={false}

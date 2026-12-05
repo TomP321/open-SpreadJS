@@ -81,7 +81,7 @@ const geometryTheme: ThemeConfig = {
       controlHeightSM: 24,
     },
     Select: { optionHeight: 24, optionFontSize: 12, controlHeightSM: 24 },
-    Input: { controlHeightSM: 24, paddingInlineSM: 4, activeBorderColor: "#d1d1d1", hoverBorderColor: "#d1d1d1", activeShadow: "none", errorActiveShadow: "none", warningActiveShadow: "none" },
+    Input: { controlHeightSM: 24, paddingInlineSM: 4, activeShadow: "none", errorActiveShadow: "none", warningActiveShadow: "none" },
     InputNumber: { controlHeightSM: 24, paddingInlineSM: 4 },
     DatePicker: { controlHeightSM: 24 },
     Checkbox: { controlInteractiveSize: 16 },
@@ -110,6 +110,8 @@ const lightColourTheme: ThemeConfig = {
   },
   components: {
     Tabs: { itemColor: "#242424", itemSelectedColor: "#242424", itemHoverColor: "#242424", itemActiveColor: "#242424" },
+    // The reference keeps the field border unchanged on hover and focus.
+    Input: { activeBorderColor: "#d1d1d1", hoverBorderColor: "#d1d1d1" },
   },
 };
 

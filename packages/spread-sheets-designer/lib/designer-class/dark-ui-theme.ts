@@ -20,6 +20,7 @@ export const darkColourTheme: ThemeConfig = {
   },
   components: {
     Tabs: { itemColor: "#ffffff", itemSelectedColor: "#ffffff", itemHoverColor: "#ffffff", itemActiveColor: "#ffffff", inkBarColor: "#60bd81" },
+    Input: { activeBorderColor: "#666666", hoverBorderColor: "#666666" },
   },
 };
 

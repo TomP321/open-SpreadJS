@@ -5,6 +5,7 @@ import { focusDialogBody } from './focus-dialog-body.ts';
 import { compactTemplateWidths } from './compact-template-widths.ts';
 import { DialogCloseIcon } from './DialogCloseIcon.tsx';
 import { dialogFrameSize } from './dialog-frame-sizes.ts';
+import { useDialogBrandStyle } from './useDialogBrand.ts';
 
 interface StandardDialogFrameProps extends Pick<ModalProps, 'footer' | 'children' | 'onCancel'> {
   title: string;
@@ -29,6 +30,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   const { token } = theme.useToken();
   const compactWidth = compactTemplateWidths.get(name);
   const frameSize = dialogFrameSize(name, activeTab);
+  const brandStyle = useDialogBrandStyle();
   const bindDialog = useCallback((element: HTMLDivElement | null) => {
     const dialog = element?.closest<HTMLDivElement>('[role="dialog"]');
     dialogRef.current = dialog ?? null;
@@ -54,7 +56,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   return (
     <Modal open centered destroyOnHidden getContainer={false} width={frameSize?.[0] ?? 'fit-content'}
       className={`gc-designer-modal gc-designer-dialog${frameSize ? ' gc-dialog-sized' : ''}`}
-      style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)`, height: frameSize?.[1] }}
+      style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)`, height: frameSize?.[1], ...brandStyle }}
       classNames={{
         mask: 'gc-designer-modal-mask gc-designer-dialog-overlay',
         header: 'gc-designer-dialog-header',
