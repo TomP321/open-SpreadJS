@@ -53,7 +53,7 @@ export const FontTab: FC = () => {
           <div className="gc-font-lbl gc-font-lbl-underline">{fmt(designer, 'underline', 'Underline:')}</div>
           <Select className="gc-format-align-combo gc-font-underline" aria-label={fmt(designer, 'underline', 'Underline:')} value={state.underline} onChange={(v) => edit({ underline: Number(v) })} items={UNDERLINE_ITEMS.map((text, i) => ({ text: i === 0 ? fmt(designer, 'none', text) : text, value: String(i) }))} />
           <fieldset className="gc-font-effects"><legend>{fmt(designer, 'effects', 'Effects')}</legend>
-            <Check className="gc-font-strike" text={fmt(designer, 'strikethrough', 'Strikethrough')} checked={state.strike} onChange={(v) => edit({ strike: v })} />
+            <Check className="gc-font-strike gc-at-check gc-at-check-text-below" text={fmt(designer, 'strikethrough', 'Strikethrough')} checked={state.strike} onChange={(v) => edit({ strike: v })} />
           </fieldset>
         </Flex>
         <Flex vertical gap="small" className="gc-format-font-detail">

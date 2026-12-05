@@ -13,7 +13,7 @@ export const PaddingPreview: FC<PaddingPreviewProps> = ({ font, alignment, label
     ctx.clearRect(0, 0, cv.width, cv.height);
     ctx.fillStyle = '#242424';
     ctx.font = '13px Calibri, "Segoe UI", Arial, sans-serif';
-    ctx.fillText(T('content', 'Content'), 10, 24);
+    ctx.fillText(T('content', 'Content'), 1, 14);
     if (visibility !== 1 && labelText !== '') {
       ctx.font = font;
       ctx.fillStyle = color;
@@ -21,9 +21,9 @@ export const PaddingPreview: FC<PaddingPreviewProps> = ({ font, alignment, label
       let x = cv.width - w - 6;
       if (alignment % 3 === 0) x = 6;
       else if (alignment % 3 === 1) x = (cv.width - w) / 2;
-      const y = alignment < 3 ? 22 : cv.height - 8;
+      const y = alignment < 3 ? 28 : cv.height - 8;
       ctx.fillText(labelText, x, y);
     }
   }, [font, alignment, labelText, visibility, color]);
-  return <canvas ref={paintPreview} className="gc-format-padding-preview-canvas" width={268} height={220} />;
+  return <canvas ref={paintPreview} className="gc-format-padding-preview-canvas" width={268} height={158} />;
 };

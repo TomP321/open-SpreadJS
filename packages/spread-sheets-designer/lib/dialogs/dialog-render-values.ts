@@ -41,3 +41,17 @@ export function normalizeColor(value: string): string {
   if (/^#[0-9a-f]{3}$/i.test(value)) return `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`;
   return '#ffffff';
 }
+
+const LINK_THEME_KEYS: Record<string, string> = { linkColor: 'hyperlink', visitedLinkColor: 'followedHyperlink' };
+
+/** Swatch shown while a link colour binding is still empty: the workbook theme's (followed) hyperlink colour. */
+export function defaultPickerColor(designer: { getWorkbook?: () => unknown }, bindingPath: string | undefined): string {
+  const key = bindingPath ? LINK_THEME_KEYS[bindingPath] : undefined;
+  if (!key) return '#ffffff';
+  try {
+    // The workbook is the public Workbook API; only the theme lookup is used here.
+    const sheet = (designer.getWorkbook?.() as { getActiveSheet: () => { currentTheme: () => { getColor: (name: string) => string } } }).getActiveSheet();
+    const color = sheet.currentTheme().getColor(key);
+    return /^#/.test(color) ? color : '#ffffff';
+  } catch { return '#ffffff'; }
+}

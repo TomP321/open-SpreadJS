@@ -372,3 +372,62 @@ Dialoghi di una sola colonna (frame, testi entro 1–2 px):
 - **Dialoghi misurati solo come cornice**: Go To, Go To Special, Hyperlink, Protect Sheet, Zoom, Remove Duplicates, Goal Seek, Name Manager, Data Validation, Sort, Insert Function, Page Setup, Text to Columns, Cell Styles/Table Style, Chart: la dimensione esterna coincide, il contenuto interno no (esempi: Hyperlink etichette +4…+13 px, Protect Sheet voci +25…+195 px, Zoom voci a passo 30 invece di 24, Go To senza il riquadro vuoto della lista fino a questa tranche). Le regole di riga generiche dei dialoghi a cornice fissa (etichette da 80 px, righe a passo 28) sono pronte ma non sono state misurate dialogo per dialogo.
 - **Anello di focus**: nessun anello di colore (come il riferimento); la navigazione da tastiera resta visibile solo dal bordo del campo.
 - `context-dialogs.spec` «apply result»: non trova la voce «Link...» nel menu contestuale (menu, non dialogo); «Tab Color submenu pixels» 0.94 % (icone nostre, tranche 2); «More Colors updates while dragging» ottiene 255,15,15 invece di 255,0,0 (la barra a trascinamento da una posizione fuori dalla maniglia).
+
+## Tranche 4b — interno dei dialoghi
+
+Misure con gli stessi strumenti della tranche 4 (script in `.probe/gui/t4b/`: `pd.mjs` = differenza in pixel riferimento/nostro della cornice con pannello triplo, `leaves.mjs`/`dump3.mjs` = posizioni di testi e controlli relative alla cornice, `zoomcmp.mjs` = ritagli affiancati ingranditi, `survey.mjs` = riepilogo di molti dialoghi, `rules.mjs` = quale regola CSS imposta una proprietà). Tutto osservazione black-box del DOM in esecuzione e dei pixel; nessun file del riferimento aperto, nessun raster copiato (le icone nuove — griglia con cella evidenziata, gomma, frecce, lente, catena, riquadri di allineamento — sono disegni nostri in SVG/CSS).
+
+### Cause trovate
+
+- **Elenco categorie del tab Number tagliato**: `FormatOptionList` scrive `max-height: 240px` in linea sul `Listy` (10 × `controlHeight`) e la regola `.gc-format-flow .ant-listy { max-height: none }` non poteva batterla (la riga in linea vince). Ora `.gc-num-cat-list .ant-listy { max-height: none !important }`: tutte le 12 voci (da «General» a «Custom») stanno nel riquadro di 382 px come nel riferimento.
+- **Gruppi sovrapposti nelle schede Border / Padding / Decoration / Cell Button / Mask**: il markup migrato annidava controlli dentro `fieldset` (con la legenda in flusso un figlio assoluto parte 14 px sotto il bordo) e dentro contenitori assoluti trasparenti che coprivano i controlli vicini (con effetto di **bloccare il clic**: i tre campi della scheda Padding non erano raggiungibili con il mouse). Ora ogni gruppo è un `fieldset` vuoto (solo bordo e legenda) e i controlli sono fratelli posizionati nello stesso sistema di coordinate (`at(left, top, w, h)` in `lib/dialogs/at.ts`); i contenitori intermedi sono `display: contents`.
+- **Blocco CSS generico del refactoring** («Format Cells Border and Fill: wrap groups…», 74 righe: `display: flex; gap` su `.gc-bd-presets-area`, righe di stile con `min-height`…) in conflitto con la geometria assoluta: rimosso; Border e Fill tornano alla geometria misurata.
+- **`.ant-flex:empty { display: none }`** nascondeva ogni campione colore disegnato come `Flex` vuoto (combo colore di Border / Font / Decoration): ora `display: block !important` sul campione.
+- **Etichette 80 px**: la regola generica dei dialoghi a cornice fissa limitava ogni `.gc-dialog-label` a 80 px; Hyperlink (colonna etichette da 100 px) la supera con una regola più specifica.
+- **Tabelle del tab Mask** (Pattern Example e Keyword List): erano elenchi filtrati dal testo del pattern; il riferimento mostra sempre le due tabelle complete (intestazione Name/Pattern e Keyword/Explanation, righe da 17 px, doppia riga per le voci lunghe). Ora `MaskTable` + dati in `mask-tab-data.ts` (testi trascritti dall'interfaccia in esecuzione; la risorsa `maskExamples.idCard` diventa «Id Card» come nel riferimento).
+
+### Format Cells — prima / dopo (differenza in pixel della cornice 678×577 a 1440×800, DPR 1)
+
+| Scheda | Prima | Dopo | Note |
+|---|---|---|---|
+| Number | 0.77 % (9 voci su 12 visibili) | 0.58 % | 12 voci visibili; focus senza anello sulla voce attiva |
+| Alignment | 1.30 % | 1.33 % | invariata (scarti di 0.5 px già registrati) |
+| Font | 3.14 % | 1.55 % | voci da 28 px a passo 30, «Strikethrough» a (7,272), gruppo Preview 346×96 |
+| Border | 3.25 % | 1.97 % | gruppi Presets / Line / Radius / angoli ad arco / catena blu / icone di «Apply to» 16 px; testi entro 1 px (restano 2 px sulle etichette dei tre gruppi) |
+| Fill | 4.44 % | 0.73 % | tavolozza a passo 18 (era 21), testo dei pulsanti a 3 px dal bordo |
+| Cell Button | 1.34 % | 0.35 % (1.85 % con un pulsante aggiunto) | barra Add / Delete / ▲ / ▼ con icone nostre, riquadri 132×377 e 490×377, campi a 24 px |
+| Padding | 4.55 % | 1.31 % | gruppo Label 286×383, riquadri di allineamento 26×29 con icona nostra, anteprima 270×160 |
+| Decoration | 4.39 % | 1.68 % | tabella icone 620×204 con colonne 300/101/101/100 |
+| Protection | 0.32 % | 0.30 % | invariata (la casella è alta 19 px come il contenitore del riferimento) |
+| Mask | 7.18 % | 4.60 % | scarto residuo = testo delle due tabelle (il riferimento le disegna su canvas con un altro carattere) |
+
+Controlli condivisi: la casella a 14×14 px con margine di 1 px dentro il controllo da 16 (prima disegnata a 16×16), segno più sottile; tutti i dialoghi senza anello di focus colorato sui pulsanti/combo (`.ant-btn:focus-visible`).
+
+### Altri dialoghi (interni)
+
+| Dialogo | Riferimento | Prima | Dopo |
+|---|---|---|---|
+| Data Validation (Settings) | gruppo a riga, Allow 250×24 a (24,130.7), Ignore Blank a (285,136.7) | gruppo con bordo, campi a 149 px, anello di focus blu, differenza 2.35 % | testi e campi entro 1 px; 0.78 %; le schede Input Message / Error Alert / Highlight Style hanno etichetta a riga e campi posizionati (400×24, 406×156, 240/250×24, 256×156) |
+| Hyperlink | colonna etichette 100 px, campi 240×24, Reset 82×24 | etichette +4…+13 px, campi 330 px, swatch bianchi, 7.21 % | testi entro 1 px; i swatch mostrano i colori del tema (hyperlink / followedHyperlink) |
+| Name Manager | barra pulsanti 102/70/60×26 a y=50, tabella 582×242 con intestazione grigia e riga verde | tabella senza intestazione con elenco vuoto, pulsanti 44×24 | pulsanti, filtro (150×24 a x=426), tabella e intestazione (30 px, testo 13 px in grassetto verde, pulsante filtro 18 px) a 1 px; 3.57 % |
+| Insert Function | casella di ricerca 510×30 con lente, elenchi 250×272 con righe da 24 px a passo 26 | elenchi con righe bordate a passo 25 | geometria del riferimento (testi di descrizione delle funzioni restano le nostre) |
+| Go To | etichetta (14,45), elenco 304×176, campo (14,258) | elenco 144 px | geometria del riferimento; 0.62 % |
+| Zoom | gruppo a riga, radio a passo 24 | gruppo con bordo, passo 22 | gruppo a riga, passo 24 |
+| Protect Sheet | elenco dei permessi in un riquadro 244×382 | elenco senza riquadro | riquadro a x=17 y=99, caselle a x=24 passo 20 (differenza 5.24 % → vedi tabella finale) |
+| Sort | barra 26 px con icone, tabella 760×284 con intestazione chiara | pulsanti 24 px, intestazione in grassetto | barra e tabella a misura |
+| Page Setup | cornice 564×551.66 su ogni scheda | 506 px di larghezza, altezza per scheda | cornice fissa nuova (`pageSetupDialog` in `dialog-frame-sizes.ts`); gli interni delle quattro schede non sono riallineati |
+
+### Prove Playwright (apps/designer-compare, `DESIGNER_URL=http://127.0.0.1:6111`)
+
+| Spec | Prima (inizio tranche 4b) | Dopo |
+|---|---|---|
+| `format-cells-tabs.spec` | 33/53 | 49/53: restano «Padding tab writes cellPadding…» (scheda Padding), «Cell Button dialog fields…», «Cell Button command click…» e «family + style + size write like the trial», tutte prove con valori attesi che confliggono con le prove unitarie misurate sul riferimento (vedi Differenze residue) |
+| `precision.spec` Format Cells | 0.562 % su 0.5 % | vedi tabella finale |
+
+### Scelte e deroghe (tranche 4b)
+
+- **Posizioni in linea (`at()`)**: i controlli delle schede Format Cells posizionate a pixel portano `style={at(left, top, w, h)}` invece di classi CSS per ciascuno: i numeri misurati stanno accanto al controllo che posizionano.
+- **Cell Button**: il campo di testo «Image Src» resta nel DOM (un'origine digitata o incollata continua a funzionare) ma non è disegnato, perché il riferimento mostra solo «Select File».
+- **Colore dei campioni «BackColor» / «Hover BackColor»** nella scheda Cell Button: bianco e `#d3d3d3` finché il valore è vuoto (solo visualizzazione).
+- **Colori di Hyperlink**: `defaultPickerColor` legge `currentTheme().getColor('hyperlink' | 'followedHyperlink')` dall'API pubblica; il valore scritto resta vuoto (come prima) finché l'utente non sceglie.
+- **Locator delle prove Playwright** (solo locator, nessuna soglia, tolleranza o valore atteso toccati): `pickCombo` in `helpers.ts` guida anche le combo Ant Design (`[role=combobox]` + `[data-dialog-combo-options] [role=option]`); `format-cells-tabs.spec` cerca il pulsante del colore (`button[role=combobox]`), la tavolozza (`.gc-num-palette`), lo stile del motivo (`.gc-fill-patstyle button[role=combobox]`, `[role=option]`) e le caselle di Protection (`.ant-checkbox`).

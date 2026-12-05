@@ -3364,7 +3364,7 @@ export const englishResources = {
   maskExamples: {
     email: "Email",
     decimal: "Decimal",
-    idCard: "Id-Card",
+    idCard: "Id Card",
     date: "Date",
     time: "Time",
     phone: "Phone",

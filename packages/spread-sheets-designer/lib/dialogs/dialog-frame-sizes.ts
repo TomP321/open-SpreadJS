@@ -2,6 +2,7 @@
  * reference fixes; every other template sizes itself from its content. Measured on the reference at DPR 1. */
 const FRAME_SIZES: ReadonlyMap<string, readonly [number, number?]> = new Map([
   ['formatDialogTemplate', [678, 576.66]],
+  ['pageSetupDialog', [564, 551.66]],
   // Create PivotTable from a range (from a data table the reference grows to 338x366.7).
   ['insertPivotTableDialogTemplate', [338, 258.66]],
   ['tabColorDialog', [338, 361.66]],

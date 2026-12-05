@@ -1,16 +1,11 @@
-import React, { useState, type FC } from 'react';
-import { Button, theme } from 'antd';
-import { FormatInput as Input } from './FormatInput.tsx';
-import { FormatSelect as Select } from './FormatSelect.tsx';
-import { FormatCheck as Check } from './FormatCheck.tsx';
-import { FormatSpinner as Spinner } from './FormatSpinner.tsx';
+import { useState, type FC } from 'react';
+import { theme } from 'antd';
 import { FormatOptionList } from './FormatOptionList.tsx';
 import { useFormatDialogContext } from './format-dialog-context.ts';
-import { T } from './t.ts';
-import { Label } from './FormatLabel.tsx';
-import { IMAGE_TYPES, BUTTON_COMMANDS, BUTTON_DEFAULTS } from './cell-button-data.ts';
-import { Field } from './FormatField.tsx';
-import { ColorField } from './FormatColorField.tsx';
+import { BUTTON_DEFAULTS } from './cell-button-data.ts';
+import { CellButtonToolbar } from './CellButtonToolbar.tsx';
+import { CellButtonDetail } from './CellButtonDetail.tsx';
+import { at } from './at.ts';
 
 export const CellButtonTab: FC = () => {
   const { data, designer, update } = useFormatDialogContext();
@@ -51,52 +46,22 @@ export const CellButtonTab: FC = () => {
     const next = [...buttons]; [next[index], next[target]] = [next[target], next[index]];
     update('cellButtons', next); setSelected(target);
   };
-  const commands = BUTTON_COMMANDS;
-  const fileInput = React.useRef<HTMLInputElement>(null);
   return (
     <div className="gc-format-buttons-layout">
-      <div className="gc-format-buttons-toolbar">
-        <Button size="small" tabIndex={0} data-dialog-default-enter className="gc-format-button-add" onClick={() => { update('cellButtons', [...buttons, { ...BUTTON_DEFAULTS, ...(data.cellButtonDraft ?? {}) }]); update('cellButtonDraft', undefined); setSelected(buttons.length); }}>{T('add', 'Add')}</Button>
-        {/* TASK 146 (format-cells tab "Cell Button" disabled Delete/Move): the trial keeps these
-         * toolbar buttons plain enabled <button>s (dimming is styling only); the click is a no-op without a button. */}
-        <Button size="small" className={`gc-format-button-delete${button ? '' : ' disable'}`} onClick={() => { if (!raw) return; update('cellButtons', buttons.filter((_, i) => i !== index)); setSelected(Math.max(0, index - 1)); }}>{T('delete', 'Delete')}</Button>
-        <Button size="small" className={button ? '' : ' disable'} aria-label={T('moveUp', 'Move Up')} onClick={() => move(-1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 1.5 10.5 8.5h-9z" fill="currentColor" /></svg></Button>
-        <Button size="small" className={button ? '' : ' disable'} aria-label={T('moveDown', 'Move Down')} onClick={() => move(1)}><svg width="12" height="10" viewBox="0 0 12 10" aria-hidden="true"><path d="M6 8.5 1.5 1.5h9z" fill="currentColor" /></svg></Button>
+      <CellButtonToolbar hasButton={!!button}
+        onAdd={() => { update('cellButtons', [...buttons, { ...BUTTON_DEFAULTS, ...(data.cellButtonDraft ?? {}) }]); update('cellButtonDraft', undefined); setSelected(buttons.length); }}
+        onDelete={() => { if (!raw) return; update('cellButtons', buttons.filter((_, i) => i !== index)); setSelected(Math.max(0, index - 1)); }}
+        onMove={move} />
+      <div className="gc-cb-list-box" style={at(0, 36, 132, 377)}>
+        <FormatOptionList className="gc-format-buttons-list" height={token.controlHeight * 8}
+          options={buttons.map((_, i) => ({ key: String(i), label: `Cell Button ${i}`, selected: i === index }))}
+          onSelect={(key) => setSelected(Number(key))} />
       </div>
-      <FormatOptionList className="gc-format-buttons-list" height={token.controlHeight * 8}
-        options={buttons.map((_, i) => ({ key: String(i), label: `Cell Button ${i}`, selected: i === index }))}
-        onSelect={(key) => setSelected(Number(key))} />
-      <div className="gc-format-buttons-detail">
-        {button && <>
-          {/* TASK 146: the trial keeps the editor in the DOM but invisible until a button is selected
-           * (visibility:hidden keeps the a11y controls addressable, like its clipped canvas panel);
-           * with no buttons the panel shows empty on both sides. */}
-          <div className={`gc-format-buttons-column${raw ? '' : ' gc-format-buttons-column-hidden'}`}>
-            <Check text={T('enable', 'Enable')} checked={button.enabled !== false} onChange={(value) => edit('enabled', value)} />
-            <Check text={T('useButtonStyle', 'UseButtonStyle')} checked={!!button.useButtonStyle} onChange={(value) => edit('useButtonStyle', value)} />
-            <Field label={T('position2', 'Position')}><Select className="gc-format-button-position" aria-label={T('position2', 'Position')} value={String(button.position ?? '')} onChange={(v) => edit('position', v === '' ? '' : Number(v))} items={[{ text: '', value: '' }, { text: T('left', 'Left'), value: '0' }, { text: T('right', 'Right'), value: '1' }]} /></Field>
-            <Field label={T('width', 'Width')}><Spinner className="gc-format-button-width" value={Number(button.width ?? 0)} onChange={(v) => edit('width', v)} ariaLabel={T('width', 'Width')} /></Field>
-            <Field label={T('caption', 'Caption')}><Input className="gc-format-button-caption-text" aria-label={T('caption', 'Caption')} value={button.caption} onChange={(v) => edit('caption', v)} /></Field>
-            <Field label={T('backColor', 'BackColor')}><ColorField className="gc-format-button-backcolor" value={button.buttonBackColor} onChange={(v) => edit('buttonBackColor', v)} label={T('backColor', 'BackColor')} designer={designer} /></Field>
-            <Field label={T('hoverBackColor', 'Hover BackColor')}><ColorField className="gc-format-button-hovercolor" value={button.hoverBackColor} onChange={(v) => edit('hoverBackColor', v)} label={T('hoverBackColor', 'Hover BackColor')} designer={designer} /></Field>
-            <Field label={T('imageType', 'Image Type')}><Select className="gc-format-button-imagetype" aria-label={T('imageType', 'Image Type')} value={Number(button.imageType)} onChange={(v) => edit('imageType', Number(v))} items={IMAGE_TYPES.map((item) => ({ text: item.text, value: String(item.value) }))} /></Field>
-            <Field label={T('visibility', 'Visibility')}><Select className="gc-format-button-visibility" aria-label={T('visibility', 'Visibility')} value={Number(button.visibility)} onChange={(v) => edit('visibility', Number(v))} items={[{ text: T('always', 'Always'), value: '0' }, { text: T('onSelected', 'On Selection'), value: '1' }, { text: T('onEditing', 'On Edit'), value: '2' }]} /></Field>
-            <Field label={T('command', 'Command')}><Select className="gc-format-button-command" aria-label={T('command', 'Command')} value={String(button.command ?? 'none')} onChange={(v) => edit('command', v)} items={commands.map((name) => ({ text: name, value: name }))} /></Field>
-          </div>
-          <div className={`gc-format-buttons-column${raw ? '' : ' gc-format-buttons-column-hidden'}`}>
-            <Field label={T('imageSrc', 'Image Src')}><span className="gc-format-button-src-row"><Input className={`gc-format-button-imagesrc${raw ? '' : ' gc-format-button-imagesrc-empty'}`} value={button.imageSrc} onChange={(v) => edit('imageSrc', v)} />
-              {/* TASK 146: the trial exposes a named "Select File" button; its file input carries
-               * role="none" in the accessibility tree (battery control kind `none`). */}
-              <Button size="small" htmlType="button" className="gc-format-button-select-file" onClick={() => fileInput.current?.click()}>{T('selectFile', 'Select File')}</Button>
-              <input ref={fileInput} className="gc-format-button-file" type="file" role="none" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => edit('imageSrc', String(reader.result ?? '')); reader.readAsDataURL(file); }} /></span></Field>
-            <Field label={T('captionAlign', 'CaptionAlign')}><Select className="gc-format-button-captionalign" aria-label={T('captionAlign', 'CaptionAlign')} value={Number(button.captionAlign)} onChange={(v) => edit('captionAlign', Number(v))} items={[{ text: T('left', 'Left'), value: '0' }, { text: T('right', 'Right'), value: '1' }]} /></Field>
-            <Field label={T('imageWidth', 'ImageWidth')}><Spinner className="gc-format-button-imagewidth" value={Number(button.imageWidth ?? 0)} onChange={(v) => edit('imageWidth', v)} ariaLabel={T('imageWidth', 'ImageWidth')} /></Field>
-            <Field label={T('imageHeight', 'ImageHeight')}><Spinner className="gc-format-button-imageheight" value={Number(button.imageHeight ?? 0)} onChange={(v) => edit('imageHeight', v)} ariaLabel={T('imageHeight', 'ImageHeight')} /></Field>
-            <Label text={T('preview2', 'Preview')} />
-            <div className="gc-format-button-preview" aria-label={T('preview2', 'Preview')}><span className={`gc-format-button-draw${button.useButtonStyle ? ' gc-format-button-draw-style' : ''}`}>{String(button.imageSrc) && Number(button.imageType) === 1 ? '🖼' : ''}{String(button.caption ?? '')}</span></div>
-          </div>
-        </>}
-      </div>
+      <div className="gc-cb-detail-box" style={at(142, 36, 490, 377)} />
+      {/* TASK 146: the trial keeps the editor in the DOM but invisible until a button is selected
+       * (visibility:hidden keeps the a11y controls addressable, like its clipped canvas panel);
+       * with no buttons the panel shows empty on both sides. */}
+      {button && <CellButtonDetail button={button} designer={designer} hidden={!raw} edit={edit} />}
     </div>
   );
 };

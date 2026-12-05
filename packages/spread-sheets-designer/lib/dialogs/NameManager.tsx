@@ -59,7 +59,7 @@ export const NameManager: FC<NameManagerProps> = ({ designer, data, update }) =>
       </Flex>
     </Flex>
     <NameManagerTable label={caption('nameManager', 'Name Manager')} entries={visible} columns={columns}
-      showHeader={entries.length > 0} selected={selected?.id} sort={sort}
+      showHeader selected={selected?.id} sort={sort}
       onSort={(key) => update('sort', { key, direction: sort?.key === key && sort.direction === 1 ? -1 : 1 })}
       onSelect={(id) => update('selected', id)} onEdit={(id) => designer.showNewName(id)} />
   </Flex>;

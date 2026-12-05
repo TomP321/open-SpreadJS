@@ -11,7 +11,7 @@ export const PreviewTextCanvas: FC = () => {
     const ctx = canvas?.getContext('2d');
     if (!ctx) return;
     ctx.clearRect(0, 0, 160, 70);
-    ctx.font = '15px "Times New Roman", serif';
+    ctx.font = '15px Calibri, "Segoe UI", Arial, sans-serif';
     ctx.fillStyle = '#000000';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
