@@ -1,6 +1,11 @@
 import type { IListGroupItemData } from "./list.ts";
 import type { IDesignerCommandContext } from "./command-context.ts";
 
+/**
+ * Tipo di controllo associato al comando nel ribbon. Accetta anche stringhe personalizzate; non tutti i tipi hanno un renderer dedicato.
+ * @example
+ * const type: CommandType = 'button';
+ */
 export type CommandType =
   | "button"
   | "dropdown"
@@ -19,6 +24,11 @@ export type CommandType =
   | "listContent"
   | string;
 
+/**
+ * Descrive un tasto con i relativi modificatori opzionali per configurare una scorciatoia.
+ * @example
+ * const shortcut: IActivationKey = { key: 's', ctrlKey: true };
+ */
 export interface IActivationKey {
   key: string;
   altKey?: boolean;
@@ -27,6 +37,11 @@ export interface IActivationKey {
   metaKey?: boolean;
 }
 
+/**
+ * Definisce un comando identificato da commandName, con metadati UI, callback di esecuzione e calcolo dello stato.
+ * @example
+ * const command: ICommand = { commandName: 'writeCell', text: 'Scrivi', type: 'button' };
+ */
 export interface ICommand {
   title?: string;
   text?: string;
@@ -82,6 +97,11 @@ export interface ICommand {
   undoable?: boolean;
 }
 
+/**
+ * Stato di un comando calcolato rispetto al workbook, usato per testo, valore, abilitazione e selezione del controllo.
+ * @example
+ * const state: CommandState = { enabled: true, checked: false };
+ */
 export interface CommandState {
   text?: string;
   value?: unknown;
@@ -96,4 +116,9 @@ export interface CommandState {
   color?: string;
 }
 
+/**
+ * Mappa di comandi indicizzata per identificativo, da passare in IDesignerConfig.commandMap.
+ * @example
+ * const commandMap: CommandMap = { writeCell: { commandName: 'writeCell' } };
+ */
 export type CommandMap = Record<string, ICommand>;

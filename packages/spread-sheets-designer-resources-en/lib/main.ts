@@ -1,5 +1,13 @@
 import { englishResources, setResources } from '@mescius/spread-sheets-designer';
 
+/**
+ * Catalogo delle etichette inglesi del Designer, condiviso con il Designer stesso.
+ * L'import del pacchetto registra le risorse nel catalogo comune; eseguilo prima
+ * di creare l'editor. Il catalogo non è una copia: trattalo in sola lettura.
+ * @example
+ * import { resources } from '@opensheets/spread-sheets-designer-resources-en';
+ * console.log(resources.ribbon.home.bold); // Bold
+ */
 export const resources = englishResources;
 
 setResources(resources);

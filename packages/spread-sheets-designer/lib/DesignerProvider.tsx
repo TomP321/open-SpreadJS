@@ -2,18 +2,24 @@ import type { FC, ReactNode } from 'react';
 import type { Designer } from './designer.ts';
 import { DesignerContext } from './store.ts';
 
-/** Props for sharing an existing imperative Designer instance with React descendants. */
+/**
+ * Props per condividere un Designer imperativo già creato con i componenti React.
+ * @example
+ * const props: DesignerProviderProps = { designer };
+ */
 export interface DesignerProviderProps {
-  /** The initialized instance, owned and disposed by the caller. */
+  /** Istanza inizializzata, posseduta e distrutta dal chiamante. */
   designer: Designer;
-  /** Components that need programmatic access to this Designer. */
+  /** Componenti che devono accedere a questo Designer. */
   children?: ReactNode;
 }
 
 /**
- * Shares an existing Designer instance within a React subtree.
- * This provider neither creates nor disposes the Designer or its workbook.
- * Nested providers scope consumers to the nearest instance.
+ * Condivide un Designer esistente in un sottoalbero React.
+ * Non crea né distrugge il Designer o il workbook; i provider annidati
+ * espongono ai componenti l'istanza del provider più vicino.
+ * @param {DesignerProviderProps} props - Istanza da condividere e componenti figli.
+ * @returns {ReactNode} - Figli con accesso al contesto.
  * @example
  * <DesignerProvider designer={designer}><DesignerActions /></DesignerProvider>
  */

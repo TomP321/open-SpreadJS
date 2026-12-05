@@ -2,9 +2,11 @@ import { createContext, useContext, useSyncExternalStore } from 'react';
 import type { DesignerApi as Designer } from './designer-api.ts';
 
 /**
- * Shared context for an existing Designer instance (null outside a provider).
- * Prefer DesignerProvider to supply it and useDesignerControls to consume it;
- * the underlying value also carries internal UI state.
+ * Contesto condiviso per un'istanza Designer esistente (null fuori dal provider).
+ * Usa DesignerProvider per valorizzarlo e useDesignerControls per accedere ai
+ * controlli pubblici: il valore del context contiene anche lo stato interno.
+ * @example
+ * const designer = useContext(DesignerContext);
  */
 export const DesignerContext = createContext<Designer | null>(null);
 
@@ -16,9 +18,9 @@ export function useDesigner(): Designer {
 }
 
 /**
- * Subscribes to Designer UI invalidation within the nearest DesignerProvider.
- * @returns A monotonically increasing UI revision for that instance.
- * @throws If called outside a DesignerProvider or DesignerContext.
+ * Sottoscrive il componente agli aggiornamenti della UI del Designer più vicino.
+ * @returns {number} - Contatore di revisione crescente dell'istanza.
+ * @throws se chiamato fuori da DesignerProvider o DesignerContext valorizzato.
  * @example
  * useDesignerVersion();
  * const controls = useDesignerControls();

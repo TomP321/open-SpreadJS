@@ -1,7 +1,7 @@
 /**
- * Consumer theme for the Designer's Ant Design UI.
- * Accepts an Ant Design `ThemeConfig` structurally without exposing its
- * types as dependencies of the Designer's public declarations.
+ * Configurazione del tema Ant Design per l'interfaccia del Designer.
+ * Accetta la struttura di `ThemeConfig` senza importare i tipi del peer
+ * nelle dichiarazioni pubbliche della libreria.
  * @example
  * designer.setConfigProviderTheme({ token: { fontSize: 16 } });
  */

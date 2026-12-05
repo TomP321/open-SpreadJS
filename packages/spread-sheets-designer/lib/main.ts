@@ -11,9 +11,29 @@ if (globalGC && globalGC !== GC) installDesigner(globalGC);
 const sheets = sheetsNamespace(GC);
 if (!sheets.DesignerResources) sheets.DesignerResources = englishResources;
 
+/**
+ * Namespace del core condiviso, con il Designer registrato nel namespace Sheets.
+ * @example
+ * const workbook = new GC.Spread.Sheets.Workbook();
+ */
 export { GC };
+/**
+ * Namespace del core condiviso che contiene il foglio di calcolo e i servizi comuni.
+ * @example
+ * console.log(Spread === GC.Spread);
+ */
 export { Spread } from '@mescius/spread-sheets';
+/**
+ * Namespace dei dati del core condiviso, senza creare una seconda istanza del core.
+ * @example
+ * console.log(Data === GC.Data);
+ */
 export { Data } from '@mescius/spread-sheets';
+/**
+ * Namespace delle tabelle pivot del core condiviso, senza creare una seconda istanza del core.
+ * @example
+ * console.log(Pivot === GC.Pivot);
+ */
 export { Pivot } from '@mescius/spread-sheets';
 export { Designer };
 export type { DesignerConfigProviderTheme } from './config-provider-theme.ts';
@@ -24,6 +44,11 @@ export { TemplateNames };
 export { findControl };
 export { getActiveDesigner };
 export { installDesigner };
+/**
+ * Identificativi degli eventi da usare con Designer.bind e Designer.unbind.
+ * @example
+ * designer.bind(Events.FileLoaded, () => console.log('Operazione completata'));
+ */
 export const Events = DesignerEventsClass;
 export { englishResources };
 export type { CommandType } from './types.ts';

@@ -272,6 +272,16 @@ export {
   showMessageBox,
 } from "./designer-registry.ts";
 
+/**
+ * Editor imperativo di fogli di calcolo con ribbon, dialoghi e workbook ospitato.
+ * Crealo in un contenitore DOM esistente e distruggilo quando smonti il componente che lo possiede.
+ * @example
+ * const designer = new Designer('designer-host');
+ * await designer.waitForDefaultTemplateLoaded();
+ * designer.getWorkbook().getActiveSheet().setValue(0, 0, 'Ciao');
+ * // Prima di rimuovere il contenitore:
+ * designer.destroy();
+ */
 export class Designer implements DesignerApi {
   readonly gc: GCRoot;
   readonly host: HTMLElement;
@@ -335,6 +345,14 @@ export class Designer implements DesignerApi {
   private initialized: Promise<void>;
   private resolveInitialized!: () => void;
 
+  /**
+   * Monta l’editor e inizializza workbook, comandi e template integrati.
+   * @param {HTMLDivElement | string} host - Div esistente o suo id nel DOM.
+   * @param {IDesignerConfig | undefined} [config] - Override da fondere con la configurazione predefinita.
+   * @param {unknown} [spread] - Workbook esistente da ospitare senza crearne uno nuovo.
+   * @param {Record<string, unknown> | undefined} [spreadOptions] - Opzioni del costruttore del workbook, se non ne fornisci uno.
+   * @throws se il contenitore non viene trovato o il costruttore del workbook non è disponibile.
+   */
   constructor(
     host: HTMLDivElement | string,
     config?: IDesignerConfig,
@@ -386,19 +404,44 @@ export class Designer implements DesignerApi {
   }
 
   /* public API ------------------------------------------------------------ */
+  /**
+   * Accede al workbook ospitato.
+   * @returns {Workbook} - Workbook corrente; a runtime dopo destroy restituisce undefined,
+   * nonostante la firma pubblica non nullable. Non usare un’istanza distrutta.
+   */
   getWorkbook(): Workbook {
     return this.workbook;
   }
+  /**
+   * Sostituisce il riferimento al workbook, ricollega il suo contenitore e sottoscrive gli eventi.
+   * @param {Workbook} spread - Workbook da mostrare.
+   * @remarks Non distrugge il workbook precedente né modifica la responsabilità di distruzione stabilita alla creazione.
+   */
   setWorkbook(spread: Workbook): void {
     designerSetWorkbook(this, spread);
   }
+  /**
+   * Legge i dati applicativi locali all’istanza.
+   * @param {string} key - Chiave passata in precedenza a setData.
+   * @returns {unknown} - Valore memorizzato, o undefined se la chiave manca.
+   */
   getData(key: string): unknown {
     return this.data.get(key);
   }
+  /**
+   * Memorizza dati locali all’istanza e pianifica un aggiornamento della UI.
+   * @param {string} key - Chiave dei dati.
+   * @param {unknown} value - Valore memorizzato senza copiarlo.
+   */
   setData(key: string, value: unknown): void {
     this.data.set(key, value);
     this.invalidate();
   }
+  /**
+   * Legge o seleziona la scheda del ribbon; quando imposti un id riapre il ribbon e chiude il menu File.
+   * @param {string | undefined} [ribbonTabId] - id della scheda da attivare.
+   * @returns {string} - id della scheda attiva.
+   */
   activeRibbonTab(ribbonTabId?: string): string {
     if (ribbonTabId !== undefined) {
       this.activeTab = ribbonTabId;
@@ -408,28 +451,61 @@ export class Designer implements DesignerApi {
     }
     return this.activeTab;
   }
+  /**
+   * @returns {IDesignerConfig} - configurazione corrente dell'istanza (non una copia).
+   */
   getConfig(): IDesignerConfig {
     return this.config;
   }
+  /**
+   * Ricostruisce la configurazione a partire dai default, sostituendo gli array e fondendo le mappe.
+   * Se la scheda attiva viene rimossa, seleziona la prima scheda principale disponibile.
+   * @param {IDesignerConfig} config - override da applicare ai default, non alla configurazione precedente.
+   * @example
+   * designer.setConfig({ ribbon: [{ id: 'custom', text: 'Azioni', buttonGroups: [] }] });
+   */
   setConfig(config: IDesignerConfig): void {
     designerSetConfig(this, config);
   }
+  /** Pianifica un aggiornamento raggruppato della UI al prossimo frame di animazione. */
   refresh(): void {
     this.invalidate();
   }
+  /**
+   * Rilascia la root della UI, la registrazione attiva e le sottoscrizioni agli eventi.
+   * Distrugge il workbook se il Designer è stato creato senza un workbook fornito dal chiamante.
+   * Puoi chiamarlo più volte; non riutilizzare l’istanza dopo la distruzione.
+   */
   destroy(): void {
     designerDestroy(this);
   }
+  /**
+   * Attende la registrazione dei template integrati.
+   * @returns {Promise<void>} - Promise risolta dopo l’inizializzazione dei template.
+   * Non garantisce che il browser abbia già disegnato la UI React.
+   */
   waitForDefaultTemplateLoaded(): Promise<void> {
     return this.initialized;
   }
 
+  /**
+   * Registra una callback sul bus degli eventi condiviso dai Designer.
+   * @param {string} type - Nome da Events oppure nome personalizzato.
+   * @param {DesignerEventHandler | undefined} [fn] - Callback; registrare più volte la stessa funzione per lo stesso nome è idempotente.
+   * @remarks Gli eventi possono provenire da un altro Designer; controlla il campo designer del payload.
+   */
   bind(type: string, fn?: DesignerEventHandler): void {
     designerBind(this, type, fn);
   }
+  /**
+   * Rimuove una callback dal bus degli eventi condiviso.
+   * @param {string} type - Nome dell’evento.
+   * @param {DesignerEventHandler | undefined} [fn] - Callback da rimuovere; se omessa elimina tutte le callback per quel nome.
+   */
   unbind(type: string, fn?: DesignerEventHandler): void {
     designerUnbind(this, type, fn);
   }
+  /** Rimuove dal bus condiviso le callback registrate da questa istanza. */
   unbindAll(): void {
     designerUnbindAll(this);
   }
@@ -438,11 +514,27 @@ export class Designer implements DesignerApi {
   }
 
   /* command system -------------------------------------------------------- */
+  /**
+   * Cerca un comando nella configurazione, con fallback al catalogo standard.
+   * @param {string | undefined} [commandName] - identificativo; omettilo per leggere tutta la mappa corrente.
+   * @returns {ICommand | Record<string, ICommand> | undefined} - comando, mappa o undefined se il nome non è trovato.
+   * @example
+   * const command = designer.getCommand(CommandNames.FontWeight);
+   */
   getCommand(
     commandName?: string,
   ): ICommand | Record<string, ICommand> | undefined {
     return designerGetCommand(this, commandName);
   }
+  /**
+   * Esegue un comando tramite il dispatcher del Designer, aggiornando anche l'elenco dei comandi recenti.
+   * @param {string} commandName - identificativo da CommandNames o dalla mappa personalizzata.
+   * @param {string | undefined} [propertyName] - proprietà associata al controllo.
+   * @param {unknown} [value] - valore da inoltrare alla callback del comando.
+   * @returns {boolean} - true se il comando è gestito (anche quando apre un dialogo); false se non riconosciuto o se la callback fallisce.
+   * @example
+   * designer.executeCommand(CommandNames.FontWeight, 'fontWeight', true);
+   */
   executeCommand(
     commandName: string,
     propertyName?: string,
@@ -469,9 +561,19 @@ export class Designer implements DesignerApi {
   executeSpecial(name: string, value: unknown, propertyName?: string): boolean {
     return executeDesignerSpecial(this, name, value, propertyName);
   }
+  /**
+   * Calcola lo stato dal workbook e dalla callback getState personalizzata, se presente.
+   * @param {string} commandName - identificativo del comando.
+   * @returns {CommandState} - stato calcolato per la UI corrente.
+   */
   getCommandState(commandName: string): CommandState {
     return computeCommandState(this, commandName);
   }
+  /**
+   * Memorizza un override sul comando, se presente, e richiede un aggiornamento della UI.
+   * @param {string} commandName - identificativo del comando.
+   * @param {CommandState} state - stato da memorizzare.
+   */
   setCommandState(commandName: string, state: CommandState): void {
     designerSetCommandState(this, commandName, state);
   }
@@ -482,11 +584,18 @@ export class Designer implements DesignerApi {
   private bindWorkbookEvents(): void {
     bindDesignerWorkbookEvents(this);
   }
+  /**
+   * Sottoscrive gli aggiornamenti della UI, non le singole modifiche del workbook.
+   * @param {() => void} callback - Richiamata dopo il cambio della versione.
+   * @returns {() => void} - Funzione per annullare la sottoscrizione.
+   */
   subscribe = (callback: () => void): (() => void) => {
     this.subscribers.add(callback);
     return () => this.subscribers.delete(callback);
   };
+  /** @returns {number} - Contatore di versione usato dalle sottoscrizioni allo store della UI. */
   getVersion = (): number => this.version;
+  /** Richiede un aggiornamento raggruppato della UI; ignorato dopo la distruzione. */
   invalidate(): void {
     designerInvalidate(this);
   }
@@ -1370,11 +1479,12 @@ export class Designer implements DesignerApi {
     return getTemplate(name);
   }
   /**
-   * Applies the consumer's Ant Design theme to the Designer's independent React root.
-   * Used when no effective consumer ConfigProvider theme is supplied by the React
-   * wrapper. Omit it to restore Ant Design defaults in the standalone Designer.
-   * Does not change workbook formatting or the legacy theme returned by `getTheme()`.
-   * @param theme Accepts an Ant Design ThemeConfig, including token and component overrides.
+   * Applica il tema Ant Design del consumer alla root React indipendente del Designer.
+   * Si usa quando il wrapper React non fornisce un tema effettivo dal ConfigProvider.
+   * Omettilo per ripristinare i default di Ant Design nel Designer imperativo.
+   * Non modifica il workbook né il tema storico restituito da getTheme.
+   * @param {DesignerConfigProviderTheme | undefined} [theme] - Tema, incluse personalizzazioni di token e componenti.
+   * @returns {void}
    * @example
    * designer.setConfigProviderTheme({ token: { fontSize: 16 } });
    */
@@ -1384,10 +1494,11 @@ export class Designer implements DesignerApi {
     this.renderApp();
   }
   /**
-   * Synchronizes the effective theme of the React consumer across the independent root.
-   * A defined consumer theme takes precedence over setConfigProviderTheme.
-   * Passing undefined releases the override and restores the imperative theme or Ant Design defaults.
-   * @param theme Effective consumer ConfigProvider configuration.
+   * Sincronizza il tema effettivo del consumer React con la root indipendente.
+   * Se definito, prevale su setConfigProviderTheme.
+   * Con undefined ripristina il tema imperativo o i default di Ant Design.
+   * @param {DesignerConfigProviderTheme | undefined} [theme] - Configurazione effettiva del ConfigProvider.
+   * @returns {void}
    */
   setConsumerConfigProviderTheme(theme?: DesignerConfigProviderTheme): void {
     if (this.disposed) return;
@@ -1398,11 +1509,14 @@ export class Designer implements DesignerApi {
     designerRenderApp(this, this.consumerConfigProviderTheme ?? this.configProviderTheme);
   }
   /**
-   * Merges historical theme keys; null resets them to their historical defaults.
-   * @remarks ITheme values remain available via getTheme and explicit host CSS
-   * variables for custom extensions. None of these keys drives Ant Design UI
-   * tokens; use ConfigProvider or setConfigProviderTheme for Designer appearance.
-   * @param theme Partial historical theme, or null to reset.
+   * Fonde le chiavi storiche del tema; null le riporta ai valori predefiniti.
+   * @remarks I valori ITheme restano disponibili tramite getTheme e le variabili
+   * CSS esplicite sul contenitore per le estensioni. Non controllano i token UI:
+   * per lo stile del Designer usa ConfigProvider o setConfigProviderTheme.
+   * @param {Partial<ITheme> | null} theme - Tema storico parziale o null per il reset.
+   * @returns {void}
+   * @example
+   * designer.setTheme({ colorForeground: '#123456' });
    */
   setTheme(theme: Partial<ITheme> | null): void {
     this.theme = theme ? { ...this.theme, ...theme } : { ...defaultTheme };
@@ -1410,8 +1524,11 @@ export class Designer implements DesignerApi {
     this.invalidate();
   }
   /**
-   * Returns a shallow copy of the historical theme state, not resolved Ant Design tokens.
-   * @remarks Consumer ConfigProvider and imperative ConfigProvider updates leave this state unchanged.
+   * Legge i valori storici del tema, non i token risolti di Ant Design.
+   * @remarks Gli aggiornamenti del ConfigProvider non alterano questi valori.
+   * @returns {ITheme} - Copia superficiale del tema storico.
+   * @example
+   * console.log(designer.getTheme().colorForeground);
    */
   getTheme(): ITheme {
     return { ...this.theme };
@@ -1421,15 +1538,31 @@ export class Designer implements DesignerApi {
   }
 
   /* file operations ------------------------------------------------------- */
+  /**
+   * Reimposta il workbook corrente a un unico foglio vuoto ed emette FileLoaded.
+   * Non chiede conferma; per una conferma interattiva usa il menu File.
+   */
   newWorkbook(): void {
     newWorkbook(this);
   }
+  /**
+   * Apre un file del workbook oppure, senza argomento, apre il selettore dei file.
+   * @param {File | undefined} [file] - File JSON o SJS del workbook. Le estensioni Excel e CSV
+   * avviano il percorso di importazione interattivo, che richiede l’add-on I/O.
+   * @returns {Promise<void>} - Promise dell’operazione sul file fornito; se apre il selettore
+   * non attende la scelta dell’utente. Gli errori sono segnalati tramite eventi e UI.
+   */
   async openFile(file?: File): Promise<void> {
     await openFile(this, file);
   }
+  /**
+   * Scarica il JSON del workbook corrente ed emette FileLoaded.
+   * @param {boolean} [asNew] - true usa il nome file della copia anziché quello predefinito.
+   */
   saveFile(asNew = false): void {
     saveFile(this, asNew);
   }
+  /** Scarica il JSON del workbook con nome workbook-copy.ssjson. */
   saveAs(): void {
     saveFile(this, true);
   }
@@ -1440,11 +1573,25 @@ export class Designer implements DesignerApi {
   }
 }
 
+/**
+ * Recupera il Designer registrato più di recente.
+ * @returns {Designer | undefined} - Istanza attiva, o undefined se nessuna è registrata.
+ * Distruggendola svuoti il riferimento attivo senza ripristinare un’istanza precedente.
+ * @example
+ * getActiveDesigner()?.refresh();
+ */
 export function getActiveDesigner(): Designer | undefined {
   // The registry exposes the structural DesignerApi to avoid a class dependency.
   // The constructor registers the concrete instance returned by this public accessor.
   return getActive() as Designer | undefined;
 }
+/**
+ * Cerca il Designer attivo per contenitore (non è un registro di tutti gli editor montati).
+ * @param {HTMLElement | string} host - Elemento contenitore o suo id nel DOM.
+ * @returns {Designer | undefined} - Designer attivo se il contenitore corrisponde, altrimenti undefined.
+ * @example
+ * const designer = findControl('designer-host');
+ */
 export function findControl(host: HTMLElement | string): Designer | undefined {
   const element =
     typeof host === "string" ? document.getElementById(host) : host;

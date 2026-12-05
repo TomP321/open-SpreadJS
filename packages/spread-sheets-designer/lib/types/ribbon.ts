@@ -1,5 +1,10 @@
 import type { ICommand } from "./command.ts";
 
+/**
+ * Nodo del ribbon che raggruppa riferimenti a comandi o altri nodi; può definire menu e separatori.
+ * @example
+ * const group: ICommandGroup = { commands: ['fontWeight'] };
+ */
 export interface ICommandGroup {
   commands?: (string | ICommandGroup)[];
   children?: (ICommandGroup | string)[];
@@ -18,6 +23,11 @@ export interface ICommandGroup {
   visibleWhen?: string;
 }
 
+/**
+ * Gruppo di controlli di una scheda del ribbon, con etichetta e nodo commandGroup.
+ * @example
+ * const group: IButtonGroup = { label: 'Testo', commandGroup: { commands: ['fontWeight'] } };
+ */
 export interface IButtonGroup {
   class?: string;
   label?: string;
@@ -32,6 +42,11 @@ export interface IButtonGroup {
   visibleWhen?: string;
 }
 
+/**
+ * Scheda del ribbon identificata da id, con titolo e gruppi; contextual distingue le schede contestuali.
+ * @example
+ * const panel: IRibbonPanel = { id: 'custom', text: 'Azioni', buttonGroups: [] };
+ */
 export interface IRibbonPanel {
   id: string;
   text: string;
@@ -45,6 +60,11 @@ export interface IRibbonPanel {
   active?: boolean;
 }
 
+/**
+ * Configurazione della barra con elenco delle schede e altezza opzionale in pixel.
+ * @example
+ * const ribbon: IRibbonPanelConfig = { panels: [], ribbonHeight: 50 };
+ */
 export interface IRibbonPanelConfig {
   panels: IRibbonPanel[];
   ribbonHeight?: number;

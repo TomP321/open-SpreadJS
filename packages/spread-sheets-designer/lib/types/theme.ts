@@ -1,8 +1,11 @@
 /**
- * Historical Designer theme values accepted by setTheme and returned by getTheme.
- * @remarks All keys retain their stored values and explicit host CSS overrides
- * for custom extensions. They no longer restyle the Ant Design UI; use the
- * consumer ConfigProvider or setConfigProviderTheme instead.
+ * Valori storici del tema del Designer, accettati da setTheme e restituiti da getTheme.
+ * @remarks I valori rimangono disponibili per le estensioni personalizzate,
+ * anche come override CSS espliciti sul contenitore. Per lo stile dei controlli
+ * Ant Design usa invece ConfigProvider o setConfigProviderTheme.
+ * @example
+ * const legacyTheme: ITheme = { colorForeground: '#123456' };
+ * designer.setTheme(legacyTheme);
  */
 export interface ITheme {
   colorForeground?: string;

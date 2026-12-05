@@ -1,7 +1,9 @@
 /**
- * English UI resources transcribed from the running v19 designer.
- * Consumers may merge their own strings through setResources; nested objects
- * are merged recursively and `${res.path}` placeholders are resolved lazily.
+ * Catalogo delle etichette inglesi usato come base per la UI del Designer.
+ * Puoi aggiungere risorse con setResources: gli oggetti annidati vengono
+ * fusi ricorsivamente e i segnaposto `${res.path}` risolti al momento dell'uso.
+ * @example
+ * console.log(englishResources.ribbon.home.bold); // Bold
  */
 export const englishResources = {
   title: "OpenSheets Designer",

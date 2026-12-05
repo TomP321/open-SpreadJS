@@ -14,9 +14,20 @@ const base: IDesignerConfig = {
   quickAccessBar: [],
 };
 
-/** Public mutable default config, matching the trial's tab ids, order and nesting. */
+/**
+ * Configurazione standard del Designer, con ribbon completo, comandi e pannelli.
+ * È un oggetto condiviso e mutabile: passa le personalizzazioni al costruttore
+ * o a setConfig per non modificare i default delle altre istanze.
+ * @example
+ * const config = { ...DefaultConfig, quickAccessBar: [] };
+ */
 export const DefaultConfig: IDesignerConfig = base;
 
+/**
+ * Configurazione compatta con ribbon di 50 pixel e i gruppi essenziali di Home.
+ * @example
+ * const designer = new Designer('designer-host', ToolBarModeConfig);
+ */
 export const ToolBarModeConfig: IDesignerConfig = {
   ...base,
   ribbon: { panels: toolbarTabs, ribbonHeight: 50 },

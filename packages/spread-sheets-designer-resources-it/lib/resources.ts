@@ -1,15 +1,15 @@
 /**
- * Italian UI resources for the OpenSheets Designer.
+ * Catalogo italiano originale delle etichette del ribbon, dei comandi e dei dialoghi.
+ * Riprende le chiavi e la struttura di `englishResources`, con la terminologia
+ * italiana dei fogli di calcolo (Inserisci, Layout di pagina, Formule, Dati).
+ * Conserva i segnaposto `${res.path}`, i nomi propri e i termini invariati come
+ * Max, Min, Zoom, File e Home. Trattalo in sola lettura.
  *
- * Our own translation of the `englishResources` tree (same keys, same nesting),
- * using the terminology of the Italian Microsoft Excel UI (Home, Inserisci,
- * Layout di pagina, Formule, Dati, Revisione, Visualizza, Impostazioni, ...).
- * `${res.path}` placeholders are kept verbatim; proper names, product names and
- * formula function names (SUM-style tokens like Max/Min, Zoom, File, Home) are
- * left as-is, mirroring how the Italian Office localisation handles them.
- *
- * Assembled from the English key tree + per-subtree translation tables
- * (TASK 87); regenerate with .probe/t87/assemble-it.mjs when EN keys change.
+ * Catalogo assemblato dalle chiavi inglesi e dalle tabelle di traduzione
+ * (TASK 87); aggiornalo con .probe/t87/assemble-it.mjs al cambio delle chiavi EN.
+ * @example
+ * import { italianResources } from '@opensheets/spread-sheets-designer-resources-it';
+ * console.log(italianResources.formatDialog.title); // Formato celle
  */
 export const italianResources = {
   title: 'OpenSheets Designer',

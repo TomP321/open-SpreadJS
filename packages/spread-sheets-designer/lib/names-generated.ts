@@ -1,6 +1,12 @@
 // Generated from the public designer runtime API surface (names and string values).
 // These are the API contract, not implementation source.
 
+/**
+ * Catalogo degli identificativi dei comandi, da usare nella configurazione e nel dispatch.
+ * La presenza di un nome non garantisce che il comando sia implementato.
+ * @example
+ * designer.executeCommand(CommandNames.FontWeight);
+ */
 export class CommandNames {
   static PictureAltText: string = "pictureAltText";
   static Ratings: string = "ratings";
@@ -1197,6 +1203,11 @@ export class CommandNames {
   static ShowScenarioPanel: string = "showScenarioPanel";
 }
 
+/**
+ * Identificativi stabili per cercare i template; la presenza di un nome non garantisce che il template sia implementato.
+ * @example
+ * const template = getTemplate(TemplateNames.FormatDialogTemplate);
+ */
 export class TemplateNames {
   static BarcodeDialogTemplate: string = "barcodeDialogTemplate";
   static MoveChartDialogTemplate: string = "moveChartDialogTemplate";

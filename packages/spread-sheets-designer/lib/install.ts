@@ -15,12 +15,30 @@ import { getActive, registerTemplate, getTemplate, showDialog, closeDialog, show
 import { sheetsNamespace, designerCore, type GCRoot } from './core-internals.ts';
 import { Designer, findControl } from './designer.ts';
 
+/**
+ * Identificativi degli eventi condivisi per inizializzazione e operazioni su file.
+ * Usali con Designer.bind: il payload contiene il Designer di origine.
+ * @example
+ * designer.bind(Events.DesignerResetDone, () => console.log("Pronto"));
+ */
 export class DesignerEventsClass {
+  /** Inizio di un'operazione su file; il payload include designer e fileName. */
   static FileLoading = 'FileLoading';
+  /** Fine di un'operazione su file; in caso di fallimento il payload può contenere un errore. */
   static FileLoaded = 'FileLoaded';
+  /** Inizializzazione e template pronti; il payload include designer. */
   static DesignerResetDone = 'DesignerResetDone';
 }
 
+/**
+ * Registra costruttori, costanti e funzioni del Designer sul namespace del core.
+ * L’import del pacchetto li registra automaticamente; usa la funzione per una registrazione esplicita.
+ * @param {GCRoot | undefined} [gc] - Namespace di destinazione; omettilo per usare il core condiviso.
+ * @returns {GCRoot} - Lo stesso oggetto core con il namespace Sheets.Designer registrato.
+ * @throws se manca il namespace Sheets del core.
+ * @example
+ * installDesigner(GC);
+ */
 export function installDesigner(gc?: GCRoot): GCRoot {
   const target = gc ?? designerCore();
   if (!target?.Spread?.Sheets) throw new Error('GC.Spread.Sheets is required to install the Designer');

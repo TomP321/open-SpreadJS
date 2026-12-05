@@ -1,3 +1,8 @@
+/**
+ * Metadati comuni di un nodo dichiarativo del dialogo; ogni renderer interpreta i propri campi aggiuntivi.
+ * @example
+ * const option: IComponentBaseOption = { className: "edit-name" };
+ */
 export interface IComponentBaseOption {
   id?: string;
   className?: string;
@@ -7,11 +12,24 @@ export interface IComponentBaseOption {
   [key: string]: unknown;
 }
 
+/**
+ * Metadati con percorso opzionale di binding ai dati e indicazione di mutua esclusione.
+ * @remarks Il renderer generico non implementa la mutua esclusione tramite mutexWith;
+ * i radio button condividono un bindingPath e distinguono le opzioni per valore.
+ * @example
+ * const option: IBindingComponentBaseOption = { bindingPath: "name" };
+ */
 export interface IBindingComponentBaseOption extends IComponentBaseOption {
   bindingPath?: string;
   mutexWith?: string;
 }
 
+/**
+ * Metadati delle azioni nel footer: conferma/annullamento, callback personalizzata e stato legato alla scheda attiva.
+ * Per un pulsante Ok o Cancel, il dialogo esegue la rispettiva operazione di chiusura.
+ * @example
+ * const button: IComponentDialogButtonOption = { text: "Applica", buttonType: "Ok" };
+ */
 export interface IComponentDialogButtonOption {
   text: string;
   buttonType?: "Ok" | "Cancel";
@@ -36,6 +54,12 @@ export interface IComponentDialogButtonOption {
   bindingPath?: string;
 }
 
+/**
+ * Definizione di un dialogo da registrare con registerTemplate, con albero dei controlli e azioni opzionali nel footer.
+ * Il dialogo è modale salvo modal impostato a false. Se ometti buttons vengono aggiunti OK e Annulla.
+ * @example
+ * const template: IDialogTemplate = { templateName: "editName", content: [{ type: "TextEditor", bindingPath: "name" }] };
+ */
 export interface IDialogTemplate {
   templateName: string;
   title?: string;
@@ -50,6 +74,12 @@ export interface IDialogTemplate {
   resizable?: boolean;
 }
 
+/**
+ * Nodo nell’albero del contenuto del dialogo. type seleziona il renderer, bindingPath identifica un valore
+ * nei dati in modifica (usa il punto per i campi annidati). I campi aggiuntivi dipendono dal renderer.
+ * @example
+ * const editor: IComponentRenderType = { type: "TextEditor", bindingPath: "name", placeholder: "Nome" };
+ */
 export interface IComponentRenderType extends IComponentBaseOption {
   type: string;
   bindingPath?: string;
@@ -68,6 +98,12 @@ export interface IComponentRenderType extends IComponentBaseOption {
   [key: string]: unknown;
 }
 
+/**
+ * Descrive un riferimento a un template per nome, con dati e anteprima opzionali.
+ * @remarks È un tipo di metadati: non registra né renderizza il template.
+ * @example
+ * const config: ITemplateConfig = { name: "editName", data: { name: "Ada" } };
+ */
 export interface ITemplateConfig {
   name: string;
   data?: string | object;
