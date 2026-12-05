@@ -26,7 +26,19 @@ Branch `align/docsD`. Perimetro vincolante (risposta 2026-12-05 01:55): aree STD
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
   - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi di dati): worksheet.ts 1.471 righe, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518.
-- [ ] README del core.
+- [x] README del core: rifinitura del README già tradotto nella traccia `docs` (commit `fb8851c1`), confrontato con tofu/bento/guacamole; stile delle caratteristiche, istruzioni per i peer e caricamento dell’add-on I/O, mantenendo struttura, esempio principale e migrazione. Nessuna modifica a codice, tipi o test. Baseline consolidata: core 315 file/6.877 test passati + 1 skip preesistente; Designer 202/1.451; compat 4/255.
+
+  - Esito: mantenuto il titolo `# spread-sheets`, il testo italiano e la struttura già allineata, senza GIF; uniformate le caratteristiche allo stile bento e chiariti installazione, condivisione del core e import per side effect dell’add-on I/O. Contratto verificato in `lib/namespace.ts` e nel README dell’add-on; quick start e migrazione named import conservati (tradotto il solo messaggio di errore nell’esempio). Nessun sorgente, tipo, test o configurazione toccato; nessuna nuova eccezione.
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test prima e dopo.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test prima e dopo.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry, nessun server avviato.
+  - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi di dati): worksheet.ts 1.471 righe, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518. Catalogo enum invariato (3.979 righe).
 
 ## AGT-02 — ripasso italiano
 - [ ] Skill consumer del core.
