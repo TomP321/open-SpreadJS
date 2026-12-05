@@ -25,9 +25,9 @@ function materialize(raw: unknown): Expression {
 }
 
 /**
- * Parse formula text into Expression nodes using the active calculation language.
- * @param useR1C1 Choose R1C1 syntax instead of A1 syntax.
- * @remarks baseRow and baseColumn are currently ignored; this does not evaluate the formula.
+ * Analizza il testo della formula in nodi Expression usando la lingua di calcolo attiva.
+ * @param {boolean} [useR1C1] - Sceglie la sintassi R1C1 anziché A1.
+ * @remarks baseRow e baseColumn sono attualmente ignorati; la formula non viene valutata.
  */
 export function formulaToExpression(
   context: object,

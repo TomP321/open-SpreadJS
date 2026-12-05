@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect documentation for the public expression, calculation and custom function APIs. */
+/** Raccoglie la documentazione delle API pubbliche di espressione, calcolo e funzioni personalizzate. */
 export function calcContractDocs(): Map<string, string> {
   const docs = new Map<string, string>();
   const groups = {

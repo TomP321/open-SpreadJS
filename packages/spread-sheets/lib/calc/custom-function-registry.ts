@@ -4,8 +4,8 @@ import { type BuiltinFunction, builtinList, getBuiltin } from './evaluate.ts';
 const globalFunctions = new Map<string, Function>();
 
 /**
- * Register or replace a function for all workbooks using a case-insensitive name.
- * @returns The supplied function instance. Already parsed cell formulas retain earlier bindings until rebuilt.
+ * Registra o sostituisce una funzione per tutti i workbook con un nome che non distingue maiuscole e minuscole.
+ * @returns {Function} - L'istanza della funzione fornita. Le formule delle celle già analizzate mantengono i binding precedenti fino alla ricostruzione.
  */
 export function defineGlobalCustomFunction(name: string, fn: Function): Function {
   globalFunctions.set(name.toUpperCase(), fn);
@@ -35,10 +35,10 @@ function builtinAdapter(builtIn: BuiltinFunction): Function {
 }
 
 /**
- * Find a custom function first, then a built-in adapter, ignoring name case.
- * With no name (or an empty name), return both registries as a list.
- * @returns Function, list, or undefined for an unknown name.
- * @remarks Built-in adapters expose metadata; direct evaluate calls lack a spreadsheet evaluation context.
+ * Cerca prima una funzione personalizzata, poi un adapter di una funzione integrata, senza distinguere maiuscole e minuscole.
+ * In assenza di nome (o con nome vuoto), restituisce entrambi i registri come lista.
+ * @returns {Function | Function[] | undefined} - Funzione, lista, o undefined per un nome sconosciuto.
+ * @remarks Gli adapter delle funzioni integrate espongono i metadati; le chiamate dirette a evaluate non hanno un contesto di valutazione del foglio.
  */
 export function findGlobalFunction(name?: string): Function | Function[] | undefined {
   if (!name) return [...builtinList().map(builtinAdapter), ...globalFunctions.values()];
@@ -52,8 +52,8 @@ function builtinAdapterIfBuiltin(name: string): Function | undefined {
 }
 
 /**
- * Remove one custom registration (case-insensitive), or clear the custom registry
- * when no name is supplied. Built-ins remain; rebuild formulas to discard cached bindings.
+ * Rimuove una registrazione personalizzata (senza distinzione tra maiuscole e minuscole) o svuota il registro
+ * se non viene fornito un nome. Le funzioni integrate restano; ricostruisci le formule per eliminare i binding in cache.
  */
 export function removeGlobalFunction(name?: string): void {
   if (!name) globalFunctions.clear();

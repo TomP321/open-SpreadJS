@@ -10,9 +10,9 @@ export type NamedCellTemplate = {
 };
 
 /**
- * Workbook registry of reusable cell formatting, validation and state descriptors.
- * Adding a template does not change any cells; apply it to a worksheet range by name.
- * @remarks Cell state descriptors are stored but are not applied to target cells yet.
+ * Registro del workbook dei descrittori riutilizzabili di formattazione, validazione e stato delle celle.
+ * Aggiungere un template non modifica alcuna cella; applicalo per nome a un intervallo del foglio.
+ * @remarks Parziale: i descrittori di stato delle celle sono memorizzati, ma non ancora applicati alle celle di destinazione.
  * @example
  * const templates = workbook.namedCellTemplates;
  * templates.createFromCell('Amount', sheet, 0, 0);
@@ -21,26 +21,26 @@ export type NamedCellTemplate = {
 export class NamedCellTemplatesManager {
   private templates = new Map<string, NamedCellTemplate>();
 
-  /** Stores a cloned descriptor under a name, replacing any entry with that name. */
+  /** Memorizza una copia del descrittore con un nome, sostituendo l'eventuale voce omonima. */
   add(name: string, template: NamedCellTemplate): void {
     this.templates.set(name, { ...clone(template), name });
   }
-  /** Returns a copy of the named descriptor, or null if absent. */
+  /** Restituisce una copia del descrittore indicato, oppure null se assente. */
   get(name: string): NamedCellTemplate | null {
     const template = this.templates.get(name);
     return template ? clone(template) : null;
   }
-  /** Returns copies of the registered descriptors in insertion order. */
+  /** Restituisce copie dei descrittori registrati in ordine di inserimento. */
   all(): NamedCellTemplate[] { return [...this.templates.values()].map(template => clone(template)); }
   has(name: string): boolean { return this.templates.has(name); }
-  /** Removes the named entry and returns a copy of it, or null if absent. */
+  /** Rimuove la voce indicata e ne restituisce una copia, oppure null se assente. */
   remove(name: string): NamedCellTemplate | null {
     const template = this.get(name);
     this.templates.delete(name);
     return template;
   }
   clear(): void { this.templates.clear(); }
-  /** Captures formatting, matching rules, serializable validation and state at a zero-based cell; false opts out of each category. Does not capture the value or formula. */
+  /** Acquisisce formattazione, regole corrispondenti, validazione serializzabile e stato di una cella con indici a partire da zero; false esclude la rispettiva categoria. Non acquisisce il valore o la formula. */
   createFromCell(name: string, sheet: Worksheet, row: number, col: number, options: {
     style?: boolean; conditionalFormat?: boolean; dataValidation?: boolean; cellState?: boolean;
   } = {}): void {

@@ -48,12 +48,12 @@ function formatRange(
 }
 
 /**
- * Format a zero-based Range as a reference fragment, absolute by default.
- * @param baseRow Zero-based origin for R1C1 formatting.
- * @param baseCol Zero-based origin for R1C1 formatting.
- * @param rangeReferenceRelative Bit mask of relative endpoints (zero means all absolute).
- * @remarks Does not prefix a sheet name or equals sign. R1C1 currently subtracts
- * the origin even for absolute components; use a zero origin for those components.
+ * Formatta un Range con indici a partire da zero come frammento di riferimento, assoluto di default.
+ * @param {number} [baseRow] - Riga di origine a partire da zero per la formattazione R1C1.
+ * @param {number} [baseCol] - Colonna di origine a partire da zero per la formattazione R1C1.
+ * @param {number} [rangeReferenceRelative] - Maschera di bit degli estremi relativi (zero indica tutti assoluti).
+ * @remarks Non antepone il nome del foglio né il segno di uguale. R1C1 attualmente sottrae
+ * l'origine anche per le componenti assolute; usa un'origine a zero per queste componenti.
  */
 export function rangeToFormula(
   range: Range,
@@ -66,9 +66,9 @@ export function rangeToFormula(
 }
 
 /**
- * Join range reference fragments with commas, applying the same origin and
- * relative mask to every range. Shares the R1C1 limitations of rangeToFormula.
- * @returns Reference text, or an empty string for an empty list.
+ * Unisce con virgole i frammenti di riferimento degli intervalli, applicando la stessa origine e
+ * maschera relativa a ogni intervallo. Ha gli stessi limiti R1C1 di rangeToFormula.
+ * @returns {string} - Testo dei riferimenti, o stringa vuota se la lista è vuota.
  */
 export function rangesToFormula(
   ranges: Range[],

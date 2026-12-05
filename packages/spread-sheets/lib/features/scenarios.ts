@@ -8,9 +8,9 @@ import { scenarioManagerScenariosJSON, scenarioManagerAdditionalJSON, scenarioMa
 import { scenarioManagerFromJSON } from './scenario-json-read.ts';
 
 /**
- * Workbook-level what-if value overrides with first-write base-value tracking.
- * Only one scenario can capture direct value writes at a time; formula writes are not captured.
- * @remarks ScenarioChanging and ScenarioChanged are not emitted by the manager.
+ * Override dei valori a livello di workbook per simulazioni what-if, con memorizzazione del valore di base alla prima scrittura.
+ * Un solo scenario alla volta può acquisire le scritture dirette dei valori; le scritture delle formule non vengono acquisite.
+ * @remarks ScenarioChanging e ScenarioChanged non sono emessi dal manager.
  * @example
  * const manager = workbook.scenarioManager;
  * manager.set({ name: 'Alternative', overrides: [] });
@@ -31,48 +31,48 @@ export class ScenarioManager {
 
   constructor(private workbook: Workbook) {}
 
-  /** Returns snapshots of materialized scenarios in creation order; new unactivated definitions are omitted. */
+  /** Restituisce copie degli scenari materializzati in ordine di creazione; le nuove definizioni non attivate sono omesse. */
   all(): IScenario[] {
     return [...this.runtime.values()].map((scenario) => this.publicScenario(scenario));
   }
 
-  /** Returns a snapshot of a materialized scenario, or undefined. */
+  /** Restituisce una copia di uno scenario materializzato, oppure undefined. */
   get(name: string): IScenario | undefined {
     const scenario = this.runtime.get(name);
     return scenario ? this.publicScenario(scenario) : undefined;
   }
 
-  /** Returns a copy of the names applied or activated, not just the current capture target. */
+  /** Restituisce una copia dei nomi applicati o attivati, non solo lo scenario che sta acquisendo i valori. */
   getAppliedScenarios(): string[] {
     return [...this.applied];
   }
 
-  /** Returns first-captured original cell values grouped by sheet, with A1 references. Overlapping scenarios share the base entry. */
+  /** Restituisce i valori originali delle celle acquisiti per la prima volta, raggruppati per foglio, con riferimenti A1. Gli scenari sovrapposti condividono la voce di base. */
   getBaseValues(): IScenarioOverrides[] {
     return scenarioManagerGetBaseValues(this);
   }
 
-  /** Registers a new name (initial overrides are ignored), or replaces overrides of an already materialized scenario. Does not apply the values. */
+  /** Registra un nuovo nome (gli override iniziali sono ignorati) oppure sostituisce gli override di uno scenario già materializzato. Non applica i valori. */
   set(scenario: IScenario): void {
     scenarioManagerSet(this, scenario);
   }
 
-  /** Writes overrides from a materialized scenario, retaining original base values. Returns false for unknown or unactivated definitions. */
+  /** Scrive gli override di uno scenario materializzato, conservando i valori di base originali. Restituisce false per le definizioni sconosciute o non attivate. */
   apply(name: string): boolean {
     return scenarioManagerApply(this, name);
   }
 
-  /** Writes back base values and removes the named scenario from the applied list; omit the name to restore all applied scenarios. Definitions survive. */
+  /** Ripristina i valori di base e rimuove lo scenario indicato dalla lista degli applicati; ometti il nome per ripristinare tutti gli scenari applicati. Le definizioni restano. */
   restore(name?: string): void {
     scenarioManagerRestore(this, name);
   }
 
-  /** Removes a definition and its applied tracking, or all definitions when omitted. Does not restore worksheet values. */
+  /** Rimuove una definizione e il relativo tracciamento dell'applicazione, oppure tutte le definizioni se ometti il nome. Non ripristina i valori del foglio. */
   remove(name?: string): void {
     scenarioManagerRemove(this, name);
   }
 
-  /** Activates a known name for capture (materializing it if needed); null stops capture without restoring values. Returns false if already active or unknown. */
+  /** Attiva uno scenario noto per l'acquisizione (materializzandolo se necessario); null interrompe l'acquisizione senza ripristinare i valori. Restituisce false se già attivo o sconosciuto. */
   setActiveScenario(name: string | null): boolean {
     return scenarioManagerSetActiveScenario(this, name);
   }

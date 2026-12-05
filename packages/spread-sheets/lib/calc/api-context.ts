@@ -15,13 +15,13 @@ export function engineOf(context: unknown): CalcEngine | undefined {
 }
 
 /**
- * Evaluate formula text without writing it to a cell.
- * @param context Workbook or attached worksheet; a missing engine yields a CalcError.
- * @param baseRow Zero-based evaluation row, used for relative references and contextual functions.
- * @param baseColumn Zero-based evaluation column.
- * @param useR1C1 Parse R1C1 rather than A1 references; uses the active calculation language.
- * @param preserveArrayResult Return a two-dimensional value array instead of a scalar.
- * @returns Computed value or CalcError, not a promise.
+ * Valuta il testo di una formula senza scriverla in una cella.
+ * @param {object} context - Workbook o foglio collegato; in assenza di un motore restituisce un CalcError.
+ * @param {number | undefined} [baseRow] - Riga di valutazione a partire da zero, usata per riferimenti relativi e funzioni contestuali.
+ * @param {number | undefined} [baseColumn] - Colonna di valutazione a partire da zero.
+ * @param {boolean | undefined} [useR1C1] - Analizza riferimenti R1C1 anziché A1; usa la lingua di calcolo attiva.
+ * @param {boolean | undefined} [preserveArrayResult] - Restituisce una matrice bidimensionale di valori anziché uno scalare.
+ * @returns {unknown} - Valore calcolato o CalcError, non una Promise.
  */
 export function evaluateFormula(
   context: object,
@@ -37,10 +37,10 @@ export function evaluateFormula(
 }
 
 /**
- * Promise-based wrapper around immediate formula evaluation in A1 notation.
- * @param baseRow Zero-based evaluation row.
- * @param baseColumn Zero-based evaluation column.
- * @remarks Does not schedule background calculation or await asynchronous custom functions.
+ * Wrapper basato su Promise per la valutazione immediata di una formula in notazione A1.
+ * @param {number | undefined} [baseRow] - Riga di valutazione a partire da zero.
+ * @param {number | undefined} [baseColumn] - Colonna di valutazione a partire da zero.
+ * @remarks Non pianifica il calcolo in background né attende le funzioni personalizzate asincrone.
  */
 export function evaluateFormulaAsync(
   context: object,

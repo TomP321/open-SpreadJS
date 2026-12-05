@@ -1,6 +1,6 @@
 import { Function } from './custom-function.ts';
 
-/** Requested async evaluation schedule. @remarks Async scheduling is not implemented. */
+/** Modalità di pianificazione richiesta per la valutazione asincrona. @remarks Non implementato: la pianificazione asincrona non è disponibile. */
 export enum AsyncFunctionEvaluateMode {
   onRecalculation = 0,
   calculateOnce = 1,
@@ -8,8 +8,8 @@ export enum AsyncFunctionEvaluateMode {
 }
 
 /**
- * Holds the caller context and forwards results to a registered callback.
- * @remarks The formula evaluator does not wire asynchronous custom function execution.
+ * Conserva il contesto del chiamante e inoltra i risultati a una callback registrata.
+ * @remarks Non implementato: il valutatore delle formule non collega l'esecuzione delle funzioni personalizzate asincrone.
  */
 export class AsyncEvaluateContext {
   private callback?: (value: unknown) => void;
@@ -20,30 +20,30 @@ export class AsyncEvaluateContext {
   _setCallback(callback: (value: unknown) => void): void {
     this.callback = callback;
   }
-  /** Deliver the value to the current callback, or do nothing when none is registered. */
+  /** Inoltra il valore alla callback corrente, oppure non fa nulla se non è registrata. */
   setAsyncResult(value: unknown): void {
     this.callback?.(value);
   }
 }
 
 /**
- * Custom function base exposing hooks for asynchronous results.
- * @remarks Not implemented in formula evaluation: the core calls evaluate, not evaluateAsync.
+ * Classe base delle funzioni personalizzate che espone hook per risultati asincroni.
+ * @remarks Non implementato nella valutazione delle formule: il core chiama evaluate, non evaluateAsync.
  */
 export class AsyncFunction extends Function {
-  /** Pending-result placeholder (null by default); not consumed by the evaluator. */
+  /** Segnaposto per il risultato in attesa (null di default); non usato dal valutatore. */
   defaultValue(): unknown {
     return null;
   }
-  /** @remarks Override point only; not invoked by the core formula evaluator. */
+  /** @remarks Solo punto di override; non invocato dal valutatore delle formule del core. */
   evaluateAsync(_context: AsyncEvaluateContext, _args: unknown): unknown {
     return undefined;
   }
-  /** Requested scheduling mode; no scheduling is performed. */
+  /** Modalità di pianificazione richiesta; non viene eseguita alcuna pianificazione. */
   evaluateMode(): AsyncFunctionEvaluateMode {
     return AsyncFunctionEvaluateMode.onRecalculation;
   }
-  /** Requested interval; no interval timer is installed. */
+  /** Intervallo richiesto; non viene avviato alcun timer periodico. */
   interval(): number {
     return 0;
   }

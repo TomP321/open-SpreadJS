@@ -34,26 +34,26 @@ export const ErrorCodeValueMap: Record<string, number> = {
 };
 
 /**
- * Error value returned by formula evaluation, rather than a thrown JavaScript exception.
- * Convert to text for display or serialize the error literal and numeric identity.
+ * Valore di errore restituito dalla valutazione di una formula, anziché un'eccezione JavaScript.
+ * Convertilo in testo per visualizzarlo o serializza il letterale di errore e il suo identificativo numerico.
  */
 export class CalcError {
   error: string;
   constructor(error: string) {
     this.error = error;
   }
-  /** Wrap a literal without checking whether it is a known spreadsheet error code. */
+  /** Incapsula un letterale senza verificare che sia un codice di errore noto del foglio di calcolo. */
   static parse(value: string): CalcError {
     return new CalcError(value);
   }
   toString(): string {
     return this.error;
   }
-  /** Return an independent error object carrying the same literal. */
+  /** Restituisce un oggetto di errore indipendente con lo stesso letterale. */
   clone(): CalcError {
     return new CalcError(this.error);
   }
-  /** Serialize the literal and numeric code; unrecognized literals use code zero. */
+  /** Serializza il letterale e il codice numerico; i letterali non riconosciuti usano il codice zero. */
   toJSON(): { _calcError: string; _code: number } {
     return { _calcError: this.error, _code: ErrorCodeValueMap[this.error] ?? 0 };
   }

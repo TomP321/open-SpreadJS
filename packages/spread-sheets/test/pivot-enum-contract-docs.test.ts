@@ -23,8 +23,8 @@ it('publishes all pivot enum docs in their respective namespaces without changin
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(26);
   expect(documented.match(/\/\*\*/g)).toHaveLength(26);
-  expect(documented).toContain('date conditions do not have a dedicated evaluator');
-  expect(documented).toContain('Ratios do not set a percentage format');
+  expect(documented).toContain('le condizioni sulle date non hanno un valutatore dedicato');
+  expect(documented).toContain('I rapporti non impostano un formato percentuale');
   expect(documented).toContain('enum SubtotalsPosition {} enum SortType {}');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {

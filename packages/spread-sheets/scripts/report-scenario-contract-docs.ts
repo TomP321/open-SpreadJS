@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect the documentation of report templates, named cell templates and scenarios. */
+/** Raccoglie la documentazione dei template dei report, dei template di cella con nome e degli scenari. */
 export function reportScenarioContractDocs(): Map<string, string> {
   const sources = {
     'GC.Spread.Report.ReportSheet': 'report/report.ts',

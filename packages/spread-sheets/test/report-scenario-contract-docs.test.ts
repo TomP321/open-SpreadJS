@@ -10,9 +10,9 @@ it('publishes report, template and scenario documentation without changing the c
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(5);
   expect(documented.match(/\/\*\*/g)).toHaveLength(5);
-  expect(documented).toContain('worksheet generated from a reusable template');
-  expect(documented).toContain('Layout settings are preserved but report rendering with them is not implemented');
-  expect(documented).toContain('ScenarioChanging and ScenarioChanged are not emitted');
+  expect(documented).toContain('foglio generato da un template riutilizzabile');
+  expect(documented).toContain('le impostazioni del layout sono conservate ma la renderizzazione del report che le usa non è implementata');
+  expect(documented).toContain('ScenarioChanging e ScenarioChanged non sono emessi');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
     return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));

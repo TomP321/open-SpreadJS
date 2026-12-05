@@ -1,12 +1,12 @@
 import { type Worksheet } from '../worksheet.ts';
 
 /**
- * Adjust a numeric input cell by repeated writes until a dependent formula reaches the target.
- * @param changingRow Zero-based input row; changingColumn is also zero-based.
- * @param formulaRow Zero-based result row; formulaColumn is also zero-based.
- * @returns True on convergence or when a synchronous callback returns true.
- * @remarks Defaults to 200 iterations and tolerance 0.001. Writes remain on failure;
- * no rollback or undo transaction is provided. Promise callbacks are not awaited.
+ * Modifica ripetutamente il valore numerico di una cella di input finché una formula dipendente raggiunge il risultato desiderato.
+ * @param {number} changingRow - Riga di input a partire da zero; anche changingColumn parte da zero.
+ * @param {number} formulaRow - Riga del risultato a partire da zero; anche formulaColumn parte da zero.
+ * @returns {boolean | Promise<boolean>} - true in caso di convergenza o quando una callback sincrona restituisce true.
+ * @remarks Di default 200 iterazioni e tolleranza 0.001. In caso di insuccesso le scritture restano;
+ * non sono previsti rollback né transazioni di undo. Le callback che restituiscono Promise non vengono attese.
  */
 export function goalSeek(
   changingSheet: Worksheet,

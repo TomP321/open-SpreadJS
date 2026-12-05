@@ -32,7 +32,7 @@ export enum ViewArea {
 }
 }
 export namespace Pivot {
-/** Axis for placing the value-field grouping; use with dataPosition and a zero-based insertion index. */
+/** Asse su cui collocare il raggruppamento dei campi valore; usa dataPosition con un indice di inserimento a partire da zero. */
 export enum DataPosition {
 "row" = 0,
 "col" = 1,
@@ -40,7 +40,7 @@ export enum DataPosition {
 }
 }
 export namespace Pivot {
-/** Calendar bucket for a grouped source field. @remarks Partial: days, months, quarters and years are implemented; time-of-day units fall back to day buckets. */
+/** Unità di calendario per raggruppare un campo sorgente. @remarks Parziale: sono implementati giorni, mesi, trimestri e anni; le unità orarie vengono ricondotte ai giorni. */
 export enum DateGroupType {
 "seconds" = 0,
 "minutes" = 1,
@@ -52,7 +52,7 @@ export enum DateGroupType {
 }
 }
 export namespace Pivot {
-/** Calendar component for advanced date filter descriptors. @remarks Not implemented: the pivot filter evaluator does not interpret these components. */
+/** Componente del calendario per i descrittori dei filtri avanzati sulle date. @remarks Non implementato: il valutatore dei filtri pivot non interpreta questi componenti. */
 export enum PivotAdvancedDateFilterBy {
 "month" = 1,
 "quarter" = 2,
@@ -60,7 +60,7 @@ export enum PivotAdvancedDateFilterBy {
 }
 }
 export namespace Pivot {
-/** Comparison of pivot item labels. Numeric-looking labels compare numerically; prefix/suffix checks are case-sensitive. @remarks Partial: inclusive greater/less comparisons are reversed in the current evaluator. */
+/** Confronto delle etichette degli elementi pivot. Le etichette numeriche sono confrontate come numeri; i controlli di prefisso e suffisso distinguono maiuscole e minuscole. @remarks Parziale: nel valutatore attuale i confronti maggiore o uguale e minore o uguale sono invertiti. */
 export enum PivotCaptionFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -79,7 +79,7 @@ export enum PivotCaptionFilterOperator {
 }
 }
 export namespace Pivot {
-/** Identifies a caption, date, aggregate-value or ranked-item filter payload. @remarks Partial: date-specific evaluation is not implemented. */
+/** Identifica i dati di un filtro per etichetta, data, valore aggregato o posizione in classifica. @remarks Parziale: la valutazione specifica delle date non è implementata. */
 export enum PivotConditionType {
 "caption" = 0,
 "date" = 1,
@@ -88,7 +88,7 @@ export enum PivotConditionType {
 }
 }
 export namespace Pivot {
-/** Type inferred from nonempty source values for cache storage, sorting and field placement; mixed values are classified as strings. */
+/** Tipo dedotto dai valori sorgente non vuoti per memorizzazione in cache, ordinamento e posizionamento dei campi; i valori di tipo misto sono classificati come stringhe. */
 export enum PivotDataType {
 "number" = 0,
 "string" = 1,
@@ -96,7 +96,7 @@ export enum PivotDataType {
 }
 }
 export namespace Pivot {
-/** Date comparison and calendar-window codes for pivot filters. @remarks Not implemented: date conditions do not have a dedicated evaluator. */
+/** Codici di confronto delle date e degli intervalli di calendario per i filtri pivot. @remarks Non implementato: le condizioni sulle date non hanno un valutatore dedicato. */
 export enum PivotDateFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -142,7 +142,7 @@ export enum PivotDateFilterOperator {
 }
 }
 export namespace Pivot {
-/** Transformation of displayed aggregate values. @remarks Partial: normal and percentages of total, row or column are implemented; other modes retain the raw aggregate. Ratios do not set a percentage format. */
+/** Trasformazione dei valori aggregati visualizzati. @remarks Parziale: sono implementati normal e le percentuali del totale, della riga o della colonna; le altre modalità mantengono l'aggregato originale. I rapporti non impostano un formato percentuale. */
 export enum PivotShowDataAs {
 "normal" = 0,
 "percentOfTotal" = 1,
@@ -162,7 +162,7 @@ export enum PivotShowDataAs {
 }
 }
 export namespace Pivot {
-/** Base item selection for a relative value transformation. @remarks Not implemented: the setting is stored but relative transformations are not evaluated. */
+/** Selezione dell'elemento di base per una trasformazione relativa del valore. @remarks Non implementato: l'impostazione viene memorizzata ma le trasformazioni relative non vengono calcolate. */
 export enum PivotShowDataAsBaseItemType {
 "item" = 0,
 "next" = 1,
@@ -170,21 +170,21 @@ export enum PivotShowDataAsBaseItemType {
 }
 }
 export namespace Pivot {
-/** Marks calculated and grouped source fields in getSourceFields; ordinary source columns have no fieldType. */
+/** Identifica i campi sorgente calcolati e raggruppati in getSourceFields; le normali colonne sorgente non hanno fieldType. */
 export enum PivotSourceFieldType {
 "isCalcField" = 0,
 "isGroupField" = 1,
 }
 }
 export namespace Pivot {
-/** Selects the highest or lowest ranked items by aggregate value. @remarks Partial: bottom ranking can select an excluded item when layout re-evaluates scores against already filtered rows. */
+/** Seleziona gli elementi con valore aggregato più alto o più basso. @remarks Parziale: la classifica dal basso può selezionare un elemento escluso quando il layout ricalcola i punteggi sulle righe già filtrate. */
 export enum PivotTop10FilterOperator {
 "top" = 1,
 "bottom" = -1,
 }
 }
 export namespace Pivot {
-/** Determines the number of items retained: rounded count, percentage of item count (rounded up), or percentage of aggregate sum. @remarks Partial: the sum cutoff is computed from descending scores even for bottom filters. */
+/** Determina quanti elementi mantenere: numero arrotondato, percentuale del numero di elementi (arrotondata per eccesso) o percentuale della somma aggregata. @remarks Parziale: la soglia della somma è calcolata sui punteggi in ordine decrescente anche per i filtri dal basso. */
 export enum PivotTop10FilterType {
 "count" = 0,
 "percent" = 1,
@@ -192,7 +192,7 @@ export enum PivotTop10FilterType {
 }
 }
 export namespace Pivot {
-/** Numeric aggregate comparison for value filters; between includes both bounds and null aggregates are excluded. */
+/** Confronto numerico degli aggregati per i filtri sui valori; between include entrambi gli estremi e gli aggregati null vengono esclusi. */
 export enum PivotValueFilterOperator {
 "equalsTo" = 0,
 "notEqualsTo" = 1,
@@ -205,7 +205,7 @@ export enum PivotValueFilterOperator {
 }
 }
 export namespace Pivot {
-/** Ordering of pivot items. Supply customSortList or customSortCallback for a custom order; the custom code alone falls back to ascending. */
+/** Ordinamento degli elementi pivot. Per un ordine personalizzato usa customSortList o customSortCallback; il solo codice custom ricade nell'ordine crescente. */
 export enum SortType {
 "asc" = 0,
 "desc" = 1,
@@ -213,7 +213,7 @@ export enum SortType {
 }
 }
 export namespace Pivot {
-/** Aggregate applied to a value field or dimension subtotal, including counts, numerical summaries and sample/population statistics. */
+/** Aggregazione applicata a un campo valore o al subtotale di una dimensione, inclusi conteggi, riepiloghi numerici e statistiche di campione o popolazione. */
 export enum SubtotalType {
 "average" = 0,
 "count" = 1,
@@ -292,7 +292,7 @@ export enum Key {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Controls whether calculated items contribute to aggregates; exclude also leaves calculated-item cells without a value. */
+/** Controlla se gli elementi calcolati contribuiscono agli aggregati; exclude lascia anche senza valore le celle degli elementi calcolati. */
 export enum CalcItemAggregation {
 "include" = 0,
 "exclude" = 1,
@@ -301,7 +301,7 @@ export enum CalcItemAggregation {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Order of report filter placement. @remarks Partial: the option is retained in JSON as pageOverThenDown, but does not change the layout. */
+/** Ordine di disposizione dei filtri del report. @remarks Parziale: l'opzione è conservata in JSON come pageOverThenDown, ma non cambia il layout. */
 export enum DisplayFields {
 "downThenOver" = 0,
 "overThenDown" = 1,
@@ -310,7 +310,7 @@ export enum DisplayFields {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Selects which row and column grand totals are emitted, or disables both. */
+/** Seleziona quali totali complessivi di riga e colonna generare, oppure li disabilita entrambi. */
 export enum GrandTotalPosition {
 "none" = 0,
 "row" = 1,
@@ -321,7 +321,7 @@ export enum GrandTotalPosition {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Row or column axis code for pivot area descriptors. @remarks Not implemented: the core does not use this enum for area matching. */
+/** Codice dell'asse di riga o colonna per i descrittori delle aree pivot. @remarks Non implementato: il core non usa questo enum per individuare le aree. */
 export enum PivotAreaAxisType {
 "row" = 0,
 "col" = 1,
@@ -330,7 +330,7 @@ export enum PivotAreaAxisType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Reference representation codes for pivot areas. @remarks Not implemented: no core operation switches between these modes. */
+/** Codici di rappresentazione dei riferimenti per le aree pivot. @remarks Non implementato: nessuna operazione del core distingue queste modalità. */
 export enum PivotAreaReference {
 "cellReference" = 0,
 "getPivotData" = 1,
@@ -339,7 +339,7 @@ export enum PivotAreaReference {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Region selector for pivot cell styles and area matching. @remarks Partial: button has no theme slot or dedicated matching rule; all, corner and topRight use the available report cell kinds. */
+/** Selettore della regione per gli stili delle celle pivot e l'individuazione delle aree. @remarks Parziale: button non ha uno slot del tema né una regola dedicata; all, corner e topRight usano i tipi di cella disponibili nel report. */
 export enum PivotAreaType {
 "all" = 0,
 "button" = 1,
@@ -350,7 +350,7 @@ export enum PivotAreaType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Stacked or flowing arrangement of the field panel; setting it switches the CSS layout class without rebuilding the panel. */
+/** Disposizione impilata o a flusso del pannello dei campi; impostandola si cambia la classe CSS del layout senza ricostruire il pannello. */
 export enum PivotPanelLayoutType {
 "stack" = 0,
 "flow" = 1,
@@ -359,7 +359,7 @@ export enum PivotPanelLayoutType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Bitmask of field list, field placement areas and saved-view list; combine flags with bitwise OR for sectionVisibility. */
+/** Maschera di bit per l'elenco dei campi, le aree di disposizione dei campi e l'elenco delle viste salvate; combina i flag con OR bit a bit per sectionVisibility. */
 export enum PivotPanelSection {
 "fields" = 1,
 "area" = 2,
@@ -369,7 +369,7 @@ export enum PivotPanelSection {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Role of a source field in a report: page filter, row grouping, column grouping or aggregated value. */
+/** Ruolo di un campo sorgente in un report: filtro di pagina, raggruppamento per riga, raggruppamento per colonna o valore aggregato. */
 export enum PivotTableFieldType {
 "filterField" = 0,
 "rowField" = 1,
@@ -380,7 +380,7 @@ export enum PivotTableFieldType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Structure of row labels in the report: shared compact column, outlined columns or tabular columns. */
+/** Struttura delle etichette di riga nel report: colonna compatta condivisa, colonne gerarchiche o colonne tabulari. */
 export enum PivotTableLayoutType {
 "compact" = 0,
 "outline" = 1,
@@ -390,7 +390,7 @@ export enum PivotTableLayoutType {
 }
 export namespace Spread {
 export namespace Pivot {
-/** Placement of dimension subtotal rows before or after their detail rows, or no subtotal rows. */
+/** Posizionamento delle righe di subtotale di una dimensione prima o dopo le righe di dettaglio, oppure nessun subtotale. */
 export enum SubtotalsPosition {
 "none" = 0,
 "top" = 1,
@@ -528,9 +528,9 @@ export enum RangeReferenceRelative {
 export namespace Spread {
 export namespace Sheets {
 /**
- * Workbook recalculation policy: manual defers dependent updates until calculate.
- * New formulas still evaluate themselves; leaving manual does not trigger a flush.
- * @remarks partial currently behaves like auto.
+ * Modalità di ricalcolo del workbook: manual rinvia gli aggiornamenti dipendenti fino a calculate.
+ * Le nuove formule vengono comunque valutate; uscire da manual non svuota la coda.
+ * @remarks partial attualmente si comporta come auto.
  */
 export enum CalculationMode {
 "auto" = 0,
@@ -542,9 +542,9 @@ export enum CalculationMode {
 export namespace Spread {
 export namespace Sheets {
 /**
- * Scope of Workbook.calculate: all recalculates stored formulas, rebuild also
- * reparses them and refreshes custom function bindings; minimal processes dirty work.
- * @remarks regular does not drain the dirty queue accumulated in manual mode.
+ * Ambito di Workbook.calculate: all ricalcola le formule memorizzate, rebuild inoltre
+ * le analizza di nuovo e aggiorna i binding delle funzioni personalizzate; minimal elabora il lavoro in attesa.
+ * @remarks regular non svuota la coda delle operazioni in attesa accumulata in modalità manual.
  */
 export enum CalculationType {
 "all" = 0,
