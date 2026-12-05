@@ -5,9 +5,9 @@ import { paginateAxes } from './page-axes.ts';
 import { appendPageModels } from './page-order.ts';
 
 /**
- * Computes page geometry from a worksheet's PrintInfo and current dimensions.
- * Call paginate() again after changing the sheet or its print settings.
- * Runtime-only helper; not part of the published declaration contract.
+ * Calcola la geometria delle pagine dal PrintInfo e dalle dimensioni correnti del foglio.
+ * Chiama di nuovo paginate() dopo aver modificato il foglio o le sue impostazioni di stampa.
+ * Helper disponibile solo a runtime; non fa parte del contratto delle dichiarazioni pubblicate.
  */
 export class WorksheetPaginator {
   private _sheet: Worksheet;
@@ -29,12 +29,12 @@ export class WorksheetPaginator {
   verticalZoomFactor(): number { return this._zoomV; }
   horizontalZoomFactor(): number { return this._zoomH; }
   pageCount(): number { return this._pages.length; }
-  /** Read a page by zero-based position, or undefined outside the computed range. */
+  /** Legge una pagina per posizione da zero, oppure undefined fuori dall’intervallo calcolato. */
   getPage(index: number): SheetPageInfo | undefined { return this._pages[index]; }
   /** @internal raw page models for the print document and print line. */
   _models(): PageModel[] { return this._raw; }
 
-  /** Rebuild the page list; a sheet without printable content produces no pages. */
+  /** Ricostruisce l’elenco delle pagine; un foglio senza contenuto stampabile non produce pagine. */
   paginate(): void {
     this._pages = [];
     this._raw = [];

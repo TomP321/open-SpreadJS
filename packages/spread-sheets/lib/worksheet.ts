@@ -107,17 +107,17 @@ export class Worksheet {
   /** The pivot table manager (`worksheet.pivotTables`), see `GC.Spread.Pivot`. */
   readonly pivotTables: PivotTableManager = new PivotTableManager(this);
   sparklineCells = new Map<string, Sparkline>();
-  /** Look up the classic chart at its zero-based storage key, or return null. */
+  /** Cerca il grafico classico per la sua chiave di memorizzazione con indici da zero, oppure restituisce null. */
   getSparkline(row: number, col: number): Sparkline | null { return getSparkline(this, row, col); }
-  /** Replace the classic chart at a zero-based destination using a Range or A1 source reference. Date ranges supplied as strings are ignored, and date-based spacing is not implemented. */
+  /** Sostituisce il grafico classico alla destinazione con indici da zero, usando un Range o un riferimento A1 come origine. Gli intervalli di date forniti come stringhe sono ignorati e la spaziatura basata sulle date non è implementata. */
   setSparkline(row: number, col: number, dataRange: Range | string, orientation: number, type: number, setting = new SparklineSetting(), dateRange?: Range | string, dateOrientation?: number): Sparkline {
     return setSparkline(this, row, col, dataRange, orientation, type, setting, dateRange, dateOrientation);
   }
-  /** Remove the chart at the zero-based coordinates from both the sheet and its group. */
+  /** Rimuove il grafico alle coordinate da zero sia dal foglio sia dal gruppo. */
   removeSparkline(row: number, col: number): void { removeSparkline(this, row, col); }
-  /** Combine a nonempty list into a group using the first chart’s type and copied settings. */
+  /** Riunisce un elenco non vuoto in un gruppo, usando il tipo del primo grafico e una copia delle sue impostazioni. */
   groupSparkline(sparklines: Sparkline[]): SparklineGroup { return groupSparkline(this, sparklines); }
-  /** Give each member its own group with independent copies of the shared settings. */
+  /** Assegna a ogni membro un proprio gruppo con copie indipendenti delle impostazioni condivise. */
   ungroupSparkline(group: SparklineGroup): void { ungroupSparkline(this, group); }
 
   autoGenerateColumns = true;

@@ -15,3 +15,16 @@ Decisione del supervisore 2026-12-05 01:55: solo traduzione delle attese lettera
   - `worksheet generated from a reusable template` → `foglio generato da un template riutilizzabile` (traduzione della stringa JSDoc attesa).
   - `Layout settings are preserved but report rendering with them is not implemented` → `le impostazioni del layout sono conservate ma la renderizzazione del report che le usa non è implementata` (traduzione della stringa JSDoc attesa).
   - `ScenarioChanging and ScenarioChanged are not emitted` → `ScenarioChanging e ScenarioChanged non sono emessi` (traduzione della stringa JSDoc attesa).
+
+## Ripasso aree 22–23
+
+Decisione del supervisore 2026-12-05 01:55: solo traduzione delle attese letterali di documentazione; selettori, numero di test e tutte le altre asserzioni invariati.
+
+- `packages/spread-sheets/test/print-contract-docs.test.ts` — includes the original print and PDF font declaration documentation without changing types:
+  - `hundredths of an inch` → `centesimi di pollice` (traduzione della stringa JSDoc attesa).
+  - `Shared TrueType font registry` → `Registro condiviso dei font TrueType` (traduzione della stringa JSDoc attesa).
+  - `auto is equivalent to downThenOver` → `auto equivale a downThenOver` (traduzione della stringa JSDoc attesa).
+- `packages/spread-sheets/test/sparkline-contract-docs.test.ts` — publishes the original classic and formula sparkline declaration docs without changing types:
+  - `Cell-anchored miniature chart` → `Minigrafico ancorato a una cella` (traduzione della stringa JSDoc attesa).
+  - `this constructor does not implement image evaluation or painting` → `questo costruttore non implementa il calcolo né il disegno delle immagini` (traduzione della stringa JSDoc attesa).
+  - `Formula charts have no shared group bounds` → `I grafici da formula non hanno limiti di gruppo condivisi` (traduzione della stringa JSDoc attesa).

@@ -2762,7 +2762,7 @@ export enum PatternType {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Paper-size table keys for PaperSize; custom dimensions must be supplied separately. */
+/** Codici della tabella dei formati carta per PaperSize; le dimensioni personalizzate vanno fornite separatamente. */
 export enum PaperKind {
 "a2" = 66,
 "a3" = 8,
@@ -2888,7 +2888,7 @@ export enum PaperKind {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Alignment of page content within the margin-delimited printable rectangle. */
+/** Allineamento del contenuto della pagina nel rettangolo stampabile delimitato dai margini. */
 export enum PrintCentering {
 "none" = 0,
 "horizontal" = 1,
@@ -2901,7 +2901,7 @@ export enum PrintCentering {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Traversal of row/column page bands; auto is equivalent to downThenOver in this implementation. */
+/** Ordine di percorrenza delle fasce di righe e colonne delle pagine; auto equivale a downThenOver in questa implementazione. */
 export enum PrintPageOrder {
 "auto" = 0,
 "downThenOver" = 1,
@@ -2913,7 +2913,7 @@ export enum PrintPageOrder {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Controls whether the stored paper width and height are swapped during pagination. */
+/** Indica se scambiare larghezza e altezza della carta memorizzate durante la paginazione. */
 export enum PrintPageOrientation {
 "portrait" = 1,
 "landscape" = 2,
@@ -2924,7 +2924,7 @@ export enum PrintPageOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Print {
-/** Header visibility on printed pages; showOnce draws only on the first page of the sheet but reserves space on later pages. */
+/** Visibilità delle intestazioni in stampa; showOnce le disegna solo sulla prima pagina del foglio ma riserva spazio anche nelle successive. */
 export enum PrintVisibilityType {
 "inherit" = 0,
 "hide" = 1,
@@ -3685,7 +3685,7 @@ export enum SortState {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
-/** Select a vertical series from the first column or a horizontal series from the first row of the range. */
+/** Seleziona una serie verticale dalla prima colonna o orizzontale dalla prima riga dell’intervallo. */
 export enum DataOrientation {
 "vertical" = 0,
 "horizontal" = 1,
@@ -3696,7 +3696,7 @@ export enum DataOrientation {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
-/** Treat empty/non-numeric points as gaps, zeros, or connected line segments; connect only affects line charts. */
+/** Tratta i punti vuoti o non numerici come interruzioni, zeri o segmenti collegati; connect agisce solo sui grafici a linee. */
 export enum EmptyValueStyle {
 "gaps" = 0,
 "zero" = 1,
@@ -3708,7 +3708,7 @@ export enum EmptyValueStyle {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
-/** Choose independent numeric bounds, bounds shared by a classic group, or explicit manualMin/manualMax. Formula charts have no shared group bounds. */
+/** Seleziona limiti numerici indipendenti, condivisi da un gruppo classico oppure espliciti tramite manualMin/manualMax. I grafici da formula non hanno limiti di gruppo condivisi. */
 export enum SparklineAxisMinMax {
 "individual" = 0,
 "group" = 1,
@@ -3720,7 +3720,7 @@ export enum SparklineAxisMinMax {
 export namespace Spread {
 export namespace Sheets {
 export namespace Sparklines {
-/** Classic mini-chart shape: line, proportional columns, or equal-height positive/negative bars (zero values are omitted). */
+/** Forma del minigrafico classico: linea, colonne proporzionali o barre positive/negative di uguale altezza (i valori zero sono omessi). */
 export enum SparklineType {
 "line" = 0,
 "column" = 1,

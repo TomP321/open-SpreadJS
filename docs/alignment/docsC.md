@@ -16,7 +16,18 @@ Baseline documentata nel registro docs (ripasso 4): core 315 file/6.877 test pas
     - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
     - `git diff --check`: exit 0. Nessun retry dei gate, nessun server avviato.
   - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi dati): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518. Il catalogo generated/enums.ts resta a 3.979 righe.
-- [ ] Ripasso aree 22–23 — stampa/PDF e sparkline.
+- [x] Ripasso aree 22–23 — stampa/PDF e sparkline. Tradotti i JSDoc introdotti dai commit 04c706cd e c43ec2c2 (compresi quelli dei tre helper runtime di paginazione), le mappe documentali e le sole attese letterali autorizzate. Nessun cambiamento di codice o API.
+  - Esito: 39 simboli B11 (3 classi e 5 enum di stampa/PDF, 27 classi e 4 enum sparkline), 14 moduli di libreria e 2 mappe documentali; confronto AST senza commenti identico a HEAD per tutti i 16 file, diff di sorgente limitato alle righe JSDoc. Conservati esempi, unità, indici, limiti e comportamento parziale. Controllo delle aggiunte originali: nessuna frase JSDoc introdotta dalle due tranche è rimasta in inglese. Due test documentali: tradotte esclusivamente 6 stringhe letterali, come da test ledger; conteggi invariati. Nessuna nuova eccezione dimensionale (righe invariate).
+  - Verifiche sequenziali (Node 20.20.2, npm 10.8.2):
+    - `npm run build -w @opensheets/spread-sheets`: exit 0.
+    - `npm run typecheck -w @opensheets/spread-sheets`: exit 0.
+    - `npm test -w @opensheets/spread-sheets -- --maxWorkers=4`: exit 0; 315 file/6.877 test prima e dopo, 1 file/test skip preesistente invariato, performance incluse.
+    - `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4`: exit 0; 202 file/1.451 test invariati.
+    - `npm test -w @opensheets/compat -- --maxWorkers=4`: exit 0; 4 file/255 test invariati.
+    - `npm run lint`: exit 0.
+    - `npm run coverage:api`: exit 0; classi 207/207, metodi 1.796/1.796, enum 252/252, dichiarazioni 1.369/1.369 (100% invariato).
+    - `git diff --check`: exit 0. Nessun retry dei gate, nessun server avviato.
+  - File maggiori di codice rimasti (eccezioni STD-07, esclusi cataloghi dati): worksheet.ts 1.471, workbook.ts 885, tablesheet/index.ts 591, rendering.ts 522, features/table-model.ts 518. Il catalogo generated/enums.ts resta a 3.979 righe.
 - [ ] Ripasso aree 24–25 — DataCharts e GanttSheet.
 
 ## Richieste al supervisore

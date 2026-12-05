@@ -12,18 +12,18 @@ export const sparklineDefaults: SparklineOptions = {
 };
 export const sparklineGroupExtent: SparklineOptions = { groupMaxValue: -Number.MAX_VALUE, groupMinValue: Number.MAX_VALUE };
 /**
- * Mutable options shared by a classic sparkline group; defaults cover markers, empty cells, direction and axis scaling.
+ * Opzioni modificabili condivise da un gruppo di sparkline classiche; i valori predefiniti riguardano marker, celle vuote, direzione e scala degli assi.
  * @example
  * const setting = new SparklineSetting({ showMarkers: true, lineWeight: 2 });
  */
 export class SparklineSetting {
-  /** Live option record; editing it directly does not schedule a repaint. */
+  /** Oggetto delle opzioni effettivo; modificarlo direttamente non pianifica un ridisegno. */
   options: SparklineOptions;
   constructor(setting: SparklineOptions = {}) { this.options = { ...sparklineDefaults, ...sparklineGroupExtent, ...setting }; }
-  /** Create an independent copy of the option record. */
+  /** Crea una copia indipendente dell’oggetto delle opzioni. */
   clone(): SparklineSetting { return new SparklineSetting({ ...this.options }); }
-  /** Serialize changed options plus any stored group extent keys. */
+  /** Serializza le opzioni modificate e le eventuali chiavi dei limiti del gruppo memorizzate. */
   toJSON(): JsonRecord { return Object.fromEntries(Object.entries(this.options).filter(([key, value]) => key.startsWith('group') || value !== sparklineDefaults[key])); }
-  /** Replace options by merging supplied fields with ordinary defaults; group extent keys are not filled automatically. */
+  /** Sostituisce le opzioni unendo i campi forniti ai valori predefiniti ordinari; le chiavi dei limiti del gruppo non sono compilate automaticamente. */
   fromJSON(json: object): void { this.options = { ...sparklineDefaults, ...json }; }
 }

@@ -10,9 +10,9 @@ it('includes the original print and PDF font declaration documentation without c
   const documented = annotateContract(contract, docs);
   expect(docs.size).toBe(8);
   expect(documented.match(/\/\*\*/g)).toHaveLength(8);
-  expect(documented).toContain('hundredths of an inch');
-  expect(documented).toContain('Shared TrueType font registry');
-  expect(documented).toContain('auto is equivalent to downThenOver');
+  expect(documented).toContain('centesimi di pollice');
+  expect(documented).toContain('Registro condiviso dei font TrueType');
+  expect(documented).toContain('auto equivale a downThenOver');
   const printer = ts.createPrinter({ removeComments: true });
   function withoutComments(text: string): string {
     return printer.printFile(ts.createSourceFile('contract.d.ts', text, ts.ScriptTarget.Latest, true));

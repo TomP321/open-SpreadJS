@@ -24,10 +24,10 @@ const asCtor = (fn: ((this: SparklineExObject) => void) & { prototype: unknown }
   fn as unknown as SparklineExConstructor;
 
 /**
- * Base constructor for formula-driven mini charts and custom workbook extensions.
- * Override createFunction and paint for custom charts; the bare base exposes no calculation function and paints nothing.
- * Built-in subclasses produce formula records, which the cell renderer draws independently of their inherited paint method.
- * Only registered instances with a nonempty typeName are included in workbook JSON.
+ * Costruttore base per minigrafici da formula ed estensioni personalizzate del workbook.
+ * Ridefinisci createFunction e paint per i grafici personalizzati; la base da sola non espone funzioni di calcolo e non disegna nulla.
+ * Le sottoclassi predefinite producono record di formula che il renderer delle celle disegna indipendentemente dal metodo paint ereditato.
+ * Solo le istanze registrate con typeName non vuoto sono incluse nel JSON del workbook.
  */
 export const SparklineEx = asCtor(SparklineExBase);
 

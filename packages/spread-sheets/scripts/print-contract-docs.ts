@@ -1,6 +1,6 @@
 import { originalDeclarationDoc } from './contract-docs.ts';
 
-/** Collect documentation for print settings, their enums and the PDF font registry. */
+/** Raccoglie la documentazione delle impostazioni di stampa, dei relativi enum e del registro dei font PDF. */
 export function printContractDocs(): Map<string, string> {
   const sources = {
     'Print.PaperSize': 'print/paper-size.ts',

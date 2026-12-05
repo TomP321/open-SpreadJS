@@ -4,9 +4,9 @@ import { GC } from '../generated/enums.ts';
 const Print = GC.Spread.Sheets.Print;
 
 /**
- * Physical paper dimensions in hundredths of an inch. The no-argument
- * constructor always starts with Letter; pass a PaperKind to select a table
- * entry or two dimensions for a custom page. Orientation is set on PrintInfo.
+ * Dimensioni fisiche della carta in centesimi di pollice. Il costruttore
+ * senza argomenti parte sempre dal formato Letter; passa un PaperKind per selezionare una voce
+ * della tabella o due dimensioni per una pagina personalizzata. L’orientamento si imposta su PrintInfo.
  * @example
  * sheet.printInfo().paperSize(new GC.Spread.Sheets.Print.PaperSize(500, 800));
  */
@@ -29,12 +29,12 @@ export class PaperSize {
       this._height = size ? size[1] : 0;
     }
   }
-  /** Look up a paper kind without changing this instance; unknown and custom codes return zero dimensions. */
+  /** Cerca un formato carta senza modificare l’istanza; i codici sconosciuti e personalizzati restituiscono dimensioni pari a zero. */
   getPageSize(kind: number): { width: number; height: number } {
     const size = PAPER_SIZES[kind];
     return { width: size ? size[0] : 0, height: size ? size[1] : 0 };
   }
-  /** Changing to a known non-custom kind replaces both dimensions. */
+  /** Il passaggio a un formato noto non personalizzato sostituisce entrambe le dimensioni. */
   kind(): number;
   kind(value: number): this;
   kind(value?: number): number | this {
@@ -47,7 +47,7 @@ export class PaperSize {
     }
     return this;
   }
-  /** Width in hundredths of an inch; assigning it does not change the paper kind. */
+  /** Larghezza in centesimi di pollice; assegnarla non cambia il formato carta. */
   width(): number;
   width(value: number): this;
   width(value?: number): number | this {
@@ -55,7 +55,7 @@ export class PaperSize {
     this._width = value;
     return this;
   }
-  /** Height in hundredths of an inch; assigning it does not change the paper kind. */
+  /** Altezza in centesimi di pollice; assegnarla non cambia il formato carta. */
   height(): number;
   height(value: number): this;
   height(value?: number): number | this {

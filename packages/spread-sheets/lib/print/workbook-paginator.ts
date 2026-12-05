@@ -3,10 +3,10 @@ import { WorksheetPaginator } from './worksheet-paginator.ts';
 import type { SheetPageInfo } from './page-model.ts';
 
 /**
- * Collects page geometry in workbook order. The current filter omits sheets
- * whose visible() value is 0; veryHidden (2) is still included.
- * Call paginate() to create or refresh the snapshot; pageRange filters
- * are applied by the print/export pipeline, not this runtime-only helper.
+ * Raccoglie la geometria delle pagine nell’ordine dei fogli del workbook. Il filtro corrente omette i fogli
+ * con visible() pari a 0; include ancora veryHidden (2).
+ * Chiama paginate() per creare o aggiornare lo snapshot; i filtri pageRange
+ * sono applicati durante la stampa/esportazione, non da questo helper disponibile solo a runtime.
  */
 export class WorkbookPaginator {
   private _workbook: Workbook;
@@ -30,8 +30,8 @@ export class WorkbookPaginator {
     }
   }
   pageCount(): number { return this._flat.length; }
-  /** Read by zero-based position in the combined page list. */
+  /** Legge per posizione da zero nell’elenco complessivo delle pagine. */
   getPage(index: number): SheetPageInfo | undefined { return this._flat[index]; }
-  /** Read by zero-based workbook sheet index; null for an omitted sheet. */
+  /** Legge per indice del foglio nel workbook, a partire da zero; null per un foglio omesso. */
   getSheetPaginator(index: number): WorksheetPaginator | null { return this._paginators[index] ?? null; }
 }

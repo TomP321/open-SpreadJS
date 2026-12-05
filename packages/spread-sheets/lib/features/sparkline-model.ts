@@ -7,13 +7,13 @@ import { paintSparkline } from './sparkline-paint-classic.ts';
 import type { JsonRecord } from '../serialization.ts';
 import { instanceProperties } from '../not-implemented.ts';
 /**
- * Cell-anchored miniature chart backed by a live worksheet range. Use Worksheet.setSparkline to attach it.
+ * Minigrafico ancorato a una cella e alimentato da un intervallo del foglio aggiornato in tempo reale. Usa Worksheet.setSparkline per associarlo.
  * @example
  * const spark = sheet.setSparkline(3, 0, new Range(0, 0, 3, 1), 0, 0);
  * spark.sparklineType(1);
  */
 export class Sparkline {
-  /** Zero-based destination coordinates; changing these fields does not move the worksheet storage key. */
+  /** Coordinate di destinazione da zero; modificare questi campi non sposta la chiave di memorizzazione nel foglio. */
   row: number; column: number;
   _sheet?: Worksheet;
   private reference: Range;
@@ -29,23 +29,23 @@ export class Sparkline {
   }
   private changed(): void { this._sheet?._view()?.schedule(); }
   _reference(input: Range | string): void { const ref = sparklineRange(input); this.reference = ref.range; this.sheetName = ref.sheetName; }
-  /** Get or replace the source range (zero-based), scheduling a repaint on an attached sheet. */
+  /** Legge o sostituisce l’intervallo di origine (indici da zero), pianificando un ridisegno se associato a un foglio. */
   data(value?: Range): Range | this { if (value === undefined) return this.reference; this.reference = value; this.changed(); return this; }
-  /** Select the first column (vertical) or first row (horizontal) of the source range. */
+  /** Seleziona la prima colonna (verticale) o la prima riga (orizzontale) dell’intervallo di origine. */
   dataOrientation(value?: number): number | this { if (value === undefined) return this.orientation; this.orientation = value; this.changed(); return this; }
-  /** Store a date range and enable the date-axis flag. Date-proportional spacing is not implemented. */
+  /** Memorizza un intervallo di date e attiva il flag dell’asse delle date. La spaziatura proporzionale alle date non è implementata. */
   dateAxisData(value?: Range): Range | undefined | this { if (value === undefined) return this.axis; this.axis = value; this.displayAxis = true; this.changed(); return this; }
-  /** Store the date range orientation; it does not affect the current painter. */
+  /** Memorizza l’orientamento dell’intervallo delle date; non influisce sul renderer attuale. */
   dateAxisOrientation(value?: number): number | this { if (value === undefined) return this.axisOrientation; this.axisOrientation = value; this.changed(); return this; }
-  /** Read or store the date-axis flag; actual date labels and spacing are not rendered. */
+  /** Legge o memorizza il flag dell’asse delle date; le etichette delle date e la relativa spaziatura non vengono disegnate. */
   displayDateAxis(value?: boolean): boolean | this { if (value === undefined) return this.displayAxis; this.displayAxis = value; this.changed(); return this; }
-  /** Get or replace the owner reference; use SparklineGroup.add to update both groups’ membership. */
+  /** Legge o sostituisce il riferimento al gruppo di appartenenza; usa SparklineGroup.add per aggiornare i membri di entrambi i gruppi. */
   group(value?: SparklineGroup): SparklineGroup | this { if (value === undefined) return this.owner; this.owner = value; this.changed(); return this; }
-  /** Read or replace the shared group settings, affecting all members of the group. */
+  /** Legge o sostituisce le impostazioni condivise del gruppo, influendo su tutti i suoi membri. */
   setting(value?: SparklineSetting): SparklineSetting | this { if (value === undefined) return this.owner.setting; this.owner.setting = value; this.changed(); return this; }
-  /** Read or change the chart type for the whole group, scheduling a repaint. */
+  /** Legge o modifica il tipo di grafico per l’intero gruppo, pianificando un ridisegno. */
   sparklineType(value?: number): number | this { if (value === undefined) return this.owner.sparklineType; this.owner.sparklineType = value; this.changed(); return this; }
-  /** Copy coordinates, source and settings into a detached sparkline with its own group. */
+  /** Copia coordinate, origine e impostazioni in una sparkline indipendente con un proprio gruppo. */
   clone(): Sparkline { const copy = new Sparkline(this.row, this.column, clone(this.reference), this.orientation, this.owner.sparklineType, this.owner.setting.clone()); copy.axis = this.axis && clone(this.axis); copy.axisOrientation = this.axisOrientation; copy.displayAxis = this.displayAxis; copy.sheetName = this.sheetName; return copy; }
   _values(): (number | null)[] {
     const sheet = this.sheetName ? this._sheet?.getParent()?.getSheetFromName(this.sheetName) : this._sheet;
@@ -55,9 +55,9 @@ export class Sparkline {
     for (let i = 0; i < count; i++) { const row = range.row + (this.orientation === 0 ? i : 0), col = range.col + (this.orientation === 1 ? i : 0); if (!this.owner.setting.options.displayHidden && (!sheet.getRowVisible(row) || !sheet.getColumnVisible(col))) continue; const value = sheet.getValue(row, col); values.push(typeof value === 'number' && Number.isFinite(value) ? value : null); }
     return values;
   }
-  /** Draw live numeric values in a canvas rectangle in pixels; hidden cells are omitted unless displayHidden is enabled. */
+  /** Disegna i valori numerici correnti in un rettangolo del canvas espresso in pixel; le celle nascoste sono omesse a meno che displayHidden sia attivo. */
   paintSparkline(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number): void { paintSparkline(ctx, this._values(), this.owner.sparklineType, this.owner.setting.options, x, y, w, h, this.owner.setting.options.minAxisType === 1 || this.owner.setting.options.maxAxisType === 1 ? this.owner._members.flatMap(s => s._values()).filter((n): n is number => n !== null) : []); }
-  /** Serialize source and destination coordinates and optional date-axis metadata; the group owns the settings. */
+  /** Serializza le coordinate di origine e destinazione e i metadati opzionali dell’asse delle date; le impostazioni appartengono al gruppo. */
   toJSON(): JsonRecord {
     // Trial key shape/order: `{row, col, data:{row, rowCount, col, colCount[, sheetName]}, orientation}`.
     const data: JsonRecord = {
@@ -79,7 +79,7 @@ export class Sparkline {
   }
 }
 /**
- * Collection of sparklines sharing chart type, settings and optionally axis bounds.
+ * Raccolta di sparkline che condividono il tipo di grafico, le impostazioni e, opzionalmente, i limiti degli assi.
  * @example
  * const group = sheet.groupSparkline([firstSparkline, secondSparkline]);
  * group.setting.options.showMarkers = true;
@@ -89,22 +89,22 @@ export class SparklineGroup {
   sparklineType = 0;
   setting = new SparklineSetting();
   constructor(type = 0, setting = new SparklineSetting()) { this.sparklineType = type; this.setting = setting; }
-  /** Transfer a sparkline from its previous group; an existing member is not added twice. */
+  /** Trasferisce una sparkline dal gruppo precedente; un membro già presente non viene aggiunto due volte. */
   add(item: Sparkline): void {
     if (this.contains(item)) return;
     // The no-argument public getter returns the group, not the fluent receiver.
     const oldGroup = item.group() as SparklineGroup;
     if (oldGroup && oldGroup !== this) oldGroup.remove(item); this._members.push(item); item.group(this);
   }
-  /** Remove the member and return a copy of the survivors; the removed item retains its owner reference. */
+  /** Rimuove il membro e restituisce una copia dei membri rimasti; l’elemento rimosso conserva il riferimento al gruppo di appartenenza. */
   remove(item: Sparkline): Sparkline[] { this._members = this._members.filter(s => s !== item); return [...this._members]; }
   contains(item: Sparkline): boolean { return this._members.includes(item); }
   count(): number { return this._members.length; }
-  /** Copy settings and detached copies of all members. */
+  /** Copia le impostazioni e crea copie indipendenti di tutti i membri. */
   clone(): SparklineGroup { const group = new SparklineGroup(this.sparklineType, this.setting.clone()); this._members.forEach(s => group.add(s.clone())); return group; }
-  /** Get the first member’s date range or set it on every member; date spacing is not implemented. */
+  /** Legge l’intervallo di date del primo membro o lo imposta su tutti; la spaziatura per date non è implementata. */
   dateAxisData(value?: Range): unknown { if (value === undefined) return this._members[0]?.dateAxisData(); this._members.forEach(s => s.dateAxisData(value)); return this; }
-  /** Read the first member’s orientation or update every member’s date metadata. */
+  /** Legge l’orientamento del primo membro o aggiorna i metadati delle date di tutti i membri. */
   dateAxisOrientation(value?: number): unknown { if (value === undefined) return this._members[0]?.dateAxisOrientation(); this._members.forEach(s => s.dateAxisOrientation(value)); return this; }
   toJSON(): JsonRecord { return { setting: this.setting.toJSON(), sparklineType: this.sparklineType, sparklines: this._members.map(s => s.toJSON()) }; }
 }
