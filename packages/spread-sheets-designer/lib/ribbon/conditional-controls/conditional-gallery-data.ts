@@ -1,11 +1,12 @@
 export const dataBarColors: Array<[string, string, string]> = [
-  // [name, solid, gradient-inner] — Blue, Green, Red, Orange, Light Blue, Purple.
-  ["Blue", "#3579c9", "#9dc3e6"],
-  ["Green", "#45ba6f", "#a1dcb6"],
-  ["Red", "#e03b3b", "#f0a0a0"],
-  ["Orange", "#f79646", "#fcd3b0"],
-  ["Light Blue", "#6ea6e0", "#c0d9f2"],
-  ["Purple", "#7030a0", "#c4a3dd"],
+  // [name, solid, gradient-inner] - the preset tiles of the reference: Blue, Green, Red, Orange, Light Blue and a
+  // pink tile for the "Purple" preset (the rule itself still carries the named colour).
+  ["Blue", "#476ccf", "#a9bde8"],
+  ["Green", "#24c05a", "#a7e5bd"],
+  ["Red", "#ff5152", "#ffb3b3"],
+  ["Orange", "#ffa802", "#ffdc99"],
+  ["Light Blue", "#0194ff", "#99d4ff"],
+  ["Purple", "#ff00a2", "#ff99d9"],
 ];
 
 export const colorScalePairs: Array<[string, string[]]> = [

@@ -1,4 +1,6 @@
 import { selectedShapes } from '../commands/insert.ts';
+import { activeSheet } from '../commands/actions.ts';
+import { shapesOf } from '../core-internals.ts';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { CommandState } from '../types.ts';
 import { chartTitleRemoved } from './chart-model.ts';
@@ -27,7 +29,12 @@ export function contextualCommandEnabled(d: Designer, name: string): boolean | u
     return sparks.length > 0;
   }
   if (/^(lineSparkline|columnSparkline|winLossSparkline|show|sparklineColor|sparklineMarkerColor|sparklineWeight)/.test(name)) return hasActiveSparkline(d);
-  if (/^shape/.test(name) || /^bringShape/.test(name) || /^sendShape/.test(name)) return d.hasSelectedShapes();
+  /* Alt Text, the Align list, Snap and Size also open for a selected chart (its Align/Distribute entries stay disabled, as in the reference); the other shape commands need a shape. */
+  if (/^(shapeAltText|shapeCommandAlign|shapeSnapTo|shapeSize)/.test(name)) return d.hasSelectedShapes() || hasSelectedChart(d);
+  if (name === 'shapeCommandGroup') return d.selectedShapeCount() >= 2;
+  /* Bring Forward / Send Backward need something to reorder against: another shape on the sheet. */
+  if (/^(bringShape|sendShape)/.test(name)) return d.selectedShapeCount() > 0 && shapesOf(activeSheet(d)).all().length > 1;
+  if (/^shape/.test(name)) return d.hasSelectedShapes();
   return true;
 }
 

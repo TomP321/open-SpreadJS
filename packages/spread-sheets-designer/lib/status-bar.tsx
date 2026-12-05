@@ -1,5 +1,6 @@
 import type { CSSProperties, FC } from 'react';
-import { Flex, Tooltip, Typography, theme } from 'antd';
+import { Flex, Typography, theme } from 'antd';
+import { Tooltip } from './native-tooltip.tsx';
 import { useStatusBarModel } from './use-status-bar-model.ts';
 import { useStatusBarText } from './use-status-bar-text.ts';
 import { StatusBarMenu } from './status-bar-menu.tsx';
@@ -35,7 +36,6 @@ export const StatusBar: FC = () => {
               <Flex
                 className="gc-statusbar"
                 align="center"
-                gap="small"
                 style={surfaceStyle}
               >
                 {activeToggles.cellMode && <Tooltip title={label('inMode', 'In {0} mode').replace('{0}', mode)}>

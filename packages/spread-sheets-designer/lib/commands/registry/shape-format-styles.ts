@@ -49,6 +49,6 @@ export const createShapeFormatStylesSpecs = (): Record<string, Spec> => ({
     title: rc("shapeAltText"),
     iconClass: "ribbon-button-shape-alt-text",
     bigButton: true,
-    maxWidth: 47,
+    maxWidth: 51.1,
   },
 });

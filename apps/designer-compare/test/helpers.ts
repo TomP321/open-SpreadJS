@@ -96,6 +96,16 @@ export async function dock(page: Page): Promise<number> {
 const escapeRegExp = (text: string): string => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export async function pickCombo(scope: Page | Locator, field: Locator, optionLabel: string): Promise<void> {
+  // Our dialog combos are Ant Design dropdowns: a role=combobox field and a role=listbox popup of role=option rows.
+  const antd = field.locator('[role="combobox"]').first();
+  if ((await antd.count()) > 0) {
+    await antd.click();
+    const row = field.page().locator('[data-dialog-combo-options] [role="option"]', { hasText: new RegExp(`^${escapeRegExp(optionLabel)}$`) });
+    await expect(row).toHaveCount(1);
+    await row.click();
+    await expect(field.page().locator('[data-dialog-combo-options]')).toHaveCount(0);
+    return;
+  }
   const inner = field.locator('.gc-custom-select-field').first();
   const clickable = (await inner.count()) > 0 ? inner : field;
   await clickable.click();
@@ -108,5 +118,6 @@ export async function pickCombo(scope: Page | Locator, field: Locator, optionLab
 }
 
 export function comboText(field: Locator): Locator {
-  return field.locator('.gc-custom-select-text');
+  // Our Ant Design combos show the selected text in the role=combobox field itself.
+  return field.locator('.gc-custom-select-text, [role="combobox"]');
 }

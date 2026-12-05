@@ -29,6 +29,7 @@ export function popupExplicitWidth(menu: RibbonMenuState, command: ICommand | un
   if (galleryWidth) return galleryWidth;
   switch (menu.command) {
     case "fontFamily": return 131.578;
+    case "fontSize": return 43.36;
     case "sparklineWeight": return 147;
     case "ribbonNumberFormat":
     case "conditionFormat": return 185.72;

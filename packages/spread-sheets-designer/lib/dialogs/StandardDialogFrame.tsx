@@ -3,6 +3,9 @@ import { useCallback, useId, type FC, type KeyboardEventHandler, type PointerEve
 import { useDialogSurfaceStyle } from './useDialogSurfaceStyle.ts';
 import { focusDialogBody } from './focus-dialog-body.ts';
 import { compactTemplateWidths } from './compact-template-widths.ts';
+import { DialogCloseIcon } from './DialogCloseIcon.tsx';
+import { dialogFrameSize } from './dialog-frame-sizes.ts';
+import { useDialogBrandStyle } from './useDialogBrand.ts';
 
 interface StandardDialogFrameProps extends Pick<ModalProps, 'footer' | 'children' | 'onCancel'> {
   title: string;
@@ -26,11 +29,16 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   const surfaceStyle = useDialogSurfaceStyle();
   const { token } = theme.useToken();
   const compactWidth = compactTemplateWidths.get(name);
+  const compatClass = name === 'insertPivotTableDialogTemplate' ? ' gc-insert-pivot-dialog' : '';
+  const frameSize = dialogFrameSize(name, activeTab);
+  const brandStyle = useDialogBrandStyle();
   const bindDialog = useCallback((element: HTMLDivElement | null) => {
     const dialog = element?.closest<HTMLDivElement>('[role="dialog"]');
     dialogRef.current = dialog ?? null;
     if (!dialog) { onDialogRoot?.(null); return; }
     dialog.dataset.template = name;
+    // The reference names its dialog frame with `aria-label` (the migrated frame only had `aria-labelledby`).
+    dialog.setAttribute('aria-label', title);
     // Keep references local to this instance, including when the UI library
     // supplies the same generated title id for multiple mounted dialogs in tests.
     const labelledBy = dialog.getAttribute('aria-labelledby');
@@ -40,7 +48,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       dialog.setAttribute('aria-labelledby', titleId);
     }
     onDialogRoot?.(dialog);
-  }, [dialogRef, name, titleId, onDialogRoot]);
+  }, [dialogRef, name, title, titleId, onDialogRoot]);
   const focusBody = () => {
     const root = dialogRef.current;
     if (root && (!root.contains(document.activeElement) || document.activeElement === root)) {
@@ -49,10 +57,16 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
   };
 
   return (
-    <Modal open centered destroyOnHidden getContainer={false} width="fit-content"
-      className="gc-designer-modal"
-      style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)` }}
-      classNames={{ mask: 'gc-designer-modal-mask' }}
+    <Modal open centered destroyOnHidden getContainer={false} width={frameSize?.[0] ?? 'fit-content'}
+      className={`gc-designer-modal gc-designer-dialog${frameSize ? ' gc-dialog-sized' : ''}`}
+      style={{ maxWidth: `calc(100vw - ${token.margin * 2}px)`, height: frameSize?.[1], ...brandStyle }}
+      classNames={{
+        mask: 'gc-designer-modal-mask gc-designer-dialog-overlay',
+        header: 'gc-designer-dialog-header',
+        title: 'gc-designer-dialog-title',
+        footer: 'gc-designer-dialog-footer',
+        close: 'gc-designer-dialog-close-button',
+      }}
       title={<Flex className="gc-dialog-drag-handle" style={{ minWidth: 0 }}
         onPointerDown={onPointerDown} onPointerMove={onPointerMove}
         onPointerUp={onPointerUp} onPointerCancel={onPointerUp}>
@@ -62,7 +76,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       scrollLock={false}
       focusable={{ trap: false, focusTriggerAfterClose: false }}
       mask={{ closable: false }}
-      closable={{ 'aria-label': closeLabel }}
+      closable={{ 'aria-label': closeLabel, closeIcon: <DialogCloseIcon /> }}
       onCancel={onCancel}
       afterOpenChange={(open) => { if (open) focusBody(); }}
       modalRender={(node) => <div ref={bindDialog} onKeyDown={onKeyDown}>{node}</div>}
@@ -70,7 +84,7 @@ export const StandardDialogFrame: FC<StandardDialogFrameProps> = ({
       zIndex={2000}
       footer={footer || null}
     >
-      <div className={`gc-designer-dialog gc-dialog-template-body gc-dialog-token-surface${compactWidth ? ' gc-dialog-compact-flow' : ''}`}
+      <div className={`gc-dialog-surface gc-dialog-template-body gc-dialog-token-surface${compactWidth ? ' gc-dialog-compact-flow' : ''}${compatClass}`}
         style={compactWidth ? { ...surfaceStyle, width: token.controlHeight * compactWidth, height: 'auto', maxHeight: '60vh' } : surfaceStyle}
         data-template={name} data-active-tab={activeTab}>
         {children}

@@ -39,7 +39,7 @@ export function buildTabMenu(d: DesignerApi, menu: ContextMenuState): ContextIte
      * that resets it). */
     { id: 'insertSheet', label: cm('insert'), menuName: 'gc.spread.contextMenu.insertSheet', disabled: structureLocked, action: () => insertSheetAt(wb, targetIndex()) },
     { id: 'deleteSheet', label: cm('delete'), menuName: 'gc.spread.contextMenu.deleteSheet', icon: 'ribbon-button-delete-sheet', disabled: structureLocked, action: () => deleteSheetAt(wb, targetIndex()) },
-    { id: 'rename', label: cm('rename'), menuName: 'startEditSheetName', disabled: structureLocked, action: () => { renameInline(); } },
+    { id: 'rename', label: cm('rename'), menuName: 'startEditSheetName', icon: 'context-rename-sheet', disabled: structureLocked, action: () => { renameInline(); } },
     { id: 'moveCopy', label: cm('moveOrCopy'), menuName: 'sheetTabMoveOrCopy', disabled: structureLocked, action: () => d.showMoveOrCopySheet(target()) },
     { id: 'tabPosition', label: cm('sheetTabPosition'), menuName: 'gc.spread.contextMenu.changeSheetTabPosition', action: () => undefined },
     { id: 'protect', label: target().options.isProtected ? cm('unprotectSheet') : cm('protectSheet'), menuName: target().options.isProtected ? 'unprotectSheet' : 'protectSheet', icon: 'ribbon-button-protect-sheet', action: () => target().options.isProtected ? d.showUnprotectSheet(target()) : d.showProtectSheet(target()) },

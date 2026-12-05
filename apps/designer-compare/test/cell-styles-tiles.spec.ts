@@ -176,7 +176,7 @@ test.describe('Cell Styles gallery: cell-type tiles (paired with the trial)', ()
         await input.click({ clickCount: 3 });
         await input.press('Control+a');
         await input.type('Trial');
-        await clickByText(page, side === 'official' ? '.gc-dialog, [role="dialog"]' : '.gc-dialog', 'OK');
+        await clickByText(page, side === 'official' ? '.gc-dialog, [role="dialog"]' : '.gc-designer-dialog', 'OK');
         await page.waitForTimeout(300);
       }
       expect(autoNames.ours).toBe(autoNames.official);

@@ -18,10 +18,13 @@ import { NameManager } from './NameManager.tsx';
 import { useTemplateRenderContext } from './template-render-context.ts';
 import { ValidationCriteria } from './ValidationCriteria.tsx';
 import { renderOtherTemplate } from './renderOtherTemplate.tsx';
+import { CellStyleFormatButton } from './CellStyleFormatButton.tsx';
 
 export function renderSpecializedTemplate(component: IComponentRenderType, ctx: ReturnType<typeof useTemplateRenderContext>) {
   const { data, update } = ctx;
   switch (component.type) {
+    case 'CellStyleFormatButton':
+      return <CellStyleFormatButton designer={ctx.designer} />;
     case 'BarcodeBody':
       return <BarcodeBody data={data} update={update} />;
     case 'MoveChartBody':

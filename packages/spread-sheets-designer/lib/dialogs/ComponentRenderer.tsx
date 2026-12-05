@@ -10,7 +10,7 @@ import { DialogCombo } from './DialogCombo.tsx';
 import { TemplateCheckbox } from './TemplateCheckbox.tsx';
 import { TemplateRadio } from './TemplateRadio.tsx';
 import { useTemplateRenderContext } from './template-render-context.ts';
-import { dh, getPath, interpolate, convertOption, normalizeColor, type ListItem } from './dialog-render-values.ts';
+import { dh, getPath, interpolate, convertOption, normalizeColor, defaultPickerColor, type ListItem } from './dialog-render-values.ts';
 import { TabControl } from './TabControl.tsx';
 import { NumberOptions } from './NumberOptions.tsx';
 import { ZoomMagnification } from './ZoomMagnification.tsx';
@@ -63,7 +63,7 @@ export const ComponentRenderer: FC<ComponentRendererProps> = ({ component }) => 
       return (
         <span className={`gc-dialog-color${cls}`}>
           <ColorCombo width={token.controlHeight * 3} ariaLabel={resolveText(`\${res.dialogs.${uiKey(String(component.bindingPath ?? ''))}}`, resources) || String(component.bindingPath ?? '')}
-            designer={ctx.designer} value={normalizeColor(String(value ?? '#ffffff'))} onChange={(next) => set(String(next))} />
+            designer={ctx.designer} value={normalizeColor(String(value || defaultPickerColor(ctx.designer, component.bindingPath)))} onChange={(next) => set(String(next))} />
         </span>
       );
     case 'Button':

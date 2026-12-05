@@ -242,8 +242,9 @@ test('context-menu dialogs apply their result to the model', async ({ page }) =>
   await dialogLast().locator('.gc-hyperlink-address').fill('https://example.com');
   await clickDialogButton('OK');
   expect(await read(() => (window as any).__designerCompare.spread.getActiveSheet().getHyperlink(11, 0)?.url)).toBe('https://example.com');
+  // On a linked cell the reference swaps «Link...» for «Edit Hyperlink...» (same dialog, with Remove).
   await rightClick(await cellSpot());
-  await clickItem('Link...');
+  await clickItem('Edit Hyperlink...');
   await clickDialogButton('Remove');
   expect(await read(() => (window as any).__designerCompare.spread.getActiveSheet().getHyperlink(11, 0))).toBeFalsy();
 

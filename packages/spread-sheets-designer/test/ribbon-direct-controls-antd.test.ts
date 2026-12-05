@@ -95,6 +95,17 @@ describe('Ant Design direct ribbon controls', () => {
     expect(checkbox.checked).toBe(false);
   });
 
+  it('draws the Sheet Options style check box with its own glyph and exposes the state on the input that carries the command', () => {
+    const checkbox = host.querySelector<HTMLInputElement>('input[type="checkbox"][aria-label="Gridlines"]')!;
+    const row = checkbox.closest('label')!;
+    expect(row.querySelector('.gc-designer-ribbon-check-box-icon svg.ribbon-checkbox-unchecked')).not.toBeNull();
+    expect(checkbox.getAttribute('aria-checked')).toBe('false');
+    act(() => checkbox.click());
+    expect(row.querySelector('.gc-designer-ribbon-check-box-icon svg.ribbon-checkbox-checked')).not.toBeNull();
+    expect(checkbox.getAttribute('aria-checked')).toBe('true');
+    expect(row.textContent).toContain('Gridlines');
+  });
+
   it('honours enabled, uiDisabled and visible state without dispatching disabled actions', () => {
     act(() => {
       designer.states.copy = { enabled: false };

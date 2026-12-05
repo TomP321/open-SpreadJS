@@ -30,7 +30,7 @@ export function renderTextColumnFormats(designer: BodyProps["designer"], data: B
               <DialogCombo className="gc-t2c-date-type" ariaLabel="Date type" value={formats[wizard.selectedColumn]?.dateType ?? 'MDY'} options={DATE_TYPES.map((text) => ({ text, value: text }))} onChange={(value) => setFormat({ dateType: String(value) })} /></Flex>
             <TemplateRadio label={T('doNotImportColumnSkip', 'Do not import column (skip)')} checked={formats[wizard.selectedColumn]?.format === 'Skip'} onSelect={() => setFormat({ format: 'Skip' })} />
           </CustomRadioGroup>
-          <div className="gc-t2c-format-help">&apos;General&apos; converts numeric values to numbers, date values to dates, and all remaining values to text</div>
+          <div className="gc-t2c-format-help">&apos;General&apos; converts numeric values to numbers, date values to dates, and all remaining values to text.</div>
           <Button size="small" className="gc-t2c-advanced" onClick={() => update('advancedOpen', !data.advancedOpen)}>{T('advanced', 'Advanced...')}</Button>
         </TemplateGroupBox>
         {data.advancedOpen === true && <Flex wrap gap="small" className="gc-t2c-advanced-panel" style={{

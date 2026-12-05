@@ -22,7 +22,9 @@ async function visibleMenu(page: Page): Promise<MenuInfo | null> {
   if (menus.length === 0) return null;
   const box = (await menus[0].boundingBox())!;
   const first = await menus[0].evaluate((el) => {
-    for (const child of el.children) {
+    // The first caption: menu-library menus nest their rows in a list, so look at the menu items first.
+    const rows = [...el.querySelectorAll('[role="menuitem"]')];
+    for (const child of rows.length ? rows : [...el.children]) {
       const text = (child.textContent ?? '').trim();
       if (text) return text.slice(0, 20);
     }

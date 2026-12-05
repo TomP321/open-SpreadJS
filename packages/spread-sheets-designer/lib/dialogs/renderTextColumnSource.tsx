@@ -39,7 +39,7 @@ export function renderTextColumnSource(data: BodyProps["data"], update: BodyProp
           * where the trial's does — and the radios were not the trial's Tab stops. */}
         <div className="gc-t2c-type-wrap">
           <TemplateGroupBox className="gc-t2c-type" label={T('originalDataType', 'Original data type')}>
-            <Typography.Text>{T('chooseTheFileTypeThatMatchesYourData', 'Choose the file type that matches your data.')}</Typography.Text>
+            <Typography.Text>{T('chooseTheFileTypeThatMatchesYourData', 'Choose the file type that best describes your data:')}</Typography.Text>
             <Flex wrap gap="small" className="gc-t2c-type-cols">
               <div className="gc-t2c-radio-col">
                 {/* TASK 152 round 7: the trial wraps step 1's pair in a real radiogroup box

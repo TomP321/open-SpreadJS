@@ -1,4 +1,4 @@
-import type { FC } from 'react';
+import type { CSSProperties, FC } from 'react';
 import { RowCheckbox } from './RowCheckbox.tsx';
 
 interface FormatCheckProps {
@@ -6,8 +6,9 @@ interface FormatCheckProps {
   checked: boolean;
   onChange: (value: boolean) => void;
   className?: string;
+  style?: CSSProperties;
 }
 
-export const FormatCheck: FC<FormatCheckProps> = ({ text, checked, onChange, className }) => (
-  <RowCheckbox className={className} label={text} checked={checked} onChange={onChange} />
+export const FormatCheck: FC<FormatCheckProps> = ({ text, checked, onChange, className, style }) => (
+  <RowCheckbox className={className} style={style} label={text} checked={checked} onChange={onChange} />
 );

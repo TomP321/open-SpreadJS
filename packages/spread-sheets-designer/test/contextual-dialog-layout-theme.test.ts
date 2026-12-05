@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Designer } from '../lib/designer.ts';
 import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
 import { extraTemplates } from '../lib/dialogs/extra-templates.ts';
+import { compactTemplateWidths } from '../lib/dialogs/compact-template-widths.ts';
 import type { DialogState } from '../lib/designer-api.ts';
 import { englishResources } from '../lib/resources.ts';
 
@@ -43,18 +44,19 @@ describe('consumer-themed contextual templates', () => {
   }
 
   it.each([
-    ['cellTagDialogTemplate', 'tag', 'Tag', 'textarea', 12],
-    ['defaultValueDialogTemplate', 'value', 'Value', 'input.gc-template-input', 12],
-    ['richTextDialogTemplate', 'content', 'Rich text', 'textarea', 18],
-    ['transformCellsDialogTemplate', 'formula', 'UPPER(x)', 'textarea', 14],
-    ['headerCellsDialogTemplate', 'rowvalue', 'Heading', '.gc-header-value', 16],
-    ['outlineColumnDialogTemplate', 'maxLevel', 4, 'input.gc-outline-maxlevel', 12],
-    ['cellTemplateDialogTemplate', 'name', 'Template', 'input.gc-template-input', 12],
-    ['newCellStyleDialogTemplate', 'name', 'Style', 'input.gc-template-input', 12],
-    ['shapeHyperlinkDialogTemplate', 'url', 'https://example.org', '.gc-shape-link-url', 14],
-    ['renameSheetDialog', 'name', 'Budget', 'input.gc-template-input', 12],
-    ['sheetTagDialog', 'tag', 'Sheet tag', 'textarea', 12],
-  ] as const)('%s adapts to the provider without losing the draft or focus', (name, binding, value, selector, width) => {
+    ['cellTagDialogTemplate', 'tag', 'Tag', 'textarea'],
+    ['defaultValueDialogTemplate', 'value', 'Value', 'input.gc-template-input'],
+    ['richTextDialogTemplate', 'content', 'Rich text', 'textarea'],
+    ['transformCellsDialogTemplate', 'formula', 'UPPER(x)', 'textarea'],
+    ['headerCellsDialogTemplate', 'rowvalue', 'Heading', '.gc-header-value'],
+    ['outlineColumnDialogTemplate', 'maxLevel', 4, 'input.gc-outline-maxlevel'],
+    ['cellTemplateDialogTemplate', 'name', 'Template', 'input.gc-template-input'],
+    ['newCellStyleDialogTemplate', 'name', 'Style', 'input.gc-template-input'],
+    ['shapeHyperlinkDialogTemplate', 'url', 'https://example.org', '.gc-shape-link-url'],
+    ['renameSheetDialog', 'name', 'Budget', 'input.gc-template-input'],
+    ['sheetTagDialog', 'tag', 'Sheet tag', 'textarea'],
+  ] as const)('%s adapts to the provider without losing the draft or focus', (name, binding, value, selector) => {
+    const width = compactTemplateWidths.get(name)!; // width factor of the template, in control heights
     const dialog = entry(name, { [binding]: value });
     render(dialog, light);
     const surface = control('.gc-dialog-compact-flow');
@@ -78,7 +80,7 @@ describe('consumer-themed contextual templates', () => {
     const radio = control<HTMLInputElement>('input[value="columns"]');
     act(() => radio.click());
     render(dialog, dark);
-    expect(control('.gc-dialog-compact-flow').style.width).toBe('480px');
+    expect(control('.gc-dialog-compact-flow').style.width).toBe(`${48 * compactTemplateWidths.get(name)!}px`);
     expect(radio.checked).toBe(true);
     expect(dialog.data.axis).toBe('columns');
   });
@@ -92,7 +94,7 @@ describe('consumer-themed contextual templates', () => {
     const selected = control('[role=option][aria-selected=true]');
     act(() => selected.focus());
     render(dialog, dark);
-    expect(control('.gc-dialog-compact-flow').style.width).toBe('576px');
+    expect(control('.gc-dialog-compact-flow').style.width).toBe(`${48 * compactTemplateWidths.get(name)!}px`);
     expect(control('[role=option][aria-selected=true]')).toBe(selected);
     expect(selected.textContent).toBe('B');
     expect(document.activeElement).toBe(selected);

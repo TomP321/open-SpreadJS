@@ -1,4 +1,7 @@
-import { Checkbox, Tooltip, theme } from 'antd';
+import { Checkbox, theme } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
+import { DesignerIcon } from '../../icons.tsx';
+import { RIBBON_ICON } from '../shell/icon-sizes.ts';
 import type { FC } from 'react';
 import { isBig } from '../../app-helpers.ts';
 import { useDesigner } from '../../store.ts';
@@ -28,6 +31,7 @@ export const CheckBoxControl: FC<CheckBoxControlProps> = ({ name, command, state
         className="gc-designer-ribbon-check-box"
         aria-label={title}
         aria-disabled={disabled || undefined}
+        aria-checked={!!state.checked}
         data-command={`ribbon.${name}`}
         data-buttontype="checkbox"
         checked={!!state.checked}
@@ -38,7 +42,10 @@ export const CheckBoxControl: FC<CheckBoxControlProps> = ({ name, command, state
           designer.invalidate();
         }}
       >
-        {withText && text}
+        <span className="gc-designer-ribbon-check-box-icon gc-designer-ribbon-icon">
+          <DesignerIcon className={state.checked ? 'ribbon-checkbox-checked' : 'ribbon-checkbox-unchecked'} size={RIBBON_ICON} />
+        </span>
+        {withText && <span className="gc-designer-ribbon-text gc-designer-ribbon-check-box-item-text">{text}</span>}
       </Checkbox>
     </Tooltip>
   );

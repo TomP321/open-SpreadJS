@@ -1,5 +1,5 @@
 import { Button, Flex, Input, Space } from 'antd';
-import { useState, type FC } from 'react';
+import { useState, type CSSProperties, type FC } from 'react';
 import { T } from './t.ts';
 
 interface FormatSpinnerProps {
@@ -9,10 +9,11 @@ interface FormatSpinnerProps {
   min?: number;
   max?: number;
   ariaLabel?: string;
+  style?: CSSProperties;
 }
 
 /** Keep the draft text, live integer updates and separate step actions. */
-export const FormatSpinner: FC<FormatSpinnerProps> = ({ value, onChange, className, min = -90, max = 999, ariaLabel }) => {
+export const FormatSpinner: FC<FormatSpinnerProps> = ({ value, onChange, className, min = -90, max = 999, ariaLabel, style }) => {
   const [text, setText] = useState(String(value));
   const [previous, setPrevious] = useState(value);
   if (!Object.is(previous, value)) {
@@ -33,7 +34,7 @@ export const FormatSpinner: FC<FormatSpinnerProps> = ({ value, onChange, classNa
   };
   const step = (delta: number): void => onChange(clamp(Number(value) + delta));
   return (
-    <Flex className={`gc-format-spinner${className ? ` ${className}` : ''}`}>
+    <Flex className={`gc-format-spinner${className ? ` ${className}` : ''}`} style={style}>
       <Space.Compact block>
         <Input size="small" className="gc-format-spinner-input" aria-label={ariaLabel} value={text}
           onChange={(event) => {

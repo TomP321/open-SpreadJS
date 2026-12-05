@@ -19,6 +19,8 @@ const TRIAL_LARGE_SPLIT_COMMANDS = new Set([
   "dataValidation",
   "templateDesignMode",
   "focusCell",
+  "bringShapeForwardGroup",
+  "sendShapeBackwardGroup",
 ]);
 
 export function isTrialLargeSplit(name: string): boolean {

@@ -19,9 +19,10 @@ export interface DialogButtonContext {
 // DialogHost supplies the full context even though the public button callback accepts unknown.
 export const buttonCtx = (context: unknown): DialogButtonContext => context as DialogButtonContext;
 export const text = (value: string, className?: string): IComponentRenderType => ({ type: 'TextBlock', text: value, className });
+export const labelLine = (value: string, className?: string): IComponentRenderType => ({ type: 'LabelLine', text: value, className });
 export const editor = (bindingPath: string, className?: string): IComponentRenderType => ({ type: 'TextEditor', bindingPath, className });
 export const number = (bindingPath: string, className?: string): IComponentRenderType => ({ type: 'NumberEditor', bindingPath, className });
 export const select = (bindingPath: string, items: { text: string; value: unknown }[], className?: string): IComponentRenderType => ({ type: 'ComboBox', bindingPath, items, className });
-export const check = (bindingPath: string, textValue: string): IComponentRenderType => ({ type: 'CheckBox', bindingPath, text: textValue });
+export const check = (bindingPath: string, textValue: string, className?: string): IComponentRenderType => ({ type: 'CheckBox', bindingPath, text: textValue, className });
 export const col = (children: IComponentRenderType[], width?: string): IComponentRenderType => ({ type: 'Column', children, width });
 export const row = (children: IComponentRenderType[], className?: string): IComponentRenderType => ({ type: 'ColumnSet', children, className });

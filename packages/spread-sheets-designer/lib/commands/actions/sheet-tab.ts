@@ -12,7 +12,8 @@ export const applySheetTabCommands: BuiltinAction = (d, name, args, _sheet, _val
        * JSON under the same key, and records `Designer.setSheetTabColor` in the undo stack. */
       const wb = d.getWorkbook();
       const sheet = (typeof args.sheetName === 'string' ? wb.getSheetFromName(args.sheetName) : undefined) ?? activeSheet(d);
-      internals(sheet).tabColor(args.color === null || args.color === undefined || args.color === '' ? undefined : String(args.color));
+      // `tabColor()` without a value only reads: "No Color" has to pass the empty string to clear the option.
+      internals(sheet).tabColor(args.color === null || args.color === undefined ? '' : String(args.color));
       return;
     }
     default: return unhandledAction;

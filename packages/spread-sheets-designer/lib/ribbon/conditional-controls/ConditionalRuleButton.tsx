@@ -1,4 +1,5 @@
-import { Button, Tooltip, theme } from 'antd';
+import { Button } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import type { FC, ReactNode } from 'react';
 import { useDesigner } from '../../store.ts';
 
@@ -10,12 +11,11 @@ interface ConditionalRuleButtonProps {
 
 export const ConditionalRuleButton: FC<ConditionalRuleButtonProps> = ({ command, label, preview }) => {
   const designer = useDesigner();
-  const { token } = theme.useToken();
   return (
     <Tooltip title={label} zIndex={10002}>
       <Button variant="text" color="default" block={!preview}
         role="menuitem" aria-label={label} title={label} data-command={`menu.${command}`}
-        style={preview ? { height: 'auto', padding: token.paddingXXS } : undefined}
+        className={preview ? 'os-cf-tile' : 'os-cf-more'}
         styles={preview ? undefined : { content: { flex: 1, textAlign: 'start' } }}
         onClick={event => {
           event.stopPropagation();

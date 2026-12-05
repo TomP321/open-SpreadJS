@@ -27,8 +27,8 @@ function tabColorChoices(d: DesignerApi, menu: ContextMenuState): ContextMenuCho
   choices.push(...standardColors.map((color) => ({
     label: color, group: text('standardColors', 'Standard Colors'), color, action: () => setColor(color),
   })));
-  choices.push({ label: text('noColor', 'No Color'), id: 'noColor', action: () => setColor('') }, {
-    label: text('moreColors', 'More Colors...'), id: 'moreColors',
+  choices.push({ label: text('noColor', 'No Color'), id: 'noColor', icon: 'context-no-color', action: () => setColor('') }, {
+    label: text('moreColors', 'More Colors...'), id: 'moreColors', icon: 'context-more-colors',
     action: () => {
       d.showDialog('tabColorDialog', { red: '', green: '', blue: '', current: target.options.sheetTabColor || '#FFFFFF' }, (data) => {
         const hex = ['red', 'green', 'blue'].map((key) => Math.max(0, Math.min(255, Number(data[key]) || 0)).toString(16).padStart(2, '0')).join('');

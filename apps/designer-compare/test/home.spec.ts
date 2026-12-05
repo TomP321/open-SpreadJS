@@ -33,7 +33,7 @@ test.describe('Home tab commands', () => {
     await page.locator('[data-command="ribbon.middleAlign"]').click();
     expect((await style()).vAlign).toBe(1);
     await page.locator('[data-command="ribbon.foreColor"] .gc-designer-color-picker-button').click();
-    await page.locator('.gc-designer-color-cell').first().click();
+    await page.locator('.gc-designer-ribbon-dropdown button[role="menuitem"]').first().click();
     expect((await style()).foreColor?.toLowerCase()).toBe('#ffffff');
   });
 
@@ -66,7 +66,7 @@ test.describe('Home tab commands', () => {
     await page.evaluate(() => (window as any).__designerCompare.spread.undoManager().undo());
     await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().setSelection(0, 0, 3, 2));
     await page.locator('[data-command="ribbon.formatTable2"] .dropdown-btn').click();
-    await page.locator('.gc-designer-table-tile').first().click();
+    await page.locator('.gc-designer-ribbon-dropdown button[role="menuitemradio"]').first().click();
     expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().tables.all().length)).toBe(1);
   });
 

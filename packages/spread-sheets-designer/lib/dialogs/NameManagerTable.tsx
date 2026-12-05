@@ -19,7 +19,7 @@ interface NameManagerTableProps {
 export const NameManagerTable: FC<NameManagerTableProps> = ({ label, entries, columns, showHeader, selected, sort, onSort, onSelect, onEdit }) => {
   const { token } = theme.useToken();
   const tableColumns = useNameManagerTableColumns(columns, sort, onSort);
-  return <div role="listbox" aria-label={label} style={{ minHeight: token.controlHeight * 7, minWidth: 0, overflow: 'auto' }}>
+  return <div role="listbox" className="gc-name-list" aria-label={label} style={{ minHeight: token.controlHeight * 7, minWidth: 0, overflow: 'auto' }}>
     <Table size="small" columns={tableColumns} dataSource={entries} rowKey="id" pagination={false}
       tableLayout="fixed" showHeader={showHeader} locale={{ emptyText: null }}
       scroll={{ x: token.controlHeight * 16, y: token.controlHeight * 6 }}

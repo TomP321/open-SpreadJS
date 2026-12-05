@@ -16,7 +16,7 @@ export const FormatTabStrip: FC<FormatTabStripProps> = ({ items, active, onSelec
     {items.map((item) => (
       <Button key={item.key} size="small" role="tab" tabIndex={-1}
         type={item.key === active ? 'primary' : 'default'}
-        className={item.key === active ? 'selected' : undefined}
+        className={item.key === active ? 'gc-dialog-tab selected' : 'gc-dialog-tab'}
         aria-selected={announceSelection ? item.key === active : undefined}
         aria-disabled={item.disabled || undefined} disabled={item.disabled}
         data-dialog-default-enter data-dialog-focus-ignore

@@ -4,7 +4,7 @@ import { boot } from './helpers';
 
 async function selectTab(page: Page, label: string): Promise<void> {
   await page.evaluate((label) => {
-    const tab = [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text')].find((e) => e.getAttribute('aria-label') === label);
+    const tab = [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab')].find((e) => (e.getAttribute('aria-label') ?? e.textContent?.trim()) === label);
     if (!tab) throw new Error(`tab ${label} not found`);
     tab.click();
   }, label);
@@ -55,7 +55,7 @@ test('threaded comments: UI posting, resolve and JSON match the trial', async ({
         sheet.setActiveCell(1, 1);
       });
       await selectTab(page, 'Review');
-      await page.locator('[role="button"][aria-label="New Threaded Comment"]').click();
+      await page.locator('[role="button"][aria-label="New Threaded Comment"], button[aria-label="New Threaded Comment"]').click();
       await page.waitForTimeout(400);
     }
     const [oCard, uCard] = await Promise.all([cardRect(official), cardRect(ours)]);
@@ -132,7 +132,7 @@ test('threaded comments: UI posting, resolve and JSON match the trial', async ({
     expect(JSON.parse(oRes).threadedComments['1']['1'].resolved).toBe(true);
     expect(JSON.parse(uRes).threadedComments['1']['1'].resolved).toBe(true);
     for (const page of [official, ours]) {
-      await page.locator('[role="button"][aria-label="Delete Threaded Comment"]').click();
+      await page.locator('[role="button"][aria-label="Delete Threaded Comment"], button[aria-label="Delete Threaded Comment"]').click();
       await page.waitForTimeout(300);
       const size = await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().threadedComments.size());
       expect(size).toBe(0);
@@ -152,7 +152,7 @@ test('review ribbon threaded-comment group matches the trial', async ({ browser 
     const layout = async (page: Page): Promise<any> => {
       await selectTab(page, 'Review');
       return page.evaluate(() => {
-        const buttons = [...document.querySelectorAll<HTMLElement>('[role="button"][aria-label]')]
+        const buttons = [...document.querySelectorAll<HTMLElement>('[role="button"][aria-label], button[aria-label]')]
           .filter((e) => /Threaded Comment/i.test(e.getAttribute('aria-label') ?? ''))
           .map((e) => ({ text: (e.textContent ?? '').trim(), aria: e.getAttribute('aria-label') }));
         const group = [...document.querySelectorAll<HTMLElement>('*')]
@@ -170,7 +170,7 @@ test('review ribbon threaded-comment group matches the trial', async ({ browser 
       const sizeBefore = await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().threadedComments.size());
       expect(sizeBefore).toBe(0);
       await page.evaluate(() => {
-        const button = document.querySelector('[role="button"][aria-label="Delete Threaded Comment"]') as HTMLElement;
+        const button = document.querySelector('[role="button"][aria-label="Delete Threaded Comment"], button[aria-label="Delete Threaded Comment"]') as HTMLElement;
         button.click();
       });
       await page.waitForTimeout(200);
@@ -270,7 +270,7 @@ test('threaded comment card: CSS placeholder, empty post blocked and every keypr
     for (const page of [official, ours]) {
       await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().setActiveCell(1, 1));
       await selectTab(page, 'Review');
-      await page.locator('[role="button"][aria-label="New Threaded Comment"]').click();
+      await page.locator('[role="button"][aria-label="New Threaded Comment"], button[aria-label="New Threaded Comment"]').click();
       await page.waitForTimeout(400);
     }
     /** Editor + Post state on either implementation (official keeps them in a shadow root). */

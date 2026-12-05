@@ -48,7 +48,7 @@ export const BorderRadiusGroup: FC<BorderRadiusGroupProps> = ({ state, edit }) =
           ))}
         </div>
         <Button size="small" tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter aria-label={state.linked ? fmt(designer, 'unlinkRadius', 'Unlink corner radius values') : fmt(designer, 'linkRadius', 'Link corner radius values')} type={state.linked ? "primary" : "default"} aria-pressed={state.linked} className={`gc-bd-radius-link${state.linked ? ' checked' : ''}`} onClick={() => edit({ linked: !state.linked })}>
-          <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8M4.5 3.5H3a2 2 0 0 0 0 5h1.5M7.5 3.5H9a2 2 0 0 1 0 5H7.5" fill="none" stroke="currentColor" strokeWidth="1.1" /></svg>
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><g transform="rotate(-45 7 7)" fill="none" stroke="#2b7be0" strokeWidth="1.4"><rect x="0.7" y="4.2" width="7" height="5.6" rx="2.8" /><rect x="6.3" y="4.2" width="7" height="5.6" rx="2.8" /></g></svg>
         </Button>
       </fieldset>
   );

@@ -1,10 +1,11 @@
 import { useCallback, useRef } from 'react';
 import { useDesigner } from './store.ts';
+import type { ContextMenuState } from './designer-api.ts';
 import { placeMenu, BOTTOM_RESERVE } from './menu-placement.ts';
+import { placeFlyouts } from './context-flyout-placement.ts';
 
-export function useContextMenuMount(handleKey: (event: KeyboardEvent) => void) {
+export function useContextMenuMount(menu: ContextMenuState, handleKey: (event: KeyboardEvent) => void) {
   const d = useDesigner();
-  const menu = d.contextMenu!;
   const keyHandler = useRef(handleKey);
   keyHandler.current = handleKey;
   const cleanup = useRef<() => void>(() => undefined);
@@ -22,6 +23,11 @@ export function useContextMenuMount(handleKey: (event: KeyboardEvent) => void) {
       element.style.top = `${place.top - host.top}px`;
     };
     updatePosition();
+    // Submenu popups are positioned by the menu library; keep them inside the window like the main menu.
+    const place = (): void => placeFlyouts(element, { width: window.innerWidth, height: window.innerHeight });
+    // A second pass after the frame: the popup can still grow when its content settles.
+    const flyouts = new MutationObserver(() => { place(); requestAnimationFrame(place); });
+    flyouts.observe(element, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] });
     // Font and control tokens can resize an open menu; keep its pointer anchor clamped.
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(updatePosition) : null;
     observer?.observe(element);
@@ -41,6 +47,7 @@ export function useContextMenuMount(handleKey: (event: KeyboardEvent) => void) {
     document.addEventListener('keydown', handleKeyDown, true);
     cleanup.current = () => {
       observer?.disconnect();
+      flyouts.disconnect();
       document.removeEventListener('pointerdown', handlePointerDown, true);
       document.removeEventListener('keydown', handleKeyDown, true);
     };

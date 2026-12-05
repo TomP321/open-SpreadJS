@@ -1,4 +1,5 @@
-import { Button, Tooltip, theme } from 'antd';
+import { Button, theme } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import type { FC } from 'react';
 import { commandOf, commandTitle } from '../../app-helpers.ts';
 import { useDesigner } from '../../store.ts';

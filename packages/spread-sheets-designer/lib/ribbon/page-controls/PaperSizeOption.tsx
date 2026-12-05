@@ -15,7 +15,7 @@ export const PaperSizeOption: FC<PaperSizeOptionProps> = ({ name, size, selected
   const { token } = theme.useToken();
   const label = localizedText(designer.resources, name, 'ribbon.papers');
   return (
-    <Button block role="menuitem" aria-label={`${label} ${size}`} title={`${label} ${size}`}
+    <Button block role="menuitem" className="gc-designer-ribbon-list-item-container" aria-label={`${label} ${size}`} title={`${label} ${size}`}
       data-command={`menu.paperKind.${name}`} aria-current={selected ? "true" : undefined}
       color={selected ? 'primary' : 'default'} variant={selected ? 'outlined' : 'text'}
       style={{ height: 'auto', padding: token.paddingXS, justifyContent: 'flex-start', whiteSpace: 'normal' }}

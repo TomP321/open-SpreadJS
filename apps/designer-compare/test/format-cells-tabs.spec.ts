@@ -655,8 +655,8 @@ test.describe('Format Cells Font tab — paired behaviour (task 43)', () => {
       await page.waitForTimeout(250);
     }, FONT_KEYS);
     const ours = await applyOnSide(browser, 'ours', 'Font', async (page) => {
-      await clickAtSelector(page, '.gc-font-color-dd .gc-num-colordd-button');
-      await clickLocator(page, '.gc-num-colordd-popup [aria-label="Accent 1"]');
+      await clickAtSelector(page, '.gc-font-color-dd button[role="combobox"]');
+      await clickLocator(page, '.gc-num-palette [aria-label="Accent 1"]');
     }, FONT_KEYS);
     expect(ours, JSON.stringify(official)).toEqual(official);
     expect(ours.foreColor).toBe('Accent 1');
@@ -829,8 +829,8 @@ test.describe('Format Cells Fill tab — paired behaviour (task 43)', () => {
     }, FILL_KEYS);
     const ours = await applyOnSide(browser, 'ours', 'Fill', async (page) => {
       await clickPairSelector(page, '.gc-fill-palette [aria-label="#FF0000"]');
-      await clickAtSelector(page, '.gc-fill-patstyle-button');
-      await clickPairSelector(page, '.gc-fill-patstyle-popup .gc-fill-patstyle-item', 2);
+      await clickAtSelector(page, '.gc-fill-patstyle button[role="combobox"]');
+      await clickPairSelector(page, '.gc-fill-patstyle-popup [role="option"]', 2);
     }, FILL_KEYS);
     expect(ours, JSON.stringify(official)).toEqual(official);
     expect(ours.backColor).toEqual({ type: 3, patternColor: '', backgroundColor: '#FF0000' });
@@ -966,7 +966,7 @@ test.describe('Format Cells tabs — paired geometry (task 43)', () => {
       official: {
         locked: '.check-box-container[aria-label="Locked"]::0', hidden: '.check-box-container[aria-label="Hidden"]::0', allowEdit: '.check-box-container[aria-label="Allow Edit in Cell"]::0',
       },
-      ours: { locked: '.gc-prot-locked .gc-align-check-box', hidden: '.gc-prot-hidden .gc-align-check-box', allowEdit: '.gc-prot-allowedit .gc-align-check-box' },
+      ours: { locked: '.gc-prot-locked .ant-checkbox', hidden: '.gc-prot-hidden .ant-checkbox', allowEdit: '.gc-prot-allowedit .ant-checkbox' },
     });
   });
 });

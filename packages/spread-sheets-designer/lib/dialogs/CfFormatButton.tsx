@@ -12,6 +12,7 @@ interface FormatButtonProps { designer: Designer; style?: Record<string, unknown
 export const FormatButton: FC<FormatButtonProps> = ({ designer, style }) => {
   return (
     <Flex align="center" wrap gap="small" className="gc-cf-format-row">
+      <span className="gc-cf-separator" role="separator" />
       <span className="preview-label">{T('preview', 'Preview:')}</span>
       <span className="gc-cell-states-swatch gc-cf-preview-swatch" style={style ? cellStateSwatchCss(style) : undefined}>{T('aaBbCcYyZz', 'AaBbCcYyZz')}</span>
       <Button size="small" className="gc-cf-format" onClick={() => designer.editConditionalRuleStyle()}>{T('format', 'Format...')}</Button>

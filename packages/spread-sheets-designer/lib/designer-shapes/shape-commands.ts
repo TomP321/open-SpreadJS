@@ -7,7 +7,10 @@ import { showShapeLinkDialog, saveShapeAsPicture } from './shape-link-picture.ts
 import { armDrawTool } from './draw-tool.ts';
 import { alignSelectedShapes, rotateSelected, distributeSelected } from './shape-alignment.ts';
 import { showShapeSizeDialog } from './shape-size.ts';
+import { hasSelectedChart } from '../contextual-actions/chart-selection.ts';
+import { SHAPE_STYLE_TILES } from '../ribbon/gallery-controls/shape-style-presets.ts';
 import { snapSelectedToGrid, snapSelectedToShapes } from './shape-snapping.ts';
+import { applyStyleToCharts } from './chart-quick-style.ts';
 
 /* Insert-tab shape commands (context menu / ribbon). */
 export function executeShapeCommand(d: Designer, name: string, value?: unknown): void {
@@ -34,7 +37,11 @@ export function executeShapeCommand(d: Designer, name: string, value?: unknown):
     case 'shapeGroup': shapes.group(selected); break;
     case 'shapeUnGroup': for (const shape of selected) shapes.ungroup(shape); break;
     case 'deleteShapes': case 'contextMenuDeleteShapes': d.runUndoable('deleteShapes', {}); break;
-    case 'formatShapes': case 'shapeAltText': case 'shapeFormatPane': d._formatShapePanel = selected.length ? String(selected[0].name()) : d._formatShapePanel; break;
+    case 'shapeAltText':
+      if (!selected.length && hasSelectedChart(d)) { d.showChartAltTextDialog(); break; }
+      d._formatShapePanel = selected.length ? String(selected[0].name()) : d._formatShapePanel;
+      break;
+    case 'formatShapes': case 'shapeFormatPane': d._formatShapePanel = selected.length ? String(selected[0].name()) : d._formatShapePanel; break;
     case 'editShapeText': beginShapeTextEdit(d); return;
     case 'editShapeHyperlink': showShapeLinkDialog(d); break;
     case 'removeShapeHyperlink': for (const shape of selected) shape.hyperlink(null); break;
@@ -78,19 +85,14 @@ export function executeShapeCommand(d: Designer, name: string, value?: unknown):
     case 'shapeSizeWidth': { const width = Number(value); if (Number.isFinite(width) && width > 0) for (const shape of selected) shape.width(width); break; }
     case 'bringShapeForwardGroup': for (const shape of selected) shapes.bringForward(String(shape.name())); break;
     case 'sendShapeBackwardGroup': for (const shape of selected) shapes.sendBackward(String(shape.name())); break;
-    case 'shapeStyle1': case 'shapeStyle2': case 'shapeStyle3': case 'shapeStyle4': case 'shapeStyle5': case 'shapeStyle6': case 'shapeStyle7': {
-      // Preset order follows the tile frame colors (TASK 55): black-outline, blue, orange, gray, yellow, light blue, green.
-      const palette: Record<string, { fill: string; line: string } | null> = {
-        shapeStyle1: null, shapeStyle2: { fill: '#4472c4', line: '#2f5597' },
-        shapeStyle3: { fill: '#ed7d31', line: '#c55a11' }, shapeStyle4: { fill: '#a5a5a5', line: '#767171' },
-        shapeStyle5: { fill: '#ffc000', line: '#bf8f00' }, shapeStyle6: { fill: '#5b9bd5', line: '#2e75b6' },
-        shapeStyle7: { fill: '#70ad47', line: '#548235' },
-      };
-      const style = palette[name];
-      for (const shape of selected) {
-        if (style) shape.fill({ visible: true, color: style.fill, transparency: 0 }).line({ visible: true, color: style.line, width: 2, dash: 0 });
-        else shape.fill({ visible: false, color: '#000000', transparency: 0 }).line({ visible: true, color: '#000000', width: 1, dash: 0 });
-      }
+    case 'shapeStyle1': case 'shapeStyle2': case 'shapeStyle3': case 'shapeStyle4': case 'shapeStyle5': case 'shapeStyle6': case 'shapeStyle7':
+    case 'shapeStyle8': case 'shapeStyle9': case 'shapeStyle10': case 'shapeStyle11': case 'shapeStyle12': case 'shapeStyle13': case 'shapeStyle14':
+    case 'shapeStyle15': case 'shapeStyle16': case 'shapeStyle17': case 'shapeStyle18': case 'shapeStyle19': case 'shapeStyle20': case 'shapeStyle21': {
+      // The tile colours of the Shape Styles gallery: the first row keeps a white fill, the other two fill with the accent.
+      const preset = SHAPE_STYLE_TILES.find(tile => tile.command === name);
+      if (!preset) break;
+      if (!selected.length) { applyStyleToCharts(d, preset); break; }
+      for (const shape of selected) shape.fill({ visible: true, color: preset.fill, transparency: 0 }).line({ visible: true, color: preset.line, width: 1, dash: 0 });
       break;
     }
     default: break;

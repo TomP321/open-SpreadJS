@@ -67,6 +67,26 @@ describe('full paint pipeline', () => {
     expect(texts.some((t) => /^1$/.test(t) || /^A$/.test(t))).toBe(true);
     expect(log.filter((c) => c.name === 'stroke' || c.name === 'fillRect').length).toBeGreaterThan(10);
   });
+  it('fills the area outside the used grid white by default and with grayAreaBackColor when set', () => {
+    const fills = (color: string | null): string[] => {
+      const { renderer, sheet } = view();
+      sheet.getParent().options.grayAreaBackColor = color;
+      log = [];
+      renderer.layoutDirty = true;
+      renderer.fullDirty = true;
+      paint(renderer);
+      // the first full-viewport fill is the area behind the grid
+      const styles: string[] = [];
+      let current = '';
+      for (const c of log) {
+        if (c.name === 'set:fillStyle') current = String(c.args[0]);
+        if (c.name === 'fillRect' && c.args[0] === 0 && c.args[1] === 0 && c.args[2] === renderer.viewWidth && c.args[3] === renderer.viewHeight) styles.push(current);
+      }
+      return styles;
+    };
+    expect(fills(null)[0]).toBe('white');
+    expect(fills('#00ff00')[0]).toBe('#00ff00');
+  });
   it('keeps the cell loop robust: a painter exception is recorded once, not re-thrown', () => {
     const { renderer, sheet } = view();
     sheet.setValue(0, 0, 'x');

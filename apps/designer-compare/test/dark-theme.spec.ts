@@ -27,13 +27,13 @@ async function chromeColors(page: any): Promise<ChromeColor[]> {
     const probes: [string, string][] = [
       ['host', '.gc-designer-host'],
       ['ribbonContent', '.gc-designer-ribbon-tabs-content'],
-      ['tabText', '.gc-designer-ribbon-tab-nav-text'],
-      ['fileBtn', '.gc-designer-fileMenuButton'],
+      ['tabText', '.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab'],
+      ['fileBtn', '.gc-designer-fileMenuButton, [data-command="fileMenuButton"]'],
       ['nameBoxInput', '.gc-name-box-selector'],
       ['formulaTextBox', '.gc-designer-formula-bar-text-box'],
       ['fontFamilyCombo', '[data-command="ribbon.fontFamily"] .gc-designer-ribbon-comboBox, [data-command="ribbon.fontFamily"].gc-designer-ribbon-comboBox'],
-      ['fontSizeFrame', '.gc-designer-ribbon-editable-select .gc-edit-select'],
-      ['fontSizeInput', '.gc-designer-ribbon-editable-select .spinner-input'],
+      ['fontSizeFrame', '.gc-designer-ribbon-editable-select .gc-edit-select, [data-command="ribbon.fontSize"].gc-designer-ribbon-comboBox'],
+      ['fontSizeInput', '.gc-designer-ribbon-editable-select .spinner-input, [data-command="ribbon.fontSize"] .ant-input'],
       ['statusbar', '.gc-statusbar'],
     ];
     const out: ChromeColor[] = [];
@@ -88,14 +88,14 @@ test.describe('Designer dark theme — paired parity', () => {
       expect(bySel.get('fontSizeInput')?.bg).toBe('rgba(0, 0, 0, 0)'); // no white field inside the dark combo
 
       // DOM layout parity (tab boxes/weights), like the light shell spec.
-      const layout = async (page: Page) => page.evaluate(() => [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text')]
+      const layout = async (page: Page) => page.evaluate(() => [...document.querySelectorAll('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab')]
         .filter((el) => el.getAttribute('aria-label') !== 'SpreadJS Designer License')
         .map((el) => {
           const r = el.getBoundingClientRect();
           return {
             label: el.getAttribute('aria-label') || el.textContent || '',
             box: { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
-            selected: el.classList.contains('selected'),
+            selected: el.classList.contains('selected') || el.classList.contains('ant-tabs-tab-active'),
           };
         }));
       const [oTabs, uTabs] = await Promise.all([layout(officialPage), layout(oursPage)]);
@@ -150,7 +150,7 @@ test.describe('Designer dark theme — paired parity', () => {
         const dom = await page.evaluate(() => {
           const d = [...document.querySelectorAll('.gc-designer-dialog')].find((x) => x.getBoundingClientRect().width > 100);
           if (!d) return null;
-          const title = d.querySelector('.gc-designer-dialog-title, .gc-dialog-title');
+          const title = d.querySelector('.gc-designer-dialog-title, .gc-dialog-title, .ant-modal-title');
           const rect = (el: Element | null | undefined) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) }; };
           const cs = (el: Element | null | undefined) => (el ? getComputedStyle(el) : null);
           // The trial renders its dialog tabs through its own component (`.gc-designer-tabs-nav-item`);
@@ -215,7 +215,7 @@ test.describe('Designer dark theme — paired parity', () => {
       await boot(officialPage, 'official', DARK_QUERY);
       await boot(oursPage, 'ours', DARK_QUERY);
       const clickTab = async (page: any, label: string) => page.evaluate((want: string) => {
-        const nav = [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text')]
+        const nav = [...document.querySelectorAll<HTMLElement>('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab-btn')]
           .find((el) => ((el.getAttribute('aria-label') || '') + '|' + (el.textContent || '')).includes(want));
         if (!nav) return false;
         nav.click();
@@ -328,7 +328,7 @@ test.describe('Designer dark theme — paired parity', () => {
           const rect = (el: Element | null | undefined) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) }; };
           const cs = (el: Element | null | undefined) => (el ? { bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color, bt: getComputedStyle(el).borderTopColor } : null);
           const button = (label: string) => [...d.querySelectorAll('button')].find((b) => (b.textContent || '').trim() === label);
-          const title = d.querySelector('.gc-designer-dialog-title, .gc-dialog-title');
+          const title = d.querySelector('.gc-designer-dialog-title, .gc-dialog-title, .ant-modal-title');
           const input = d.querySelector('input[type=text], .gc-dialog-input');
           return {
             box: rect(d), bg: cs(d)?.bg, borderColor: cs(d)?.bt, titleColor: cs(title)?.color,
@@ -384,8 +384,8 @@ test.describe('Designer dark theme — paired parity', () => {
           if (!menu) return null;
           const cs = (el: Element) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color, bt: getComputedStyle(el).borderTopColor });
           const r = menu.getBoundingClientRect();
-          const label = menu.querySelector('.gc-ui-contextmenu-group-header, .gc-designer-paste-options-label');
-          const item = [...menu.children].find((el) => (el.textContent || '').trim().startsWith('Insert'));
+          const label = menu.querySelector('.gc-ui-contextmenu-group-header, .gc-designer-paste-options-label, .os-context-paste .ant-menu-item-group-title');
+          const item = [...menu.children, ...menu.querySelectorAll('li.ant-menu-item')].find((el) => (el.textContent || '').trim().startsWith('Insert'));
           return {
             box: { x: +r.x.toFixed(2), y: +r.y.toFixed(2), width: +r.width.toFixed(2), height: +r.height.toFixed(2) },
             menu: cs(menu), shadow: getComputedStyle(menu).boxShadow, radius: getComputedStyle(menu).borderRadius,

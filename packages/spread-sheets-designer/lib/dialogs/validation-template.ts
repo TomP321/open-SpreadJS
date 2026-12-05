@@ -1,6 +1,6 @@
 import type { IDialogTemplate } from '../types.ts';
 import { TemplateNames } from '../names-generated.ts';
-import { buttonCtx, check, text } from './template-helpers.ts';
+import { buttonCtx, check, labelLine, text } from './template-helpers.ts';
 import { sr } from './template-resource.ts';
 
 export const validationDefaults = {
@@ -16,17 +16,17 @@ export const dataValidationTemplate: IDialogTemplate = {
   content: [{ type: 'TabControl', className: 'gc-validation-tabs', items: [
     { key: 'settings', text: sr('settings'), children: [{ type: 'ValidationCriteria' }] },
     { key: 'input', text: sr('inputMessage'), children: [
-      check('showInputMessage', sr('showInputMessageWhenCellIsSelected')),
-      text(sr('whenCellIsSelectedShowThisInputMessage')),
-      text(sr('title')), { type: 'TextEditor', bindingPath: 'inputTitle', className: 'gc-dv-input-title', placeholder: sr('title') },
-      text(sr('inputMessage2')), { type: 'TextArea', bindingPath: 'inputMessage', className: 'gc-dv-input-message', placeholder: sr('inputMessage2') },
+      check('showInputMessage', sr('showInputMessageWhenCellIsSelected'), 'gc-dv-chk'),
+      labelLine(sr('whenCellIsSelectedShowThisInputMessage'), 'gc-dv-line'),
+      text(sr('title'), 'gc-dv-lbl-a'), { type: 'TextEditor', bindingPath: 'inputTitle', className: 'gc-dv-input-title', placeholder: sr('title') },
+      text(sr('inputMessage2'), 'gc-dv-lbl-b'), { type: 'TextArea', bindingPath: 'inputMessage', className: 'gc-dv-input-message', placeholder: sr('inputMessage2') },
     ] },
     { key: 'error', text: sr('errorAlert'), children: [
-      check('showErrorMessage', sr('showErrorAlertAfterInvalidDataIsEntered')),
-      text(sr('whenUserEntersInvalidDataShowThisErrorAlert')),
-      text(sr('style2')), { type: 'ComboBox', bindingPath: 'errorStyle', items: ['Stop', 'Warning', 'Information'].map((text, value) => ({ text, value })), ariaLabel: sr('style2'), className: 'gc-dv-error-style' },
-      text(sr('title')), { type: 'TextEditor', bindingPath: 'errorTitle', className: 'gc-dv-error-title', placeholder: sr('title') },
-      text(sr('errorMessage')), { type: 'TextArea', bindingPath: 'errorMessage', className: 'gc-dv-error-message', placeholder: sr('errorMessage') },
+      check('showErrorMessage', sr('showErrorAlertAfterInvalidDataIsEntered'), 'gc-dv-chk'),
+      labelLine(sr('whenUserEntersInvalidDataShowThisErrorAlert'), 'gc-dv-line'),
+      text(sr('style2'), 'gc-dv-lbl-a'), { type: 'ComboBox', bindingPath: 'errorStyle', items: ['Stop', 'Warning', 'Information'].map((text, value) => ({ text, value })), ariaLabel: sr('style2'), className: 'gc-dv-error-style' },
+      text(sr('title'), 'gc-dv-lbl-b'), { type: 'TextEditor', bindingPath: 'errorTitle', className: 'gc-dv-error-title', placeholder: sr('title') },
+      text(sr('errorMessage'), 'gc-dv-lbl-c'), { type: 'TextArea', bindingPath: 'errorMessage', className: 'gc-dv-error-message', placeholder: sr('errorMessage') },
     ] },
     { key: 'highlight', text: sr('highlightStyle'), children: [{ type: 'ValidationHighlight' }] },
   ] }],

@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react';
+import { useState, type CSSProperties, type FC } from 'react';
 import { Button, Dropdown, Flex, Space, theme } from 'antd';
 import type { DesignerApi as Designer } from '../designer-api.ts';
 import type { GCRoot } from '../core-internals.ts';
@@ -7,9 +7,9 @@ import { PaletteGrid } from './PaletteGrid.tsx';
 
 /** Dropdown color button like the trial's: full-width swatch + 19px arrow column; the popup
  * shows the palette grid. `value` is the display name/hex the style stores; `''` renders black. */
-interface ColorDropdownProps { gc: GCRoot; value: string; onChange: (v: string) => void; className?: string; ariaLabel: string; designer?: Designer }
+interface ColorDropdownProps { gc: GCRoot; value: string; onChange: (v: string) => void; className?: string; style?: CSSProperties; ariaLabel: string; designer?: Designer }
 
-export const ColorDropdown: FC<ColorDropdownProps> = ({ gc, value, onChange, className, ariaLabel, designer }) => {
+export const ColorDropdown: FC<ColorDropdownProps> = ({ gc, value, onChange, className, style, ariaLabel, designer }) => {
   const [open, setOpen] = useState(false);
   /* TASK 149 (probe-official21): "More Colors..." opens the trial's RGB color editor — the same
    * tabColorDialog the ribbon color menu uses, then stores the picked hex. */
@@ -30,10 +30,10 @@ export const ColorDropdown: FC<ColorDropdownProps> = ({ gc, value, onChange, cla
         <PaletteGrid gc={gc} onPick={(name) => { onChange(name); setOpen(false); }}
           onNoColor={() => { onChange(''); setOpen(false); }} onMoreColors={designer ? moreColors : undefined} />
       </Flex>}>
-      <Flex className={`gc-num-colordd${className ? ` ${className}` : ''}`}>
+      <Flex className={`gc-num-colordd${className ? ` ${className}` : ''}`} style={style}>
         <Space.Compact block>
           <Button size="small" role="combobox" aria-label={ariaLabel} aria-expanded={open} tabIndex={-1} data-dialog-focus-ignore data-dialog-default-enter style={{ flex: 1, minWidth: 0 }}>
-            <Flex style={{ background: paletteColor(gc, value === '' ? '#000000' : value), flex: 1, height: token.controlHeightSM / 2 }} />
+            <Flex className="gc-num-colordd-swatch" style={{ background: paletteColor(gc, value === '' ? '#000000' : value), flex: 1 }} />
           </Button>
           <Button size="small" aria-label={ariaLabel}>▾</Button>
         </Space.Compact>

@@ -50,7 +50,8 @@ describe('supervisor Home icon redraw', () => {
       const caret = host.querySelector<HTMLButtonElement>(`button[aria-label="${title}"]`);
       expect(caret).not.toBeNull();
       expect(caret!.disabled).toBe(false);
-      expect(caret!.textContent).toContain('▾');
+      // The caret is a drawn triangle (CSS), no longer a text glyph.
+      expect(caret!.querySelector('.gc-designer-ribbon-list-triangle, .gc-designer-editable-select-icon')).not.toBeNull();
     }
   });
 });

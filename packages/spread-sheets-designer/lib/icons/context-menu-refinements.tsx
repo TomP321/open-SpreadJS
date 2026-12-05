@@ -1,5 +1,5 @@
 import React from 'react';
-import { P, path, line, hair } from './primitives.tsx';
+import { P, path, line, hair, rect } from './primitives.tsx';
 import { pasteDocument, pasteBrush } from './clipboard-pieces.tsx';
 import { glyph153, G153_FX, G153_123, G153_PCT, G153_123S } from './paste-letter-refinements.tsx';
 
@@ -84,4 +84,16 @@ export function registerContextMenuRefinements(icons: Record<string, React.React
     <path d={G153_A} fill={P.blue} />
     {hair('M8 22.5h16M8 26h11', '#8a8a8a', 2)}
   </>;
+  /* Rename sheet row: the sheet-grid motif of Delete/Protect with a blue pencil at the lower right. */
+  icons['context-rename-sheet'] = <>{rect(4, 5, 19, 15, P.white, 1, P.blue)}{hair('M4 10h19M4 15h19M10 5v15M16 5v15', P.blue, 1.2)}{path('M27.5 14.5l3 3-9 9-4.2 1.2 1.2-4.2z', P.blue)}</>;
+  /* More Colors row: an artist's palette (beige board, thumb hole, four colour dabs) in our own geometry. */
+  icons['context-more-colors'] = <>
+    <path d="M16 3C8 3 3 9 3 16c0 8 6 13 13 13 3 0 4-2 3.2-4-.9-2.200.4-4 3-4h3.300c3 0 4.500-2 4.500-5C30 8 24 3 16 3Z" fill="#f3d9a4" stroke="#b08a4a" strokeWidth={1.600} strokeLinejoin="round" />
+    <circle cx={10} cy={15} r={2.400} fill={P.red} />
+    <circle cx={14.500} cy={9.500} r={2.400} fill={P.yellow} />
+    <circle cx={21.500} cy={9.500} r={2.400} fill={P.green} />
+    <circle cx={10.500} cy={22} r={2.400} fill={P.blue} />
+  </>;
+  /* No Color row: an empty light-grey framed square. */
+  icons['context-no-color'] = <rect x={1.1} y={1.1} width={29.8} height={29.8} fill="#ffffff" stroke="#c3c3c3" strokeWidth={2.3} />;
 }

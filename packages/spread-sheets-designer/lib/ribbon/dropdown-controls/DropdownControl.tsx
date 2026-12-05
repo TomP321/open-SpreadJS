@@ -1,4 +1,5 @@
-import { Button, Flex, Tooltip, Typography, theme } from 'antd';
+import { Button, Flex } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import { useContext, type FC, type MouseEvent } from 'react';
 import { useDesigner } from '../../store.ts';
 import type { ICommandGroup } from '../../types.ts';
@@ -9,24 +10,29 @@ import { GroupFlyoutContext } from './group-flyout-context.ts';
 import { isTrialLargeSplit } from './large-split-commands.ts';
 import { dropdownDefaultCommand } from './default-command.ts';
 import { DropdownCaption } from './DropdownCaption.tsx';
+import { RIBBON_ICON, RIBBON_ICON_LARGE } from '../shell/icon-sizes.ts';
 
 export interface DropdownControlProps {
   name: string;
   node?: ICommandGroup;
 }
 
+const historyOwners: Record<string, string | undefined> = { undoList: 'undo', redoList: 'redo' };
 const labeledCommands = new Set(['group', 'ungroup', 'clearSparkline', 'editingAutoSum', 'editingFillDown', 'clear']);
 
 export const DropdownControl: FC<DropdownControlProps> = ({ name, node }) => {
   const designer = useDesigner();
-  const { token } = theme.useToken();
   const inGroupFlyout = useContext(GroupFlyoutContext);
   const command = commandOf(designer, name);
   const state = designer.getCommandState(name);
   const big = isBig(designer, command) && currentRibbon(designer).ribbonHeight >= 115;
   const text = command?.text ? resource(designer, command.text) : '';
   const title = commandTitle(designer, command, name) || name;
-  const disabled = state.enabled === false;
+  // A command that carries a description (`tip`) instead of a title shows it as the tooltip; its accessible name stays the caption.
+  const tooltip = !command?.title && command?.tip ? resource(designer, command.tip) : title;
+  // The undo/redo history carets dim with their main button, although their API state stays enabled.
+  const historyOwner = historyOwners[name];
+  const disabled = state.enabled === false || (historyOwner !== undefined && designer.getCommandState(historyOwner).enabled === false);
   const expanded = designer.openMenu?.command === name;
   const overflow = !command?.iconClass && !text && name !== 'pasteAll';
   const showText = !!text && (inGroupFlyout || labeledCommands.has(name) || node?.command === 'mergeCenter' || currentRibbon(designer).ribbonHeight < 115);
@@ -49,25 +55,24 @@ export const DropdownControl: FC<DropdownControlProps> = ({ name, node }) => {
   const classes = ['gc-designer-ribbon-list',
     big && !overflow ? 'gc-designer-ribbon-list-large' : 'gc-designer-ribbon-list-horizontal',
     overflow && 'gc-designer-ribbon-list-overflow',
+    disabled && 'gc-designer-ribbon-list-disabled',
     (big ? isTrialLargeSplit(name) : showText || name === 'border') && 'gc-designer-ribbon-list-split',
     name === 'pasteAll' && 'gc-designer-ribbon-paste-dropdown',
     name === 'sparklineGallery' && 'sparklineGallery-dropdown-container',
     !big && isChartPreviewGallery(name) && 'gc-designer-large-icon',
   ].filter(Boolean).join(' ');
-  const icon = <DesignerIcon className={command?.iconClass} size={big || isChartPreviewGallery(name) ? token.controlHeightSM : token.fontSizeLG} />;
+  const icon = <DesignerIcon className={command?.iconClass} size={big ? RIBBON_ICON_LARGE : RIBBON_ICON} />;
   return (
-    <Tooltip title={title} placement="bottom" zIndex={10001}>
+    <Tooltip title={tooltip} placement="bottom" zIndex={10001} open={expanded ? false : undefined}>
       <Flex className={classes} data-buttontype="dropdown" data-command={`ribbon.${name}`}
         role="group" aria-label={title} onClick={handleOpen}>
-        {!overflow && <Button className="ribbon-split-btn" size="small" type="text" aria-label={title}
-          disabled={disabled} tabIndex={-1} onClick={handleMain}
-          style={{ minWidth: 0, paddingInline: token.paddingXXS }}>
+        {!overflow && <Button className="ribbon-split-btn gc-designer-ribbon-list-hover-item" size="small" type="text" aria-label={title}
+          disabled={disabled} tabIndex={-1} onClick={handleMain}>
           {icon}
-          {!big && showText && <Typography.Text ellipsis style={{ fontSize: token.fontSizeSM }}>{text}</Typography.Text>}
+          {!big && showText && <span className="gc-designer-ribbon-text">{text}</span>}
         </Button>}
-        <Button className="dropdown-btn" size="small" color="default" variant={expanded ? 'filled' : 'text'}
+        <Button className="dropdown-btn gc-designer-ribbon-list-hover-item" size="small" color="default" variant={expanded ? 'filled' : 'text'}
           role="button" aria-haspopup="true" aria-expanded={expanded} aria-label={title} disabled={disabled} tabIndex={-1}
-          style={{ minWidth: 0, paddingInline: token.paddingXXS, height: big ? 'auto' : undefined }}
           onClick={handleOpen}>
           <DropdownCaption text={big ? text : undefined} vertical={big} />
         </Button>

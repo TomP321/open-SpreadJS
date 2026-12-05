@@ -189,6 +189,13 @@ describe('TASK 157: Tab Color writes like the trial (k65/k67/k68)', () => {
     expect(wb.getSheet(0).toJSON().sheetTabColor ?? null).toBe(null); // "No Color" clears the key
     expect(redo(wb)).toEqual(['Designer.setSheetTabColor', 'Designer.setSheetTabColor', 'Designer.setSheetTabColor']);
   });
+  it('No Color (empty value) clears the tab colour option', async () => {
+    const { d, wb } = await mounted();
+    d.runUndoable('setSheetTabColor', { sheetName: 'Base', color: '#FF0000' });
+    expect(wb.getSheet(0).options.sheetTabColor).toBe('#FF0000');
+    d.runUndoable('setSheetTabColor', { sheetName: 'Base', color: '' });
+    expect(wb.getSheet(0).options.sheetTabColor ?? '').toBe('');
+  });
   it('targets the sheet of the clicked tab, not only the active sheet', async () => {
     const { d, wb } = await mounted();
     wb.setActiveSheetIndex(2);

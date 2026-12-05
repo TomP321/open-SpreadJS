@@ -5,7 +5,7 @@ export const insertSpecs: Record<string, Spec> = {
   /* Insert tab ------------------------------------------------------------ */
   insertPivotTable: {
     text: rc("insertPivotTableText"),
-    title: rc("insertPivotTable"),
+    title: rc("insertPivotTableText"),
     // TASK 135 battery (insertPivotTable.type): the official command registry carries no
     // `type` here — the dropdown rendering is driven by the config `dropdown(...)` node.
     iconClass: "ribbon-button-insert-pivot-table",

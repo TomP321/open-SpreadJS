@@ -1,6 +1,8 @@
-import { Flex, Tooltip, Typography, theme } from 'antd';
+import { Flex } from 'antd';
+import { Tooltip } from '../../native-tooltip.tsx';
 import type { FC } from 'react';
 import { DesignerIcon } from '../../icons.tsx';
+import { RIBBON_ICON } from '../shell/icon-sizes.ts';
 
 export interface LabelControlProps {
   name: string;
@@ -11,19 +13,17 @@ export interface LabelControlProps {
 }
 
 export const LabelControl: FC<LabelControlProps> = ({ name, text, title, icon, width }) => {
-  const { token } = theme.useToken();
   return (
     <Tooltip title={title} trigger={['hover', 'focus']} zIndex={10001}>
       <Flex
         align="center"
-        gap={token.paddingXXS}
         data-command={`ribbon.${name}`}
         aria-label={title}
-        className="gc-designer-ribbon-label"
+        className={`gc-designer-ribbon-label${icon ? " gc-designer-ribbon-label-icon" : ""}`}
         style={{ minWidth: width, flexShrink: 0 }}
       >
-        {icon && <DesignerIcon className={icon} size={token.fontSizeLG} />}
-        <Typography.Text style={{ fontSize: token.fontSizeSM }}>{text}</Typography.Text>
+        {icon && <span className="gc-designer-ribbon-icon gc-designer-ribbon-label-glyph"><DesignerIcon className={icon} size={RIBBON_ICON} /></span>}
+        <span className="gc-designer-ribbon-text">{text}</span>
       </Flex>
     </Tooltip>
   );

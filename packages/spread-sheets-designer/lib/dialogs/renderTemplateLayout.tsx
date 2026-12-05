@@ -14,6 +14,7 @@ export function renderTemplateLayout(component: IComponentRenderType, ctx: Retur
     case 'TextBlock':
       return <Flex className={`gc-dialog-text${cls}`} style={{ display: 'block', color: token.colorText, fontSize: token.fontSize, lineHeight: token.lineHeight, paddingBlock: 0, overflowWrap: 'anywhere' }}>{interpolate(component.text, data, resources)}</Flex>;
     case 'LabelLine':
+      if (component.text) return <fieldset className={`gc-label-line gc-label-line-flow${cls}`}><legend>{interpolate(component.text, data, resources)}</legend></fieldset>;
       return <Divider className={`gc-template-divider${cls}`} style={{ marginBlock: token.marginSM, borderColor: token.colorBorderSecondary }} />;
     case 'ColumnSet':
       return <Flex className={`gc-dialog-column-set gc-template-row${cls}`} wrap style={{ minWidth: 0, maxWidth: '100%' }}>{component.children?.map((child, index) => <ComponentRenderer key={index} component={child} />)}</Flex>;

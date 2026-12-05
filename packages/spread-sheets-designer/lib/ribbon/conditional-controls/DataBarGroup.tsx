@@ -10,7 +10,7 @@ interface DataBarGroupProps {
 }
 
 export const DataBarGroup: FC<DataBarGroupProps> = ({ title, kind }) => (
-  <ConditionalGalleryGroup title={title} columns={3} previewWidth={24}>
+  <ConditionalGalleryGroup title={title} columns={3} previewWidth={24} minWidth={116}>
     {dataBarColors.map(([label, solid, grad]) => (
       <ConditionalRuleButton key={label} label={`${label} Data Bar`}
         command={`${kind}${label.replace(/ /g, '')}DataBar`}

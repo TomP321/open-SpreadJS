@@ -6,6 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { Designer } from '../lib/designer.ts';
 import { DialogHost } from '../lib/dialogs/DialogHost.tsx';
 import { extraTemplates } from '../lib/dialogs/extra-templates.ts';
+import { compactTemplateWidths } from '../lib/dialogs/compact-template-widths.ts';
 import type { DialogState } from '../lib/designer-api.ts';
 import { englishResources } from '../lib/resources.ts';
 
@@ -43,12 +44,13 @@ describe('consumer-themed remaining object and color dialogs', () => {
   }
 
   it.each([
-    ['shapeSizeDialogTemplate', 'left', 25, '.gc-shape-size-left', 12],
-    ['cameraShapeDialogTemplate', 'reference', 'A1:B2', '.gc-camera-reference', 12],
-    ['resizeTableDialogTemplate', 'range', 'A1:D8', '.gc-resize-table-range', 16],
-    ['sparklineWeightDialogTemplate', 'weight', '2.5', '.gc-sparkline-weight-value', 12],
-    ['chartAltTextDialogTemplate', 'alt', 'Sales by month', '.gc-alt-text-value', 14],
-  ] as const)('%s scales without losing field identity, data or focus', (name, binding, value, selector, width) => {
+    ['shapeSizeDialogTemplate', 'left', 25, '.gc-shape-size-left'],
+    ['cameraShapeDialogTemplate', 'reference', 'A1:B2', '.gc-camera-reference'],
+    ['resizeTableDialogTemplate', 'range', 'A1:D8', '.gc-resize-table-range'],
+    ['sparklineWeightDialogTemplate', 'weight', '2.5', '.gc-sparkline-weight-value'],
+    ['chartAltTextDialogTemplate', 'alt', 'Sales by month', '.gc-alt-text-value'],
+  ] as const)('%s scales without losing field identity, data or focus', (name, binding, value, selector) => {
+    const width = compactTemplateWidths.get(name)!; // width factor of the template, in control heights
     const dialog = entry(name, { [binding]: value });
     render(dialog, light);
     const surface = control('.gc-dialog-compact-flow');

@@ -107,4 +107,25 @@ describe('Ant Design sheet-tab context menu', () => {
     expect(designer.runUndoable).toHaveBeenCalledWith('setSheetTabColor', { sheetName: workbook.getSheet(1).name(), color: 'Accent 1' });
     expect(designer.contextMenu).toBeNull();
   });
+
+  it('keeps the artwork name on every icon, with an empty icon slot on rows without one', () => {
+    // The menu library stamps its own class on an icon element; the icon sits in a wrapper so the
+    // class that names the drawing survives (otherwise every row shows the placeholder drawing).
+    expect(host.querySelector('svg[data-icon="ribbon-button-delete-sheet"]')).not.toBeNull();
+    expect(host.querySelector('svg[data-icon="context-rename-sheet"]')).not.toBeNull();
+    expect(host.querySelector('svg[data-icon^="ant-menu"]')).toBeNull();
+    const rows = Array.from(host.querySelectorAll('.os-context-menu-list > li, .os-context-menu-list > li > [role="menuitem"]'));
+    expect(rows.length).toBeGreaterThan(0);
+    expect(host.querySelectorAll('.os-context-icon').length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('lays the tab colours out as swatch groups with No Color and More Colors below', async () => {
+    await act(async () => { item('Tab Color').click(); });
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 100)); });
+    const groups = Array.from(host.querySelectorAll('.os-context-swatches'));
+    expect(groups.map((group) => group.querySelectorAll('.os-context-swatch').length)).toEqual([60, 10]);
+    expect(host.querySelector('.os-context-palette')).not.toBeNull();
+    expect(item('No Color').querySelector('svg[data-icon="context-no-color"]')).not.toBeNull();
+    expect(item('More Colors...').querySelector('svg[data-icon="context-more-colors"]')).not.toBeNull();
+  });
 });

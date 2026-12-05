@@ -13,6 +13,8 @@ export const DataBarPreview: FC<DataBarPreviewProps> = ({ label, solid, grad, ki
   // Gradient Fill bars fading to white at their right end; the white grid rules are
   // painted over the bars and a short grey value dash sits in the middle column.
   const widths = [11.5, 6.5, 9.5, 8];
+  // A url(#id) reference breaks on a space, so the preset name is squeezed first ("Light Blue" used to paint black).
+  const gradientId = `sd-db-${kind}-${label.replace(/\s+/g, '')}`;
   return (
     <svg
       className="sd-cf-preview"
@@ -24,7 +26,7 @@ export const DataBarPreview: FC<DataBarPreviewProps> = ({ label, solid, grad, ki
       {kind === "gradientFill" && (
         <defs>
           <linearGradient
-            id={`sd-db-${label}`}
+            id={gradientId}
             x1="0"
             y1="0"
             x2="1"
@@ -42,8 +44,8 @@ export const DataBarPreview: FC<DataBarPreviewProps> = ({ label, solid, grad, ki
         width={22.6}
         height={22.6}
         fill="#ffffff"
-        stroke="#595959"
-        strokeWidth={1.4}
+        stroke="#8392a1"
+        strokeWidth={1}
       />
       {[0, 1, 2, 3].map((r) => (
         <rect
@@ -53,15 +55,15 @@ export const DataBarPreview: FC<DataBarPreviewProps> = ({ label, solid, grad, ki
           width={widths[r]}
           height={4.1}
           fill={
-            kind === "gradientFill" ? `url(#sd-db-${label})` : solid
+            kind === "gradientFill" ? `url(#${gradientId})` : solid
           }
         />
       ))}
       <path
         d="M0.7 6.3h22.6M0.7 11.9h22.6M0.7 17.5h22.6M14.5 0.7v22.6M19.3 0.7v22.6"
         fill="none"
-        stroke="#ffffff"
-        strokeWidth={1.5}
+        stroke="#c0cbdc"
+        strokeWidth={1}
       />
       {[0, 1, 2, 3].map((r) => (
         <rect

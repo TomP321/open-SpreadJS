@@ -3,13 +3,15 @@ import { useState } from 'react';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { shapesOf } from '../../core-internals.ts';
+import { selectedCharts } from '../../contextual-actions/chart-selection.ts';
 import { resource } from '../../app-helpers.ts';
 import { ShapeDimensionField } from './ShapeDimensionField.tsx';
 
 export const ShapeSizeMenu: FC = () => {
   const designer = useDesigner();
   const { token } = theme.useToken();
-  const selected = shapesOf(designer.getWorkbook().getActiveSheet()).all().filter(shape => shape.isSelected());
+  // A selected chart is sized the same way as a selected shape.
+  const selected = [...shapesOf(designer.getWorkbook().getActiveSheet()).all().filter(shape => shape.isSelected()), ...selectedCharts(designer)];
   const first = selected[0];
   const [height, setHeight] = useState<number | null>(() => Math.round(Number(first?.height() ?? 0)));
   const [width, setWidth] = useState<number | null>(() => Math.round(Number(first?.width() ?? 0)));

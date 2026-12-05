@@ -1,4 +1,4 @@
-import { Divider, Flex, theme } from 'antd';
+import { Divider, Flex } from 'antd';
 import type { FC } from 'react';
 import { useDesigner } from '../../store.ts';
 import { resource } from '../../app-helpers.ts';
@@ -11,11 +11,10 @@ import { CustomCellStyleTile } from './CustomCellStyleTile.tsx';
 
 export const CellStylesGallery: FC = () => {
   const designer = useDesigner();
-  const { token } = theme.useToken();
   const custom = customCellStyles(designer);
   const label = (text: string): string => localizedText(designer.resources, text, 'ribbon.cellStyles');
   return (
-    <Flex vertical gap="small" style={{ padding: token.paddingXS }}>
+    <Flex vertical className="os-gallery gc-designer-cell-styles-gallery">
       {custom.length > 0 && (
         <StyleGalleryGroup title={resource(designer, '${res.ribbon.menus.custom}') || 'Custom'}>
           {custom.map(style => <CustomCellStyleTile key={style.name} style={style} />)}
@@ -26,7 +25,7 @@ export const CellStylesGallery: FC = () => {
           {group.styles.map(style => <BuiltInCellStyleTile key={style.name} style={style} />)}
         </StyleGalleryGroup>
       ))}
-      <Divider style={{ margin: 0 }} />
+      <Divider className="os-gallery-divider" />
       <StyleGalleryAction label={resource(designer, '${res.ribbon.home.newCellStyle}') || 'New Cell Style...'}
         icon="gallery-new-cell-style" action={() => designer.showNewCellStyleDialog()} />
       <StyleGalleryAction label={resource(designer, '${res.ribbon.menus.manageCellStates}') || 'Manage Cell States'}

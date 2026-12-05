@@ -12,6 +12,10 @@ import type { TableElementStyle } from './table-element-style.ts';
 import type { PreviewTheme } from './table-preview-paint.ts';
 import { TablePreview } from './TablePreview.tsx';
 
+/** Preview size in control heights: 121 x 101 px at the default 24 px control height (reference). */
+const PREVIEW_W = 121 / 24;
+const PREVIEW_H = 101 / 24;
+
 interface Props { designer: Designer; data: Record<string, unknown>; update: (path: string | undefined, value: unknown) => void }
 
 export const NewTableStyleBody: FC<Props> = ({ designer, data, update }) => {
@@ -39,7 +43,7 @@ export const NewTableStyleBody: FC<Props> = ({ designer, data, update }) => {
           style={{ flex: `1 1 ${token.controlHeight * 5}px`, minWidth: 0 }}>
           <TemplateGroupBox className="gc-table-style-preview" label={T('preview2', 'Preview')}>
             <Flex style={{ overflow: 'auto' }}>
-              <TablePreview theme={preview} selected={element.key} width={token.controlHeight * 4} height={token.controlHeight * 3} />
+              <TablePreview theme={preview} selected={element.key} width={Math.round(token.controlHeight * PREVIEW_W)} height={Math.round(token.controlHeight * PREVIEW_H)} />
             </Flex>
           </TemplateGroupBox>
           {element.stripe && (

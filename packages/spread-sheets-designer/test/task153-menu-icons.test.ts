@@ -185,7 +185,7 @@ describe('TASK 153: CF gallery previews follow the trial tiles', () => {
     const widths = [...html.matchAll(/<rect x="1\.8" y="[\d.]+" width="([\d.]+)"/g)].map((m) => Number(m[1]));
     expect(widths.length, 'bars drawn').toBe(48); // 12 tiles x 4 rows
     expect(new Set(widths).size, 'bar lengths vary').toBe(4);
-    expect(html, 'trial grey frame').toMatch(/stroke="#595959"/);
+    expect(html, 'trial blue-grey frame (measured on the 1x tile: #8392a1)').toMatch(/stroke="#8392a1"/);
     expect(html, 'bars fade to white').toMatch(/stop-color="#ffffff"/);
   });
   it('Color Scales paint four tinted rows sampled along the scale (not three flat bars)', () => {

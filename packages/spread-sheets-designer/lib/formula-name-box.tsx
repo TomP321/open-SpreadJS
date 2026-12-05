@@ -4,6 +4,7 @@ import { useDesigner } from './store.ts';
 import { definedNames } from './defined-names.ts';
 import { applySelection, resolveReference } from './dialogs/GoToDialogs.tsx';
 import { resolveText } from './resolve.ts';
+import { DropdownTriangle } from './ribbon/shell/DropdownTriangle.tsx';
 
 interface FormulaNameBoxProps {
   value: string;
@@ -53,7 +54,7 @@ export const FormulaNameBox: FC<FormulaNameBoxProps> = ({ value, onChange, onCom
   );
   return (
     <Flex className="gc-designer-formula-bar-nameBox" align="center">
-      <Input className="gc-name-box-selector" size="small" value={value}
+      <Input className="gc-name-box-selector" size="small" variant="borderless" value={value}
         aria-label={label} role="combobox" aria-expanded={open} aria-autocomplete="list"
         onChange={(event) => onChange(event.target.value)}
         onFocus={(event) => { justFocused.current = true; event.currentTarget.select(); }}
@@ -63,8 +64,8 @@ export const FormulaNameBox: FC<FormulaNameBoxProps> = ({ value, onChange, onCom
       />
       <Popover trigger="click" placement="bottomRight" open={open} onOpenChange={setOpen} destroyOnHidden
         content={content}>
-        <Button size="small" aria-label={dropdownLabel} aria-expanded={open} aria-haspopup="listbox"
-          onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}>▾</Button>
+        <Button size="small" type="text" className="gc-name-box-dropdown" aria-label={dropdownLabel} aria-expanded={open} aria-haspopup="listbox"
+          onKeyDown={(event) => { if (event.key === 'Escape') setOpen(false); }}><DropdownTriangle /></Button>
       </Popover>
     </Flex>
   );

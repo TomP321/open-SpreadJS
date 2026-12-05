@@ -135,7 +135,7 @@ test('Name Manager edits worksheet names, filters scopes and returns after Cance
     ref: { type: 1, row: 1, column: 1, rowCount: 1, columnCount: 4 },
   });
   await page.getByRole('combobox', { name: 'Filter with:' }).click();
-  await page.locator('.gc-name-filter-list [role="option"]').filter({ hasText: 'Scoped to Worksheet' }).click();
+  await page.locator('[data-dialog-combo-options] [role="option"]').filter({ hasText: 'Scoped to Worksheet' }).click();
   await expect(page.locator('.gc-name-list tr[role="option"]')).toHaveCount(1);
   await page.getByRole('button', { name: 'New...', exact: true }).click();
   const nameDialog = page.getByRole('dialog', { name: 'New Name', exact: true });
@@ -149,9 +149,9 @@ test('Data Validation switches tabs, applies messages and restores criteria on r
   await page.evaluate(() => (window as any).__designerCompare.designer.showDataValidation());
   const dialog = page.getByRole('dialog', { name: 'Data Validation', exact: true });
   await expect(dialog.getByRole('tab')).toHaveText(['Settings', 'Input Message', 'Error Alert', 'Highlight Style']);
-  await pickCombo(dialog, dialog.getByLabel('Allow:', { exact: true }), 'Whole number');
-  await dialog.getByLabel('Minimum:', { exact: true }).fill('2');
-  await dialog.getByLabel('Maximum:', { exact: true }).fill('5');
+  await pickCombo(dialog, dialog.locator('.gc-dv-type'), 'Whole number');
+  await dialog.locator('.gc-dv-range-field', { hasText: 'Minimum:' }).locator('input').fill('2');
+  await dialog.locator('.gc-dv-range-field', { hasText: 'Maximum:' }).locator('input').fill('5');
   await dialog.getByRole('tab', { name: 'Input Message', exact: true }).click();
   await dialog.locator('.gc-dv-input-title').fill('Amount');
   await dialog.locator('.gc-dv-input-message').fill('Enter 2 to 5');
@@ -165,10 +165,10 @@ test('Data Validation switches tabs, applies messages and restores criteria on r
   });
   expect(validator).toEqual({ title: 'Amount', message: 'Enter 2 to 5', error: 'Check amount', style: 1 });
   await page.evaluate(() => (window as any).__designerCompare.designer.showDataValidation());
-  await expect(comboText(dialog.getByLabel('Allow:', { exact: true }))).toHaveText('Whole number');
-  await expect(dialog.getByLabel('Minimum:', { exact: true })).toHaveValue('2');
+  await expect(comboText(dialog.locator('.gc-dv-type'))).toHaveText('Whole number');
+  await expect(dialog.locator('.gc-dv-range-field', { hasText: 'Minimum:' }).locator('input')).toHaveValue('2');
   await dialog.getByRole('button', { name: 'Clear All', exact: true }).click();
-  await expect(comboText(dialog.getByLabel('Allow:', { exact: true }))).toHaveText('Any value');
+  await expect(comboText(dialog.locator('.gc-dv-type'))).toHaveText('Any value');
   await dialog.getByRole('button', { name: 'OK', exact: true }).click();
   expect(await page.evaluate(() => (window as any).__designerCompare.spread.getActiveSheet().getDataValidator(1, 1))).toBeNull();
   await page.evaluate(() => (window as any).__designerCompare.designer.showDataValidation());

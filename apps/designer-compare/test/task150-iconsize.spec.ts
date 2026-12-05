@@ -22,10 +22,10 @@ test('every ribbon icon of my tabs fills its box like the official (TASK 150)', 
     await page.waitForTimeout(250);
     const found = await page.evaluate(() => {
       const out: Array<{ cls: string; w: number; h: number; size: number }> = [];
-      for (const holder of document.querySelectorAll<HTMLElement>('div.gc-designer-ribbon-icon')) {
+      for (const holder of document.querySelectorAll<HTMLElement>('div.gc-designer-ribbon-icon, .gc-designer-ribbon svg[data-icon][class]')) {
         const r = holder.getBoundingClientRect();
         if (r.width < 2 || r.y > 200) continue;
-        const svg = holder.querySelector('svg');
+        const svg = holder instanceof SVGElement ? holder : holder.querySelector('svg');
         if (!svg) continue;
         const bb = (svg as SVGSVGElement).getBBox();
         const cls = [...holder.classList].find((c) => c !== 'gc-designer-ribbon-icon') ?? '?';

@@ -63,6 +63,12 @@ export const hex6 = (value: string, fallback: string): string => {
   return value.length === 4 ? `#${value[1]}${value[1]}${value[2]}${value[2]}${value[3]}${value[3]}`.toLowerCase() : value.toLowerCase();
 };
 
+/** Types the data bar Minimum / Maximum combos offer (reference order); `Automatic` is the core's auto-min / auto-max. */
+export const CF_DATA_BAR_TYPES: Record<'min' | 'max', { label: string; key?: string; value: number }[]> = {
+  min: [{ label: 'Automatic', key: 'automatic', value: 5 }, { label: 'Lowest Value', value: 1 }, { label: 'Number', value: 0 }, { label: 'Percent', value: 3 }, { label: 'Formula', key: 'formula2', value: 6 }, { label: 'Percentile', value: 4 }],
+  max: [{ label: 'Automatic', key: 'automatic', value: 7 }, { label: 'Highest Value', value: 2 }, { label: 'Number', value: 0 }, { label: 'Percent', value: 3 }, { label: 'Formula', key: 'formula2', value: 6 }, { label: 'Percentile', value: 4 }],
+};
+
 /** The `IconSetType` families the manager lists by name (public enum, first members). */
 export const CF_ICON_SETS: { label: string; value: number }[] = [
   { label: '3 Arrows', value: 0 }, { label: '3 Traffic Lights (Unrimmed)', value: 5 },

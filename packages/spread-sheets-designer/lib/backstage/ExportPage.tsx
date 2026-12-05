@@ -8,7 +8,7 @@ import { FormatList } from './FormatList.tsx';
 import { SheetSelect } from './SheetSelect.tsx';
 import { CsvExportFields } from './CsvExportFields.tsx';
 import { PdfExportFields } from './PdfExportFields.tsx';
-import { DEFAULT_FLAGS, EXPORT_EXCEL_FLAGS } from './flags.ts';
+import { DEFAULT_FLAGS, EXPORT_EXCEL_FLAGS, EXPORT_EXCEL_GROUP_STARTS } from './flags.ts';
 import { useBackstageText } from './useBackstageText.ts';
 import type { BackstagePageProps } from './types.ts';
 
@@ -38,13 +38,13 @@ export const ExportPage: FC<BackstagePageProps> = ({ active }) => {
     { key: 'json', label: bs('jsonObsolete', 'SpreadJS JSON (obsolete)') },
   ];
   return (
-    <Flex align="start" gap="large" wrap="wrap">
-      <FormatList items={formats} value={kind} onChange={setKind} />
-      <Flex vertical gap="middle">
+    <Flex align="start" className="gc-designer-backstage-format-page gc-designer-backstage-tall-title">
+      <FormatList items={formats} value={kind} onChange={setKind} blankAfter="pdf" />
+      <Flex vertical className="gc-designer-backstage-setting-page">
         <Typography.Title level={4}>{formats.find((item) => item.key === kind)?.label}</Typography.Title>
         {kind === 'excel' && <>
           <Typography.Text strong>{bs('saveFlags', 'Save Flags')}</Typography.Text>
-          <BackstageFlags items={EXPORT_EXCEL_FLAGS} value={flags} onChange={setFlags} />
+          <BackstageFlags items={EXPORT_EXCEL_FLAGS} value={flags} onChange={setFlags} groupStarts={EXPORT_EXCEL_GROUP_STARTS} />
           <BigAction icon="file-menu-export" label={bs('exportExcelButton', 'Export Excel File')} onClick={() => void handleExport('excel', flags)} />
         </>}
         {kind === 'csv' && <>

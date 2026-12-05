@@ -105,7 +105,7 @@ async function clickGalleryEntry(page: Page, name: string): Promise<void> {
 }
 
 async function clickTab(page: Page, label: string): Promise<void> {
-  await page.locator('.gc-designer-ribbon-tab-nav-text', { hasText: label }).first().click();
+  await page.locator('.gc-designer-ribbon-tab-nav-text, .gc-designer-ribbon-tabs .ant-tabs-tab', { hasText: label }).first().click();
   await page.waitForTimeout(200);
 }
 
@@ -164,7 +164,7 @@ test.describe('Page Layout ribbon drives the model like the trial', () => {
       const states: (string | null)[] = [];
       for (const page of [official, ours]) {
         await clickTab(page, 'Page Layout');
-        states.push(await page.locator('.gc-designer-ribbon-check-box').nth(5).getAttribute('aria-checked'));
+        states.push(await page.locator('.gc-designer-ribbon-check-box').nth(5).evaluate((element) => element.getAttribute('aria-checked') ?? element.querySelector('input')?.getAttribute('aria-checked') ?? null));
       }
       expect(states[0], 'official Headings > Print').toBe('true');
       expect(states[1], 'ours Headings > Print').toBe(states[0]);

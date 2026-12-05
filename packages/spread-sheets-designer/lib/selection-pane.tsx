@@ -51,10 +51,10 @@ export const SelectionPanePanel: FC = () => {
       <div className="gc-designer-selection-side-panel gc-designer-component-container gc-designer-component-container-vertical gc-designer-flex-default" style={{ padding: token.paddingSM }}>
         <PanelTitle>{panelText('selection', 'Selection')}</PanelTitle>
         <Flex className="gc-tab-selection-buttons" gap="small" align="center" wrap style={{ marginBottom: token.marginXS }}>
-          <Button size="small" onClick={() => handleToggleAll(true)}>{panelText('showAll', 'Show All')}</Button>
-          <Button size="small" onClick={() => handleToggleAll(false)}>{panelText('hideAll', 'Hide All')}</Button>
-          <Button size="small" title="△" onClick={() => { for (const item of items) if (item.isSelected()) handleMove(item, 1); }}>△</Button>
-          <Button size="small" title="▽" onClick={() => { for (const item of items) if (item.isSelected()) handleMove(item, -1); }}>▽</Button>
+          <Button size="small" className="gc-tab-selection-pane-show" onClick={() => handleToggleAll(true)}>{panelText('showAll', 'Show All')}</Button>
+          <Button size="small" className="gc-tab-selection-pane-hide" onClick={() => handleToggleAll(false)}>{panelText('hideAll', 'Hide All')}</Button>
+          <Button size="small" className="gc-tab-selection-pane-up" title="△" onClick={() => { for (const item of items) if (item.isSelected()) handleMove(item, 1); }}>△</Button>
+          <Button size="small" className="gc-tab-selection-pane-down" title="▽" onClick={() => { for (const item of items) if (item.isSelected()) handleMove(item, -1); }}>▽</Button>
         </Flex>
         <div className="gc-designer-selection-panel" style={{ paddingTop: token.paddingXS }}>
           {rows.map((item) => (

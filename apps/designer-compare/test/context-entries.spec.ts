@@ -133,12 +133,15 @@ const readMenu = async (page: Page, side: 'official' | 'ours'): Promise<Entry[]>
     const root = [...document.querySelectorAll('.gc-designer-context-menu')].filter(visible).pop();
     if (!root) return [];
     const items: Entry[] = [];
-    for (const child of root.children) {
-      if (child.classList.contains('gc-designer-ribbon-separator-horizontal')) continue;
-      if (child.classList.contains('gc-designer-paste-options')) { items.push({ text: (child.querySelector('.gc-designer-paste-options-label')?.textContent ?? 'Paste Options:').trim(), disabled: false, submenu: null, group: child.querySelectorAll('.gc-designer-paste-option').length }); continue; }
-      const disabled = child.getAttribute('aria-disabled') === 'true' || !!child.querySelector('[aria-disabled="true"]');
-      const hasSub = !!child.querySelector(':scope > .gc-designer-context-arrow');
-      items.push({ text: (child.querySelector(':scope > [data-label]')?.getAttribute('data-label') ?? child.textContent ?? '').trim(), disabled, submenu: hasSub ? [] : null });
+    // The menu library nests the rows in a list; a submenu row is an `li` that wraps its title.
+    const list = root.querySelector('ul[role="menu"]') ?? root;
+    for (const child of list.children) {
+      if (child.classList.contains('ant-menu-item-divider') || child.classList.contains('gc-designer-ribbon-separator-horizontal')) continue;
+      if (child.classList.contains('os-context-paste')) { items.push({ text: (child.querySelector('.os-context-paste-head')?.textContent ?? 'Paste Options:').trim(), disabled: false, submenu: null, group: child.querySelectorAll('.ant-menu-item').length }); continue; }
+      const row = child.querySelector(':scope > [role="menuitem"]') ?? child;
+      const disabled = row.getAttribute('aria-disabled') === 'true' || child.getAttribute('aria-disabled') === 'true';
+      const hasSub = child.classList.contains('ant-menu-submenu');
+      items.push({ text: (child.querySelector('[data-label]')?.getAttribute('data-label') ?? child.textContent ?? '').trim(), disabled, submenu: hasSub ? [] : null });
     }
     return items;
   }, { official: side === 'official' });
@@ -183,8 +186,9 @@ const readSubmenus = async (page: Page, side: 'official' | 'ours', entries: Entr
         }
         return texts;
       }
-      const menu = document.querySelector('.gc-designer-context-submenu');
-      if (!menu || !visible(menu)) return texts;
+      // The menu library keeps the popups of earlier hovers (hidden) in the DOM: take the visible one.
+      const menu = [...document.querySelectorAll('.gc-designer-context-submenu')].find(visible);
+      if (!menu) return texts;
       for (const item of menu.querySelectorAll('[role=menuitem]')) {
         const text = (item.getAttribute('data-label') ?? item.textContent ?? '').trim();
         if (!text) continue;
