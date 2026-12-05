@@ -1,0 +1,23 @@
+# build output, caches and tool folders
+node_modules
+dist
+coverage
+.npm
+.vite
+.probe
+.supervisor
+.scratch
+.pnpm-store
+.playwright-browsers
+test-results
+playwright-report
+package-lock.json
+pnpm-lock.yaml
+# generated from the public contract by packages/compat scripts
+packages/spread-sheets/lib/generated
+# data compared byte for byte by tests and oracles
+packages/*/test/fixtures
+apps/compare/oracle
+# minified style bundles built from lib/styles.css
+*.min.css
+*.min.js
