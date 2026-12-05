@@ -522,7 +522,7 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Categoria: DEP
 - Priorità: P1
 - Sforzo: M
-- Stato: [ ] da fare (ripresa B13: Node 24 + jsdom latest con shim di ambiente)
+- Stato: [!] bloccato (ripresa B13: 12 regressioni DOM nel Designer con jsdom 31.0.1; rollback integrale)
 - Evidenza: 26.1.0 → 31.0.1
 - Azione: Verificare requisiti Node e teardown, aggiornare ambienti test.
 - Criterio di accettazione: Test DOM/Designer verdi e audit.
@@ -533,6 +533,27 @@ Controlli effettivi: tsc --showConfig -p packages/spread-sheets/tsconfig.json ed
 - Evidenza bloccante: `test/task136-clipboard.test.ts:395`, test «an external HTML paste carries the AutoFormatter slot and the browser default font (ui-excel-paste)»: `style.fontFamily` atteso `"'Times New Roman'"`, ottenuto `"'depends on user agent'"`. Il diverso valore di default dell'ambiente DOM altera un'asserzione del contratto; nessuna modifica alle asserzioni, alla logica consumer o alle soglie autorizzata.
 - Audit sulla 29.1.1: `pnpm audit --prod --json` exit 0 (50 dipendenze, 0 vulnerabilità); `pnpm audit --json` exit 1 (6 advisory tooling residui: 1 low, 3 moderate, 2 critical; esbuild, Vitest, @vitest/mocker, tinypool; SEC-02). Nessun advisory jsdom.
 - Rollback: ripristinati integralmente package.json e pnpm-lock.yaml; `pnpm install --store-dir .pnpm-store --frozen-lockfile` exit 0, jsdom 26.1.0; `pnpm --filter @opensheets/spread-sheets test test/task136-clipboard.test.ts` exit 0 (40/40 test), confermando la regressione. Build, typecheck, lint e altre suite non eseguiti sulla versione candidata: interrotto l'item per il gate fallito, come da regole di integrità. Nessun cambio di codice o test; resta necessaria una decisione del supervisore sulla compatibilità dell'ambiente DOM.
+
+- Ripresa B13 (2026-12-05, Node 24.23.0 / npm 11.21.3): `npm view jsdom@latest version engines` conferma 31.0.1, Node `^22.22.2 || ^24.15.0 || >=26.0.0`. Provate `.nvmrc` 24.23.0 e `engines.node` root `^24.15.0`, README «Compilare dai sorgenti» coerente; la CI legge già `.nvmrc`, resta il pin npm 10.8.2. I pacchetti pubblicati e le API non cambiano. Eliminato l'override jsdom/ws (31.0.1 non dipende più da ws). Installazione e successivo `npm ci --ignore-scripts --no-audit` con npm 10.8.2 su Node 24 exit 0; lockfile rigenerato con npm 10.8.2 per non perdere i peer opzionali di Rollup potati da npm 11.
+- Clipboard: `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/task136-clipboard.test.ts` exit 1 (39/40), stesso test alla riga 395, atteso `"'Times New Roman'"`, ottenuto ora `"monospace"`. Aggiunto esclusivamente uno shim in `test/setup-env.ts` del core con `vitest.config.ts`: corregge `getComputedStyle().fontFamily` e `getPropertyValue('font-family')` per un reset a `initial` risolto da jsdom al valore predefinito errato, senza alterare font espliciti o altre proprietà. Con shim, `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/task136-clipboard.test.ts test/task142-firefox.test.ts` exit 0 (43/43).
+- Confronto completo `npm test --workspaces --if-present -- --maxWorkers=4` su Node 24, sequenziale, prima (jsdom 26.1.0) → dopo (31.0.1 + shim), exit 0 → 1: 514 file (513 passati + 1 saltato → 505 passati + 8 falliti + 1 saltato); 8.771 test (8.770 passati + 1 saltato → 8.758 passati + 12 falliti + 1 saltato). Core 6.768 passati + 1 saltato invariato; Designer 1.451 passati → 1.439 passati + 12 falliti. Tutti gli altri workspace verdi e conteggi invariati (due app senza test).
+- Evidenza bloccante nel Designer (test e asserzioni intatti; non è il flake noto del teardown): oltre a differenze di serializzazione CSS, la formula bar perde il valore computato di `visibility`. B13 non autorizza altri shim o adattamenti delle asserzioni. Dettaglio dei 12 fallimenti (sotto `packages/spread-sheets-designer/test/`):
+
+  | File / test | Atteso | Ottenuto |
+  | --- | --- | --- |
+  | `backstage-theme.test.ts:55` – inherits live consumer tokens throughout the backstage | `1px solid #345678` | `1px solid rgb(52, 86, 120)` |
+  | `conditional-layout-theme.test.ts:48` – reflows the three scale columns | `linear-gradient(90deg, #123456, #abcdef, #fedcba)` | `linear-gradient(90deg, rgb(18, 52, 86), rgb(171, 205, 239), rgb(254, 220, 186))` |
+  | `dialog-theme.test.ts:63` – standard / modeless / sheet uses local consumer tokens (3 test) | `calc(100vw - 40px)` | `calc(-40px + 100vw)` |
+  | `dock-theme.test.ts:67` – themes the selection pane / threaded pane (2 test) | `1px solid #112233` | `1px solid rgb(17, 34, 51)` |
+  | `formula-bar-text.test.ts:71` – shows a formula cell with the `=` prefix and coloured references | `visible` | stringa vuota |
+  | `formula-bar-text.test.ts:79` – shows array formulas with the braces, painted plain | `hidden` | stringa vuota |
+  | `formula-theme.test.ts:58` – inherits live consumer tokens without losing the formula | `#123456` | `rgb(18, 52, 86)` |
+  | `insert-pivot-theme.test.ts:78` – updates the shape panel and insert gallery | `1px solid #667788` | `1px solid rgb(102, 119, 136)` |
+  | `status-bar-consumer-theme.test.ts:51` – updates status bar tokens in place | `1.4444444444444444` | `1.44444` |
+
+- Audit candidato: `npm audit --json` exit 1 (2 Moderate già registrati in DEP-10: `@microsoft/api-extractor`, `minimatch`; 0 High/Critical), `npm audit --omit=dev --json` exit 0 (0 vulnerabilità). Nessun nuovo advisory jsdom.
+- Rollback B13: ripristinati `.nvmrc`, README, package.json e package-lock.json; rimossi setup e config Vitest introdotti; `npm ci --ignore-scripts --no-audit` con npm 10.8.2 exit 0, `npm ls jsdom --all` conferma 26.1.0 deduplicato. Nessuna modifica a codice, test, gate o versioni; decisione del supervisore necessaria per le regressioni DOM del Designer.
+- Dopo rollback, su Node 24.23.0: `npm run build`, `npm run typecheck`, `npm run lint` exit 0 in sequenza. Ripetuti i test mirati con `npm test -w @opensheets/spread-sheets-designer -- --maxWorkers=4` (gli otto file sopra, 21/21) e `npm test -w @opensheets/spread-sheets -- --maxWorkers=4 test/task136-clipboard.test.ts test/task142-firefox.test.ts` (43/43): entrambi exit 0. Build/typecheck/lint non eseguiti sul candidato già respinto dal gate dei test.
 
 ### DEP-05 – Major Vitest
 - Categoria: DEP

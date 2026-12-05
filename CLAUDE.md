@@ -118,7 +118,7 @@ locali siano preservati. Accesso al registry ancora in attesa di credenziali
 ## Allineamento a standard aziendale
 
 Piano completo: `docs/ALIGNMENT-PLAN.md`. Branch di lavoro: `chore/allineamento-standard` (base: main 0.1.1, f4a74b1).
-Ultimo aggiornamento: 2026-12-04 – Avanzamento: 35/38 item
+Ultimo aggiornamento: 2026-12-05 – Avanzamento: 35/38 item
 
 Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 
@@ -139,7 +139,7 @@ Legenda: [ ] da fare, [~] in corso, [x] fatto e verificato, [!] bloccato
 - [x] DEP-03 – Major @noble/ciphers (P1; cifratura e round-trip IO verdi)
 - [x] DEP-08 – Major @noble/hashes (P1; protezione, IO e formati verificati)
 - [x] DEP-09 – Major @types/node (P1; tipi 20.19.43 allineati al runtime minimo)
-- [ ] DEP-04 – Major jsdom (P1; RIPRESA secondo B13: Node 24 come runtime, jsdom latest, shim di ambiente per il font predefinito)
+- [!] DEP-04 – Major jsdom (P1; B13: core verde su Node 24 con shim, 12 regressioni DOM nel Designer; rollback integrale a 26.1.0)
 - [x] DEP-05 – Major Vitest (P1; 4.1.12 compatibile con Node 20, tutte le suite verdi)
 - [x] DEP-06 – Major React (P1; 19.3.1, peer >=18.3.1, consumer 18/19 e StrictMode verdi)
 - [x] DEP-07 – Major React DOM (P1; 19.3.1, nessuna dipendenza React duplicata nei consumer; bundle interno Designer rinviato a STD-04)
