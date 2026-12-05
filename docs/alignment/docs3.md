@@ -194,7 +194,9 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 
 - [x] Designer — tranche 08: skill consumer (2026-12-05).
 - [x] Risorse EN — tranche 09: skill consumer (2026-12-05).
-- [ ] Risorse IT.
+- [x] Risorse IT — tranche 10: skill consumer (2026-12-05).
+  Baseline 23aa9311: 4 file / 126 test dalla tranche 06, pack 8 file / 1.235.972 byte.
+  Perimetro: skill italiana, riferimento nel README e sola aggiunta di `skills` a `files`; esempi verificati con TypeScript, nessuna modifica a sorgenti o test.
 
 ### Tranche 08 — esito
 
@@ -216,7 +218,19 @@ Branch `align/docs3`, fase 5 autorizzata; baseline working tree pulito. Criteri 
 - File toccati: 5 (skill, README, manifest, 2 registri). Skill 128 righe (documentazione, non sorgente); maggiori sorgenti del perimetro invariati (wc -l): Designer resources.ts 3642, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1620, names-generated.ts 1475, insert-shape-aspect.ts 194, designer-registry.ts 154.
 - Prossima sessione: AGT-02 — skill Risorse IT.
 
+### Tranche 10 — esito
+
+- Pubblicata la skill `skills/spread-sheets-designer-resources-it/SKILL.md` (frontmatter inglese, corpo italiano, tre Failure Mode con Wrong/Correct nello stile di tofu). Copre setup e peer condivisi, identità dei due named export, registrazione prima del mount anche con React, nuova registrazione esplicita, merge e precedenza delle risorse del namespace, personalizzazioni con conservazione dei segnaposto e ordine degli script tag. README aggiornato con il percorso effettivo. Unica modifica del manifest: aggiunta di `skills` a `files`; nessuna modifica a sorgenti, export, dipendenze, configurazioni o test. Semver patch documentale, nessuna migrazione.
+- Esempi verificati: estratti i quattro blocchi TS corretti in file temporanei del workspace e compilati contro i barrel npm del Designer e delle risorse IT con `tsc --ignoreConfig --noEmit --strict --skipLibCheck --esModuleInterop --target ES2022 --module ESNext --moduleResolution Bundler` (exit 0, fixture rimosse). I test preesistenti `resources.test.ts`, `public-resources.test.ts`, `task122-coverage.test.ts`, `task149-it-keys.test.ts` verificano gli export, le etichette, la registrazione, i segnaposto e le chiavi; `public-resources-types.test.ts` del Designer verifica il merge. Nessuna modifica al ledger dei test.
+- Pack prima/dopo (`npm pack --dry-run --json -w @opensheets/spread-sheets-designer-resources-it`, entrambi exit 0): 8 → 9 file; 1.235.972 → 1.241.226 byte non compressi. Unica aggiunta `skills/spread-sheets-designer-resources-it/SKILL.md` (5.113 byte), nessuna rimozione; README +127 byte, manifest +14 byte. Tutti gli altri percorsi, dimensioni e mode identici (bundle ESM/CJS/script-tag, tipi e licenza).
+- Gate sequenziali tutti exit 0: `npm run build -w @opensheets/spread-sheets-designer-resources-it`, `npm run typecheck -w @opensheets/spread-sheets-designer-resources-it`, `npm test -w @opensheets/spread-sheets-designer-resources-it -- --maxWorkers=4` (baseline 23aa9311: 4 file / 126 test → finale 4 file / 126 test, 8,79 s), `npm run lint`.
+- Neutralità: zero occorrenze dei nomi vietati nei testi pubblici e nei campi testuali dei tre manifest del perimetro. Nel clone 53 file di testo pubblico e 16 manifest con occorrenze, tutti fuori perimetro (supervisore); 225 file tecnici esclusi nel perimetro (222 file non manifest e 3 manifest con riferimenti tecnici autorizzati).
+- File toccati: 5 (skill, README, manifest, 2 registri). Skill 135 righe (documentazione, non sorgente). Maggiori sorgenti del perimetro invariati (wc -l): Designer resources.ts 3642, risorse IT resources.ts 3399, styles.css 1642, designer.ts 1620, names-generated.ts 1475, insert-shape-aspect.ts 194, designer-registry.ts 154.
+- **AGT-02 concluso [x]**: tutte e tre le skill consumer presenti nei rispettivi tarball, esempi compilati e suite dei workspace verdi. STD-11 già concluso con 62/62 export inventariati, documentati e coperti. Restano al supervisore soltanto le verifiche di integrazione e le richieste fuori perimetro già registrate.
+
 ## Richieste al supervisore
 
 - Nessuna nuova richiesta bloccante. Verifica globale di neutralità da completare sul ramo di integrazione a cura del supervisore.
 - Core (fuori perimetro): verificare che le dichiarazioni canoniche di GC, Spread, Data e Pivot portino il JSDoc originale nell’artefatto del core; l’aggregazione Designer non conserva i commenti sui re-export esterni. Nessuna modifica al contratto richiesto.
+
+STATO: TRACCIA COMPLETATA
